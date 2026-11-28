@@ -43,6 +43,8 @@
 "appearance" = "दिखावट";
 "theme" = "थीम";
 "color" = "रंग";
+"apple_color_picker" = "Apple रंग चयनकर्ता";
+"settings_color_picker_hint" = "%@ खोलने के लिए टैप करें";
 "icon" = "आइकन";
 "language" = "भाषा";
 "general" = "सामान्य";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · लगभग %d कनेक्शन उपयोग में (प्रति सेगमेंट न्यूनतम 2 MB)";
 "all_start" = "सभी शुरू करें";
 "no_downloads" = "कोई डाउनलोड नहीं";
-"no_downloads_hint" = "शुरू करने के लिए स्टोर में कोई ऐप खोजें या एक IPA इंपोर्ट करें";
-"no_downloads_action" = "स्टोर ब्राउज़ करें";
 
 "account" = "खाता";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "फ़ाइल हटा दी गई";
 "sign_history_install_self" = "इस पैकेज का Bundle ID इस ऐप जैसा ही है और इसे यहाँ इंस्टॉल नहीं किया जा सकता। इसके बजाय इसे साझा करें।";
 "sign_history_delete_failed" = "साइन किया गया पैकेज हटाया नहीं जा सका।";
+"sign_history_select" = "चुनें";
+"sign_history_delete_selected" = "%d चयनित हटाएँ";
+"sign_history_delete_selected_message" = "चयनित हस्ताक्षरित पैकेज और संरक्षित मूल IPA हटा दिए जाएँगे। इस कार्रवाई को पूर्ववत नहीं किया जा सकता।";
 "sign_target_watch" = "Watch ऐप";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Watch ऐप हटाएँ";

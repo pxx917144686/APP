@@ -250,7 +250,7 @@ final class TestFlightHTTPTransport: NSObject, URLSessionDataDelegate, @unchecke
         }
         guard let handle = try? FileHandle(forWritingTo: diagnosticsURL) else { return }
         defer { try? handle.close() }
-        try? handle.seekToEnd()
+        _ = try? handle.seekToEnd()
         try? handle.write(contentsOf: Data((line + "\n").utf8))
     }
 

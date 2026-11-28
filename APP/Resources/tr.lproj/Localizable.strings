@@ -43,6 +43,8 @@
 "appearance" = "Görünüm";
 "theme" = "Tema";
 "color" = "Renk";
+"apple_color_picker" = "Apple Renk Seçici";
+"settings_color_picker_hint" = "%@ öğesini açmak için dokunun";
 "icon" = "Simge";
 "language" = "Dil";
 "general" = "Genel";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · yaklaşık %d bağlantı kullanımda (segment başına en az 2 MB)";
 "all_start" = "Tümünü Başlat";
 "no_downloads" = "İndirme Yok";
-"no_downloads_hint" = "Mağazadan bir uygulama arayın veya başlamak için bir IPA içe aktarın";
-"no_downloads_action" = "Mağazaya göz at";
 
 "account" = "Hesap";
 "apple_id" = "Apple Kimliği";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Dosya silindi";
 "sign_history_install_self" = "Bu paket bu uygulamayla aynı Bundle ID'ye sahip ve buraya yüklenemez. Bunun yerine paylaşın.";
 "sign_history_delete_failed" = "İmzalı paket silinemedi.";
+"sign_history_select" = "Seç";
+"sign_history_delete_selected" = "%d seçiliyi sil";
+"sign_history_delete_selected_message" = "Seçili imzalı paketler ve saklanan orijinal IPA'lar kaldırılacak. Bu işlem geri alınamaz.";
 "sign_target_watch" = "Watch Uygulaması";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Watch Uygulamasını Kaldır";

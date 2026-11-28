@@ -43,6 +43,8 @@
 "appearance" = "Uiterlijk";
 "theme" = "Thema";
 "color" = "Kleur";
+"apple_color_picker" = "Apple-kleurenkiezer";
+"settings_color_picker_hint" = "Tik om %@ te openen";
 "icon" = "Pictogram";
 "language" = "Taal";
 "general" = "Algemeen";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · ongeveer %d verbindingen in gebruik (minimaal 2 MB per segment)";
 "all_start" = "Alle starten";
 "no_downloads" = "Geen downloads";
-"no_downloads_hint" = "Zoek een app in de store of importeer een IPA om te beginnen";
-"no_downloads_action" = "Store bekijken";
 
 "account" = "Account";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Bestand verwijderd";
 "sign_history_install_self" = "Dit pakket heeft dezelfde Bundle ID als deze app en kan hier niet worden geïnstalleerd. Deel het in plaats daarvan.";
 "sign_history_delete_failed" = "Kan het ondertekende pakket niet verwijderen.";
+"sign_history_select" = "Selecteren";
+"sign_history_delete_selected" = "%d geselecteerde verwijderen";
+"sign_history_delete_selected_message" = "De geselecteerde ondertekende pakketten en bewaarde oorspronkelijke IPA's worden verwijderd. Dit kan niet ongedaan worden gemaakt.";
 "sign_target_watch" = "Watch-app";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Watch-app verwijderen";

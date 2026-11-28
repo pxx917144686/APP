@@ -1,4 +1,4 @@
-"tab_settings" = "设置";
+﻿"tab_settings" = "设置";
 "tab_downloads" = "下载";
 "tab_search" = "搜索";
 
@@ -43,6 +43,8 @@
 "appearance" = "外观";
 "theme" = "主题";
 "color" = "颜色";
+"apple_color_picker" = "Apple颜色选择器";
+"settings_color_picker_hint" = "点击打开 %@";
 "icon" = "图标";
 "language" = "语言";
 "general" = "通用";
@@ -121,8 +123,6 @@
 "download_connections_effective" = "%@ · 预计实际使用 %d 条连接（每段至少 2 MB）";
 "all_start" = "全部开始";
 "no_downloads" = "暂无下载";
-"no_downloads_hint" = "去商店搜索应用，或导入一个 IPA 开始";
-"no_downloads_action" = "去商店看看";
 
 "account" = "账户";
 "apple_id" = "Apple ID";
@@ -932,6 +932,9 @@
 "sign_history_file_missing" = "文件已删除";
 "sign_history_install_self" = "此包与当前 App 同 Bundle ID，不能在本机安装；请使用分享。";
 "sign_history_delete_failed" = "删除签名包失败。";
+"sign_history_select" = "选择";
+"sign_history_delete_selected" = "删除选中的 %d 项";
+"sign_history_delete_selected_message" = "选中的签名包和保留的原始 IPA 将被删除，此操作无法撤销。";
 "sign_target_watch" = "Watch App";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "移除 Watch App";

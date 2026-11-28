@@ -6,11 +6,21 @@ struct SigningHistoryViewState: BindableState {
     var shareFile: ShareFile?
     var isInstalling = false
     var hiddenUnlocked = false
+    var isMultiSelecting = false
+    var selectedRecordIDs: Set<UUID> = []
+    var isConfirmingBatchDelete = false
 }
 
 enum SigningHistoryViewAction {
     case select(SigningHistoryRecord)
     case clearSelection
+    case startMultiSelect
+    case stopMultiSelect
+    case toggleSelection(SigningHistoryRecord)
+    case selectAll(Set<UUID>)
+    case requestBatchDelete
+    case cancelBatchDelete
+    case confirmBatchDelete
     case share(SigningHistoryRecord)
     case clearShare
     case install(SigningHistoryRecord)
@@ -23,9 +33,13 @@ enum SigningHistoryViewAction {
 final class SigningHistoryViewModel: StateStoreViewModel<SigningHistoryViewState, SigningHistoryViewAction> {
     private let store: SigningHistoryStore
 
-    init(store: SigningHistoryStore = .shared) {
+    init(store: SigningHistoryStore) {
         self.store = store
         super.init(initialViewState: SigningHistoryViewState())
+    }
+
+    convenience init() {
+        self.init(store: .shared)
     }
 
     override func process(viewAction: SigningHistoryViewAction) {
@@ -34,6 +48,32 @@ final class SigningHistoryViewModel: StateStoreViewModel<SigningHistoryViewState
             state.activeRecord = record
         case .clearSelection:
             state.activeRecord = nil
+        case .startMultiSelect:
+            state.isMultiSelecting = true
+            state.selectedRecordIDs.removeAll()
+            state.isConfirmingBatchDelete = false
+        case .stopMultiSelect:
+            state.isMultiSelecting = false
+            state.selectedRecordIDs.removeAll()
+            state.isConfirmingBatchDelete = false
+        case .toggleSelection(let record):
+            guard state.isMultiSelecting else { return }
+            if state.selectedRecordIDs.contains(record.id) {
+                state.selectedRecordIDs.remove(record.id)
+            } else {
+                state.selectedRecordIDs.insert(record.id)
+            }
+        case .selectAll(let ids):
+            guard state.isMultiSelecting else { return }
+            state.selectedRecordIDs = ids
+        case .requestBatchDelete:
+            guard state.isMultiSelecting, !state.selectedRecordIDs.isEmpty else { return }
+            state.isConfirmingBatchDelete = true
+        case .cancelBatchDelete:
+            state.isConfirmingBatchDelete = false
+        case .confirmBatchDelete:
+            state.isConfirmingBatchDelete = false
+            deleteSelected()
         case .share(let record):
             state.shareFile = ShareFile(url: store.outputURL(for: record))
         case .clearShare:
@@ -79,6 +119,20 @@ final class SigningHistoryViewModel: StateStoreViewModel<SigningHistoryViewState
         guard store.delete(record) else {
             presentError("sign_history_delete_failed".localized)
             return
+        }
+    }
+
+    private func deleteSelected() {
+        let selectedIDs = state.selectedRecordIDs
+        let records = store.records.filter { selectedIDs.contains($0.id) }
+        var failed = 0
+        for record in records where !store.delete(record) {
+            failed += 1
+        }
+        state.isMultiSelecting = false
+        state.selectedRecordIDs.removeAll()
+        if failed > 0 {
+            presentError("sign_history_delete_failed".localized)
         }
     }
 
@@ -143,6 +197,9 @@ struct SigningHistoryView: View {
                                 notchVault
                             }
                             summary
+                            if model.state.isMultiSelecting {
+                                selectionBar
+                            }
                             ForEach(regularRecords) { record in
                                 recordRow(record)
                             }
@@ -167,9 +224,31 @@ struct SigningHistoryView: View {
             .navigationTitle("sign_history_title".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    if model.state.isMultiSelecting {
+                        Button("cancel".localized) { model.send(viewAction: .stopMultiSelect) }
+                            .font(.system(size: 14, weight: .semibold))
+                    } else if !store.records.isEmpty {
+                        Button("sign_history_select".localized) { model.send(viewAction: .startMultiSelect) }
+                            .font(.system(size: 14, weight: .semibold))
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("done".localized) { dismiss() }
-                        .font(.system(size: 14, weight: .semibold))
+                    if model.state.isMultiSelecting {
+                        HStack(spacing: 14) {
+                            Button(role: .destructive) {
+                                model.send(viewAction: .requestBatchDelete)
+                            } label: {
+                                Image(systemName: "trash")
+                            }
+                            .disabled(model.state.selectedRecordIDs.isEmpty)
+                            Button("done".localized) { model.send(viewAction: .stopMultiSelect) }
+                                .font(.system(size: 14, weight: .semibold))
+                        }
+                    } else {
+                        Button("done".localized) { dismiss() }
+                            .font(.system(size: 14, weight: .semibold))
+                    }
                 }
             }
         }
@@ -211,6 +290,19 @@ struct SigningHistoryView: View {
         } message: { record in
             Text(store.fileExists(for: record) ? record.outputName : "sign_history_file_missing".localized)
         }
+        .confirmationDialog(
+            String(format: "sign_history_delete_selected".localized, model.state.selectedRecordIDs.count),
+            isPresented: Binding(
+                get: { model.state.isConfirmingBatchDelete },
+                set: { if !$0 { model.send(viewAction: .cancelBatchDelete) } }
+            )
+        ) {
+            Button("sign_delete".localized, role: .destructive) {
+                model.send(viewAction: .confirmBatchDelete)
+            }
+        } message: {
+            Text("sign_history_delete_selected_message".localized)
+        }
     }
 
     private var regularRecords: [SigningHistoryRecord] {
@@ -219,6 +311,36 @@ struct SigningHistoryView: View {
 
     private var hiddenRecords: [SigningHistoryRecord] {
         store.records.filter { $0.isHidden == true }
+    }
+
+    private var visibleIDs: Set<UUID> {
+        let records = regularRecords + (model.state.hiddenUnlocked ? hiddenRecords : [])
+        return Set(records.map(\.id))
+    }
+
+    private var selectionBar: some SwiftUI.View {
+        HStack(spacing: 8) {
+            Button {
+                if model.state.selectedRecordIDs.count == visibleIDs.count && !visibleIDs.isEmpty {
+                    model.send(viewAction: .selectAll(Set()))
+                } else {
+                    model.send(viewAction: .selectAll(visibleIDs))
+                }
+            } label: {
+                Text("select_all".localized)
+            }
+            Spacer()
+            Text(String(format: "selected_count".localized, String(model.state.selectedRecordIDs.count)))
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.secondary)
+        }
+        .font(.system(size: 11, weight: .semibold))
+        .padding(.horizontal, 11)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(.ultraThinMaterial)
+        )
     }
 
     private var notchVault: some SwiftUI.View {
@@ -285,7 +407,10 @@ struct SigningHistoryView: View {
             isAvailable: store.fileExists(for: record),
             hasRetainedSource: store.hasRetainedSource(for: record),
             accentColor: themeManager.accentColor,
+            isMultiSelecting: model.state.isMultiSelecting,
+            isSelected: model.state.selectedRecordIDs.contains(record.id),
             onSelect: { model.send(viewAction: .select(record)) },
+            onToggleSelection: { model.send(viewAction: .toggleSelection(record)) },
             onToggleHidden: { model.send(viewAction: .toggleHidden(record)) },
             onDelete: { model.send(viewAction: .delete(record)) }
         ))

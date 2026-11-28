@@ -43,6 +43,8 @@
 "appearance" = "Внешний вид";
 "theme" = "Тема";
 "color" = "Цвет";
+"apple_color_picker" = "Выбор цвета Apple";
+"settings_color_picker_hint" = "Нажмите, чтобы открыть %@";
 "icon" = "Значок";
 "language" = "Язык";
 "general" = "Основные";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · фактически используется около %d соединений (минимум 2 МБ на сегмент)";
 "all_start" = "Начать все";
 "no_downloads" = "Нет загрузок";
-"no_downloads_hint" = "Найдите приложение в магазине или импортируйте IPA, чтобы начать";
-"no_downloads_action" = "Открыть магазин";
 
 "account" = "Учётная запись";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Файл удалён";
 "sign_history_install_self" = "Этот пакет имеет тот же Bundle ID, что и это приложение, и не может быть установлен здесь. Вместо этого поделитесь им.";
 "sign_history_delete_failed" = "Не удалось удалить подписанный пакет.";
+"sign_history_select" = "Выбрать";
+"sign_history_delete_selected" = "Удалить выбранных: %d";
+"sign_history_delete_selected_message" = "Выбранные подписанные пакеты и сохранённые исходные IPA будут удалены. Это действие нельзя отменить.";
 "sign_target_watch" = "Приложение Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Удалить приложение Watch";

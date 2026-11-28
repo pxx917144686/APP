@@ -43,6 +43,8 @@
 "appearance" = "Wygląd";
 "theme" = "Motyw";
 "color" = "Kolor";
+"apple_color_picker" = "Wybór koloru Apple";
+"settings_color_picker_hint" = "Dotknij, aby otworzyć %@";
 "icon" = "Ikona";
 "language" = "Język";
 "general" = "Ogólne";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · używane ok. %d połączeń (minimum 2 MB na segment)";
 "all_start" = "Rozpocznij wszystko";
 "no_downloads" = "Brak pobrań";
-"no_downloads_hint" = "Wyszukaj aplikację w sklepie lub zaimportuj plik IPA, aby zacząć";
-"no_downloads_action" = "Przeglądaj sklep";
 
 "account" = "Konto";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Plik usunięty";
 "sign_history_install_self" = "Ten pakiet ma ten sam Bundle ID co ta aplikacja i nie można go tu zainstalować. Udostępnij go zamiast tego.";
 "sign_history_delete_failed" = "Nie udało się usunąć podpisanego pakietu.";
+"sign_history_select" = "Wybierz";
+"sign_history_delete_selected" = "Usuń %d wybranych";
+"sign_history_delete_selected_message" = "Wybrane podpisane pakiety i zachowane oryginalne pliki IPA zostaną usunięte. Tej operacji nie można cofnąć.";
 "sign_target_watch" = "Aplikacja Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Usuń aplikację Watch";

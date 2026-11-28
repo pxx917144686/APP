@@ -1,5 +1,18 @@
 import Foundation
 
+private final class TFFinishFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var finished = false
+
+    func claimOnce() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        let first = !finished
+        finished = true
+        return first
+    }
+}
+
 public struct TFEngineControls: @unchecked Sendable {
     public let pause: () -> Void
     public let resume: () -> Void
@@ -461,8 +474,7 @@ public enum TFTransfer {
             let engine = SegmentedIPADownloader.shared
 
             let gate = SegmentedIntentGate()
-            var finished = false
-            let finishLock = NSLock()
+            let finishFlag = TFFinishFlag()
             let result: Result<(tempFileURL: URL, totalBytes: Int64), DownloadError> = await withTaskCancellationHandler {
                 await withCheckedContinuation { (continuation: CheckedContinuation<Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>, Never>) in
                     handle.attachEngine(TFEngineControls(
@@ -480,10 +492,7 @@ public enum TFTransfer {
                         }
                     ))
                     let finishOnce: @Sendable (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void = { outcome in
-                        finishLock.lock()
-                        let first = !finished
-                        finished = true
-                        finishLock.unlock()
+                        let first = finishFlag.claimOnce()
                         guard first else { return }
                         handle.detachEngine()
                         continuation.resume(returning: outcome)

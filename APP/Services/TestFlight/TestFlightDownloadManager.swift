@@ -106,14 +106,16 @@ final class TestFlightDownloadManager: ObservableObject {
     }
 
     private func storeFront(for context: TFContext) -> String {
-        effectiveStorefront ?? context.storefront
+        context.storefront
     }
 
     private func storeHeaders(for context: TFContext) -> [String: String] {
-        guard let override = effectiveStorefront else { return context.headers }
-        var headers = context.headers
-        headers["X-Apple-Store-Front"] = override
-        return headers
+        context.headers
+    }
+
+    private func regionBound(_ context: TFContext) -> TFContext {
+        guard let front = effectiveStorefront else { return context }
+        return context.withStorefront(front)
     }
 
     func setPreferredRegion(_ code: String) {
@@ -122,17 +124,48 @@ final class TestFlightDownloadManager: ObservableObject {
         guard resolved != preferredRegion else { return }
         preferredRegion = resolved
         UserDefaults.standard.set(resolved, forKey: regionKey)
-        applyRegionToSession()
         transport.logStage("region: \(resolved.isEmpty ? "auto" : resolved) front \(effectiveStorefront ?? "-")")
-        if imported, tfSession != nil {
-            Task { await refreshCatalog() }
+        if imported, tfContext != nil {
+            Task { await rebindRegionSession() }
         }
     }
 
-    private func applyRegionToSession() {
-        guard let session = tfSession else { return }
-        tfSession = TFSession(id: session.id, dsid: session.dsid, account: session.account,
-                              baseHeaders: session.baseHeaders, storefrontOverride: effectiveStorefront)
+    private func rebindRegionSession() async {
+        guard let base = tfContext else { return }
+        let bound = regionBound(base)
+        do {
+            let session = try await TFAPI.authenticate(context: bound, log: { [weak self] line in
+                self?.transport.logStage(line)
+            })
+            tfContext = bound
+            tfSession = session
+            saveStoredSession()
+            transport.logStage("region: TF session rebound to \(bound.storefront)")
+            await refreshCatalog()
+        } catch {
+            transport.logStage("region: TF session rebind failed \(error.localizedDescription)")
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func reauthenticateCurrentContext() async throws {
+        guard let context = tfContext else { return }
+        let session = try await TFAPI.authenticate(context: context, log: { [weak self] line in
+            self?.transport.logStage(line)
+        })
+        tfSession = session
+        saveStoredSession()
+        transport.logStage("TF session refreshed after 401")
+    }
+
+    private func withSessionRetry<T>(_ operation: @escaping () async throws -> T) async throws -> T {
+        do {
+            return try await operation()
+        } catch let error as TFError {
+            guard case let .http(status, _, _) = error, status == 401 || status == 403 else { throw error }
+            try await reauthenticateCurrentContext()
+            return try await operation()
+        }
     }
 
     @Published private(set) var savedAccountEmails: [String] = []
@@ -223,12 +256,12 @@ final class TestFlightDownloadManager: ObservableObject {
                 }
             )
             transport.logStage("iPadn TestFlight context ready")
-            tfContext = context
-            let session = try await TFAPI.authenticate(context: context, log: { [weak self] line in
+            let bound = regionBound(context)
+            tfContext = bound
+            let session = try await TFAPI.authenticate(context: bound, log: { [weak self] line in
                 self?.transport.logStage(line)
             })
             tfSession = session
-            applyRegionToSession()
             transport.logStage("iPadn TestFlight session ready")
             if let features = try? StoreSupport.features() {
                 transport.logStage("AppleAuth features: \(features)")
@@ -501,7 +534,7 @@ final class TestFlightDownloadManager: ObservableObject {
     }
 
     func loadBuilds(for app: TestFlightApp) async {
-        guard let appID = app.appID, let session = tfSession else {
+        guard let appID = app.appID, tfSession != nil else {
             buildError = "testflight_login_required".localized
             return
         }
@@ -516,8 +549,11 @@ final class TestFlightDownloadManager: ObservableObject {
         }
         var serverBuilds: [TFBuild] = []
         do {
-            serverBuilds = try await TFAPI.buildHistory(appID: appID, session: session) { [weak self] line in
-                self?.transport.logStage(line)
+            serverBuilds = try await withSessionRetry {
+                guard let current = self.tfSession else { throw TFError.noAccount }
+                return try await TFAPI.buildHistory(appID: appID, session: current) { line in
+                    self.transport.logStage(line)
+                }
             }
         } catch {
             transport.logStage("history unavailable for \(appID): \(error.localizedDescription)")
@@ -820,16 +856,22 @@ final class TestFlightDownloadManager: ObservableObject {
                     buildID = requestedBuildID
                     downloadingBuildID = requestedBuildID
                 } else {
-                    buildID = try await TFAPI.buildID(appID: appID, platform: "ios",
-                                                     session: session, log: log)
+                    buildID = try await withSessionRetry {
+                        guard let current = self.tfSession else { throw TFError.noAccount }
+                        return try await TFAPI.buildID(appID: appID, platform: "ios",
+                                                       session: current, log: log)
+                    }
                     downloadingBuildID = buildID
                 }
-                let metadata = try await TFAPI.installMetadata(
-                    appID: appID, buildID: buildID, session: session,
-                    headers: storeHeaders(for: context), dsid: context.dsid,
-                    hardware20: context.hardware20, storefront: storeFront(for: context),
-                    log: log
-                )
+                let metadata = try await withSessionRetry {
+                    guard let current = self.tfSession else { throw TFError.noAccount }
+                    return try await TFAPI.installMetadata(
+                        appID: appID, buildID: buildID, session: current,
+                        headers: self.storeHeaders(for: context), dsid: context.dsid,
+                        hardware20: context.hardware20, storefront: self.storeFront(for: context),
+                        log: log
+                    )
+                }
                 let envelope = try TFDownload.envelope(
                     dsid: context.dsid, headers: storeHeaders(for: context),
                     storeCookies: context.storeCookies,
@@ -864,7 +906,7 @@ final class TestFlightDownloadManager: ObservableObject {
                             }
                         }
                     },
-                    stage: { stage in
+                    stage: { [weak self] stage in
                         guard stage != "downloading" else { return }
                         Task { @MainActor [weak self] in
                             self?.downloadProgress = min(self?.downloadProgress ?? 0, 0.99)
@@ -1230,6 +1272,9 @@ final class TestFlightDownloadManager: ObservableObject {
         if apps.contains(where: { $0.iconURL == nil && $0.appID != nil }) {
             Task { await self.preloadIcons() }
         }
+        if let front = effectiveStorefront, front != tfContext?.storefront {
+            Task { await self.rebindRegionSession() }
+        }
         return true
     }
 
@@ -1238,8 +1283,7 @@ final class TestFlightDownloadManager: ObservableObject {
                               storefront: stored.storefront, headers: stored.headers,
                               dsid: stored.dsid, storeCookies: stored.storeCookies)
         tfSession = TFSession(id: stored.sessionID, dsid: stored.sessionDsid,
-                              account: stored.account, baseHeaders: stored.baseHeaders,
-                              storefrontOverride: effectiveStorefront)
+                              account: stored.account, baseHeaders: stored.baseHeaders)
         apps = stored.apps
         normalizeIconURLs()
     }

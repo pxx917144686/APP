@@ -43,6 +43,8 @@
 "appearance" = "Izgled";
 "theme" = "Tema";
 "color" = "Boja";
+"apple_color_picker" = "Appleov birač boja";
+"settings_color_picker_hint" = "Dodirnite za otvaranje %@";
 "icon" = "Ikona";
 "language" = "Jezik";
 "general" = "Općenito";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · otprilike %d veza u upotrebi (najmanje 2 MB po segmentu)";
 "all_start" = "Pokreni sve";
 "no_downloads" = "Nema preuzimanja";
-"no_downloads_hint" = "Pretražite aplikaciju u trgovini ili uvezite IPA za početak";
-"no_downloads_action" = "Pregledaj trgovinu";
 
 "account" = "Račun";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Datoteka izbrisana";
 "sign_history_install_self" = "Ovaj paket ima isti Bundle ID kao ova aplikacija i ne može se instalirati ovdje. Umjesto toga podijelite ga.";
 "sign_history_delete_failed" = "Brisanje potpisanog paketa nije uspjelo.";
+"sign_history_select" = "Odaberi";
+"sign_history_delete_selected" = "Izbriši %d odabranih";
+"sign_history_delete_selected_message" = "Odabrani potpisani paketi i sačuvani izvorni IPA bit će uklonjeni. Ova se radnja ne može poništiti.";
 "sign_target_watch" = "Watch aplikacija";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Ukloni Watch aplikaciju";

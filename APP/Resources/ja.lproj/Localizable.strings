@@ -43,6 +43,8 @@
 "appearance" = "外観";
 "theme" = "テーマ";
 "color" = "カラー";
+"apple_color_picker" = "Apple カラーピッカー";
+"settings_color_picker_hint" = "タップして %@ を開く";
 "icon" = "アイコン";
 "language" = "言語";
 "general" = "一般";
@@ -121,8 +123,6 @@
 "download_connections_effective" = "%@ · 実際には約 %d 接続を使用（1セグメント最低 2 MB）";
 "all_start" = "すべて開始";
 "no_downloads" = "ダウンロードはありません";
-"no_downloads_hint" = "ストアでアプリを検索するか、IPA を読み込んで始めましょう";
-"no_downloads_action" = "ストアを見る";
 
 "account" = "アカウント";
 "apple_id" = "Apple ID";
@@ -928,6 +928,9 @@
 "sign_history_file_missing" = "ファイルは削除済み";
 "sign_history_install_self" = "このパッケージは本アプリと同じ Bundle ID のため、ここにはインストールできません。共有してください。";
 "sign_history_delete_failed" = "署名済みパッケージを削除できませんでした。";
+"sign_history_select" = "選択";
+"sign_history_delete_selected" = "選択した %d 件を削除";
+"sign_history_delete_selected_message" = "選択した署名済みパッケージと保持元の IPA が削除されます。この操作は取り消せません。";
 "sign_target_watch" = "Watch アプリ";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Watch アプリを削除";

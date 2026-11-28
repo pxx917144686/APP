@@ -12,7 +12,7 @@ final class ImageLoader {
     private var pendingLowQualityTasks: [URL: Task<UIImage?, Never>] = [:]
     private let decodingQueue = DispatchQueue(label: "com.app.imageloader.decoding", qos: .userInitiated, attributes: .concurrent)
 
-    private static let maxCachedDimension: CGFloat = 240
+    nonisolated private static let maxCachedDimension: CGFloat = 240
 
     private init() {
         NotificationCenter.default.addObserver(
@@ -124,7 +124,7 @@ final class ImageLoader {
         return await task.value
     }
 
-    private static func clampedSize(for size: CGSize, maxDimension: CGFloat) -> CGSize {
+    nonisolated private static func clampedSize(for size: CGSize, maxDimension: CGFloat) -> CGSize {
         guard size.width > 0, size.height > 0 else { return size }
         let scale = min(maxDimension / size.width, maxDimension / size.height, 1.0)
         return CGSize(width: size.width * scale, height: size.height * scale)

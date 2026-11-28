@@ -22,13 +22,6 @@ struct SettingsView: View {
 
     private var allIcons: [AltIcon] { cachedIcons }
 
-    private let presetColorHexes: [String] = [
-        "#B496DC", "#848ef9", "#ff7a83", "#4161F1", "#FF00FF",
-        "#4CD964", "#FF2D55", "#FF9500", "#4860e8", "#5394F7",
-        "#e18aab", "#00CED1", "#228B22", "#FF6347", "#191970",
-        "#FFB6C1", "#98FB98", "#E6E6FA", "#FF7F50", "#50C878"
-    ]
-
     @AppStorage(SoundEffects.enabledKey) private var soundEffects = true
     @ObservedObject private var islandSettings = IslandSettings.shared
     @AppStorage(DownloadConnectionSettings.key) private var downloadConnections = DownloadConnectionSettings.fallback
@@ -573,12 +566,16 @@ extension SettingsView {
                             .font(.system(size: 16))
                             .foregroundColor(.primary)
 
-                        Text(selectedColorHex)
-                            .font(.system(.caption, design: .monospaced))
+                        Text(String(format: "settings_color_picker_hint".localized, "apple_color_picker".localized))
+                            .font(.system(size: 11))
                             .foregroundColor(.secondary)
                     }
 
                     Spacer()
+
+                    Text(selectedColorHex)
+                        .font(.system(.caption2, design: .monospaced))
+                        .foregroundStyle(.tertiary)
 
                     Image(systemName: "chevron.right")
                         .font(.system(size: 13, weight: .semibold))
@@ -590,7 +587,7 @@ extension SettingsView {
             .sheet(isPresented: $showingColorPicker) {
                 NavigationView {
                     ColorPickerView(selectedColor: $selectedColor)
-                        .navigationTitle("color".localized)
+                        .navigationTitle("apple_color_picker".localized)
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
                             ToolbarItem(placement: .navigationBarTrailing) {
@@ -607,49 +604,6 @@ extension SettingsView {
             .onChange(of: selectedColor) { _, newColor in
                 selectedColorHex = newColor.toHex()
                 themeManager.accentColor = newColor
-            }
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(Array(presetColorHexes.enumerated()), id: \.offset) { index, hex in
-                        let color = Color(hex: hex)
-                        let isSelected = selectedColorHex.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == hex.lowercased()
-                        Circle()
-                            .fill(color)
-                            .frame(width: 32, height: 32)
-                            .overlay(
-                                Circle()
-                                    .strokeBorder(
-                                        isSelected ? Color.primary : Color.clear,
-                                        lineWidth: 2.5
-                                    )
-                            )
-                            .overlay {
-                                if isSelected {
-                                    Circle()
-                                        .fill(.black.opacity(0.25))
-                                        .frame(width: 18, height: 18)
-                                        .overlay(
-                                            Image(systemName: "checkmark")
-                                                .font(.system(size: 9, weight: .bold))
-                                                .foregroundStyle(.white)
-                                        )
-                                        .transition(.scale(scale: 0.4).combined(with: .opacity))
-                                }
-                            }
-                            .onTapGesture {
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                    selectedColor = color
-                                    selectedColorHex = hex
-                                    themeManager.accentColor = color
-                                }
-                                SoundEffects.play(.tick)
-                                let impactFeedback = UIImpactFeedbackGenerator(style: .light)
-                                impactFeedback.impactOccurred()
-                            }
-                    }
-                }
-                .padding(.vertical, 2)
             }
         }
         .padding(.horizontal, 16)

@@ -43,6 +43,8 @@
 "appearance" = "Aspetto";
 "theme" = "Tema";
 "color" = "Colore";
+"apple_color_picker" = "Selettore colori Apple";
+"settings_color_picker_hint" = "Tocca per aprire %@";
 "icon" = "Icona";
 "language" = "Lingua";
 "general" = "Generale";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · circa %d connessioni in uso (almeno 2 MB per segmento)";
 "all_start" = "Avvia tutto";
 "no_downloads" = "Nessun download";
-"no_downloads_hint" = "Cerca un'app nello store o importa un IPA per iniziare";
-"no_downloads_action" = "Sfoglia lo store";
 
 "account" = "Account";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "File eliminato";
 "sign_history_install_self" = "Questo pacchetto ha lo stesso Bundle ID di questa app e non può essere installato qui. Condividilo invece.";
 "sign_history_delete_failed" = "Impossibile eliminare il pacchetto firmato.";
+"sign_history_select" = "Seleziona";
+"sign_history_delete_selected" = "Elimina %d selezionati";
+"sign_history_delete_selected_message" = "I pacchetti firmati selezionati e gli IPA originali conservati verranno rimossi. Questa operazione non può essere annullata.";
 "sign_target_watch" = "App Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Rimuovi app Watch";

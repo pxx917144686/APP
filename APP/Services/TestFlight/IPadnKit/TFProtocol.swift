@@ -54,6 +54,17 @@ public struct TFContext: Sendable {
             .flatMap { $0 as? [String: Any] }?.keys.sorted() ?? []
         return "context \(body.count) B · fields \(names.count) · udid \(hardware20.count * 2) hex · storefront \(storefront)"
     }
+
+    public func withStorefront(_ fullFront: String) -> TFContext {
+        let shortFront = fullFront.split(separator: ",").first.map(String.init) ?? fullFront
+        var object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:]
+        object["storeFrontIdentifier"] = shortFront
+        let rewritten = (try? JSONSerialization.data(withJSONObject: object)) ?? body
+        var rewrittenHeaders = headers
+        rewrittenHeaders["X-Apple-Store-Front"] = fullFront
+        return TFContext(body: rewritten, hardware20: hardware20, storefront: fullFront,
+                         headers: rewrittenHeaders, dsid: dsid, storeCookies: storeCookies)
+    }
 }
 
 public struct TFSession: Sendable {
@@ -61,21 +72,11 @@ public struct TFSession: Sendable {
     public let dsid: String
     public let account: String
     public let baseHeaders: [String: String]
-    public let storefrontOverride: String?
-    public init(id: String, dsid: String, account: String = "", baseHeaders: [String: String] = [:],
-                storefrontOverride: String? = nil) {
+    public init(id: String, dsid: String, account: String = "", baseHeaders: [String: String] = [:]) {
         self.id = id
         self.dsid = dsid
         self.account = account
         self.baseHeaders = baseHeaders
-        self.storefrontOverride = storefrontOverride
-    }
-
-    public var effectiveHeaders: [String: String] {
-        guard let storefrontOverride, !storefrontOverride.isEmpty else { return baseHeaders }
-        var headers = baseHeaders
-        headers["X-Apple-Store-Front"] = storefrontOverride
-        return headers
     }
 }
 

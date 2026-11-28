@@ -7,7 +7,7 @@ private final class TFZipHandle {
     var cNames: [UnsafeMutablePointer<CChar>?]
 
     init?(path: String) {
-        guard let archive = Archive(url: URL(fileURLWithPath: path), accessMode: .read) else { return nil }
+        guard let archive = try? Archive(url: URL(fileURLWithPath: path), accessMode: .read, pathEncoding: nil) else { return nil }
         self.archive = archive
         self.names = archive.map(\.path)
         self.cNames = names.map { strdup($0) }
@@ -98,10 +98,7 @@ public func tfAddSinf(_ ipa: UnsafePointer<CChar>?, _ entry: UnsafePointer<CChar
     let url = URL(fileURLWithPath: String(cString: ipa))
     let name = String(cString: entry)
     do {
-        guard var archive = Archive(url: url, accessMode: .update) else {
-            setZipError("cannot update archive")
-            return 0
-        }
+        let archive = try Archive(url: url, accessMode: .update)
         if let existing = archive[name] {
             try archive.remove(existing)
         }

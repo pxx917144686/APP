@@ -43,6 +43,8 @@
 "appearance" = "Penampilan";
 "theme" = "Tema";
 "color" = "Warna";
+"apple_color_picker" = "Pemilih Warna Apple";
+"settings_color_picker_hint" = "Ketik untuk membuka %@";
 "icon" = "Ikon";
 "language" = "Bahasa";
 "general" = "Umum";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · kira-kira %d sambungan digunakan (minimum 2 MB setiap segmen)";
 "all_start" = "Mula Semua";
 "no_downloads" = "Tiada Muat Turun";
-"no_downloads_hint" = "Cari aplikasi di kedai, atau import IPA untuk bermula";
-"no_downloads_action" = "Layari kedai";
 
 "account" = "Akaun";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Fail dipadam";
 "sign_history_install_self" = "Pakej ini mempunyai Bundle ID yang sama dengan apl ini dan tidak boleh dipasang di sini. Kongkikan sebaliknya.";
 "sign_history_delete_failed" = "Tidak dapat memadam pakej yang ditandatangani.";
+"sign_history_select" = "Pilih";
+"sign_history_delete_selected" = "Padam %d dipilih";
+"sign_history_delete_selected_message" = "Pakej bertandatangan yang dipilih dan IPA asal yang disimpan akan dibuang. Tindakan ini tidak boleh dibatalkan.";
 "sign_target_watch" = "Apl Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Alih Keluar Apl Watch";

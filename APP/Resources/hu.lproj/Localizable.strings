@@ -43,6 +43,8 @@
 "appearance" = "Megjelenés";
 "theme" = "Téma";
 "color" = "Szín";
+"apple_color_picker" = "Apple színválasztó";
+"settings_color_picker_hint" = "Koppintson a %@ megnyitásához";
 "icon" = "Ikon";
 "language" = "Nyelv";
 "general" = "Általános";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · körülbelül %d kapcsolat használatban (szegmensenként legalább 2 MB)";
 "all_start" = "Összes indítása";
 "no_downloads" = "Nincsenek letöltések";
-"no_downloads_hint" = "Keressen egy alkalmazást az áruházban, vagy importáljon egy IPA-t az induláshoz";
-"no_downloads_action" = "Áruház böngészése";
 
 "account" = "Fiók";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Fájl törölve";
 "sign_history_install_self" = "Ennek a csomagnak ugyanaz a Bundle ID-ja, mint ennek az alkalmazásnak, ezért itt nem telepíthető. Ehelyett ossza meg.";
 "sign_history_delete_failed" = "Az aláírt csomagot nem sikerült törölni.";
+"sign_history_select" = "Kiválasztás";
+"sign_history_delete_selected" = "%d kijelölt törlése";
+"sign_history_delete_selected_message" = "A kijelölt aláírt csomagok és a megőrzött eredeti IPA-k törlésre kerülnek. Ez a művelet nem vonható vissza.";
 "sign_target_watch" = "Watch-alkalmazás";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Watch-alkalmazás eltávolítása";

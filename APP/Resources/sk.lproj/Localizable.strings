@@ -43,6 +43,8 @@
 "appearance" = "Vzhľad";
 "theme" = "Téma";
 "color" = "Farba";
+"apple_color_picker" = "Apple výber farby";
+"settings_color_picker_hint" = "Klepnutím otvoríte %@";
 "icon" = "Ikona";
 "language" = "Jazyk";
 "general" = "Všeobecné";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · používa sa približne %d pripojení (minimálne 2 MB na segment)";
 "all_start" = "Všetko spustiť";
 "no_downloads" = "Žiadne sťahovania";
-"no_downloads_hint" = "Vyhľadajte aplikáciu v obchode alebo importujte IPA a začnite";
-"no_downloads_action" = "Prehliadať obchod";
 
 "account" = "Účet";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Súbor odstránený";
 "sign_history_install_self" = "Tento balík má rovnaké Bundle ID ako táto aplikácia a nemožno ho tu nainštalovať. Namiesto toho ho zdieľajte.";
 "sign_history_delete_failed" = "Podpísaný balík sa nepodarilo odstrániť.";
+"sign_history_select" = "Vybrať";
+"sign_history_delete_selected" = "Odstrániť %d vybraných";
+"sign_history_delete_selected_message" = "Vybrané podpísané balíčky a zachované pôvodné IPA sa odstránia. Túto akciu nie je možné vrátiť späť.";
 "sign_target_watch" = "Aplikácia Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Odstrániť aplikáciu Watch";

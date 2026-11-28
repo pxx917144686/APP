@@ -73,6 +73,7 @@ final class SourceBrowserService {
 
     private let directoryCache = LRUCache<String, [SourceEntry]>(capacity: 40)
     private let fileCache = LRUCache<String, SourceFile>(capacity: 20)
+    private var treeCache: [String: [SourceTreeItem]] = [:]
 
     private let decoder = JSONDecoder()
 
@@ -80,23 +81,15 @@ final class SourceBrowserService {
         let key = "\(ref)#\(path)"
         if !force {
             if let cached = directoryCache.value(forKey: key) { return cached }
-            if let disk = SourceDiskCache.shared.directory(key, maxAge: 600) {
+            if let disk = SourceDiskCache.shared.directory(key, maxAge: 3600) {
                 directoryCache[key] = disk
                 return disk
             }
         }
 
         do {
-            let url = Self.apiURL("contents/\(Self.encodedPath(path))", query: [URLQueryItem(name: "ref", value: ref)])
-            let data = try await request(url, accept: "application/vnd.github+json")
-            let items = try decoder.decode([GitHubContent].self, from: data)
-
-            let entries = items
-                .map { SourceEntry(path: $0.path, name: $0.name, isDirectory: $0.type == "dir", size: Int64($0.size)) }
-                .sorted { lhs, rhs in
-                    if lhs.isDirectory != rhs.isDirectory { return lhs.isDirectory }
-                    return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
-                }
+            let tree = try await fetchTree(ref: ref, force: force)
+            let entries = Self.entries(from: tree, at: path)
             directoryCache[key] = entries
             SourceDiskCache.shared.setDirectory(key, entries)
             return entries
@@ -119,28 +112,21 @@ final class SourceBrowserService {
         }
 
         do {
-            let url = Self.apiURL("contents/\(Self.encodedPath(path))", query: [URLQueryItem(name: "ref", value: ref)])
-            let data = try await request(url, accept: "application/vnd.github+json")
-            let content = try decoder.decode(GitHubContent.self, from: data)
-
-            let size = Int64(content.size)
+            let data = try await fetchRaw(path: path, ref: ref)
+            let size = Int64(data.count)
             let ext = (path as NSString).pathExtension.lowercased()
+            let sha = await self.sha(for: path, ref: ref)
             let file: SourceFile
 
-            if Self.imageExtensions.contains(ext) {
-                let payload = await contentPayload(for: content)
-                let image = UIImage(data: payload)
-                file = SourceFile(path: path, size: size, sha: content.sha,
-                                  text: nil, imageData: image == nil ? nil : payload, kind: .image)
+            if Self.imageExtensions.contains(ext), let image = UIImage(data: data) {
+                file = SourceFile(path: path, size: size, sha: sha,
+                                  text: nil, imageData: data, kind: .image)
+            } else if let text = Self.decodeText(data) {
+                file = SourceFile(path: path, size: size, sha: sha,
+                                  text: text, imageData: nil, kind: .text)
             } else {
-                let payload = await contentPayload(for: content)
-                if let text = Self.decodeText(payload) {
-                    file = SourceFile(path: path, size: size, sha: content.sha,
-                                      text: text, imageData: nil, kind: .text)
-                } else {
-                    file = SourceFile(path: path, size: size, sha: content.sha,
-                                      text: nil, imageData: nil, kind: .binary)
-                }
+                file = SourceFile(path: path, size: size, sha: sha,
+                                  text: nil, imageData: nil, kind: .binary)
             }
 
             fileCache[key] = file
@@ -179,32 +165,75 @@ final class SourceBrowserService {
         return "doc.text"
     }
 
-    private func contentPayload(for content: GitHubContent) async -> Data {
-        if let base64 = content.content?.replacingOccurrences(of: "\n", with: ""),
-           let decoded = Data(base64Encoded: base64) {
-            return decoded
-        }
-        guard let rawURL = content.downloadURL, let url = URL(string: rawURL) else { return Data() }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 20
-        request.setValue("application/vnd.github.raw", forHTTPHeaderField: "Accept")
-        if let (data, _) = try? await URLSession.shared.data(for: request) {
-            return data
-        }
-        return Data()
-    }
-
     static func decodeText(_ data: Data) -> String? {
         guard !data.isEmpty, data.firstIndex(of: 0) == nil else { return nil }
         return String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1)
     }
 
-    private func request(_ url: URL, accept: String) async throws -> Data {
+    private func sha(for path: String, ref: String) async -> String {
+        if let tree = treeCache[ref], let item = tree.first(where: { $0.path == path }) {
+            return item.sha ?? ""
+        }
+        if let disk = SourceDiskCache.shared.tree(ref, maxAge: 0, ignoreAge: true),
+           let item = disk.first(where: { $0.path == path }) {
+            return item.sha ?? ""
+        }
+        return ""
+    }
+
+    private func fetchTree(ref: String, force: Bool) async throws -> [SourceTreeItem] {
+        if !force, let cached = treeCache[ref] { return cached }
+
+        do {
+            let url = Self.apiURL("git/trees/\(Self.encodedPath(ref))", query: [
+                URLQueryItem(name: "recursive", value: "1")
+            ])
+            let data = try await apiRequest(url)
+            let response = try decoder.decode(GitHubTreeResponse.self, from: data)
+            let items = response.tree.map {
+                SourceTreeItem(path: $0.path, type: $0.type, size: $0.size, sha: $0.sha)
+            }
+            treeCache[ref] = items
+            SourceDiskCache.shared.setTree(ref, items)
+            return items
+        } catch {
+            if let stale = SourceDiskCache.shared.tree(ref, maxAge: 0, ignoreAge: true) {
+                treeCache[ref] = stale
+                return stale
+            }
+            throw error
+        }
+    }
+
+    private func fetchRaw(path: String, ref: String) async throws -> Data {
+        let encoded = Self.encodedPath(path)
+        let encodedRef = ref.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ref
+        let url = URL(string: "https://raw.githubusercontent.com/\(Self.repoOwner)/\(Self.repoName)/\(encodedRef)/\(encoded)")!
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 30
+        request.setValue("APP/\(Self.appVersion)", forHTTPHeaderField: "User-Agent")
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse else {
+            throw SourceBrowserError.unexpectedResponse
+        }
+        switch http.statusCode {
+        case 200:
+            return data
+        case 404:
+            throw SourceBrowserError.notFound
+        case 403, 429:
+            throw SourceBrowserError.rateLimited
+        case let code:
+            throw SourceBrowserError.http(code)
+        }
+    }
+
+    private func apiRequest(_ url: URL) async throws -> Data {
         var request = URLRequest(url: url)
         request.timeoutInterval = 20
-        request.setValue(accept, forHTTPHeaderField: "Accept")
-        request.setValue("APP/\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0")",
-                         forHTTPHeaderField: "User-Agent")
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        request.setValue("APP/\(Self.appVersion)", forHTTPHeaderField: "User-Agent")
 
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else {
@@ -219,6 +248,42 @@ final class SourceBrowserService {
             throw SourceBrowserError.notFound
         case let code:
             throw SourceBrowserError.http(code)
+        }
+    }
+
+    private static var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    }
+
+    private static func entries(from tree: [SourceTreeItem], at path: String) -> [SourceEntry] {
+        let prefix = path.isEmpty ? "" : path + "/"
+        var children: [String: SourceTreeItem] = [:]
+
+        for item in tree {
+            guard item.path.hasPrefix(prefix) else { continue }
+            let rest = String(item.path.dropFirst(prefix.count))
+            guard !rest.isEmpty else { continue }
+            let parts = rest.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: true)
+            guard let name = parts.first else { continue }
+            let childPath = prefix + name
+            let isDir = parts.count > 1 || item.type == "tree"
+            if children[childPath] == nil || !isDir {
+                children[childPath] = SourceTreeItem(
+                    path: childPath,
+                    type: isDir ? "tree" : item.type,
+                    size: isDir ? nil : item.size,
+                    sha: isDir ? nil : item.sha
+                )
+            }
+        }
+
+        return children.values.map {
+            SourceEntry(path: $0.path, name: ($0.path as NSString).lastPathComponent,
+                        isDirectory: $0.type == "tree", size: Int64($0.size ?? 0))
+        }
+        .sorted { lhs, rhs in
+            if lhs.isDirectory != rhs.isDirectory { return lhs.isDirectory }
+            return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
         }
     }
 
@@ -238,9 +303,28 @@ final class SourceBrowserService {
     }
 }
 
+struct SourceTreeItem: Sendable, Codable {
+    let path: String
+    let type: String
+    let size: Int?
+    let sha: String?
+}
+
+private struct GitHubTreeResponse: Decodable {
+    let tree: [GitHubTreeItem]
+}
+
+private struct GitHubTreeItem: Decodable {
+    let path: String
+    let type: String
+    let size: Int?
+    let sha: String?
+}
+
 private struct DiskCacheEnvelope: Codable {
     var directories: [String: TimedDirectory] = [:]
     var files: [String: TimedFile] = [:]
+    var trees: [String: TimedTree] = [:]
 }
 
 private struct TimedDirectory: Codable {
@@ -250,6 +334,11 @@ private struct TimedDirectory: Codable {
 
 private struct TimedFile: Codable {
     let value: SourceFile
+    let savedAt: Date
+}
+
+private struct TimedTree: Codable {
+    let value: [SourceTreeItem]
     let savedAt: Date
 }
 
@@ -297,19 +386,14 @@ final class SourceDiskCache {
         envelope.files[key] = TimedFile(value: value, savedAt: Date())
         save()
     }
-}
 
-private struct GitHubContent: Decodable {
-    let name: String
-    let path: String
-    let type: String
-    let size: Int
-    let sha: String
-    let content: String?
-    let downloadURL: String?
+    func tree(_ ref: String, maxAge: TimeInterval, ignoreAge: Bool = false) -> [SourceTreeItem]? {
+        guard let hit = envelope.trees[ref], ignoreAge || Date().timeIntervalSince(hit.savedAt) < maxAge else { return nil }
+        return hit.value
+    }
 
-    enum CodingKeys: String, CodingKey {
-        case name, path, type, size, sha, content
-        case downloadURL = "download_url"
+    func setTree(_ ref: String, _ value: [SourceTreeItem]) {
+        envelope.trees[ref] = TimedTree(value: value, savedAt: Date())
+        save()
     }
 }

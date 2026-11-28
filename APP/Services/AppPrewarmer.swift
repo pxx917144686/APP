@@ -19,5 +19,6 @@ enum AppPrewarmer {
             return URL(string: raw)
         }
         ImageLoader.shared.prefetch(iconURLs)
+        PrefetchService.shared.prefetch([WebCacheManager.appsURL])
     }
 }

@@ -43,6 +43,8 @@
 "appearance" = "Εμφάνιση";
 "theme" = "Θέμα";
 "color" = "Χρώμα";
+"apple_color_picker" = "Επιλογέας χρωμάτων Apple";
+"settings_color_picker_hint" = "Πατήστε για άνοιγμα %@";
 "icon" = "Εικονίδιο";
 "language" = "Γλώσσα";
 "general" = "Γενικά";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · περίπου %d συνδέσεις σε χρήση (ελάχιστο 2 MB ανά τμήμα)";
 "all_start" = "Εκκίνηση όλων";
 "no_downloads" = "Χωρίς λήψεις";
-"no_downloads_hint" = "Αναζητήστε μια εφαρμογή στο κατάστημα ή εισαγάγετε ένα IPA για να ξεκινήσετε";
-"no_downloads_action" = "Περιήγηση στο κατάστημα";
 
 "account" = "Λογαριασμός";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Το αρχείο διαγράφηκε";
 "sign_history_install_self" = "Αυτό το πακέτο έχει το ίδιο Bundle ID με αυτή την εφαρμογή και δεν μπορεί να εγκατασταθεί εδώ. Κοινοποιήστε το αντί αυτού.";
 "sign_history_delete_failed" = "Δεν ήταν δυνατή η διαγραφή του υπογεγραμμένου πακέτου.";
+"sign_history_select" = "Επιλογή";
+"sign_history_delete_selected" = "Διαγραφή %d επιλεγμένων";
+"sign_history_delete_selected_message" = "Τα επιλεγμένα υπογεγραμμένα πακέτα και τα διατηρημένα αρχικά IPA θα αφαιρεθούν. Αυτό δεν μπορεί να αναιρεθεί.";
 "sign_target_watch" = "Εφαρμογή Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Αφαίρεση Εφαρμογής Watch";

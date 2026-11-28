@@ -43,6 +43,8 @@
 "appearance" = "Tampilan";
 "theme" = "Tema";
 "color" = "Warna";
+"apple_color_picker" = "Pemilih Warna Apple";
+"settings_color_picker_hint" = "Ketuk untuk membuka %@";
 "icon" = "Ikon";
 "language" = "Bahasa";
 "general" = "Umum";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · sekitar %d koneksi digunakan (minimal 2 MB per segmen)";
 "all_start" = "Mulai Semua";
 "no_downloads" = "Tidak Ada Unduhan";
-"no_downloads_hint" = "Cari aplikasi di toko, atau impor IPA untuk memulai";
-"no_downloads_action" = "Jelajahi toko";
 
 "account" = "Akun";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Berkas dihapus";
 "sign_history_install_self" = "Paket ini memiliki Bundle ID yang sama dengan aplikasi ini dan tidak dapat diinstal di sini. Bagikan saja.";
 "sign_history_delete_failed" = "Tidak dapat menghapus paket yang ditandatangani.";
+"sign_history_select" = "Pilih";
+"sign_history_delete_selected" = "Hapus %d yang dipilih";
+"sign_history_delete_selected_message" = "Paket bertanda tangan yang dipilih dan IPA asli yang disimpan akan dihapus. Tindakan ini tidak dapat dibatalkan.";
 "sign_target_watch" = "Aplikasi Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Hapus Aplikasi Watch";

@@ -43,6 +43,8 @@
 "appearance" = "Aparença";
 "theme" = "Tema";
 "color" = "Color";
+"apple_color_picker" = "Selector de colors d’Apple";
+"settings_color_picker_hint" = "Toca per obrir %@";
 "icon" = "Icona";
 "language" = "Idioma";
 "general" = "General";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · unes %d connexions en ús (mínim 2 MB per segment)";
 "all_start" = "Inicia-ho tot";
 "no_downloads" = "Sense baixades";
-"no_downloads_hint" = "Cerca una app a la botiga o importa un IPA per començar";
-"no_downloads_action" = "Explora la botiga";
 
 "account" = "Compte";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Fitxer suprimit";
 "sign_history_install_self" = "Aquest paquet té el mateix Bundle ID que aquesta app i no es pot instal·lar aquí. Comparteix-lo en lloc d'instal·lar-lo.";
 "sign_history_delete_failed" = "No s'ha pogut suprimir el paquet signat.";
+"sign_history_select" = "Selecciona";
+"sign_history_delete_selected" = "Suprimeix %d elements seleccionats";
+"sign_history_delete_selected_message" = "Els paquets signats seleccionats i els IPA originals conservats s'eliminaran. Això no es pot desfer.";
 "sign_target_watch" = "App de Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Elimina l'app de Watch";

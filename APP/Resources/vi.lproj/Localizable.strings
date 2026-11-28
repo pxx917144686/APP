@@ -43,6 +43,8 @@
 "appearance" = "Giao diện";
 "theme" = "Chủ đề";
 "color" = "Màu sắc";
+"apple_color_picker" = "Bộ chọn màu Apple";
+"settings_color_picker_hint" = "Nhấn để mở %@";
 "icon" = "Biểu tượng";
 "language" = "Ngôn ngữ";
 "general" = "Chung";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · đang dùng khoảng %d kết nối (mỗi phân đoạn tối thiểu 2 MB)";
 "all_start" = "Bắt đầu tất cả";
 "no_downloads" = "Không có tải xuống";
-"no_downloads_hint" = "Tìm ứng dụng trong cửa hàng hoặc nhập IPA để bắt đầu";
-"no_downloads_action" = "Duyệt cửa hàng";
 
 "account" = "Tài khoản";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Tệp đã bị xóa";
 "sign_history_install_self" = "Gói này có cùng Bundle ID với ứng dụng này nên không thể cài tại đây. Hãy chia sẻ thay thế.";
 "sign_history_delete_failed" = "Không xóa được gói đã ký.";
+"sign_history_select" = "Chọn";
+"sign_history_delete_selected" = "Xóa %d mục đã chọn";
+"sign_history_delete_selected_message" = "Các gói đã ký được chọn và IPA gốc đã lưu sẽ bị xóa. Không thể hoàn tác thao tác này.";
 "sign_target_watch" = "Ứng dụng Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Xóa ứng dụng Watch";

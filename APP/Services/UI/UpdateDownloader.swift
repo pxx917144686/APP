@@ -152,6 +152,7 @@ final class UpdateDownloader: ObservableObject {
         phase = .preparing
 
         incrementalTask = Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
             do {
                 let plan = try await IncrementalIPAUpdater.makePlan(
                     baseURL: baseURL,
@@ -161,7 +162,6 @@ final class UpdateDownloader: ObservableObject {
                 )
                 try Task.checkCancellation()
                 await MainActor.run {
-                    guard let self else { return }
                     self.totalBytes = plan.downloadBytes
                     self.downloadedBytes = 0
                     self.phase = .downloading(0)
@@ -174,7 +174,7 @@ final class UpdateDownloader: ObservableObject {
                     session: session
                 ) { fraction in
                     Task { @MainActor in
-                        guard let self, self.isIncremental else { return }
+                        guard self.isIncremental else { return }
                         guard case .downloading = self.phase else { return }
                         self.phase = .downloading(fraction)
                         self.downloadedBytes = Int64(Double(plan.downloadBytes) * fraction)
@@ -182,7 +182,6 @@ final class UpdateDownloader: ObservableObject {
                 }
                 try Task.checkCancellation()
                 await MainActor.run {
-                    guard let self else { return }
                     self.phase = .finished(target)
                     self.incrementalTask = nil
                     self.session?.finishTasksAndInvalidate()
@@ -191,7 +190,6 @@ final class UpdateDownloader: ObservableObject {
             } catch {
                 if error is CancellationError || Task.isCancelled { return }
                 await MainActor.run {
-                    guard let self else { return }
                     self.incrementalTask = nil
                     self.session?.invalidateAndCancel()
                     self.session = nil

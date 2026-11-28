@@ -43,6 +43,8 @@
 "appearance" = "Aspect";
 "theme" = "Temă";
 "color" = "Culoare";
+"apple_color_picker" = "Selectorul de culori Apple";
+"settings_color_picker_hint" = "Atingeți pentru a deschide %@";
 "icon" = "Pictogramă";
 "language" = "Limbă";
 "general" = "General";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · circa %d conexiuni în uz (minimum 2 MB pe segment)";
 "all_start" = "Pornește toate";
 "no_downloads" = "Fără descărcări";
-"no_downloads_hint" = "Caută o aplicație în magazin sau importă un IPA pentru a începe";
-"no_downloads_action" = "Explorează magazinul";
 
 "account" = "Cont";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Fișier șters";
 "sign_history_install_self" = "Acest pachet are același Bundle ID ca această aplicație și nu poate fi instalat aici. Partajați-l în schimb.";
 "sign_history_delete_failed" = "Nu s-a putut șterge pachetul semnat.";
+"sign_history_select" = "Selectează";
+"sign_history_delete_selected" = "Șterge %d selectate";
+"sign_history_delete_selected_message" = "Pachetele semnate selectate și IPA-urile originale păstrate vor fi eliminate. Această acțiune nu poate fi anulată.";
 "sign_target_watch" = "Aplicație Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Elimină aplicația Watch";

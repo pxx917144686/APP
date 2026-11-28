@@ -43,6 +43,8 @@
 "appearance" = "Ulkoasu";
 "theme" = "Teema";
 "color" = "Väri";
+"apple_color_picker" = "Apple-värivalitsin";
+"settings_color_picker_hint" = "Napauta avataksesi %@";
 "icon" = "Kuvake";
 "language" = "Kieli";
 "general" = "Yleinen";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · käytössä noin %d yhteyttä (vähintään 2 MB per osa)";
 "all_start" = "Käynnistä kaikki";
 "no_downloads" = "Ei latauksia";
-"no_downloads_hint" = "Hae sovellus kaupasta tai tuo IPA aloittaaksesi";
-"no_downloads_action" = "Selaa kauppaa";
 
 "account" = "Tili";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "Tiedosto poistettu";
 "sign_history_install_self" = "Tällä paketilla on sama Bundle ID kuin tällä sovelluksella, eikä sitä voi asentaa tähän. Jaa se sen sijaan.";
 "sign_history_delete_failed" = "Allekirjoitettua pakettia ei voitu poistaa.";
+"sign_history_select" = "Valitse";
+"sign_history_delete_selected" = "Poista %d valittua";
+"sign_history_delete_selected_message" = "Valitut allekirjoitetut paketit ja säilytetyt alkuperäiset IPA-tiedostot poistetaan. Tätä ei voi perua.";
 "sign_target_watch" = "Watch-sovellus";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Poista Watch-sovellus";

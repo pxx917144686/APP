@@ -255,8 +255,6 @@
     if (!/^[0-9A-F]{12}$/.test(normalizedGuid)) {
       throw new TypeError("kbsync GUID must contain exactly six hexadecimal bytes");
     }
-    // Decimal strings and BigInts preserve the full uint64 DSID. A Number
-    // is accepted only when JavaScript has represented it without rounding.
     if (typeof dsid === "number" && !Number.isSafeInteger(dsid)) {
       throw new TypeError("DSID numbers must be safe integers; use a decimal string for larger values");
     }
@@ -423,9 +421,6 @@
     return currentSigner.sign(bodyBase64);
   }
 
-  // Compatibility/control path matching the original one-shot ordering:
-  // setup completion and body signing happen inside one Go/WASM call, then
-  // the signer state is destroyed immediately.
   function sapSignOnce(guid, bodyBase64, options) {
     return (async () => {
       if (typeof bodyBase64 !== "string" || bodyBase64.length === 0) {
@@ -741,7 +736,6 @@
     engine.mem_map(shimAddr, shimBytes, mod.PROT_ALL);
     engine.mem_map(heapAddr, heapBytes, mod.PROT_ALL);
 
-    // Expand temporary frame capacity after mem_map triggers guest context initialization.
     const handleVal = mod.getValue(engine.handle_ptr, "*");
     const cpuVal = mod.getValue(handleVal + 432, "*");
     const ctxVal = mod.getValue(handleVal + 452, "*");
@@ -1133,7 +1127,6 @@
     function invoke(symbolName, ...args) {
       const fnAddr = serviceModule.exports.get(symbolName);
       if (!fnAddr) throw new Error("Missing Store symbol: " + symbolName);
-      // System V AMD64 ABI requires (RSP + 8) % 16 === 0 upon function entry.
       const rsp = stackAddr + stackBytes - 0x1008;
       const frame = new Uint8Array(8 + Math.max(0, args.length - 6) * 8);
       const frameView = new DataView(frame.buffer);

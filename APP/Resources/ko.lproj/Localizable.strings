@@ -43,6 +43,8 @@
 "appearance" = "디스플레이";
 "theme" = "테마";
 "color" = "색상";
+"apple_color_picker" = "Apple 색상 선택기";
+"settings_color_picker_hint" = "탭하여 %@ 열기";
 "icon" = "아이콘";
 "language" = "언어";
 "general" = "일반";
@@ -121,8 +123,6 @@
 "download_connections_effective" = "%@ · 실제 사용 연결 약 %d개(세그먼트당 최소 2 MB)";
 "all_start" = "전체 시작";
 "no_downloads" = "다운로드 없음";
-"no_downloads_hint" = "스토어에서 앱을 검색하거나 IPA를 가져와서 시작하세요";
-"no_downloads_action" = "스토어 둘러보기";
 
 "account" = "계정";
 "apple_id" = "Apple ID";
@@ -928,6 +928,9 @@
 "sign_history_file_missing" = "파일 삭제됨";
 "sign_history_install_self" = "이 패키지는 이 앱과 Bundle ID가 같아 여기에 설치할 수 없습니다. 공유해 주세요.";
 "sign_history_delete_failed" = "서명된 패키지를 삭제하지 못했습니다.";
+"sign_history_select" = "선택";
+"sign_history_delete_selected" = "선택한 %d개 삭제";
+"sign_history_delete_selected_message" = "선택한 서명된 패키지와 보관된 원본 IPA가 삭제됩니다. 이 작업은 취소할 수 없습니다.";
 "sign_target_watch" = "Watch 앱";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Watch 앱 제거";

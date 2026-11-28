@@ -43,6 +43,8 @@
 "appearance" = "รูปแบบการแสดงผล";
 "theme" = "ธีม";
 "color" = "สี";
+"apple_color_picker" = "เครื่องเลือกสีของ Apple";
+"settings_color_picker_hint" = "แตะเพื่อเปิด %@";
 "icon" = "ไอคอน";
 "language" = "ภาษา";
 "general" = "ทั่วไป";
@@ -110,8 +112,6 @@
 "download_connections_effective" = "%@ · ใช้งานประมาณ %d การเชื่อมต่อ (แต่ละส่วนอย่างน้อย 2 MB)";
 "all_start" = "เริ่มทั้งหมด";
 "no_downloads" = "ไม่มีดาวน์โหลด";
-"no_downloads_hint" = "ค้นหาแอปในร้านค้า หรือนำเข้า IPA เพื่อเริ่มต้น";
-"no_downloads_action" = "เลือกดูร้านค้า";
 
 "account" = "บัญชี";
 "apple_id" = "Apple ID";
@@ -929,6 +929,9 @@
 "sign_history_file_missing" = "ไฟล์ถูกลบแล้ว";
 "sign_history_install_self" = "แพ็กเกจนี้มี Bundle ID เดียวกับแอปนี้ จึงติดตั้งที่นี่ไม่ได้ โปรดแชร์แทน";
 "sign_history_delete_failed" = "ลบแพ็กเกจที่ลงนามแล้วไม่สำเร็จ";
+"sign_history_select" = "เลือก";
+"sign_history_delete_selected" = "ลบ %d รายการที่เลือก";
+"sign_history_delete_selected_message" = "แพ็กเกจที่เซ็นชื่อที่เลือกและ IPA ต้นฉบับที่เก็บไว้จะถูกลบ ไม่สามารถย้อนกลับได้";
 "sign_target_watch" = "แอป Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "ลบแอป Watch";

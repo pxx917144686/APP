@@ -5,6 +5,7 @@ import Foundation
 @MainActor
 class WebCacheManager: ObservableObject, @unchecked Sendable {
     static let shared = WebCacheManager()
+    static let appsURL = URL(string: "https://departures.to/apps")!
 
     private let cacheDirectory: URL
     private let cacheExpirationTime: TimeInterval = 30 * 60
@@ -87,11 +88,12 @@ struct TFAppsView: View {
     @State private var errorMessage: String?
     @State private var adBlockCount = 0
     @State private var hasCachedContent = false
-    private let url = URL(string: "https://departures.to/apps")!
+    private let url = WebCacheManager.appsURL
     private let cacheManager = WebCacheManager.shared
 
     var body: some View {
-        ZStack {
+        let preparedWebView = PrerenderWarmer.shared.takePreparedWebView(for: url)
+        return ZStack {
             if let errorMessage = errorMessage {
                 VStack(spacing: 20) {
                     Spacer()
@@ -117,6 +119,7 @@ struct TFAppsView: View {
             } else {
                 WebViewRepresentable(
                     url: url,
+                    preparedWebView: preparedWebView,
                     isLoading: $isLoading,
                     errorMessage: $errorMessage,
                     webView: $webView,
@@ -143,12 +146,15 @@ struct TFAppsView: View {
         }
         .onAppear {
             hasCachedContent = cacheManager.isCacheValid(for: url)
+            PrefetchService.shared.bumpPriorityAheadOfImminentNavigation(for: url)
+            PrefetchService.shared.prefetch([url], plannedMaxPreloadingType: .kPrerender)
         }
     }
 }
 
 struct WebViewRepresentable: UIViewRepresentable {
     let url: URL
+    let preparedWebView: WKWebView?
     @Binding var isLoading: Bool
     @Binding var errorMessage: String?
     @Binding var webView: WKWebView?
@@ -156,6 +162,20 @@ struct WebViewRepresentable: UIViewRepresentable {
     @Binding var hasCachedContent: Bool
 
     func makeUIView(context: Context) -> WKWebView {
+        if let preparedWebView {
+            preparedWebView.navigationDelegate = context.coordinator
+            preparedWebView.allowsBackForwardNavigationGestures = true
+            preparedWebView.isOpaque = false
+            preparedWebView.backgroundColor = UIColor.systemBackground
+            preparedWebView.isHidden = false
+            DispatchQueue.main.async {
+                self.webView = preparedWebView
+                self.isLoading = false
+                self.hasCachedContent = true
+            }
+            return preparedWebView
+        }
+
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
@@ -234,8 +254,15 @@ struct WebViewRepresentable: UIViewRepresentable {
     """
 
     func updateUIView(_ webView: WKWebView, context: Context) {
+        guard preparedWebView == nil else { return }
         guard webView.url == nil else { return }
-        if let cachedContent = WebCacheManager.shared.getCachedContent(for: url) {
+        if let prefetchedContent = PrefetchService.shared.take(url) {
+            WebCacheManager.shared.saveCachedContent(prefetchedContent, for: url)
+            DispatchQueue.main.async {
+                self.hasCachedContent = true
+            }
+            webView.loadHTMLString(prefetchedContent, baseURL: url)
+        } else if let cachedContent = WebCacheManager.shared.getCachedContent(for: url) {
             DispatchQueue.main.async {
                 self.hasCachedContent = true
             }
@@ -269,6 +296,7 @@ struct WebViewRepresentable: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
             DispatchQueue.main.async {
+                PrefetchService.shared.cancelUnrelatedPrefetchForNavigation()
                 self.parent.isLoading = true
                 self.parent.errorMessage = nil
             }

@@ -776,7 +776,7 @@ public enum TFAPI {
         log(summary)
 
         let (data, response) = try await send(request)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+        let status = response.statusCode
         guard (200..<300).contains(status) else {
             let text = String(decoding: data.prefix(200), as: UTF8.self)
             if status == 404 || status == 410 {
@@ -802,7 +802,7 @@ public enum TFAPI {
         request.setValue(digest(sessionID: session.id, requestID: requestID, dsid: session.dsid),
                          forHTTPHeaderField: "X-Session-Digest")
         for key in ["X-Apple-AMD-M", "X-Apple-Store-Front", "X-Apple-Device-Model", "X-Apple-TA-Device"] {
-            if let value = session.effectiveHeaders[key] { request.setValue(value, forHTTPHeaderField: key) }
+            if let value = session.baseHeaders[key] { request.setValue(value, forHTTPHeaderField: key) }
         }
         log("GET " + (request.url?.absoluteString ?? path) + " · digest ok · req "
             + String(requestID.count) + " hex")
