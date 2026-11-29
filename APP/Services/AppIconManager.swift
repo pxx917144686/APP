@@ -33,6 +33,9 @@ final class AppIconManager: NSObject {
             }
 
             if UIApplication.shared.supportsAlternateIcons {
+                if self.applyAlternateIconSilently(iconName, completion: completion) {
+                    return
+                }
                 UIApplication.shared.setAlternateIconName(iconName) { error in
                     if let error = error {
                         DispatchQueue.main.async {
@@ -50,6 +53,32 @@ final class AppIconManager: NSObject {
                 completion?(false, error)
             }
         }
+    }
+
+    private func applyAlternateIconSilently(
+        _ iconName: String?,
+        completion: ((Bool, Error?) -> Void)?
+    ) -> Bool {
+        let selector = NSSelectorFromString("_setAlternateIconName:completionHandler:")
+        guard UIApplication.shared.responds(to: selector) else { return false }
+
+        let handler: @convention(block) (NSError?) -> Void = { error in
+            DispatchQueue.main.async {
+                if let error = error {
+                    completion?(false, error)
+                } else {
+                    UserDefaults.standard.set(iconName, forKey: "APP.currentAlternateIconName")
+                    completion?(true, nil)
+                }
+            }
+        }
+
+        _ = UIApplication.shared.perform(
+            selector,
+            with: iconName,
+            with: unsafeBitCast(handler, to: AnyObject.self)
+        )
+        return true
     }
 
     private var iconBackupDirectory: URL {

@@ -296,10 +296,6 @@ struct SearchView: SwiftUI.View {
 
                 VStack(spacing: 0) {
 
-                    modernSearchBar
-                        .padding(.horizontal, 16)
-                        .background(.ultraThinMaterial)
-
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack(spacing: 0) {
                             searchResultsSection
@@ -321,6 +317,20 @@ struct SearchView: SwiftUI.View {
                         if !searchKey.isEmpty {
                             await performSearch()
                         }
+                    }
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        modernSearchBar
+                            .padding(.horizontal, 16)
+                            .background {
+                                Rectangle()
+                                    .fill(.ultraThinMaterial)
+                                    .ignoresSafeArea(edges: .top)
+                            }
+                            .overlay(alignment: .bottom) {
+                                Rectangle()
+                                    .fill(themeManager.hairline(0.12))
+                                    .frame(height: 0.5)
+                            }
                     }
                 }
             }

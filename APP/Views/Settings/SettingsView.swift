@@ -11,10 +11,9 @@ struct SettingsView: View {
 
     @AppStorage("APP.userTintColor") private var selectedColorHex: String = "#007AFF"
     @ObservedObject private var updateChecker = UpdateChecker.shared
-    @State private var showingIconSuccess = false
-    @State private var isIconLoading = false
     @State private var showingIconError = false
     @State private var iconErrorMessage = ""
+    @State private var pendingIconID: String?
     @State private var showAccountSheet = false
     @State private var showUpdateSheet = false
     @State private var cachedIcons: [AltIcon] = []
@@ -106,12 +105,7 @@ struct SettingsView: View {
             .onAppear {
                 currentIcon = AppIconManager.shared.currentAlternateIconName
                 if cachedIcons.isEmpty {
-                    let icons = AppIconView.getAllIconsFromFolder()
-                    cachedIcons = icons.sorted { icon1, icon2 in
-                        if icon1.key == "app" { return true }
-                        if icon2.key == "app" { return false }
-                        return icon1.key ?? "" < icon2.key ?? ""
-                    }
+                    cachedIcons = AppIconView.getAllIconsFromFolder()
                 }
             }
             .onChange(of: selectedColorHex) { _, newValue in
@@ -129,9 +123,6 @@ struct SettingsView: View {
             .sheet(isPresented: $showUpdateSheet) {
                 UpdateSheet(checker: updateChecker)
                     .environmentObject(themeManager)
-            }
-            .alert("icon_set_success".localized, isPresented: $showingIconSuccess) {
-                Button("ok".localized, role: .cancel) { }
             }
             .alert("icon_set_failed".localized, isPresented: $showingIconError) {
                 Button("ok".localized, role: .cancel) { }
@@ -1117,17 +1108,19 @@ extension SettingsView {
 
     @ViewBuilder
     private func iconItem(icon: AltIcon) -> some View {
+        let isSelected = icon.key == nil ? currentIcon == nil : currentIcon == icon.key
+        let isPending = pendingIconID == icon.id
+
         Button {
-            isIconLoading = true
+            guard !isSelected, pendingIconID == nil else { return }
+            pendingIconID = icon.id
 
-            let iconNameToSet = icon.key == "app" ? nil : icon.key
-
-            AppIconManager.shared.setAlternateIconName(iconNameToSet) { success, error in
+            AppIconManager.shared.setAlternateIconName(icon.key) { success, error in
                 DispatchQueue.main.async {
-                    isIconLoading = false
-                    currentIcon = AppIconManager.shared.currentAlternateIconName
+                    pendingIconID = nil
                     if success {
-                        showingIconSuccess = true
+                        currentIcon = AppIconManager.shared.currentAlternateIconName
+                        UINotificationFeedbackGenerator().notificationOccurred(.success)
                     } else {
                         iconErrorMessage = error?.localizedDescription ?? "icon_set_failed_desc".localized
                         showingIconError = true
@@ -1135,17 +1128,33 @@ extension SettingsView {
                 }
             }
         } label: {
-            VStack(alignment: .center, spacing: 6) {
-                ZStack {
-                    Image(uiImage: icon.image)
-                        .appIconStyle()
+            ZStack(alignment: .bottomTrailing) {
+                Image(uiImage: icon.image)
+                    .appIconStyle()
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14.3, style: .continuous)
+                            .stroke(isSelected ? themeManager.accentColor : Color.clear, lineWidth: 2.5)
+                    )
+                    .opacity(isPending ? 0.45 : 1)
+
+                if isPending {
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .frame(width: 64, height: 64)
+                }
+
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 20, weight: .bold))
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(Color.white, themeManager.accentColor)
+                        .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                        .offset(x: 4, y: 4)
                 }
             }
-            .padding(.vertical, 4)
+            .padding(6)
             .contentShape(Rectangle())
         }
         .buttonStyle(ScaleButtonStyle())
-        .disabled(isIconLoading)
-        .opacity(isIconLoading ? 0.5 : 1)
     }
 }

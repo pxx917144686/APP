@@ -88,6 +88,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         var finished = false
         var lastDataAt = Date()
         var lastResumeWriteAt = Date.distantPast
+        var lastResumeWriteBytes: Int64 = 0
         var stallTimer: DispatchSourceTimer?
         var lastProgressAt: Date?
         var onProgress: ProgressHandler
@@ -490,8 +491,10 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
                 state.lastProgressAt = now
                 shouldReport = true
                 activeConnections = state.segments.filter { !$0.finished && $0.activeTask != nil }.count
-                if state.rangeSupported, now.timeIntervalSince(state.lastResumeWriteAt) >= 1.0 {
+                let byteThreshold = totalReceived - state.lastResumeWriteBytes >= 4 * 1024 * 1024
+                if state.rangeSupported, byteThreshold || now.timeIntervalSince(state.lastResumeWriteAt) >= 1.0 {
                     state.lastResumeWriteAt = now
+                    state.lastResumeWriteBytes = totalReceived
                     Self.writeResumeState(tempFileURL: state.tempFileURL, url: state.url, totalSize: state.totalSize, segments: state.segments)
                 }
             }

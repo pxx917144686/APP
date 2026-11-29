@@ -18,6 +18,7 @@ enum PayloadPatcher {
         case applyFailed(String)
         case repackFailed
         case notEnoughSpace
+        case blobCorrupt
 
         var errorDescription: String? {
             switch self {
@@ -29,6 +30,7 @@ enum PayloadPatcher {
             case .applyFailed(let path): return "补丁应用失败 \(path)"
             case .repackFailed: return "安装包重建失败"
             case .notEnoughSpace: return "可用空间不足"
+            case .blobCorrupt: return "补丁数据损坏"
             }
         }
     }
@@ -53,8 +55,28 @@ enum PayloadPatcher {
         defer { try? fm.removeItem(at: work) }
 
         let free = (try? fm.attributesOfFileSystem(forPath: work.path))?[.systemFreeSize] as? NSNumber
-        guard (free?.int64Value ?? 0) > manifest.baseSize * 3 else {
+        let expandedPayload = manifest.compression == PatchManifest.Compression.deflate
+            ? (manifest.rawBlobSize ?? 0)
+            : 0
+        guard (free?.int64Value ?? 0) > manifest.baseSize * 3 + expandedPayload else {
             throw PatchError.notEnoughSpace
+        }
+
+        let payloadBlob: URL
+        if manifest.compression == PatchManifest.Compression.deflate {
+            let expanded = work.appendingPathComponent("payload.bin")
+            do {
+                try FileDelta.Deflate.decompress(file: blob, to: expanded)
+            } catch {
+                throw PatchError.blobCorrupt
+            }
+            if let expected = manifest.rawBlobSize {
+                let size = ((try? fm.attributesOfItem(atPath: expanded.path))?[.size] as? NSNumber)?.int64Value ?? -1
+                guard size == expected else { throw PatchError.blobCorrupt }
+            }
+            payloadBlob = expanded
+        } else {
+            payloadBlob = blob
         }
 
         do {
@@ -94,7 +116,7 @@ enum PayloadPatcher {
                 }
                 do {
                     try FileDelta.apply(
-                        blob: blob,
+                        blob: payloadBlob,
                         offset: item.offset,
                         length: item.length,
                         base: baseFile,
@@ -108,7 +130,7 @@ enum PayloadPatcher {
             case PatchManifest.Op.add:
                 do {
                     try FileDelta.apply(
-                        blob: blob,
+                        blob: payloadBlob,
                         offset: item.offset,
                         length: item.length,
                         base: nil,
