@@ -1,4 +1,4 @@
-"tab_settings" = "Настройки";
+﻿"tab_settings" = "Настройки";
 "tab_downloads" = "Загрузки";
 "tab_search" = "Поиск";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Этот профиль не соответствует выбранному сертификату.";
 "sign_extension_follow_hint" = "ID расширений следуют основному Bundle ID. Расширения с собственным App ID или профилем настраиваются в разделе «Сертификаты и профили расширений».";
 "sign_certificate_id" = "ID сертификата";
-"sign_certificate_id_hint" = "То же значение, что и Bundle ID. Введите App ID из сертификата/профиля или заполните его из выбранного профиля.";
+"sign_certificate_id_hint" = "Введите App ID из сертификата/профиля или заполните его из выбранного профиля.";
 "sign_fill_from_profile" = "Заполнить из профиля";
 "sign_certificate_id_wildcard" = "Это wildcard-профиль. Введите конкретный App ID вручную.";
 "testflight_title" = "Загрузки TestFlight";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Путь не найден (возможно, удалён)";
 
 "zip_err_zip32_overflow" = "IPA превышает лимит ZIP32 в 4 ГБ";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Не подписано";
+"sign_pane_signed" = "Подписано";
+"sign_pane_plugins" = "Плагины";
+
+/* Signing app customization */
+"sign_customize_section" = "Настройка приложения";
+"sign_customize_icon" = "Своя иконка";
+"sign_customize_icon_hint" = "Заменяет иконку на домашнем экране. PNG/JPG, все размеры создаются автоматически.";
+"sign_customize_icon_photos" = "Фото";
+"sign_customize_icon_files" = "Файлы";
+"sign_customize_icon_clear" = "Удалить";
+"sign_customize_icon_failed" = "Не удалось прочитать изображение.";
+"sign_customize_appearance" = "Оформление";
+"sign_customize_appearance_system" = "Система";
+"sign_customize_appearance_light" = "Светлое";
+"sign_customize_appearance_dark" = "Тёмное";
+"sign_customize_min_os" = "Минимальная версия iOS";
+"sign_customize_min_os_keep" = "Не менять";
+"sign_customize_file_sharing" = "Общий доступ к файлам";
+"sign_customize_document_browser" = "Включить доступ к файлам приложения";
+"sign_customize_promotion" = "ProMotion 120 Гц";
+"sign_customize_game_mode" = "Игровой режим";
+"sign_customize_ipad_fullscreen" = "Полный экран iPad";
+"sign_customize_remove_url" = "Удалить схемы URL";
+"sign_err_customize" = "Не удалось настроить приложение: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Устройства в профиле";
+"sign_device_profile_list_hint" = "Нажмите на своё устройство, чтобы подставить UDID. Устройства не из списка установить не смогут.";
+"sign_device_clear" = "Очистить";
+"sign_device_manual_hint" = "iOS не передаёт UDID устройства приложениям. Выберите его из профиля или вставьте вручную.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Неверный формат UDID. Нужно 8 + 16 шестнадцатеричных знаков, например 00008110-001A2B3C4D5E6F70.";

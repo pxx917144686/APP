@@ -1120,7 +1120,7 @@
 "sign_extension_follow_hint" = "扩展 ID 会跟随主 Bundle ID 派生；有独立 App-ID/描述文件的扩展可在「扩展证书与描述文件」中单独配置。";
 
 "sign_certificate_id" = "证书 ID";
-"sign_certificate_id_hint" = "与 Bundle ID 同步；可直接填证书/描述文件的 App ID，或从描述文件填入。";
+"sign_certificate_id_hint" = "可直接填证书/描述文件的 App ID，或从描述文件填入。";
 "sign_fill_from_profile" = "从描述文件填入";
 "sign_certificate_id_wildcard" = "该描述文件是通配符，请手动填入具体的 App ID。";
 
@@ -1223,3 +1223,39 @@
 "source_browser_not_found" = "未找到该路径（可能已被删除）";
 
 "zip_err_zip32_overflow" = "IPA 超出 4GB ZIP32 上限";
+
+/* Signing panes */
+"sign_pane_unsigned" = "未签名";
+"sign_pane_signed" = "已签名";
+"sign_pane_plugins" = "插件库";
+
+/* Signing app customization */
+"sign_customize_section" = "应用定制";
+"sign_customize_icon" = "自定义图标";
+"sign_customize_icon_hint" = "替换桌面图标，支持 PNG/JPG，自动生成所需尺寸。";
+"sign_customize_icon_photos" = "相册";
+"sign_customize_icon_files" = "文件";
+"sign_customize_icon_clear" = "移除";
+"sign_customize_icon_failed" = "无法读取所选图片。";
+"sign_customize_appearance" = "应用外观";
+"sign_customize_appearance_system" = "跟随系统";
+"sign_customize_appearance_light" = "浅色";
+"sign_customize_appearance_dark" = "深色";
+"sign_customize_min_os" = "最低系统版本";
+"sign_customize_min_os_keep" = "不修改";
+"sign_customize_file_sharing" = "文件共享";
+"sign_customize_document_browser" = "开启 App 文件访问";
+"sign_customize_promotion" = "ProMotion 120Hz";
+"sign_customize_game_mode" = "游戏模式";
+"sign_customize_ipad_fullscreen" = "iPad 全屏";
+"sign_customize_remove_url" = "移除 URL Scheme";
+"sign_err_customize" = "定制应用失败：%@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "描述文件中的设备";
+"sign_device_profile_list_hint" = "点选当前设备即可填入；不在列表中的设备无法安装。";
+"sign_device_clear" = "清除";
+"sign_device_manual_hint" = "iOS 不向 App 暴露设备 UDID，可从描述文件选择或手动粘贴。";
+
+/* Signing device UDID */
+"sign_device_invalid" = "UDID 格式不正确，应为 8 位 + 16 位十六进制，例如 00008110-001A2B3C4D5E6F70。";

@@ -322,14 +322,16 @@ struct SearchView: SwiftUI.View {
                         modernSearchBar
                             .padding(.horizontal, 16)
                             .background {
-                                Rectangle()
-                                    .fill(.ultraThinMaterial)
-                                    .ignoresSafeArea(edges: .top)
-                            }
-                            .overlay(alignment: .bottom) {
-                                Rectangle()
-                                    .fill(themeManager.hairline(0.12))
-                                    .frame(height: 0.5)
+                                LinearGradient(
+                                    stops: [
+                                        .init(color: themeManager.backgroundColor, location: 0),
+                                        .init(color: themeManager.backgroundColor, location: 0.86),
+                                        .init(color: themeManager.backgroundColor.opacity(0), location: 1)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                                .ignoresSafeArea(edges: .top)
                             }
                     }
                 }

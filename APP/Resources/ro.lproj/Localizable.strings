@@ -1,4 +1,4 @@
-"tab_settings" = "Setări";
+﻿"tab_settings" = "Setări";
 "tab_downloads" = "Descărcări";
 "tab_search" = "Căutare";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Acest profil nu corespunde certificatului selectat.";
 "sign_extension_follow_hint" = "ID-urile extensiilor urmează Bundle ID-ul principal. Extensiile cu App ID sau profil propriu pot fi configurate în Certificatele și profilele extensiilor.";
 "sign_certificate_id" = "ID certificat";
-"sign_certificate_id_hint" = "Aceeași valoare ca Bundle ID. Introdu App ID-ul din certificat/profil sau completează-l din profilul selectat.";
+"sign_certificate_id_hint" = "Introdu App ID-ul din certificat/profil sau completează-l din profilul selectat.";
 "sign_fill_from_profile" = "Completează din profil";
 "sign_certificate_id_wildcard" = "Acest profil este wildcard. Introdu manual un App ID concret.";
 "testflight_title" = "Descărcări TestFlight";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Calea nu a fost găsită (poate a fost ștearsă)";
 
 "zip_err_zip32_overflow" = "IPA-ul depășește limita ZIP32 de 4 GB";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Nesemnat";
+"sign_pane_signed" = "Semnat";
+"sign_pane_plugins" = "Module";
+
+/* Signing app customization */
+"sign_customize_section" = "Personalizarea aplicației";
+"sign_customize_icon" = "Pictogramă personalizată";
+"sign_customize_icon_hint" = "Înlocuiește pictograma de pe ecranul principal. PNG/JPG, toate dimensiunile sunt generate.";
+"sign_customize_icon_photos" = "Fotografii";
+"sign_customize_icon_files" = "Fișiere";
+"sign_customize_icon_clear" = "Elimină";
+"sign_customize_icon_failed" = "Imaginea selectată nu poate fi citită.";
+"sign_customize_appearance" = "Aspect";
+"sign_customize_appearance_system" = "Sistem";
+"sign_customize_appearance_light" = "Luminos";
+"sign_customize_appearance_dark" = "Întunecat";
+"sign_customize_min_os" = "Versiune minimă iOS";
+"sign_customize_min_os_keep" = "Nu modifica";
+"sign_customize_file_sharing" = "Partajare fișiere";
+"sign_customize_document_browser" = "Activează accesul la fișierele aplicației";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Mod joc";
+"sign_customize_ipad_fullscreen" = "Ecran complet iPad";
+"sign_customize_remove_url" = "Elimină schemele URL";
+"sign_err_customize" = "Aplicația nu a putut fi personalizată: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Dispozitive din profil";
+"sign_device_profile_list_hint" = "Atinge dispozitivul tău pentru a-l completa. Dispozitivele care nu apar în listă nu pot instala.";
+"sign_device_clear" = "Șterge";
+"sign_device_manual_hint" = "iOS nu expune UDID-ul dispozitivului aplicațiilor. Alege-l din profil sau lipește-l manual.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Format UDID invalid. Folosește 8 + 16 cifre hexazecimale, ex. 00008110-001A2B3C4D5E6F70.";

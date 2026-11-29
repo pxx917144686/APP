@@ -1,4 +1,4 @@
-"tab_settings" = "Asetukset";
+﻿"tab_settings" = "Asetukset";
 "tab_downloads" = "Lataukset";
 "tab_search" = "Haku";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Tämä profiili ei vastaa valittua varmennetta.";
 "sign_extension_follow_hint" = "Laajennusten ID:t noudattavat pää-Bundle ID:tä. Laajennukset, joilla on oma App ID tai profiili, määritetään kohdassa Laajennusten varmenteet ja profiilit.";
 "sign_certificate_id" = "Varmenteen ID";
-"sign_certificate_id_hint" = "Sama arvo kuin Bundle ID. Syötä varmenteen/profiilin App ID tai täytä se valitusta profiilista.";
+"sign_certificate_id_hint" = "Syötä varmenteen/profiilin App ID tai täytä se valitusta profiilista.";
 "sign_fill_from_profile" = "Täytä profiilista";
 "sign_certificate_id_wildcard" = "Tämä profiili on jokerimerkki. Syötä konkreettinen App ID käsin.";
 "testflight_title" = "TestFlight-lataukset";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Polkua ei löytynyt (saatetaan olla poistettu)";
 
 "zip_err_zip32_overflow" = "IPA ylittää ZIP32-rajan (4 GB)";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Allekirjoittamaton";
+"sign_pane_signed" = "Allekirjoitettu";
+"sign_pane_plugins" = "Liitännäiset";
+
+/* Signing app customization */
+"sign_customize_section" = "Sovelluksen mukautus";
+"sign_customize_icon" = "Oma kuvake";
+"sign_customize_icon_hint" = "Korvaa kotinäytön kuvakkeen. PNG/JPG, kaikki koot luodaan automaattisesti.";
+"sign_customize_icon_photos" = "Kuvat";
+"sign_customize_icon_files" = "Tiedostot";
+"sign_customize_icon_clear" = "Poista";
+"sign_customize_icon_failed" = "Valittua kuvaa ei voitu lukea.";
+"sign_customize_appearance" = "Ulkoasu";
+"sign_customize_appearance_system" = "Järjestelmä";
+"sign_customize_appearance_light" = "Vaalea";
+"sign_customize_appearance_dark" = "Tumma";
+"sign_customize_min_os" = "Pienin iOS-versio";
+"sign_customize_min_os_keep" = "Älä muuta";
+"sign_customize_file_sharing" = "Tiedostojen jako";
+"sign_customize_document_browser" = "Ota sovelluksen tiedostokäyttö käyttöön";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Pelitila";
+"sign_customize_ipad_fullscreen" = "iPad kokoruutu";
+"sign_customize_remove_url" = "Poista URL-skeemat";
+"sign_err_customize" = "Sovellusta ei voitu mukauttaa: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Profiilin laitteet";
+"sign_device_profile_list_hint" = "Napauta omaa laitettasi täyttääksesi sen. Laitteet, joita ei ole luettelossa, eivät voi asentaa.";
+"sign_device_clear" = "Tyhjennä";
+"sign_device_manual_hint" = "iOS ei luovuta laitteen UDID:tä sovelluksille. Valitse se profiilista tai liitä käsin.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Virheellinen UDID-muoto. Käytä 8 + 16 heksadesimaalimerkkiä, esim. 00008110-001A2B3C4D5E6F70.";

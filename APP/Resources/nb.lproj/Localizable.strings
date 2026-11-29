@@ -1,4 +1,4 @@
-"tab_settings" = "Innstillinger";
+﻿"tab_settings" = "Innstillinger";
 "tab_downloads" = "Nedlastinger";
 "tab_search" = "Søk";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Denne profilen passer ikke til det valgte sertifikatet.";
 "sign_extension_follow_hint" = "Utvidelses-ID-er følger hoved-Bundle-ID-en. Utvidelser med egen App-ID eller profil konfigureres under Sertifikater og profiler for utvidelser.";
 "sign_certificate_id" = "Sertifikat-ID";
-"sign_certificate_id_hint" = "Samme verdi som Bundle-ID-en. Skriv inn App-ID-en fra sertifikatet/profilen, eller fyll den ut fra den valgte profilen.";
+"sign_certificate_id_hint" = "Skriv inn App-ID fra sertifikatet/profilen, eller fyll det ut fra den valgte profilen.";
 "sign_fill_from_profile" = "Fyll ut fra profil";
 "sign_certificate_id_wildcard" = "Denne profilen er et jokertegn. Skriv inn en konkret App-ID manuelt.";
 "testflight_title" = "TestFlight-nedlastinger";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Fant ikke stien (kanskje slettet)";
 
 "zip_err_zip32_overflow" = "IPA overskrider ZIP32-grensen på 4 GB";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Usignert";
+"sign_pane_signed" = "Signert";
+"sign_pane_plugins" = "Programtillegg";
+
+/* Signing app customization */
+"sign_customize_section" = "Apptilpasning";
+"sign_customize_icon" = "Egendefinert ikon";
+"sign_customize_icon_hint" = "Erstatter ikonet på hjemmeskjermen. PNG/JPG, alle størrelser genereres.";
+"sign_customize_icon_photos" = "Bilder";
+"sign_customize_icon_files" = "Filer";
+"sign_customize_icon_clear" = "Fjern";
+"sign_customize_icon_failed" = "Kunne ikke lese det valgte bildet.";
+"sign_customize_appearance" = "Utseende";
+"sign_customize_appearance_system" = "System";
+"sign_customize_appearance_light" = "Lyst";
+"sign_customize_appearance_dark" = "Mørkt";
+"sign_customize_min_os" = "Minste iOS-versjon";
+"sign_customize_min_os_keep" = "Behold";
+"sign_customize_file_sharing" = "Fildeling";
+"sign_customize_document_browser" = "Aktiver appens filtilgang";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Spillmodus";
+"sign_customize_ipad_fullscreen" = "iPad fullskjerm";
+"sign_customize_remove_url" = "Fjern URL-skjemaer";
+"sign_err_customize" = "Kunne ikke tilpasse appen: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Enheter i profilen";
+"sign_device_profile_list_hint" = "Trykk på enheten din for å fylle den inn. Enheter som ikke står i listen, kan ikke installere.";
+"sign_device_clear" = "Tøm";
+"sign_device_manual_hint" = "iOS deler ikke enhetens UDID med apper. Velg den fra profilen eller lim den inn manuelt.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Ugyldig UDID-format. Bruk 8 + 16 heksadesimale tegn, f.eks. 00008110-001A2B3C4D5E6F70.";

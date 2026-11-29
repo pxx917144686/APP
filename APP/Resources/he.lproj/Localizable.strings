@@ -1,4 +1,4 @@
-"tab_settings" = "הגדרות";
+﻿"tab_settings" = "הגדרות";
 "tab_downloads" = "הורדות";
 "tab_search" = "חיפוש";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "הפרופיל הזה אינו תואם לתעודה שנבחרה.";
 "sign_extension_follow_hint" = "מזהי תוספים עוקבים אחר ה-Bundle ID הראשי. תוספים עם App ID או פרופיל משלהם ניתנים להגדרה בתעודות ופרופילים של תוספים.";
 "sign_certificate_id" = "מזהה תעודה";
-"sign_certificate_id_hint" = "אותו ערך כמו ה-Bundle ID. הזן את ה-App ID מהתעודה/פרופיל, או מלא מהפרופיל שנבחר.";
+"sign_certificate_id_hint" = "הזן את ה-App ID מהתעודה/פרופיל או מלא מהפרופיל הנבחר.";
 "sign_fill_from_profile" = "מלא מהפרופיל";
 "sign_certificate_id_wildcard" = "הפרופיל הזה הוא תו כללי. הזן App ID ספציפי ידנית.";
 "testflight_title" = "הורדות TestFlight";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "הנתיב לא נמצא (ייתכן שנמחק)";
 
 "zip_err_zip32_overflow" = "ה-IPA חורג ממגבלת ה-4GB של ZIP32";
+
+/* Signing panes */
+"sign_pane_unsigned" = "לא חתום";
+"sign_pane_signed" = "חתום";
+"sign_pane_plugins" = "תוספים";
+
+/* Signing app customization */
+"sign_customize_section" = "התאמת אפליקציה";
+"sign_customize_icon" = "סמל מותאם";
+"sign_customize_icon_hint" = "מחליף את סמל מסך הבית. PNG/JPG, כל הגדלים נוצרים אוטומטית.";
+"sign_customize_icon_photos" = "תמונות";
+"sign_customize_icon_files" = "קבצים";
+"sign_customize_icon_clear" = "הסר";
+"sign_customize_icon_failed" = "לא ניתן לקרוא את התמונה שנבחרה.";
+"sign_customize_appearance" = "מראה";
+"sign_customize_appearance_system" = "מערכת";
+"sign_customize_appearance_light" = "בהיר";
+"sign_customize_appearance_dark" = "כהה";
+"sign_customize_min_os" = "גרסת iOS מינימלית";
+"sign_customize_min_os_keep" = "אל תשנה";
+"sign_customize_file_sharing" = "שיתוף קבצים";
+"sign_customize_document_browser" = "הפעל גישה לקבצי האפליקציה";
+"sign_customize_promotion" = "ProMotion 120Hz";
+"sign_customize_game_mode" = "מצב משחק";
+"sign_customize_ipad_fullscreen" = "מסך מלא ב-iPad";
+"sign_customize_remove_url" = "הסר סכימות URL";
+"sign_err_customize" = "לא ניתן להתאים את האפליקציה: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "מכשירים בפרופיל";
+"sign_device_profile_list_hint" = "הקש על המכשיר שלך כדי למלא. מכשירים שאינם ברשימה לא יוכלו להתקין.";
+"sign_device_clear" = "נקה";
+"sign_device_manual_hint" = "iOS אינו חושף את ה-UDID של המכשיר לאפליקציות. בחר אותו מהפרופיל או הדבק ידנית.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "פורמט UDID לא תקין. השתמש ב-8 + 16 תווים הקסדצימליים, למשל 00008110-001A2B3C4D5E6F70.";

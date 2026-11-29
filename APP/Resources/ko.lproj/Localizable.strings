@@ -1,4 +1,4 @@
-"tab_settings" = "설정";
+﻿"tab_settings" = "설정";
 "tab_downloads" = "다운로드";
 "tab_search" = "검색";
 
@@ -1112,7 +1112,7 @@
 "sign_extension_cert_mismatch" = "이 프로파일은 선택한 인증서와 일치하지 않습니다.";
 "sign_extension_follow_hint" = "확장 ID는 기본 Bundle ID를 따릅니다. 자체 App ID나 프로파일이 있는 확장은 확장 인증서 및 프로파일에서 설정할 수 있습니다.";
 "sign_certificate_id" = "인증서 ID";
-"sign_certificate_id_hint" = "Bundle ID와 같은 값입니다. 인증서/프로파일의 App ID를 입력하거나 선택한 프로파일에서 채우세요.";
+"sign_certificate_id_hint" = "인증서/프로파일의 App ID를 입력하거나 선택한 프로파일에서 채우세요.";
 "sign_fill_from_profile" = "프로파일에서 채우기";
 "sign_certificate_id_wildcard" = "이 프로파일은 와일드카드입니다. 구체적인 App ID를 직접 입력하세요.";
 "testflight_title" = "TestFlight 다운로드";
@@ -1211,3 +1211,39 @@
 "source_browser_not_found" = "경로를 찾을 수 없습니다(삭제되었을 수 있음)";
 
 "zip_err_zip32_overflow" = "IPA가 4GB ZIP32 한도를 초과합니다";
+
+/* Signing panes */
+"sign_pane_unsigned" = "서명 안 됨";
+"sign_pane_signed" = "서명됨";
+"sign_pane_plugins" = "플러그인";
+
+/* Signing app customization */
+"sign_customize_section" = "앱 사용자화";
+"sign_customize_icon" = "사용자 아이콘";
+"sign_customize_icon_hint" = "홈 화면 아이콘을 교체합니다. PNG/JPG 지원, 모든 크기를 자동 생성합니다.";
+"sign_customize_icon_photos" = "사진";
+"sign_customize_icon_files" = "파일";
+"sign_customize_icon_clear" = "제거";
+"sign_customize_icon_failed" = "선택한 이미지를 읽을 수 없습니다.";
+"sign_customize_appearance" = "앱 화면 모드";
+"sign_customize_appearance_system" = "시스템";
+"sign_customize_appearance_light" = "라이트";
+"sign_customize_appearance_dark" = "다크";
+"sign_customize_min_os" = "최소 iOS 버전";
+"sign_customize_min_os_keep" = "변경 안 함";
+"sign_customize_file_sharing" = "파일 공유";
+"sign_customize_document_browser" = "앱 파일 접근 활성화";
+"sign_customize_promotion" = "ProMotion 120Hz";
+"sign_customize_game_mode" = "게임 모드";
+"sign_customize_ipad_fullscreen" = "iPad 전체 화면";
+"sign_customize_remove_url" = "URL 스킴 제거";
+"sign_err_customize" = "앱을 사용자화하지 못했습니다: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "프로파일의 기기";
+"sign_device_profile_list_hint" = "현재 기기를 탭하여 입력하세요. 목록에 없는 기기에는 설치할 수 없습니다.";
+"sign_device_clear" = "지우기";
+"sign_device_manual_hint" = "iOS는 앱에 기기 UDID를 제공하지 않습니다. 프로파일에서 선택하거나 직접 붙여넣으세요.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "UDID 형식이 올바르지 않습니다. 8자리 + 16자리 16진수(예: 00008110-001A2B3C4D5E6F70)를 사용하세요.";

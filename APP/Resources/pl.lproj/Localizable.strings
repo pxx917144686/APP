@@ -1,4 +1,4 @@
-"tab_settings" = "Ustawienia";
+﻿"tab_settings" = "Ustawienia";
 "tab_downloads" = "Pobrane";
 "tab_search" = "Szukaj";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Ten profil nie pasuje do wybranego certyfikatu.";
 "sign_extension_follow_hint" = "ID rozszerzeń podążają za głównym Bundle ID. Rozszerzenia z własnym App ID lub profilem konfiguruje się w sekcji Certyfikaty i profile rozszerzeń.";
 "sign_certificate_id" = "ID certyfikatu";
-"sign_certificate_id_hint" = "Ta sama wartość co Bundle ID. Wpisz App ID z certyfikatu/profilu lub uzupełnij je z wybranego profilu.";
+"sign_certificate_id_hint" = "Wpisz App ID z certyfikatu/profilu lub uzupełnij je z wybranego profilu.";
 "sign_fill_from_profile" = "Uzupełnij z profilu";
 "sign_certificate_id_wildcard" = "Ten profil to wildcard. Wpisz konkretny App ID ręcznie.";
 "testflight_title" = "Pobierania TestFlight";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Nie znaleziono ścieżki (mogła zostać usunięta)";
 
 "zip_err_zip32_overflow" = "IPA przekracza limit ZIP32 wynoszący 4 GB";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Niepodpisane";
+"sign_pane_signed" = "Podpisane";
+"sign_pane_plugins" = "Wtyczki";
+
+/* Signing app customization */
+"sign_customize_section" = "Personalizacja aplikacji";
+"sign_customize_icon" = "Własna ikona";
+"sign_customize_icon_hint" = "Zastępuje ikonę na ekranie głównym. PNG/JPG, wszystkie rozmiary są generowane.";
+"sign_customize_icon_photos" = "Zdjęcia";
+"sign_customize_icon_files" = "Pliki";
+"sign_customize_icon_clear" = "Usuń";
+"sign_customize_icon_failed" = "Nie można odczytać wybranego obrazu.";
+"sign_customize_appearance" = "Wygląd";
+"sign_customize_appearance_system" = "System";
+"sign_customize_appearance_light" = "Jasny";
+"sign_customize_appearance_dark" = "Ciemny";
+"sign_customize_min_os" = "Minimalna wersja iOS";
+"sign_customize_min_os_keep" = "Nie zmieniaj";
+"sign_customize_file_sharing" = "Udostępnianie plików";
+"sign_customize_document_browser" = "Włącz dostęp do plików aplikacji";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Tryb gry";
+"sign_customize_ipad_fullscreen" = "Pełny ekran iPad";
+"sign_customize_remove_url" = "Usuń schematy URL";
+"sign_err_customize" = "Nie udało się dostosować aplikacji: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Urządzenia w profilu";
+"sign_device_profile_list_hint" = "Dotknij swojego urządzenia, aby je wpisać. Urządzenia spoza listy nie mogą instalować.";
+"sign_device_clear" = "Wyczyść";
+"sign_device_manual_hint" = "iOS nie udostępnia UDID urządzenia aplikacjom. Wybierz go z profilu lub wklej ręcznie.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Nieprawidłowy format UDID. Użyj 8 + 16 znaków szesnastkowych, np. 00008110-001A2B3C4D5E6F70.";

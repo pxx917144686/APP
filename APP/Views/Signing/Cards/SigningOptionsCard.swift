@@ -36,7 +36,6 @@ struct SigningOptionsCard: SwiftUI.View {
         SigningSectionCard(title: "sign_options_section".localized, icon: "slider.horizontal.3", accent: accent) {
             VStack(spacing: 10) {
                 SigningLabeledField(title: "sign_bundle_id".localized, text: $bundleID, mono: true, colorScheme: colorScheme)
-                SigningLabeledField(title: "sign_certificate_id".localized, text: $bundleID, mono: true, colorScheme: colorScheme)
 
                 HStack(spacing: 6) {
                     Text("sign_certificate_id_hint".localized)
@@ -139,6 +138,7 @@ struct SigningOptionsCard: SwiftUI.View {
                             .foregroundStyle(.tertiary)
                     }
                     .padding(.vertical, 2)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
 
@@ -162,6 +162,7 @@ struct SigningOptionsCard: SwiftUI.View {
                             .foregroundStyle(.tertiary)
                     }
                     .padding(.vertical, 2)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
 

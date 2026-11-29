@@ -1,4 +1,4 @@
-"tab_settings" = "Cài đặt";
+﻿"tab_settings" = "Cài đặt";
 "tab_downloads" = "Tải xuống";
 "tab_search" = "Tìm kiếm";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Hồ sơ này không khớp với chứng chỉ đã chọn.";
 "sign_extension_follow_hint" = "ID tiện ích theo Bundle ID chính. Tiện ích có App ID hoặc hồ sơ riêng có thể cấu hình trong Chứng chỉ và hồ sơ của tiện ích mở rộng.";
 "sign_certificate_id" = "ID chứng chỉ";
-"sign_certificate_id_hint" = "Cùng giá trị với Bundle ID. Nhập App ID từ chứng chỉ/hồ sơ, hoặc điền từ hồ sơ đã chọn.";
+"sign_certificate_id_hint" = "Nhập App ID từ chứng chỉ/hồ sơ hoặc điền từ hồ sơ đã chọn.";
 "sign_fill_from_profile" = "Điền từ hồ sơ";
 "sign_certificate_id_wildcard" = "Hồ sơ này là wildcard. Hãy nhập App ID cụ thể thủ công.";
 "testflight_title" = "Tải xuống TestFlight";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Không tìm thấy đường dẫn (có thể đã bị xóa)";
 
 "zip_err_zip32_overflow" = "IPA vượt giới hạn 4GB của ZIP32";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Chưa ký";
+"sign_pane_signed" = "Đã ký";
+"sign_pane_plugins" = "Plugin";
+
+/* Signing app customization */
+"sign_customize_section" = "Tùy chỉnh ứng dụng";
+"sign_customize_icon" = "Biểu tượng tùy chỉnh";
+"sign_customize_icon_hint" = "Thay biểu tượng màn hình chính. PNG/JPG, mọi kích thước được tạo tự động.";
+"sign_customize_icon_photos" = "Ảnh";
+"sign_customize_icon_files" = "Tệp";
+"sign_customize_icon_clear" = "Xóa";
+"sign_customize_icon_failed" = "Không đọc được ảnh đã chọn.";
+"sign_customize_appearance" = "Giao diện";
+"sign_customize_appearance_system" = "Hệ thống";
+"sign_customize_appearance_light" = "Sáng";
+"sign_customize_appearance_dark" = "Tối";
+"sign_customize_min_os" = "Phiên bản iOS tối thiểu";
+"sign_customize_min_os_keep" = "Không đổi";
+"sign_customize_file_sharing" = "Chia sẻ tệp";
+"sign_customize_document_browser" = "Bật quyền truy cập tệp của ứng dụng";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Chế độ trò chơi";
+"sign_customize_ipad_fullscreen" = "Toàn màn hình iPad";
+"sign_customize_remove_url" = "Xóa lược đồ URL";
+"sign_err_customize" = "Không thể tùy chỉnh ứng dụng: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Thiết bị trong hồ sơ";
+"sign_device_profile_list_hint" = "Chạm vào thiết bị của bạn để điền. Thiết bị không có trong danh sách không thể cài đặt.";
+"sign_device_clear" = "Xóa";
+"sign_device_manual_hint" = "iOS không cung cấp UDID thiết bị cho ứng dụng. Hãy chọn từ hồ sơ hoặc dán thủ công.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Định dạng UDID không hợp lệ. Dùng 8 + 16 ký tự hex, ví dụ 00008110-001A2B3C4D5E6F70.";

@@ -1,4 +1,4 @@
-"tab_settings" = "Indstillinger";
+﻿"tab_settings" = "Indstillinger";
 "tab_downloads" = "Overførsler";
 "tab_search" = "Søg";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Denne profil passer ikke til det valgte certifikat.";
 "sign_extension_follow_hint" = "Udvidelses-ID'er følger hoved-Bundle-ID'en. Udvidelser med eget App-ID eller profil konfigureres under Certifikater og profiler for udvidelser.";
 "sign_certificate_id" = "Certifikat-ID";
-"sign_certificate_id_hint" = "Samme værdi som Bundle-ID'en. Indtast App-ID'en fra certifikatet/profilen, eller udfyld den fra den valgte profil.";
+"sign_certificate_id_hint" = "Indtast App-ID fra certifikatet/profilen, eller udfyld det fra den valgte profil.";
 "sign_fill_from_profile" = "Udfyld fra profil";
 "sign_certificate_id_wildcard" = "Denne profil er et jokertegn. Indtast et konkret App-ID manuelt.";
 "testflight_title" = "TestFlight-downloads";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Stien blev ikke fundet (den er måske slettet)";
 
 "zip_err_zip32_overflow" = "IPA overskrider ZIP32-grænsen på 4 GB";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Usigneret";
+"sign_pane_signed" = "Signeret";
+"sign_pane_plugins" = "Plugins";
+
+/* Signing app customization */
+"sign_customize_section" = "Apptilpasning";
+"sign_customize_icon" = "Brugerdefineret ikon";
+"sign_customize_icon_hint" = "Erstatter ikonet på hjemmeskærmen. PNG/JPG, alle størrelser genereres.";
+"sign_customize_icon_photos" = "Billeder";
+"sign_customize_icon_files" = "Filer";
+"sign_customize_icon_clear" = "Fjern";
+"sign_customize_icon_failed" = "Kunne ikke læse det valgte billede.";
+"sign_customize_appearance" = "Udseende";
+"sign_customize_appearance_system" = "System";
+"sign_customize_appearance_light" = "Lyst";
+"sign_customize_appearance_dark" = "Mørkt";
+"sign_customize_min_os" = "Mindste iOS-version";
+"sign_customize_min_os_keep" = "Behold";
+"sign_customize_file_sharing" = "Fildeling";
+"sign_customize_document_browser" = "Aktivér appens filadgang";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Spiltilstand";
+"sign_customize_ipad_fullscreen" = "iPad fuldskærm";
+"sign_customize_remove_url" = "Fjern URL-skemaer";
+"sign_err_customize" = "Kunne ikke tilpasse appen: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Enheder i profilen";
+"sign_device_profile_list_hint" = "Tryk på din enhed for at udfylde den. Enheder, der ikke står på listen, kan ikke installere.";
+"sign_device_clear" = "Ryd";
+"sign_device_manual_hint" = "iOS deler ikke enhedens UDID med apps. Vælg den fra profilen, eller indsæt den manuelt.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Ugyldigt UDID-format. Brug 8 + 16 hexadecimale tegn, f.eks. 00008110-001A2B3C4D5E6F70.";

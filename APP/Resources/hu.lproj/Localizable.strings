@@ -1,4 +1,4 @@
-"tab_settings" = "Beállítások";
+﻿"tab_settings" = "Beállítások";
 "tab_downloads" = "Letöltések";
 "tab_search" = "Keresés";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Ez a profil nem egyezik a kiválasztott tanúsítvánnyal.";
 "sign_extension_follow_hint" = "A kiterjesztés-ID-k a fő Bundle ID-t követik. A saját App ID-val vagy profillal rendelkező kiterjesztések a Kiterjesztések tanúsítványai és profiljai részben állíthatók be.";
 "sign_certificate_id" = "Tanúsítvány-ID";
-"sign_certificate_id_hint" = "Ugyanaz az érték, mint a Bundle ID. Adja meg a tanúsítvány/profil App ID-jét, vagy töltse ki a kiválasztott profilból.";
+"sign_certificate_id_hint" = "Írd be a tanúsítvány/profil App ID-jét, vagy töltsd ki a kiválasztott profilból.";
 "sign_fill_from_profile" = "Kitöltés profilból";
 "sign_certificate_id_wildcard" = "Ez a profil helyettesítő karakter. Adjon meg egy konkrét App ID-t manuálisan.";
 "testflight_title" = "TestFlight-letöltések";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Az útvonal nem található (lehet, hogy törölték)";
 
 "zip_err_zip32_overflow" = "Az IPA meghaladja a 4 GB-os ZIP32-korlátot";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Aláíratlan";
+"sign_pane_signed" = "Aláírt";
+"sign_pane_plugins" = "Bővítmények";
+
+/* Signing app customization */
+"sign_customize_section" = "Alkalmazás testreszabása";
+"sign_customize_icon" = "Egyéni ikon";
+"sign_customize_icon_hint" = "Lecseréli a kezdőképernyő ikonját. PNG/JPG, minden méret automatikusan elkészül.";
+"sign_customize_icon_photos" = "Fotók";
+"sign_customize_icon_files" = "Fájlok";
+"sign_customize_icon_clear" = "Eltávolítás";
+"sign_customize_icon_failed" = "A kiválasztott kép nem olvasható.";
+"sign_customize_appearance" = "Megjelenés";
+"sign_customize_appearance_system" = "Rendszer";
+"sign_customize_appearance_light" = "Világos";
+"sign_customize_appearance_dark" = "Sötét";
+"sign_customize_min_os" = "Minimum iOS-verzió";
+"sign_customize_min_os_keep" = "Ne módosítsa";
+"sign_customize_file_sharing" = "Fájlmegosztás";
+"sign_customize_document_browser" = "Alkalmazásfájl-hozzáférés engedélyezése";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Játékmód";
+"sign_customize_ipad_fullscreen" = "iPad teljes képernyő";
+"sign_customize_remove_url" = "URL-sémák eltávolítása";
+"sign_err_customize" = "Az alkalmazás testreszabása nem sikerült: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Profil eszközei";
+"sign_device_profile_list_hint" = "Koppints az eszközödre a kitöltéshez. A listán nem szereplő eszközök nem tudnak telepíteni.";
+"sign_device_clear" = "Törlés";
+"sign_device_manual_hint" = "Az iOS nem osztja meg az eszköz UDID-jét az appokkal. Válaszd ki a profilból, vagy illeszd be kézzel.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Érvénytelen UDID-formátum. 8 + 16 hexadecimális karakter, pl. 00008110-001A2B3C4D5E6F70.";

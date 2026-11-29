@@ -45,13 +45,30 @@ struct SigningConsoleView: SwiftUI.View {
         .shadow(color: accent.opacity(session.outcome == .running ? 0.22 : 0.12), radius: 18, x: 0, y: 8)
         .contentShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
         .onTapGesture { }
-        .onAppear {
-            withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) {
-                pulse = true
-            }
-            withAnimation(.linear(duration: 1.5).repeatForever(autoreverses: false)) {
-                sweep = 1.35
-            }
+        .onAppear { syncAnimations() }
+        .onChange(of: session.outcome) { _, _ in syncAnimations() }
+        .onDisappear { stopAnimations() }
+    }
+
+    private func syncAnimations() {
+        guard session.outcome == .running else {
+            stopAnimations()
+            return
+        }
+        withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) {
+            pulse = true
+        }
+        withAnimation(.linear(duration: 1.5).repeatForever(autoreverses: false)) {
+            sweep = 1.35
+        }
+    }
+
+    private func stopAnimations() {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            pulse = false
+            sweep = -0.35
         }
     }
 

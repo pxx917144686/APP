@@ -12,6 +12,15 @@ struct TelegramRadialProgress: View {
     @State private var reveal = false
     @State private var burst = false
 
+    private func stopSpin() {
+        guard spin else { return }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            spin = false
+        }
+    }
+
     private var clamped: CGFloat {
         CGFloat(min(max(progress, 0), 1))
     }
@@ -106,6 +115,7 @@ struct TelegramRadialProgress: View {
                     spin = true
                 }
             case .completed:
+                stopSpin()
                 withAnimation(.easeOut(duration: 0.25)) {
                     reveal = true
                 }
@@ -113,6 +123,7 @@ struct TelegramRadialProgress: View {
                     burst = true
                 }
             default:
+                stopSpin()
                 reveal = false
                 burst = false
             }

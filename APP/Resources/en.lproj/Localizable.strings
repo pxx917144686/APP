@@ -1119,7 +1119,7 @@
 "sign_extension_follow_hint" = "Extension IDs follow the main Bundle ID. Extensions with their own App-ID or profile can be configured in Extension Certificates & Profiles.";
 
 "sign_certificate_id" = "Certificate ID";
-"sign_certificate_id_hint" = "Same value as Bundle ID. Enter the App ID from the certificate/profile, or fill it from the selected profile.";
+"sign_certificate_id_hint" = "Enter the App ID from the certificate/profile, or fill it from the selected profile.";
 "sign_fill_from_profile" = "Fill from Profile";
 "sign_certificate_id_wildcard" = "This profile is a wildcard. Enter a concrete App ID manually.";
 
@@ -1222,3 +1222,39 @@
 "source_browser_not_found" = "Path not found (it may have been deleted)";
 
 "zip_err_zip32_overflow" = "IPA exceeds the 4GB ZIP32 limit";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Unsigned";
+"sign_pane_signed" = "Signed";
+"sign_pane_plugins" = "Plugins";
+
+/* Signing app customization */
+"sign_customize_section" = "App Customization";
+"sign_customize_icon" = "Custom Icon";
+"sign_customize_icon_hint" = "Replace the home screen icon. PNG or JPG; all sizes are generated automatically.";
+"sign_customize_icon_photos" = "Photos";
+"sign_customize_icon_files" = "Files";
+"sign_customize_icon_clear" = "Remove";
+"sign_customize_icon_failed" = "Could not read the selected image.";
+"sign_customize_appearance" = "App Appearance";
+"sign_customize_appearance_system" = "System";
+"sign_customize_appearance_light" = "Light";
+"sign_customize_appearance_dark" = "Dark";
+"sign_customize_min_os" = "Minimum iOS Version";
+"sign_customize_min_os_keep" = "Keep";
+"sign_customize_file_sharing" = "File Sharing";
+"sign_customize_document_browser" = "Enable App File Access";
+"sign_customize_promotion" = "ProMotion 120Hz";
+"sign_customize_game_mode" = "Game Mode";
+"sign_customize_ipad_fullscreen" = "iPad Full Screen";
+"sign_customize_remove_url" = "Remove URL Schemes";
+"sign_err_customize" = "Could not customize the app: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Devices in Profile";
+"sign_device_profile_list_hint" = "Tap your device to fill it in. Devices not listed here cannot install this profile.";
+"sign_device_clear" = "Clear";
+"sign_device_manual_hint" = "iOS doesn't expose the device UDID to apps. Pick it from the profile or paste it manually.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Invalid UDID format. Use 8 + 16 hex digits, e.g. 00008110-001A2B3C4D5E6F70.";

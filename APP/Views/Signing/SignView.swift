@@ -10,6 +10,9 @@ struct ExtensionCredentialChoice: Hashable {
 }
 
 struct SignView: SwiftUI.View {
+    private static let scrollTopAnchor = "signing.scroll.top"
+    private static let scrollBottomAnchor = "signing.scroll.bottom"
+
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var tabBarStyleManager: TabBarStyleManager
     @StateObject private var store = SigningStore.shared
@@ -43,8 +46,10 @@ struct SignView: SwiftUI.View {
     @State private var showCertificateDetail = false
     @State private var showEntitlements = false
     @State private var injections: [SigningInjection] = []
+    @State private var customization = SigningCustomization()
     @State private var showDylibImporter = false
     @State private var showFrameworkImporter = false
+    @State private var showIconImporter = false
     @State private var showInjectionMenu = false
     @State private var showIdentityImportMenu = false
     @State private var ocspChecking = false
@@ -53,9 +58,11 @@ struct SignView: SwiftUI.View {
     @State private var showTargetSheet = false
     @State private var showHistory = false
     @State private var showDeviceSheet = false
+    @State private var activePane: SigningPane = .unsigned
     @State private var pendingSigningMetadata: PendingSigningMetadata?
     @State private var pendingRefreshRecord: SigningHistoryRecord?
     @AppStorage("signingDeviceUDID") private var deviceUDID = ""
+    @State private var autoFilledDeviceUDID = ""
     @AppStorage("signingUDIDServiceURL") private var udidServiceURL = "https://udid.my/"
 
     @State private var showCertificateImporter = false
@@ -167,6 +174,24 @@ struct SignView: SwiftUI.View {
         selectedEntitlementKeys = Set(profile?.entitlementKeys ?? [])
         entitlementsReady = profile != nil
     }
+
+    private func autofillDeviceUDIDIfNeeded() {
+        guard let profile,
+              profile.provisionsAllDevices != true,
+              !profile.isEnterprise,
+              let devices = profile.provisionedDevices,
+              devices.count == 1,
+              let only = devices.first,
+              !only.isEmpty else {
+            return
+        }
+        let current = deviceUDID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard current.isEmpty || current.caseInsensitiveCompare(autoFilledDeviceUDID) == .orderedSame else {
+            return
+        }
+        deviceUDID = only
+        autoFilledDeviceUDID = only
+    }
     private var trimmedDisplayName: String { displayName.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var trimmedVersion: String { version.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -234,6 +259,9 @@ struct SignView: SwiftUI.View {
             } else if trimmedUDID.isEmpty, !allDevices, !profileDevices.isEmpty {
                 issues.append(SigningIssue(text: "sign_device_unknown".localized, isError: false))
             }
+            if !trimmedUDID.isEmpty, !SigningDeviceUDID.isValid(trimmedUDID) {
+                issues.append(SigningIssue(text: "sign_device_invalid".localized, isError: true))
+            }
         }
         if removeProvision {
             issues.append(SigningIssue(text: "sign_remove_provision_warning".localized, isError: false))
@@ -268,14 +296,38 @@ struct SignView: SwiftUI.View {
 
     private var signingFormStack: some SwiftUI.View {
         VStack(spacing: 14) {
+            unsignedSection
+            pluginsSection
+            actionSection
+            signedSection
+        }
+    }
+
+    private var unsignedSection: some SwiftUI.View {
+        VStack(spacing: 14) {
             signingSetupStack
             if !canSign && !session.isRunning {
                 signingPreflight
             }
+        }
+        .id(SigningPane.unsigned)
+    }
+
+    private var pluginsSection: some SwiftUI.View {
+        extensionCardView
+            .id(SigningPane.plugins)
+    }
+
+    private var actionSection: some SwiftUI.View {
+        VStack(spacing: 14) {
             signActionView
             signingSessionStack
-            historyCardView
         }
+    }
+
+    private var signedSection: some SwiftUI.View {
+        historyCardView
+            .id(SigningPane.signed)
     }
 
     private var signingSetupStack: some SwiftUI.View {
@@ -304,7 +356,7 @@ struct SignView: SwiftUI.View {
                 provisioningAuditCard
             }
             optionsCardView
-            extensionCardView
+            customizeCardView
         }
     }
 
@@ -342,15 +394,54 @@ struct SignView: SwiftUI.View {
                 .environmentObject(themeManager)
                 .ignoresSafeArea()
 
-            ScrollView {
-                signingFormStack
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        Color.clear
+                            .frame(height: 1)
+                            .id(Self.scrollTopAnchor)
+                        signingFormStack
+                            .padding(.horizontal, 16)
+                            .padding(.top, 8)
+                        Color.clear
+                            .frame(height: bottomContentPadding)
+                            .id(Self.scrollBottomAnchor)
+                    }
+                }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    SigningPaneBar(
+                        selection: $activePane,
+                        counts: [
+                            .signed: historyStore.records.count,
+                            .plugins: injections.count
+                        ],
+                        onSelect: { pane in
+                            withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
+                                switch pane {
+                                case .unsigned:
+                                    proxy.scrollTo(Self.scrollTopAnchor, anchor: .top)
+                                case .plugins:
+                                    proxy.scrollTo(pane, anchor: .top)
+                                case .signed:
+                                    proxy.scrollTo(Self.scrollBottomAnchor, anchor: .bottom)
+                                }
+                            }
+                        },
+                        accent: accent
+                    )
                     .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .padding(.bottom, tabBarStyleManager.currentStyle == .floatingCard ? 110 : 28)
+                    .padding(.top, 6)
+                    .padding(.bottom, 8)
+                }
             }
         }
         .navigationTitle("tab_sign".localized)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private var bottomContentPadding: CGFloat {
+        tabBarStyleManager.currentStyle == .floatingCard ? 110 : 28
     }
 
     private var signingPageImportSheets: some SwiftUI.View {
@@ -379,6 +470,12 @@ struct SignView: SwiftUI.View {
                 DocumentPicker(types: [.item], allowsMultipleSelection: true) { urls in
                     showDylibImporter = false
                     handleDylibImport(.success(urls))
+                }
+            }
+            .sheet(isPresented: $showIconImporter) {
+                DocumentPicker(types: [.image]) { urls in
+                    showIconImporter = false
+                    handleIconImport(urls)
                 }
             }
             .fileImporter(isPresented: $showFrameworkImporter, allowedContentTypes: [.folder], allowsMultipleSelection: true) { result in
@@ -491,6 +588,7 @@ struct SignView: SwiftUI.View {
 
         .onAppear {
             resetEntitlementSelection()
+            autofillDeviceUDIDIfNeeded()
             seedDefaultInjectionIfNeeded()
         }
         .onChange(of: removeWatchApp) { _, _ in
@@ -505,6 +603,7 @@ struct SignView: SwiftUI.View {
         }
         .onChange(of: profile?.id) { _, _ in
             resetEntitlementSelection()
+            autofillDeviceUDIDIfNeeded()
         }
         .overlay {
             signingMenuOverlayContent
@@ -1390,6 +1489,7 @@ struct SignView: SwiftUI.View {
 
     private var extensionCardView: some SwiftUI.View {
         SigningExtensionCard(
+            title: "sign_pane_plugins".localized,
             injections: injections,
             accent: accent,
             colorScheme: colorScheme,
@@ -1441,6 +1541,15 @@ struct SignView: SwiftUI.View {
         )
     }
 
+    private var customizeCardView: some SwiftUI.View {
+        SigningCustomizeCard(
+            customization: $customization,
+            accent: accent,
+            colorScheme: colorScheme,
+            onPickIconFromFiles: { showIconImporter = true }
+        )
+    }
+
     private var signingPreflight: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 6) {
@@ -1478,14 +1587,14 @@ struct SignView: SwiftUI.View {
                 .padding(.top, 1)
             }
         }
-        .padding(12)
+        .padding(13)
         .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(Color.orange.opacity(colorScheme == .dark ? 0.08 : 0.06))
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                .fill(themeManager.surfacePrimary)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .strokeBorder(Color.orange.opacity(0.20), lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                .strokeBorder(Color.orange.opacity(0.28), lineWidth: 0.5)
         )
     }
 
@@ -1709,6 +1818,7 @@ struct SignView: SwiftUI.View {
             removeWatchApp: removeWatchApp,
             removeTargetPaths: targetsToRemove.map(\.bundlePath),
             targetCredentials: targetSigningCredentials,
+            customization: customization,
             outputDirectory: store.signedOutputDirectory
         )
         installPhase = .idle
@@ -2149,8 +2259,18 @@ struct SignView: SwiftUI.View {
         return Bundle.main.url(forResource: "内购破解", withExtension: "dylib")
     }
 
-    private func handleDylibImport(_ result: Result<[URL], Error>) {
-        switch result {
+    private func handleIconImport(_ urls: [URL]) {
+        guard let url = urls.first else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url), UIImage(data: data) != nil else {
+            presentError(message: "sign_customize_icon_failed".localized)
+            return
+        }
+        customization.iconData = data
+    }
+
+    private func handleDylibImport(_ result: Result<[URL], Error>) {        switch result {
         case .success(let urls):
             for url in urls {
                 do {

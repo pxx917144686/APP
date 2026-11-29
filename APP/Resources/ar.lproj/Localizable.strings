@@ -1,4 +1,4 @@
-"tab_settings" = "الإعدادات";
+﻿"tab_settings" = "الإعدادات";
 "tab_downloads" = "التنزيلات";
 "tab_search" = "بحث";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "ملف التعريف هذا لا يطابق الشهادة المحددة.";
 "sign_extension_follow_hint" = "تتبع معرفات الإضافات معرف الحزمة الرئيسي. يمكن تهيئة الإضافات ذات App ID أو ملف تعريف خاص في شهادات وملفات تعريف الإضافات.";
 "sign_certificate_id" = "معرف الشهادة";
-"sign_certificate_id_hint" = "نفس قيمة معرف الحزمة. أدخل App ID من الشهادة أو ملف التعريف، أو املأه من ملف التعريف المحدد.";
+"sign_certificate_id_hint" = "أدخل App ID من الشهادة/الملف أو املأه من الملف المحدد.";
 "sign_fill_from_profile" = "التعبئة من ملف التعريف";
 "sign_certificate_id_wildcard" = "ملف التعريف هذا عام. أدخل App ID محددًا يدويًا.";
 "testflight_title" = "تنزيلات TestFlight";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "المسار غير موجود (ربما تم حذفه)";
 
 "zip_err_zip32_overflow" = "يتجاوز ملف IPA حد 4GB لـ ZIP32";
+
+/* Signing panes */
+"sign_pane_unsigned" = "غير موقّع";
+"sign_pane_signed" = "موقّع";
+"sign_pane_plugins" = "الإضافات";
+
+/* Signing app customization */
+"sign_customize_section" = "تخصيص التطبيق";
+"sign_customize_icon" = "أيقونة مخصصة";
+"sign_customize_icon_hint" = "يستبدل أيقونة الشاشة الرئيسية. PNG/JPG، تُنشأ جميع الأحجام تلقائيًا.";
+"sign_customize_icon_photos" = "الصور";
+"sign_customize_icon_files" = "الملفات";
+"sign_customize_icon_clear" = "إزالة";
+"sign_customize_icon_failed" = "تعذّرت قراءة الصورة المحددة.";
+"sign_customize_appearance" = "المظهر";
+"sign_customize_appearance_system" = "النظام";
+"sign_customize_appearance_light" = "فاتح";
+"sign_customize_appearance_dark" = "داكن";
+"sign_customize_min_os" = "الحد الأدنى لإصدار iOS";
+"sign_customize_min_os_keep" = "عدم التغيير";
+"sign_customize_file_sharing" = "مشاركة الملفات";
+"sign_customize_document_browser" = "تفعيل الوصول إلى ملفات التطبيق";
+"sign_customize_promotion" = "ProMotion 120Hz";
+"sign_customize_game_mode" = "وضع اللعب";
+"sign_customize_ipad_fullscreen" = "ملء شاشة iPad";
+"sign_customize_remove_url" = "إزالة مخططات URL";
+"sign_err_customize" = "تعذّر تخصيص التطبيق: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "الأجهزة في الملف";
+"sign_device_profile_list_hint" = "اضغط على جهازك لتعبئته. الأجهزة غير المدرجة لا يمكنها التثبيت.";
+"sign_device_clear" = "مسح";
+"sign_device_manual_hint" = "لا يكشف iOS عن UDID الجهاز للتطبيقات. اختره من الملف أو الصقه يدويًا.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "تنسيق UDID غير صالح. استخدم 8 + 16 خانة سداسية عشرية، مثال 00008110-001A2B3C4D5E6F70.";

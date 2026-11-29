@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SigningExtensionCard: SwiftUI.View {
     @EnvironmentObject private var themeManager: ThemeManager
+    var title: String = "sign_injection_section".localized
     let injections: [SigningInjection]
     let accent: Color
     let colorScheme: ColorScheme
@@ -12,7 +13,7 @@ struct SigningExtensionCard: SwiftUI.View {
 
     var body: some SwiftUI.View {
         SigningSectionCard(
-            title: "sign_injection_section".localized,
+            title: title,
             icon: "puzzlepiece.extension.fill",
             count: injections.count,
             accent: accent,

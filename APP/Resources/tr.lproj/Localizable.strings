@@ -1,4 +1,4 @@
-"tab_settings" = "Ayarlar";
+﻿"tab_settings" = "Ayarlar";
 "tab_downloads" = "İndirmeler";
 "tab_search" = "Arama";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Bu profil seçilen sertifikayla eşleşmiyor.";
 "sign_extension_follow_hint" = "Uzantı ID'leri ana Bundle ID'yi izler. Kendi App ID'si veya profili olan uzantılar Uzantı sertifikaları ve profilleri bölümünde yapılandırılabilir.";
 "sign_certificate_id" = "Sertifika ID";
-"sign_certificate_id_hint" = "Bundle ID ile aynı değer. Sertifika/profilden App ID girin veya seçili profilden doldurun.";
+"sign_certificate_id_hint" = "Sertifika/profilden App ID girin veya seçili profilden doldurun.";
 "sign_fill_from_profile" = "Profilden doldur";
 "sign_certificate_id_wildcard" = "Bu profil joker karakter. Somut bir App ID'yi elle girin.";
 "testflight_title" = "TestFlight indirmeleri";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Yol bulunamadı (silinmiş olabilir)";
 
 "zip_err_zip32_overflow" = "IPA, 4 GB ZIP32 sınırını aşıyor";
+
+/* Signing panes */
+"sign_pane_unsigned" = "İmzasız";
+"sign_pane_signed" = "İmzalı";
+"sign_pane_plugins" = "Eklentiler";
+
+/* Signing app customization */
+"sign_customize_section" = "Uygulama Özelleştirme";
+"sign_customize_icon" = "Özel Simge";
+"sign_customize_icon_hint" = "Ana ekran simgesini değiştirir. PNG/JPG, tüm boyutlar otomatik oluşturulur.";
+"sign_customize_icon_photos" = "Fotoğraflar";
+"sign_customize_icon_files" = "Dosyalar";
+"sign_customize_icon_clear" = "Kaldır";
+"sign_customize_icon_failed" = "Seçilen görsel okunamadı.";
+"sign_customize_appearance" = "Görünüm";
+"sign_customize_appearance_system" = "Sistem";
+"sign_customize_appearance_light" = "Açık";
+"sign_customize_appearance_dark" = "Koyu";
+"sign_customize_min_os" = "Minimum iOS Sürümü";
+"sign_customize_min_os_keep" = "Değiştirme";
+"sign_customize_file_sharing" = "Dosya Paylaşımı";
+"sign_customize_document_browser" = "Uygulama Dosya Erişimini Etkinleştir";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Oyun Modu";
+"sign_customize_ipad_fullscreen" = "iPad Tam Ekran";
+"sign_customize_remove_url" = "URL Şemalarını Kaldır";
+"sign_err_customize" = "Uygulama özelleştirilemedi: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Profildeki cihazlar";
+"sign_device_profile_list_hint" = "Cihazınıza dokunarak doldurun. Listede olmayan cihazlar yükleyemez.";
+"sign_device_clear" = "Temizle";
+"sign_device_manual_hint" = "iOS, cihaz UDID'sini uygulamalarla paylaşmaz. Profilden seçin veya elle yapıştırın.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Geçersiz UDID biçimi. 8 + 16 onaltılık karakter kullanın, ör. 00008110-001A2B3C4D5E6F70.";

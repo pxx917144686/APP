@@ -1,4 +1,4 @@
-"tab_settings" = "การตั้งค่า";
+﻿"tab_settings" = "การตั้งค่า";
 "tab_downloads" = "ดาวน์โหลด";
 "tab_search" = "ค้นหา";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "โปรไฟล์นี้ไม่ตรงกับใบรับรองที่เลือก";
 "sign_extension_follow_hint" = "ID ของส่วนขยายจะเป็นไปตาม Bundle ID หลัก ส่วนขยายที่มี App ID หรือโปรไฟล์ของตัวเองสามารถกำหนดค่าได้ในใบรับรองและโปรไฟล์ของส่วนขยาย";
 "sign_certificate_id" = "ID ใบรับรอง";
-"sign_certificate_id_hint" = "ค่าเดียวกับ Bundle ID กรอก App ID จากใบรับรองหรือโปรไฟล์ หรือเติมจากโปรไฟล์ที่เลือก";
+"sign_certificate_id_hint" = "ป้อน App ID จากใบรับรอง/โปรไฟล์ หรือกรอกจากโปรไฟล์ที่เลือก";
 "sign_fill_from_profile" = "เติมจากโปรไฟล์";
 "sign_certificate_id_wildcard" = "โปรไฟล์นี้เป็นไวลด์การ์ด กรุณากรอก App ID ที่เจาะจงด้วยตนเอง";
 "testflight_title" = "ดาวน์โหลด TestFlight";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "ไม่พบเส้นทาง (อาจถูกลบแล้ว)";
 
 "zip_err_zip32_overflow" = "IPA เกินขีดจำกัด 4GB ของ ZIP32";
+
+/* Signing panes */
+"sign_pane_unsigned" = "ยังไม่ได้ลงนาม";
+"sign_pane_signed" = "ลงนามแล้ว";
+"sign_pane_plugins" = "ปลั๊กอิน";
+
+/* Signing app customization */
+"sign_customize_section" = "ปรับแต่งแอป";
+"sign_customize_icon" = "ไอคอนกำหนดเอง";
+"sign_customize_icon_hint" = "แทนที่ไอคอนหน้าจอโฮม รองรับ PNG/JPG สร้างทุกขนาดอัตโนมัติ";
+"sign_customize_icon_photos" = "รูปภาพ";
+"sign_customize_icon_files" = "ไฟล์";
+"sign_customize_icon_clear" = "ลบ";
+"sign_customize_icon_failed" = "ไม่สามารถอ่านรูปที่เลือกได้";
+"sign_customize_appearance" = "รูปลักษณ์";
+"sign_customize_appearance_system" = "ระบบ";
+"sign_customize_appearance_light" = "สว่าง";
+"sign_customize_appearance_dark" = "มืด";
+"sign_customize_min_os" = "เวอร์ชัน iOS ขั้นต่ำ";
+"sign_customize_min_os_keep" = "ไม่เปลี่ยน";
+"sign_customize_file_sharing" = "แชร์ไฟล์";
+"sign_customize_document_browser" = "เปิดการเข้าถึงไฟล์ของแอป";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "โหมดเกม";
+"sign_customize_ipad_fullscreen" = "เต็มจอ iPad";
+"sign_customize_remove_url" = "ลบ URL Scheme";
+"sign_err_customize" = "ปรับแต่งแอปไม่สำเร็จ: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "อุปกรณ์ในโปรไฟล์";
+"sign_device_profile_list_hint" = "แตะอุปกรณ์ของคุณเพื่อกรอก อุปกรณ์ที่ไม่อยู่ในรายการจะติดตั้งไม่ได้";
+"sign_device_clear" = "ล้าง";
+"sign_device_manual_hint" = "iOS ไม่เปิดเผย UDID ของอุปกรณ์ให้แอป เลือกจากโปรไฟล์หรือวางด้วยตนเอง";
+
+/* Signing device UDID */
+"sign_device_invalid" = "รูปแบบ UDID ไม่ถูกต้อง ใช้เลขฐานสิบหก 8 + 16 หลัก เช่น 00008110-001A2B3C4D5E6F70";

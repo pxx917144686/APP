@@ -1,4 +1,4 @@
-"tab_settings" = "Instellingen";
+﻿"tab_settings" = "Instellingen";
 "tab_downloads" = "Downloads";
 "tab_search" = "Zoeken";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Dit profiel hoort niet bij het geselecteerde certificaat.";
 "sign_extension_follow_hint" = "Extensie-ID's volgen de hoofd-Bundle-ID. Extensies met een eigen App-ID of profiel configureer je bij Certificaten en profielen van extensies.";
 "sign_certificate_id" = "Certificaat-ID";
-"sign_certificate_id_hint" = "Zelfde waarde als de Bundle-ID. Voer de App-ID uit het certificaat/profiel in, of vul deze vanuit het geselecteerde profiel.";
+"sign_certificate_id_hint" = "Voer de App-ID van het certificaat/profiel in of vul deze uit het geselecteerde profiel.";
 "sign_fill_from_profile" = "Invullen vanuit profiel";
 "sign_certificate_id_wildcard" = "Dit profiel is een wildcard. Voer handmatig een concrete App-ID in.";
 "testflight_title" = "TestFlight-downloads";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Pad niet gevonden (mogelijk verwijderd)";
 
 "zip_err_zip32_overflow" = "IPA overschrijdt de 4 GB ZIP32-limiet";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Niet ondertekend";
+"sign_pane_signed" = "Ondertekend";
+"sign_pane_plugins" = "Plug-ins";
+
+/* Signing app customization */
+"sign_customize_section" = "App-aanpassing";
+"sign_customize_icon" = "Eigen pictogram";
+"sign_customize_icon_hint" = "Vervangt het beginschermpictogram. PNG/JPG, alle formaten worden automatisch gemaakt.";
+"sign_customize_icon_photos" = "Foto's";
+"sign_customize_icon_files" = "Bestanden";
+"sign_customize_icon_clear" = "Verwijderen";
+"sign_customize_icon_failed" = "Kan de gekozen afbeelding niet lezen.";
+"sign_customize_appearance" = "Weergave";
+"sign_customize_appearance_system" = "Systeem";
+"sign_customize_appearance_light" = "Licht";
+"sign_customize_appearance_dark" = "Donker";
+"sign_customize_min_os" = "Minimale iOS-versie";
+"sign_customize_min_os_keep" = "Behouden";
+"sign_customize_file_sharing" = "Bestanden delen";
+"sign_customize_document_browser" = "App-bestandstoegang inschakelen";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Spelmodus";
+"sign_customize_ipad_fullscreen" = "iPad volledig scherm";
+"sign_customize_remove_url" = "URL-schema's verwijderen";
+"sign_err_customize" = "Kan de app niet aanpassen: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Apparaten in profiel";
+"sign_device_profile_list_hint" = "Tik op je apparaat om het in te vullen. Apparaten die niet in de lijst staan, kunnen niet installeren.";
+"sign_device_clear" = "Wissen";
+"sign_device_manual_hint" = "iOS geeft de apparaat-UDID niet aan apps. Kies hem uit het profiel of plak hem handmatig.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Ongeldig UDID-formaat. Gebruik 8 + 16 hexadecimale tekens, bijv. 00008110-001A2B3C4D5E6F70.";

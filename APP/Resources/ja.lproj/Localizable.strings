@@ -1,4 +1,4 @@
-"tab_settings" = "設定";
+﻿"tab_settings" = "設定";
 "tab_downloads" = "ダウンロード";
 "tab_search" = "検索";
 
@@ -1112,7 +1112,7 @@
 "sign_extension_cert_mismatch" = "このプロファイルは選択した証明書と一致しません。";
 "sign_extension_follow_hint" = "拡張機能の ID はメインの Bundle ID に従います。独自の App ID やプロファイルを持つ拡張機能は「拡張機能の証明書とプロファイル」で設定できます。";
 "sign_certificate_id" = "証明書 ID";
-"sign_certificate_id_hint" = "Bundle ID と同じ値です。証明書/プロファイルの App ID を入力するか、選択したプロファイルから自動入力してください。";
+"sign_certificate_id_hint" = "証明書/プロファイルの App ID を入力するか、選択中のプロファイルから入力します。";
 "sign_fill_from_profile" = "プロファイルから入力";
 "sign_certificate_id_wildcard" = "このプロファイルはワイルドカードです。具体的な App ID を手動で入力してください。";
 "testflight_title" = "TestFlight ダウンロード";
@@ -1211,3 +1211,39 @@
 "source_browser_not_found" = "パスが見つかりません（削除された可能性があります）";
 
 "zip_err_zip32_overflow" = "IPA が 4GB の ZIP32 上限を超えています";
+
+/* Signing panes */
+"sign_pane_unsigned" = "未署名";
+"sign_pane_signed" = "署名済み";
+"sign_pane_plugins" = "プラグイン";
+
+/* Signing app customization */
+"sign_customize_section" = "アプリのカスタマイズ";
+"sign_customize_icon" = "カスタムアイコン";
+"sign_customize_icon_hint" = "ホーム画面のアイコンを置き換えます。PNG/JPG 対応、各サイズを自動生成します。";
+"sign_customize_icon_photos" = "写真";
+"sign_customize_icon_files" = "ファイル";
+"sign_customize_icon_clear" = "削除";
+"sign_customize_icon_failed" = "選択した画像を読み込めません。";
+"sign_customize_appearance" = "アプリの外観";
+"sign_customize_appearance_system" = "システム";
+"sign_customize_appearance_light" = "ライト";
+"sign_customize_appearance_dark" = "ダーク";
+"sign_customize_min_os" = "最低 iOS バージョン";
+"sign_customize_min_os_keep" = "変更しない";
+"sign_customize_file_sharing" = "ファイル共有";
+"sign_customize_document_browser" = "アプリのファイルアクセスを有効化";
+"sign_customize_promotion" = "ProMotion 120Hz";
+"sign_customize_game_mode" = "ゲームモード";
+"sign_customize_ipad_fullscreen" = "iPad 全画面";
+"sign_customize_remove_url" = "URL スキームを削除";
+"sign_err_customize" = "アプリをカスタマイズできませんでした：%@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "プロファイル内のデバイス";
+"sign_device_profile_list_hint" = "現在のデバイスをタップして入力します。一覧にないデバイスにはインストールできません。";
+"sign_device_clear" = "クリア";
+"sign_device_manual_hint" = "iOS はアプリにデバイス UDID を公開しません。プロファイルから選択するか手動で貼り付けてください。";
+
+/* Signing device UDID */
+"sign_device_invalid" = "UDID の形式が正しくありません。8 桁 + 16 桁の16進数（例: 00008110-001A2B3C4D5E6F70）を使用してください。";

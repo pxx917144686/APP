@@ -1,4 +1,4 @@
-"tab_settings" = "Postavke";
+﻿"tab_settings" = "Postavke";
 "tab_downloads" = "Preuzimanja";
 "tab_search" = "Pretraživanje";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Ovaj profil ne odgovara odabranom certifikatu.";
 "sign_extension_follow_hint" = "ID-ovi proširenja slijede glavni Bundle ID. Proširenja s vlastitim App ID-om ili profilom mogu se konfigurirati u Certifikati i profili proširenja.";
 "sign_certificate_id" = "ID certifikata";
-"sign_certificate_id_hint" = "Ista vrijednost kao Bundle ID. Unesite App ID iz certifikata/profila ili ga ispunite iz odabranog profila.";
+"sign_certificate_id_hint" = "Unesite App ID iz certifikata/profila ili ga ispunite iz odabranog profila.";
 "sign_fill_from_profile" = "Ispuni iz profila";
 "sign_certificate_id_wildcard" = "Ovaj je profil zamjenski znak. Ručno unesite konkretan App ID.";
 "testflight_title" = "TestFlight preuzimanja";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Putanja nije pronađena (možda je obrisana)";
 
 "zip_err_zip32_overflow" = "IPA prelazi ZIP32 ograničenje od 4 GB";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Nepotpisano";
+"sign_pane_signed" = "Potpisano";
+"sign_pane_plugins" = "Dodaci";
+
+/* Signing app customization */
+"sign_customize_section" = "Prilagodba aplikacije";
+"sign_customize_icon" = "Prilagođena ikona";
+"sign_customize_icon_hint" = "Zamjenjuje ikonu na početnom zaslonu. PNG/JPG, sve veličine se izrađuju automatski.";
+"sign_customize_icon_photos" = "Fotografije";
+"sign_customize_icon_files" = "Datoteke";
+"sign_customize_icon_clear" = "Ukloni";
+"sign_customize_icon_failed" = "Odabranu sliku nije moguće pročitati.";
+"sign_customize_appearance" = "Izgled";
+"sign_customize_appearance_system" = "Sustav";
+"sign_customize_appearance_light" = "Svijetlo";
+"sign_customize_appearance_dark" = "Tamno";
+"sign_customize_min_os" = "Najniža verzija iOS-a";
+"sign_customize_min_os_keep" = "Ne mijenjaj";
+"sign_customize_file_sharing" = "Dijeljenje datoteka";
+"sign_customize_document_browser" = "Omogući pristup datotekama aplikacije";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Način igre";
+"sign_customize_ipad_fullscreen" = "iPad cijeli zaslon";
+"sign_customize_remove_url" = "Ukloni URL sheme";
+"sign_err_customize" = "Aplikaciju nije moguće prilagoditi: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Uređaji u profilu";
+"sign_device_profile_list_hint" = "Dodirnite svoj uređaj da ga ispunite. Uređaji koji nisu na popisu ne mogu instalirati.";
+"sign_device_clear" = "Očisti";
+"sign_device_manual_hint" = "iOS ne dijeli UDID uređaja s aplikacijama. Odaberite ga iz profila ili zalijepite ručno.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Neispravan format UDID-a. Koristite 8 + 16 heksadecimalnih znakova, npr. 00008110-001A2B3C4D5E6F70.";

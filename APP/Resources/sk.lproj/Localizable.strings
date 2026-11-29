@@ -1,4 +1,4 @@
-"tab_settings" = "Nastavenia";
+﻿"tab_settings" = "Nastavenia";
 "tab_downloads" = "Sťahovania";
 "tab_search" = "Vyhľadávanie";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Tento profil nezodpovedá vybranému certifikátu.";
 "sign_extension_follow_hint" = "ID rozšírení sledujú hlavné Bundle ID. Rozšírenia s vlastným App ID alebo profilom možno nastaviť v časti Certifikáty a profily rozšírení.";
 "sign_certificate_id" = "ID certifikátu";
-"sign_certificate_id_hint" = "Rovnaká hodnota ako Bundle ID. Zadajte App ID z certifikátu/profilu alebo ho vyplňte z vybraného profilu.";
+"sign_certificate_id_hint" = "Zadajte App ID z certifikátu/profilu alebo ho vyplňte z vybraného profilu.";
 "sign_fill_from_profile" = "Vyplniť z profilu";
 "sign_certificate_id_wildcard" = "Tento profil je zástupný znak. Zadajte konkrétne App ID ručne.";
 "testflight_title" = "Sťahovania TestFlight";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Cesta nenájdená (mohla byť odstránená)";
 
 "zip_err_zip32_overflow" = "IPA prekračuje limit ZIP32 (4 GB)";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Nepodpísané";
+"sign_pane_signed" = "Podpísané";
+"sign_pane_plugins" = "Pluginy";
+
+/* Signing app customization */
+"sign_customize_section" = "Prispôsobenie aplikácie";
+"sign_customize_icon" = "Vlastná ikona";
+"sign_customize_icon_hint" = "Nahradí ikonu na ploche. PNG/JPG, všetky veľkosti sa vytvoria automaticky.";
+"sign_customize_icon_photos" = "Fotky";
+"sign_customize_icon_files" = "Súbory";
+"sign_customize_icon_clear" = "Odstrániť";
+"sign_customize_icon_failed" = "Vybraný obrázok sa nedá načítať.";
+"sign_customize_appearance" = "Vzhľad";
+"sign_customize_appearance_system" = "Systém";
+"sign_customize_appearance_light" = "Svetlý";
+"sign_customize_appearance_dark" = "Tmavý";
+"sign_customize_min_os" = "Minimálna verzia iOS";
+"sign_customize_min_os_keep" = "Nemeniť";
+"sign_customize_file_sharing" = "Zdieľanie súborov";
+"sign_customize_document_browser" = "Povoliť prístup k súborom aplikácie";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Herný režim";
+"sign_customize_ipad_fullscreen" = "Celá obrazovka iPadu";
+"sign_customize_remove_url" = "Odstrániť URL schémy";
+"sign_err_customize" = "Aplikáciu sa nepodarilo prispôsobiť: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Zariadenia v profile";
+"sign_device_profile_list_hint" = "Klepnutím na svoje zariadenie ho vyplníte. Zariadenia, ktoré nie sú v zozname, nemôžu inštalovať.";
+"sign_device_clear" = "Vymazať";
+"sign_device_manual_hint" = "iOS neposkytuje aplikáciám UDID zariadenia. Vyberte ho z profilu alebo vložte ručne.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Neplatný formát UDID. Použite 8 + 16 hexadecimálnych znakov, napr. 00008110-001A2B3C4D5E6F70.";

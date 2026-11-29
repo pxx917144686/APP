@@ -149,6 +149,7 @@ final class UpdateDownloader: ObservableObject {
                     guard let self else { return }
                     switch result {
                     case .success(let fileURL):
+                        self.pruneOldUpdates(keeping: fileURL)
                         self.phase = .finished(fileURL)
                     case .failure(let error):
                         self.phase = .failed(error.localizedDescription)
@@ -231,6 +232,7 @@ final class UpdateDownloader: ObservableObject {
                 }
                 try Task.checkCancellation()
                 await MainActor.run {
+                    self.pruneOldUpdates(keeping: target)
                     self.phase = .finished(target)
                     self.incrementalTask = nil
                     self.session?.finishTasksAndInvalidate()
@@ -332,6 +334,7 @@ final class UpdateDownloader: ObservableObject {
                 try Task.checkCancellation()
 
                 await MainActor.run {
+                    self.pruneOldUpdates(keeping: outcome.ipaURL)
                     self.phase = .finished(outcome.ipaURL)
                     self.incrementalTask = nil
                     self.session?.finishTasksAndInvalidate()
@@ -376,6 +379,28 @@ final class UpdateDownloader: ObservableObject {
         default:
             break
         }
+    }
+
+    private func pruneOldUpdates(keeping keep: URL) {
+        let directory = updatesDirectory()
+        let current = "APP_\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "").ipa"
+        let preserved: Set<String> = [keep.lastPathComponent, current]
+        guard let items = try? FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: nil,
+            options: [.skipsHiddenFiles]
+        ) else { return }
+        for url in items where isGeneratedUpdatePackage(url) && !preserved.contains(url.lastPathComponent) {
+            try? FileManager.default.removeItem(at: url)
+        }
+    }
+
+    private func isGeneratedUpdatePackage(_ url: URL) -> Bool {
+        guard url.pathExtension.lowercased() == "ipa" else { return false }
+        let name = url.deletingPathExtension().lastPathComponent
+        guard name.hasPrefix("APP_") else { return false }
+        let version = name.dropFirst(4)
+        return !version.isEmpty && version.allSatisfy { $0.isNumber || $0 == "." }
     }
 
     private func updatesDirectory() -> URL {

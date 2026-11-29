@@ -100,6 +100,7 @@ struct SigningIPTask: Sendable {
     let removeWatchApp: Bool
     let removeTargetPaths: [String]
     let targetCredentials: [SigningTargetCredentials]
+    let customization: SigningCustomization
     let outputDirectory: URL
 }
 
@@ -110,6 +111,7 @@ enum SigningEngineError: LocalizedError {
     case signFailed(String)
     case packFailed(String)
     case injectionFailed(String)
+    case customizeFailed(String)
     case outputMissing
     case cancelled
 
@@ -121,6 +123,7 @@ enum SigningEngineError: LocalizedError {
         case .signFailed(let detail): return "sign_err_sign".localized(detail)
         case .packFailed(let detail): return "sign_err_pack".localized(detail)
         case .injectionFailed(let detail): return "sign_err_inject".localized(detail)
+        case .customizeFailed(let detail): return "sign_err_customize".localized(detail)
         case .outputMissing: return "sign_err_output".localized
         case .cancelled: return "dc_err_cancelled".localized
         }
@@ -225,6 +228,17 @@ enum SigningEngine {
         }
         if task.removeWatchApp {
             removeWatchAppBundle(from: appURL, onUpdate: onUpdate)
+        }
+
+        try cancelFlag.throwIfCancelled()
+        if !task.customization.isDefault {
+            onUpdate(SigningUpdate(progress: 0.33, text: "customize  \(task.customization.enabledOptionCount) option(s)", level: .info))
+            try SigningCustomizer.apply(
+                to: appURL,
+                customization: task.customization,
+                displayName: task.displayName,
+                onUpdate: onUpdate
+            )
         }
 
         let targetCredentials = Self.normalizedTargetCredentials(task.targetCredentials)
@@ -928,9 +942,12 @@ struct SigningIPAInfo: Identifiable, Sendable {
     ) -> Bool {
         guard let executableName, !executableName.isEmpty else { return false }
         let prefix = String(appInfoEntry.filename.dropLast("Info.plist".count))
-        guard let executableData = reader.data(named: prefix + executableName) else {
-            return false
+        let path = prefix + executableName
+        if let head = reader.prefix(named: path, maxBytes: 512 * 1024),
+           case .found(let cryptid) = MachOBinary.inspectCryptid(in: head) {
+            return cryptid != 0
         }
+        guard let executableData = reader.data(named: path) else { return false }
         return machOIsEncrypted(executableData)
     }
 

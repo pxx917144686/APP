@@ -1,4 +1,4 @@
-"tab_settings" = "Tetapan";
+﻿"tab_settings" = "Tetapan";
 "tab_downloads" = "Muat Turun";
 "tab_search" = "Cari";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Profil ini tidak sepadan dengan sijil yang dipilih.";
 "sign_extension_follow_hint" = "ID sambungan mengikut Bundle ID utama. Sambungan dengan App ID atau profil sendiri boleh dikonfigurasikan dalam Sijil dan profil sambungan.";
 "sign_certificate_id" = "ID sijil";
-"sign_certificate_id_hint" = "Nilai sama dengan Bundle ID. Masukkan App ID daripada sijil/profil, atau isi daripada profil yang dipilih.";
+"sign_certificate_id_hint" = "Masukkan App ID daripada sijil/profil atau isi daripada profil yang dipilih.";
 "sign_fill_from_profile" = "Isi daripada profil";
 "sign_certificate_id_wildcard" = "Profil ini ialah wildcard. Masukkan App ID konkrit secara manual.";
 "testflight_title" = "Muat turun TestFlight";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Laluan tidak ditemui (mungkin telah dipadamkan)";
 
 "zip_err_zip32_overflow" = "IPA melebihi had 4GB ZIP32";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Belum ditandatangani";
+"sign_pane_signed" = "Ditandatangani";
+"sign_pane_plugins" = "Pemalam";
+
+/* Signing app customization */
+"sign_customize_section" = "Penyesuaian Aplikasi";
+"sign_customize_icon" = "Ikon Tersuai";
+"sign_customize_icon_hint" = "Menggantikan ikon skrin utama. PNG/JPG, semua saiz dijana automatik.";
+"sign_customize_icon_photos" = "Foto";
+"sign_customize_icon_files" = "Fail";
+"sign_customize_icon_clear" = "Buang";
+"sign_customize_icon_failed" = "Imej yang dipilih tidak dapat dibaca.";
+"sign_customize_appearance" = "Penampilan";
+"sign_customize_appearance_system" = "Sistem";
+"sign_customize_appearance_light" = "Cerah";
+"sign_customize_appearance_dark" = "Gelap";
+"sign_customize_min_os" = "Versi iOS Minimum";
+"sign_customize_min_os_keep" = "Jangan ubah";
+"sign_customize_file_sharing" = "Perkongsian Fail";
+"sign_customize_document_browser" = "Dayakan Akses Fail Apl";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Mod Permainan";
+"sign_customize_ipad_fullscreen" = "Skrin Penuh iPad";
+"sign_customize_remove_url" = "Buang Skema URL";
+"sign_err_customize" = "Aplikasi tidak dapat disesuaikan: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Peranti dalam Profil";
+"sign_device_profile_list_hint" = "Ketik peranti anda untuk mengisi. Peranti yang tiada dalam senarai tidak boleh memasang.";
+"sign_device_clear" = "Kosongkan";
+"sign_device_manual_hint" = "iOS tidak mendedahkan UDID peranti kepada apl. Pilih daripada profil atau tampal secara manual.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Format UDID tidak sah. Gunakan 8 + 16 digit perenambelasan, cth. 00008110-001A2B3C4D5E6F70.";

@@ -1,4 +1,4 @@
-"tab_settings" = "Налаштування";
+﻿"tab_settings" = "Налаштування";
 "tab_downloads" = "Завантаження";
 "tab_search" = "Пошук";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Цей профіль не відповідає вибраному сертифікату.";
 "sign_extension_follow_hint" = "ID розширень відповідають основному Bundle ID. Розширення з власним App ID або профілем налаштовуються в розділі «Сертифікати й профілі розширень».";
 "sign_certificate_id" = "ID сертифіката";
-"sign_certificate_id_hint" = "Те саме значення, що й Bundle ID. Введіть App ID із сертифіката/профілю або заповніть його з вибраного профілю.";
+"sign_certificate_id_hint" = "Введіть App ID із сертифіката/профілю або заповніть його з вибраного профілю.";
 "sign_fill_from_profile" = "Заповнити з профілю";
 "sign_certificate_id_wildcard" = "Цей профіль є шаблоном (wildcard). Введіть конкретний App ID вручну.";
 "testflight_title" = "Завантаження TestFlight";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Шлях не знайдено (можливо, видалено)";
 
 "zip_err_zip32_overflow" = "IPA перевищує ліміт ZIP32 у 4 ГБ";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Не підписано";
+"sign_pane_signed" = "Підписано";
+"sign_pane_plugins" = "Плагіни";
+
+/* Signing app customization */
+"sign_customize_section" = "Налаштування програми";
+"sign_customize_icon" = "Власна іконка";
+"sign_customize_icon_hint" = "Замінює іконку на головному екрані. PNG/JPG, усі розміри створюються автоматично.";
+"sign_customize_icon_photos" = "Фото";
+"sign_customize_icon_files" = "Файли";
+"sign_customize_icon_clear" = "Видалити";
+"sign_customize_icon_failed" = "Не вдалося прочитати вибране зображення.";
+"sign_customize_appearance" = "Вигляд";
+"sign_customize_appearance_system" = "Система";
+"sign_customize_appearance_light" = "Світлий";
+"sign_customize_appearance_dark" = "Темний";
+"sign_customize_min_os" = "Мінімальна версія iOS";
+"sign_customize_min_os_keep" = "Не змінювати";
+"sign_customize_file_sharing" = "Спільний доступ до файлів";
+"sign_customize_document_browser" = "Увімкнути доступ до файлів програми";
+"sign_customize_promotion" = "ProMotion 120 Гц";
+"sign_customize_game_mode" = "Ігровий режим";
+"sign_customize_ipad_fullscreen" = "Повний екран iPad";
+"sign_customize_remove_url" = "Видалити схеми URL";
+"sign_err_customize" = "Не вдалося налаштувати програму: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Пристрої в профілі";
+"sign_device_profile_list_hint" = "Торкніться свого пристрою, щоб заповнити. Пристрої не зі списку не зможуть встановити.";
+"sign_device_clear" = "Очистити";
+"sign_device_manual_hint" = "iOS не передає UDID пристрою застосункам. Виберіть його з профілю або вставте вручну.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Невірний формат UDID. Потрібно 8 + 16 шістнадцяткових символів, напр. 00008110-001A2B3C4D5E6F70.";

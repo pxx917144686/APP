@@ -1,4 +1,4 @@
-"tab_settings" = "Ρυθμίσεις";
+﻿"tab_settings" = "Ρυθμίσεις";
 "tab_downloads" = "Λήψεις";
 "tab_search" = "Αναζήτηση";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Αυτό το προφίλ δεν ταιριάζει με το επιλεγμένο πιστοποιητικό.";
 "sign_extension_follow_hint" = "Τα ID επεκτάσεων ακολουθούν το κύριο Bundle ID. Επεκτάσεις με δικό τους App ID ή προφίλ ρυθμίζονται στα Πιστοποιητικά και προφίλ επεκτάσεων.";
 "sign_certificate_id" = "ID πιστοποιητικού";
-"sign_certificate_id_hint" = "Ίδια τιμή με το Bundle ID. Εισαγάγετε το App ID από το πιστοποιητικό/προφίλ ή συμπληρώστε το από το επιλεγμένο προφίλ.";
+"sign_certificate_id_hint" = "Εισαγάγετε το App ID από το πιστοποιητικό/προφίλ ή συμπληρώστε το από το επιλεγμένο προφίλ.";
 "sign_fill_from_profile" = "Συμπλήρωση από προφίλ";
 "sign_certificate_id_wildcard" = "Αυτό το προφίλ είναι μπαλαντέρ. Εισαγάγετε μη αυτόματα ένα συγκεκριμένο App ID.";
 "testflight_title" = "Λήψεις TestFlight";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Η διαδρομή δεν βρέθηκε (ίσως διαγράφηκε)";
 
 "zip_err_zip32_overflow" = "Το IPA υπερβαίνει το όριο ZIP32 των 4 GB";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Μη υπογεγραμμένο";
+"sign_pane_signed" = "Υπογεγραμμένο";
+"sign_pane_plugins" = "Πρόσθετα";
+
+/* Signing app customization */
+"sign_customize_section" = "Προσαρμογή εφαρμογής";
+"sign_customize_icon" = "Προσαρμοσμένο εικονίδιο";
+"sign_customize_icon_hint" = "Αντικαθιστά το εικονίδιο της αρχικής οθόνης. PNG/JPG, όλα τα μεγέθη δημιουργούνται αυτόματα.";
+"sign_customize_icon_photos" = "Φωτογραφίες";
+"sign_customize_icon_files" = "Αρχεία";
+"sign_customize_icon_clear" = "Αφαίρεση";
+"sign_customize_icon_failed" = "Δεν ήταν δυνατή η ανάγνωση της εικόνας.";
+"sign_customize_appearance" = "Εμφάνιση";
+"sign_customize_appearance_system" = "Σύστημα";
+"sign_customize_appearance_light" = "Φωτεινό";
+"sign_customize_appearance_dark" = "Σκοτεινό";
+"sign_customize_min_os" = "Ελάχιστη έκδοση iOS";
+"sign_customize_min_os_keep" = "Να μη αλλάξει";
+"sign_customize_file_sharing" = "Κοινή χρήση αρχείων";
+"sign_customize_document_browser" = "Ενεργοποίηση πρόσβασης αρχείων εφαρμογής";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Λειτουργία παιχνιδιού";
+"sign_customize_ipad_fullscreen" = "Πλήρης οθόνη iPad";
+"sign_customize_remove_url" = "Αφαίρεση σχημάτων URL";
+"sign_err_customize" = "Δεν ήταν δυνατή η προσαρμογή της εφαρμογής: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Συσκευές στο προφίλ";
+"sign_device_profile_list_hint" = "Πατήστε τη συσκευή σας για να συμπληρωθεί. Οι συσκευές εκτός λίστας δεν μπορούν να εγκαταστήσουν.";
+"sign_device_clear" = "Εκκαθάριση";
+"sign_device_manual_hint" = "Το iOS δεν εκθέτει το UDID της συσκευής στις εφαρμογές. Επιλέξτε το από το προφίλ ή επικολλήστε το χειροκίνητα.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Μη έγκυρη μορφή UDID. Χρησιμοποιήστε 8 + 16 δεκαεξαδικά ψηφία, π.χ. 00008110-001A2B3C4D5E6F70.";

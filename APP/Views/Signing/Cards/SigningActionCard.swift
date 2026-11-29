@@ -1,11 +1,29 @@
 import SwiftUI
 
 struct SigningActionCard: SwiftUI.View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let canSign: Bool
     let isRunning: Bool
     let hint: String
     let accent: Color
     let onTap: () -> Void
+
+    private var isEnabled: Bool {
+        canSign || isRunning
+    }
+
+    private var fillStyle: AnyShapeStyle {
+        if isEnabled {
+            return AnyShapeStyle(
+                LinearGradient(
+                    colors: [accent, Color.cyan.opacity(0.85)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+        }
+        return AnyShapeStyle(themeManager.surfacePrimary)
+    }
 
     var body: some SwiftUI.View {
         VStack(spacing: 6) {
@@ -23,22 +41,20 @@ struct SigningActionCard: SwiftUI.View {
                     Text(isRunning ? "sign_running".localized : "sign_start".localized)
                         .font(.system(size: 15, weight: .bold))
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(isEnabled ? Color.white : themeManager.textSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(
+                .background {
                     RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: canSign || isRunning
-                                    ? [accent, Color.cyan.opacity(0.85)]
-                                    : [Color.gray.opacity(0.55), Color.gray.opacity(0.40)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
+                        .fill(fillStyle)
                         .shadow(color: canSign ? accent.opacity(0.35) : .clear, radius: 10, y: 5)
-                )
+                }
+                .overlay {
+                    if !isEnabled {
+                        RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                            .strokeBorder(themeManager.hairline(0.10), lineWidth: 0.5)
+                    }
+                }
             }
             .buttonStyle(.plain)
             .disabled(isRunning)

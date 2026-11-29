@@ -1119,7 +1119,7 @@
 "sign_extension_follow_hint" = "擴展 ID 會跟隨主 Bundle ID 派生；有獨立 App-ID/描述檔的擴展可在「擴展憑證與描述檔」中單獨設定。";
 
 "sign_certificate_id" = "憑證 ID";
-"sign_certificate_id_hint" = "與 Bundle ID 同步；可直接填憑證/描述檔的 App ID，或從描述檔填入。";
+"sign_certificate_id_hint" = "可直接填憑證/描述檔的 App ID，或從描述檔填入。";
 "sign_fill_from_profile" = "從描述檔填入";
 "sign_certificate_id_wildcard" = "該描述檔是通配符，請手動填入具體的 App ID。";
 
@@ -1222,3 +1222,39 @@
 "source_browser_not_found" = "找不到該路徑（可能已被刪除）";
 
 "zip_err_zip32_overflow" = "IPA 超出 4GB ZIP32 上限";
+
+/* Signing panes */
+"sign_pane_unsigned" = "未簽名";
+"sign_pane_signed" = "已簽名";
+"sign_pane_plugins" = "外掛庫";
+
+/* Signing app customization */
+"sign_customize_section" = "應用客製";
+"sign_customize_icon" = "自訂圖示";
+"sign_customize_icon_hint" = "取代主畫面圖示，支援 PNG/JPG，自動產生所需尺寸。";
+"sign_customize_icon_photos" = "相簿";
+"sign_customize_icon_files" = "檔案";
+"sign_customize_icon_clear" = "移除";
+"sign_customize_icon_failed" = "無法讀取所選圖片。";
+"sign_customize_appearance" = "應用程式外觀";
+"sign_customize_appearance_system" = "跟隨系統";
+"sign_customize_appearance_light" = "淺色";
+"sign_customize_appearance_dark" = "深色";
+"sign_customize_min_os" = "最低系統版本";
+"sign_customize_min_os_keep" = "不修改";
+"sign_customize_file_sharing" = "檔案共享";
+"sign_customize_document_browser" = "開啟 App 檔案存取";
+"sign_customize_promotion" = "ProMotion 120Hz";
+"sign_customize_game_mode" = "遊戲模式";
+"sign_customize_ipad_fullscreen" = "iPad 全螢幕";
+"sign_customize_remove_url" = "移除 URL Scheme";
+"sign_err_customize" = "客製應用程式失敗：%@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "描述文件中的裝置";
+"sign_device_profile_list_hint" = "點選目前裝置即可填入；不在列表中的裝置無法安裝。";
+"sign_device_clear" = "清除";
+"sign_device_manual_hint" = "iOS 不向 App 揭露裝置 UDID，可從描述文件選擇或手動貼上。";
+
+/* Signing device UDID */
+"sign_device_invalid" = "UDID 格式不正確，應為 8 位 + 16 位十六進位，例如 00008110-001A2B3C4D5E6F70。";

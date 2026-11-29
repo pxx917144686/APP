@@ -1,4 +1,4 @@
-"tab_settings" = "Configuració";
+﻿"tab_settings" = "Configuració";
 "tab_downloads" = "Baixades";
 "tab_search" = "Cerca";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "Aquest perfil no correspon al certificat seleccionat.";
 "sign_extension_follow_hint" = "Els IDs d'extensió segueixen el Bundle ID principal. Les extensions amb App ID o perfil propi es configuren a Certificats i perfils de les extensions.";
 "sign_certificate_id" = "ID del certificat";
-"sign_certificate_id_hint" = "Mateix valor que el Bundle ID. Introdueix l'App ID del certificat/perfil o omple'l des del perfil seleccionat.";
+"sign_certificate_id_hint" = "Introdueix l'App ID del certificat/perfil o omple'l des del perfil seleccionat.";
 "sign_fill_from_profile" = "Omple des del perfil";
 "sign_certificate_id_wildcard" = "Aquest perfil és un comodí. Introdueix manualment un App ID concret.";
 "testflight_title" = "Baixades de TestFlight";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "Camí no trobat (potser s'ha suprimit)";
 
 "zip_err_zip32_overflow" = "L'IPA supera el límit ZIP32 de 4 GB";
+
+/* Signing panes */
+"sign_pane_unsigned" = "Sense signar";
+"sign_pane_signed" = "Signat";
+"sign_pane_plugins" = "Connectors";
+
+/* Signing app customization */
+"sign_customize_section" = "Personalització de l'app";
+"sign_customize_icon" = "Icona personalitzada";
+"sign_customize_icon_hint" = "Substitueix la icona de la pantalla d'inici. PNG/JPG, totes les mides es generen.";
+"sign_customize_icon_photos" = "Fotos";
+"sign_customize_icon_files" = "Fitxers";
+"sign_customize_icon_clear" = "Elimina";
+"sign_customize_icon_failed" = "No s'ha pogut llegir la imatge seleccionada.";
+"sign_customize_appearance" = "Aspecte";
+"sign_customize_appearance_system" = "Sistema";
+"sign_customize_appearance_light" = "Clar";
+"sign_customize_appearance_dark" = "Fosc";
+"sign_customize_min_os" = "Versió mínima d'iOS";
+"sign_customize_min_os_keep" = "No modificar";
+"sign_customize_file_sharing" = "Compartició de fitxers";
+"sign_customize_document_browser" = "Activa l'accés als fitxers de l'app";
+"sign_customize_promotion" = "ProMotion 120 Hz";
+"sign_customize_game_mode" = "Mode de joc";
+"sign_customize_ipad_fullscreen" = "Pantalla completa a l'iPad";
+"sign_customize_remove_url" = "Elimina els esquemes URL";
+"sign_err_customize" = "No s'ha pogut personalitzar l'app: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "Dispositius del perfil";
+"sign_device_profile_list_hint" = "Toca el teu dispositiu per omplir-lo. Els dispositius que no surten a la llista no poden instal·lar.";
+"sign_device_clear" = "Esborra";
+"sign_device_manual_hint" = "iOS no exposa l'UDID del dispositiu a les apps. Tria'l del perfil o enganxa'l manualment.";
+
+/* Signing device UDID */
+"sign_device_invalid" = "Format d'UDID incorrecte. Fes servir 8 + 16 dígits hexadecimals, p. ex. 00008110-001A2B3C4D5E6F70.";

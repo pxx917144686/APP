@@ -1,4 +1,4 @@
-"tab_settings" = "सेटिंग्स";
+﻿"tab_settings" = "सेटिंग्स";
 "tab_downloads" = "डाउनलोड";
 "tab_search" = "खोजें";
 
@@ -1113,7 +1113,7 @@
 "sign_extension_cert_mismatch" = "यह प्रोफ़ाइल चुने गए प्रमाणपत्र से मेल नहीं खाती।";
 "sign_extension_follow_hint" = "एक्सटेंशन ID मुख्य Bundle ID का अनुसरण करते हैं। अपने App ID या प्रोफ़ाइल वाले एक्सटेंशन को एक्सटेंशन प्रमाणपत्र और प्रोफ़ाइल में कॉन्फ़िगर किया जा सकता है।";
 "sign_certificate_id" = "प्रमाणपत्र ID";
-"sign_certificate_id_hint" = "Bundle ID के समान मान। प्रमाणपत्र/प्रोफ़ाइल से App ID दर्ज करें, या चुनी गई प्रोफ़ाइल से भरें।";
+"sign_certificate_id_hint" = "प्रमाणपत्र/प्रोफ़ाइल से App ID दर्ज करें या चुनी गई प्रोफ़ाइल से भरें।";
 "sign_fill_from_profile" = "प्रोफ़ाइल से भरें";
 "sign_certificate_id_wildcard" = "यह प्रोफ़ाइल वाइल्डकार्ड है। ठोस App ID मैन्युअल रूप से दर्ज करें।";
 "testflight_title" = "TestFlight डाउनलोड";
@@ -1212,3 +1212,39 @@
 "source_browser_not_found" = "पथ नहीं मिला (शायद हटा दिया गया)";
 
 "zip_err_zip32_overflow" = "IPA, 4GB ZIP32 सीमा से अधिक है";
+
+/* Signing panes */
+"sign_pane_unsigned" = "अहस्ताक्षरित";
+"sign_pane_signed" = "हस्ताक्षरित";
+"sign_pane_plugins" = "प्लगइन";
+
+/* Signing app customization */
+"sign_customize_section" = "ऐप अनुकूलन";
+"sign_customize_icon" = "कस्टम आइकन";
+"sign_customize_icon_hint" = "होम स्क्रीन आइकन बदलता है। PNG/JPG, सभी आकार अपने आप बनते हैं।";
+"sign_customize_icon_photos" = "फ़ोटो";
+"sign_customize_icon_files" = "फ़ाइलें";
+"sign_customize_icon_clear" = "हटाएँ";
+"sign_customize_icon_failed" = "चुनी गई छवि पढ़ी नहीं जा सकी।";
+"sign_customize_appearance" = "ऐप रूप";
+"sign_customize_appearance_system" = "सिस्टम";
+"sign_customize_appearance_light" = "हल्का";
+"sign_customize_appearance_dark" = "गहरा";
+"sign_customize_min_os" = "न्यूनतम iOS संस्करण";
+"sign_customize_min_os_keep" = "न बदलें";
+"sign_customize_file_sharing" = "फ़ाइल साझाकरण";
+"sign_customize_document_browser" = "ऐप फ़ाइल एक्सेस सक्षम करें";
+"sign_customize_promotion" = "ProMotion 120Hz";
+"sign_customize_game_mode" = "गेम मोड";
+"sign_customize_ipad_fullscreen" = "iPad पूर्ण स्क्रीन";
+"sign_customize_remove_url" = "URL स्कीम हटाएँ";
+"sign_err_customize" = "ऐप अनुकूलित नहीं किया जा सका: %@";
+
+/* Signing device UDID */
+"sign_device_profile_list" = "प्रोफ़ाइल में डिवाइस";
+"sign_device_profile_list_hint" = "भरने के लिए अपने डिवाइस पर टैप करें। सूची में न होने वाले डिवाइस इंस्टॉल नहीं कर सकते।";
+"sign_device_clear" = "साफ़ करें";
+"sign_device_manual_hint" = "iOS ऐप्स को डिवाइस UDID नहीं देता। इसे प्रोफ़ाइल से चुनें या मैन्युअल रूप से पेस्ट करें।";
+
+/* Signing device UDID */
+"sign_device_invalid" = "UDID प्रारूप अमान्य है। 8 + 16 हेक्स अंक उपयोग करें, जैसे 00008110-001A2B3C4D5E6F70।";

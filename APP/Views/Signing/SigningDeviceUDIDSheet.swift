@@ -22,6 +22,9 @@ struct SigningDeviceUDIDSheet: View {
     }
 
     private var status: (text: String, color: Color, icon: String) {
+        if !trimmedUDID.isEmpty, !SigningDeviceUDID.isValid(trimmedUDID) {
+            return ("sign_device_invalid".localized, .red, "exclamationmark.triangle.fill")
+        }
         guard profile != nil else {
             return ("sign_device_no_profile".localized, .secondary, "doc")
         }
@@ -45,6 +48,9 @@ struct SigningDeviceUDIDSheet: View {
             ScrollView {
                 VStack(spacing: 12) {
                     statusCard
+                    if !allDevices && !profileDevices.isEmpty {
+                        deviceListCard
+                    }
                     udidCard
                     serviceCard
                     helpCard
@@ -98,6 +104,53 @@ struct SigningDeviceUDIDSheet: View {
         )
     }
 
+    private var deviceListCard: some SwiftUI.View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("sign_device_profile_list".localized)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(themeManager.textSecondary)
+
+            ForEach(profileDevices, id: \.self) { udid in
+                let selected = udid.caseInsensitiveCompare(trimmedUDID) == .orderedSame
+                Button {
+                    deviceUDID = udid
+                    SoundEffects.play(.tick)
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(udid)
+                            .font(.system(size: 10.5, design: .monospaced))
+                            .foregroundStyle(selected ? themeManager.accentColor : themeManager.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                        Spacer(minLength: 4)
+                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(selected ? themeManager.accentColor : themeManager.textSecondary.opacity(0.5))
+                    }
+                    .padding(9)
+                    .background(
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .fill(selected
+                                  ? themeManager.accentColor.opacity(0.10)
+                                  : themeManager.subtleFill(0.03))
+                    )
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+
+            Text("sign_device_profile_list_hint".localized)
+                .font(.system(size: 8.5))
+                .foregroundStyle(.tertiary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                .fill(.ultraThinMaterial)
+        )
+    }
+
     private var udidCard: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 8) {
             Text("sign_device_udid".localized)
@@ -113,6 +166,11 @@ struct SigningDeviceUDIDSheet: View {
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .fill(themeManager.subtleFill(0.05))
                 )
+
+            Text("sign_device_manual_hint".localized)
+                .font(.system(size: 8.5))
+                .foregroundStyle(.tertiary)
+                .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 9) {
                 Button {
@@ -141,6 +199,20 @@ struct SigningDeviceUDIDSheet: View {
                         .background(Capsule().fill(LinearGradient(colors: [themeManager.accentColor, .cyan], startPoint: .leading, endPoint: .trailing)))
                 }
                 .buttonStyle(.plain)
+
+                if !trimmedUDID.isEmpty {
+                    Button {
+                        deviceUDID = ""
+                    } label: {
+                        Label("sign_device_clear".localized, systemImage: "xmark.circle")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(themeManager.textSecondary)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(themeManager.subtleFill(0.06)))
+                    }
+                    .buttonStyle(.plain)
+                }
 
                 Spacer()
             }
