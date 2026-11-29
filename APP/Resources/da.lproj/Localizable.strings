@@ -106,7 +106,7 @@
 "download_cancelled" = "Annulleret";
 "download_waiting" = "Venter";
 "download_waiting_sample" = "Indsamler hastighedsprøver";
-"chart_hud_detail" = "Resterende %@ · Forløbet %@";
+"chart_hud_detail" = "Resterende %@ · Forløbet tid %@";
 "download_connections" = "Maks. forbindelser pr. opgave";
 "download_connections_hint" = "Justérbar fra 1 til 64. Den faktiske samtidighed er begrænset af filstørrelsen og serverens understøttelse af intervaller, med mindst 2 MB pr. segment.";
 "download_connections_effective" = "%@ · ca. %d forbindelser i brug (mindst 2 MB pr. segment)";

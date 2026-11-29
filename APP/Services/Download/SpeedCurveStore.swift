@@ -7,6 +7,7 @@ actor SpeedCurveStore {
         var time: [Double]
         var bytes: [Int64]
         var speed: [Double]
+        var elapsed: [Double]?
     }
 
     private var directory: URL {
@@ -23,7 +24,8 @@ actor SpeedCurveStore {
         let stored = Stored(
             time: samples.map { $0.time },
             bytes: samples.map { $0.bytes },
-            speed: samples.map { $0.speed }
+            speed: samples.map { $0.speed },
+            elapsed: samples.map { $0.elapsed ?? 0 }
         )
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -38,8 +40,13 @@ actor SpeedCurveStore {
               let stored = try? JSONDecoder().decode(Stored.self, from: data),
               stored.time.count == stored.bytes.count,
               stored.time.count == stored.speed.count else { return [] }
-        return zip(zip(stored.time, stored.bytes), stored.speed).map { pair, speed in
-            DownloadRuntime.SpeedSample(time: pair.0, bytes: pair.1, speed: speed)
+        return (0..<stored.time.count).map { index in
+            DownloadRuntime.SpeedSample(
+                time: stored.time[index],
+                bytes: stored.bytes[index],
+                speed: stored.speed[index],
+                elapsed: stored.elapsed.flatMap { $0.count == stored.time.count ? $0[index] : nil }
+            )
         }
     }
 }

@@ -1,7 +1,6 @@
 import Foundation
 import UIKit
 import Network
-import WebKit
 
 enum PrefetchContainerLoadState {
     case notStarted
@@ -92,11 +91,24 @@ final class PreloadPipelineInfo {
     }
 }
 
-enum SpeculationEagerness {
+enum SpeculationEagerness: String, Comparable {
     case immediate
     case eager
     case moderate
     case conservative
+
+    var rank: Int {
+        switch self {
+        case .immediate: return 3
+        case .eager: return 2
+        case .moderate: return 1
+        case .conservative: return 0
+        }
+    }
+
+    static func < (lhs: SpeculationEagerness, rhs: SpeculationEagerness) -> Bool {
+        lhs.rank < rhs.rank
+    }
 }
 
 enum PrefetchMatchType {
@@ -220,21 +232,16 @@ private final class WeakPrefetchContainerObserver {
 }
 
 struct PrefetchKey: Hashable, Comparable {
-    let networkIsolationKey: String
+    let networkIsolationKey: NetworkIsolationKey
     let url: URL
 
-    init(url: URL) {
-        self.networkIsolationKey = "\(url.scheme ?? "")://\(url.host ?? "")"
-        self.url = url
-    }
-
-    init(networkIsolationKey: String, url: URL) {
-        self.networkIsolationKey = networkIsolationKey
+    init(url: URL, networkIsolationKey: NetworkIsolationKey? = nil) {
+        self.networkIsolationKey = networkIsolationKey ?? NetworkIsolationKey(url: url)
         self.url = url
     }
 
     func withNewURL(_ newURL: URL) -> PrefetchKey {
-        PrefetchKey(networkIsolationKey: networkIsolationKey, url: newURL)
+        PrefetchKey(url: newURL, networkIsolationKey: networkIsolationKey)
     }
 
     func nonURLPartIsSame(_ other: PrefetchKey) -> Bool {
@@ -460,12 +467,7 @@ final class PrefetchResponseReader {
     let tee = PrefetchDataPipeTee(bufferLimit: PrefetchParams.reusableBodySizeLimit)
 
     func configureCookieIndices(_ header: String?, vary: String?, url: URL) {
-        let varyValue = (vary ?? "").lowercased()
-        guard let header, varyValue.contains("cookie") || varyValue.contains("*") else { return }
-        let names = header.split(separator: ",")
-            .map { String($0).trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "\"'")) }
-            .filter { !$0.isEmpty }
-        guard !names.isEmpty else { return }
+        guard let names = PrefetchCookieListener.parseCookieIndices(header, vary: vary) else { return }
         cookieNames = names
         cookieHash = PrefetchCookieListener.cookieHash(for: names, url: url)
     }
@@ -534,6 +536,19 @@ final class PrefetchCookieListener {
             .joined(separator: ";")
     }
 
+    static func parseCookieIndices(_ header: String?, vary: String?) -> [String]? {
+        let varyValue = (vary ?? "").lowercased()
+        guard let header, varyValue.contains("cookie") || varyValue.contains("*") else { return nil }
+        let names = header.split(separator: ",")
+            .map {
+                String($0)
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                    .trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
+            }
+            .filter { !$0.isEmpty }
+        return names.isEmpty ? nil : names
+    }
+
     static func cookieHash(for names: [String], url: URL) -> UInt64 {
         let cookies = HTTPCookieStorage.shared.cookies(for: url) ?? []
         let value = names.sorted().compactMap { name in
@@ -566,6 +581,7 @@ final class PrefetchCanaryChecker {
 
     private let type: PrefetchCanaryCheckType
     private let url: URL
+    private let retryBackoff = BackoffEntry(policy: .canaryRetry)
     private var cache: [String: CacheEntry] = [:]
     private var networkKey = "default"
     private(set) var isActive = false
@@ -605,14 +621,17 @@ final class PrefetchCanaryChecker {
         defer { isActive = false }
         for attempt in 0...PrefetchParams.canaryRetries {
             let success = await performCheck()
+            retryBackoff.informOfRequest(success)
             if success {
                 cache[networkKey] = CacheEntry(success: true, lastModified: Date())
                 lastResult = true
                 return true
             }
             if attempt < PrefetchParams.canaryRetries {
-                let delay = 100 * Int(pow(2.0, Double(attempt)))
-                try? await Task.sleep(nanoseconds: UInt64(delay) * 1_000_000)
+                let delay = retryBackoff.timeUntilRelease
+                if delay > 0 {
+                    try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                }
             }
         }
         cache[networkKey] = CacheEntry(success: false, lastModified: Date())
@@ -1443,60 +1462,6 @@ final class PrefetchMatchResolver: PrefetchContainerObserver {
 }
 
 @MainActor
-final class PrerenderWarmer {
-    static let shared = PrerenderWarmer()
-
-    private var webView: WKWebView?
-    private var url: URL?
-    private var pipelineInfo: PreloadPipelineInfo?
-    private var prerenderID: UUID?
-
-    private init() {}
-
-    func warm(url: URL, html: String, pipelineInfo: PreloadPipelineInfo?) {
-        guard UIApplication.shared.applicationState == .active else { return }
-        cancel()
-
-        let configuration = WKWebViewConfiguration()
-        configuration.allowsInlineMediaPlayback = true
-        configuration.mediaTypesRequiringUserActionForPlayback = []
-        let webView = WKWebView(frame: .zero, configuration: configuration)
-        webView.isHidden = true
-        webView.loadHTMLString(html, baseURL: url)
-
-        self.webView = webView
-        self.url = url
-        self.pipelineInfo = pipelineInfo
-        self.prerenderID = UUID()
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + PrefetchParams.containerLifetime) { [weak self] in
-            guard let self, self.webView === webView else { return }
-            self.cancel()
-        }
-    }
-
-    func takePreparedWebView(for url: URL) -> WKWebView? {
-        guard self.url == url, let webView else { return nil }
-        if let prerenderID {
-            pipelineInfo?.markPrerenderMatchedWithPrefetch(prerenderID)
-        }
-        self.webView = nil
-        self.url = nil
-        self.pipelineInfo = nil
-        self.prerenderID = nil
-        return webView
-    }
-
-    func cancel() {
-        webView?.stopLoading()
-        webView = nil
-        url = nil
-        pipelineInfo = nil
-        prerenderID = nil
-    }
-}
-
-@MainActor
 final class PrefetchService: PrefetchContainerObserver {
     static let shared = PrefetchService()
 
@@ -1621,6 +1586,7 @@ final class PrefetchService: PrefetchContainerObserver {
         eagerness: SpeculationEagerness = .eager,
         noVarySearchHint: NoVarySearchData? = nil,
         plannedMaxPreloadingType: PreloadingType = .kPrefetch,
+        networkIsolationKey: NetworkIsolationKey? = nil,
         isCrossOrigin: Bool = false
     ) {
         Task { @MainActor in
@@ -1634,7 +1600,7 @@ final class PrefetchService: PrefetchContainerObserver {
                 sendDecoyRequestIfNeeded(for: url, eligibility: eligibility)
                 continue
             }
-            let key = PrefetchKey(url: url)
+            let key = PrefetchKey(url: url, networkIsolationKey: networkIsolationKey)
             guard documentManager.allPrefetches[key] == nil, !inFlight.contains(key) else { continue }
 
             let container = PrefetchContainer(
@@ -1679,8 +1645,40 @@ final class PrefetchService: PrefetchContainerObserver {
         }
     }
 
-    func startSinglePrefetch(_ container: PrefetchContainer) {
-        guard !inFlight.contains(container.key) else { return }
+    @discardableResult
+    func prefetchWithSpeculationRules(
+        _ urls: [URL],
+        predictor: PreloadingPredictor = .embedder,
+        plannedMaxPreloadingType: PreloadingType = .kPrefetch,
+        networkIsolationKey: NetworkIsolationKey? = nil,
+        isCrossOrigin: Bool = false
+    ) -> [PreloadingAttempt] {
+        var results: [PreloadingAttempt] = []
+        for url in urls {
+            let resolvedKey = networkIsolationKey ?? NetworkIsolationKey(url: url)
+            let decision = PreloadingDecider.shared.decide(
+                url: url,
+                predictor: predictor,
+                plannedMaxPreloadingType: plannedMaxPreloadingType,
+                networkIsolationKey: resolvedKey,
+                isCrossOrigin: isCrossOrigin
+            )
+            if let attempt = decision.attempt {
+                results.append(attempt)
+            }
+            guard decision.allowed else { continue }
+            prefetch(
+                [url],
+                eagerness: decision.eagerness,
+                plannedMaxPreloadingType: plannedMaxPreloadingType,
+                networkIsolationKey: resolvedKey,
+                isCrossOrigin: isCrossOrigin
+            )
+        }
+        return results
+    }
+
+    func startSinglePrefetch(_ container: PrefetchContainer) {        guard !inFlight.contains(container.key) else { return }
         inFlight.insert(container.key)
         container.loadState = .eligible
         container.loadState = .started

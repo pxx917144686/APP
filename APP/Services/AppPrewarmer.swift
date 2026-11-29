@@ -19,6 +19,18 @@ enum AppPrewarmer {
             return URL(string: raw)
         }
         ImageLoader.shared.prefetch(iconURLs)
-        PrefetchService.shared.prefetch([WebCacheManager.appsURL])
+        PrefetchService.shared.prefetchWithSpeculationRules(
+            [WebCacheManager.appsURL],
+            predictor: .embedder,
+            plannedMaxPreloadingType: .kPrefetch,
+            networkIsolationKey: WebCacheManager.shared.networkIsolationKey
+        )
+        PreconnectManager.shared.maybePreconnect(
+            WebCacheManager.appsURL,
+            networkIsolationKey: WebCacheManager.shared.networkIsolationKey
+        )
+        for iconURL in iconURLs.prefix(4) {
+            DNSWarmer.warm(iconURL)
+        }
     }
 }

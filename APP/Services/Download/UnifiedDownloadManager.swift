@@ -164,11 +164,11 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     request.runtime.updateProgress(
                         completed: downloadProgress.bytesDownloaded,
                         total: downloadProgress.totalBytes,
-                        speed: downloadProgress.speed,
-                        remainingTime: downloadProgress.remainingTime
+                        speed: downloadProgress.speed
                     )
-                    request.runtime.speed = downloadProgress.formattedSpeed
-                    request.runtime.activeConnections = downloadProgress.activeConnections
+                    if request.runtime.activeConnections != downloadProgress.activeConnections {
+                        request.runtime.activeConnections = downloadProgress.activeConnections
+                    }
 
                     switch downloadProgress.status {
                     case .waiting:
@@ -197,8 +197,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                         self.reportIslandProgress(request)
                     }
 
-                    request.objectWillChange.send()
-                    request.runtime.objectWillChange.send()
                 }
             },
             completion: { result in
@@ -212,10 +210,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
                     switch result {
                     case .success(let downloadResult):
-                        request.runtime.updateProgress(
-                            completed: downloadResult.fileSize,
-                            total: downloadResult.fileSize
-                        )
+                        request.runtime.markCompleted(fileSize: self.completedFileSize(downloadResult))
                         request.runtime.status = DownloadStatus.completed
                         request.localFilePath = downloadResult.fileURL.path
                         self.completedRequests.insert(request.id)
@@ -259,11 +254,11 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     request.runtime.updateProgress(
                         completed: downloadProgress.bytesDownloaded,
                         total: downloadProgress.totalBytes,
-                        speed: downloadProgress.speed,
-                        remainingTime: downloadProgress.remainingTime
+                        speed: downloadProgress.speed
                     )
-                    request.runtime.speed = downloadProgress.formattedSpeed
-                    request.runtime.activeConnections = downloadProgress.activeConnections
+                    if request.runtime.activeConnections != downloadProgress.activeConnections {
+                        request.runtime.activeConnections = downloadProgress.activeConnections
+                    }
                     request.runtime.status = .downloading
 
                     if !self.activeDownloads.contains(request.id) {
@@ -272,8 +267,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
                     self.syncBackgroundKeepAlive()
 
-                    request.objectWillChange.send()
-                    request.runtime.objectWillChange.send()
                 }
             },
             completion: { [weak self] downloadId, result in
@@ -291,10 +284,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
                     switch result {
                     case .success(let downloadResult):
-                        request.runtime.updateProgress(
-                            completed: downloadResult.fileSize,
-                            total: downloadResult.fileSize
-                        )
+                        request.runtime.markCompleted(fileSize: self.completedFileSize(downloadResult))
                         request.runtime.status = .completed
                         request.localFilePath = downloadResult.fileURL.path
                         self.completedRequests.insert(request.id)
@@ -411,17 +401,13 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         }
 
         let wasPaused = request.runtime.status == DownloadStatus.paused
-        let savedProgress = request.runtime.progress
         let savedCompletedBytes = request.runtime.completedBytes
-        let savedTotalBytes = request.runtime.totalBytes
 
         activeDownloads.insert(request.id)
         request.runtime.status = DownloadStatus.downloading
         request.runtime.error = nil
         request.runtime.isAuthFailure = false
-
-        request.runtime.progress = Progress(totalUnitCount: 0)
-        request.runtime.progress.completedUnitCount = 0
+        request.runtime.beginTask(resumeBytes: savedCompletedBytes)
 
         IslandActivityManager.shared.allowRecreate(key: islandKey(for: request))
         reportIslandProgress(request)
@@ -435,9 +421,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                 await MainActor.run {
                     if hasSuspendedTasks || wasPaused {
                         self.downloadManager.resumeDownload(downloadId: downloadId)
-                        request.runtime.progress = savedProgress
-                        request.runtime.completedBytes = savedCompletedBytes
-                        request.runtime.totalBytes = savedTotalBytes
                     }
                     self.restoreSingleDownloadHandler(for: request)
                 }
@@ -610,11 +593,11 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     request.runtime.updateProgress(
                         completed: downloadProgress.bytesDownloaded,
                         total: downloadProgress.totalBytes,
-                        speed: downloadProgress.speed,
-                        remainingTime: downloadProgress.remainingTime
+                        speed: downloadProgress.speed
                     )
-                    request.runtime.speed = downloadProgress.formattedSpeed
-                    request.runtime.activeConnections = downloadProgress.activeConnections
+                    if request.runtime.activeConnections != downloadProgress.activeConnections {
+                        request.runtime.activeConnections = downloadProgress.activeConnections
+                    }
 
                     switch downloadProgress.status {
                     case .waiting:
@@ -643,8 +626,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                         self.reportIslandProgress(request)
                     }
 
-                    request.objectWillChange.send()
-                    request.runtime.objectWillChange.send()
                 }
             },
             completion: { result in
@@ -657,10 +638,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     switch result {
                     case .success(let downloadResult):
 
-                        request.runtime.updateProgress(
-                            completed: downloadResult.fileSize,
-                            total: downloadResult.fileSize
-                        )
+                        request.runtime.markCompleted(fileSize: self.completedFileSize(downloadResult))
                         request.runtime.status = DownloadStatus.completed
 
                         request.localFilePath = downloadResult.fileURL.path
@@ -695,6 +673,14 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                 }
             }
         )
+    }
+
+    private func completedFileSize(_ result: DownloadResult) -> Int64 {
+        let attributes = try? FileManager.default.attributesOfItem(atPath: result.fileURL.path)
+        if let size = (attributes?[.size] as? NSNumber)?.int64Value, size > 0 {
+            return size
+        }
+        return result.fileSize
     }
 
     private func processNextInQueue() {
@@ -759,6 +745,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             TestFlightDownloadManager.shared.pauseUnifiedDownload(taskID: request.id)
             request.runtime.status = DownloadStatus.paused
             request.runtime.activeConnections = 0
+            request.runtime.pauseTransfer()
             activeDownloads.remove(request.id)
             reportIslandProgress(request)
             saveDownloadTasks()
@@ -770,6 +757,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             downloadManager.pauseDownload(downloadId: request.id.uuidString)
             request.runtime.status = DownloadStatus.paused
             request.runtime.activeConnections = 0
+            request.runtime.pauseTransfer()
             activeDownloads.remove(request.id)
             reportIslandProgress(request)
             processNextInQueue()
@@ -788,6 +776,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         request.runtime.isAuthFailure = false
         if request.package.isTestFlight {
             request.runtime.status = .downloading
+            request.runtime.resumeTransfer()
             activeDownloads.insert(request.id)
             reportIslandProgress(request)
             syncBackgroundKeepAlive()
@@ -980,84 +969,233 @@ class DownloadRuntime: ObservableObject {
         let time: TimeInterval
         let bytes: Int64
         let speed: Double
+        var elapsed: TimeInterval? = nil
     }
 
     @Published var status: DownloadStatus = DownloadStatus.waiting {
         didSet { if oldValue != status { persistCurve(force: true) } }
     }
-    @Published var progress: Progress = Progress(totalUnitCount: 0)
     @Published var speed: String = ""
     @Published var error: String?
     @Published var isAuthFailure: Bool = false
-    @Published var progressValue: Double = 0.0
-    @Published var completedBytes: Int64 = 0
-    @Published var totalBytes: Int64 = 0
     @Published var activeConnections: Int = 0
-    @Published var bytesPerSecond: Double = 0
-    @Published var remainingTime: TimeInterval = 0
+    @Published private(set) var metrics = DownloadMetrics()
 
     var curveIdentifier: String?
     private(set) var speedSamples: [SpeedSample] = []
-    private var lastSampleTime: TimeInterval = 0
-    private var lastSampleBytes: Int64 = 0
+    private var sessionStartBytes: Int64 = 0
+    private var activeSeconds: TimeInterval = 0
+    private var lastTick: TimeInterval?
+    private var lastBytes: Int64 = 0
+    private var lastSampleElapsed: TimeInterval = 0
+    private var emaSpeed: Double = 0
+    private var peakSpeed: Double = 0
+    private var sessionActive = false
+    private var hasStarted = false
     private var samplesSincePersist = 0
 
-    init() {
+    var completedBytes: Int64 { metrics.completedBytes }
+    var totalBytes: Int64 { metrics.totalBytes }
+    var progressValue: Double { metrics.progress }
+    var bytesPerSecond: Double { metrics.instantSpeed }
+    var remainingTime: TimeInterval { metrics.remainingTime }
+    var isSessionStarted: Bool { hasStarted }
 
-        progress.completedUnitCount = 0
-    }
-
+    @MainActor
     func applyStoredSamples(_ list: [SpeedSample]) {
-        guard speedSamples.isEmpty, !list.isEmpty else { return }
+        guard !hasStarted, speedSamples.isEmpty, !list.isEmpty else { return }
         speedSamples = list
-        if let last = list.last {
-            lastSampleTime = last.time
-            lastSampleBytes = last.bytes
+        if let first = list.first, let last = list.last {
+            let firstElapsed = first.elapsed ?? 0
+            let lastElapsed = last.elapsed ?? 0
+            activeSeconds = max(0, lastElapsed)
+            peakSpeed = list.map { max(0, $0.speed) }.max() ?? 0
+            var next = metrics
+            next.elapsed = activeSeconds
+            next.peakSpeed = peakSpeed
+            if lastElapsed > firstElapsed, last.bytes > first.bytes {
+                next.averageSpeed = Double(last.bytes - first.bytes) / (lastElapsed - firstElapsed)
+            }
+            metrics = next
         }
         objectWillChange.send()
     }
 
     @MainActor
-    func updateProgress(completed: Int64, total: Int64, speed: Double = 0, remainingTime: TimeInterval = 0) {
-
-        progress = Progress(totalUnitCount: total)
-        progress.completedUnitCount = completed
-        progressValue = total > 0 ? Double(completed) / Double(total) : 0.0
-        completedBytes = completed
-        totalBytes = total
-        bytesPerSecond = speed
-        self.remainingTime = remainingTime
-        recordSample(completed: completed, speed: speed)
-
-        objectWillChange.send()
+    func beginTask(resumeBytes: Int64) {
+        let resume = max(0, resumeBytes)
+        hasStarted = true
+        sessionActive = false
+        sessionStartBytes = resume
+        activeSeconds = 0
+        lastTick = nil
+        lastBytes = resume
+        lastSampleElapsed = 0
+        emaSpeed = 0
+        peakSpeed = 0
+        speedSamples.removeAll()
+        speed = ""
+        let total = resume > 0 ? metrics.totalBytes : 0
+        metrics = DownloadMetrics(completedBytes: resume, totalBytes: total)
     }
 
-    private func recordSample(completed: Int64, speed: Double) {
-        let now = Date().timeIntervalSince1970
-        if lastSampleTime == 0 {
-            lastSampleTime = now
-            lastSampleBytes = completed
-            speedSamples.append(SpeedSample(time: now, bytes: completed, speed: max(0, speed)))
+    @MainActor
+    func pauseTransfer() {
+        sessionActive = false
+        speed = ""
+        var next = metrics
+        next.instantSpeed = 0
+        next.averageSpeed = averageSpeed(for: next)
+        next.remainingTime = 0
+        emaSpeed = 0
+        if next != metrics { metrics = next }
+    }
+
+    @MainActor
+    func resumeTransfer() {
+        sessionActive = false
+        lastTick = nil
+        lastBytes = metrics.completedBytes
+    }
+
+    @MainActor
+    func restoreMetrics(completed: Int64, total: Int64, speedText: String) {
+        let completedValue = max(0, completed)
+        let totalValue = max(0, total)
+        sessionActive = false
+        sessionStartBytes = completedValue
+        activeSeconds = 0
+        lastTick = nil
+        lastBytes = completedValue
+        lastSampleElapsed = 0
+        emaSpeed = 0
+        peakSpeed = 0
+        var next = DownloadMetrics(completedBytes: completedValue, totalBytes: totalValue)
+        next.elapsed = metrics.elapsed
+        next.peakSpeed = metrics.peakSpeed
+        next.averageSpeed = metrics.averageSpeed
+        metrics = next
+        speed = speedText
+    }
+
+    @MainActor
+    func updateProgress(completed: Int64, total: Int64, speed: Double = 0) {
+        let now = ProcessInfo.processInfo.systemUptime
+        let completedValue = max(0, completed)
+        let totalValue = max(0, total)
+
+        if !sessionActive {
+            sessionActive = true
+            lastTick = now
+            lastBytes = completedValue
+            if activeSeconds == 0 && sessionStartBytes > completedValue {
+                sessionStartBytes = completedValue
+            }
+        }
+
+        let dt = lastTick.map { now - $0 } ?? 0
+        let delta = completedValue - lastBytes
+        if dt >= 0.05, dt <= 8, delta >= 0 {
+            activeSeconds += dt
+            let measured = Double(delta) / dt
+            let candidate = speed > 0 ? speed : measured
+            if candidate.isFinite, candidate >= 0 {
+                if speed > 0 {
+                    emaSpeed = candidate
+                } else if emaSpeed > 0 {
+                    emaSpeed = emaSpeed * 0.72 + candidate * 0.28
+                } else {
+                    emaSpeed = candidate
+                }
+                peakSpeed = max(peakSpeed, emaSpeed)
+            }
+            lastTick = now
+            lastBytes = completedValue
+        } else if dt > 8 || delta < 0 {
+            lastTick = now
+            lastBytes = completedValue
+            emaSpeed = max(0, speed)
+        }
+
+        let shouldSample = activeSeconds - lastSampleElapsed >= 0.25 || speedSamples.isEmpty
+        if shouldSample {
+            speedSamples.append(SpeedSample(
+                time: Date().timeIntervalSince1970,
+                bytes: completedValue,
+                speed: max(0, emaSpeed),
+                elapsed: activeSeconds
+            ))
+            lastSampleElapsed = activeSeconds
+            let overflow = speedSamples.count - 4000
+            if overflow > 0 {
+                speedSamples.removeFirst(overflow)
+            }
+        }
+
+        var next = DownloadMetrics(
+            completedBytes: completedValue,
+            totalBytes: totalValue > 0 ? totalValue : metrics.totalBytes,
+            instantSpeed: emaSpeed,
+            peakSpeed: peakSpeed,
+            elapsed: activeSeconds
+        )
+        next.averageSpeed = averageSpeed(for: next)
+        next.remainingTime = remainingTime(for: next)
+        if next != metrics { metrics = next }
+
+        let speedText = emaSpeed > 0 ? TransferFormat.speed(emaSpeed) : ""
+        if self.speed != speedText { self.speed = speedText }
+
+        if shouldSample {
             persistCurve()
-            return
         }
-        let dt = now - lastSampleTime
-        guard dt >= 0.2 || completed != lastSampleBytes else { return }
-        let delta = Double(max(0, completed - lastSampleBytes))
-        let measured = dt > 0 ? delta / dt : 0
-        speedSamples.append(SpeedSample(time: now, bytes: completed, speed: speed > 0 ? speed : measured))
-        lastSampleTime = now
-        lastSampleBytes = completed
-        if speedSamples.count > 4000 {
-            speedSamples.removeFirst(speedSamples.count - 4000)
+    }
+
+    @MainActor
+    func markCompleted(fileSize: Int64) {
+        let downloadBytes = metrics.completedBytes
+        let knownTotal = max(downloadBytes, metrics.totalBytes)
+        let finalTotal = knownTotal > 0 ? knownTotal : max(fileSize, 1)
+        let lastSpeed = emaSpeed
+        if finalTotal > (speedSamples.last?.bytes ?? 0) {
+            speedSamples.append(SpeedSample(
+                time: Date().timeIntervalSince1970,
+                bytes: finalTotal,
+                speed: max(0, lastSpeed),
+                elapsed: activeSeconds
+            ))
         }
-        persistCurve()
+        emaSpeed = 0
+        speed = ""
+        var next = DownloadMetrics(
+            completedBytes: finalTotal,
+            totalBytes: finalTotal,
+            peakSpeed: peakSpeed,
+            elapsed: activeSeconds
+        )
+        next.averageSpeed = averageSpeed(for: next, fallback: lastSpeed)
+        if next != metrics { metrics = next }
+    }
+
+    private func averageSpeed(for metrics: DownloadMetrics, fallback: Double? = nil) -> Double {
+        guard activeSeconds > 0.5 else { return fallback ?? emaSpeed }
+        let delta = metrics.completedBytes - sessionStartBytes
+        guard delta > 0 else { return 0 }
+        return Double(delta) / activeSeconds
+    }
+
+    private func remainingTime(for metrics: DownloadMetrics) -> TimeInterval {
+        let remaining = Double(max(0, metrics.totalBytes - metrics.completedBytes))
+        guard remaining > 0 else { return 0 }
+        let base = metrics.averageSpeed > 0 ? metrics.averageSpeed : emaSpeed
+        guard base > 1 else { return 0 }
+        return remaining / base
     }
 
     private func persistCurve(force: Bool = false) {
         guard let curveIdentifier, !speedSamples.isEmpty else { return }
         samplesSincePersist += 1
-        guard force || samplesSincePersist >= 20 else { return }
+        guard force || samplesSincePersist >= 40 else { return }
         samplesSincePersist = 0
         let snapshot = speedSamples
         Task.detached(priority: .utility) {
@@ -1128,7 +1266,6 @@ class DownloadRequest: Identifiable, ObservableObject, Equatable, @unchecked Sen
     private func bindRuntime() {
         cancellables.removeAll()
         runtime.objectWillChange
-            .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.objectWillChange.send()
             }
@@ -1188,7 +1325,9 @@ extension UnifiedDownloadManager {
                         progressValue: request.runtime.progressValue,
                         error: request.runtime.error,
                         speed: request.runtime.speed,
-                        localFilePath: request.localFilePath.map { relativePath(for: $0) }
+                        localFilePath: request.localFilePath.map { relativePath(for: $0) },
+                        completedBytes: request.runtime.completedBytes,
+                        totalBytes: request.runtime.totalBytes
                     ),
                     createdAt: request.createdAt,
                     maxConnections: request.maxConnections
@@ -1384,9 +1523,12 @@ extension UnifiedDownloadManager {
             )
 
             request.runtime.status = saveRequest.runtime.status
-            request.runtime.progressValue = saveRequest.runtime.progressValue
             request.runtime.error = saveRequest.runtime.error
-            request.runtime.speed = saveRequest.runtime.speed
+            request.runtime.restoreMetrics(
+                completed: saveRequest.runtime.completedBytes ?? 0,
+                total: saveRequest.runtime.totalBytes ?? 0,
+                speedText: saveRequest.runtime.speed
+            )
             request.createdAt = saveRequest.createdAt
 
             if let resolved = resolvedPaths[saveRequest.id], let path = resolved {
@@ -1396,6 +1538,14 @@ extension UnifiedDownloadManager {
                 if request.runtime.status == .completed {
                     request.runtime.status = .cancelled
                     request.runtime.error = "dl_err_local_file_missing".localized
+                }
+            }
+
+            if request.runtime.status == .completed, request.runtime.totalBytes == 0,
+               let path = request.localFilePath {
+                let attributes = try? FileManager.default.attributesOfItem(atPath: path)
+                if let size = (attributes?[.size] as? NSNumber)?.int64Value, size > 0 {
+                    request.runtime.restoreMetrics(completed: size, total: size, speedText: "")
                 }
             }
 
@@ -1454,8 +1604,14 @@ extension UnifiedDownloadManager {
             for request in downloadRequests {
                 let hasActiveTask = activeIds.contains(request.id.uuidString)
 
+                if request.runtime.status == .downloading, !request.runtime.isSessionStarted {
+                    request.runtime.beginTask(resumeBytes: request.runtime.completedBytes)
+                }
+
                 if request.runtime.status == .downloading && !hasActiveTask && !activeDownloads.contains(request.id) {
                     request.runtime.status = .paused
+                    request.runtime.activeConnections = 0
+                    request.runtime.pauseTransfer()
                     activeDownloads.remove(request.id)
                 } else if request.runtime.status == .paused && hasActiveTask {
                     request.runtime.status = .downloading
@@ -1467,9 +1623,6 @@ extension UnifiedDownloadManager {
                 downloadRequests.contains(where: { $0.id == id })
             }
             activeDownloads = validActive
-
-            let refreshed = downloadRequests
-            downloadRequests = refreshed
 
             for request in downloadRequests where IslandActivityManager.shared.hasActivity(key: islandKey(for: request)) {
                 reportIslandProgress(request)
@@ -1486,14 +1639,13 @@ extension UnifiedDownloadManager {
                 downloadManager.pauseDownload(downloadId: request.id.uuidString)
                 request.runtime.status = DownloadStatus.paused
                 request.runtime.activeConnections = 0
-            request.runtime.activeConnections = 0
+                request.runtime.pauseTransfer()
                 activeDownloads.remove(request.id)
                 reportIslandProgress(request)
             }
             if request.runtime.status == DownloadStatus.waiting {
                 request.runtime.status = DownloadStatus.paused
                 request.runtime.activeConnections = 0
-            request.runtime.activeConnections = 0
                 waitingDownloads.remove(request.id)
                 reportIslandProgress(request)
             }
@@ -1578,4 +1730,6 @@ struct DownloadRuntimeSaveData: Codable {
     let error: String?
     let speed: String
     let localFilePath: String?
+    var completedBytes: Int64?
+    var totalBytes: Int64?
 }

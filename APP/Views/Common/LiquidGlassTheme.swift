@@ -72,16 +72,29 @@ struct LiquidGlassBackdrop: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        solid
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        LinearGradient(
+            colors: colors,
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
-    private var solid: Color {
-        colorScheme == .dark
-            ? Color(red: 0.086, green: 0.094, blue: 0.118)
-            : Color(red: 0.960, green: 0.968, blue: 0.984)
+    private var colors: [Color] {
+        if colorScheme == .dark {
+            return [
+                Color(red: 0.035, green: 0.043, blue: 0.067),
+                Color(red: 0.055, green: 0.067, blue: 0.098),
+                Color(red: 0.071, green: 0.086, blue: 0.125)
+            ]
+        }
+        return [
+            Color(red: 0.984, green: 0.988, blue: 0.996),
+            Color(red: 0.953, green: 0.965, blue: 0.984),
+            Color(red: 0.918, green: 0.937, blue: 0.969)
+        ]
     }
 }
 

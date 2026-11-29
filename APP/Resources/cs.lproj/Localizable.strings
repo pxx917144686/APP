@@ -106,7 +106,7 @@
 "download_cancelled" = "Zrušeno";
 "download_waiting" = "Čekání";
 "download_waiting_sample" = "Shromažďují se vzorky rychlosti";
-"chart_hud_detail" = "Zbývá %@ · Uplynulo %@";
+"chart_hud_detail" = "Zbývá %@ · Uplynulý čas %@";
 "download_connections" = "Max. připojení na úlohu";
 "download_connections_hint" = "Nastavitelné od 1 do 64. Skutečná souběžnost je omezena velikostí souboru a podporou rozsahů serverem, nejméně 2 MB na segment.";
 "download_connections_effective" = "%@ · používá se zhruba %d připojení (minimálně 2 MB na segment)";

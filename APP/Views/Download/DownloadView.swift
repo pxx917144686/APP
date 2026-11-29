@@ -1351,11 +1351,7 @@ struct DownloadView: SwiftUI.View {
     }
 
     private func handleAppEnteredBackground() {
-
         vm.saveDownloadTasks()
-
-        if !vm.activeDownloads.isEmpty {
-        }
     }
 
     private func handleAppBecameActive() {
@@ -1378,7 +1374,6 @@ struct DownloadView: SwiftUI.View {
                     ForEach(Array(vm.sortedDownloadRequests.enumerated()), id: \.element.id) { index, request in
                         DownloadCardView(
                             request: request,
-                            isPreview: scrollTracker.isFast,
                             expandedRequestIDs: $expandedRequestIDs,
                             onOpenDetails: { openDetails(for: request) },
                             onShare: { presentShare($0) }
@@ -1511,7 +1506,6 @@ struct DownloadCardView: SwiftUI.View {
     @ObservedObject var request: DownloadRequest
     @SwiftUI.Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var themeManager: ThemeManager
-    var isPreview: Bool = false
     @Binding var expandedRequestIDs: Set<UUID>
     var onOpenDetails: () -> Void = {}
     var onShare: (URL) -> Void = { _ in }
@@ -1529,10 +1523,6 @@ struct DownloadCardView: SwiftUI.View {
     @State private var isConsoleCollapsed = false
     @State private var showConnectionsSheet = false
     @StateObject private var decryptLog = DecryptLog()
-
-    private var progress: Double {
-        request.runtime.progressValue
-    }
 
     private var status: DownloadStatus {
         request.runtime.status
@@ -1552,14 +1542,10 @@ struct DownloadCardView: SwiftUI.View {
 
             if shouldShowProgress {
                 KLineDownloadProgressView(
-                    progress: progress,
+                    metrics: request.runtime.metrics,
                     status: status,
                     error: request.runtime.error,
                     accentColor: themeManager.accentColor,
-                    speed: request.runtime.speed.isEmpty ? nil : request.runtime.speed,
-                    completedBytes: request.runtime.completedBytes,
-                    totalBytes: request.runtime.totalBytes,
-                    remainingTime: request.runtime.remainingTime,
                     samples: request.runtime.speedSamples
                 )
 
@@ -1726,10 +1712,12 @@ struct DownloadCardView: SwiftUI.View {
     }
 
     private var shouldShowProgress: Bool {
-        request.runtime.status == DownloadStatus.downloading ||
-        request.runtime.status == DownloadStatus.waiting ||
-        request.runtime.status == DownloadStatus.paused ||
-        request.runtime.progressValue >= 0
+        switch request.runtime.status {
+        case .waiting, .downloading, .paused, .failed, .cancelled:
+            return true
+        case .completed:
+            return request.runtime.totalBytes > 0
+        }
     }
 
     private var connectionEditable: Bool {
@@ -2273,17 +2261,11 @@ struct DownloadCardView: SwiftUI.View {
     }
 
     private func getFileSize(path: String) -> String? {
-        do {
-            let attributes = try FileManager.default.attributesOfItem(atPath: path)
-            if let fileSize = attributes[.size] as? Int64 {
-                let formatter = ByteCountFormatter()
-                formatter.allowedUnits = [.useMB, .useGB]
-                formatter.countStyle = .file
-                return formatter.string(fromByteCount: fileSize)
-            }
-        } catch {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: path),
+              let size = (attributes[.size] as? NSNumber)?.int64Value else {
+            return nil
         }
-        return nil
+        return TransferFormat.bytes(size)
     }
 
     private func retryDownload() {

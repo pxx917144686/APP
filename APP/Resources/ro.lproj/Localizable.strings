@@ -106,7 +106,7 @@
 "download_cancelled" = "Anulat";
 "download_waiting" = "În așteptare";
 "download_waiting_sample" = "Se colectează mostre de viteză";
-"chart_hud_detail" = "Rămas %@ · Scurs %@";
+"chart_hud_detail" = "Rămas %@ · Timp scurs %@";
 "download_connections" = "Conexiuni max. per sarcină";
 "download_connections_hint" = "Reglabil de la 1 la 64. Concurența reală este limitată de dimensiunea fișierului și de suportul de intervale al serverului, cu cel puțin 2 MB pe segment.";
 "download_connections_effective" = "%@ · circa %d conexiuni în uz (minimum 2 MB pe segment)";

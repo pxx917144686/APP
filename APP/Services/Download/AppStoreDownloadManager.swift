@@ -993,6 +993,9 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
 
     func resumeDownload(downloadId: String) {
         let tasks: [URLSessionTask] = locked {
+            lastProgressUpdate.removeValue(forKey: downloadId)
+            smoothedSpeed.removeValue(forKey: downloadId)
+            lastUIUpdate.removeValue(forKey: downloadId)
             var tasks: [URLSessionTask] = []
             if suspendedTaskIds.remove(downloadId) != nil {
                 if let task = downloadTasks[downloadId] { tasks.append(task) }
@@ -1174,6 +1177,19 @@ extension AppStoreDownloadManager {
         return downloadTasks.first(where: { $0.value == task })?.key
     }
 
+    private func expectedReceiveSize(_ task: URLSessionDownloadTask) -> Int64 {
+        let expected = task.countOfBytesExpectedToReceive
+        return expected > 0 ? expected : task.countOfBytesReceived
+    }
+
+    private func actualFileSize(at url: URL, fallback: Int64) -> Int64 {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let size = (attributes[.size] as? NSNumber)?.int64Value else {
+            return fallback
+        }
+        return size
+    }
+
     func urlSession(
         _ session: URLSession,
         downloadTask: URLSessionDownloadTask,
@@ -1209,11 +1225,11 @@ extension AppStoreDownloadManager {
                 downloadId: downloadId,
                 location: location,
                 destinationURL: destinationURL,
-                expectedSize: downloadTask.countOfBytesReceived
+                expectedSize: expectedReceiveSize(downloadTask)
             ) {
                 actualLocation = foundURL
             } else if let lastResortURL = lastResortFileSearch(
-                expectedSize: downloadTask.countOfBytesReceived,
+                expectedSize: expectedReceiveSize(downloadTask),
                 downloadId: downloadId
             ) {
                 actualLocation = lastResortURL
@@ -1278,7 +1294,7 @@ extension AppStoreDownloadManager {
             let result = DownloadResult(
                 downloadId: downloadId,
                 fileURL: destinationURL,
-                fileSize: downloadTask.countOfBytesReceived,
+                fileSize: actualFileSize(at: destinationURL, fallback: downloadTask.countOfBytesReceived),
                 metadata: DownloadAppMetadata(
                     bundleId: storeItem.metadata.bundleId,
                     bundleDisplayName: storeItem.metadata.bundleDisplayName,
@@ -1806,7 +1822,7 @@ extension AppStoreDownloadManager {
                 deleteResumeData(for: downloadId)
 
                 if let salvaged = lastResortFileSearch(
-                    expectedSize: downloadTask.countOfBytesReceived,
+                    expectedSize: expectedReceiveSize(downloadTask),
                     downloadId: downloadId
                 ) {
                     NSLog("[Download] \(downloadId) decoding failure \(errorCode), salvaged complete file")

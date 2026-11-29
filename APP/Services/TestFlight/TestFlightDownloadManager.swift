@@ -839,6 +839,7 @@ final class TestFlightDownloadManager: ObservableObject {
             if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == unifiedTaskID }) {
                 task.runtime.status = .downloading
                 task.runtime.error = nil
+                task.runtime.beginTask(resumeBytes: task.runtime.completedBytes)
                 unifiedMaxConnections = task.maxConnections
             }
             UnifiedDownloadManager.shared.saveDownloadTasks()
@@ -920,12 +921,11 @@ final class TestFlightDownloadManager: ObservableObject {
                 lastOutput = report.output
                 SoundEffects.play(.success)
                 if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == unifiedTaskID }) {
-                    task.runtime.updateProgress(completed: Int64(report.outputBytes), total: Int64(report.outputBytes))
+                    task.runtime.markCompleted(fileSize: Int64(report.outputBytes))
                     task.runtime.status = .completed
                     task.runtime.activeConnections = 0
                     task.localFilePath = report.output.path
                     task.runtime.error = nil
-                    task.runtime.speed = ""
                 }
                 UnifiedDownloadManager.shared.completedRequests.insert(unifiedTaskID)
                 UnifiedDownloadManager.shared.saveDownloadTasks()

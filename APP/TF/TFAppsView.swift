@@ -7,52 +7,310 @@ class WebCacheManager: ObservableObject, @unchecked Sendable {
     static let shared = WebCacheManager()
     static let appsURL = URL(string: "https://departures.to/apps")!
 
+    private struct CacheRecord: Codable {
+        let url: String
+        let html: String
+        let etag: String?
+        let lastModified: String?
+        let storedAt: Date
+        let noVarySearchHeader: String?
+        let cookieNames: [String]?
+        let cookieHash: UInt64?
+    }
+
+    private final class ActiveEntry {
+        let key: PrefetchKey
+        var isHeadersTransaction = false
+        var waiters: [CheckedContinuation<String?, Never>] = []
+
+        init(key: PrefetchKey) {
+            self.key = key
+        }
+    }
+
+    private static let cacheVersion = "nik-partition-1"
+
     private let cacheDirectory: URL
-    private let cacheExpirationTime: TimeInterval = 30 * 60
+    private let reuseInterval: TimeInterval = 5 * 60
+    private let staleReuseInterval: TimeInterval = 30 * 60
+    private let noStoreKeys = LRUCache<PrefetchKey, Date>(maxSize: 16)
+    private let noVarySearchCache = LRUCache<PrefetchKey, NoVarySearchData>(maxSize: 128)
+    private let hostBackoff = BackoffEntryRegistry(policy: .cacheRevalidation)
+    private var activeEntries: [PrefetchKey: ActiveEntry] = [:]
+    private var doomedKeys: Set<PrefetchKey> = []
+
+    var networkIsolationKey = NetworkIsolationKey(url: WebCacheManager.appsURL)
 
     private init() {
         let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
         cacheDirectory = documentsPath.appendingPathComponent("WebCache")
         try? FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
+        prepareCacheDirectory()
     }
 
-    private func cacheFilePath(for url: URL) -> URL {
-        let fileName = url.absoluteString.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed) ?? "default"
-        return cacheDirectory.appendingPathComponent("\(fileName).html")
+    private func prepareCacheDirectory() {
+        let marker = cacheDirectory.appendingPathComponent(".version")
+        if let current = try? String(contentsOf: marker, encoding: .utf8),
+           current == Self.cacheVersion {
+            return
+        }
+        let contents = (try? FileManager.default.contentsOfDirectory(
+            at: cacheDirectory,
+            includingPropertiesForKeys: nil
+        )) ?? []
+        for file in contents {
+            try? FileManager.default.removeItem(at: file)
+        }
+        try? Self.cacheVersion.write(to: marker, atomically: true, encoding: .utf8)
     }
 
-    private func timestampFilePath(for url: URL) -> URL {
-        let fileName = url.absoluteString.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed) ?? "default"
-        return cacheDirectory.appendingPathComponent("\(fileName).timestamp")
+    private func cacheKey(for url: URL) -> PrefetchKey {
+        PrefetchKey(url: url, networkIsolationKey: networkIsolationKey)
+    }
+
+    private func fileStem(for key: PrefetchKey) -> String {
+        let material = "\(key.networkIsolationKey.cachePartitionKey)|\(key.url.absoluteString)"
+        return String(PrefetchCookieListener.hash(material), radix: 16)
+    }
+
+    private func cacheFilePath(for key: PrefetchKey) -> URL {
+        cacheDirectory.appendingPathComponent("\(fileStem(for: key)).html")
+    }
+
+    private func metadataFilePath(for key: PrefetchKey) -> URL {
+        cacheDirectory.appendingPathComponent("\(fileStem(for: key)).metadata")
+    }
+
+    private func baseURLString(_ url: URL) -> String {
+        var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        components?.query = nil
+        components?.fragment = nil
+        return components?.string ?? url.absoluteString
+    }
+
+    private func header(_ name: String, from headers: [String: String]) -> String? {
+        headers.first { $0.key.lowercased() == name.lowercased() }?.value
+    }
+
+    private func readRecord(for key: PrefetchKey) -> CacheRecord? {
+        guard let data = try? Data(contentsOf: metadataFilePath(for: key)),
+              let record = try? JSONDecoder().decode(CacheRecord.self, from: data) else {
+            return nil
+        }
+        return record
+    }
+
+    private func isFresh(_ record: CacheRecord, allowStale: Bool = false) -> Bool {
+        let interval = allowStale ? staleReuseInterval : reuseInterval
+        return Date().timeIntervalSince(record.storedAt) < interval
+    }
+
+    private func cookieIndicesMatch(_ record: CacheRecord, for url: URL) -> Bool {
+        guard let names = record.cookieNames, let expected = record.cookieHash else { return true }
+        return PrefetchCookieListener.cookieHash(for: names, url: url) == expected
+    }
+
+    private func isUsable(_ key: PrefetchKey) -> Bool {
+        !doomedKeys.contains(key) && noStoreKeys.peek(key) == nil
+    }
+
+    private func equivalentKey(for key: PrefetchKey) -> PrefetchKey? {
+        let base = baseURLString(key.url)
+        for entry in noVarySearchCache.entriesMostRecentFirst
+        where entry.key.networkIsolationKey == key.networkIsolationKey
+            && baseURLString(entry.key.url) == base {
+            if entry.value.areEquivalent(entry.key.url, key.url) {
+                _ = noVarySearchCache.get(entry.key)
+                return entry.key
+            }
+        }
+        return nil
     }
 
     func isCacheValid(for url: URL) -> Bool {
-        let timestampFile = timestampFilePath(for: url)
-        guard let timestampData = try? Data(contentsOf: timestampFile),
-              let timestamp = try? JSONDecoder().decode(Date.self, from: timestampData) else {
-            return false
+        let key = cacheKey(for: url)
+        guard isUsable(key) else { return false }
+        if let record = readRecord(for: key),
+           isFresh(record, allowStale: true),
+           cookieIndicesMatch(record, for: url) {
+            return true
         }
-        return Date().timeIntervalSince(timestamp) < cacheExpirationTime
+        guard let equivalent = equivalentKey(for: key),
+              let record = readRecord(for: equivalent),
+              isFresh(record, allowStale: true),
+              cookieIndicesMatch(record, for: url) else { return false }
+        return true
     }
 
     func getCachedContent(for url: URL) -> String? {
-        let cacheFile = cacheFilePath(for: url)
-        guard isCacheValid(for: url),
-              let content = try? String(contentsOf: cacheFile, encoding: .utf8) else {
-            return nil
+        let key = cacheKey(for: url)
+        guard isUsable(key) else { return nil }
+        if let record = readRecord(for: key),
+           isFresh(record, allowStale: true),
+           cookieIndicesMatch(record, for: url) {
+            return record.html
         }
-        return content
+        guard let equivalent = equivalentKey(for: key),
+              let record = readRecord(for: equivalent),
+              isFresh(record, allowStale: true),
+              cookieIndicesMatch(record, for: url) else { return nil }
+        return record.html
+    }
+
+    func getStaleContent(for url: URL) -> String? {
+        let key = cacheKey(for: url)
+        if let record = readRecord(for: key) { return record.html }
+        guard let equivalent = equivalentKey(for: key),
+              let record = readRecord(for: equivalent) else { return nil }
+        return record.html
     }
 
     func saveCachedContent(_ content: String, for url: URL) {
-        let cacheFile = cacheFilePath(for: url)
-        let timestampFile = timestampFilePath(for: url)
+        store(content, for: url, headers: [:])
+    }
+
+    func store(_ html: String, for url: URL, headers: [String: String]) {
+        let key = cacheKey(for: url)
+        guard noStoreKeys.peek(key) == nil else { return }
+        doomedKeys.remove(key)
+        let cookieNames = PrefetchCookieListener.parseCookieIndices(
+            header("Cookie-Indices", from: headers),
+            vary: header("Vary", from: headers)
+        )
+        let record = CacheRecord(
+            url: url.absoluteString,
+            html: html,
+            etag: header("ETag", from: headers),
+            lastModified: header("Last-Modified", from: headers),
+            storedAt: Date(),
+            noVarySearchHeader: header("No-Vary-Search", from: headers),
+            cookieNames: cookieNames,
+            cookieHash: cookieNames.map { PrefetchCookieListener.cookieHash(for: $0, url: url) }
+        )
         do {
-            try content.write(to: cacheFile, atomically: true, encoding: .utf8)
-            let timestampData = try JSONEncoder().encode(Date())
-            try timestampData.write(to: timestampFile)
+            try html.write(to: cacheFilePath(for: key), atomically: true, encoding: .utf8)
+            try JSONEncoder().encode(record).write(to: metadataFilePath(for: key))
+            if let data = NoVarySearchData.parse(record.noVarySearchHeader) {
+                noVarySearchCache.put(data, forKey: key)
+            } else {
+                noVarySearchCache.erase(key)
+            }
         } catch {
-            print("WebCacheManager save failed: \(error)")
+            doomedKeys.insert(key)
+        }
+    }
+
+    func doom(for url: URL) {
+        let key = cacheKey(for: url)
+        doomedKeys.insert(key)
+        noVarySearchCache.erase(key)
+    }
+
+    func cleanupDoomedEntries() {
+        for key in doomedKeys {
+            try? FileManager.default.removeItem(at: cacheFilePath(for: key))
+            try? FileManager.default.removeItem(at: metadataFilePath(for: key))
+        }
+        doomedKeys.removeAll()
+    }
+
+    private func markNoStore(_ key: PrefetchKey) {
+        noStoreKeys.put(Date(), forKey: key)
+        doomedKeys.insert(key)
+        noVarySearchCache.erase(key)
+    }
+
+    func loadHTML(for url: URL) async -> String? {
+        if let hit = getCachedContent(for: url) { return hit }
+        let key = cacheKey(for: url)
+        if noStoreKeys.peek(key) != nil { return nil }
+
+        if let entry = activeEntries[key] {
+            return await withCheckedContinuation { continuation in
+                entry.waiters.append(continuation)
+            }
+        }
+
+        let entry = ActiveEntry(key: key)
+        entry.isHeadersTransaction = true
+        activeEntries[key] = entry
+        let record = readRecord(for: key)
+        let result = await fetch(url, revalidating: record)
+        entry.isHeadersTransaction = false
+        activeEntries[key] = nil
+        let waiters = entry.waiters
+        entry.waiters.removeAll()
+        for waiter in waiters {
+            waiter.resume(returning: result)
+        }
+        return result
+    }
+
+    private func fetch(_ url: URL, revalidating record: CacheRecord?) async -> String? {
+        let host = url.host ?? url.absoluteString
+        if hostBackoff.shouldRejectRequest(for: host) {
+            return getStaleContent(for: url)
+        }
+        var request = URLRequest(url: url)
+        request.setValue(
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+            forHTTPHeaderField: "User-Agent"
+        )
+        request.timeoutInterval = 15
+        request.cachePolicy = .reloadIgnoringCacheData
+        if let record {
+            if let etag = record.etag {
+                request.setValue(etag, forHTTPHeaderField: "If-None-Match")
+            }
+            if let lastModified = record.lastModified {
+                request.setValue(lastModified, forHTTPHeaderField: "If-Modified-Since")
+            }
+        }
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else {
+                hostBackoff.informResult(for: host, succeeded: false)
+                return nil
+            }
+            let headers = http.allHeaderFields.reduce(into: [String: String]()) { result, item in
+                result[String(describing: item.key)] = String(describing: item.value)
+            }
+            if http.statusCode == 304 {
+                hostBackoff.informResult(for: host, succeeded: true)
+                if let record {
+                    let refreshed = CacheRecord(
+                        url: record.url,
+                        html: record.html,
+                        etag: record.etag,
+                        lastModified: record.lastModified,
+                        storedAt: Date(),
+                        noVarySearchHeader: record.noVarySearchHeader,
+                        cookieNames: record.cookieNames,
+                        cookieHash: record.cookieHash
+                    )
+                    try? JSONEncoder().encode(refreshed).write(to: metadataFilePath(for: cacheKey(for: url)))
+                }
+                return record?.html
+            }
+            guard (200...299).contains(http.statusCode) else {
+                if http.statusCode >= 500 {
+                    hostBackoff.informResult(for: host, succeeded: false)
+                }
+                return nil
+            }
+            hostBackoff.informResult(for: host, succeeded: true)
+            let cacheControl = header("Cache-Control", from: headers)?.lowercased() ?? ""
+            if cacheControl.contains("no-store") {
+                markNoStore(cacheKey(for: url))
+                return nil
+            }
+            guard let html = String(data: data, encoding: .utf8) else { return nil }
+            store(html, for: http.url ?? url, headers: headers)
+            return html
+        } catch {
+            hostBackoff.informResult(for: host, succeeded: false)
+            return getStaleContent(for: url)
         }
     }
 }
@@ -83,18 +341,14 @@ func isAdUrl(_ urlString: String) -> Bool {
 
 @MainActor
 struct TFAppsView: View {
-    @Binding var webView: WKWebView?
-    @State private var isLoading = true
-    @State private var errorMessage: String?
-    @State private var adBlockCount = 0
+    @Binding var webState: WebState?
+    @StateObject private var viewModel = WebStateViewModel()
     @State private var hasCachedContent = false
     private let url = WebCacheManager.appsURL
-    private let cacheManager = WebCacheManager.shared
 
     var body: some View {
-        let preparedWebView = PrerenderWarmer.shared.takePreparedWebView(for: url)
-        return ZStack {
-            if let errorMessage = errorMessage {
+        ZStack {
+            if let errorMessage = viewModel.errorMessage {
                 VStack(spacing: 20) {
                     Spacer()
                     Image(systemName: "exclamationmark.triangle.fill")
@@ -109,253 +363,140 @@ struct TFAppsView: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
                     Button("重试") {
-                        self.errorMessage = nil
-                        self.isLoading = true
-                        self.webView?.reload()
+                        viewModel.errorMessage = nil
+                        webState?.reload()
                     }
                     .buttonStyle(.borderedProminent)
                     Spacer()
                 }
             } else {
-                WebViewRepresentable(
-                    url: url,
-                    preparedWebView: preparedWebView,
-                    isLoading: $isLoading,
-                    errorMessage: $errorMessage,
-                    webView: $webView,
-                    adBlockCount: $adBlockCount,
-                    hasCachedContent: $hasCachedContent
-                )
-                .ignoresSafeArea(.all, edges: .all)
-                .overlay(
-                    Group {
-                        if isLoading && !hasCachedContent {
-                            VStack {
-                                ProgressView()
-                                    .scaleEffect(1.5)
-                                Text("正在加载...")
-                                    .font(.headline)
-                                    .padding(.top, 16)
+                WebStateView(webState: webState)
+                    .ignoresSafeArea(.all, edges: .all)
+                    .overlay(
+                        Group {
+                            if viewModel.isLoading && !hasCachedContent {
+                                VStack {
+                                    ProgressView()
+                                        .scaleEffect(1.5)
+                                    Text("正在加载...")
+                                        .font(.headline)
+                                        .padding(.top, 16)
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(Color(.systemBackground).opacity(0.9))
                             }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(Color(.systemBackground).opacity(0.9))
                         }
-                    }
-                )
+                    )
             }
         }
         .onAppear {
-            hasCachedContent = cacheManager.isCacheValid(for: url)
-            PrefetchService.shared.bumpPriorityAheadOfImminentNavigation(for: url)
-            PrefetchService.shared.prefetch([url], plannedMaxPreloadingType: .kPrerender)
+            guard webState == nil else {
+                if let webState { viewModel.attach(webState) }
+                return
+            }
+            let state = BrowserState.shared.createWebState(for: url)
+            state.delegate = WebCacheCoordinator.shared
+            state.addObserver(WebCacheCoordinator.shared)
+            viewModel.attach(state)
+            hasCachedContent = BrowserState.shared.cache.isCacheValid(for: url)
+            BrowserState.shared.prewarm(url)
+            webState = state
+            loadInitialContent(into: state)
+        }
+        .onDisappear {
+            guard let webState else { return }
+            viewModel.detach()
+            webState.removeObserver(WebCacheCoordinator.shared)
+            BrowserState.shared.releaseWebState(webState, cacheForReuse: true)
+            self.webState = nil
+        }
+    }
+
+    private func loadInitialContent(into state: WebState) {
+        if let prefetched = PrefetchService.shared.take(url) {
+            BrowserState.shared.cache.saveCachedContent(prefetched, for: url)
+            hasCachedContent = true
+            state.loadHTML(prefetched, baseURL: url)
+            return
+        }
+        if let cached = BrowserState.shared.cache.getCachedContent(for: url) {
+            hasCachedContent = true
+            state.loadHTML(cached, baseURL: url)
+            return
+        }
+        Task { @MainActor in
+            if let html = await BrowserState.shared.cache.loadHTML(for: url) {
+                hasCachedContent = true
+                state.loadHTML(html, baseURL: url)
+            } else {
+                var request = URLRequest(url: url)
+                request.setValue(
+                    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+                    forHTTPHeaderField: "User-Agent"
+                )
+                request.timeoutInterval = 30
+                state.load(request)
+            }
         }
     }
 }
 
-struct WebViewRepresentable: UIViewRepresentable {
-    let url: URL
-    let preparedWebView: WKWebView?
-    @Binding var isLoading: Bool
-    @Binding var errorMessage: String?
-    @Binding var webView: WKWebView?
-    @Binding var adBlockCount: Int
-    @Binding var hasCachedContent: Bool
+@MainActor
+final class WebCacheCoordinator: WebStateDelegate, WebStateObserver {
+    static let shared = WebCacheCoordinator()
+
+    private init() {}
+
+    func webState(_ webState: WebState, didFinishNavigationTo url: URL?, html: String?) {
+        guard let url, let html else { return }
+        BrowserState.shared.cache.saveCachedContent(html, for: url)
+    }
+
+    func webStateDidStartLoading(_ webState: WebState) {
+        PrefetchService.shared.cancelUnrelatedPrefetchForNavigation()
+    }
+
+    func webState(_ webState: WebState, didFailNavigation error: Error) {
+        PrefetchService.shared.cancelUnrelatedPrefetchForNavigation()
+    }
+
+    func webStateWebProcessDidTerminate(_ webState: WebState) {
+        PrefetchService.shared.cancelUnrelatedPrefetchForNavigation()
+    }
+}
+
+struct WebStateView: UIViewRepresentable {
+    let webState: WebState?
 
     func makeUIView(context: Context) -> WKWebView {
-        if let preparedWebView {
-            preparedWebView.navigationDelegate = context.coordinator
-            preparedWebView.allowsBackForwardNavigationGestures = true
-            preparedWebView.isOpaque = false
-            preparedWebView.backgroundColor = UIColor.systemBackground
-            preparedWebView.isHidden = false
-            DispatchQueue.main.async {
-                self.webView = preparedWebView
-                self.isLoading = false
-                self.hasCachedContent = true
-            }
-            return preparedWebView
+        guard let webState else {
+            let placeholder = WKWebView(frame: .zero)
+            placeholder.isOpaque = false
+            placeholder.backgroundColor = UIColor.systemBackground
+            return placeholder
         }
-
-        let configuration = WKWebViewConfiguration()
-        configuration.allowsInlineMediaPlayback = true
-        configuration.mediaTypesRequiringUserActionForPlayback = []
-
-        let adBlockScript = WKUserScript(
-            source: Self.adBlockScript,
-            injectionTime: .atDocumentStart,
-            forMainFrameOnly: false
-        )
-        configuration.userContentController.addUserScript(adBlockScript)
-        configuration.userContentController.add(context.coordinator, name: "adBlocker")
-
-        let webView = WKWebView(frame: .zero, configuration: configuration)
-        webView.navigationDelegate = context.coordinator
-        webView.allowsBackForwardNavigationGestures = true
-        webView.isOpaque = false
-        webView.backgroundColor = UIColor.systemBackground
-
-        DispatchQueue.main.async {
-            self.webView = webView
-        }
-        return webView
+        return webState.webView
     }
 
-    private static let adBlockScript = """
-    (function() {
-        const adSelectors = [
-            '.ads', '.advertisement', '.ad-banner', '.ad-container', '.ad-wrapper',
-            '.advertisement-container', '.banner-ad', '.popup-ad', '.modal-ad',
-            '.sidebar-ad', '.header-ad', '.footer-ad', '.google-ads', '.google-ad',
-            '.doubleclick', '.amazon-ads', '.facebook-ad', '.twitter-ad',
-            '[data-ad]', '[data-advertisement]', '[data-banner]',
-            '.fb-ad', '.twitter-ad', '.instagram-ad',
-            '.video-ad', '.pre-roll-ad', '.mid-roll-ad', '.post-roll-ad'
-        ];
-
-        function isImportantElement(element) {
-            const importantSelectors = [
-                'nav', 'header', 'footer', 'main', 'section', 'article',
-                '.navigation', '.header', '.footer', '.main', '.content',
-                '.menu', '.sidebar', '.toolbar', '.button', '.link',
-                'button', 'a', 'input', 'select', 'textarea'
-            ];
-            return importantSelectors.some(selector => element.matches && element.matches(selector));
-        }
-
-        function removeAds() {
-            adSelectors.forEach(selector => {
-                try {
-                    const elements = document.querySelectorAll(selector);
-                    elements.forEach(element => {
-                        const text = element.textContent || '';
-                        const adKeywords = [
-                            'advertisement', 'sponsored', 'promotion',
-                            'click here', 'download now', 'install now',
-                            'banner ad', 'popup ad', 'modal ad'
-                        ];
-                        const lowerText = text.toLowerCase();
-                        const hasAdText = adKeywords.some(keyword => lowerText.includes(keyword));
-                        if (hasAdText && !isImportantElement(element)) {
-                            element.style.display = 'none';
-                            element.remove();
-                            window.webkit.messageHandlers.adBlocker.postMessage({ type: 'ad_blocked' });
-                        }
-                    });
-                } catch (e) {}
-            });
-        }
-
-        setTimeout(() => {
-            removeAds();
-            const observer = new MutationObserver(() => setTimeout(removeAds, 100));
-            observer.observe(document.body, { childList: true, subtree: true });
-        }, 1000);
-    })();
-    """
-
-    func updateUIView(_ webView: WKWebView, context: Context) {
-        guard preparedWebView == nil else { return }
-        guard webView.url == nil else { return }
-        if let prefetchedContent = PrefetchService.shared.take(url) {
-            WebCacheManager.shared.saveCachedContent(prefetchedContent, for: url)
-            DispatchQueue.main.async {
-                self.hasCachedContent = true
-            }
-            webView.loadHTMLString(prefetchedContent, baseURL: url)
-        } else if let cachedContent = WebCacheManager.shared.getCachedContent(for: url) {
-            DispatchQueue.main.async {
-                self.hasCachedContent = true
-            }
-            webView.loadHTMLString(cachedContent, baseURL: url)
-        } else {
-            var request = URLRequest(url: url)
-            request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", forHTTPHeaderField: "User-Agent")
-            request.timeoutInterval = 30
-            webView.load(request)
-        }
-    }
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(self)
-    }
-
-    class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
-        let parent: WebViewRepresentable
-
-        init(_ parent: WebViewRepresentable) {
-            self.parent = parent
-        }
-
-        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-            if message.name == "adBlocker" {
-                DispatchQueue.main.async {
-                    self.parent.adBlockCount += 1
-                }
-            }
-        }
-
-        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-            DispatchQueue.main.async {
-                PrefetchService.shared.cancelUnrelatedPrefetchForNavigation()
-                self.parent.isLoading = true
-                self.parent.errorMessage = nil
-            }
-        }
-
-        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            DispatchQueue.main.async {
-                self.parent.isLoading = false
-            }
-            webView.evaluateJavaScript("document.documentElement.outerHTML") { result, _ in
-                if let htmlContent = result as? String {
-                    WebCacheManager.shared.saveCachedContent(htmlContent, for: self.parent.url)
-                }
-            }
-        }
-
-        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-            DispatchQueue.main.async {
-                self.parent.isLoading = false
-                self.parent.errorMessage = "网页加载失败: \(error.localizedDescription)"
-            }
-        }
-
-        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            DispatchQueue.main.async {
-                self.parent.isLoading = false
-                self.parent.errorMessage = "无法连接到服务器: \(error.localizedDescription)"
-            }
-        }
-
-        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-            if isAdUrl(navigationAction.request.url?.absoluteString ?? "") {
-                DispatchQueue.main.async {
-                    self.parent.adBlockCount += 1
-                }
-                decisionHandler(.cancel)
-                return
-            }
-            decisionHandler(.allow)
-        }
-    }
+    func updateUIView(_ webView: WKWebView, context: Context) {}
 }
 
 @MainActor
 struct TFAppsWebSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var themeManager: ThemeManager
-    @State private var webView: WKWebView?
+    @State private var webState: WebState?
 
     var body: some View {
         NavigationStack {
-            TFAppsView(webView: $webView)
+            TFAppsView(webState: $webState)
                 .navigationTitle("TestFlight Apps")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button {
                             SoundEffects.play(.tap)
-                            webView?.reload()
+                            webState?.reload()
                         } label: {
                             Image(systemName: "arrow.clockwise")
                                 .font(.system(size: 16, weight: .semibold))

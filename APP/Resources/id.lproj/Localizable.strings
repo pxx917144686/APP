@@ -106,7 +106,7 @@
 "download_cancelled" = "Dibatalkan";
 "download_waiting" = "Menunggu";
 "download_waiting_sample" = "Mengumpulkan sampel kecepatan";
-"chart_hud_detail" = "Tersisa %@ · Berlalu %@";
+"chart_hud_detail" = "Baki %@ · Berlalu %@";
 "download_connections" = "Koneksi Maks. per Tugas";
 "download_connections_hint" = "Dapat diatur dari 1 hingga 64. Konkurensi sebenarnya dibatasi ukuran file dan dukungan range server, dengan minimal 2 MB per segmen.";
 "download_connections_effective" = "%@ · sekitar %d koneksi digunakan (minimal 2 MB per segmen)";
