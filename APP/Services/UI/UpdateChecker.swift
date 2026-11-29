@@ -137,6 +137,16 @@ final class UpdateChecker: ObservableObject {
         }
     }
 
+    func deltaAssets(from: String, to: String) -> (manifest: AppReleaseAsset, blob: AppReleaseAsset)? {
+        guard let release = latestRelease, !from.isEmpty, !to.isEmpty else { return nil }
+        let base = "delta-\(from)-\(to)"
+        guard let manifest = release.assets.first(where: { $0.name == base + ".json" }),
+              let blob = release.assets.first(where: { $0.name == base + ".bin" }) else {
+            return nil
+        }
+        return (manifest, blob)
+    }
+
     func openReleasesPage() {
         UIApplication.shared.open(releasesPage)
     }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let title: String
     let subtitle: String?
     let onDismiss: () -> Void
@@ -33,7 +34,7 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
                             .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(.secondary)
                             .frame(width: 24, height: 24)
-                            .background(Circle().fill(Color.primary.opacity(0.06)))
+                            .background(Circle().fill(themeManager.subtleFill(0.06)))
                     }
                     .buttonStyle(.plain)
                 }
@@ -50,17 +51,17 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
                         .padding(.vertical, 9)
                         .background(
                             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(Color.primary.opacity(0.05))
+                                .fill(themeManager.subtleFill(0.05))
                         )
                 }
                 .buttonStyle(.plain)
             }
             .padding(16)
             .frame(maxWidth: 330)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous))
             .overlay(
                 GlassGlossOverlay(
-                    shape: RoundedRectangle(cornerRadius: 20, style: .continuous),
+                    shape: RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous),
                     intensity: 0.8
                 )
             )
@@ -72,6 +73,7 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
 }
 
 struct CenteredChoiceRow: SwiftUI.View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let icon: String
     let title: String
     let subtitle: String
@@ -112,7 +114,7 @@ struct CenteredChoiceRow: SwiftUI.View {
             .padding(9)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color.primary.opacity(colorScheme == .dark ? 0.06 : 0.04))
+                    .fill(themeManager.subtleFill(colorScheme == .dark ? 0.06 : 0.04))
             )
             .contentShape(Rectangle())
         }

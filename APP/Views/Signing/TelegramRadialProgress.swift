@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TelegramRadialProgress: View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let progress: Double
     let outcome: SigningOutcome
     let tint: Color
@@ -37,7 +38,7 @@ struct TelegramRadialProgress: View {
                 .fill(ringColor.opacity(outcome == .running ? 0.10 : 0.16))
 
             Circle()
-                .stroke(Color.primary.opacity(0.10), lineWidth: lineWidth)
+                .stroke(themeManager.subtleFill(0.10), lineWidth: lineWidth)
 
             Circle()
                 .trim(from: 0, to: shownProgress)

@@ -289,7 +289,28 @@ enum SigningEngine {
         onUpdate(SigningUpdate(progress: 0.74, text: "signed  \(task.bundleIdentifier)", level: .success))
 
         onUpdate(SigningUpdate(phase: .packing, progress: 0.82, text: "pack  IPA", level: .phase))
-        try pack(workRoot, to: outputTemp)
+        let reusable = Self.unchangedEntries(workRoot: workRoot, baseIPA: task.ipa.url)
+        var packed = false
+        if !reusable.isEmpty {
+            do {
+                try IncrementalPackager.pack(
+                    workRoot: workRoot,
+                    baseIPA: task.ipa.url,
+                    unchanged: reusable,
+                    output: outputTemp
+                ) { _ in }
+                guard IncrementalPackager.verify(outputTemp) else {
+                    throw IncrementalPackager.PackError.ioFailure
+                }
+                packed = true
+                onUpdate(SigningUpdate(progress: 0.88, text: "pack  reused \(reusable.count) entries", level: .detail))
+            } catch {
+                try? fileManager.removeItem(at: outputTemp)
+            }
+        }
+        if !packed {
+            try pack(workRoot, to: outputTemp)
+        }
         guard fileManager.fileExists(atPath: outputTemp.path) else {
             throw SigningEngineError.outputMissing
         }
@@ -605,6 +626,60 @@ enum SigningEngine {
         onUpdate(SigningUpdate(progress: 0.70, text: "zsign  completed", level: .detail))
     }
 
+    private static func unchangedEntries(workRoot: URL, baseIPA: URL) -> Set<String> {
+        guard let entries = try? IncrementalPackager.entries(of: baseIPA), !entries.isEmpty else { return [] }
+        var byPath: [String: IncrementalPackager.EntryInfo] = [:]
+        byPath.reserveCapacity(entries.count)
+        for entry in entries where !entry.path.hasSuffix("/") {
+            byPath[entry.path] = entry
+        }
+        guard !byPath.isEmpty else { return [] }
+
+        let fm = FileManager.default
+        guard let enumerator = fm.enumerator(
+            at: workRoot,
+            includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
+            options: [],
+            errorHandler: nil
+        ) else { return [] }
+
+        let prefix = workRoot.standardizedFileURL.path
+        var candidates: [(path: String, url: URL, isLink: Bool)] = []
+        for case let url as URL in enumerator {
+            let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            let isLink = values?.isSymbolicLink == true
+            if !isLink, values?.isDirectory == true { continue }
+            let full = url.standardizedFileURL.path
+            guard full.hasPrefix(prefix + "/") else { continue }
+            let path = String(full.dropFirst(prefix.count + 1))
+            guard byPath[path] != nil else { continue }
+            candidates.append((path, url, isLink))
+        }
+        guard !candidates.isEmpty else { return [] }
+
+        var result: Set<String> = []
+        let lock = NSLock()
+        DispatchQueue.concurrentPerform(iterations: candidates.count) { index in
+            let item = candidates[index]
+            guard let entry = byPath[item.path] else { return }
+            let matched: Bool
+            if item.isLink {
+                guard let target = try? fm.destinationOfSymbolicLink(atPath: item.url.path) else { return }
+                let data = Data(target.utf8)
+                let crc = data.withUnsafeBytes { CRC32.update(0, $0) }
+                matched = crc == entry.crc32 && Int64(data.count) == Int64(entry.uncompressedSize)
+            } else {
+                guard let (crc, size) = IncrementalPackager.crc32(file: item.url) else { return }
+                matched = crc == entry.crc32 && size == Int64(entry.uncompressedSize)
+            }
+            guard matched else { return }
+            lock.lock()
+            result.insert(item.path)
+            lock.unlock()
+        }
+        return result
+    }
+
     private static func unpack(_ source: URL, to destination: URL) throws {
         var errorBuffer = [CChar](repeating: 0, count: 1024)
         let status = source.path.withCString { sourcePath in
@@ -847,59 +922,29 @@ struct SigningIPAInfo: Identifiable, Sendable {
     }
 
     private static func mainExecutableIsEncrypted(
-        data: Data,
-        entries: [FastZipArchive.CentralDirectoryEntry],
-        appInfoEntry: FastZipArchive.CentralDirectoryEntry,
+        reader: ZipReader,
+        appInfoEntry: ZipEntry,
         executableName: String?
     ) -> Bool {
         guard let executableName, !executableName.isEmpty else { return false }
         let prefix = String(appInfoEntry.filename.dropLast("Info.plist".count))
-        let executablePath = prefix + executableName
-        guard let entry = entries.first(where: { $0.filename == executablePath }),
-              let executableData = try? FastZipArchive.extractSingleEntry(from: data, entry: entry) else {
+        guard let executableData = reader.data(named: prefix + executableName) else {
             return false
         }
         return machOIsEncrypted(executableData)
     }
 
     private static func machOIsEncrypted(_ data: Data) -> Bool {
-        guard data.count >= 32 else { return false }
-        func readUInt32(_ offset: Int) -> UInt32 {
-            guard offset >= 0, offset + 4 <= data.count else { return 0 }
-            return UInt32(data[offset])
-                | (UInt32(data[offset + 1]) << 8)
-                | (UInt32(data[offset + 2]) << 16)
-                | (UInt32(data[offset + 3]) << 24)
-        }
-        let magic = readUInt32(0)
-        let is64 = magic == 0xfeedfacf
-        let is32 = magic == 0xfeedface
-        guard is64 || is32 else { return false }
-        let headerSize = is64 ? 32 : 28
-        let commandCount = readUInt32(16)
-        var offset = headerSize
-        for _ in 0..<commandCount {
-            guard offset + 8 <= data.count else { break }
-            let command = readUInt32(offset)
-            let commandSize = readUInt32(offset + 4)
-            guard commandSize >= 8, offset + Int(commandSize) <= data.count else { break }
-            if command == 0x21 || command == 0x2c, offset + 20 <= data.count {
-                if readUInt32(offset + 16) != 0 { return true }
-            }
-            offset += Int(commandSize)
-        }
-        return false
+        (MachOBinary.cryptid(in: data) ?? 0) != 0
     }
 
     static func read(url: URL) throws -> SigningIPAInfo {
-        let data = try Data(contentsOf: url, options: .alwaysMapped)
-        guard let eocd = FastZipArchive.findEndOfCentralDirectory(in: data),
-              let entries = try? FastZipArchive.readCentralDirectory(from: data, eocd: eocd),
-              let infoEntry = entries.first(where: {
+        guard let reader = ZipReader(url: url),
+              let infoEntry = reader.entries.first(where: {
                   let parts = $0.filename.split(separator: "/").map(String.init)
                   return parts.count == 3 && parts[0] == "Payload" && parts[1].hasSuffix(".app") && parts[2] == "Info.plist"
               }),
-              let infoData = try? FastZipArchive.extractSingleEntry(from: data, entry: infoEntry),
+              let infoData = reader.data(for: infoEntry),
               let plist = try? PropertyListSerialization.propertyList(from: infoData, format: nil) as? [String: Any],
               let bundleIdentifier = plist["CFBundleIdentifier"] as? String,
               !bundleIdentifier.isEmpty else {
@@ -911,8 +956,7 @@ struct SigningIPAInfo: Identifiable, Sendable {
         let name = (plist["CFBundleName"] as? String) ?? displayName
         let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? 0
         let encrypted = mainExecutableIsEncrypted(
-            data: data,
-            entries: entries,
+            reader: reader,
             appInfoEntry: infoEntry,
             executableName: plist["CFBundleExecutable"] as? String
         )
@@ -920,8 +964,8 @@ struct SigningIPAInfo: Identifiable, Sendable {
         let originalProfilePath = appPrefix + "embedded.mobileprovision"
         var requiredEntitlementKeys: Set<String> = []
         var hasOriginalProfile = false
-        if let profileEntry = entries.first(where: { $0.filename == originalProfilePath }),
-           let profileData = try? FastZipArchive.extractSingleEntry(from: data, entry: profileEntry),
+        if let profileEntry = reader.entry(named: originalProfilePath),
+           let profileData = reader.data(for: profileEntry),
            let metadata = try? SigningParser.profile(data: profileData) {
             requiredEntitlementKeys = Set(metadata.entitlementKeys)
             hasOriginalProfile = true

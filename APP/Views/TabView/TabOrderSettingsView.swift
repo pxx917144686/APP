@@ -21,7 +21,7 @@ struct TabOrderSettingsView: View {
                             if tab == .search {
                                 Text("tab_order_search_hint".localized)
                                     .font(.system(size: 11))
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(themeManager.textSecondary)
                             }
                         }
 

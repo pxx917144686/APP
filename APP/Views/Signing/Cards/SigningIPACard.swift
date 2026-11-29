@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SigningIPACard: SwiftUI.View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let selectedIPA: SigningIPAInfo?
     let isLoading: Bool
     let accent: Color
@@ -80,7 +81,7 @@ struct SigningIPACard: SwiftUI.View {
                 .padding(11)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.primary.opacity(colorScheme == .dark ? 0.05 : 0.03))
+                        .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
                 )
             } else {
                 SigningEmptyRow(

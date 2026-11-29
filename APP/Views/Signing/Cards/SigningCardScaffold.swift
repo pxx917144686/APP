@@ -7,6 +7,7 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
     let accent: Color
     var action: (() -> Void)?
     @SwiftUI.ViewBuilder var content: () -> Content
+    @EnvironmentObject private var themeManager: ThemeManager
 
     init(
         title: String,
@@ -29,19 +30,19 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
             HStack(spacing: 6) {
                 Image(systemName: icon)
                     .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                 Text(title)
                     .font(.system(size: 10.5, weight: .bold))
                     .tracking(0.55)
                     .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                 if let count, count > 0 {
                     Text("\(count)")
                         .font(.system(size: 8.5, weight: .bold, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1.5)
-                        .background(Capsule().fill(Color.primary.opacity(0.06)))
+                        .background(Capsule().fill(themeManager.subtleFill(0.06)))
                 }
                 Spacer()
                 if let action {
@@ -57,24 +58,25 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
             }
 
             Rectangle()
-                .fill(Color.primary.opacity(0.06))
+                .fill(themeManager.subtleFill(0.06))
                 .frame(height: 0.5)
 
             content()
         }
         .padding(13)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                .fill(themeManager.surfacePrimary)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                .strokeBorder(themeManager.subtleFill(0.06), lineWidth: 0.5)
         )
     }
 }
 
 struct SigningEmptyRow: SwiftUI.View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let icon: String
     let title: String
     let hint: String
@@ -97,10 +99,10 @@ struct SigningEmptyRow: SwiftUI.View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(themeManager.textPrimary)
                     Text(hint)
                         .font(.system(size: 9))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -112,7 +114,7 @@ struct SigningEmptyRow: SwiftUI.View {
             .padding(10)
             .background(
                 RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(Color.primary.opacity(colorScheme == .dark ? 0.05 : 0.03))
+                    .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
             )
         }
         .buttonStyle(.plain)
@@ -120,6 +122,7 @@ struct SigningEmptyRow: SwiftUI.View {
 }
 
 struct SigningMetaText: SwiftUI.View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let title: String
     let value: String
     var warning: Bool = false
@@ -128,7 +131,7 @@ struct SigningMetaText: SwiftUI.View {
         HStack(spacing: 3) {
             Text(title)
                 .font(.system(size: 8.5))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
             Text(value)
                 .font(.system(size: 8.5, weight: .medium, design: .monospaced))
                 .foregroundStyle(warning ? .red : .secondary)
@@ -138,6 +141,7 @@ struct SigningMetaText: SwiftUI.View {
 }
 
 struct SigningLabeledField: SwiftUI.View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let title: String
     @Binding var text: String
     let mono: Bool
@@ -147,7 +151,7 @@ struct SigningLabeledField: SwiftUI.View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.system(size: 9, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
             TextField(title, text: $text)
                 .font(.system(size: 12, design: mono ? .monospaced : .default))
                 .textInputAutocapitalization(.never)
@@ -156,7 +160,7 @@ struct SigningLabeledField: SwiftUI.View {
                 .padding(.vertical, 8)
                 .background(
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(Color.primary.opacity(colorScheme == .dark ? 0.06 : 0.04))
+                        .fill(themeManager.subtleFill(colorScheme == .dark ? 0.06 : 0.04))
                 )
         }
     }

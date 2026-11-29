@@ -46,12 +46,12 @@ struct SigningIPAPickerSheet: View {
                         VStack(spacing: 10) {
                             Image(systemName: "lock.open.display")
                                 .font(.system(size: 30, weight: .light))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(themeManager.textSecondary)
                             Text("sign_ipa_decrypted_empty".localized)
                                 .font(.system(size: 12, weight: .semibold))
                             Text("sign_ipa_decrypted_hint".localized)
                                 .font(.system(size: 9.5))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(themeManager.textSecondary)
                                 .multilineTextAlignment(.center)
                             HStack(spacing: 8) {
                                 Button {
@@ -91,10 +91,10 @@ struct SigningIPAPickerSheet: View {
                     VStack(spacing: 12) {
                         Image(systemName: "tray")
                             .font(.system(size: 34, weight: .light))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(themeManager.textSecondary)
                         Text("sign_ipa_empty".localized)
                             .font(.system(size: 13))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(themeManager.textSecondary)
                         Button {
                             onImportFile()
                             dismiss()
@@ -174,7 +174,7 @@ struct SigningIPAPickerSheet: View {
                 }
                 Text("\(item.sizeText) · \(item.dateText)")
                     .font(.system(size: 9, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
 
             Spacer()
@@ -232,15 +232,15 @@ struct SigningIPAPickerSheet: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(request.package.name)
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(themeManager.textPrimary)
                     .lineLimit(1)
                 Text("\(request.version) · \(request.bundleIdentifier)")
                     .font(.system(size: 10, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                     .lineLimit(1)
                 Text(fileSize(path))
                     .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
 
             Spacer()
@@ -294,7 +294,7 @@ struct CertificateImportSheet: View {
                                 .truncationMode(.middle)
                             Text("sign_import_cert_hint".localized)
                                 .font(.system(size: 10))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(themeManager.textSecondary)
                         }
                     }
 
@@ -363,7 +363,7 @@ struct CertificateImportSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
             content()
                 .font(.system(size: 14))
                 .padding(.horizontal, 12)

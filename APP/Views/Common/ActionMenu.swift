@@ -47,6 +47,7 @@ final class ActionMenuPresenter: ObservableObject {
 }
 
 struct ActionMenuOverlay: View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let request: ActionMenuRequest
     let onDismiss: () -> Void
 
@@ -103,19 +104,19 @@ struct ActionMenuOverlay: View {
 
                 if item.id != request.items.last?.id {
                     Rectangle()
-                        .fill(Color.primary.opacity(0.08))
+                        .fill(themeManager.subtleFill(0.08))
                         .frame(height: 0.5)
                         .padding(.leading, 48)
                 }
             }
         }
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
                 .fill(.regularMaterial)
         )
         .overlay(
             GlassGlossOverlay(
-                shape: RoundedRectangle(cornerRadius: 14, style: .continuous),
+                shape: RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous),
                 intensity: 0.8
             )
         )

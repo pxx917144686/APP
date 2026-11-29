@@ -206,7 +206,7 @@ struct SigningHistoryView: View {
                             if model.state.hiddenUnlocked, !hiddenRecords.isEmpty {
                                 Text("sign_history_hidden_title".localized)
                                     .font(.system(size: 9, weight: .bold))
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(themeManager.textSecondary)
                                     .tracking(0.5)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.top, 4)
@@ -332,7 +332,7 @@ struct SigningHistoryView: View {
             Spacer()
             Text(String(format: "selected_count".localized, String(model.state.selectedRecordIDs.count)))
                 .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
         }
         .font(.system(size: 11, weight: .semibold))
         .padding(.horizontal, 11)
@@ -385,7 +385,7 @@ struct SigningHistoryView: View {
                     .font(.system(size: 12, weight: .semibold))
                 Text(String(format: "sign_history_size".localized, byteText(store.totalBytes)))
                     .font(.system(size: 9, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
             Spacer()
             if model.state.isInstalling {
@@ -420,12 +420,12 @@ struct SigningHistoryView: View {
         VStack(spacing: 10) {
             Image(systemName: "clock.arrow.circlepath")
                 .font(.system(size: 30, weight: .light))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
             Text("sign_history_empty".localized)
                 .font(.system(size: 13, weight: .semibold))
             Text("sign_history_empty_hint".localized)
                 .font(.system(size: 10))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }

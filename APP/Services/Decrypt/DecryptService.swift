@@ -10,115 +10,12 @@ struct MachOEncryptionInfo {
 }
 
 enum MachOScanner {
-    private static let magic64: UInt32 = 0xFEEDFACF
-    private static let magic32: UInt32 = 0xFEEDFACE
-    private static let magicFat: UInt32 = 0xCAFEBABE
-    private static let lcEncryptionInfo: UInt32 = 0x21
-    private static let lcEncryptionInfo64: UInt32 = 0x2C
-
-    private static let magicFat64: UInt32 = 0xBEBAFECA
-
     static func looksLikeMachO(_ header: Data) -> Bool {
-        guard header.count >= 4 else { return false }
-        let be = header.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }.byteSwapped
-        let le = header.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
-        return be == magic64 || be == magic32 || be == magicFat || be == magicFat64 || le == magic64 || le == magic32
+        MachOBinary.looksLikeMachO(header)
     }
 
     static func scan(fileURL: URL) -> [MachOEncryptionInfo] {
-        guard let handle = try? FileHandle(forReadingFrom: fileURL) else { return [] }
-        defer { try? handle.close() }
-        guard let header = try? handle.read(upToCount: 8), header.count >= 8 else { return [] }
-
-        let bigEndian = header.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }.byteSwapped
-        if bigEndian == magicFat || bigEndian == magicFat64 {
-            return scanFat(handle: handle)
-        }
-        let littleEndian = header.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
-        if littleEndian == magic64 || littleEndian == magic32 {
-            if let info = parseThin(handle: handle, offset: 0, is64: littleEndian == magic64) {
-                return [info]
-            }
-        }
-        return []
-    }
-
-    private static func scanFat(handle: FileHandle) -> [MachOEncryptionInfo] {
-        guard let countData = try? handle.read(upToCount: 4),
-              countData.count == 4 else { return [] }
-        let archCount = Int(countData.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }.byteSwapped)
-        guard archCount > 0, archCount < 32 else { return [] }
-
-        var offsets: [UInt64] = []
-        for _ in 0..<archCount {
-            guard let entry = try? handle.read(upToCount: 20), entry.count == 20 else { break }
-            let offset = entry.withUnsafeBytes { raw -> UInt32 in
-                raw.loadUnaligned(fromByteOffset: 8, as: UInt32.self).byteSwapped
-            }
-            offsets.append(UInt64(offset))
-        }
-
-        var results: [MachOEncryptionInfo] = []
-        for offset in offsets {
-            var is64Slice = true
-            if (try? handle.seek(toOffset: offset)) != nil,
-               let magicData = try? handle.read(upToCount: 4), magicData.count == 4 {
-                let magic = magicData.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }.byteSwapped
-                guard magic == magic64 || magic == magic32 else { continue }
-                is64Slice = (magic == magic64)
-            }
-            if let info = parseThin(handle: handle, offset: offset, is64: is64Slice) {
-                results.append(info)
-            }
-        }
-        return results
-    }
-
-    private static func parseThin(handle: FileHandle, offset: UInt64, is64: Bool) -> MachOEncryptionInfo? {
-        guard (try? handle.seek(toOffset: offset)) != nil else { return nil }
-        let headerSize = is64 ? 32 : 28
-        guard let header = try? handle.read(upToCount: headerSize), header.count == headerSize else { return nil }
-
-        let magic = header.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
-        guard magic == magic64 || magic == magic32 else { return nil }
-
-        let cpuType = header.withUnsafeBytes {
-            $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self)
-        }
-        let ncmds = header.withUnsafeBytes {
-            $0.loadUnaligned(fromByteOffset: 16, as: UInt32.self)
-        }
-        guard ncmds > 0, ncmds < 4096 else { return nil }
-
-        var position = offset + UInt64(headerSize)
-        for _ in 0..<ncmds {
-            guard (try? handle.seek(toOffset: position)) != nil,
-                  let cmdData = try? handle.read(upToCount: 8),
-                  cmdData.count == 8 else { return nil }
-
-            let cmd = cmdData.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
-            let cmdSize = cmdData.withUnsafeBytes {
-                $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self)
-            }
-            guard cmdSize >= 8, cmdSize < 65536 else { return nil }
-
-            if cmd == lcEncryptionInfo || cmd == lcEncryptionInfo64 {
-                let extra = Int(cmdSize) - 8
-                guard extra >= 12,
-                      let body = try? handle.read(upToCount: extra),
-                      body.count >= 12 else { return nil }
-                let cryptSize = body.withUnsafeBytes {
-                    $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self)
-                }
-                let cryptid = body.withUnsafeBytes {
-                    $0.loadUnaligned(fromByteOffset: 8, as: UInt32.self)
-                }
-                return MachOEncryptionInfo(cpuType: cpuType, cryptid: cryptid, cryptSize: cryptSize)
-            }
-
-            position += UInt64(cmdSize)
-        }
-        return MachOEncryptionInfo(cpuType: cpuType, cryptid: 0, cryptSize: 0)
+        MachOBinary.slices(url: fileURL).map(MachOBinary.encryptionInfo)
     }
 }
 

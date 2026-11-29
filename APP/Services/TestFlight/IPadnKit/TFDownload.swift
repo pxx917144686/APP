@@ -270,8 +270,7 @@ public enum TFDownload {
         }
         try? FileManager.default.removeItem(at: work)
         if let plist = iTunesMetadataPlist(metadata: metadataData, bundle: bundle, version: versionLabel),
-           FastZipArchive.shared.addFiles(toZipAtPath: output.path,
-                                          files: [(path: "iTunesMetadata.plist", data: plist)]) {
+           ZipWriter.add([(path: "iTunesMetadata.plist", data: plist)], to: output) {
             log("metadata: iTunesMetadata.plist " + String(plist.count) + " B")
         }
         let outputBytes = fileSize(output)

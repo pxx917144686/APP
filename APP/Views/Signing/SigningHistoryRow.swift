@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SigningHistoryRow: View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let options: SigningHistoryRowOptions
 
     var body: some View {
@@ -85,7 +86,7 @@ struct SigningHistoryRow: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(
-                        options.isMultiSelecting && options.isSelected ? options.accentColor.opacity(0.45) : Color.primary.opacity(0.06),
+                        options.isMultiSelecting && options.isSelected ? options.accentColor.opacity(0.45) : themeManager.subtleFill(0.06),
                         lineWidth: options.isMultiSelecting && options.isSelected ? 1 : 0.5
                     )
             )

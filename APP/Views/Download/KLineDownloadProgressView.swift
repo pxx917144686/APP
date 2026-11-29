@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct KLineDownloadProgressView: View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let metrics: DownloadMetrics
     let status: DownloadStatus
     let error: String?
@@ -57,7 +58,7 @@ struct KLineDownloadProgressView: View {
                     .foregroundStyle(color)
                 Text(statusText)
                     .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                 Spacer(minLength: 4)
                 Text(progressText)
                     .font(.system(size: 12.5, weight: .bold, design: .monospaced))
@@ -77,7 +78,7 @@ struct KLineDownloadProgressView: View {
             HStack(spacing: 8) {
                 Text(sizeText)
                     .font(.system(size: 9.5, weight: .medium, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                     .lineLimit(1)
                 Spacer(minLength: 4)
                 if status == .completed {
@@ -116,6 +117,8 @@ private struct HeartbeatTracePanel: View {
     let color: Color
     let isLive: Bool
 
+    @EnvironmentObject private var themeManager: ThemeManager
+
     private let maxPoints = 480
     private let leftInset: CGFloat = 30
     private let rightInset: CGFloat = 6
@@ -138,8 +141,18 @@ private struct HeartbeatTracePanel: View {
     }
 
     private var peakFraction: Double {
-        guard let peak = samples.max(by: { $0.speed < $1.speed }) else { return 0 }
-        return max(0, min(1, Double(peak.bytes) / denominator))
+        guard let first = samples.first else { return 0 }
+        let target = metrics.peakSpeed
+        var best = first
+        var bestDiff = abs(first.speed - target)
+        for sample in samples {
+            let diff = abs(sample.speed - target)
+            if diff < bestDiff {
+                bestDiff = diff
+                best = sample
+            }
+        }
+        return max(0, min(1, Double(best.bytes) / denominator))
     }
 
     var body: some View {
@@ -154,28 +167,47 @@ private struct HeartbeatTracePanel: View {
             let points = makePoints(plot: plot, range: range)
             let fractions = xFractions(width: plot.width)
             let labels = fractions.map { elapsedLabel(at: $0) }
+            let usesMetal = themeManager.graphicsAcceleration && MetalBackdropSupport.isAvailable
 
-            TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !isLive || isStale)) { timeline in
-                Canvas { context, _ in
-                    let hasData = points.count >= 2
+            ZStack {
+                if usesMetal, points.count >= 2 {
+                    MetalTraceView(
+                        points: points,
+                        baseline: plot.maxY,
+                        lineColor: color,
+                        fillColor: color.opacity(0.22),
+                        lineWidth: 1.5,
+                        glowWidth: 3,
+                        glowColor: color.opacity(0.30),
+                        fillEnabled: true
+                    )
+                    .allowsHitTesting(false)
+                }
 
-                    guard hasData else {
-                        drawAxes(&context, plot: plot, range: range, hasCurve: false, fractions: [], labels: [])
-                        drawIdle(&context, plot: plot)
-                        drawHUD(&context, plot: plot, hasData: false)
-                        return
+                TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !isLive || isStale)) { timeline in
+                    Canvas { context, _ in
+                        let hasData = points.count >= 2
+
+                        guard hasData else {
+                            drawAxes(&context, plot: plot, range: range, hasCurve: false, fractions: [], labels: [])
+                            drawIdle(&context, plot: plot)
+                            drawHUD(&context, plot: plot, hasData: false)
+                            return
+                        }
+
+                        drawAxes(&context, plot: plot, range: range, hasCurve: true, fractions: fractions, labels: labels)
+                        drawAverageLine(&context, plot: plot, range: range)
+                        if !usesMetal {
+                            drawArea(&context, plot: plot, points: points)
+                            drawTrace(&context, points: points)
+                        }
+                        drawNodes(&context, points: points)
+                        drawPeak(&context, plot: plot, range: range)
+                        drawHead(&context, plot: plot, points: points,
+                                 pulse: Self.pulsePhase(at: timeline.date),
+                                 pulsing: isLive && !isStale)
+                        drawHUD(&context, plot: plot, hasData: true)
                     }
-
-                    drawAxes(&context, plot: plot, range: range, hasCurve: true, fractions: fractions, labels: labels)
-                    drawAverageLine(&context, plot: plot, range: range)
-                    drawArea(&context, plot: plot, points: points)
-                    drawTrace(&context, points: points)
-                    drawNodes(&context, points: points)
-                    drawPeak(&context, plot: plot, range: range)
-                    drawHead(&context, plot: plot, points: points,
-                             pulse: Self.pulsePhase(at: timeline.date),
-                             pulsing: isLive && !isStale)
-                    drawHUD(&context, plot: plot, hasData: true)
                 }
             }
         }
@@ -280,11 +312,11 @@ private struct HeartbeatTracePanel: View {
         if hasData {
             title = Text("均 \(hudSpeed(metrics.averageSpeed))  峰 \(hudSpeed(metrics.peakSpeed))")
                 .font(.system(size: 7.5, weight: .medium, design: .monospaced))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
         } else {
             title = Text(status == .paused ? "download_paused".localized : "download_waiting_sample".localized)
                 .font(.system(size: 7.5, weight: .medium, design: .monospaced))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
         }
         context.draw(title, at: CGPoint(x: plot.minX, y: 2), anchor: .topLeading)
 
@@ -334,7 +366,7 @@ private struct HeartbeatTracePanel: View {
         axes.move(to: CGPoint(x: plot.minX, y: plot.minY))
         axes.addLine(to: CGPoint(x: plot.minX, y: plot.maxY))
         axes.addLine(to: CGPoint(x: plot.maxX, y: plot.maxY))
-        context.stroke(axes, with: .color(Color.primary.opacity(0.20)), lineWidth: 0.7)
+        context.stroke(axes, with: .color(themeManager.hairline(0.20)), lineWidth: 0.7)
 
         var grid = Path()
         var value = range.lower
@@ -346,12 +378,12 @@ private struct HeartbeatTracePanel: View {
             grid.addLine(to: CGPoint(x: plot.maxX, y: y))
             let label = Text(TransferFormat.speedCompact(value))
                 .font(.system(size: 6.5, weight: .medium, design: .monospaced))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
             context.draw(label, at: CGPoint(x: plot.minX - 3, y: y), anchor: .trailing)
             value += range.step
             count += 1
         }
-        context.stroke(grid, with: .color(Color.primary.opacity(0.07)),
+        context.stroke(grid, with: .color(themeManager.subtleFill(0.07)),
                        style: StrokeStyle(lineWidth: 0.5, dash: [2, 3]))
 
         guard hasCurve else { return }
@@ -365,10 +397,10 @@ private struct HeartbeatTracePanel: View {
             let anchor: UnitPoint = fraction == 0 ? .topLeading : (fraction == 1 ? .topTrailing : .top)
             let label = Text(index < labels.count ? labels[index] : "")
                 .font(.system(size: 6.5, weight: .medium, design: .monospaced))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
             context.draw(label, at: CGPoint(x: x, y: plot.maxY + 3), anchor: anchor)
         }
-        context.stroke(vertical, with: .color(Color.primary.opacity(0.06)),
+        context.stroke(vertical, with: .color(themeManager.subtleFill(0.06)),
                        style: StrokeStyle(lineWidth: 0.5, dash: [2, 3]))
     }
 
@@ -437,6 +469,12 @@ private struct HeartbeatTracePanel: View {
         let y = plot.maxY - plot.height * ratio
         let ring = CGRect(x: x - 2.6, y: y - 2.6, width: 5.2, height: 5.2)
         context.stroke(Path(ellipseIn: ring), with: .color(color.opacity(0.85)), lineWidth: 1)
+
+        let labelX = min(max(x, plot.minX + 11), plot.maxX - 11)
+        let label = Text(TransferFormat.speedCompact(metrics.peakSpeed))
+            .font(.system(size: 6, weight: .semibold, design: .monospaced))
+            .foregroundColor(color.opacity(0.85))
+        context.draw(label, at: CGPoint(x: labelX, y: max(plot.minY + 6, y - 4)), anchor: .bottom)
     }
 
     private func drawHead(_ context: inout GraphicsContext, plot: CGRect,

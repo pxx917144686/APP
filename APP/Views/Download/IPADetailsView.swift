@@ -43,7 +43,7 @@ struct IPADetailsView: View {
                 .tint(themeManager.accentColor)
             Text("analyzing".localized)
                 .font(.system(size: 13))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
             Text(ipaURL.lastPathComponent)
                 .font(.system(size: 11, design: .monospaced))
                 .foregroundColor(.secondary.opacity(0.7))
@@ -60,7 +60,7 @@ struct IPADetailsView: View {
                 .foregroundColor(.orange)
             Text(message)
                 .font(.system(size: 13))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
         }
@@ -101,7 +101,7 @@ struct IPADetailsView: View {
                             .overlay(
                                 Image(systemName: "shippingbox.fill")
                                     .font(.system(size: 22))
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(themeManager.textSecondary)
                             )
                     }
                 }
@@ -114,12 +114,12 @@ struct IPADetailsView: View {
                         .lineLimit(1)
                     Text(details.bundleIdentifier)
                         .font(.system(size: 11, design: .monospaced))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Text("\(details.version) (\(details.buildNumber))")
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                 }
                 Spacer(minLength: 0)
             }
@@ -153,7 +153,7 @@ struct IPADetailsView: View {
                 Spacer()
                 Text("\(details.encryptedCount)/\(details.binaryCount)")
                     .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
             }
             if details.hasSCInfo {
                 infoRow("detail_scinfo".localized, "SC_Info ✓")
@@ -220,7 +220,7 @@ struct IPADetailsView: View {
                             .lineLimit(1)
                         Text(component.kind.rawValue)
                             .font(.system(size: 9, weight: .medium))
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                     }
 
                     Spacer(minLength: 4)
@@ -233,7 +233,7 @@ struct IPADetailsView: View {
 
                     Text(bytes(component.size))
                         .font(.system(size: 11, design: .monospaced))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                 }
                 .padding(.vertical, 1)
             }
@@ -247,7 +247,7 @@ struct IPADetailsView: View {
             ForEach(details.linkedLibraries, id: \.self) { library in
                 Text(library)
                     .font(.system(size: 10, design: .monospaced))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -263,7 +263,7 @@ struct IPADetailsView: View {
             Spacer()
             Text(value)
                 .font(.system(size: 12, weight: .medium, design: mono ? .monospaced : .default))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
         }

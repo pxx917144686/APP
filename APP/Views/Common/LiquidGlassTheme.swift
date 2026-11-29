@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct LiquidGlassBackground: View {
     @EnvironmentObject private var themeManager: ThemeManager
@@ -69,56 +70,68 @@ struct LiquidGlassBackground: View {
 }
 
 struct LiquidGlassBackdrop: View {
-    @Environment(\.colorScheme) private var colorScheme
+    @EnvironmentObject private var themeManager: ThemeManager
 
     var body: some View {
-        LinearGradient(
-            colors: colors,
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        (themeManager.useCustomBackground ? themeManager.customBackgroundColor
+                                          : (themeManager.isDarkMode ? Color.black : Color.white))
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+struct LiquidGlassSurfaceModifier: ViewModifier {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let cornerRadius: CGFloat
+    let clear: Bool
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
     }
 
-    private var colors: [Color] {
-        if colorScheme == .dark {
-            return [
-                Color(red: 0.035, green: 0.043, blue: 0.067),
-                Color(red: 0.055, green: 0.067, blue: 0.098),
-                Color(red: 0.071, green: 0.086, blue: 0.125)
-            ]
+    private var usesThemedSurface: Bool {
+        themeManager.useCustomSurface
+            || themeManager.useCustomBackground
+    }
+
+    private var tint: Color {
+        usesThemedSurface ? themeManager.surfacePrimary.opacity(0.72) : Color.clear
+    }
+
+    @ViewBuilder
+    private var themedBorder: some View {
+        if themeManager.useCustomBorder {
+            shape.strokeBorder(themeManager.borderPrimary.opacity(0.7), lineWidth: 1)
         }
-        return [
-            Color(red: 0.984, green: 0.988, blue: 0.996),
-            Color(red: 0.953, green: 0.965, blue: 0.984),
-            Color(red: 0.918, green: 0.937, blue: 0.969)
-        ]
+    }
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .background(tint, in: shape)
+                .glassEffect(clear ? Glass.clear : .regular, in: shape)
+                .overlay(
+                    GlassGlossOverlay(shape: shape, intensity: 0.65, showsRim: false)
+                )
+                .overlay(themedBorder)
+        } else {
+            content
+                .background(tint, in: shape)
+                .background(.ultraThinMaterial, in: shape)
+                .overlay(
+                    GlassGlossOverlay(shape: shape)
+                )
+                .overlay(themedBorder)
+                .shadow(color: Color.black.opacity(0.14), radius: 18, x: 0, y: 8)
+        }
     }
 }
 
 extension View {
-    @ViewBuilder
     func liquidGlassSurface(cornerRadius: CGFloat = 16, clear: Bool = false) -> some View {
-        if #available(iOS 26.0, *) {
-            self
-                .glassEffect(clear ? Glass.clear : .regular, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                .overlay(
-                    GlassGlossOverlay(
-                        shape: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous),
-                        intensity: 0.65,
-                        showsRim: false
-                    )
-                )
-        } else {
-            self
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                .overlay(
-                    GlassGlossOverlay(shape: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                )
-                .shadow(color: Color.black.opacity(0.14), radius: 18, x: 0, y: 8)
-        }
+        modifier(LiquidGlassSurfaceModifier(cornerRadius: cornerRadius, clear: clear))
     }
 
     @ViewBuilder

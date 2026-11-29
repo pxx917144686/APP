@@ -43,17 +43,15 @@ struct IPAMetadata {
     let iconPNG: Data?
 
     static func read(at url: URL) -> IPAMetadata? {
-        guard let data = try? Data(contentsOf: url, options: .alwaysMapped),
-              let eocd = FastZipArchive.findEndOfCentralDirectory(in: data),
-              let entries = try? FastZipArchive.readCentralDirectory(from: data, eocd: eocd),
-              let infoEntry = entries.first(where: { entry in
+        guard let reader = ZipReader(url: url),
+              let infoEntry = reader.entries.first(where: { entry in
                   let parts = entry.filename.split(separator: "/")
                   return parts.count == 3
                       && parts[0] == "Payload"
                       && parts[1].hasSuffix(".app")
                       && parts[2] == "Info.plist"
               }),
-              let infoData = try? FastZipArchive.extractSingleEntry(from: data, entry: infoEntry),
+              let infoData = reader.data(for: infoEntry),
               let info = try? PropertyListSerialization.propertyList(from: infoData, format: nil) as? [String: Any]
         else { return nil }
 
@@ -65,7 +63,7 @@ struct IPAMetadata {
             ?? (info["CFBundleVersion"] as? String)
             ?? ""
 
-        let iconEntry = entries
+        let iconEntry = reader.entries
             .filter { entry in
                 let parts = entry.filename.split(separator: "/")
                 guard parts.count == 3, parts[0] == "Payload", parts[1].hasSuffix(".app") else { return false }
@@ -76,7 +74,7 @@ struct IPAMetadata {
 
         var iconPNG: Data?
         if let iconEntry, iconEntry.uncompressedSize > 0, iconEntry.uncompressedSize < 4 * 1024 * 1024 {
-            iconPNG = try? FastZipArchive.extractSingleEntry(from: data, entry: iconEntry)
+            iconPNG = reader.data(for: iconEntry)
         }
 
         return IPAMetadata(

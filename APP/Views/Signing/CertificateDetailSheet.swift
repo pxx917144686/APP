@@ -176,7 +176,7 @@ struct CertificateDetailSheet: View {
 
     private var header: some SwiftUI.View {
         ZStack {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
                 .fill(
                     LinearGradient(
                         colors: [themeManager.accentColor.opacity(0.22), Color.cyan.opacity(0.08), Color.clear],
@@ -199,7 +199,7 @@ struct CertificateDetailSheet: View {
                         .lineLimit(1)
                     Text(commonName)
                         .font(.system(size: 10, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     HStack(spacing: 6) {
@@ -214,8 +214,8 @@ struct CertificateDetailSheet: View {
             }
             .padding(14)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(themeManager.accentColor.opacity(0.18), lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous).strokeBorder(themeManager.accentColor.opacity(0.18), lineWidth: 0.5))
     }
 
     private var overviewCard: some SwiftUI.View {
@@ -230,7 +230,7 @@ struct CertificateDetailSheet: View {
 
             Text("sign_cert_detail_overview_hint".localized)
                 .font(.system(size: 10))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             detailRow("sign_cert_detail_status".localized, certificateStatus, mono: false, color: statusColor)
@@ -243,7 +243,7 @@ struct CertificateDetailSheet: View {
         }
         .padding(13)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .fill(.ultraThinMaterial)
         )
     }
@@ -276,7 +276,7 @@ struct CertificateDetailSheet: View {
         }
         .padding(13)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .fill(.ultraThinMaterial)
         )
     }
@@ -309,7 +309,7 @@ struct CertificateDetailSheet: View {
         }
         .padding(13)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .fill(.ultraThinMaterial)
         )
     }
@@ -321,7 +321,7 @@ struct CertificateDetailSheet: View {
             if appGroups.isEmpty {
                 Text("sign_cert_detail_app_groups_empty".localized)
                     .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             } else {
                 VStack(alignment: .leading, spacing: 5) {
                     ForEach(appGroups, id: \.self) { group in
@@ -345,19 +345,19 @@ struct CertificateDetailSheet: View {
 
             Text("sign_cert_detail_app_groups_hint".localized)
                 .font(.system(size: 9.5))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             if !keychainGroups.isEmpty {
                 Text("sign_cert_detail_keychain_groups".localized)
                     .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                     .padding(.top, 2)
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(keychainGroups, id: \.self) { group in
                         Text(group)
                             .font(.system(size: 9, design: .monospaced))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(themeManager.textSecondary)
                             .textSelection(.enabled)
                     }
                 }
@@ -372,7 +372,7 @@ struct CertificateDetailSheet: View {
         }
         .padding(13)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .fill(.ultraThinMaterial)
         )
     }
@@ -388,26 +388,26 @@ struct CertificateDetailSheet: View {
                 Spacer()
                 Text("\(entitlementCount)")
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
 
             Text("sign_cert_detail_entitlements_source".localized)
                 .font(.system(size: 9))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             if profile == nil {
                 Text("sign_cert_detail_no_profile".localized)
                     .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             } else if entitlementCount == 0 {
                 Text("sign_entitlements_empty".localized)
                     .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             } else {
                 Text("sign_cert_detail_entitlements_hint".localized)
                     .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(action: onShowEntitlements) {
                     HStack(spacing: 5) {
@@ -426,7 +426,7 @@ struct CertificateDetailSheet: View {
         }
         .padding(13)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .fill(.ultraThinMaterial)
         )
     }
@@ -458,7 +458,7 @@ struct CertificateDetailSheet: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
                 .font(.system(size: 9, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
             Text(value)
                 .font(.system(size: mono ? 10 : 11, weight: .medium, design: mono ? .monospaced : .default))
                 .foregroundStyle(highlight ? .red : .primary)
@@ -480,7 +480,7 @@ struct CertificateDetailSheet: View {
         HStack(alignment: .top, spacing: 8) {
             Text(title)
                 .font(.system(size: 9.5, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
                 .frame(width: 60, alignment: .leading)
             Text(value)
                 .font(.system(size: mono ? 9.5 : 10, weight: .medium, design: mono ? .monospaced : .default))
@@ -494,10 +494,10 @@ struct CertificateDetailSheet: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title)
                 .font(.system(size: 7.5))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
             Text(value)
                 .font(.system(size: 8, weight: .medium, design: .monospaced))
-                .foregroundStyle(.primary)
+                .foregroundStyle(themeManager.textPrimary)
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
@@ -506,7 +506,7 @@ struct CertificateDetailSheet: View {
 
     private var divider: some SwiftUI.View {
         Rectangle()
-            .fill(Color.primary.opacity(0.06))
+            .fill(themeManager.subtleFill(0.06))
             .frame(height: 0.5)
     }
 

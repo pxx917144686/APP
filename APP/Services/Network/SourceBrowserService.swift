@@ -118,7 +118,7 @@ final class SourceBrowserService {
             let sha = await self.sha(for: path, ref: ref)
             let file: SourceFile
 
-            if Self.imageExtensions.contains(ext), let image = UIImage(data: data) {
+            if Self.imageExtensions.contains(ext), UIImage(data: data) != nil {
                 file = SourceFile(path: path, size: size, sha: sha,
                                   text: nil, imageData: data, kind: .image)
             } else if let text = Self.decodeText(data) {

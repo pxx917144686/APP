@@ -69,11 +69,11 @@ struct AccountSheetView: View {
             VStack(spacing: 8) {
                 Text("sign_in_apple_id".localized)
                     .font(.system(size: 22, weight: .semibold))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
 
                 Text("sign_in_apple_id_desc".localized)
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
                     .multilineTextAlignment(.center)
             }
 
@@ -108,13 +108,13 @@ struct AccountSheetView: View {
             VStack(spacing: 4) {
                 Text(account.fullName.isEmpty ? account.email : account.fullName)
                     .font(.system(size: 24, weight: .bold))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
                     .lineLimit(1)
 
                 if !account.fullName.isEmpty {
                     Text(account.email)
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                         .lineLimit(1)
                 }
             }
@@ -129,26 +129,26 @@ struct AccountSheetView: View {
                 HStack {
                     Text("name".localized)
                         .font(.system(size: 15))
-                        .foregroundColor(.primary)
+                        .foregroundColor(themeManager.textPrimary)
                     Spacer()
                     Text(account.fullName.isEmpty ? "-" : account.fullName)
                         .font(.system(size: 15))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                         .lineLimit(1)
                 }
                 .padding(.vertical, 10)
 
-                Divider()
+                Divider().overlay(themeManager.borderSecondary)
                     .padding(.leading, 16)
 
                 HStack {
                     Text("apple_id_email".localized)
                         .font(.system(size: 15))
-                        .foregroundColor(.primary)
+                        .foregroundColor(themeManager.textPrimary)
                     Spacer()
                     Text(account.email)
                         .font(.system(size: 15))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                         .lineLimit(1)
                 }
                 .padding(.vertical, 10)
@@ -164,11 +164,11 @@ struct AccountSheetView: View {
                 HStack {
                     Text("DSID")
                         .font(.system(size: 15))
-                        .foregroundColor(.primary)
+                        .foregroundColor(themeManager.textPrimary)
                     Spacer()
                     Text(account.dsPersonId.isEmpty ? "-" : account.dsPersonId)
                         .font(.system(size: 14, design: .monospaced))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
@@ -184,14 +184,14 @@ struct AccountSheetView: View {
             HStack {
                 Text("country_region".localized)
                     .font(.system(size: 15))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
                 Spacer()
                 HStack(spacing: 6) {
                     Text(flag(country: account.countryCode))
                         .font(.system(size: 15))
                     Text(countryName(account.countryCode))
                         .font(.system(size: 15))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                 }
             }
             .padding(.vertical, 10)
@@ -219,12 +219,12 @@ struct AccountSheetView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(account.email)
                                 .font(.system(size: 15))
-                                .foregroundColor(.primary)
+                                .foregroundColor(themeManager.textPrimary)
                                 .lineLimit(1)
 
                             Text(flag(country: account.countryCode) + " " + countryName(account.countryCode))
                                 .font(.caption2)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(themeManager.textSecondary)
                         }
 
                         Spacer()
@@ -255,7 +255,7 @@ struct AccountSheetView: View {
                         .foregroundStyle(themeManager.accentColor)
                     Text("add_account".localized)
                         .font(.system(size: 15))
-                        .foregroundColor(.primary)
+                        .foregroundColor(themeManager.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))

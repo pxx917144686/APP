@@ -49,6 +49,55 @@ final class UpdateDownloadDelegate: NSObject, URLSessionDownloadDelegate, @unche
     }
 }
 
+private enum PatchFailure: LocalizedError {
+    case blobCorrupt
+
+    var errorDescription: String? {
+        "增量数据校验失败"
+    }
+}
+
+private final class UpdateProgressDelegate: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
+    private let onProgress: @Sendable (Double) -> Void
+    private let lock = NSLock()
+    private var stored: URL?
+
+    init(onProgress: @escaping @Sendable (Double) -> Void) {
+        self.onProgress = onProgress
+        super.init()
+    }
+
+    var finishedFile: URL? {
+        lock.lock()
+        defer { lock.unlock() }
+        return stored
+    }
+
+    func urlSession(
+        _ session: URLSession,
+        downloadTask: URLSessionDownloadTask,
+        didWriteData bytesWritten: Int64,
+        totalBytesWritten: Int64,
+        totalBytesExpectedToWrite: Int64
+    ) {
+        guard totalBytesExpectedToWrite > 0 else { return }
+        onProgress(min(1, Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)))
+    }
+
+    func urlSession(
+        _ session: URLSession,
+        downloadTask: URLSessionDownloadTask,
+        didFinishDownloadingTo location: URL
+    ) {
+        let target = FileManager.default.temporaryDirectory
+            .appendingPathComponent("update-blob-\(UUID().uuidString)")
+        guard (try? FileManager.default.moveItem(at: location, to: target)) != nil else { return }
+        lock.lock()
+        stored = target
+        lock.unlock()
+    }
+}
+
 @MainActor
 final class UpdateDownloader: ObservableObject {
     enum Phase: Equatable {
@@ -197,6 +246,114 @@ final class UpdateDownloader: ObservableObject {
                     self.totalBytes = 0
                     self.downloadedBytes = 0
                     self.start(url: newURL, version: version)
+                }
+            }
+        }
+    }
+
+    func startPatch(
+        baseURL: URL,
+        manifestURL: URL,
+        blobURL: URL,
+        blobSize: Int64,
+        newURL: URL,
+        newSize: Int64,
+        version: String
+    ) {
+        cancel()
+
+        let target = updatesDirectory().appendingPathComponent("APP_\(version).ipa")
+        let blobTarget = updatesDirectory().appendingPathComponent(".delta-\(version).bin")
+
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForRequest = 60
+        configuration.timeoutIntervalForResource = 3600
+        configuration.allowsCellularAccess = true
+        let session = URLSession(configuration: configuration)
+        self.session = session
+
+        isIncremental = true
+        totalBytes = blobSize
+        downloadedBytes = 0
+        phase = .preparing
+
+        incrementalTask = Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
+            do {
+                var manifestRequest = URLRequest(url: manifestURL)
+                manifestRequest.timeoutInterval = 30
+                manifestRequest.cachePolicy = .reloadIgnoringLocalCacheData
+                let (manifestData, _) = try await session.data(for: manifestRequest)
+                let manifest = try JSONDecoder().decode(PatchManifest.self, from: manifestData)
+                try Task.checkCancellation()
+
+                let delegate = UpdateProgressDelegate { fraction in
+                    Task { @MainActor in
+                        guard self.isIncremental else { return }
+                        guard case .downloading = self.phase else { return }
+                        self.phase = .downloading(fraction * 0.7)
+                        self.downloadedBytes = Int64(Double(blobSize) * fraction)
+                    }
+                }
+                var blobRequest = URLRequest(url: blobURL)
+                blobRequest.timeoutInterval = 300
+                blobRequest.cachePolicy = .reloadIgnoringLocalCacheData
+                let (temporary, _) = try await session.download(for: blobRequest, delegate: delegate)
+                let downloaded = delegate.finishedFile ?? temporary
+                try? FileManager.default.removeItem(at: blobTarget)
+                try FileManager.default.moveItem(at: downloaded, to: blobTarget)
+                try Task.checkCancellation()
+
+                let attributes = try FileManager.default.attributesOfItem(atPath: blobTarget.path)
+                let received = (attributes[.size] as? NSNumber)?.int64Value ?? 0
+                guard received == manifest.blobSize,
+                      try FileDelta.sha256(file: blobTarget) == manifest.blobSHA256 else {
+                    throw PatchFailure.blobCorrupt
+                }
+
+                await MainActor.run {
+                    self.phase = .downloading(0.7)
+                    self.downloadedBytes = blobSize
+                }
+
+                let outcome = try PayloadPatcher.run(
+                    baseIPA: baseURL,
+                    manifest: manifest,
+                    blob: blobTarget,
+                    targetIPA: target
+                ) { fraction in
+                    Task { @MainActor in
+                        guard self.isIncremental else { return }
+                        guard case .downloading = self.phase else { return }
+                        self.phase = .downloading(0.7 + fraction * 0.3)
+                    }
+                }
+                try? FileManager.default.removeItem(at: blobTarget)
+                try Task.checkCancellation()
+
+                await MainActor.run {
+                    self.phase = .finished(outcome.ipaURL)
+                    self.incrementalTask = nil
+                    self.session?.finishTasksAndInvalidate()
+                    self.session = nil
+                }
+            } catch {
+                try? FileManager.default.removeItem(at: blobTarget)
+                if error is CancellationError || Task.isCancelled { return }
+                await MainActor.run {
+                    self.session?.invalidateAndCancel()
+                    self.session = nil
+                    self.incrementalTask = nil
+                    if FileManager.default.fileExists(atPath: baseURL.path) {
+                        self.startIncremental(
+                            newURL: newURL,
+                            newSize: newSize,
+                            version: version,
+                            baseURL: baseURL
+                        )
+                    } else {
+                        self.start(url: newURL, version: version)
+                    }
                 }
             }
         }

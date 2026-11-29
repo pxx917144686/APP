@@ -3,6 +3,7 @@ import SwiftUI
 struct SigningInstallCard: SwiftUI.View {
     let phase: SigningInstallPhase
     let accent: Color
+    @EnvironmentObject private var themeManager: ThemeManager
 
     var body: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 9) {
@@ -23,7 +24,7 @@ struct SigningInstallCard: SwiftUI.View {
                     VStack(spacing: 3) {
                         ZStack {
                             Circle()
-                                .fill(index <= step ? color : Color.primary.opacity(0.08))
+                                .fill(index <= step ? color : themeManager.subtleFill(0.08))
                                 .frame(width: 18, height: 18)
                             if index < step {
                                 Image(systemName: "checkmark")
@@ -43,7 +44,7 @@ struct SigningInstallCard: SwiftUI.View {
                     .frame(maxWidth: .infinity)
                     if index < steps.count - 1 {
                         Rectangle()
-                            .fill(index < step ? color.opacity(0.5) : Color.primary.opacity(0.08))
+                            .fill(index < step ? color.opacity(0.5) : themeManager.subtleFill(0.08))
                             .frame(height: 1)
                             .offset(y: -7)
                     }
@@ -56,16 +57,16 @@ struct SigningInstallCard: SwiftUI.View {
 
             Text(message)
                 .font(.system(size: 9.5))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
+            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                .fill(themeManager.surfacePrimary)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
                 .strokeBorder(color.opacity(0.18), lineWidth: 0.5)
         )
     }

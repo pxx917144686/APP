@@ -16,6 +16,14 @@ ipa:
 l10n:
 	@python3 Tools/l10n_audit.py
 
+delta:
+	@test -n "$(OLD)" -a -n "$(NEW)" -a -n "$(FROM)" -a -n "$(TO)" || { echo "usage: make delta OLD=old.ipa NEW=new.ipa FROM=1.0 TO=1.1"; exit 1; }
+	@mkdir -p release
+	./tools/make-delta/run.sh "$(OLD)" "$(NEW)" "$(FROM)" "$(TO)" release
+
+delta-selftest:
+	./tools/make-delta/selftest.sh
+
 clean:
 	xcodebuild -project APP.xcodeproj -scheme APP -configuration Release -sdk iphoneos -derivedDataPath build $(RESOLVE_FLAGS) CODE_SIGNING_ALLOWED=NO clean
 	rm -f APP.ipa

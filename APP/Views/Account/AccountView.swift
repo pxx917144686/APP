@@ -65,7 +65,7 @@ struct AccountView: View {
                                 .foregroundColor(.green)
                             Text("add_account".localized)
                                 .font(.system(size: 15))
-                                .foregroundColor(.primary)
+                                .foregroundColor(themeManager.textPrimary)
                             Spacer()
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 13, weight: .semibold))
@@ -99,22 +99,22 @@ struct AccountView: View {
                             HStack {
                                 Text("region".localized)
                                     .font(.system(size: 15))
-                                    .foregroundColor(.primary)
+                                    .foregroundColor(themeManager.textPrimary)
                                 Spacer()
                                 Text("\(flag(country: account.countryCode)) \(countryName(account.countryCode))")
                                     .font(.system(size: 15))
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(themeManager.textSecondary)
                             }
                         }
 
                         HStack {
                             Text("dsid".localized)
                                 .font(.system(size: 15))
-                                .foregroundColor(.primary)
+                                .foregroundColor(themeManager.textPrimary)
                             Spacer()
                             Text(account.directoryServicesIdentifier)
                                 .font(.system(size: 14, design: .monospaced))
-                                .foregroundColor(.secondary)
+                                .foregroundColor(themeManager.textSecondary)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                         }
@@ -182,11 +182,11 @@ struct AccountView: View {
             VStack(spacing: 6) {
                 Text("login_apple_id".localized)
                     .font(.system(size: 22, weight: .bold))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
 
                 Text("login_apple_id_desc".localized)
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
             }
 
             Button(action: {
@@ -206,7 +206,7 @@ struct AccountView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 40)
         .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
                 .fill(.ultraThinMaterial)
         )
         .padding(.horizontal, 16)
@@ -219,13 +219,13 @@ struct AccountView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(account.name.isEmpty ? account.email : account.name)
                     .font(.system(size: 22, weight: .bold))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
                     .lineLimit(1)
 
                 if !account.name.isEmpty {
                     Text(account.email)
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                         .lineLimit(1)
                 }
 
@@ -235,13 +235,13 @@ struct AccountView: View {
                             .font(.caption)
                         Text(countryName(account.countryCode))
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                     }
 
                     if !account.dsPersonId.isEmpty {
                         Text("DS: \(account.dsPersonId)")
                             .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(
@@ -262,7 +262,7 @@ struct AccountView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 24)
         .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
                 .fill(.ultraThinMaterial)
         )
         .padding(.horizontal, 16)
@@ -283,12 +283,12 @@ struct AccountView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(account.email)
                     .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
                     .lineLimit(1)
 
                 Text(flag(country: account.countryCode) + " " + countryName(account.countryCode))
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
             }
 
             Spacer()

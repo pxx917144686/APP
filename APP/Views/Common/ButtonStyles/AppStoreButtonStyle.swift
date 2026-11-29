@@ -61,6 +61,7 @@ struct AppStoreProgressButtonStyle: View {
 }
 
 struct AppStoreOwnedButtonStyle: View {
+    @EnvironmentObject private var themeManager: ThemeManager
     var width: CGFloat = 78
 
     var body: some View {
@@ -71,7 +72,7 @@ struct AppStoreOwnedButtonStyle: View {
                 .font(.system(size: 12, weight: .semibold))
                 .lineLimit(1)
         }
-        .foregroundColor(.secondary)
+        .foregroundColor(themeManager.textSecondary)
         .frame(width: width, height: 32)
         .background(
             Capsule()

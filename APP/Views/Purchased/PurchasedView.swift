@@ -45,7 +45,7 @@ struct PurchasedView: View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 16, weight: .medium))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
 
             TextField("purchased_search_placeholder".localized, text: $query)
                 .font(.body)
@@ -59,7 +59,7 @@ struct PurchasedView: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 15))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("clear".localized)
@@ -83,8 +83,8 @@ struct PurchasedView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let errorText {
             VStack(spacing: 16) {
-                Image(systemName: "exclamationmark.triangle").font(.system(size: 44)).foregroundColor(.secondary)
-                Text(errorText).multilineTextAlignment(.center).foregroundColor(.secondary)
+                Image(systemName: "exclamationmark.triangle").font(.system(size: 44)).foregroundColor(themeManager.textSecondary)
+                Text(errorText).multilineTextAlignment(.center).foregroundColor(themeManager.textSecondary)
                 Button("retry".localized) { Task { await load(account, force: true) } }
                     .buttonStyle(.borderedProminent)
             }
@@ -123,9 +123,9 @@ struct PurchasedView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(app.name).font(.body).lineLimit(1)
-                Text(app.bundleID).font(.caption).foregroundColor(.secondary).lineLimit(1)
+                Text(app.bundleID).font(.caption).foregroundColor(themeManager.textSecondary).lineLimit(1)
                 if !app.version.isEmpty {
-                    Text("v\(app.version)").font(.caption2).foregroundColor(.secondary)
+                    Text("v\(app.version)").font(.caption2).foregroundColor(themeManager.textSecondary)
                 }
             }
 
@@ -270,8 +270,8 @@ struct PurchasedView: View {
 
     private func hint(_ text: String, systemImage: String) -> some View {
         VStack(spacing: 16) {
-            Image(systemName: systemImage).font(.system(size: 48)).foregroundColor(.secondary)
-            Text(text).foregroundColor(.secondary)
+            Image(systemName: systemImage).font(.system(size: 48)).foregroundColor(themeManager.textSecondary)
+            Text(text).foregroundColor(themeManager.textSecondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

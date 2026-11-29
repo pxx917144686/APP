@@ -145,11 +145,11 @@ public enum TFSINF {
         var count = 0
         let allNames = members(ipa: ipa)
         let mainExe = mainExecutablePath(in: allNames, ipa: ipa)
-        let directory = try? ZipReader(url: ipa)
+        let directory = ZipReader(url: ipa)
         let headerBytes = 256 << 10
         for name in allNames where isExecutableCandidate(name, mainExecutable: mainExe) {
             if let prefix = directory?.prefix(named: name, maxBytes: headerBytes) {
-                switch inspectCryptid(of: prefix) {
+                switch MachOBinary.inspectCryptid(in: prefix) {
                 case .found(let cid):
                     if cid != 0 {
                         count += 1
@@ -213,91 +213,8 @@ public enum TFSINF {
         return true
     }
 
-    private enum CryptidInspection {
-        case found(Int32)
-        case notMachO
-        case needsFullSlice
-    }
-
     static func cryptid(of data: Data) -> Int32? {
-        switch inspectCryptid(of: data) {
-        case .found(let cid): return cid
-        case .notMachO, .needsFullSlice: return nil
-        }
-    }
-
-    private static func inspectCryptid(of data: Data) -> CryptidInspection {
-        guard data.count >= 32 else { return .notMachO }
-        let magic = data.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
-        switch magic {
-        case 0xFEEDFACF, 0xFEEDFACE:
-            if let cid = thinCryptid(of: data, at: 0) { return .found(cid) }
-            return .notMachO
-        case 0xBEBAFECA, 0xCAFEBABE, 0xBFBAFECA, 0xCAFEBABF:
-            let isBigEndian = (magic == 0xBEBAFECA || magic == 0xBFBAFECA)
-            let isFat64 = (magic == 0xBFBAFECA || magic == 0xCAFEBABF)
-            let rawCount = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }
-            let nfat = Int(isBigEndian ? UInt32(bigEndian: rawCount) : rawCount)
-            guard nfat > 0, nfat <= 16 else { return .notMachO }
-            let entrySize = isFat64 ? 32 : 20
-            guard 8 + nfat * entrySize <= data.count else { return .needsFullSlice }
-            var sawZero = false
-            var needsFull = false
-            for idx in 0..<nfat {
-                let entryOff = 8 + idx * entrySize
-                let sliceOffset: Int
-                if isFat64 {
-                    let rawOff = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: entryOff + 8, as: UInt64.self) }
-                    let val = isBigEndian ? UInt64(bigEndian: rawOff) : rawOff
-                    guard val <= UInt64(Int.max) else { continue }
-                    sliceOffset = Int(val)
-                } else {
-                    let rawOff = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: entryOff + 8, as: UInt32.self) }
-                    sliceOffset = Int(isBigEndian ? UInt32(bigEndian: rawOff) : rawOff)
-                }
-                if sliceOffset + 32 > data.count {
-                    needsFull = true
-                    continue
-                }
-                if let cid = thinCryptid(of: data, at: sliceOffset) {
-                    if cid != 0 { return .found(cid) }
-                    sawZero = true
-                }
-            }
-            if needsFull { return .needsFullSlice }
-            return sawZero ? .found(0) : .notMachO
-        default:
-            return .notMachO
-        }
-    }
-
-    private static func thinCryptid(of data: Data, at sliceOffset: Int) -> Int32? {
-        guard sliceOffset >= 0, sliceOffset + 32 <= data.count else { return nil }
-        let magic = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: sliceOffset, as: UInt32.self) }
-        let is64: Bool
-        switch magic {
-        case 0xFEEDFACF: is64 = true
-        case 0xFEEDFACE: is64 = false
-        default: return nil
-        }
-        let headerSize = is64 ? 32 : 28
-        let ncmds: UInt32 = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: sliceOffset + 16, as: UInt32.self) }
-        var offset = sliceOffset + headerSize
-        for _ in 0..<ncmds {
-            guard offset + 8 <= data.count else { return nil }
-            let cmd: UInt32 = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self) }
-            let size: UInt32 = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + 4, as: UInt32.self) }
-            let commandSize = Int(size)
-            guard commandSize >= 8 else { return nil }
-            if cmd == 0x21 || cmd == 0x2C {
-                if offset + 20 <= data.count {
-                    return data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + 16, as: Int32.self) }
-                }
-                return nil
-            }
-            offset += commandSize
-        }
-        return nil
+        MachOBinary.cryptid(in: data)
     }
 
     private static func records(fromMetadata metadata: Data) throws -> [Data]? {

@@ -182,7 +182,7 @@ enum IPAAnalyzer {
             guard let handle = try? FileHandle(forReadingFrom: url),
                   let head = try? handle.read(upToCount: 4) else { continue }
             try? handle.close()
-            guard head.count == 4, isMachO(head) else { continue }
+            guard head.count == 4, MachOBinary.looksLikeMachO(head) else { continue }
 
             details.binaryCount += 1
             if MachOScanner.scan(fileURL: url).contains(where: { $0.isEncrypted }) {
@@ -223,14 +223,6 @@ enum IPAAnalyzer {
         if path.hasPrefix("PlugIns") || path.hasPrefix("Extensions") { return .appex }
         if path.hasPrefix("Frameworks") { return .framework }
         return .main
-    }
-
-    private static func isMachO(_ head: Data) -> Bool {
-        guard head.count == 4 else { return false }
-        let le = head.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
-        let be = le.byteSwapped
-        return be == 0xFEEDFACF || be == 0xFEEDFACE || be == 0xCAFEBABE
-            || le == 0xFEEDFACF || le == 0xFEEDFACE
     }
 
     private static func executableName(in appDir: URL) -> String? {

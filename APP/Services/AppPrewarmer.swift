@@ -1,8 +1,10 @@
 import Foundation
+import Nuke
 
 @MainActor
 enum AppPrewarmer {
     private static var warmed = false
+    private static let prefetcher = ImagePrefetcher(destination: .diskCache, maxConcurrentRequestCount: 3)
 
     static func warm() {
         guard !warmed else { return }
@@ -18,7 +20,7 @@ enum AppPrewarmer {
             guard let raw = request.package.iconURL else { return nil }
             return URL(string: raw)
         }
-        ImageLoader.shared.prefetch(iconURLs)
+        prefetcher.startPrefetching(with: Array(iconURLs.prefix(24)))
         PrefetchService.shared.prefetchWithSpeculationRules(
             [WebCacheManager.appsURL],
             predictor: .embedder,

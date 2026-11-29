@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct WindowsTransferProgressView: View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let progress: Double
     let status: DownloadStatus
     let error: String?
@@ -68,7 +69,7 @@ struct WindowsTransferProgressView: View {
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(Color.primary.opacity(0.08))
+                        .fill(themeManager.subtleFill(0.08))
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
                         .fill(
                             LinearGradient(

@@ -68,15 +68,11 @@ class IPAProcessor: @unchecked Sendable {
 
     nonisolated private func processIPAFast(at ipaPath: URL, withSinfs sinfs: [Any]) throws -> URL {
 
-        let ipaData = try Data(contentsOf: ipaPath, options: .alwaysMapped)
-
-        guard let eocd = FastZipArchive.findEndOfCentralDirectory(in: ipaData) else {
+        guard let reader = ZipReader(url: ipaPath) else {
             throw NSError(domain: "IPAProcessing", code: 10, userInfo: [NSLocalizedDescriptionKey: "dl_err_ipa_no_central_dir".localized])
         }
 
-        let entries = try FastZipArchive.readCentralDirectory(from: ipaData, eocd: eocd)
-
-        let appFolderName = findAppFolderName(in: entries)
+        let appFolderName = findAppFolderName(in: reader.entries)
         guard let appName = appFolderName else {
             throw NSError(domain: "IPAProcessing", code: 11, userInfo: [NSLocalizedDescriptionKey: "dl_err_ipa_no_app_folder".localized])
         }
@@ -84,8 +80,7 @@ class IPAProcessor: @unchecked Sendable {
         let sinfFiles = generateSinfFiles(sinfs: sinfs, appName: appName)
         let metadataPlist = generateiTunesMetadataPlist(
             appName: appName,
-            entries: entries,
-            ipaData: ipaData
+            reader: reader
         )
 
         var filesToAdd: [(path: String, data: Data)] = []
@@ -102,10 +97,7 @@ class IPAProcessor: @unchecked Sendable {
 
         filesToAdd.append(("iTunesMetadata.plist", metadataPlist))
 
-        let success = FastZipArchive.shared.addFiles(
-            toZipAtPath: ipaPath.path,
-            files: filesToAdd
-        )
+        let success = ZipWriter.add(filesToAdd, to: ipaPath)
 
         guard success else {
             throw NSError(domain: "IPAProcessing", code: 12, userInfo: [NSLocalizedDescriptionKey: "dl_err_incremental_add".localized])
@@ -114,7 +106,7 @@ class IPAProcessor: @unchecked Sendable {
         return ipaPath
     }
 
-    nonisolated private func findAppFolderName(in entries: [FastZipArchive.CentralDirectoryEntry]) -> String? {
+    nonisolated private func findAppFolderName(in entries: [ZipEntry]) -> String? {
         for entry in entries {
             let path = entry.filename
             if path.hasPrefix("Payload/") && path.hasSuffix(".app/") {
@@ -168,8 +160,7 @@ class IPAProcessor: @unchecked Sendable {
 
     nonisolated private func generateiTunesMetadataPlist(
         appName: String,
-        entries: [FastZipArchive.CentralDirectoryEntry],
-        ipaData: Data
+        reader: ZipReader
     ) -> Data {
         var bundleId = "com.unknown.app"
         var displayName = appName
@@ -177,27 +168,17 @@ class IPAProcessor: @unchecked Sendable {
 
         let infoPlistPath = "Payload/\(appName).app/Info.plist"
 
-        for entry in entries {
-            if entry.filename == infoPlistPath {
-                do {
-                    let plistData = try FastZipArchive.extractSingleEntry(
-                        from: ipaData,
-                        entry: entry
-                    )
-                    if let plist = try PropertyListSerialization.propertyList(
-                        from: plistData,
-                        options: [],
-                        format: nil
-                    ) as? [String: Any] {
-                        bundleId = plist["CFBundleIdentifier"] as? String ?? bundleId
-                        displayName = plist["CFBundleDisplayName"] as? String ??
-                                     plist["CFBundleName"] as? String ?? displayName
-                        version = plist["CFBundleVersion"] as? String ?? version
-                    }
-                } catch {
-                }
-                break
-            }
+        if let entry = reader.entry(named: infoPlistPath),
+           let plistData = reader.data(for: entry),
+           let plist = try? PropertyListSerialization.propertyList(
+               from: plistData,
+               options: [],
+               format: nil
+           ) as? [String: Any] {
+            bundleId = plist["CFBundleIdentifier"] as? String ?? bundleId
+            displayName = plist["CFBundleDisplayName"] as? String ??
+                         plist["CFBundleName"] as? String ?? displayName
+            version = plist["CFBundleVersion"] as? String ?? version
         }
 
         let metadataDict: [String: Any] = [
@@ -293,6 +274,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
     private var downloadStoreItems: [String: DownloadStoreItem] = [:]
     private var startingDownloads: Set<String> = []
     private var segmentedDownloadIds: Set<String> = []
+    private var incrementalTasks: [String: Task<Void, Error>] = [:]
     private var suspendedTaskIds: Set<String> = []
     private lazy var delegateQueue: OperationQueue = {
         let queue = OperationQueue()
@@ -865,6 +847,17 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         let tempFileURL = URL(fileURLWithPath: tempDir).appendingPathComponent("\(downloadId).tmp")
         locked { directDownloadTempFiles[downloadId] = tempFileURL }
 
+        if let base = localBaseIPA(bundleId: storeItem.metadata.bundleId, near: destinationURL) {
+            let handled = await startIncrementalDownload(
+                downloadId: downloadId,
+                url: downloadURL,
+                baseURL: base,
+                tempFileURL: tempFileURL,
+                maxConnections: maxConnections
+            )
+            if handled { return }
+        }
+
         await SegmentedIPADownloader.shared.start(
             downloadId: downloadId,
             url: downloadURL,
@@ -884,8 +877,93 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         )
     }
 
-    private func handleSegmentedProgress(downloadId: String, bytesDownloaded: Int64, totalBytes: Int64, activeConnections: Int) {
-        let captured = buildProgressUpdate(
+    private func localBaseIPA(bundleId: String, near destination: URL) -> URL? {
+        guard !bundleId.isEmpty else { return nil }
+        let directory = destination.deletingLastPathComponent()
+        guard let items = try? FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey],
+            options: [.skipsHiddenFiles]
+        ) else { return nil }
+
+        let prefix = bundleId + "_"
+        let candidates = items.filter {
+            $0.pathExtension.lowercased() == "ipa" && $0.lastPathComponent.hasPrefix(prefix)
+        }
+        return candidates.max { left, right in
+            let leftDate = (try? left.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+            let rightDate = (try? right.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+            return leftDate < rightDate
+        }
+    }
+
+    private func startIncrementalDownload(
+        downloadId: String,
+        url: URL,
+        baseURL: URL,
+        tempFileURL: URL,
+        maxConnections: Int
+    ) async -> Bool {
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForRequest = 60
+        configuration.timeoutIntervalForResource = 3600
+        configuration.httpMaximumConnectionsPerHost = max(1, min(maxConnections, 8))
+        let session = URLSession(configuration: configuration)
+
+        do {
+            let size = try await IncrementalIPAUpdater.remoteSize(url: url, session: session)
+            let plan = try await IncrementalIPAUpdater.makePlan(
+                baseURL: baseURL,
+                newURL: url,
+                newSize: size,
+                session: session
+            )
+            guard plan.savingRatio >= 0.15 else {
+                session.invalidateAndCancel()
+                return false
+            }
+
+            let total = plan.downloadBytes
+            let connections = max(1, min(maxConnections, 6))
+            let manager = self
+            let work = Task.detached(priority: .userInitiated) {
+                try await IncrementalIPAUpdater.apply(
+                    plan: plan,
+                    baseURL: baseURL,
+                    newURL: url,
+                    targetURL: tempFileURL,
+                    session: session,
+                    connections: connections
+                ) { fraction in
+                    manager.handleSegmentedProgress(
+                        downloadId: downloadId,
+                        bytesDownloaded: Int64(Double(total) * fraction),
+                        totalBytes: total,
+                        activeConnections: connections
+                    )
+                }
+            }
+            locked { incrementalTasks[downloadId] = work }
+            defer { _ = locked { incrementalTasks.removeValue(forKey: downloadId) } }
+            try await work.value
+
+            session.finishTasksAndInvalidate()
+            handleSegmentedCompletion(
+                downloadId: downloadId,
+                result: .success((tempFileURL: tempFileURL, totalBytes: size))
+            )
+            return true
+        } catch {
+            session.invalidateAndCancel()
+            try? FileManager.default.removeItem(at: tempFileURL)
+            if error is CancellationError || (error as? URLError)?.code == .cancelled || Task.isCancelled {
+                return true
+            }
+            return false
+        }
+    }
+
+    private func handleSegmentedProgress(downloadId: String, bytesDownloaded: Int64, totalBytes: Int64, activeConnections: Int) {        let captured = buildProgressUpdate(
             downloadId: downloadId,
             bytesDownloaded: bytesDownloaded,
             totalBytes: totalBytes,
@@ -989,6 +1067,10 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         if locked({ segmentedDownloadIds.contains(downloadId) }) {
             SegmentedIPADownloader.shared.pause(downloadId: downloadId)
         }
+        if let work = locked({ incrementalTasks.removeValue(forKey: downloadId) }) {
+            work.cancel()
+            _ = locked { segmentedDownloadIds.remove(downloadId) }
+        }
     }
 
     func resumeDownload(downloadId: String) {
@@ -1035,6 +1117,10 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         if locked({ segmentedDownloadIds.contains(downloadId) }) {
             SegmentedIPADownloader.shared.cancel(downloadId: downloadId)
         }
+        if let work = locked({ incrementalTasks.removeValue(forKey: downloadId) }) {
+            work.cancel()
+            _ = locked { segmentedDownloadIds.remove(downloadId) }
+        }
         _ = locked { startingDownloads.remove(downloadId) }
     }
 
@@ -1074,6 +1160,9 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
                 return true
             }
             if directDownloadTasks[downloadId] != nil {
+                return true
+            }
+            if incrementalTasks[downloadId] != nil {
                 return true
             }
             return segmentedDownloadIds.contains(downloadId)
@@ -2332,10 +2421,7 @@ extension AppStoreDownloadManager {
             options: 0
         )
 
-        let success = FastZipArchive.shared.addFiles(
-            toZipAtPath: ipaPath,
-            files: [("iTunesMetadata.plist", plistData)]
-        )
+        let success = ZipWriter.add([("iTunesMetadata.plist", plistData)], to: URL(fileURLWithPath: ipaPath))
 
         guard success else {
             throw NSError(domain: "iTunesMetadataProcessing", code: 1, userInfo: [NSLocalizedDescriptionKey: "dl_err_metadata_plist".localized])

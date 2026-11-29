@@ -1,337 +1,148 @@
+import Highlightr
 import SwiftUI
 import UIKit
 
-enum SourceCodeLanguage: String {
-    case swift
-    case pythonLike
-    case cLike
-    case shell
-    case yamlLike
-    case markdown
-    case unknown
-
-    static func detect(fileName: String) -> SourceCodeLanguage {
-        let ext = (fileName as NSString).pathExtension.lowercased()
-        switch ext {
-        case "swift":
-            return .swift
-        case "py", "pyw", "rb", "rake":
-            return .pythonLike
-        case "js", "ts", "jsx", "tsx", "mjs", "cjs", "java", "kt", "kts", "cs",
-             "go", "c", "h", "cpp", "hpp", "cc", "hh", "m", "mm":
-            return .cLike
-        case "sh", "zsh", "bash", "command":
-            return .shell
-        case "yml", "yaml", "json", "toml", "xml", "plist", "entitlements", "html", "css", "scss":
-            return .yamlLike
-        case "md":
-            return .markdown
-        default:
-            return .unknown
-        }
-    }
-}
-
-struct SourceSyntaxScanState {
-    var inBlockComment = false
-    var inTripleString = false
-    var inCodeFence = false
-}
-
+@MainActor
 enum SourceSyntaxHighlighter {
+    private static let engine = Engine()
+    private static let cache = LineCache()
 
-    private static func dynamicColor(lightHex: String, darkHex: String) -> Color {
-        Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark ? UIColor(Color(hex: darkHex)) : UIColor(Color(hex: lightHex))
-        })
+    static func lines(text: String, fileName: String, isDark: Bool) -> [AttributedString] {
+        let language = languageName(forFileName: fileName)
+        let key = "\(language ?? "plain")|\(isDark)|\(text.count)|\(text.hashValue)" as NSString
+
+        if let cached = cache.value(forKey: key) {
+            return cached
+        }
+
+        let result = render(text: text, language: language, isDark: isDark)
+        cache.setValue(result, forKey: key)
+        return result
     }
 
-    private static let keywordColor = dynamicColor(lightHex: "CF222E", darkHex: "FF7B72")
-    private static let stringColor = dynamicColor(lightHex: "0A3069", darkHex: "A5D6FF")
-    private static let commentColor = dynamicColor(lightHex: "6E7781", darkHex: "8B949E")
-    private static let numberColor = dynamicColor(lightHex: "0550AE", darkHex: "79C0FF")
-    private static let attributeColor = dynamicColor(lightHex: "8250DF", darkHex: "D2A8FF")
-    private static let tagColor = dynamicColor(lightHex: "116329", darkHex: "7EE787")
+    private static func render(text: String, language: String?, isDark: Bool) -> [AttributedString] {
+        guard let highlighter = engine.highlighter(isDark: isDark),
+              let attributed = highlighter.highlight(text, as: language) else {
+            return text
+                .split(separator: "\n", omittingEmptySubsequences: false)
+                .map { AttributedString(String($0)) }
+        }
+        return splitLines(attributed)
+    }
 
-    static func highlight(_ line: String,
-                          language: SourceCodeLanguage,
-                          state: inout SourceSyntaxScanState) -> AttributedString {
-        switch language {
-        case .markdown:
-            return markdown(line, state: &state)
-        case .unknown:
-            return AttributedString(line)
-        default:
-            return code(line, language: language, state: &state)
+    private static func splitLines(_ attributed: NSAttributedString) -> [AttributedString] {
+        let source = attributed.string as NSString
+        guard source.length > 0 else { return [AttributedString()] }
+
+        var result: [AttributedString] = []
+        var location = 0
+
+        while location < source.length {
+            let lineRange = source.lineRange(for: NSRange(location: location, length: 0))
+            var length = lineRange.length
+            while length > 0 {
+                let character = source.character(at: lineRange.location + length - 1)
+                guard character == 0x0A || character == 0x0D else { break }
+                length -= 1
+            }
+            let contentRange = NSRange(location: lineRange.location, length: length)
+            result.append(convert(attributed.attributedSubstring(from: contentRange)))
+            location = lineRange.location + lineRange.length
+        }
+
+        return result
+    }
+
+    private static func convert(_ attributed: NSAttributedString) -> AttributedString {
+        guard attributed.length > 0 else { return AttributedString() }
+
+        var output = AttributedString()
+        attributed.enumerateAttributes(in: NSRange(location: 0, length: attributed.length)) { attributes, range, _ in
+            var piece = AttributedString(attributed.attributedSubstring(from: range).string)
+            if let color = attributes[.foregroundColor] as? UIColor {
+                piece.foregroundColor = Color(uiColor: color)
+            }
+            if let font = attributes[.font] as? UIFont,
+               font.fontDescriptor.symbolicTraits.contains(.traitItalic) {
+                piece.inlinePresentationIntent = .emphasized
+            }
+            output += piece
+        }
+        return output
+    }
+
+    private static func languageName(forFileName fileName: String) -> String? {
+        switch (fileName as NSString).pathExtension.lowercased() {
+        case "swift": return "swift"
+        case "py", "pyw": return "python"
+        case "rb", "rake": return "ruby"
+        case "js", "jsx", "mjs", "cjs": return "javascript"
+        case "ts", "tsx": return "typescript"
+        case "java": return "java"
+        case "kt", "kts": return "kotlin"
+        case "cs": return "csharp"
+        case "go": return "go"
+        case "c", "h": return "c"
+        case "cpp", "hpp", "cc", "hh", "cxx": return "cpp"
+        case "m", "mm": return "objectivec"
+        case "sh", "zsh", "bash", "command": return "bash"
+        case "yml", "yaml": return "yaml"
+        case "json": return "json"
+        case "toml", "ini", "cfg": return "ini"
+        case "xml", "plist", "entitlements", "html", "htm": return "xml"
+        case "css": return "css"
+        case "scss": return "scss"
+        case "less": return "less"
+        case "md", "markdown": return "markdown"
+        case "sql": return "sql"
+        case "php": return "php"
+        case "lua": return "lua"
+        case "dart": return "dart"
+        case "rs": return "rust"
+        case "scala": return "scala"
+        case "pl": return "perl"
+        case "r": return "r"
+        case "diff", "patch": return "diff"
+        case "graphql", "gql": return "graphql"
+        case "dockerfile": return "dockerfile"
+        default: return nil
         }
     }
 
-    private static func code(_ line: String,
-                             language: SourceCodeLanguage,
-                             state: inout SourceSyntaxScanState) -> AttributedString {
-        let chars = Array(line)
-        let n = chars.count
-        var out = AttributedString()
-        var plain = ""
+    private final class Engine {
+        private var highlighters: [Bool: Highlightr] = [:]
 
-        let usesSlashComments = language == .swift || language == .cLike
-        let usesHashComments = language == .pythonLike || language == .shell || language == .yamlLike
-        let supportsTripleQuote = language == .swift || language == .pythonLike
-        let keywords = keywords(for: language)
-
-        func flushPlain() {
-            guard !plain.isEmpty else { return }
-            out += AttributedString(plain)
-            plain = ""
+        func highlighter(isDark: Bool) -> Highlightr? {
+            if let existing = highlighters[isDark] {
+                return existing
+            }
+            guard let highlighter = Highlightr() else { return nil }
+            highlighter.ignoreIllegals = true
+            highlighter.setTheme(to: isDark ? "github-dark" : "github")
+            highlighters[isDark] = highlighter
+            return highlighter
         }
-
-        func push(_ text: String, _ color: Color?) {
-            if let color {
-                flushPlain()
-                guard !text.isEmpty else { return }
-                var piece = AttributedString(text)
-                piece.foregroundColor = color
-                out += piece
-            } else {
-                plain += text
-            }
-        }
-
-        func slice(_ start: Int, _ end: Int, _ color: Color?) {
-            guard start < end else { return }
-            push(String(chars[start..<end]), color)
-        }
-
-        func find(_ needle: [Character], from: Int) -> Int? {
-            guard !needle.isEmpty else { return nil }
-            var i = from
-            while i + needle.count <= n {
-                if Array(chars[i..<i + needle.count]) == needle { return i }
-                i += 1
-            }
-            return nil
-        }
-
-        func isWordChar(_ c: Character) -> Bool {
-            c.isLetter || c.isNumber || c == "_"
-        }
-
-        var i = 0
-        while i < n {
-            if state.inBlockComment {
-                if let close = find(["*", "/"], from: i) {
-                    slice(i, close + 2, commentColor)
-                    i = close + 2
-                    state.inBlockComment = false
-                } else {
-                    slice(i, n, commentColor)
-                    i = n
-                }
-                continue
-            }
-
-            if state.inTripleString {
-                if let close = find(["\"", "\"", "\""], from: i) {
-                    slice(i, close + 3, stringColor)
-                    i = close + 3
-                    state.inTripleString = false
-                } else {
-                    slice(i, n, stringColor)
-                    i = n
-                }
-                continue
-            }
-
-            let c = chars[i]
-            let next = i + 1 < n ? chars[i + 1] : nil
-
-            if usesSlashComments && c == "/" && next == "/" {
-                slice(i, n, commentColor)
-                i = n
-                continue
-            }
-            if usesHashComments && c == "#" {
-                slice(i, n, commentColor)
-                i = n
-                continue
-            }
-
-            if usesSlashComments && c == "/" && next == "*" {
-                if let close = find(["*", "/"], from: i + 2) {
-                    slice(i, close + 2, commentColor)
-                    i = close + 2
-                } else {
-                    slice(i, n, commentColor)
-                    i = n
-                    state.inBlockComment = true
-                }
-                continue
-            }
-
-            if language == .yamlLike && c == "<" {
-                if let close = find([">"], from: i) {
-                    slice(i, close + 1, tagColor)
-                    i = close + 1
-                } else {
-                    slice(i, n, tagColor)
-                    i = n
-                }
-                continue
-            }
-
-            if c == "\"" {
-                if supportsTripleQuote && find(["\"", "\"", "\""], from: i) == i {
-                    if let close = find(["\"", "\"", "\""], from: i + 3) {
-                        slice(i, close + 3, stringColor)
-                        i = close + 3
-                    } else {
-                        slice(i, n, stringColor)
-                        i = n
-                        state.inTripleString = true
-                    }
-                    continue
-                }
-                var j = i + 1
-                while j < n {
-                    if chars[j] == "\\" { j += 2; continue }
-                    if chars[j] == "\"" { j += 1; break }
-                    j += 1
-                }
-                j = min(j, n)
-                slice(i, j, stringColor)
-                i = j
-                continue
-            }
-            if c == "'" {
-                var j = i + 1
-                while j < n {
-                    if chars[j] == "\\" { j += 2; continue }
-                    if chars[j] == "'" { j += 1; break }
-                    j += 1
-                }
-                j = min(j, n)
-                slice(i, j, stringColor)
-                i = j
-                continue
-            }
-
-            if (c == "@" || (c == "#" && (language == .swift || language == .cLike))) && i + 1 < n && isWordChar(chars[i + 1]) {
-                var j = i + 1
-                while j < n && isWordChar(chars[j]) { j += 1 }
-                slice(i, j, attributeColor)
-                i = j
-                continue
-            }
-
-            if c.isNumber && (i == 0 || !isWordChar(chars[i - 1])) {
-                var j = i
-                while j < n && (isWordChar(chars[j]) || chars[j] == ".") { j += 1 }
-                slice(i, j, numberColor)
-                i = j
-                continue
-            }
-
-            if c.isLetter || c == "_" {
-                var j = i
-                while j < n && isWordChar(chars[j]) { j += 1 }
-                let word = String(chars[i..<j])
-                if keywords.contains(word) {
-                    slice(i, j, keywordColor)
-                } else {
-                    slice(i, j, nil)
-                }
-                i = j
-                continue
-            }
-
-            plain.append(c)
-            i += 1
-        }
-        flushPlain()
-        return out
     }
 
-    private static func markdown(_ line: String, state: inout SourceSyntaxScanState) -> AttributedString {
-        let trimmed = line.trimmingCharacters(in: .whitespaces)
+    private final class LineCache {
+        private let cache = NSCache<NSString, Box>()
 
-        if trimmed.hasPrefix("```") {
-            state.inCodeFence.toggle()
-            var piece = AttributedString(line)
-            piece.foregroundColor = commentColor
-            return piece
-        }
-        if state.inCodeFence {
-            var piece = AttributedString(line)
-            piece.foregroundColor = stringColor
-            return piece
-        }
-        if trimmed.hasPrefix("#") {
-            var piece = AttributedString(line)
-            piece.foregroundColor = keywordColor
-            return piece
+        init() {
+            cache.countLimit = 12
         }
 
-        var out = AttributedString()
-        let parts = line.split(separator: "`", omittingEmptySubsequences: false)
-        for (index, part) in parts.enumerated() {
-            if index > 0 {
-                var tick = AttributedString("`")
-                tick.foregroundColor = commentColor
-                out += tick
-            }
-            if index % 2 == 1 {
-                var piece = AttributedString(String(part))
-                piece.foregroundColor = stringColor
-                out += piece
-            } else {
-                out += AttributedString(String(part))
-            }
+        func value(forKey key: NSString) -> [AttributedString]? {
+            cache.object(forKey: key)?.lines
         }
-        return out
-    }
 
-    private static func keywords(for language: SourceCodeLanguage) -> Set<String> {
-        switch language {
-        case .swift:
-            return [
-                "associatedtype", "actor", "class", "deinit", "enum", "extension", "fileprivate",
-                "func", "import", "init", "inout", "internal", "let", "open", "operator", "private",
-                "precedencegroup", "protocol", "public", "rethrows", "static", "struct", "subscript",
-                "typealias", "var",
-                "break", "case", "catch", "continue", "default", "defer", "do", "else", "fallthrough",
-                "for", "guard", "if", "in", "repeat", "return", "switch", "where", "while",
-                "as", "Any", "any", "is", "nil", "super", "self", "Self", "throw", "throws", "try",
-                "await", "async", "indirect", "lazy", "mutating", "nonmutating", "required", "some",
-                "unowned", "weak", "willSet", "didSet", "get", "set", "true", "false"
-            ]
-        case .pythonLike:
-            return [
-                "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del",
-                "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in",
-                "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while",
-                "with", "yield", "True", "False", "None", "self"
-            ]
-        case .cLike:
-            return [
-                "auto", "bool", "break", "case", "catch", "char", "class", "const", "constexpr",
-                "continue", "default", "delete", "do", "double", "else", "enum", "explicit", "export",
-                "extern", "false", "final", "float", "for", "friend", "func", "goto", "if", "implements",
-                "import", "inline", "instanceof", "int", "interface", "internal", "long", "namespace",
-                "new", "noexcept", "nullptr", "open", "operator", "override", "package", "private",
-                "protected", "public", "range", "readonly", "return", "sealed", "short", "signed",
-                "sizeof", "static", "struct", "switch", "template", "this", "throw", "throws", "true",
-                "try", "typedef", "typename", "union", "unsigned", "using", "virtual", "void",
-                "volatile", "while"
-            ]
-        case .shell:
-            return [
-                "if", "then", "else", "elif", "fi", "for", "while", "until", "do", "done", "case",
-                "esac", "function", "return", "in", "local", "export", "source", "echo", "exit"
-            ]
-        case .yamlLike:
-            return ["true", "false", "yes", "no", "on", "off", "null"]
-        default:
-            return []
+        func setValue(_ lines: [AttributedString], forKey key: NSString) {
+            let box = Box()
+            box.lines = lines
+            cache.setObject(box, forKey: key)
+        }
+
+        private final class Box {
+            var lines: [AttributedString] = []
         }
     }
 }

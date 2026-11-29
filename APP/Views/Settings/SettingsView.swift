@@ -7,17 +7,16 @@ struct SettingsView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @EnvironmentObject private var appStore: AppStore
     @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
+    @ObservedObject private var tabOrder = TabOrderStore.shared
 
     @AppStorage("APP.userTintColor") private var selectedColorHex: String = "#007AFF"
     @ObservedObject private var updateChecker = UpdateChecker.shared
-    @State private var selectedColor = Color(hex: "#007AFF")
     @State private var showingIconSuccess = false
     @State private var isIconLoading = false
     @State private var showingIconError = false
     @State private var iconErrorMessage = ""
     @State private var showAccountSheet = false
     @State private var showUpdateSheet = false
-    @State private var showingColorPicker = false
     @State private var cachedIcons: [AltIcon] = []
 
     private var allIcons: [AltIcon] { cachedIcons }
@@ -40,64 +39,59 @@ struct SettingsView: View {
                     VStack(spacing: 0) {
                         appearanceRow
                     }
-                    .liquidGlassSurface(cornerRadius: 16)
-
-                    VStack(spacing: 0) {
-                        colorRow
-                    }
-                    .liquidGlassSurface(cornerRadius: 16)
+                    .liquidGlassSurface(cornerRadius: AppCorner.r(16))
 
                     VStack(spacing: 0) {
                         languageRow
 
-                        Divider()
+                        Divider().overlay(themeManager.borderSecondary)
                             .padding(.leading, 56)
 
                         tabOrderRow
                     }
-                    .liquidGlassSurface(cornerRadius: 16)
+                    .liquidGlassSurface(cornerRadius: AppCorner.r(16))
 
                     VStack(spacing: 0) {
                         tabBarRowContent
                     }
-                    .liquidGlassSurface(cornerRadius: 16)
+                    .liquidGlassSurface(cornerRadius: AppCorner.r(16))
 
                     if tabBarStyleManager.currentStyle == .floatingCard {
                         VStack(spacing: 0) {
                             floatingTabBarSettingsContent
                         }
-                        .liquidGlassSurface(cornerRadius: 16)
+                        .liquidGlassSurface(cornerRadius: AppCorner.r(16))
                     }
 
                     VStack(spacing: 0) {
                         soundRow
                     }
-                    .liquidGlassSurface(cornerRadius: 16)
+                    .liquidGlassSurface(cornerRadius: AppCorner.r(16))
 
                     VStack(spacing: 0) {
                         islandSettingsContent
                     }
-                    .liquidGlassSurface(cornerRadius: 16)
+                    .liquidGlassSurface(cornerRadius: AppCorner.r(16))
 
                     VStack(spacing: 0) {
                         connectionsRow
                     }
-                    .liquidGlassSurface(cornerRadius: 16)
+                    .liquidGlassSurface(cornerRadius: AppCorner.r(16))
 
                     VStack(spacing: 0) {
                         iconGridContent
                     }
-                    .liquidGlassSurface(cornerRadius: 16)
+                    .liquidGlassSurface(cornerRadius: AppCorner.r(16))
 
                     VStack(spacing: 0) {
                         updateRow
                     }
-                    .liquidGlassSurface(cornerRadius: 16)
+                    .liquidGlassSurface(cornerRadius: AppCorner.r(16))
 
                     VStack(spacing: 0) {
                         sourceBrowserRow
                     }
-                    .liquidGlassSurface(cornerRadius: 16)
+                    .liquidGlassSurface(cornerRadius: AppCorner.r(16))
 
                     versionFooter
                 }
@@ -110,7 +104,6 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarHidden(true)
             .onAppear {
-                selectedColor = Color(hex: selectedColorHex)
                 currentIcon = AppIconManager.shared.currentAlternateIconName
                 if cachedIcons.isEmpty {
                     let icons = AppIconView.getAllIconsFromFolder()
@@ -166,13 +159,13 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(account.fullName.isEmpty ? account.email : account.fullName)
                             .font(.system(size: 20, weight: .semibold))
-                            .foregroundColor(.primary)
+                            .foregroundColor(themeManager.textPrimary)
                             .lineLimit(1)
 
                         if !account.fullName.isEmpty {
                             Text(account.email)
                                 .font(.subheadline)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(themeManager.textSecondary)
                                 .lineLimit(1)
                         }
 
@@ -181,7 +174,7 @@ struct SettingsView: View {
                                 .font(.caption)
                             Text(countryName(account.countryCode))
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(themeManager.textSecondary)
                         }
                         .padding(.top, 2)
                     }
@@ -204,11 +197,11 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("sign_in_apple_id".localized)
                             .font(.system(size: 20, weight: .semibold))
-                            .foregroundColor(.primary)
+                            .foregroundColor(themeManager.textPrimary)
 
                         Text("sign_in_apple_id_desc".localized)
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                     }
 
                     Spacer()
@@ -223,7 +216,7 @@ struct SettingsView: View {
             }
         }
         .buttonStyle(ScaleButtonStyle())
-        .liquidGlassSurface(cornerRadius: 16)
+        .liquidGlassSurface(cornerRadius: AppCorner.r(16))
     }
 
     private func flag(country: String) -> String {
@@ -266,7 +259,7 @@ extension SettingsView {
             ForEach(Array(availableTabStyles.enumerated()), id: \.element.id) { index, style in
                 tabBarStyleItem(style: style)
                 if index < availableTabStyles.count - 1 {
-                    Divider()
+                    Divider().overlay(themeManager.borderSecondary)
                         .padding(.leading, 16)
                 }
             }
@@ -301,7 +294,7 @@ extension SettingsView {
 
                 Text("check_updates".localized)
                     .font(.system(size: 16))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
 
                 Spacer()
 
@@ -328,7 +321,7 @@ extension SettingsView {
         case .upToDate:
             Text("update_latest".localized)
                 .font(.system(size: 13))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
         case .available(let version, _):
             HStack(spacing: 4) {
                 Text("v\(version)")
@@ -340,7 +333,7 @@ extension SettingsView {
         case .failed(let message):
             Text(message)
                 .font(.system(size: 11))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: 150, alignment: .trailing)
@@ -351,11 +344,11 @@ extension SettingsView {
         VStack(spacing: 3) {
             Text("APP")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
 
             Text("v\(appVersion)")
                 .font(.system(size: 12, design: .monospaced))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 6)
@@ -372,7 +365,7 @@ extension SettingsView {
 
             Text("sound_effects".localized)
                 .font(.system(size: 16))
-                .foregroundColor(.primary)
+                .foregroundColor(themeManager.textPrimary)
 
             Spacer()
 
@@ -395,13 +388,13 @@ extension SettingsView {
 
                 Text("download_connections".localized)
                     .font(.system(size: 16))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
 
                 Spacer()
 
                 Text("\(DownloadConnectionSettings.clamp(downloadConnections))")
                     .font(.system(size: 14, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
 
             ConnectionLimitControl(
@@ -425,10 +418,10 @@ extension SettingsView {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("live_island".localized)
                         .font(.system(size: 16))
-                        .foregroundColor(.primary)
+                        .foregroundColor(themeManager.textPrimary)
                     Text("live_island_desc".localized)
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                 }
 
                 Spacer()
@@ -441,31 +434,31 @@ extension SettingsView {
             .padding(.vertical, 14)
 
             VStack(spacing: 0) {
-                Divider().padding(.leading, 56)
+                Divider().overlay(themeManager.borderSecondary).padding(.leading, 56)
                 islandToggleRow(
                     icon: "arrow.down.to.line",
                     title: "live_island_download".localized,
                     isOn: $islandSettings.showsDownload
                 )
-                Divider().padding(.leading, 56)
+                Divider().overlay(themeManager.borderSecondary).padding(.leading, 56)
                 islandToggleRow(
                     icon: "signature",
                     title: "live_island_sign".localized,
                     isOn: $islandSettings.showsSign
                 )
-                Divider().padding(.leading, 56)
+                Divider().overlay(themeManager.borderSecondary).padding(.leading, 56)
                 islandToggleRow(
                     icon: "lock.open",
                     title: "live_island_decrypt".localized,
                     isOn: $islandSettings.showsDecrypt
                 )
-                Divider().padding(.leading, 56)
+                Divider().overlay(themeManager.borderSecondary).padding(.leading, 56)
                 islandToggleRow(
                     icon: "shippingbox",
                     title: "live_island_install".localized,
                     isOn: $islandSettings.showsInstall
                 )
-                Divider().padding(.leading, 56)
+                Divider().overlay(themeManager.borderSecondary).padding(.leading, 56)
                 islandToggleRow(
                     icon: "app.badge",
                     title: "live_island_app".localized,
@@ -486,7 +479,7 @@ extension SettingsView {
 
             Text(title)
                 .font(.system(size: 15))
-                .foregroundColor(.primary)
+                .foregroundColor(themeManager.textPrimary)
 
             Spacer()
 
@@ -499,7 +492,7 @@ extension SettingsView {
     }
 
     private var appearanceRow: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
                 Image(systemName: "moon.fill")
                     .font(.system(size: 14, weight: .semibold))
@@ -512,10 +505,22 @@ extension SettingsView {
 
                 Text("appearance".localized)
                     .font(.system(size: 16))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
 
-                Spacer()
+                Spacer(minLength: 8)
+
+                HStack(spacing: -5) {
+                    paletteSwatch(themeManager.backgroundPrimary)
+                    paletteSwatch(themeManager.surfacePrimary)
+                    paletteSwatch(themeManager.fillPrimary)
+                    paletteSwatch(themeManager.borderPrimary)
+                    paletteSwatch(themeManager.textPrimary)
+                    paletteSwatch(themeManager.accentColor)
+                }
             }
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            .padding(.bottom, 12)
 
             HStack(spacing: 8) {
                 ForEach(AppTheme.allCases, id: \.self) { theme in
@@ -531,83 +536,276 @@ extension SettingsView {
                             .padding(.vertical, 10)
                             .background(
                                 RoundedRectangle(cornerRadius: 8)
-                                    .fill(themeManager.selectedTheme == theme ? themeManager.accentColor : Color(.systemGray5))
+                                    .fill(themeManager.selectedTheme == theme ? themeManager.accentColor : themeManager.fillSecondary)
                             )
                     }
                     .buttonStyle(PlainButtonStyle(), sound: .tick)
                 }
             }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 14)
+
+            Divider().overlay(themeManager.borderSecondary)
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 12) {
+                    Text("corner_style".localized)
+                        .font(.system(size: 15))
+                        .foregroundColor(themeManager.textPrimary)
+
+                    Spacer(minLength: 8)
+
+                    Text(String(format: "×%.2f", themeManager.cornerScale))
+                        .font(.system(size: 12, weight: .medium, design: .monospaced))
+                        .foregroundColor(themeManager.accentColor)
+                }
+
+                cornerCustomControls
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+
+            Divider().overlay(themeManager.borderSecondary)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Toggle(isOn: $themeManager.graphicsAcceleration) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "bolt.fill")
+                            .font(.system(size: 12))
+                            .foregroundColor(themeManager.textSecondary)
+
+                        Text("graphics_acceleration".localized)
+                            .font(.system(size: 15))
+                            .foregroundColor(themeManager.textPrimary)
+                    }
+                }
+                .disabled(!MetalBackdropSupport.isAvailable)
+
+                Text(
+                    MetalBackdropSupport.isAvailable
+                        ? "graphics_acceleration_hint".localized
+                        : "graphics_acceleration_unavailable".localized
+                )
+                .font(.system(size: 11))
+                .foregroundColor(MetalBackdropSupport.isAvailable ? themeManager.textSecondary : .orange)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, 20)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+
+            Divider().overlay(themeManager.borderSecondary)
+
+            colorSection
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
     }
 
-    private var colorRow: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Button(action: {
-                showingColorPicker = true
-            }) {
+    private var cornerCustomControls: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "square")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(themeManager.textSecondary)
+
+            Slider(
+                value: $themeManager.cornerScale,
+                in: AppCorner.minScale...AppCorner.maxScale,
+                step: 0.05
+            )
+            .tint(themeManager.accentColor)
+
+            Image(systemName: "app")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(themeManager.textSecondary)
+        }
+        .padding(.top, 2)
+    }
+
+    private var colorSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle()
+                        .fill(themeManager.accentColor)
+                        .frame(width: 28, height: 28)
+                        .overlay(
+                            Circle()
+                                .strokeBorder(themeManager.hairline(0.2), lineWidth: 1)
+                        )
+
+                    Text("🎨")
+                        .font(.system(size: 14))
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("color".localized)
+                        .font(.system(size: 16))
+                        .foregroundColor(themeManager.textPrimary)
+
+                    Text("color_customize_hint".localized)
+                        .font(.system(size: 11))
+                        .foregroundColor(themeManager.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 8)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            .padding(.bottom, 10)
+
+            ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
-                    ZStack {
-                        Circle()
-                            .fill(selectedColor)
-                            .frame(width: 28, height: 28)
-                            .overlay(
-                                Circle()
-                                    .strokeBorder(Color.primary.opacity(0.2), lineWidth: 1)
-                            )
+                    ForEach(ColorPreset.all) { preset in
+                        Button {
+                            themeManager.applyPreset(preset)
+                        } label: {
+                            let palette = preset.palette(isDark: themeManager.isDarkMode)
+                            let isActive = themeManager.activePresetID == preset.id
 
-                        Text("🎨")
-                            .font(.system(size: 14))
-                    }
+                            VStack(spacing: 5) {
+                                ZStack {
+                                    HStack(spacing: 0) {
+                                        Color(hex: preset.light.background)
+                                        Color(hex: preset.dark.background)
+                                    }
+                                    .frame(width: 36, height: 36)
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("color".localized)
-                            .font(.system(size: 16))
-                            .foregroundColor(.primary)
+                                    HStack(spacing: 2) {
+                                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                            .fill(Color(hex: preset.light.surface))
+                                            .frame(width: 12, height: 14)
+                                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                            .fill(Color(hex: preset.dark.surface))
+                                            .frame(width: 12, height: 14)
+                                    }
+                                    .offset(y: -3)
 
-                        Text(String(format: "settings_color_picker_hint".localized, "apple_color_picker".localized))
-                            .font(.system(size: 11))
-                            .foregroundColor(.secondary)
-                    }
-
-                    Spacer()
-
-                    Text(selectedColorHex)
-                        .font(.system(.caption2, design: .monospaced))
-                        .foregroundStyle(.tertiary)
-
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.secondary.opacity(0.6))
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(PlainButtonStyle(), sound: .tick)
-            .sheet(isPresented: $showingColorPicker) {
-                NavigationView {
-                    ColorPickerView(selectedColor: $selectedColor)
-                        .navigationTitle("apple_color_picker".localized)
-                        .navigationBarTitleDisplayMode(.inline)
-                        .toolbar {
-                            ToolbarItem(placement: .navigationBarTrailing) {
-                                Button(action: {
-                                    showingColorPicker = false
-                                }) {
-                                    Text("ok".localized)
-                                        .fontWeight(.semibold)
+                                    VStack(spacing: 0) {
+                                        Spacer(minLength: 0)
+                                        Rectangle()
+                                            .fill(Color(hex: palette.accent))
+                                            .frame(height: 4)
+                                    }
                                 }
+                                .frame(width: 36, height: 36)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .strokeBorder(isActive ? themeManager.accentColor : themeManager.hairline(0.16),
+                                                      lineWidth: isActive ? 2 : 1)
+                                )
+
+                                Text(preset.name)
+                                    .font(.system(size: 9, weight: isActive ? .semibold : .regular))
+                                    .foregroundColor(isActive ? themeManager.accentColor : themeManager.textSecondary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
                             }
+                            .frame(width: 64)
                         }
+                        .buttonStyle(PlainButtonStyle(), sound: .tick)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 4)
+            }
+
+            Divider().overlay(themeManager.borderSecondary)
+                .padding(.top, 6)
+
+            ForEach(ThemeColorSlot.allCases) { slot in
+                colorRow(slot)
+
+                if slot != .text {
+                    Divider().overlay(themeManager.borderSecondary)
                 }
             }
-            .onChange(of: selectedColor) { _, newColor in
-                selectedColorHex = newColor.toHex()
-                themeManager.accentColor = newColor
+
+            if hasAnyCustomColor {
+                Divider().overlay(themeManager.borderSecondary).padding(.leading, 56)
+
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        themeManager.resetAllColors()
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.counterclockwise")
+                            .font(.system(size: 13, weight: .semibold))
+                        Text("reset".localized)
+                            .font(.system(size: 15))
+                        Spacer()
+                    }
+                    .foregroundColor(.red)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PlainButtonStyle(), sound: .tick)
             }
         }
+        .padding(.bottom, 4)
+    }
+
+    private var hasAnyCustomColor: Bool {
+        ThemeColorSlot.allCases.contains { themeManager.isCustomized($0) }
+    }
+
+    private func colorRow(_ slot: ThemeColorSlot) -> some View {
+        let isCustomized = themeManager.isCustomized(slot)
+
+        return HStack(spacing: 8) {
+            Text(slot.titleKey.localized)
+                .font(.system(size: 15))
+                .foregroundColor(themeManager.textPrimary)
+
+            Spacer(minLength: 8)
+
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    themeManager.resetColor(slot)
+                }
+            } label: {
+                Text("reset".localized)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(themeManager.textPrimary)
+                    .opacity(isCustomized ? 0.9 : 0.5)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(
+                        Capsule().fill(isCustomized ? themeManager.subtleFill(0.10) : Color.clear)
+                    )
+                    .overlay(
+                        Capsule().strokeBorder(themeManager.hairline(isCustomized ? 0.16 : 0.08),
+                                               lineWidth: 0.8)
+                    )
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(PlainButtonStyle(), sound: .tick)
+            .disabled(!isCustomized)
+            .accessibilityLabel("reset".localized + " " + slot.titleKey.localized)
+
+            ColorPicker("", selection: Binding(
+                get: { themeManager.color(for: slot) },
+                set: { newValue in
+                    themeManager.setColor(newValue, for: slot)
+                }
+            ), supportsOpacity: false)
+            .labelsHidden()
+            .accessibilityLabel(slot.titleKey.localized)
+        }
         .padding(.horizontal, 16)
-        .padding(.vertical, 14)
+        .padding(.vertical, 9)
+    }
+
+    private func paletteSwatch(_ color: Color) -> some View {
+        Circle()
+            .fill(color)
+            .frame(width: 16, height: 16)
+            .overlay(
+                Circle()
+                    .strokeBorder(themeManager.hairline(0.18), lineWidth: 0.5)
+            )
     }
 
     private func tabBarStyleItem(style: TabBarStyle) -> some View {
@@ -620,19 +818,16 @@ extension SettingsView {
         }) {
             HStack(alignment: .center, spacing: 16) {
                 tabBarStylePreview(style: style)
-                    .frame(width: 180, height: 80, alignment: .center)
-                    .clipped()
-                    .cornerRadius(10)
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(style.name)
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundColor(.primary)
+                        .foregroundColor(themeManager.textPrimary)
                         .lineLimit(1)
 
                     Text(styleDescription(for: style))
                         .font(.system(size: 13))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                         .lineLimit(2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -658,76 +853,71 @@ extension SettingsView {
         }
     }
 
+    private enum TabBarPreviewMetrics {
+        static let width: CGFloat = 180
+    }
+
     @ViewBuilder
     private func tabBarStylePreview(style: TabBarStyle) -> some View {
-        ZStack {
-            Color(.systemBackground)
-
-            switch style {
-            case .systemDefault:
-                VStack(spacing: 0) {
-                    Spacer()
-                    HStack(spacing: 0) {
-                        ForEach(TabOrderStore.reorderable, id: \.self) { tab in
-                            VStack(spacing: 3) {
-                                Image(systemName: tab.icon)
-                                    .font(.system(size: 13))
-                                    .foregroundStyle(tab == .settings ? themeManager.accentColor : .secondary.opacity(0.6))
-                                Text(tab.title)
-                                    .font(.system(size: 7.5, weight: .regular))
-                                    .foregroundStyle(tab == .settings ? themeManager.accentColor : .secondary.opacity(0.6))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.5)
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                    }
-                    .padding(.top, 6)
-                    .padding(.bottom, 8)
-                    .background(Color(.systemBackground))
-                }
-            case .floatingCard:
-                VStack {
-                    Spacer()
-                    HStack(spacing: 6) {
-                        HStack(spacing: 0) {
-                            ForEach(TabOrderStore.reorderable.filter { $0 != .search }, id: \.self) { tab in
-                                VStack(spacing: 1) {
-                                    Image(systemName: tab.icon)
-                                        .font(.system(size: 10))
-                                        .foregroundStyle(tab == .settings ? themeManager.accentColor : .secondary.opacity(0.6))
-                                    Text(tab.title)
-                                        .font(.system(size: 6, weight: .regular))
-                                        .foregroundStyle(tab == .settings ? themeManager.accentColor : .secondary.opacity(0.6))
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.5)
-                                }
-                                .frame(width: 23)
-                            }
-                        }
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 6)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(.ultraThinMaterial)
-                                .shadow(color: Color.black.opacity(0.12), radius: 5, x: 0, y: 2)
-                        )
-
-                        Circle()
-                            .fill(themeManager.accentColor)
-                            .frame(width: 28, height: 28)
-                            .overlay(
-                                Image(systemName: "magnifyingglass")
-                                    .font(.system(size: 11, weight: .semibold))
-                                    .foregroundStyle(.white)
-                            )
-                            .shadow(color: Color.black.opacity(0.15), radius: 5, x: 0, y: 2)
-                    }
-                    .padding(.horizontal, 6)
-                    .padding(.bottom, 8)
+        switch style {
+        case .systemDefault:
+            HStack(spacing: 0) {
+                ForEach(tabOrder.order, id: \.self) { tab in
+                    tabBarPreviewItem(tab: tab, iconSize: 15, titleSize: 8, spacing: 3)
+                        .frame(maxWidth: .infinity)
                 }
             }
+            .padding(.vertical, 8)
+            .frame(width: TabBarPreviewMetrics.width)
+            .background(
+                themeManager.surfaceSecondary,
+                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.5)
+            )
+
+        case .floatingCard:
+            HStack(spacing: 7) {
+                HStack(spacing: 0) {
+                    ForEach(tabOrder.order.filter { $0 != .search }, id: \.self) { tab in
+                        tabBarPreviewItem(tab: tab, iconSize: 13, titleSize: 7, spacing: 2)
+                            .frame(width: 26)
+                    }
+                }
+                .padding(.horizontal, 7)
+                .padding(.vertical, 7)
+                .background(themeManager.surfaceSecondary, in: Capsule())
+                .overlay(
+                    Capsule()
+                        .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.5)
+                )
+
+                Circle()
+                    .fill(themeManager.accentColor)
+                    .frame(width: 34, height: 34)
+                    .overlay(
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.white)
+                    )
+            }
+            .padding(.horizontal, 12)
+            .frame(width: TabBarPreviewMetrics.width)
         }
+    }
+
+    private func tabBarPreviewItem(tab: TabEnum, iconSize: CGFloat, titleSize: CGFloat, spacing: CGFloat) -> some View {
+        VStack(spacing: spacing) {
+            Image(systemName: tab.icon)
+                .font(.system(size: iconSize, weight: .medium))
+            Text(tab.title)
+                .font(.system(size: titleSize, weight: .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        }
+        .foregroundStyle(tab == .settings ? themeManager.accentColor : themeManager.textSecondary)
     }
 
     private var iconGridContent: some View {
@@ -745,7 +935,7 @@ extension SettingsView {
             HStack {
                 Text("floating_tabbar_customize".localized)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
 
                 Spacer()
 
@@ -778,7 +968,7 @@ extension SettingsView {
                     unit: "pt"
                 )
 
-                Divider()
+                Divider().overlay(themeManager.borderSecondary)
 
                 sliderRow(
                     title: "floating_tabbar_bottom_offset".localized,
@@ -791,7 +981,7 @@ extension SettingsView {
                     unit: "pt"
                 )
 
-                Divider()
+                Divider().overlay(themeManager.borderSecondary)
 
                 sliderRow(
                     title: "floating_tabbar_height".localized,
@@ -804,7 +994,7 @@ extension SettingsView {
                     unit: "pt"
                 )
 
-                Divider()
+                Divider().overlay(themeManager.borderSecondary)
 
                 sliderRow(
                     title: "floating_tabbar_corner_radius".localized,
@@ -833,7 +1023,7 @@ extension SettingsView {
             HStack {
                 Text(title)
                     .font(.system(size: 14))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
 
                 Spacer()
 
@@ -857,7 +1047,7 @@ extension SettingsView {
 
                 Text("tab_order_title".localized)
                     .font(.system(size: 16))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
 
                 Spacer()
 
@@ -882,7 +1072,7 @@ extension SettingsView {
 
                 Text("source_browser".localized)
                     .font(.system(size: 16))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
 
                 Spacer()
 
@@ -906,13 +1096,13 @@ extension SettingsView {
 
                 Text("language".localized)
                     .font(.system(size: 16))
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
 
                 Spacer()
 
                 Text(LanguageManager.shared.currentLanguage.nativeName)
                     .font(.system(size: 14))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
 
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))

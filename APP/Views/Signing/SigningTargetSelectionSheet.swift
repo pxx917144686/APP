@@ -35,7 +35,7 @@ struct SigningTargetSelectionSheet: View {
                                 .font(.system(size: 13, weight: .semibold))
                             Text(String(format: "sign_target_selected_count".localized, selected.count, targets.count))
                                 .font(.system(size: 10, design: .monospaced))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(themeManager.textSecondary)
                         }
                         Spacer()
                     }
@@ -58,14 +58,14 @@ struct SigningTargetSelectionSheet: View {
                                 .font(.system(size: 12, weight: .semibold))
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                     }
                 }
 
                 if targets.isEmpty {
                     Text("sign_target_empty".localized)
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .padding(.vertical, 8)
                 } else {
                     ForEach(groupedTargets) { group in
@@ -80,7 +80,7 @@ struct SigningTargetSelectionSheet: View {
                                 Text(group.kind.title)
                                     .font(.system(size: 11, weight: .semibold))
                             }
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(themeManager.textSecondary)
                         }
                     }
                 }
@@ -88,7 +88,7 @@ struct SigningTargetSelectionSheet: View {
                 Section {
                     Text("sign_target_hint".localized)
                         .font(.system(size: 10))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("sign_target_profile_note".localized)
                         .font(.system(size: 9))
@@ -96,7 +96,7 @@ struct SigningTargetSelectionSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Text("sign_target_appgroup_note".localized)
                         .font(.system(size: 9))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -135,11 +135,11 @@ struct SigningTargetSelectionSheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(target.displayName)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(themeManager.textPrimary)
                         .lineLimit(1)
                     Text(target.bundleIdentifier.isEmpty ? target.bundlePath : target.bundleIdentifier)
                         .font(.system(size: 9, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     if let point = target.extensionPoint, !point.isEmpty {
@@ -155,7 +155,7 @@ struct SigningTargetSelectionSheet: View {
                     if !groups.isEmpty {
                         Text("\( "sign_target_app_groups".localized ): \(groups.joined(separator: ", "))")
                             .font(.system(size: 7.5, design: .monospaced))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(themeManager.textSecondary)
                             .lineLimit(1)
                             .truncationMode(.middle)
                     }

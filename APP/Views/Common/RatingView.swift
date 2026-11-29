@@ -4,6 +4,7 @@ struct RatingBarView: View {
     let averageRating: Double
     let ratingCount: Int
     var ratingCounts: [Int: Int]? = nil
+    @EnvironmentObject private var themeManager: ThemeManager
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
@@ -14,14 +15,14 @@ struct RatingBarView: View {
                 ratingBarsView
                 Text("rating_count_format".localized(formatCount(ratingCount)))
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
         .padding()
         .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color(.systemGray6))
+            RoundedRectangle(cornerRadius: AppCorner.r(16))
+                .fill(themeManager.fillTertiary)
         )
     }
 
@@ -29,7 +30,7 @@ struct RatingBarView: View {
         VStack(spacing: 4) {
             Text(String(format: "%.1f", averageRating))
                 .font(.system(size: 48, weight: .bold))
-                .foregroundColor(.primary)
+                .foregroundColor(themeManager.textPrimary)
 
             StarRatingView(rating: averageRating, size: 12)
         }
@@ -47,7 +48,7 @@ struct RatingBarView: View {
                                     .font(.system(size: 8))
                             }
                         }
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                         .frame(width: 45, alignment: .trailing)
 
                         GeometryReader { geometry in
@@ -76,7 +77,7 @@ struct RatingBarView: View {
                                     .font(.system(size: 8))
                             }
                         }
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                         .frame(width: 45, alignment: .trailing)
 
                         GeometryReader { geometry in

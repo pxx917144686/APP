@@ -1,5 +1,4 @@
 import Foundation
-import Security
 
 enum ToolError: Error, LocalizedError {
     case message(String)
@@ -11,52 +10,26 @@ enum ToolError: Error, LocalizedError {
 }
 
 enum SecureKeyValueStore {
-    private static let service = "ipadn.securestore"
-    private static let lock = NSLock()
+    private static let store = KeychainService.secureStore
 
     static func setValue(_ value: String?, forKey key: String) {
-        lock.lock(); defer { lock.unlock() }
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: key
-        ]
         guard let value, !value.isEmpty else {
-            SecItemDelete(query as CFDictionary)
+            store.remove(key)
+            UserDefaults.standard.removeObject(forKey: fallbackKey(key))
             return
         }
-        let data = Data(value.utf8)
-        let attributes = [kSecValueData as String: data]
-        var status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
-        if status == errSecItemNotFound {
-            var addQuery = query
-            addQuery[kSecValueData as String] = data
-            addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-            status = SecItemAdd(addQuery as CFDictionary, nil)
-        }
-        if status != errSecSuccess && status != errSecDuplicateItem {
+        if store.set(value, for: key) {
+            UserDefaults.standard.removeObject(forKey: fallbackKey(key))
+        } else {
             UserDefaults.standard.set(value, forKey: fallbackKey(key))
         }
     }
 
     static func value(forKey key: String) -> String? {
-        lock.lock(); defer { lock.unlock() }
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: key,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
-        ]
-        var ref: CFTypeRef?
-        if SecItemCopyMatching(query as CFDictionary, &ref) == errSecSuccess,
-           let data = ref as? Data, let value = String(data: data, encoding: .utf8) {
+        if let value = store.string(for: key), !value.isEmpty {
             return value
         }
-        if let fallback = UserDefaults.standard.string(forKey: fallbackKey(key)) {
-            return fallback
-        }
-        return nil
+        return UserDefaults.standard.string(forKey: fallbackKey(key))
     }
 
     static func migrateFromDefaults(key: String, defaultsKey: String) {

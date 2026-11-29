@@ -6,6 +6,7 @@ struct SourceFileViewerView: View {
 
     private let service = SourceBrowserService.shared
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.colorScheme) private var colorScheme
     @State private var phase: SourceLoadPhase<SourceFile> = .loading
     @State private var copied = false
 
@@ -23,7 +24,7 @@ struct SourceFileViewerView: View {
                     ProgressView()
                     Text("source_browser_loading".localized)
                         .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -31,10 +32,10 @@ struct SourceFileViewerView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "exclamationmark.triangle")
                         .font(.system(size: 22, weight: .medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                     Text(message)
                         .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .multilineTextAlignment(.center)
                     Button {
                         Task { await load() }
@@ -105,7 +106,7 @@ struct SourceFileViewerView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(path)
                 .font(.system(size: 11, design: .monospaced))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
                 .textSelection(.enabled)
 
             HStack(spacing: 6) {
@@ -148,14 +149,11 @@ struct SourceFileViewerView: View {
 
         let displayLines = lines.prefix(Self.maxDisplayedLines)
         let gutterWidth = CGFloat(max(2, String(lines.count).count)) * 7.5 + 10
-        let language = SourceCodeLanguage.detect(fileName: fileName)
-
-        var scan = SourceSyntaxScanState()
-        let highlighted = displayLines.map { line -> AttributedString in
-            SourceSyntaxHighlighter.highlight(line.isEmpty ? " " : line,
-                                              language: language,
-                                              state: &scan)
-        }
+        let highlighted = SourceSyntaxHighlighter.lines(
+            text: displayLines.joined(separator: "\n"),
+            fileName: fileName,
+            isDark: colorScheme == .dark
+        )
 
         return ScrollViewReader { proxy in
             ScrollView {
@@ -178,7 +176,7 @@ struct SourceFileViewerView: View {
                                 .foregroundStyle(.tertiary)
                                 .frame(width: gutterWidth, alignment: .trailing)
                                 .frame(maxHeight: .infinity)
-                                .background(Color.primary.opacity(0.04))
+                                .background(themeManager.subtleFill(0.04))
 
                             Text(line)
                                 .font(.system(size: 12, design: .monospaced))
@@ -213,7 +211,7 @@ struct SourceFileViewerView: View {
                 } else {
                     Text("source_browser_binary_file".localized)
                         .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .padding(.top, 60)
                 }
             }
@@ -225,10 +223,10 @@ struct SourceFileViewerView: View {
         VStack(spacing: 12) {
             Image(systemName: "archivebox")
                 .font(.system(size: 28, weight: .light))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
             Text("source_browser_binary_file".localized)
                 .font(.system(size: 13))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -247,7 +247,7 @@ struct SearchView: SwiftUI.View {
     @EnvironmentObject var themeManager: ThemeManager
 
     private var searchBarBackgroundColor: Color {
-        themeManager.liquidGlassEnabled ? Color.primary.opacity(0.06) : Color(.systemGray6)
+        themeManager.liquidGlassEnabled ? themeManager.subtleFill(0.06) : themeManager.fillTertiary
     }
     @EnvironmentObject var appStore: AppStore
     @StateObject private var sessionManager = SessionManager.shared
@@ -298,7 +298,7 @@ struct SearchView: SwiftUI.View {
 
                     modernSearchBar
                         .padding(.horizontal, 16)
-                        .background(themeManager.backgroundColor)
+                        .background(.ultraThinMaterial)
 
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack(spacing: 0) {
@@ -393,7 +393,7 @@ struct SearchView: SwiftUI.View {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
                 UIKitTextField(
                     text: $searchKey,
                     placeholder: "search_placeholder".localized,
@@ -446,7 +446,7 @@ struct SearchView: SwiftUI.View {
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 16))
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                     }
                     .accessibilityLabel("clear".localized)
                 }
@@ -455,11 +455,11 @@ struct SearchView: SwiftUI.View {
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .background(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: AppCorner.r(16))
                     .fill(searchBarBackgroundColor)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: AppCorner.r(16))
                     .stroke(
                         searchKeyFocused ? themeManager.accentColor : Color.clear,
                         lineWidth: 2
@@ -556,7 +556,7 @@ struct SearchView: SwiftUI.View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(String(format: "x_results_found".localized, String(searchResult.count)))
                             .font(.title2)
-                            .foregroundColor(.primary)
+                            .foregroundColor(themeManager.textPrimary)
                     }
                     Spacer()
 
@@ -586,11 +586,11 @@ struct SearchView: SwiftUI.View {
             HStack {
                 Text("legacy_apps_delisted".localized)
                     .font(.title3.bold())
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
                 Spacer()
                 Text("\(legacyResults.count)")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
             }
             .padding(.horizontal, 16)
 
@@ -942,10 +942,10 @@ struct SearchView: SwiftUI.View {
             VStack(spacing: 8) {
                 Text("searching".localized)
                     .font(.title2)
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
                 Text("finding_best_results".localized)
                     .font(.body)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
             }
         }
         .frame(maxWidth: .infinity)
@@ -963,9 +963,9 @@ struct SearchView: SwiftUI.View {
             VStack(spacing: 8) {
                 Text("app_downgrade".localized)
                     .font(.title)
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
                     .font(.body)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
             }
@@ -975,14 +975,14 @@ struct SearchView: SwiftUI.View {
                     HStack(spacing: 8) {
                         Text("search_history".localized)
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
 
                         Text("\(searchHistory.count)")
                             .font(.caption2.bold())
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
-                            .background(Capsule().fill(Color(.systemGray5)))
+                            .background(Capsule().fill(themeManager.fillSecondary))
 
                         Spacer()
 
@@ -997,7 +997,7 @@ struct SearchView: SwiftUI.View {
                                 Text("clear_all".localized)
                                     .font(.caption)
                             }
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                         }
                         .buttonStyle(.plain)
                     }
@@ -1013,10 +1013,10 @@ struct SearchView: SwiftUI.View {
                                     HStack(spacing: 6) {
                                         Image(systemName: "magnifyingglass")
                                             .font(.system(size: 11))
-                                            .foregroundColor(.secondary)
+                                            .foregroundColor(themeManager.textSecondary)
                                         Text(history)
                                             .font(.caption)
-                                            .foregroundColor(.primary)
+                                            .foregroundColor(themeManager.textPrimary)
                                             .lineLimit(1)
                                     }
                                     .padding(.leading, 12)
@@ -1039,7 +1039,7 @@ struct SearchView: SwiftUI.View {
                                 }
                                 .buttonStyle(.plain)
                             }
-                            .background(Capsule().fill(Color(.systemGray6)))
+                            .background(Capsule().fill(themeManager.fillTertiary))
                         }
                     }
                     .padding(.horizontal, 24)
@@ -1051,14 +1051,14 @@ struct SearchView: SwiftUI.View {
                     HStack {
                         Text("search_suggestions".localized)
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                         Spacer()
                         Button {
                             showSearchSuggestions = false
                         } label: {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.system(size: 14))
-                                .foregroundColor(.secondary)
+                                .foregroundColor(themeManager.textSecondary)
                         }
                         .buttonStyle(.plain)
                     }
@@ -1072,10 +1072,10 @@ struct SearchView: SwiftUI.View {
                                 HStack(spacing: 4) {
                                     Image(systemName: "magnifyingglass")
                                         .font(.system(size: 11))
-                                        .foregroundColor(.secondary)
+                                        .foregroundColor(themeManager.textSecondary)
                                     Text(suggestion)
                                         .font(.caption)
-                                        .foregroundColor(.primary)
+                                        .foregroundColor(themeManager.textPrimary)
                                         .lineLimit(1)
                                 }
                                 .padding(.leading, 12)
@@ -1083,7 +1083,7 @@ struct SearchView: SwiftUI.View {
                                 .padding(.vertical, 8)
                             }
                             .buttonStyle(.plain)
-                            .background(Capsule().fill(Color(.systemGray6)))
+                            .background(Capsule().fill(themeManager.fillTertiary))
                         }
                     }
                     .padding(.horizontal, 24)
@@ -1115,10 +1115,10 @@ struct SearchView: SwiftUI.View {
             VStack(spacing: 8) {
                 Text("search_error".localized)
                     .font(.title)
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
                 Text(error)
                     .font(.body)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
             }
@@ -1662,7 +1662,7 @@ struct SearchView: SwiftUI.View {
             ZStack {
 
                 LinearGradient(
-                    colors: [Color(.systemBackground), Color(.secondarySystemBackground)],
+                    colors: [themeManager.backgroundPrimary, themeManager.backgroundSecondary],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
@@ -1683,7 +1683,7 @@ struct SearchView: SwiftUI.View {
                     }
                 }
                 .background(
-                    RoundedRectangle(cornerRadius: 20)
+                    RoundedRectangle(cornerRadius: AppCorner.r(20))
                         .fill(.ultraThinMaterial)
                         .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
                 )
@@ -1710,7 +1710,7 @@ struct SearchView: SwiftUI.View {
                 .scaleEffect(1.2)
             Text("loading_versions".localized)
                 .font(.body)
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -1723,7 +1723,7 @@ struct SearchView: SwiftUI.View {
                 .font(.system(size: 22, weight: .semibold))
             Text(error)
                 .font(.body)
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
                 .multilineTextAlignment(.center)
             Button("retry".localized) {
                 if let app = selectedApp {
@@ -1745,7 +1745,7 @@ struct SearchView: SwiftUI.View {
                         url: URL(string: selectedApp?.artworkUrl512 ?? ""),
                         pointSize: CGSize(width: 100, height: 100),
                         contentMode: .fit,
-                        cornerRadius: 20
+                        cornerRadius: AppCorner.r(20)
                     )
                     .frame(width: 100, height: 100)
                     .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
@@ -1753,12 +1753,12 @@ struct SearchView: SwiftUI.View {
                     VStack(spacing: 8) {
                         Text(selectedApp?.trackName ?? "APP")
                             .font(.system(size: 28, weight: .bold))
-                            .foregroundColor(.primary)
+                            .foregroundColor(themeManager.textPrimary)
                             .multilineTextAlignment(.center)
 
                         Text(selectedApp?.artistName ?? "Unknown Developer")
                             .font(.body)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                             .multilineTextAlignment(.center)
                     }
                 }
@@ -1768,13 +1768,13 @@ struct SearchView: SwiftUI.View {
                 HStack {
                     Text("version_history".localized)
                         .font(.system(size: 22, weight: .bold))
-                        .foregroundColor(.primary)
+                        .foregroundColor(themeManager.textPrimary)
 
                     Spacer()
 
                     Text(String(format: "x_versions".localized, String(availableVersions.count)))
                         .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 8)
                         .background(
@@ -1825,11 +1825,11 @@ struct SearchView: SwiftUI.View {
                 HStack(spacing: 8) {
                     Image(systemName: "number.circle.fill")
                         .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
 
                     Text("ID: \(version.versionId)")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                 }
             }
 
@@ -1866,8 +1866,8 @@ struct SearchView: SwiftUI.View {
         .padding(.horizontal, 24)
         .padding(.vertical, 16)
         .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color(.systemGray6))
+            RoundedRectangle(cornerRadius: AppCorner.r(16))
+                .fill(themeManager.fillTertiary)
                 .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: 1)
         )
         .padding(.horizontal, 24)
@@ -1962,24 +1962,24 @@ struct SearchView: SwiftUI.View {
                 if let account = appStore.selectedAccount {
                     Text("current_account".localized)
                         .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
 
                     HStack(spacing: 8) {
                         Text(account.email)
                             .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.primary)
+                            .foregroundColor(themeManager.textPrimary)
 
                         Text(flag(country: account.countryCode))
                             .font(.caption)
 
                         Text(RegionNames.localizedName(for: account.countryCode))
                             .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                     }
                 } else {
                     Image(systemName: "person.circle")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                 }
             }
 
@@ -2011,12 +2011,12 @@ struct SearchView: SwiftUI.View {
                 if let account = appStore.selectedAccount {
                     Text("use_account".localized)
                         .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
 
                     HStack(spacing: 6) {
                         Text(account.email)
                             .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.primary)
+                            .foregroundColor(themeManager.textPrimary)
                             .lineLimit(1)
 
                         Text(flag(country: account.countryCode))
@@ -2024,12 +2024,12 @@ struct SearchView: SwiftUI.View {
 
                         Text(RegionNames.localizedName(for: account.countryCode))
                             .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                     }
                 } else {
                     Image(systemName: "person.circle")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                 }
             }
 
@@ -2095,7 +2095,7 @@ struct SearchView: SwiftUI.View {
             VStack(spacing: 0) {
                 HStack(spacing: 8) {
                     Image(systemName: "link")
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                     TextField("bundleId / trackId", text: $directInput)
                         .font(.body)
                         .textInputAutocapitalization(.never)
@@ -2119,7 +2119,7 @@ struct SearchView: SwiftUI.View {
                 HStack {
                     Text("search_history".localized)
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(themeManager.textSecondary)
                     Spacer()
                 }
                 .padding(.horizontal, 16)
@@ -2135,11 +2135,11 @@ struct SearchView: SwiftUI.View {
                                     HStack(spacing: 10) {
                                         LegacyStoreAppIcon(trackID: Int(entry.id), bundleID: nil)
                                         VStack(alignment: .leading, spacing: 2) {
-                                            Text(entry.name).foregroundColor(.primary).lineLimit(1)
-                                            Text("ID \(entry.id)").font(.caption).foregroundColor(.secondary).lineLimit(1)
+                                            Text(entry.name).foregroundColor(themeManager.textPrimary).lineLimit(1)
+                                            Text("ID \(entry.id)").font(.caption).foregroundColor(themeManager.textSecondary).lineLimit(1)
                                         }
                                         Spacer()
-                                        Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+                                        Image(systemName: "chevron.right").font(.caption).foregroundColor(themeManager.textSecondary)
                                     }
                                 }
                                 .buttonStyle(.plain)
@@ -2157,11 +2157,11 @@ struct SearchView: SwiftUI.View {
                                     HStack(spacing: 10) {
                                         LegacyStoreAppIcon(trackID: nil, bundleID: entry.bundleId)
                                         VStack(alignment: .leading, spacing: 2) {
-                                            Text(entry.name).foregroundColor(.primary).lineLimit(1)
-                                            Text(entry.bundleId).font(.caption).foregroundColor(.secondary).lineLimit(1)
+                                            Text(entry.name).foregroundColor(themeManager.textPrimary).lineLimit(1)
+                                            Text(entry.bundleId).font(.caption).foregroundColor(themeManager.textSecondary).lineLimit(1)
                                         }
                                         Spacer()
-                                        Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+                                        Image(systemName: "chevron.right").font(.caption).foregroundColor(themeManager.textSecondary)
                                     }
                                 }
                                 .buttonStyle(.plain)
@@ -2255,6 +2255,7 @@ private struct LegacyStoreAppIcon: View {
     let trackID: Int?
     let bundleID: String?
     @State private var iconURL: URL?
+    @EnvironmentObject private var themeManager: ThemeManager
 
     private var key: String {
         trackID.map(String.init) ?? bundleID ?? ""
@@ -2267,15 +2268,15 @@ private struct LegacyStoreAppIcon: View {
                     image.resizable().scaledToFill()
                 } placeholder: {
                     RoundedRectangle(cornerRadius: 9)
-                        .fill(Color(.systemGray6))
+                        .fill(themeManager.fillTertiary)
                 }
             } else {
                 RoundedRectangle(cornerRadius: 9)
-                    .fill(Color(.systemGray6))
+                    .fill(themeManager.fillTertiary)
                     .overlay(
                         Image(systemName: "app.fill")
                             .font(.system(size: 15, weight: .medium))
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                     )
             }
         }

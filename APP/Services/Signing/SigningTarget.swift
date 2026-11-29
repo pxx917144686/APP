@@ -90,11 +90,8 @@ struct SigningTarget: Identifiable, Hashable, Sendable {
 
 enum SigningTargetScanner {
     static func scan(ipaURL: URL) throws -> [SigningTarget] {
-        let data = try Data(contentsOf: ipaURL, options: .alwaysMapped)
-        guard let eocd = FastZipArchive.findEndOfCentralDirectory(in: data),
-              let entries = try? FastZipArchive.readCentralDirectory(from: data, eocd: eocd) else {
-            return []
-        }
+        guard let reader = ZipReader(url: ipaURL) else { return [] }
+        let entries = reader.entries
 
         guard let mainEntry = entries.first(where: { entry in
             let parts = entry.filename.split(separator: "/")
@@ -106,15 +103,14 @@ enum SigningTargetScanner {
         let appPrefix = String(mainEntry.filename.dropLast("Info.plist".count))
         var targets: [SigningTarget] = []
 
-        if let info = plist(data, entry: mainEntry) {
+        if let info = plist(reader, entry: mainEntry) {
             let displayName = (info["CFBundleDisplayName"] as? String)
                 ?? (info["CFBundleName"] as? String)
                 ?? "App"
             let executable = (info["CFBundleExecutable"] as? String) ?? ""
             let bundleID = (info["CFBundleIdentifier"] as? String) ?? ""
             let requirements = profileRequirements(
-                data: data,
-                entries: entries,
+                reader: reader,
                 path: appPrefix + "embedded.mobileprovision"
             )
             targets.append(
@@ -139,7 +135,7 @@ enum SigningTargetScanner {
             guard relative.hasSuffix(".appex/Info.plist") else { continue }
             guard let range = relative.range(of: ".appex/Info.plist") else { continue }
             let bundlePath = String(relative[..<range.lowerBound]) + ".appex"
-            guard let info = plist(data, entry: entry) else { continue }
+            guard let info = plist(reader, entry: entry) else { continue }
             let extensionInfo = info["NSExtension"] as? [String: Any]
             let point = extensionInfo?["NSExtensionPointIdentifier"] as? String
             let kind = classify(point)
@@ -149,8 +145,7 @@ enum SigningTargetScanner {
             let executable = (info["CFBundleExecutable"] as? String) ?? ""
             let bundleID = (info["CFBundleIdentifier"] as? String) ?? ""
             let requirements = profileRequirements(
-                data: data,
-                entries: entries,
+                reader: reader,
                 path: appPrefix + bundlePath + "/embedded.mobileprovision"
             )
             targets.append(
@@ -176,7 +171,7 @@ enum SigningTargetScanner {
             guard relative.hasPrefix("Watch/") || relative.hasPrefix("AppClips/") else { continue }
             guard let range = relative.range(of: ".app/Info.plist") else { continue }
             let bundlePath = String(relative[..<range.lowerBound]) + ".app"
-            guard let info = plist(data, entry: entry) else { continue }
+            guard let info = plist(reader, entry: entry) else { continue }
             let kind: SigningTarget.Kind = bundlePath.hasPrefix("Watch/") ? .watchApp : .appClip
             let displayName = (info["CFBundleDisplayName"] as? String)
                 ?? (info["CFBundleName"] as? String)
@@ -184,8 +179,7 @@ enum SigningTargetScanner {
             let executable = (info["CFBundleExecutable"] as? String) ?? ""
             let bundleID = (info["CFBundleIdentifier"] as? String) ?? ""
             let requirements = profileRequirements(
-                data: data,
-                entries: entries,
+                reader: reader,
                 path: appPrefix + bundlePath + "/embedded.mobileprovision"
             )
             targets.append(
@@ -214,12 +208,11 @@ enum SigningTargetScanner {
     }
 
     private static func profileRequirements(
-        data: Data,
-        entries: [FastZipArchive.CentralDirectoryEntry],
+        reader: ZipReader,
         path: String
     ) -> (keys: Set<String>, appGroups: [String], keychainGroups: [String], known: Bool) {
-        guard let entry = entries.first(where: { $0.filename == path }),
-              let profileData = try? FastZipArchive.extractSingleEntry(from: data, entry: entry),
+        guard let entry = reader.entry(named: path),
+              let profileData = reader.data(for: entry),
               let metadata = try? SigningParser.profile(data: profileData) else {
             return ([], [], [], false)
         }
@@ -233,8 +226,8 @@ enum SigningTargetScanner {
         return (Set(metadata.entitlementKeys), appGroups, keychainGroups, true)
     }
 
-    private static func plist(_ data: Data, entry: FastZipArchive.CentralDirectoryEntry) -> [String: Any]? {
-        guard let entryData = try? FastZipArchive.extractSingleEntry(from: data, entry: entry),
+    private static func plist(_ reader: ZipReader, entry: ZipEntry) -> [String: Any]? {
+        guard let entryData = reader.data(for: entry),
               let plist = try? PropertyListSerialization.propertyList(from: entryData, format: nil) as? [String: Any] else {
             return nil
         }

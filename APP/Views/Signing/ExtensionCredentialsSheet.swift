@@ -22,14 +22,14 @@ struct ExtensionCredentialsSheet: View {
                 Section {
                     Text("sign_extension_credentials_hint".localized)
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                 }
 
                 if targets.isEmpty {
                     Section {
                         Text("sign_extension_credentials_empty".localized)
                             .font(.system(size: 13))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(themeManager.textSecondary)
                     }
                 } else {
                     ForEach(targets) { target in
@@ -72,7 +72,7 @@ struct ExtensionCredentialsSheet: View {
 
                 Text(target.bundleIdentifier)
                     .font(.system(size: 10, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
@@ -107,10 +107,10 @@ struct ExtensionCredentialsSheet: View {
                 HStack(spacing: 4) {
                     Text("sign_extension_id".localized)
                         .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                     Text(effectiveID(for: target))
                         .font(.system(size: 10, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
                     Spacer(minLength: 0)

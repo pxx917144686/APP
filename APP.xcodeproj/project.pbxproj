@@ -9,12 +9,17 @@
 /* Begin PBXBuildFile section */
 		3C360D069E1903A6A0AA2DDB /* AppleAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 8BE6990CEB031658612F1949 /* AppleAuth */; };
 		681E98F3353E3F41694CB729 /* APPWidgetExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 939B39DEA649D26C724F3B39 /* APPWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		850E83352FEDA2C30047BDF8 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 850E83342FEDA2C30047BDF8 /* Alamofire */; };
 		851F44E62FDDECA400574B00 /* Vapor in Frameworks */ = {isa = PBXBuildFile; productRef = 851F44E52FDDECA400574B00 /* Vapor */; };
-		A1C000000000000000000001 /* AsyncHTTPClient in Frameworks */ = {isa = PBXBuildFile; productRef = A1C000000000000000000002 /* AsyncHTTPClient */; };
 		A1D100000000000000000002 /* APP/InAppPurchase.dylib in Copy InAppPurchase.dylib */ = {isa = PBXBuildFile; fileRef = A1D100000000000000000001 /* APP/InAppPurchase.dylib */; };
+		AA1000000000000000000001 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = AA1000000000000000000004 /* Nuke */; };
+		AA1000000000000000000002 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = AA1000000000000000000005 /* NukeUI */; };
+		AB1000000000000000000001 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = AB1000000000000000000003 /* MarkdownUI */; };
+		AC1000000000000000000001 /* Highlightr in Frameworks */ = {isa = PBXBuildFile; productRef = AC1000000000000000000003 /* Highlightr */; };
+		AD1000000000000000000001 /* X509 in Frameworks */ = {isa = PBXBuildFile; productRef = AD1000000000000000000003 /* X509 */; };
+		AE1000000000000000000001 /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = AE1000000000000000000002 /* KeychainAccess */; };
 		AE5FDED1F0200FEC6690DD60 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 24F694E244D3E899EB98A2A6 /* ZIPFoundation */; };
-		D50DBD7A600A5337B02DD11E /* SRP in Frameworks */ = {isa = PBXBuildFile; productRef = E2BFBE6BCBC4081A86D24867 /* SRP */; };
+		AF1000000000000000000001 /* Collections in Frameworks */ = {isa = PBXBuildFile; productRef = AF1000000000000000000002 /* Collections */; };
+		AG1000000000000000000001 /* MachOKit in Frameworks */ = {isa = PBXBuildFile; productRef = AG1000000000000000000002 /* MachOKit */; };
 		D5A1B2C3D4E5F60718293010 /* ZsignSwift in Frameworks */ = {isa = PBXBuildFile; productRef = D5A1B2C3D4E5F60718293011 /* ZsignSwift */; };
 		D6A1B2C3D4E5F60718293001 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = D6A1B2C3D4E5F60718293002 /* GRDB */; };
 /* End PBXBuildFile section */
@@ -123,13 +128,18 @@
 			buildActionMask = 2147483647;
 			files = (
 				851F44E62FDDECA400574B00 /* Vapor in Frameworks */,
-				850E83352FEDA2C30047BDF8 /* Alamofire in Frameworks */,
 				D6A1B2C3D4E5F60718293001 /* GRDB in Frameworks */,
 				D5A1B2C3D4E5F60718293010 /* ZsignSwift in Frameworks */,
-				D50DBD7A600A5337B02DD11E /* SRP in Frameworks */,
-				A1C000000000000000000001 /* AsyncHTTPClient in Frameworks */,
 				3C360D069E1903A6A0AA2DDB /* AppleAuth in Frameworks */,
 				AE5FDED1F0200FEC6690DD60 /* ZIPFoundation in Frameworks */,
+				AA1000000000000000000001 /* Nuke in Frameworks */,
+				AA1000000000000000000002 /* NukeUI in Frameworks */,
+				AB1000000000000000000001 /* MarkdownUI in Frameworks */,
+				AC1000000000000000000001 /* Highlightr in Frameworks */,
+				AD1000000000000000000001 /* X509 in Frameworks */,
+				AE1000000000000000000001 /* KeychainAccess in Frameworks */,
+				AF1000000000000000000001 /* Collections in Frameworks */,
+				AG1000000000000000000001 /* MachOKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -232,12 +242,18 @@
 			name = APP;
 			packageProductDependencies = (
 				851F44E52FDDECA400574B00 /* Vapor */,
-				850E83342FEDA2C30047BDF8 /* Alamofire */,
 				D6A1B2C3D4E5F60718293002 /* GRDB */,
 				D5A1B2C3D4E5F60718293011 /* ZsignSwift */,
-				E2BFBE6BCBC4081A86D24867 /* SRP */,
 				8BE6990CEB031658612F1949 /* AppleAuth */,
 				24F694E244D3E899EB98A2A6 /* ZIPFoundation */,
+				AA1000000000000000000004 /* Nuke */,
+				AA1000000000000000000005 /* NukeUI */,
+				AB1000000000000000000003 /* MarkdownUI */,
+				AC1000000000000000000003 /* Highlightr */,
+				AD1000000000000000000003 /* X509 */,
+				AE1000000000000000000002 /* KeychainAccess */,
+				AF1000000000000000000002 /* Collections */,
+				AG1000000000000000000002 /* MachOKit */,
 			);
 			productName = APP;
 			productReference = 851FD95F2E578774002136BA /* APP.app */;
@@ -302,12 +318,16 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				851F44E42FDDECA400574B00 /* XCRemoteSwiftPackageReference "vapor" */,
-				850E83332FEDA2C30047BDF8 /* XCRemoteSwiftPackageReference "Alamofire" */,
-				955DE4CABD7624367200C85A /* XCRemoteSwiftPackageReference "swift-srp" */,
-				A1C000000000000000000003 /* XCRemoteSwiftPackageReference "async-http-client" */,
 				D5A1B2C3D4E5F60718293012 /* XCLocalSwiftPackageReference "Zsign" */,
 				9B589897381099888265D01D /* XCLocalSwiftPackageReference "Vendor/AppleAuth" */,
 				BC3A2481B613E932AD09F8D2 /* XCLocalSwiftPackageReference "Vendor/ZIPFoundation" */,
+				AA1000000000000000000003 /* XCRemoteSwiftPackageReference "Nuke" */,
+				AB1000000000000000000002 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
+				AC1000000000000000000002 /* XCRemoteSwiftPackageReference "Highlightr" */,
+				AD1000000000000000000002 /* XCRemoteSwiftPackageReference "swift-certificates" */,
+				AE1000000000000000000003 /* XCRemoteSwiftPackageReference "KeychainAccess" */,
+				AF1000000000000000000003 /* XCRemoteSwiftPackageReference "swift-collections" */,
+				AG1000000000000000000003 /* XCRemoteSwiftPackageReference "MachOKit" */,
 				D6A1B2C3D4E5F60718293003 /* XCLocalSwiftPackageReference "Vendor/GRDB.swift" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -532,7 +552,7 @@
 					"$(PROJECT_DIR)/APP/Resources",
 					"$(PROJECT_DIR)/APP",
 				);
-				MARKETING_VERSION = 2.9.4;
+				MARKETING_VERSION = 2.9.5;
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.pxx917144686.App;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -593,7 +613,7 @@
 					"$(PROJECT_DIR)/APP/Resources",
 					"$(PROJECT_DIR)/APP",
 				);
-				MARKETING_VERSION = 2.9.4;
+				MARKETING_VERSION = 2.9.5;
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.pxx917144686.App;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -630,7 +650,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.9.4;
+				MARKETING_VERSION = 2.9.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pxx917144686.App.APPWidgetExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -662,7 +682,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.9.4;
+				MARKETING_VERSION = 2.9.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pxx917144686.App.APPWidgetExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -727,14 +747,6 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		850E83332FEDA2C30047BDF8 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 5.12.0;
-			};
-		};
 		851F44E42FDDECA400574B00 /* XCRemoteSwiftPackageReference "vapor" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/vapor/vapor.git";
@@ -743,20 +755,60 @@
 				minimumVersion = 4.121.4;
 			};
 		};
-		955DE4CABD7624367200C85A /* XCRemoteSwiftPackageReference "swift-srp" */ = {
+		AA1000000000000000000003 /* XCRemoteSwiftPackageReference "Nuke" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/adam-fowler/swift-srp.git";
+			repositoryURL = "https://github.com/kean/Nuke.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.3.0;
+				minimumVersion = 14.0.0;
 			};
 		};
-		A1C000000000000000000003 /* XCRemoteSwiftPackageReference "async-http-client" */ = {
+		AB1000000000000000000002 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/swift-server/async-http-client.git";
+			repositoryURL = "https://github.com/gonzalezreal/swift-markdown-ui.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.25.0;
+				minimumVersion = 2.4.0;
+			};
+		};
+		AC1000000000000000000002 /* XCRemoteSwiftPackageReference "Highlightr" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/raspu/Highlightr.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.2.0;
+			};
+		};
+		AD1000000000000000000002 /* XCRemoteSwiftPackageReference "swift-certificates" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-certificates.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+		AE1000000000000000000003 /* XCRemoteSwiftPackageReference "KeychainAccess" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/kishikawakatsumi/KeychainAccess.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.2.2;
+			};
+		};
+		AF1000000000000000000003 /* XCRemoteSwiftPackageReference "swift-collections" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-collections.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.6.0;
+			};
+		};
+		AG1000000000000000000003 /* XCRemoteSwiftPackageReference "MachOKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/p-x9/MachOKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.56.2;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -766,11 +818,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BC3A2481B613E932AD09F8D2 /* XCLocalSwiftPackageReference "Vendor/ZIPFoundation" */;
 			productName = ZIPFoundation;
-		};
-		850E83342FEDA2C30047BDF8 /* Alamofire */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 850E83332FEDA2C30047BDF8 /* XCRemoteSwiftPackageReference "Alamofire" */;
-			productName = Alamofire;
 		};
 		851F44E52FDDECA400574B00 /* Vapor */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -782,10 +829,45 @@
 			package = 9B589897381099888265D01D /* XCLocalSwiftPackageReference "Vendor/AppleAuth" */;
 			productName = AppleAuth;
 		};
-		A1C000000000000000000002 /* AsyncHTTPClient */ = {
+		AA1000000000000000000004 /* Nuke */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A1C000000000000000000003 /* XCRemoteSwiftPackageReference "async-http-client" */;
-			productName = AsyncHTTPClient;
+			package = AA1000000000000000000003 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = Nuke;
+		};
+		AA1000000000000000000005 /* NukeUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA1000000000000000000003 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = NukeUI;
+		};
+		AB1000000000000000000003 /* MarkdownUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB1000000000000000000002 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */;
+			productName = MarkdownUI;
+		};
+		AC1000000000000000000003 /* Highlightr */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AC1000000000000000000002 /* XCRemoteSwiftPackageReference "Highlightr" */;
+			productName = Highlightr;
+		};
+		AD1000000000000000000003 /* X509 */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AD1000000000000000000002 /* XCRemoteSwiftPackageReference "swift-certificates" */;
+			productName = X509;
+		};
+		AE1000000000000000000002 /* KeychainAccess */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AE1000000000000000000003 /* XCRemoteSwiftPackageReference "KeychainAccess" */;
+			productName = KeychainAccess;
+		};
+		AF1000000000000000000002 /* Collections */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AF1000000000000000000003 /* XCRemoteSwiftPackageReference "swift-collections" */;
+			productName = Collections;
+		};
+		AG1000000000000000000002 /* MachOKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AG1000000000000000000003 /* XCRemoteSwiftPackageReference "MachOKit" */;
+			productName = MachOKit;
 		};
 		D5A1B2C3D4E5F60718293011 /* ZsignSwift */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -796,11 +878,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = D6A1B2C3D4E5F60718293003 /* XCLocalSwiftPackageReference "Vendor/GRDB.swift" */;
 			productName = GRDB;
-		};
-		E2BFBE6BCBC4081A86D24867 /* SRP */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 955DE4CABD7624367200C85A /* XCRemoteSwiftPackageReference "swift-srp" */;
-			productName = SRP;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -1,28 +1,15 @@
 import Foundation
+import OrderedCollections
 
 final class LRUCache<Key: Hashable, Value> {
-    private final class Node {
-        let key: Key
-        var value: Value
-        var prev: Node?
-        var next: Node?
-
-        init(key: Key, value: Value) {
-            self.key = key
-            self.value = value
-        }
-    }
-
     static var noAutoEvict: Int? { nil }
 
     private let lock = NSLock()
-    private var index: [Key: Node] = [:]
-    private var mostRecent: Node?
-    private var leastRecent: Node?
-    private var baselineMaxSize: Int?
+    private var storage: OrderedDictionary<Key, Value> = [:]
+    private var limit: Int?
 
     init(maxSize: Int?) {
-        baselineMaxSize = maxSize
+        limit = maxSize
     }
 
     convenience init(capacity: Int = 100) {
@@ -32,96 +19,84 @@ final class LRUCache<Key: Hashable, Value> {
     var maxSize: Int? {
         lock.lock()
         defer { lock.unlock() }
-        return baselineMaxSize
-    }
-
-    func updateMaxSize(_ newMaxSize: Int?) {
-        lock.lock()
-        baselineMaxSize = newMaxSize
-        let limit = newMaxSize ?? 0
-        shrinkToSizeLocked(limit)
-        lock.unlock()
+        return limit
     }
 
     var count: Int {
         lock.lock()
         defer { lock.unlock() }
-        return index.count
+        return storage.count
     }
 
     var isEmpty: Bool {
         lock.lock()
         defer { lock.unlock() }
-        return index.isEmpty
+        return storage.isEmpty
+    }
+
+    func updateMaxSize(_ newMaxSize: Int?) {
+        lock.lock()
+        defer { lock.unlock() }
+        limit = newMaxSize
+        shrinkLocked(to: newMaxSize ?? 0)
     }
 
     @discardableResult
     func put(_ value: Value, forKey key: Key) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        if let existing = index[key] {
-            removeNodeLocked(existing)
-            index[key] = nil
+        storage.removeValue(forKey: key)
+        if let limit {
+            guard limit > 0 else { return false }
+            shrinkLocked(to: limit - 1)
         }
-        if let maxSize = baselineMaxSize {
-            if maxSize == 0 { return false }
-            shrinkToSizeLocked(maxSize - 1)
-        }
-        let node = Node(key: key, value: value)
-        index[key] = node
-        insertAtMostRecentLocked(node)
+        storage[key] = value
         return true
     }
 
     func get(_ key: Key) -> Value? {
         lock.lock()
         defer { lock.unlock() }
-        guard let node = index[key] else { return nil }
-        if mostRecent !== node {
-            removeNodeLocked(node)
-            insertAtMostRecentLocked(node)
-        }
-        return node.value
+        guard let value = storage.removeValue(forKey: key) else { return nil }
+        storage[key] = value
+        return value
     }
 
     func peek(_ key: Key) -> Value? {
         lock.lock()
         defer { lock.unlock() }
-        return index[key]?.value
+        return storage[key]
     }
 
     @discardableResult
     func erase(_ key: Key) -> Value? {
         lock.lock()
         defer { lock.unlock() }
-        guard let node = index[key] else { return nil }
-        removeNodeLocked(node)
-        index[key] = nil
-        return node.value
+        return storage.removeValue(forKey: key)
     }
 
     func shrinkToSize(_ newSize: Int) {
         lock.lock()
         defer { lock.unlock() }
-        shrinkToSizeLocked(newSize)
+        shrinkLocked(to: newSize)
     }
 
     func clear() {
         lock.lock()
         defer { lock.unlock() }
-        index.removeAll()
-        mostRecent = nil
-        leastRecent = nil
+        storage.removeAll()
     }
 
     func swap(with other: LRUCache<Key, Value>) {
         guard other !== self else { return }
         lock.lock()
         other.lock.lock()
-        (index, other.index) = (other.index, index)
-        (mostRecent, other.mostRecent) = (other.mostRecent, mostRecent)
-        (leastRecent, other.leastRecent) = (other.leastRecent, leastRecent)
-        (baselineMaxSize, other.baselineMaxSize) = (other.baselineMaxSize, baselineMaxSize)
+        let carriedStorage = storage
+        storage = other.storage
+        other.storage = carriedStorage
+        let carriedLimit = limit
+        limit = other.limit
+        other.limit = carriedLimit
         other.lock.unlock()
         lock.unlock()
     }
@@ -129,31 +104,17 @@ final class LRUCache<Key: Hashable, Value> {
     var entriesMostRecentFirst: [(key: Key, value: Value)] {
         lock.lock()
         defer { lock.unlock() }
-        var result: [(key: Key, value: Value)] = []
-        result.reserveCapacity(index.count)
-        var cursor = mostRecent
-        while let node = cursor {
-            result.append((node.key, node.value))
-            cursor = node.next
-        }
-        return result
+        return storage.elements.reversed().map { ($0.key, $0.value) }
     }
 
     var entriesLeastRecentFirst: [(key: Key, value: Value)] {
         lock.lock()
         defer { lock.unlock() }
-        var result: [(key: Key, value: Value)] = []
-        result.reserveCapacity(index.count)
-        var cursor = leastRecent
-        while let node = cursor {
-            result.append((node.key, node.value))
-            cursor = node.prev
-        }
-        return result
+        return storage.elements.map { ($0.key, $0.value) }
     }
 
     var keysMostRecentFirst: [Key] {
-        entriesMostRecentFirst.map { $0.key }
+        entriesMostRecentFirst.map(\.key)
     }
 
     subscript(key: Key) -> Value? {
@@ -185,29 +146,10 @@ final class LRUCache<Key: Hashable, Value> {
         clear()
     }
 
-    private func shrinkToSizeLocked(_ newSize: Int) {
-        while index.count > max(newSize, 0), let tail = leastRecent {
-            removeNodeLocked(tail)
-            index[tail.key] = nil
+    private func shrinkLocked(to newSize: Int) {
+        let target = Swift.max(newSize, 0)
+        while storage.count > target, !storage.isEmpty {
+            storage.removeFirst()
         }
-    }
-
-    private func insertAtMostRecentLocked(_ node: Node) {
-        node.prev = nil
-        node.next = mostRecent
-        mostRecent?.prev = node
-        mostRecent = node
-        if leastRecent == nil {
-            leastRecent = node
-        }
-    }
-
-    private func removeNodeLocked(_ node: Node) {
-        node.prev?.next = node.next
-        node.next?.prev = node.prev
-        if mostRecent === node { mostRecent = node.next }
-        if leastRecent === node { leastRecent = node.prev }
-        node.prev = nil
-        node.next = nil
     }
 }

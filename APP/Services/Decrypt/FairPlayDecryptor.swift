@@ -151,6 +151,18 @@ enum FairPlayDecryptor {
         let appDir = payloadRoot.appendingPathComponent(bundleName, isDirectory: true)
         emit(.line("payload  \(bundleName)", .info))
 
+        let documents = manager.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let outDir = documents.appendingPathComponent("Decrypted", isDirectory: true)
+        try? manager.createDirectory(at: outDir, withIntermediateDirectories: true)
+
+        let reusePlan = DecryptReuse.plan(for: ipaURL, decryptedDir: outDir)
+        var reusedCount = 0
+        if let plan = reusePlan {
+            emit(.line("incremental base \(plan.previousDecrypted.lastPathComponent)  \(plan.unchanged.count) unchanged", .info))
+            reusedCount = DecryptReuse.applyReuse(plan: plan, workRoot: workRoot)
+            emit(.line("reused \(reusedCount) decrypted Mach-O", .info))
+        }
+
         emit(.phase("SINF"))
         let sinf = replicateSinf(appDir: appDir)
         if !sinf.hasManifest {
@@ -209,11 +221,7 @@ enum FairPlayDecryptor {
             }
         }
 
-        let documents = manager.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let outDir = documents.appendingPathComponent("Decrypted", isDirectory: true)
-        try? manager.createDirectory(at: outDir, withIntermediateDirectories: true)
-
-        if decrypted == 0 && failedCount == 0 {
+        if decrypted == 0 && failedCount == 0 && reusedCount == 0 {
             emit(.phase("DONE"))
             emit(.line(skippedCount == 0 ? "no Mach-O binaries found in package" : "package is not encrypted, copied as-is", .warning))
             let copyURL = outDir.appendingPathComponent(ipaURL.lastPathComponent)
@@ -244,7 +252,7 @@ enum FairPlayDecryptor {
             throw DecryptError.badArchive(detail.isEmpty ? "traversal failed" : detail)
         }
 
-        guard decrypted > 0 else {
+        guard decrypted > 0 || reusedCount > 0 else {
             let attempts = Self.failureDetails
             Self.failureDetails.removeAll()
             let raw = attempts.first ?? ""
@@ -262,16 +270,41 @@ enum FairPlayDecryptor {
         let tempURL = outDir.appendingPathComponent("\(stem)\(suffix)-\(UUID().uuidString).ipa.tmp")
         try? manager.removeItem(at: tempURL)
 
-        let packStatus = workRoot.path.withCString { src in
-            tempURL.path.withCString { dst in
-                fp_zip_pack(src, dst, &errBuf, Int32(errBuf.count))
+        var packed = false
+        if let plan = reusePlan {
+            let reusable = DecryptReuse.packableReuse(plan: plan, workRoot: workRoot)
+            if !reusable.isEmpty {
+                do {
+                    try IncrementalPackager.pack(
+                        workRoot: workRoot,
+                        baseIPA: plan.previousDecrypted,
+                        unchanged: reusable,
+                        output: tempURL
+                    ) { _ in }
+                    guard IncrementalPackager.verify(tempURL) else {
+                        throw IncrementalPackager.PackError.ioFailure
+                    }
+                    packed = true
+                    emit(.line("incremental pack reused \(reusable.count) entrie(s)", .info))
+                } catch {
+                    emit(.line("incremental pack failed: \(error.localizedDescription)", .warning))
+                    try? manager.removeItem(at: tempURL)
+                }
             }
         }
-        guard packStatus == 0 else {
-            let detail = String(cString: errBuf)
-            try? manager.removeItem(at: tempURL)
-            emit(.line("pack failed: \(detail)", .failure))
-            throw DecryptError.zipFailed(detail)
+
+        if !packed {
+            let packStatus = workRoot.path.withCString { src in
+                tempURL.path.withCString { dst in
+                    fp_zip_pack(src, dst, &errBuf, Int32(errBuf.count))
+                }
+            }
+            guard packStatus == 0 else {
+                let detail = String(cString: errBuf)
+                try? manager.removeItem(at: tempURL)
+                emit(.line("pack failed: \(detail)", .failure))
+                throw DecryptError.zipFailed(detail)
+            }
         }
         try? manager.removeItem(at: outURL)
         do {
@@ -281,13 +314,17 @@ enum FairPlayDecryptor {
             throw DecryptError.zipFailed(error.localizedDescription)
         }
 
+        if suffix == "-decrypted" {
+            DecryptReuse.writeManifest(for: ipaURL, decryptedDir: outDir)
+        }
+
         let size = (try? manager.attributesOfItem(atPath: outURL.path)[.size] as? Int64) ?? 0
         emit(.line("wrote \(outURL.lastPathComponent)  \(formatBytes(size))", .success))
         emit(.phase("DONE"))
 
         return Outcome(
-            decrypted: Int(decrypted),
-            plain: Int(skippedCount),
+            decrypted: Int(decrypted) + reusedCount,
+            plain: max(0, Int(skippedCount) - reusedCount),
             failed: Int(failedCount),
             outputURL: outURL,
             elapsed: Date().timeIntervalSince(started)

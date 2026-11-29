@@ -63,7 +63,6 @@ final class IncrementalIPAUpdater {
     }
 
     private static let probeSize: Int64 = 262_144
-    private static let chunkSize = 1 << 20
     private static let sliceSize: Int64 = 4 << 20
     private static let mergeGap: Int64 = 131_072
 
@@ -90,7 +89,7 @@ final class IncrementalIPAUpdater {
                old.crc32 == entry.crc32,
                old.compressedSize == entry.compressedSize,
                old.method == entry.method,
-               old.flags == entry.flags,
+               (old.flags & 0x0001) == (entry.flags & 0x0001),
                old.segmentLength == entry.segmentLength {
                 reuse.append((old.localOffset, entry.localOffset, entry.segmentLength))
             } else {
@@ -110,63 +109,102 @@ final class IncrementalIPAUpdater {
         )
     }
 
+    static func remoteSize(url: URL, session: URLSession) async throws -> Int64 {
+        let response = await HeaderProbe().probe(
+            url: url,
+            headers: [
+                "Accept-Encoding": "identity",
+                "Accept": "*/*",
+                "Range": "bytes=0-0"
+            ]
+        )
+        guard let http = response else { throw UpdateError.rangeUnsupported }
+        if http.statusCode == 206,
+           let contentRange = http.value(forHTTPHeaderField: "Content-Range"),
+           let totalText = contentRange.split(separator: "/").last,
+           let total = Int64(totalText.trimmingCharacters(in: .whitespaces)),
+           total > 0 {
+            return total
+        }
+        if http.statusCode == 200, http.expectedContentLength > 0 {
+            return Int64(http.expectedContentLength)
+        }
+        throw UpdateError.rangeUnsupported
+    }
+
     static func apply(
         plan: Plan,
         baseURL: URL,
         newURL: URL,
         targetURL: URL,
         session: URLSession,
+        connections: Int = 3,
         progress: @escaping (Double) -> Void
     ) async throws {
         let fm = FileManager.default
         if fm.fileExists(atPath: targetURL.path) {
             try? fm.removeItem(at: targetURL)
         }
-        guard fm.createFile(atPath: targetURL.path, contents: nil) else {
-            throw UpdateError.dataIncomplete
-        }
 
-        let output = try FileHandle(forWritingTo: targetURL)
-        defer { try? output.close() }
-        try output.truncate(atOffset: UInt64(plan.newSize))
+        let fd = open(targetURL.path, O_WRONLY | O_CREAT | O_TRUNC, 0o644)
+        guard fd >= 0 else { throw UpdateError.dataIncomplete }
+        defer { close(fd) }
+        guard ftruncate(fd, plan.newSize) == 0 else { throw UpdateError.dataIncomplete }
 
-        let base = try FileHandle(forReadingFrom: baseURL)
-        defer { try? base.close() }
+        let baseFD = open(baseURL.path, O_RDONLY)
+        guard baseFD >= 0 else { throw UpdateError.baseUnavailable }
+        defer { close(baseFD) }
+
+        let chunk = 1 << 20
+        let buffer = UnsafeMutableRawPointer.allocate(byteCount: chunk, alignment: 1)
+        defer { buffer.deallocate() }
 
         for segment in plan.reuse {
             try Task.checkCancellation()
-            try base.seek(toOffset: UInt64(segment.source))
-            try output.seek(toOffset: UInt64(segment.target))
             var remaining = segment.length
+            var source = segment.source
+            var target = segment.target
             while remaining > 0 {
-                let want = Int(min(Int64(chunkSize), remaining))
-                guard let chunk = try base.read(upToCount: want), !chunk.isEmpty else {
-                    throw UpdateError.dataIncomplete
-                }
-                try output.write(contentsOf: chunk)
-                remaining -= Int64(chunk.count)
+                let want = Int(min(Int64(chunk), remaining))
+                let read = pread(baseFD, buffer, want, off_t(source))
+                guard read > 0 else { throw UpdateError.dataIncomplete }
+                try writeAll(fd, buffer, read, target)
+                remaining -= Int64(read)
+                source += Int64(read)
+                target += Int64(read)
             }
         }
 
-        let totalDownload = max(plan.downloadBytes, 1)
-        var done: Int64 = 0
+        var slices: [(start: Int64, end: Int64)] = []
         for range in plan.downloads {
-            try Task.checkCancellation()
             var cursor = range.start
             while cursor <= range.end {
-                try Task.checkCancellation()
                 let sliceEnd = min(cursor + sliceSize - 1, range.end)
-                let data = try await fetchRange(
-                    url: newURL,
-                    start: cursor,
-                    end: sliceEnd,
-                    session: session
-                )
-                try output.seek(toOffset: UInt64(cursor))
-                try output.write(contentsOf: data)
-                done += Int64(data.count)
-                progress(min(0.99, Double(done) / Double(totalDownload)))
+                slices.append((cursor, sliceEnd))
                 cursor = sliceEnd + 1
+            }
+        }
+
+        let counter = ProgressCounter(total: max(plan.downloadBytes, 1), report: progress)
+        let limit = max(1, min(connections, 8))
+
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            var next = 0
+            while next < min(limit, slices.count) {
+                let slice = slices[next]
+                next += 1
+                group.addTask {
+                    try await fetchSlice(slice, url: newURL, fd: fd, session: session, counter: counter)
+                }
+            }
+            while try await group.next() != nil {
+                if next < slices.count {
+                    let slice = slices[next]
+                    next += 1
+                    group.addTask {
+                        try await fetchSlice(slice, url: newURL, fd: fd, session: session, counter: counter)
+                    }
+                }
             }
         }
 
@@ -174,9 +212,8 @@ final class IncrementalIPAUpdater {
         guard cdStart >= 0, cdStart <= plan.tail.count else {
             throw UpdateError.archiveInvalid
         }
-        try output.seek(toOffset: UInt64(plan.cdOffset))
-        try output.write(contentsOf: plan.tail.subdata(in: cdStart..<plan.tail.count))
-        try output.synchronize()
+        try writeAll(fd, plan.tail.subdata(in: cdStart..<plan.tail.count), plan.cdOffset)
+        guard fsync(fd) == 0 else { throw UpdateError.dataIncomplete }
 
         let merged = try readLocalDirectory(url: targetURL)
         guard merged.entries.count == plan.expected.count else {
@@ -192,6 +229,55 @@ final class IncrementalIPAUpdater {
             }
         }
         progress(1)
+    }
+
+    private static func fetchSlice(
+        _ slice: (start: Int64, end: Int64),
+        url: URL,
+        fd: Int32,
+        session: URLSession,
+        counter: ProgressCounter
+    ) async throws {
+        try Task.checkCancellation()
+        let data = try await fetchRange(url: url, start: slice.start, end: slice.end, session: session)
+        try writeAll(fd, data, slice.start)
+        counter.add(Int64(data.count))
+    }
+
+    private static func writeAll(_ fd: Int32, _ data: Data, _ offset: Int64) throws {
+        try data.withUnsafeBytes { raw in
+            guard let base = raw.baseAddress else { return }
+            try writeAll(fd, base, raw.count, offset)
+        }
+    }
+
+    private static func writeAll(_ fd: Int32, _ pointer: UnsafeRawPointer, _ length: Int, _ offset: Int64) throws {
+        var written = 0
+        while written < length {
+            let result = pwrite(fd, pointer.advanced(by: written), length - written, off_t(offset + Int64(written)))
+            guard result > 0 else { throw UpdateError.dataIncomplete }
+            written += result
+        }
+    }
+
+    private final class ProgressCounter: @unchecked Sendable {
+        private let lock = NSLock()
+        private var completed: Int64 = 0
+        private let total: Int64
+        private let report: (Double) -> Void
+
+        init(total: Int64, report: @escaping (Double) -> Void) {
+            self.total = total
+            self.report = report
+        }
+
+        func add(_ value: Int64) {
+            lock.lock()
+            completed += value
+            let snapshot = completed
+            lock.unlock()
+            report(min(0.99, Double(snapshot) / Double(total)))
+        }
     }
 
     private static func readLocalDirectory(url: URL) throws -> Directory {

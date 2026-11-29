@@ -151,10 +151,10 @@ struct DecryptView: SwiftUI.View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(store.isImporting ? "decrypt_importing".localized : "decrypt_import".localized)
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(themeManager.textPrimary)
                         Text("decrypt_import_hint".localized)
                             .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(themeManager.textSecondary)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -183,7 +183,7 @@ struct DecryptView: SwiftUI.View {
                     .foregroundStyle(.tertiary)
                 Text("decrypt_empty".localized)
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                 Text("decrypt_empty_hint".localized)
                     .font(.system(size: 11))
                     .foregroundStyle(.tertiary)
@@ -284,7 +284,7 @@ private struct DecryptJobCard: SwiftUI.View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: AppCorner.r(14))
                 .fill(.ultraThinMaterial)
                 .shadow(
                     color: colorScheme == .dark ? Color.black.opacity(0.4) : Color.black.opacity(0.08),
@@ -316,7 +316,7 @@ private struct DecryptJobCard: SwiftUI.View {
             .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                    .strokeBorder(themeManager.subtleFill(0.08), lineWidth: 0.5)
             )
 
             VStack(alignment: .leading, spacing: 3) {
@@ -327,7 +327,7 @@ private struct DecryptJobCard: SwiftUI.View {
 
                 Text(job.subtitle)
                     .font(.system(size: 10.5, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
 
@@ -369,7 +369,7 @@ private struct DecryptJobCard: SwiftUI.View {
             if job.failedPaths.count > 3 {
                 Text("+\(job.failedPaths.count - 3)")
                     .font(.system(size: 9.5, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -420,17 +420,17 @@ private struct DecryptJobCard: SwiftUI.View {
                     .font(.system(size: 11, weight: .semibold))
                 Text(job.state.title)
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color.primary.opacity(colorScheme == .dark ? 0.07 : 0.05))
+                    .fill(themeManager.subtleFill(colorScheme == .dark ? 0.07 : 0.05))
             )
             .contentShape(Rectangle())
         }
@@ -447,7 +447,7 @@ private struct DecryptJobCard: SwiftUI.View {
                         .frame(width: 12, height: 12)
                     Text("decrypt_state_importing".localized)
                         .font(.system(size: 10.5, weight: .medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                 }
             case .ready:
                 primaryButton("decrypt_action_start".localized, icon: "play.fill", action: onStart)
@@ -472,9 +472,9 @@ private struct DecryptJobCard: SwiftUI.View {
                 Button(action: onLog) {
                     Image(systemName: "text.alignleft")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .frame(width: 30, height: 30)
-                        .background(Circle().fill(Color.primary.opacity(0.06)))
+                        .background(Circle().fill(themeManager.subtleFill(0.06)))
                 }
                 .buttonStyle(.plain, sound: .tap)
                 .accessibilityLabel("decrypt_action_log".localized)
@@ -483,9 +483,9 @@ private struct DecryptJobCard: SwiftUI.View {
             Button(action: onRemove) {
                 Image(systemName: "trash")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                     .frame(width: 30, height: 30)
-                    .background(Circle().fill(Color.primary.opacity(0.06)))
+                    .background(Circle().fill(themeManager.subtleFill(0.06)))
             }
             .buttonStyle(.plain, sound: .dismiss)
             .accessibilityLabel("delete".localized)
@@ -500,11 +500,11 @@ private struct DecryptJobCard: SwiftUI.View {
                 Text(title)
                     .font(.system(size: 10.5, weight: .semibold))
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(themeManager.textSecondary)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(Capsule().fill(Color.primary.opacity(0.06)))
-            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
+            .background(Capsule().fill(themeManager.subtleFill(0.06)))
+            .overlay(Capsule().strokeBorder(themeManager.hairline(0.12), lineWidth: 0.5))
         }
         .buttonStyle(.plain, sound: .tap)
     }

@@ -53,12 +53,12 @@ struct LanguageSettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(language.nativeName)
                         .font(.system(size: 16, weight: .medium))
-                        .foregroundColor(.primary)
+                        .foregroundColor(themeManager.textPrimary)
 
                     if language != .system {
                         Text(language.displayName)
                             .font(.system(size: 13))
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                     }
                 }
 

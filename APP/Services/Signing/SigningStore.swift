@@ -2,6 +2,7 @@ import ZsignSwift
 import Foundation
 import Security
 import CryptoKit
+import X509
 
 struct SigningCertificate: Identifiable, Codable, Hashable, Sendable {
     let id: UUID
@@ -84,43 +85,18 @@ enum SigningStoreError: LocalizedError {
 }
 
 private enum SigningKeychain {
-    private static let service = "com.pxx917144686.App.signing"
+    private static let store = KeychainService.signing
 
     static func set(_ password: String, account: String) -> Bool {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account
-        ]
-        SecItemDelete(query as CFDictionary)
-        var attributes = query
-        attributes[kSecValueData as String] = Data(password.utf8)
-        attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        return SecItemAdd(attributes as CFDictionary, nil) == errSecSuccess
+        store.set(password, for: account)
     }
 
     static func password(account: String) -> String? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
-        ]
-        var result: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
-              let data = result as? Data,
-              let value = String(data: data, encoding: .utf8) else { return nil }
-        return value
+        store.string(for: account)
     }
 
     static func delete(account: String) {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account
-        ]
-        SecItemDelete(query as CFDictionary)
+        store.remove(account)
     }
 }
 
@@ -683,13 +659,6 @@ private enum SigningX509 {
         let issuer: String
     }
 
-    private struct Node {
-        let tag: UInt8
-        let contentStart: Int
-        let contentLength: Int
-        var end: Int { contentStart + contentLength }
-    }
-
     private struct NameInfo {
         var commonName: String?
         var organization: String?
@@ -720,27 +689,12 @@ private enum SigningX509 {
             issuer: ""
         )
 
-        guard let outer = node(data, 0), outer.tag == 0x30,
-              let tbs = node(data, outer.contentStart), tbs.tag == 0x30,
-              let children = optionalChildren(data, tbs) else {
+        guard let certificate = try? X509.Certificate(derEncoded: Array(data)) else {
             return empty
         }
 
-        var index = 0
-        if children.first?.tag == 0xA0 { index = 1 }
-        guard children.count > index + 4 else { return empty }
-
-        let serialNode = children[index]
-        let issuerNode = children[index + 2]
-        let validityNode = children[index + 3]
-        let subjectNode = children[index + 4]
-
-        let serial = hex(data[serialNode.contentStart..<serialNode.end])
-        let times = optionalChildren(data, validityNode) ?? []
-        let notBefore = times.count > 0 ? timeValue(data, times[0]) : nil
-        let notAfter = times.count > 1 ? timeValue(data, times[1]) : nil
-        let subject = nameInfo(data, subjectNode)
-        let issuer = nameInfo(data, issuerNode)
+        let subject = nameInfo(certificate.subject)
+        let issuer = nameInfo(certificate.issuer)
 
         return Parsed(
             commonName: subject.commonName,
@@ -748,119 +702,37 @@ private enum SigningX509 {
             teamID: subject.organizationalUnit,
             issuerCommonName: issuer.commonName,
             issuerOrganization: issuer.organization,
-            serialNumber: serial,
-            notBefore: notBefore,
-            notAfter: notAfter,
+            serialNumber: hex(Array(certificate.serialNumber.bytes)),
+            notBefore: certificate.notValidBefore,
+            notAfter: certificate.notValidAfter,
             fingerprint: fingerprint,
             subject: subject.text,
             issuer: issuer.text
         )
     }
 
-    private static func nameInfo(_ data: Data, _ node: Node) -> NameInfo {
+    private static func nameInfo(_ name: DistinguishedName) -> NameInfo {
         var info = NameInfo()
-        guard let rdns = optionalChildren(data, node) else { return info }
-        for rdn in rdns {
-            guard let attributes = optionalChildren(data, rdn) else { continue }
-            for attribute in attributes {
-                guard let parts = optionalChildren(data, attribute), parts.count >= 2, parts[0].tag == 0x06 else { continue }
-                let oid = data[parts[0].contentStart..<parts[0].end]
-                guard let value = stringValue(data, parts[1]) else { continue }
-                if oid.elementsEqual([0x55, 0x04, 0x03]) {
+        for rdn in name {
+            for attribute in rdn {
+                guard let value = String(attribute.value) else { continue }
+                switch attribute.type {
+                case [2, 5, 4, 3]:
                     info.commonName = value
-                } else if oid.elementsEqual([0x55, 0x04, 0x0A]) {
+                case [2, 5, 4, 10]:
                     info.organization = value
-                } else if oid.elementsEqual([0x55, 0x04, 0x0B]) {
+                case [2, 5, 4, 11]:
                     info.organizationalUnit = value
+                default:
+                    break
                 }
             }
         }
         return info
     }
 
-    private static func node(_ data: Data, _ offset: Int) -> Node? {
-        guard offset + 2 <= data.count else { return nil }
-        let tag = data[offset]
-        let first = data[offset + 1]
-        var headerLength = 2
-        var length = 0
-        if first & 0x80 == 0 {
-            length = Int(first)
-        } else {
-            let count = Int(first & 0x7F)
-            guard count > 0, count <= 4, offset + 2 + count <= data.count else { return nil }
-            headerLength = 2 + count
-            for i in 0..<count {
-                length = (length << 8) | Int(data[offset + 2 + i])
-            }
-        }
-        let contentStart = offset + headerLength
-        guard length >= 0, contentStart + length <= data.count else { return nil }
-        return Node(tag: tag, contentStart: contentStart, contentLength: length)
-    }
-
-    private static func optionalChildren(_ data: Data, _ parent: Node) -> [Node]? {
-        guard parent.contentLength > 0 else { return [] }
-        var result: [Node] = []
-        var offset = parent.contentStart
-        while offset < parent.end {
-            guard let child = node(data, offset), child.end > offset else { return nil }
-            result.append(child)
-            offset = child.end
-        }
-        return result
-    }
-
-    private static func stringValue(_ data: Data, _ node: Node) -> String? {
-        let value = data[node.contentStart..<node.end]
-        switch node.tag {
-        case 0x0C:
-            return String(data: value, encoding: .utf8)
-        case 0x13, 0x16:
-            return String(data: value, encoding: .ascii)
-        case 0x14, 0x1E:
-            return String(data: value, encoding: .isoLatin1)
-        default:
-            return String(data: value, encoding: .utf8) ?? String(data: value, encoding: .ascii)
-        }
-    }
-
-    private static func timeValue(_ data: Data, _ node: Node) -> Date? {
-        guard let raw = String(data: data[node.contentStart..<node.end], encoding: .ascii) else { return nil }
-        let value = raw.hasSuffix("Z") ? String(raw.dropLast()) : raw
-        guard value.count == 12 || value.count == 14 || value.count == 10 else { return nil }
-        let isGeneralized = node.tag == 0x18
-        let year: Int
-        let rest: Substring
-        if isGeneralized {
-            guard value.count >= 14, let parsed = Int(value.prefix(4)) else { return nil }
-            year = parsed
-            rest = value.dropFirst(4)
-        } else {
-            guard value.count >= 10, let parsed = Int(value.prefix(2)) else { return nil }
-            year = parsed < 50 ? 2000 + parsed : 1900 + parsed
-            rest = value.dropFirst(2)
-        }
-        guard rest.count >= 8 else { return nil }
-        let chars = Array(rest)
-        guard let month = Int(String(chars[0...1])),
-              let day = Int(String(chars[2...3])),
-              let hour = Int(String(chars[4...5])),
-              let minute = Int(String(chars[6...7])) else { return nil }
-        let second = chars.count >= 10 ? Int(String(chars[8...9])) ?? 0 : 0
-        var components = DateComponents()
-        components.year = year
-        components.month = month
-        components.day = day
-        components.hour = hour
-        components.minute = minute
-        components.second = second
-        components.timeZone = TimeZone(secondsFromGMT: 0)
-        return Calendar(identifier: .gregorian).date(from: components)
-    }
-
-    private static func hex(_ data: Data) -> String {
-        data.map { String(format: "%02X", $0) }.joined()
+    private static func hex(_ bytes: [UInt8]) -> String {
+        bytes.map { String(format: "%02X", $0) }.joined()
     }
 
     private static func sha256(_ data: Data) -> String {

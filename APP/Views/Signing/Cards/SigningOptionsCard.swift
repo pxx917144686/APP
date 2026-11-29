@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SigningOptionsCard: SwiftUI.View {
+    @EnvironmentObject private var themeManager: ThemeManager
     @Binding var bundleID: String
     @Binding var displayName: String
     @Binding var version: String
@@ -94,7 +95,7 @@ struct SigningOptionsCard: SwiftUI.View {
                     .padding(9)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Color.primary.opacity(colorScheme == .dark ? 0.05 : 0.03))
+                            .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
                     )
                     .contentShape(Rectangle())
                 }
@@ -230,7 +231,7 @@ struct SigningOptionsCard: SwiftUI.View {
         .padding(9)
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.primary.opacity(colorScheme == .dark ? 0.05 : 0.03))
+                .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
         )
     }
 

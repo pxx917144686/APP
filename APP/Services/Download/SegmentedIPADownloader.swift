@@ -1006,7 +1006,7 @@ private final class DownloadHandler: NSObject, URLSessionDataDelegate, @unchecke
     }
 }
 
-private final class HeaderProbe: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+final class HeaderProbe: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private let lock = NSLock()
     private var continuation: CheckedContinuation<HTTPURLResponse?, Never>?
 

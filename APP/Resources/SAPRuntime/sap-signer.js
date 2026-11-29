@@ -317,7 +317,7 @@
       data.events.push(event);
       if (options.debug) console.debug("[kbsync]", JSON.stringify(event));
       if (typeof options.onDebug === "function") {
-        try { options.onDebug(event); } catch (_) { /* Diagnostics must not interrupt guest execution. */ }
+        try { options.onDebug(event); } catch (_) {}
       }
     };
     root.sapWasmKBSyncLog = value => {

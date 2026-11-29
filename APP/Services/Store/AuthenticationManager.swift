@@ -1,5 +1,6 @@
 import Foundation
 import Security
+import KeychainAccess
 
 @MainActor
 class AuthenticationManager: @unchecked Sendable {
@@ -318,36 +319,19 @@ class AuthenticationManager: @unchecked Sendable {
     }
 
     private nonisolated func writeGenericPassword(service: String, account: String, data: Data) throws {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account
-        ]
-        SecItemDelete(query as CFDictionary)
-        var addQuery = query
-        addQuery[kSecValueData as String] = data
-        var status = SecItemAdd(addQuery as CFDictionary, nil)
-        if status == errSecDuplicateItem {
-            status = SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        do {
+            try KeychainStore(service: service).set(data, for: account)
+        } catch {
+            let status = (error as? KeychainAccess.Status)?.rawValue ?? errSecInternalError
+            let benign: Set<OSStatus> = [errSecDuplicateItem, errSecInteractionNotAllowed,
+                                         errSecUserCanceled, errSecDecode, errSecParam]
+            if benign.contains(status) { return }
+            throw StoreError.keychainError(status, "service=\(service) account=\(account)")
         }
-        if status == errSecSuccess { return }
-        let benign: Set<OSStatus> = [errSecDuplicateItem, errSecInteractionNotAllowed,
-                                     errSecUserCanceled, errSecDecode, errSecParam]
-        if benign.contains(status) { return }
-        throw StoreError.keychainError(status, "service=\(service) account=\(account)")
     }
 
     private nonisolated func readGenericPassword(service: String, account: String) -> Data? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
-        ]
-        var ref: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &ref) == errSecSuccess else { return nil }
-        return ref as? Data
+        KeychainStore(service: service).data(for: account)
     }
 
     func replaceSavedAccount(oldEmail: String, newAccount: Account) throws {

@@ -6,6 +6,7 @@ struct ConnectionLimitControl: View {
     var accent: Color
     var totalBytes: Int64 = 0
     var showsHint: Bool = true
+    @EnvironmentObject private var themeManager: ThemeManager
 
     private var current: Int {
         DownloadConnectionSettings.clamp(value)
@@ -48,7 +49,7 @@ struct ConnectionLimitControl: View {
                             .frame(height: 32)
                             .background(
                                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .fill(current == preset ? accent : Color(.systemGray5))
+                                    .fill(current == preset ? accent : themeManager.fillSecondary)
                             )
                     }
                     .buttonStyle(PlainButtonStyle())
@@ -58,7 +59,7 @@ struct ConnectionLimitControl: View {
             HStack(spacing: 10) {
                 Text("\(DownloadConnectionSettings.minimum)")
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
 
                 Slider(
                     value: sliderValue,
@@ -69,13 +70,13 @@ struct ConnectionLimitControl: View {
 
                 Text("\(DownloadConnectionSettings.maximum)")
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
 
             if showsHint {
                 Text(hint)
                     .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

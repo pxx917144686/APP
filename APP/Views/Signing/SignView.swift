@@ -596,10 +596,10 @@ struct SignView: SwiftUI.View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("sign_title".localized)
                     .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(themeManager.textPrimary)
                 Text("sign_subtitle".localized)
                     .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -612,12 +612,12 @@ struct SignView: SwiftUI.View {
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
+            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
+                .fill(themeManager.surfacePrimary)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
+                .strokeBorder(themeManager.subtleFill(0.06), lineWidth: 0.5)
         )
     }
 
@@ -628,10 +628,10 @@ struct SignView: SwiftUI.View {
             Text(title)
                 .font(.system(size: 8.5))
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(themeManager.textSecondary)
         .padding(.horizontal, 7)
         .padding(.vertical, 3)
-        .background(Capsule().fill(Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.05)))
+        .background(Capsule().fill(themeManager.subtleFill(colorScheme == .dark ? 0.08 : 0.05)))
     }
 
     private struct ProvisioningAuditEntry: Identifiable {
@@ -1096,7 +1096,7 @@ struct SignView: SwiftUI.View {
                 HStack(spacing: 6) {
                     Text(String(format: "sign_audit_targets".localized, provisioningAuditEntries.count))
                         .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                     Spacer()
                     if provisioningAuditGapCount == 0 {
                         Label("sign_audit_all_good".localized, systemImage: "checkmark.circle.fill")
@@ -1167,7 +1167,7 @@ struct SignView: SwiftUI.View {
                     }
                     Text(entry.target.bundleIdentifier.isEmpty ? entry.target.bundlePath : entry.target.bundleIdentifier)
                         .font(.system(size: 8, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     HStack(spacing: 3) {
@@ -1200,7 +1200,7 @@ struct SignView: SwiftUI.View {
                 } else if entry.unknown {
                     Text("sign_audit_unknown".localized)
                         .font(.system(size: 8, weight: .semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                 } else if !entry.covered {
                     Text("sign_audit_profile_not_covering".localized)
                         .font(.system(size: 8, weight: .semibold))
@@ -1231,7 +1231,7 @@ struct SignView: SwiftUI.View {
         .padding(8)
         .background(
             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(Color.primary.opacity(0.03))
+                .fill(themeManager.subtleFill(0.03))
         )
     }
 
@@ -1243,7 +1243,7 @@ struct SignView: SwiftUI.View {
                 .frame(width: 70, alignment: .leading)
             Text(values.joined(separator: ", "))
                 .font(.system(size: 7.5, design: .monospaced))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
                 .lineLimit(4)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1338,7 +1338,7 @@ struct SignView: SwiftUI.View {
         HStack(spacing: 3) {
             Text(title)
                 .font(.system(size: 8))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
             Text(value)
                 .font(.system(size: 8.5, weight: .semibold, design: .monospaced))
                 .foregroundStyle(color)
@@ -1347,7 +1347,7 @@ struct SignView: SwiftUI.View {
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
-        .background(Capsule().fill(Color.primary.opacity(0.04)))
+        .background(Capsule().fill(themeManager.subtleFill(0.04)))
     }
 
     private var hintText: String {
@@ -1452,7 +1452,7 @@ struct SignView: SwiftUI.View {
                 Spacer()
                 Text("\(preflightOKCount)/5")
                     .font(.system(size: 9, weight: .bold, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
 
             preflightRow(ok: certificate != nil, text: "sign_preflight_cert".localized)
@@ -1560,19 +1560,19 @@ struct SignView: SwiftUI.View {
             HStack(spacing: 6) {
                 Image(systemName: icon)
                     .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                 Text(title)
                     .font(.system(size: 10.5, weight: .bold))
                     .tracking(0.55)
                     .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                 if let count, count > 0 {
                     Text("\(count)")
                         .font(.system(size: 8.5, weight: .bold, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1.5)
-                        .background(Capsule().fill(Color.primary.opacity(0.06)))
+                        .background(Capsule().fill(themeManager.subtleFill(0.06)))
                 }
                 Spacer()
                 if let action {
@@ -1588,19 +1588,19 @@ struct SignView: SwiftUI.View {
             }
 
             Rectangle()
-                .fill(Color.primary.opacity(0.06))
+                .fill(themeManager.subtleFill(0.06))
                 .frame(height: 0.5)
 
             content()
         }
         .padding(13)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                .fill(themeManager.surfacePrimary)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                .strokeBorder(themeManager.subtleFill(0.06), lineWidth: 0.5)
         ))
     }
 
@@ -1618,10 +1618,10 @@ struct SignView: SwiftUI.View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(themeManager.textPrimary)
                     Text(hint)
                         .font(.system(size: 9))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1633,7 +1633,7 @@ struct SignView: SwiftUI.View {
             .padding(10)
             .background(
                 RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(Color.primary.opacity(colorScheme == .dark ? 0.05 : 0.03))
+                    .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
             )
         }
         .buttonStyle(.plain)

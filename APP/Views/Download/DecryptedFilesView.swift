@@ -50,7 +50,7 @@ struct DecryptedFilesView: View {
                             .foregroundStyle(.tertiary)
                         Text("decrypted_files_empty".localized)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(themeManager.textSecondary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 40)
@@ -132,7 +132,7 @@ struct DecryptedFilesView: View {
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
             }
 
             Spacer(minLength: 6)

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SigningExtensionCard: SwiftUI.View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let injections: [SigningInjection]
     let accent: Color
     let colorScheme: ColorScheme
@@ -128,7 +129,7 @@ struct SigningExtensionCard: SwiftUI.View {
         .padding(9)
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.primary.opacity(colorScheme == .dark ? 0.05 : 0.03))
+                .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
         )
     }
 

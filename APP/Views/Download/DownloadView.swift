@@ -1195,7 +1195,7 @@ struct DownloadView: SwiftUI.View {
                 .padding(.vertical, 14)
                 .frame(width: 112)
                 .background(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous)
                         .fill(
                             LinearGradient(
                                 colors: [themeManager.surfacePrimary, themeManager.surfaceSecondary],
@@ -1205,7 +1205,7 @@ struct DownloadView: SwiftUI.View {
                         )
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous)
                         .strokeBorder(
                             LinearGradient(
                                 colors: [
@@ -1249,10 +1249,10 @@ struct DownloadView: SwiftUI.View {
                             .frame(width: 11, height: 11)
                         VStack(alignment: .leading, spacing: 2) {
                             Capsule()
-                                .fill(Color.primary.opacity(0.30))
+                                .fill(themeManager.hairline(0.30))
                                 .frame(width: 34 - CGFloat(index) * 7, height: 3)
                             Capsule()
-                                .fill(Color.primary.opacity(0.14))
+                                .fill(themeManager.hairline(0.14))
                                 .frame(width: 24 - CGFloat(index) * 5, height: 2)
                         }
                         Spacer(minLength: 0)
@@ -1266,7 +1266,7 @@ struct DownloadView: SwiftUI.View {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(Color.green)
-                .background(Circle().fill(Color(.systemBackground)).frame(width: 14, height: 14))
+                .background(Circle().fill(themeManager.backgroundPrimary).frame(width: 14, height: 14))
                 .padding(.trailing, 6)
                 .padding(.bottom, 5)
         }
@@ -1438,7 +1438,7 @@ struct DownloadView: SwiftUI.View {
 
             Text("no_downloads".localized)
                 .font(.system(size: 20, weight: .semibold))
-                .foregroundColor(.primary)
+                .foregroundColor(themeManager.textPrimary)
 
             Button {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -1451,7 +1451,7 @@ struct DownloadView: SwiftUI.View {
             } label: {
                 Text("view_source_code".localized)
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
             }
             .buttonStyle(.plain)
         }
@@ -1597,7 +1597,7 @@ struct DownloadCardView: SwiftUI.View {
                     HStack(alignment: .top, spacing: 6) {
                         Text(decryptMessage)
                             .font(.system(size: 11))
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
 
                         Spacer(minLength: 4)
@@ -1620,13 +1620,13 @@ struct DownloadCardView: SwiftUI.View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.primary.opacity(colorScheme == .dark ? 0.05 : 0.03))
+            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
                 .strokeBorder(
-                    Color.primary.opacity(colorScheme == .dark ? 0.07 : 0.05),
+                    themeManager.subtleFill(colorScheme == .dark ? 0.07 : 0.05),
                     lineWidth: 0.5
                 )
                 .allowsHitTesting(false)
@@ -1677,23 +1677,23 @@ struct DownloadCardView: SwiftUI.View {
 
                 Text("dc_console_title".localized)
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(themeManager.textPrimary)
 
                 Text(collapsedConsoleStatus)
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
 
                 Spacer(minLength: 4)
 
                 Image(systemName: "chevron.down")
                     .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color.primary.opacity(colorScheme == .dark ? 0.07 : 0.05))
+                    .fill(themeManager.subtleFill(colorScheme == .dark ? 0.07 : 0.05))
             )
             .contentShape(Rectangle())
         }
@@ -1750,7 +1750,7 @@ struct DownloadCardView: SwiftUI.View {
                     .foregroundStyle(themeManager.accentColor.opacity(0.85))
                 Text("download_connections".localized)
                     .font(.system(size: 10.5))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                 Spacer(minLength: 4)
                 if connectionEditable {
                     Button {
@@ -1778,7 +1778,7 @@ struct DownloadCardView: SwiftUI.View {
                             Capsule().fill(
                                 status == .downloading
                                     ? themeManager.accentColor.opacity(0.15)
-                                    : Color.primary.opacity(0.06)
+                                    : themeManager.subtleFill(0.06)
                             )
                         )
                 }
@@ -1798,7 +1798,7 @@ struct DownloadCardView: SwiftUI.View {
 
                     Text("download_connections".localized)
                         .font(.system(size: 16))
-                        .foregroundColor(.primary)
+                        .foregroundColor(themeManager.textPrimary)
 
                     Spacer()
 
@@ -1860,7 +1860,7 @@ struct DownloadCardView: SwiftUI.View {
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                            .strokeBorder(themeManager.subtleFill(0.08), lineWidth: 0.5)
                     )
             } else if let iconURL = resolvedIconURL, let url = URL(string: iconURL) {
                 ResourceImage(
@@ -1873,11 +1873,11 @@ struct DownloadCardView: SwiftUI.View {
                 .frame(width: 52, height: 52)
             } else {
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(.systemGray5))
+                    .fill(themeManager.fillSecondary)
                     .overlay(
                         Image(systemName: "app.fill")
                             .font(.system(size: 20))
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                     )
                     .frame(width: 52, height: 52)
             }
@@ -1888,23 +1888,23 @@ struct DownloadCardView: SwiftUI.View {
         VStack(alignment: .leading, spacing: 2) {
             Text(request.package.name)
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundColor(.primary)
+                .foregroundColor(themeManager.textPrimary)
                 .lineLimit(1)
 
             Text(request.package.bundleIdentifier)
                 .font(.system(size: 12))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
                 .lineLimit(1)
 
             Text(String(format: "version_x".localized, request.version))
                 .font(.system(size: 12))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
                 .lineLimit(1)
 
             if let fileSizeText {
                 Text(String(format: "file_size_x".localized, fileSizeText))
                     .font(.system(size: 11))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
                     .lineLimit(1)
             }
         }
@@ -2203,13 +2203,13 @@ struct DownloadCardView: SwiftUI.View {
 
                 Text("file_saved_to".localized)
                     .font(.system(size: 12))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
             }
 
             HStack(alignment: .top, spacing: 6) {
                 Text(request.localFilePath ?? "unknown_path".localized)
                     .font(.system(size: 11))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
@@ -2245,7 +2245,7 @@ struct DownloadCardView: SwiftUI.View {
 
             Text(installationMessage)
                 .font(.system(size: 11))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 4)
@@ -2585,13 +2585,10 @@ private func delistedBundleIdentifier(trackId: Int) async -> String {
         )) ?? []
 
         for ipa in ipaFiles where ipa.pathExtension.lowercased() == "ipa" {
-            guard let mapped = try? Data(contentsOf: ipa, options: .alwaysMapped),
-                  let eocd = FastZipArchive.findEndOfCentralDirectory(in: mapped),
-                  let entries = try? FastZipArchive.readCentralDirectory(from: mapped, eocd: eocd)
-            else { continue }
+            guard let reader = ZipReader(url: ipa) else { continue }
 
-            guard let metadataEntry = entries.first(where: { $0.filename == "iTunesMetadata.plist" }),
-                  let metadataData = try? FastZipArchive.extractSingleEntry(from: mapped, entry: metadataEntry),
+            guard let metadataEntry = reader.entry(named: "iTunesMetadata.plist"),
+                  let metadataData = reader.data(for: metadataEntry),
                   let metadata = try? PropertyListSerialization.propertyList(
                       from: metadataData, format: nil
                   ) as? [String: Any],
@@ -2600,10 +2597,10 @@ private func delistedBundleIdentifier(trackId: Int) async -> String {
                       ((metadata["trackId"] as? String) == String(trackId))
             else { continue }
 
-            guard let infoEntry = entries.first(where: {
+            guard let infoEntry = reader.entries.first(where: {
                 $0.filename.hasPrefix("Payload/") && $0.filename.hasSuffix(".app/Info.plist")
             }),
-                  let infoData = try? FastZipArchive.extractSingleEntry(from: mapped, entry: infoEntry),
+                  let infoData = reader.data(for: infoEntry),
                   let info = try? PropertyListSerialization.propertyList(
                       from: infoData, format: nil
                   ) as? [String: Any],
@@ -2625,13 +2622,11 @@ private struct IPAInstallMetadata {
 }
 
 private func readIPAInfo(at path: String) -> IPAInstallMetadata? {
-    guard let data = try? Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped),
-          let eocd = FastZipArchive.findEndOfCentralDirectory(in: data),
-          let entries = try? FastZipArchive.readCentralDirectory(from: data, eocd: eocd),
-          let infoEntry = entries.first(where: {
+    guard let reader = ZipReader(url: URL(fileURLWithPath: path)),
+          let infoEntry = reader.entries.first(where: {
               $0.filename.hasPrefix("Payload/") && $0.filename.hasSuffix(".app/Info.plist")
           }),
-          let infoData = try? FastZipArchive.extractSingleEntry(from: data, entry: infoEntry),
+          let infoData = reader.data(for: infoEntry),
           let info = try? PropertyListSerialization.propertyList(from: infoData, format: nil) as? [String: Any],
           let bundleIdentifier = info["CFBundleIdentifier"] as? String,
           !bundleIdentifier.isEmpty

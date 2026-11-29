@@ -68,17 +68,17 @@ struct SourceBrowserView: View {
                     ForEach(0..<6, id: \.self) { index in
                         HStack(spacing: 12) {
                             RoundedRectangle(cornerRadius: 6)
-                                .fill(Color.primary.opacity(0.08))
+                                .fill(themeManager.subtleFill(0.08))
                                 .frame(width: 22, height: 22)
 
                             RoundedRectangle(cornerRadius: 5)
-                                .fill(Color.primary.opacity(0.08))
+                                .fill(themeManager.subtleFill(0.08))
                                 .frame(width: [136, 92, 156, 108, 76, 122][index], height: 13)
 
                             Spacer(minLength: 0)
 
                             RoundedRectangle(cornerRadius: 5)
-                                .fill(Color.primary.opacity(0.08))
+                                .fill(themeManager.subtleFill(0.08))
                                 .frame(width: 44, height: 10)
                         }
                     }
@@ -90,11 +90,11 @@ struct SourceBrowserView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "exclamationmark.triangle")
                         .font(.system(size: 22, weight: .medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
 
                     Text(message)
                         .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .multilineTextAlignment(.center)
 
                     Button {
@@ -116,7 +116,7 @@ struct SourceBrowserView: View {
                 if entries.isEmpty {
                     Text("source_browser_empty_dir".localized)
                         .font(.system(size: 14))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                 } else {
@@ -124,7 +124,7 @@ struct SourceBrowserView: View {
                         HStack(spacing: 8) {
                             Image(systemName: "magnifyingglass")
                                 .font(.system(size: 13))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(themeManager.textSecondary)
                             TextField("source_browser_filter".localized, text: $filter)
                                 .font(.system(size: 14))
                                 .textInputAutocapitalization(.never)
@@ -174,7 +174,7 @@ struct SourceBrowserView: View {
 
             Text(entry.name)
                 .font(.system(size: 15))
-                .foregroundColor(.primary)
+                .foregroundColor(themeManager.textPrimary)
                 .lineLimit(1)
                 .truncationMode(.middle)
 
@@ -183,7 +183,7 @@ struct SourceBrowserView: View {
             if !entry.isDirectory {
                 Text(service.formattedSize(entry.size))
                     .font(.system(size: 12, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
         }
         .padding(.vertical, 3)

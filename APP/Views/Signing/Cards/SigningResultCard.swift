@@ -4,6 +4,7 @@ struct SigningResultCard: SwiftUI.View {
     let output: URL
     let onShare: () -> Void
     let onInstall: () -> Void
+    @EnvironmentObject private var themeManager: ThemeManager
 
     private var info: SigningIPAInfo? {
         try? SigningIPAInfo.read(url: output)
@@ -28,7 +29,7 @@ struct SigningResultCard: SwiftUI.View {
                 Spacer()
                 Text(info?.sizeText ?? "")
                     .font(.system(size: 8.5, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
 
             if let info {
@@ -76,12 +77,12 @@ struct SigningResultCard: SwiftUI.View {
         }
         .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
+            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                .fill(themeManager.surfacePrimary)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(isSelf ? Color.red.opacity(0.25) : Color.primary.opacity(0.06), lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                .strokeBorder(isSelf ? Color.red.opacity(0.25) : themeManager.subtleFill(0.06), lineWidth: 0.5)
         )
     }
 
@@ -89,7 +90,7 @@ struct SigningResultCard: SwiftUI.View {
         HStack(spacing: 3) {
             Text(title)
                 .font(.system(size: 7.5))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
             Text(value)
                 .font(.system(size: 8.5, weight: .semibold, design: .monospaced))
                 .foregroundStyle(color)
@@ -98,6 +99,6 @@ struct SigningResultCard: SwiftUI.View {
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
-        .background(Capsule().fill(Color.primary.opacity(0.04)))
+        .background(Capsule().fill(themeManager.subtleFill(0.04)))
     }
 }

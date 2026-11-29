@@ -113,7 +113,7 @@ struct LaunchScreenView: View {
 
     var body: some View {
         ZStack {
-            themeManager.backgroundColor
+            (themeManager.isDarkMode ? Color.black : Color.white)
                 .ignoresSafeArea()
 
             Image("AppLogo")
@@ -131,6 +131,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         AppCache.configure()
+        AppImagePipeline.install()
         DispatchQueue.global(qos: .utility).async {
             Task { @MainActor in
                 AnalyticsManager.shared.addProvider(ConsoleAnalyticsProvider())

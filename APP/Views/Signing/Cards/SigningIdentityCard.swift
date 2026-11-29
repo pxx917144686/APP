@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SigningIdentityCard: SwiftUI.View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let certificate: SigningCertificate?
     let profile: SigningProfile?
     let certificates: [SigningCertificate]
@@ -113,7 +114,7 @@ struct SigningIdentityCard: SwiftUI.View {
         .padding(11)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.primary.opacity(colorScheme == .dark ? 0.05 : 0.03))
+                .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
         )
     }
 

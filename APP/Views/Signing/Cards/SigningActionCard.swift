@@ -27,7 +27,7 @@ struct SigningActionCard: SwiftUI.View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
                         .fill(
                             LinearGradient(
                                 colors: canSign || isRunning

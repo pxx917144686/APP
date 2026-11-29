@@ -8,7 +8,7 @@ public enum TFBundleName {
     }
 
     public static func resolve(ipa: URL, language: String? = nil) -> Resolution? {
-        guard let archive = try? ZipReader(url: ipa) else { return nil }
+        guard let archive = ZipReader(url: ipa) else { return nil }
         let lang = language ?? Locale.preferredLanguages.first ?? "en"
         let short = String(lang.split(separator: "-").first ?? "en")
 

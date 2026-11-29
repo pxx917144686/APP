@@ -1,4 +1,5 @@
 import Foundation
+import MachOKit
 
 enum AppGroupDiagnostics {
 
@@ -110,65 +111,21 @@ enum AppGroupDiagnostics {
 
     private static func machOEntitlements() -> [String: Any]? {
         guard let exe = Bundle.main.executableURL,
-              let handle = try? FileHandle(forReadingFrom: exe) else { return nil }
-        defer { try? handle.close() }
+              let machO = MachOBinary.slices(url: exe).first else { return nil }
 
-        guard let head = try? handle.read(upToCount: 32), head.count >= 32 else { return nil }
-        let rawMagic = head.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
-
-        var sliceOffset: UInt64 = 0
-        var header = head
-
-        if rawMagic == 0xBEBAFECA {
-            let count = head.withUnsafeBytes {
-                $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self)
-            }.byteSwapped
-            guard count > 0, count < 16 else { return nil }
-
-            let offset = head.withUnsafeBytes {
-                $0.loadUnaligned(fromByteOffset: 16, as: UInt32.self)
-            }.byteSwapped
-            sliceOffset = UInt64(offset)
-
-            guard (try? handle.seek(toOffset: sliceOffset)) != nil,
-                  let sliceHead = try? handle.read(upToCount: 32),
-                  sliceHead.count >= 32 else { return nil }
-            header = sliceHead
+        for command in machO.loadCommands {
+            guard case .codeSignature(let info) = command else { continue }
+            let offset = UInt64(machO.headerStartOffset + Int(info.layout.dataoff))
+            let size = UInt64(info.layout.datasize)
+            guard offset > 0, size > 0,
+                  let handle = try? FileHandle(forReadingFrom: exe) else { return nil }
+            defer { try? handle.close() }
+            guard (try? handle.seek(toOffset: offset)) != nil,
+                  let blob = try? handle.read(upToCount: Int(size)),
+                  blob.count == Int(size) else { return nil }
+            return parseSuperBlob([UInt8](blob))
         }
-
-        let sliceMagic = header.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
-        guard sliceMagic == 0xFEEDFACF else { return nil }
-
-        let ncmds = header.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 16, as: UInt32.self) }
-        let sizeofcmds = header.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 20, as: UInt32.self) }
-        guard ncmds > 0, ncmds < 8192, sizeofcmds > 0, sizeofcmds < 4 << 20 else { return nil }
-
-        guard let cmds = try? handle.read(upToCount: Int(sizeofcmds)),
-              cmds.count == Int(sizeofcmds) else { return nil }
-
-        let bytes = [UInt8](cmds)
-        var dataOffset: UInt32 = 0
-        var dataSize: UInt32 = 0
-        var cursor = 0
-
-        for _ in 0..<Int(ncmds) {
-            guard cursor + 8 <= bytes.count else { break }
-            let cmd = readLE32(bytes, cursor)
-            let size = readLE32(bytes, cursor + 4)
-            guard size >= 8, cursor + Int(size) <= bytes.count else { break }
-            if cmd == 0x1D, size >= 16 {
-                dataOffset = readLE32(bytes, cursor + 8)
-                dataSize = readLE32(bytes, cursor + 12)
-            }
-            cursor += Int(size)
-        }
-
-        guard dataOffset > 0, dataSize > 0,
-              (try? handle.seek(toOffset: sliceOffset + UInt64(dataOffset))) != nil,
-              let blob = try? handle.read(upToCount: Int(dataSize)),
-              blob.count == Int(dataSize) else { return nil }
-
-        return parseSuperBlob([UInt8](blob))
+        return nil
     }
 
     private static func parseSuperBlob(_ bytes: [UInt8]) -> [String: Any]? {

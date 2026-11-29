@@ -43,9 +43,9 @@ struct DecryptConsoleView: SwiftUI.View {
         }
         .padding(12)
         .background(cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .strokeBorder(
                     LinearGradient(
                         colors: [accentColor.opacity(0.45), accentColor.opacity(0.10), Color.white.opacity(0.04)],
@@ -56,7 +56,7 @@ struct DecryptConsoleView: SwiftUI.View {
                 )
         )
         .shadow(color: accentColor.opacity(outcome == .running ? 0.22 : 0.12), radius: 18, x: 0, y: 8)
-        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
         .onTapGesture { }
         .onAppear {
             withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) {
@@ -567,7 +567,7 @@ struct DecryptConsoleView: SwiftUI.View {
 
     private var cardBackground: some SwiftUI.View {
         ZStack {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .fill(
                     LinearGradient(
                         colors: colorScheme == .dark

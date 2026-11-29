@@ -33,20 +33,33 @@ extension Color {
 
     func toHex() -> String {
         let uic = UIColor(self)
+        var r: CGFloat = 0
+        var g: CGFloat = 0
+        var b: CGFloat = 0
+        var a: CGFloat = 1
+        if uic.getRed(&r, green: &g, blue: &b, alpha: &a) {
+            let red = lroundf(Float(r) * 255)
+            let green = lroundf(Float(g) * 255)
+            let blue = lroundf(Float(b) * 255)
+            if a < 0.999 {
+                return String(format: "#%02lX%02lX%02lX%02lX", red, green, blue, lroundf(Float(a) * 255))
+            }
+            return String(format: "#%02lX%02lX%02lX", red, green, blue)
+        }
         guard let components = uic.cgColor.components, components.count >= 3 else {
             return "#000000"
         }
-        let r = Float(components[0])
-        let g = Float(components[1])
-        let b = Float(components[2])
-        var a = Float(1.0)
+        let cr = Float(components[0])
+        let cg = Float(components[1])
+        let cb = Float(components[2])
+        var ca = Float(1.0)
         if components.count >= 4 {
-            a = Float(components[3])
+            ca = Float(components[3])
         }
-        if a != Float(1.0) {
-            return String(format: "#%02lX%02lX%02lX%02lX", lroundf(r * 255), lroundf(g * 255), lroundf(b * 255), lroundf(a * 255))
+        if ca != Float(1.0) {
+            return String(format: "#%02lX%02lX%02lX%02lX", lroundf(cr * 255), lroundf(cg * 255), lroundf(cb * 255), lroundf(ca * 255))
         } else {
-            return String(format: "#%02lX%02lX%02lX", lroundf(r * 255), lroundf(g * 255), lroundf(b * 255))
+            return String(format: "#%02lX%02lX%02lX", lroundf(cr * 255), lroundf(cg * 255), lroundf(cb * 255))
         }
     }
 }

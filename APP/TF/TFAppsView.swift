@@ -344,6 +344,7 @@ struct TFAppsView: View {
     @Binding var webState: WebState?
     @StateObject private var viewModel = WebStateViewModel()
     @State private var hasCachedContent = false
+    @EnvironmentObject private var themeManager: ThemeManager
     private let url = WebCacheManager.appsURL
 
     var body: some View {
@@ -383,7 +384,7 @@ struct TFAppsView: View {
                                         .padding(.top, 16)
                                 }
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .background(Color(.systemBackground).opacity(0.9))
+                                .background(themeManager.backgroundPrimary.opacity(0.9))
                             }
                         }
                     )

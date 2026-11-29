@@ -1,3 +1,4 @@
+import MarkdownUI
 import SwiftUI
 import UIKit
 
@@ -61,7 +62,7 @@ struct UpdateSheet: View {
     }
 
     private var headerCard: some View {
-        GlassSurface(cornerRadius: 18, blur: 18, saturation: 1.7, tintOpacity: 0.08) {
+        GlassSurface(cornerRadius: AppCorner.r(18), blur: 18, saturation: 1.7, tintOpacity: 0.08) {
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -83,7 +84,7 @@ struct UpdateSheet: View {
                         .font(.system(size: 22, weight: .bold, design: .rounded))
                     Text("update_current_version".localized(checker.currentVersion))
                         .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                 }
 
                 Spacer(minLength: 4)
@@ -98,7 +99,7 @@ struct UpdateSheet: View {
                     if let asset {
                         Text(DownloadByteFormatter.file.string(fromByteCount: asset.size))
                             .font(.system(size: 10, design: .monospaced))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(themeManager.textSecondary)
                     }
                 }
             }
@@ -110,17 +111,16 @@ struct UpdateSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("update_changelog".localized)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
 
             ForEach(displayedReleases) { release in
                 VStack(alignment: .leading, spacing: 8) {
                     Text("v\(release.version)")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
 
-                    if let text = changelogText(release.body) {
-                        Text(text)
-                            .font(.system(size: 13))
-                            .foregroundStyle(.secondary)
+                    if let text = changelogBody(release.body) {
+                        Markdown(text)
+                            .markdownTheme(.changelog(accent: accent))
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text("update_no_notes".localized)
@@ -130,15 +130,15 @@ struct UpdateSheet: View {
                 }
 
                 if release.id != displayedReleases.last?.id {
-                    Divider().opacity(0.4)
+                    Divider().overlay(themeManager.borderSecondary).opacity(0.4)
                 }
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.primary.opacity(0.05))
+            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
+                .fill(themeManager.subtleFill(0.05))
         )
     }
 
@@ -164,7 +164,7 @@ struct UpdateSheet: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
                 .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
                         .fill(accent)
                 )
             }
@@ -180,7 +180,7 @@ struct UpdateSheet: View {
             } else {
                 Text(hintText)
                     .font(.system(size: 10.5))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -190,7 +190,7 @@ struct UpdateSheet: View {
             } label: {
                 Text("update_view_github".localized)
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeManager.textSecondary)
             }
             .buttonStyle(.plain)
         }
@@ -257,32 +257,41 @@ struct UpdateSheet: View {
                 checker.openReleasesPage()
                 return
             }
-            if let base = localBaseIPA {
+            let version = latest?.version ?? "latest"
+            if let base = localBaseIPA,
+               let delta = checker.deltaAssets(from: checker.currentVersion, to: version),
+               delta.blob.size > 0,
+               delta.blob.size < asset.size * 6 / 10 {
+                downloader.startPatch(
+                    baseURL: base,
+                    manifestURL: delta.manifest.browserDownloadURL,
+                    blobURL: delta.blob.browserDownloadURL,
+                    blobSize: delta.blob.size,
+                    newURL: asset.browserDownloadURL,
+                    newSize: asset.size,
+                    version: version
+                )
+            } else if let base = localBaseIPA {
                 downloader.startIncremental(
                     newURL: asset.browserDownloadURL,
                     newSize: asset.size,
-                    version: latest?.version ?? "latest",
+                    version: version,
                     baseURL: base
                 )
             } else {
-                downloader.start(url: asset.browserDownloadURL, version: latest?.version ?? "latest")
+                downloader.start(url: asset.browserDownloadURL, version: version)
             }
         }
     }
 
-    private func changelogText(_ raw: String?) -> AttributedString? {
+    private func changelogBody(_ raw: String?) -> String? {
         guard var text = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else {
             return nil
         }
         text = text.replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
         text = text.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
-        let lines = text
-            .components(separatedBy: .newlines)
-            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("```") }
-        text = lines.joined(separator: "\n")
         text = text.replacingOccurrences(of: "\n{3,}", with: "\n\n", options: .regularExpression)
         text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return nil }
-        return try? AttributedString(markdown: text)
+        return text.isEmpty ? nil : text
     }
 }

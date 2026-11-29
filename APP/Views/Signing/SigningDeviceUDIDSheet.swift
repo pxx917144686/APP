@@ -77,12 +77,12 @@ struct SigningDeviceUDIDSheet: View {
                 if let profile {
                     Text(profile.displayName)
                         .font(.system(size: 9, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Text(String(format: "sign_device_count".localized, profileDevices.count))
                         .font(.system(size: 9, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(themeManager.textSecondary)
                 }
             }
             Spacer(minLength: 0)
@@ -102,7 +102,7 @@ struct SigningDeviceUDIDSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("sign_device_udid".localized)
                 .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
 
             TextField("sign_device_udid_placeholder".localized, text: $deviceUDID)
                 .font(.system(size: 11, design: .monospaced))
@@ -111,7 +111,7 @@ struct SigningDeviceUDIDSheet: View {
                 .padding(10)
                 .background(
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(Color.primary.opacity(0.05))
+                        .fill(themeManager.subtleFill(0.05))
                 )
 
             HStack(spacing: 9) {
@@ -156,7 +156,7 @@ struct SigningDeviceUDIDSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("sign_device_service".localized)
                 .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
             TextField("https://udid.my/", text: $serviceURL)
                 .font(.system(size: 9.5, design: .monospaced))
                 .textInputAutocapitalization(.never)
@@ -165,7 +165,7 @@ struct SigningDeviceUDIDSheet: View {
                 .padding(9)
                 .background(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Color.primary.opacity(0.04))
+                        .fill(themeManager.subtleFill(0.04))
                 )
             Text("sign_device_service_hint".localized)
                 .font(.system(size: 8.5))
@@ -185,7 +185,7 @@ struct SigningDeviceUDIDSheet: View {
                 .font(.system(size: 11, weight: .bold))
             Text("sign_device_help".localized)
                 .font(.system(size: 9.5))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text("sign_device_privacy".localized)
                 .font(.system(size: 8.5))

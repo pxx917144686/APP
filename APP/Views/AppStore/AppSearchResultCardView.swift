@@ -63,17 +63,17 @@ struct AppSearchResultCardView: View {
                     url: url,
                     pointSize: CGSize(width: 64, height: 64),
                     contentMode: .fill,
-                    cornerRadius: 14,
+                    cornerRadius: AppCorner.r(14),
                     showsBorder: true
                 )
                 .frame(width: 64, height: 64)
             } else {
-                RoundedRectangle(cornerRadius: 14)
-                    .fill(Color(.systemGray6))
+                RoundedRectangle(cornerRadius: AppCorner.r(14))
+                    .fill(themeManager.fillTertiary)
                     .overlay(
                         Image(systemName: "app.fill")
                             .font(.system(size: 24))
-                            .foregroundColor(.secondary)
+                            .foregroundColor(themeManager.textSecondary)
                     )
                     .frame(width: 64, height: 64)
             }
@@ -85,7 +85,7 @@ struct AppSearchResultCardView: View {
             if let genre = app.primaryGenreName {
                 Text(genre.uppercased())
                     .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
                     .lineLimit(1)
             } else {
                 Text(" ")
@@ -95,13 +95,13 @@ struct AppSearchResultCardView: View {
 
             Text(app.name)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundColor(.primary)
+                .foregroundColor(themeManager.textPrimary)
                 .lineLimit(1)
 
             if let developer = app.artistName {
                 Text(developer)
                     .font(.system(size: 15))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(themeManager.textSecondary)
                     .lineLimit(1)
             } else {
                 Text(" ")
@@ -131,7 +131,7 @@ struct AppSearchResultCardView: View {
 
             Text(ratingText)
                 .font(.system(size: 12))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
 
             Text("·")
                 .font(.system(size: 12))
@@ -139,7 +139,7 @@ struct AppSearchResultCardView: View {
 
             Text(ratingCountText)
                 .font(.system(size: 12))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
         }
     }
 
@@ -191,7 +191,7 @@ struct AppSearchResultCardView: View {
                 .foregroundColor(isOwned ? .green : .secondary)
             Text(isOwned ? "status_owned".localized : "status_not_owned".localized)
                 .font(.system(size: 10, weight: .medium))
-                .foregroundColor(.secondary)
+                .foregroundColor(themeManager.textSecondary)
         }
     }
 
@@ -205,6 +205,8 @@ struct AppSearchResultCardView: View {
                         if let url = URL(string: screenshotURL) {
                             ArtworkView(
                                 url: url,
+                                pointSize: CGSize(width: screenshotWidth, height: screenshotHeight),
+                                placeholderColor: .clear,
                                 contentMode: .fit,
                                 cornerRadius: 12,
                                 showsBorder: true,
@@ -215,7 +217,6 @@ struct AppSearchResultCardView: View {
                                 width: screenshotWidth,
                                 height: screenshotHeight
                             )
-                            .background(Color(.systemGray6))
                             .clipped()
                         }
                     }

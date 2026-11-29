@@ -46,11 +46,11 @@ struct AddAccountView: View {
                                 VStack(spacing: 8) {
                                     Text("apple_id".localized)
                                         .font(.system(size: 34, weight: .bold))
-                                        .foregroundColor(.primary)
+                                        .foregroundColor(themeManager.textPrimary)
 
                                     Text("login_your_account".localized)
                                         .font(.subheadline)
-                                        .foregroundColor(.secondary)
+                                        .foregroundColor(themeManager.textSecondary)
                                 }
                             }
                             .padding(.top, 24)
@@ -59,7 +59,7 @@ struct AddAccountView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("apple_id".localized)
                                     .font(.headline)
-                                    .foregroundColor(.primary)
+                                    .foregroundColor(themeManager.textPrimary)
                                 AppleLoginTextField(
                                     text: $email,
                                     placeholder: NSLocalizedString("enter_apple_id", comment: ""),
@@ -80,7 +80,7 @@ struct AddAccountView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("password".localized)
                                     .font(.headline)
-                                    .foregroundColor(.primary)
+                                    .foregroundColor(themeManager.textPrimary)
                                 ZStack(alignment: .trailing) {
                                     AppleLoginTextField(
                                         text: $password,
@@ -107,7 +107,7 @@ struct AddAccountView: View {
                                     Button(action: { showPassword.toggle() }) {
                                         Image(systemName: showPassword ? "eye.slash.fill" : "eye.fill")
                                             .font(.system(size: 17, weight: .medium))
-                                            .foregroundColor(.secondary)
+                                            .foregroundColor(themeManager.textSecondary)
                                             .frame(width: 44, height: 52)
                                             .contentShape(Rectangle())
                                     }
@@ -123,7 +123,7 @@ struct AddAccountView: View {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text("two_factor_code".localized)
                                         .font(.headline)
-                                        .foregroundColor(.primary)
+                                        .foregroundColor(themeManager.textPrimary)
                                     AppleLoginTextField(
                                         text: $code,
                                         placeholder: NSLocalizedString("enter_6digit_code", comment: ""),
@@ -151,7 +151,7 @@ struct AddAccountView: View {
                                     .id(codeTag)
                                     Text("check_trusted_device".localized)
                                         .font(.caption)
-                                        .foregroundColor(.secondary)
+                                        .foregroundColor(themeManager.textSecondary)
                                 }
                                 .padding(.horizontal, 24)
                                 .padding(.bottom, 32)
@@ -194,7 +194,7 @@ struct AddAccountView: View {
                                             .font(.system(size: 15))
                                         Text(infoMessage)
                                             .font(.subheadline)
-                                            .foregroundColor(.primary)
+                                            .foregroundColor(themeManager.textPrimary)
                                             .multilineTextAlignment(.leading)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
@@ -234,7 +234,7 @@ struct AddAccountView: View {
                         focusTag = nil
                         dismiss()
                     }
-                    .foregroundColor(.primary)
+                    .foregroundColor(themeManager.textPrimary)
                 }
             }
             .onAppear {

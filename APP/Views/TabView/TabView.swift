@@ -124,6 +124,12 @@ struct TabbarView: View {
         .onChange(of: tabBarStyleManager.currentStyle) { _, _ in
             updateTabBarAppearance()
         }
+        .onChange(of: themeManager.useCustomBackground) { _, _ in
+            updateTabBarAppearance()
+        }
+        .onChange(of: themeManager.liquidGlassEnabled) { _, _ in
+            updateTabBarAppearance()
+        }
     }
 
     private var systemTabView: some View {
@@ -301,7 +307,7 @@ struct TabbarView: View {
             appearance.backgroundImage = UIImage()
             UITabBar.appearance().isHidden = true
         } else {
-            if themeManager.liquidGlassEnabled {
+            if themeManager.liquidGlassEnabled || themeManager.useCustomBackground {
                 appearance.configureWithTransparentBackground()
                 appearance.backgroundColor = .clear
                 appearance.shadowImage = UIImage()

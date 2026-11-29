@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SigningHistoryCard: SwiftUI.View {
+    @EnvironmentObject private var themeManager: ThemeManager
     let records: [SigningHistoryRecord]
     let accent: Color
     let colorScheme: ColorScheme
@@ -55,7 +56,7 @@ struct SigningHistoryCard: SwiftUI.View {
                             .padding(7)
                             .background(
                                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .fill(Color.primary.opacity(0.03))
+                                    .fill(themeManager.subtleFill(0.03))
                             )
                         }
                         .buttonStyle(.plain)

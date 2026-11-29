@@ -72,6 +72,7 @@ extension AppIconView {
 struct AppIconView: View {
 	@Binding var currentIcon: String?
 	@State private var showingSuccess = false
+	@EnvironmentObject private var themeManager: ThemeManager
 
 	var allIcons: [AltIcon] {
 		AppIconView.getAllIconsFromFolder()
@@ -138,12 +139,12 @@ extension AppIconView {
 							.appIconStyle()
 					} else {
 						RoundedRectangle(cornerRadius: 13)
-							.fill(Color(.systemGray5))
+							.fill(themeManager.fillSecondary)
 							.frame(width: 64, height: 64)
 							.overlay(
 								Image(systemName: "app.fill")
 									.font(.system(size: 30))
-									.foregroundColor(.secondary)
+									.foregroundColor(themeManager.textSecondary)
 							)
 							.padding(8)
 					}
