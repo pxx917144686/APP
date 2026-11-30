@@ -125,10 +125,10 @@ public enum TFDownload {
             try? sanitized.write(to: root.appendingPathComponent("metadata.json"), options: .atomic)
         }
         let text = String(decoding: metadataData, as: UTF8.self)
-        log("install: metadata has "
-            + (text.contains("dpInfo") ? "dpInfo" : "NO dpInfo")
-            + ", " + (text.contains("packages") ? "packages" : "no packages")
-            + ", " + (text.contains("https://") ? "url" : "no url"))
+        let dpInfoFlag = text.contains("dpInfo") ? "dpInfo" : "NO dpInfo"
+        let packagesFlag = text.contains("packages") ? "packages" : "no packages"
+        let urlFlag = text.contains("https://") ? "url" : "no url"
+        log("install: metadata has " + dpInfoFlag + ", " + packagesFlag + ", " + urlFlag)
         var urlString: String?
         var dpInfo: Data?
         var declaredSize: Int?
@@ -136,9 +136,10 @@ public enum TFDownload {
         guard let urlString, let url = URL(string: urlString) else {
             throw TFError.malformed("install: 元数据里没有 url")
         }
-        log("install: url host=" + (url.host ?? "-") + " dpInfo="
-            + (dpInfo.map { String($0.count) + " B" } ?? "null")
-            + " size=" + (declaredSize.map(String.init) ?? "-"))
+        let hostText = url.host ?? "-"
+        let dpInfoText = dpInfo.map { String($0.count) + " B" } ?? "null"
+        let sizeText = declaredSize.map(String.init) ?? "-"
+        log("install: url host=" + hostText + " dpInfo=" + dpInfoText + " size=" + sizeText)
 
         if handle.isPaused {
             try await handle.waitWhilePaused()
