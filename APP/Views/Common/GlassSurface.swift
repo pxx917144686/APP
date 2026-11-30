@@ -113,14 +113,13 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
     var body: some View {
         ZStack {
             veil
-            sheen
+            surfaceSheen
             if style == .glossy || style == nil {
                 specular
             }
             if style == .water {
                 innerGlow
             }
-            shade
             if showsRim {
                 innerRim
                 rim
@@ -147,13 +146,15 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
         }
     }
 
-    private var sheen: some View {
+    private var surfaceSheen: some View {
         shape.fill(
             LinearGradient(
                 stops: [
                     .init(color: Color.white.opacity(skin.sheen * intensity), location: 0),
                     .init(color: Color.white.opacity(skin.sheen * 0.34 * intensity), location: 0.16),
-                    .init(color: Color.clear, location: 0.40)
+                    .init(color: Color.clear, location: 0.40),
+                    .init(color: Color.clear, location: 0.55),
+                    .init(color: shadeColor.opacity(skin.shade * intensity), location: 1)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -171,19 +172,6 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
-            )
-        )
-    }
-
-    private var shade: some View {
-        shape.fill(
-            LinearGradient(
-                stops: [
-                    .init(color: Color.clear, location: 0.55),
-                    .init(color: shadeColor.opacity(skin.shade * intensity), location: 1)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
             )
         )
     }

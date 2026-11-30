@@ -232,19 +232,22 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
 
     private func solidSurface(_ content: Content) -> some View {
         content
-            .background { shape.fill(staticFill) }
+            .background {
+                shape
+                    .fill(staticFill)
+                    .shadow(
+                        color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity * 0.8),
+                        radius: flat ? 0 : skin.shadowRadius,
+                        x: 0,
+                        y: flat ? 0 : skin.shadowY
+                    )
+            }
             .overlay {
                 if !flat {
                     GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle)
                 }
             }
             .overlay(themedBorder)
-            .shadow(
-                color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity * 0.8),
-                radius: flat ? 0 : skin.shadowRadius,
-                x: 0,
-                y: flat ? 0 : skin.shadowY
-            )
     }
 
     func body(content: Content) -> some View {
