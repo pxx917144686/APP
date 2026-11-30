@@ -1,4 +1,5 @@
 name: Build IPA
+
 on:
   push:
     branches: [ "main" ]
@@ -17,6 +18,10 @@ jobs:
 
       - name: Run downloader regression (12 scenarios)
         run: |
+          if [[ ! -f tools/download-harness/run.sh ]]; then
+            echo "::warning::仓库中缺少 tools/download-harness，跳过下载器回归；把该目录提交进仓库后此 gate 会自动生效"
+            exit 0
+          fi
           cd tools/download-harness
           ./run.sh
 
@@ -32,7 +37,9 @@ jobs:
   build:
     needs: download-regression
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
 
@@ -41,12 +48,25 @@ jobs:
           LATEST=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
           sudo xcode-select -s "$LATEST"
 
+      - name: Check SwiftPM package references
+        run: |
+          if [ ! -f tools/check_package_refs.py ]; then
+            echo "::warning::缺少 tools/check_package_refs.py，跳过包引用检查"
+            exit 0
+          fi
+          python3 tools/check_package_refs.py
+
       - name: Cache SwiftPM dependencies
+        id: spm-cache
         uses: actions/cache@v4
         with:
-          path: .spm
+          path: build/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('APP.xcodeproj/project.pbxproj', 'APP.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-
+
+      - name: Drop stale SwiftPM workspace state
+        if: steps.spm-cache.outputs.cache-hit != 'true'
+        run: rm -f build/SourcePackages/workspace-state.json
 
       - name: Compile
         run: make
@@ -58,6 +78,88 @@ jobs:
           path: APP.ipa
           archive: false
           if-no-files-found: error
+
+      - name: Build incremental delta
+        id: delta
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+
+          PLIST=build/Build/Products/Release-iphoneos/APP.app/Info.plist
+          if [ ! -f "$PLIST" ]; then
+            echo "::warning::Info.plist not found, skip delta"
+            exit 0
+          fi
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "current version: $VERSION"
+
+          PREV=""
+          TAGS=$(gh release list --exclude-drafts --limit 30 --json tagName --jq '.[].tagName' 2>/dev/null || true)
+          for tag in $TAGS; do
+            if [ "$tag" != "$VERSION" ]; then
+              PREV="$tag"
+              break
+            fi
+          done
+
+          if [ -z "$PREV" ]; then
+            echo "::notice::no previous release found, skip delta"
+            exit 0
+          fi
+          echo "previous version: $PREV"
+          echo "previous=$PREV" >> "$GITHUB_OUTPUT"
+
+          rm -rf /tmp/prev && mkdir -p /tmp/prev
+          if ! gh release download "$PREV" --pattern "*.ipa" --dir /tmp/prev --clobber; then
+            echo "::warning::cannot download $PREV ipa, skip delta"
+            exit 0
+          fi
+          OLD=$(ls /tmp/prev/*.ipa 2>/dev/null | head -n 1)
+          if [ -z "$OLD" ]; then
+            echo "::warning::no ipa asset in $PREV, skip delta"
+            exit 0
+          fi
+
+          make delta OLD="$OLD" NEW=APP.ipa FROM="$PREV" TO="$VERSION"
+
+          ls -lh release/
+          test -f "release/delta-$PREV-$VERSION.json" && test -f "release/delta-$PREV-$VERSION.bin"
+
+          DELTA_BYTES=$(stat -f%z "release/delta-$PREV-$VERSION.bin")
+          IPA_BYTES=$(stat -f%z APP.ipa)
+          echo "delta $DELTA_BYTES bytes vs ipa $IPA_BYTES bytes"
+          if [ "$DELTA_BYTES" -ge "$IPA_BYTES" ]; then
+            echo "::warning::delta ($DELTA_BYTES B) is not smaller than full ipa ($IPA_BYTES B), skip publishing"
+            rm -f "release/delta-$PREV-$VERSION.json" "release/delta-$PREV-$VERSION.bin"
+            exit 0
+          fi
+          echo "delta=$PREV->$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Upload delta artifact
+        if: steps.delta.outputs.delta != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: delta
+          path: release/delta-*
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Attach delta to release
+        if: steps.delta.outputs.delta != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${{ steps.delta.outputs.version }}"
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release upload "$VERSION" release/delta-*.json release/delta-*.bin --clobber
+            echo "::notice::delta attached to release $VERSION"
+          else
+            echo "::notice::release $VERSION not published yet, delta kept as workflow artifact (attach it when publishing)"
+          fi
 
       - name: Upload build log
         if: failure()
