@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "Mekaaninen";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "HDR-väri";
+"hdr_color_hint" = "Taustan hehku kirkkaampi kuin tavallinen valkoinen HDR-näytöillä (vaatii laitteistokiihdytyksen)";
+"hdr_color_unavailable" = "Nykyinen näyttö tai renderöintitila ei tue HDR:ää";

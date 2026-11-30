@@ -12,7 +12,9 @@ struct LiquidGlassBackdrop: View {
             Rectangle()
                 .fill(baseColor)
 
-            if let style = themeManager.glassStyle {
+            if usesMetalBackdrop {
+                metalBackdrop
+            } else if let style = themeManager.glassStyle {
                 GlassBackdropLayer(style: style, animated: animated)
                     .environmentObject(themeManager)
             } else {
@@ -22,6 +24,53 @@ struct LiquidGlassBackdrop: View {
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private var usesMetalBackdrop: Bool {
+        themeManager.graphicsAcceleration && MetalBackdropSupport.isBackdropAccelerationAvailable
+    }
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var hasGlassStyle: Bool { themeManager.glassStyle != nil }
+
+    private var metalBackdrop: some View {
+        ZStack {
+            MetalBackdropView(
+                baseColor: baseColor,
+                accentColor: themeManager.accentColor,
+                cloudColor: isDark ? Color(hex: "#1E5E86") : Color(hex: "#A8CBE2"),
+                depthTop: depthTopColor,
+                depthBottom: depthBottomColor,
+                shadeColor: shadeColor,
+                strength: themeManager.glassStyle?.backdropOpacity(dark: isDark) ?? 0,
+                sheen: themeManager.glassStyle?.backdropSheen(dark: isDark) ?? 0,
+                depthMid: hasGlassStyle ? 0.38 : (isDark ? 0.30 : 0.34),
+                topEnd: hasGlassStyle ? 0.42 : 1,
+                shadeStart: hasGlassStyle ? 0.58 : 1,
+                hdrEnabled: themeManager.hdrColorEnabled
+            )
+
+            if let style = themeManager.glassStyle,
+               style.usesWater,
+               themeManager.waterEffectEnabled {
+                LiquidWaterLayer(paused: !animated)
+                    .environmentObject(themeManager)
+            }
+        }
+    }
+
+    private var depthTopColor: Color {
+        guard hasGlassStyle else { return Color.white.opacity(isDark ? 0.045 : 0.18) }
+        return Color.white.opacity(isDark ? 0.05 : 0.22)
+    }
+
+    private var depthBottomColor: Color {
+        guard hasGlassStyle else { return Color.black.opacity(isDark ? 0.28 : 0.045) }
+        return (isDark ? Color.black : Color(hex: "#7E9AAB")).opacity(isDark ? 0.34 : 0.30)
+    }
+
+    private var shadeColor: Color {
+        (isDark ? Color.black : Color(hex: "#5F7A8A")).opacity(isDark ? 0.42 : 0.14)
     }
 
     private var baseColor: Color {
@@ -191,26 +240,26 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
         LinearGradient(colors: [skin.fillTop, skin.fillBottom], startPoint: .top, endPoint: .bottom)
     }
 
-    private var staticFill: LinearGradient {
+    private var fillColors: (top: Color, bottom: Color) {
         if themeManager.useCustomSurface || themeManager.useCustomBackground {
             let base = themeManager.surfacePrimary
-            return LinearGradient(
-                colors: [
-                    base.opacity(isGlassPreset ? 0.92 : 0.98),
-                    base.opacity(isGlassPreset ? 0.86 : 0.94)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
+            return (base.opacity(isGlassPreset ? 0.92 : 0.98), base.opacity(isGlassPreset ? 0.86 : 0.94))
         }
-        return LinearGradient(
-            colors: [
-                colorScheme == .dark ? Color.white.opacity(0.075) : Color.white.opacity(0.80),
-                colorScheme == .dark ? Color.white.opacity(0.04) : Color.white.opacity(0.62)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
+        return colorScheme == .dark
+            ? (Color.white.opacity(0.075), Color.white.opacity(0.04))
+            : (Color.white.opacity(0.80), Color.white.opacity(0.62))
+    }
+
+    private var staticFill: LinearGradient {
+        LinearGradient(colors: [fillColors.top, fillColors.bottom], startPoint: .top, endPoint: .bottom)
+    }
+
+    private var usesMetalSurface: Bool {
+        !flat && themeManager.graphicsAcceleration && MetalBackdropSupport.isCardAccelerationAvailable
+    }
+
+    private var shadeColor: Color {
+        colorScheme == .dark ? Color.black : Color(hex: "#24404F")
     }
 
     @ViewBuilder
@@ -231,23 +280,53 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
     }
 
     private func solidSurface(_ content: Content) -> some View {
-        content
-            .background {
-                shape
-                    .fill(staticFill)
-                    .shadow(
-                        color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity * 0.8),
-                        radius: flat ? 0 : skin.shadowRadius,
-                        x: 0,
-                        y: flat ? 0 : skin.shadowY
-                    )
+        Group {
+            if usesMetalSurface {
+                content
+                    .background {
+                        MetalCardSurface(
+                            fillTop: fillColors.top,
+                            fillBottom: fillColors.bottom,
+                            sheen: skin.sheen,
+                            specular: (glassStyle == .glossy || glassStyle == nil) ? skin.specular : 0,
+                            shade: skin.shade,
+                            shadeColor: shadeColor,
+                            hdrEnabled: themeManager.hdrColorEnabled
+                        )
+                    }
+                    .clipShape(shape)
+                    .background {
+                        shape
+                            .fill(staticFill)
+                            .shadow(
+                                color: shadowColor.opacity(skin.shadowOpacity * 0.8),
+                                radius: skin.shadowRadius,
+                                x: 0,
+                                y: skin.shadowY
+                            )
+                    }
+                    .overlay {
+                        GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle, rimOnly: true)
+                    }
+                    .overlay(themedBorder)
+            } else {
+                content
+                    .background {
+                        shape
+                            .fill(staticFill)
+                            .shadow(
+                                color: shadowColor.opacity(skin.shadowOpacity * 0.8),
+                                radius: skin.shadowRadius,
+                                x: 0,
+                                y: skin.shadowY
+                            )
+                    }
+                    .overlay {
+                        GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle)
+                    }
+                    .overlay(themedBorder)
             }
-            .overlay {
-                if !flat {
-                    GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle)
-                }
-            }
-            .overlay(themedBorder)
+        }
     }
 
     func body(content: Content) -> some View {

@@ -67,8 +67,8 @@ struct TestFlightDownloadView: View {
 
     private var loginPage: some View {
         ZStack(alignment: .topLeading) {
-            themeManager.backgroundColor
-                .ignoresSafeArea()
+            LiquidGlassBackdrop()
+                .environmentObject(themeManager)
 
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 0) {
@@ -286,8 +286,8 @@ struct TestFlightDownloadView: View {
 
     private var appList: some View {
         ZStack {
-            themeManager.backgroundColor
-                .ignoresSafeArea()
+            LiquidGlassBackdrop()
+                .environmentObject(themeManager)
 
             ScrollView(.vertical, showsIndicators: false) {
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -602,8 +602,8 @@ private struct TestFlightBuildsSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                themeManager.backgroundColor
-                    .ignoresSafeArea()
+                LiquidGlassBackdrop()
+                    .environmentObject(themeManager)
 
                 ScrollView {
                     VStack(spacing: 16) {

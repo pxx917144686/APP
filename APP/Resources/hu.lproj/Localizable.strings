@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "Mechanikus";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "HDR szín";
+"hdr_color_hint" = "A háttér fénye a szokásos fehérnél fényesebb HDR-kijelzőkön (hardveres gyorsítás szükséges)";
+"hdr_color_unavailable" = "A jelenlegi kijelző vagy renderelési mód nem támogatja a HDR-t";

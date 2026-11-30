@@ -81,7 +81,7 @@ struct AppSearchResultCardView: View {
     }
 
     private var appInfoView: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 5) {
             if let genre = app.primaryGenreName {
                 Text(genre.uppercased())
                     .font(.app(size: 11, weight: .medium))

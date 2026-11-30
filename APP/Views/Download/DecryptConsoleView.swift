@@ -54,8 +54,11 @@ struct DecryptConsoleView: SwiftUI.View {
             footer
         }
         .padding(12)
-        .background(cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
+        .background {
+            cardBackground
+                .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
+                .shadow(color: accentColor.opacity(outcome == .running ? 0.22 : 0.12), radius: 18, x: 0, y: 8)
+        }
         .overlay(
             RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .strokeBorder(
@@ -71,7 +74,6 @@ struct DecryptConsoleView: SwiftUI.View {
                     lineWidth: 1
                 )
         )
-        .shadow(color: accentColor.opacity(outcome == .running ? 0.22 : 0.12), radius: 18, x: 0, y: 8)
         .contentShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
         .onTapGesture { }
         .onAppear {
@@ -616,5 +618,6 @@ struct DecryptConsoleView: SwiftUI.View {
                 .blur(radius: 50)
                 .offset(x: -120, y: 120)
         }
+        .drawingGroup()
     }
 }

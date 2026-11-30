@@ -1374,3 +1374,7 @@
 
 "sound_mode_mechanical" = "기계식";
 "font_heiti" = "흑체";
+
+"hdr_color" = "HDR 색상";
+"hdr_color_hint" = "HDR 디스플레이에서 배경 광채를 일반 흰색보다 밝게 표시합니다(하드웨어 가속 필요)";
+"hdr_color_unavailable" = "현재 디스플레이 또는 렌더링 방식이 HDR을 지원하지 않습니다";

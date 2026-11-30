@@ -55,7 +55,10 @@ struct SourceFileViewerView: View {
                 content(for: file)
             }
         }
-        .background(themeManager.backgroundColor.ignoresSafeArea())
+        .background {
+            LiquidGlassBackdrop()
+                .environmentObject(themeManager)
+        }
         .navigationTitle(fileName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

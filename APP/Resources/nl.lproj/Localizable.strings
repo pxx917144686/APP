@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "Mechanisch";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "HDR-kleur";
+"hdr_color_hint" = "Achtergrond gloeit feller dan normaal wit op HDR-schermen (vereist hardwareversnelling)";
+"hdr_color_unavailable" = "Huidig scherm of weergavemodus ondersteunt geen HDR";

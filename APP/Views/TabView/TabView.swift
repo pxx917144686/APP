@@ -99,6 +99,7 @@ struct TabbarView: View {
         .onAppear {
             AnalyticsManager.shared.trackScreen(selectedTab.rawValue)
             updateTabBarAppearance()
+            themeManager.ensureInterfaceObserverInstalled()
             if let requested = router.requested {
                 router.requested = nil
                 selectedTab = requested

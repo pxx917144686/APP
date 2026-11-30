@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "यांत्रिक";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "HDR रंग";
+"hdr_color_hint" = "HDR डिस्प्ले पर सामान्य सफ़ेद से अधिक चमक (हार्डवेयर त्वरण आवश्यक)";
+"hdr_color_unavailable" = "मौजूदा डिस्प्ले या रेंडर मोड HDR का समर्थन नहीं करता";

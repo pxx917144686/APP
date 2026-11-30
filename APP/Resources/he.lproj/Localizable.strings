@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "מכני";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "צבע HDR";
+"hdr_color_hint" = "זוהר בהיר יותר מלבן רגיל במסכי HDR (דורש האצת חומרה)";
+"hdr_color_unavailable" = "המסך או מצב הרינדור הנוכחי אינם תומכים ב-HDR";

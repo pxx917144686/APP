@@ -1374,3 +1374,7 @@
 
 "sound_mode_mechanical" = "メカニカル";
 "font_heiti" = "黒体";
+
+"hdr_color" = "HDR カラー";
+"hdr_color_hint" = "HDR ディスプレイで背景の光を通常の白より明るくします（ハードウェアアクセラレーションが必要）";
+"hdr_color_unavailable" = "現在のディスプレイまたは描画方式は HDR に対応していません";

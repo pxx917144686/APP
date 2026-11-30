@@ -194,7 +194,8 @@ struct SigningHistoryView: View {
     var body: some SwiftUI.View {
         NavigationView {
             ZStack {
-                themeManager.backgroundColor.ignoresSafeArea()
+                LiquidGlassBackdrop()
+                    .environmentObject(themeManager)
 
                 if store.records.isEmpty {
                     emptyState

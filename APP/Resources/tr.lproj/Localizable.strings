@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "Mekanik";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "HDR Rengi";
+"hdr_color_hint" = "HDR ekranlarda arka plan parıltısını normal beyazdan parlak gösterir (Donanım Hızlandırma gerekir)";
+"hdr_color_unavailable" = "Mevcut ekran veya oluşturma yolu HDR desteklemiyor";

@@ -99,6 +99,7 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
     var intensity: Double = 1
     var showsRim: Bool = true
     var style: GlassStyle? = nil
+    var rimOnly: Bool = false
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -112,13 +113,15 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
 
     var body: some View {
         ZStack {
-            veil
-            surfaceSheen
-            if style == .glossy || style == nil {
-                specular
-            }
-            if style == .water {
-                innerGlow
+            if !rimOnly {
+                veil
+                surfaceSheen
+                if style == .glossy || style == nil {
+                    specular
+                }
+                if style == .water {
+                    innerGlow
+                }
             }
             if showsRim {
                 innerRim

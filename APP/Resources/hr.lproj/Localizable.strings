@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "Mehanički";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "HDR boja";
+"hdr_color_hint" = "Svjetliji sjaj od uobičajene bijele na HDR zaslonima (potrebno hardversko ubrzanje)";
+"hdr_color_unavailable" = "Trenutačni zaslon ili način iscrtavanja ne podržava HDR";

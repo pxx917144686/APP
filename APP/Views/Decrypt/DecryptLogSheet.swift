@@ -18,7 +18,8 @@ struct DecryptLogSheet: SwiftUI.View {
     var body: some SwiftUI.View {
         NavigationView {
             ZStack {
-                themeManager.backgroundColor.ignoresSafeArea()
+                LiquidGlassBackdrop()
+                    .environmentObject(themeManager)
 
                 ScrollViewReader { proxy in
                     ScrollView {

@@ -605,6 +605,15 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
+    @Published var hdrColorEnabled: Bool = {
+        if UserDefaults.standard.object(forKey: "APP.hdrColorEnabled") == nil { return true }
+        return UserDefaults.standard.bool(forKey: "APP.hdrColorEnabled")
+    }() {
+        didSet {
+            UserDefaults.standard.set(hdrColorEnabled, forKey: "APP.hdrColorEnabled")
+        }
+    }
+
     @Published var cornerScale: CGFloat = AppCorner.storedScale() {
         didSet {
             let clamped = min(max(cornerScale, AppCorner.minScale), AppCorner.maxScale)
@@ -929,15 +938,28 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         accentColor.isLight ? Color(hex: "#0B1220") : Color.white
     }
 
+    private static var lastResolvedStyle: UIUserInterfaceStyle = .dark
+
     static func currentInterfaceStyle() -> UIUserInterfaceStyle {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        if let style = scenes
+        let windowStyle = scenes
             .flatMap({ $0.windows })
             .first(where: { $0.isKeyWindow })?
-            .traitCollection.userInterfaceStyle {
-            return style
+            .traitCollection.userInterfaceStyle
+            ?? scenes.first?.traitCollection.userInterfaceStyle
+
+        if let windowStyle, windowStyle != .unspecified {
+            lastResolvedStyle = windowStyle
+            return windowStyle
         }
-        return UITraitCollection.current.userInterfaceStyle
+
+        let currentStyle = UITraitCollection.current.userInterfaceStyle
+        if currentStyle != .unspecified {
+            lastResolvedStyle = currentStyle
+            return currentStyle
+        }
+
+        return lastResolvedStyle
     }
 
     private var darkBase: Color {
@@ -1083,6 +1105,8 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
 
     func updateUserInterfaceStyle() {
 
+        installInterfaceStyleObserver()
+
         let target: UIUserInterfaceStyle
         switch selectedTheme {
         case .light: target = .light
@@ -1099,8 +1123,6 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
 
         UserDefaults.standard.set(selectedTheme.rawValue, forKey: "Feather.userInterfaceStyle")
 
-        installInterfaceStyleObserver()
-
         DispatchQueue.main.async { [weak self] in
             self?.applyActivePresetColors()
         }
@@ -1115,8 +1137,11 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             created.isHidden = true
             created.isUserInteractionEnabled = false
             created.onChange = { [weak self] in
-                guard let self, self.activePresetID != nil else { return }
-                self.applyActivePresetColors()
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    self.objectWillChange.send()
+                    self.applyActivePresetColors()
+                }
             }
             interfaceStyleObserver = created
             view = created
@@ -1126,6 +1151,10 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
               let window = scene.windows.first(where: { $0.isKeyWindow }) ?? scene.windows.first,
               view.superview !== window else { return }
         window.addSubview(view)
+    }
+
+    func ensureInterfaceObserverInstalled() {
+        installInterfaceStyleObserver()
     }
 
     func syncFromSettings() {

@@ -44,7 +44,11 @@ struct SettingsView: View {
     @State private var cachedIcons: [AltIcon] = []
     @Namespace private var themeSelectionNS
 
-    private var allIcons: [AltIcon] { cachedIcons }
+    private var allIcons: [AltIcon] {
+        cachedIcons.isEmpty ? Self.builtinIcons : cachedIcons
+    }
+
+    private static let builtinIcons = AppIconView.getAllIconsFromFolder()
 
     @AppStorage(SoundEffects.enabledKey) private var soundEffects = true
     @AppStorage(SoundEffects.volumeKey) private var soundVolume = 1.0
@@ -660,7 +664,42 @@ extension SettingsView {
             rowDivider(inset: 16)
 
             accelerationRow
+
+            rowDivider(inset: 16)
+
+            hdrColorRow
         }
+    }
+
+    private var hdrColorRow: some View {
+        let usable = EDRSupport.isDisplayCapable
+            && themeManager.graphicsAcceleration
+            && MetalBackdropSupport.isBackdropAccelerationAvailable
+
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 12) {
+                SettingsSoftBadge(systemName: "sun.max.fill", tint: themeManager.accentColor)
+
+                Text("hdr_color".localized)
+                    .font(.app(size: 15))
+                    .foregroundStyle(themeManager.textPrimary)
+
+                Spacer()
+
+                Toggle("", isOn: $themeManager.hdrColorEnabled)
+                    .labelsHidden()
+                    .toggleStyle(SoundingToggleStyle())
+                    .disabled(!usable)
+            }
+
+            Text(usable ? "hdr_color_hint".localized : "hdr_color_unavailable".localized)
+                .font(.app(size: 11))
+                .foregroundColor(usable ? themeManager.textSecondary : .orange)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, 38)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
 
     private var themeSegmentedControl: some View {
@@ -761,16 +800,16 @@ extension SettingsView {
                 Toggle("", isOn: $themeManager.graphicsAcceleration)
                     .labelsHidden()
                     .toggleStyle(SoundingToggleStyle())
-                    .disabled(!MetalBackdropSupport.isAvailable)
+                    .disabled(!MetalBackdropSupport.isBackdropAccelerationAvailable)
             }
 
             Text(
-                MetalBackdropSupport.isAvailable
+                MetalBackdropSupport.isBackdropAccelerationAvailable
                     ? "graphics_acceleration_hint".localized
                     : "graphics_acceleration_unavailable".localized
             )
             .font(.app(size: 11))
-            .foregroundColor(MetalBackdropSupport.isAvailable ? themeManager.textSecondary : .orange)
+            .foregroundColor(MetalBackdropSupport.isBackdropAccelerationAvailable ? themeManager.textSecondary : .orange)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.leading, 38)
         }

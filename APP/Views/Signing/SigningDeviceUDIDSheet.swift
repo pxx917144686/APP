@@ -57,7 +57,10 @@ struct SigningDeviceUDIDSheet: View {
                 }
                 .padding(16)
             }
-            .background(themeManager.backgroundColor.ignoresSafeArea())
+            .background {
+                LiquidGlassBackdrop()
+                    .environmentObject(themeManager)
+            }
             .navigationTitle("sign_device_title".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -26,8 +26,8 @@ struct AddAccountView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                themeManager.backgroundColor
-                    .ignoresSafeArea()
+                LiquidGlassBackdrop()
+                    .environmentObject(themeManager)
 
                 VStack(spacing: 0) {
                     Color.clear.frame(height: 8)

@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "Mechanický";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "Farba HDR";
+"hdr_color_hint" = "Jasnejšia žiara než bežná biela na HDR displejoch (vyžaduje hardvérové zrýchlenie)";
+"hdr_color_unavailable" = "Aktuálny displej alebo režim vykresľovania nepodporuje HDR";

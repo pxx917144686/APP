@@ -38,7 +38,10 @@ struct UpdateSheet: View {
                 }
                 actionBar
             }
-            .background(themeManager.backgroundColor.ignoresSafeArea())
+            .background {
+                LiquidGlassBackdrop()
+                    .environmentObject(themeManager)
+            }
             .navigationTitle("update_title".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

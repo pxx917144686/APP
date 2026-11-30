@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "Mécanique";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "Couleurs HDR";
+"hdr_color_hint" = "Lueur plus lumineuse que le blanc normal sur écrans HDR (nécessite l'accélération matérielle)";
+"hdr_color_unavailable" = "L'écran ou le mode de rendu actuel ne prend pas en charge le HDR";

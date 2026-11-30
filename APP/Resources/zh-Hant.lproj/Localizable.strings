@@ -1385,3 +1385,7 @@
 
 "sound_mode_mechanical" = "機械";
 "font_heiti" = "黑體";
+
+"hdr_color" = "HDR 色彩";
+"hdr_color_hint" = "在 HDR 螢幕上讓背景光暈亮過一般白色（需硬體加速）";
+"hdr_color_unavailable" = "目前螢幕或算圖方式不支援 HDR";

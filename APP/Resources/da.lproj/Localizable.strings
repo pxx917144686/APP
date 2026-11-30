@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "Mekanisk";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "HDR-farve";
+"hdr_color_hint" = "Lad baggrunden lyse stærkere end almindeligt hvidt på HDR-skærme (kræver hardwareacceleration)";
+"hdr_color_unavailable" = "Den aktuelle skærm eller gengivelsestilstand understøtter ikke HDR";

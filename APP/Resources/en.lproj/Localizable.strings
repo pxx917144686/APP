@@ -1385,3 +1385,7 @@
 
 "sound_mode_mechanical" = "Mechanical";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "HDR Color";
+"hdr_color_hint" = "Glow brighter than normal white on HDR displays (needs Hardware Acceleration)";
+"hdr_color_unavailable" = "Current display or render path doesn't support HDR";

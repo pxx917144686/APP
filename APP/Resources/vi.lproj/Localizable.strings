@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "Cơ học";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "Màu HDR";
+"hdr_color_hint" = "Ánh sáng nền rực hơn màu trắng thường trên màn hình HDR (cần Tăng tốc phần cứng)";
+"hdr_color_unavailable" = "Màn hình hoặc chế độ kết xuất hiện tại không hỗ trợ HDR";

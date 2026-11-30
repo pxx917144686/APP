@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "Mekanis";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "Warna HDR";
+"hdr_color_hint" = "Cahaya latar lebih terang dari putih biasa di layar HDR (perlu Akselerasi Perangkat Keras)";
+"hdr_color_unavailable" = "Layar atau mode render saat ini tidak mendukung HDR";

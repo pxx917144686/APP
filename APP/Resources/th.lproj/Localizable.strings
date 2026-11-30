@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "กลไก";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "สี HDR";
+"hdr_color_hint" = "ให้แสงเรืองสว่างกว่าสีขาวปกติบนจอ HDR (ต้องเปิดการเร่งด้วยฮาร์ดแวร์)";
+"hdr_color_unavailable" = "หน้าจอหรือโหมดการแสดงผลปัจจุบันไม่รองรับ HDR";

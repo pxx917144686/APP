@@ -1688,19 +1688,34 @@ struct SearchView: SwiftUI.View {
     }
 
     var versionPickerSheet: some SwiftUI.View {
-        NavigationView {
-            ZStack {
+        ZStack {
 
-                LinearGradient(
-                    colors: [themeManager.backgroundPrimary, themeManager.backgroundSecondary],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
+            LinearGradient(
+                colors: [themeManager.backgroundPrimary, themeManager.backgroundSecondary],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
 
-                VStack {
+            VStack(spacing: 0) {
+
+                HStack {
+                    Spacer()
+
+                    Button("back".localized) {
+                        showVersionPicker = false
+                    }
+                    .foregroundColor(themeManager.accentColor)
+                    .font(.app(size: 16, weight: .medium))
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 24)
+                .padding(.bottom, 10)
+
+                VStack(spacing: 0) {
 
                     versionPickerAccountIndicator
+                        .padding(.top, 10)
 
                     if isLoadingVersions {
                         loadingVersionsView
@@ -1712,22 +1727,14 @@ struct SearchView: SwiftUI.View {
                         versionsListView
                     }
                 }
+                .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous))
                 .themedGlassCard(cornerRadius: AppCorner.r(20))
                 .padding(.horizontal, 16)
-                .padding(.top, 16)
-            }
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("back".localized) {
-                        showVersionPicker = false
-                    }
-                    .foregroundColor(themeManager.accentColor)
-                    .font(.app(size: 16, weight: .medium))
-                }
+                .padding(.bottom, 16)
             }
         }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
     }
 
     var loadingVersionsView: some SwiftUI.View {
@@ -2028,7 +2035,6 @@ struct SearchView: SwiftUI.View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .padding(.horizontal, 16)
     }
 
     private var versionPickerAccountIndicator: some SwiftUI.View {
@@ -2142,15 +2148,6 @@ struct SearchView: SwiftUI.View {
                 .themedGlassCard(cornerRadius: 12)
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
-
-                HStack {
-                    Text("search_history".localized)
-                        .font(.app(.subheadline))
-                        .foregroundColor(themeManager.textSecondary)
-                    Spacer()
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
 
                 List {
                     if !NameDirectory.all.isEmpty {

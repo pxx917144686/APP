@@ -1368,3 +1368,7 @@
 
 "sound_mode_mechanical" = "Механический";
 "font_heiti" = "Heiti";
+
+"hdr_color" = "Цвет HDR";
+"hdr_color_hint" = "Свечение ярче обычного белого на HDR-экранах (требуется аппаратное ускорение)";
+"hdr_color_unavailable" = "Текущий экран или режим отрисовки не поддерживает HDR";
