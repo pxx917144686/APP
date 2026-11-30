@@ -2,7 +2,7 @@ import XCTest
 @testable import GRDB
 
 class DatabaseSnapshotTests: GRDBTestCase {
-    /// A helper type
+    
     private struct Counter {
         init(dbPool: DatabasePool) throws {
             try dbPool.write { db in
@@ -19,7 +19,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Creation
+    
     
     func testSnapshotCanReadBeforeDatabaseModification() throws {
         let dbPool = try makeDatabasePool()
@@ -67,12 +67,12 @@ class DatabaseSnapshotTests: GRDBTestCase {
     }
     
     func testSnapshotCreatedFromTransactionObserver() throws {
-        // Creating a snapshot from a didCommit callback is an important use
-        // case. But we know SQLite snapshots created with
-        // sqlite3_snapshot_get() requires a transaction. This means that
-        // creating a snapshot will open a transaction. We must make sure this
-        // transaction does not create any deadlock of reentrancy issue with
-        // transaction observers.
+        
+        
+        
+        
+        
+        
         class Observer: TransactionObserver {
             let dbPool: DatabasePool
             var snapshot: DatabaseSnapshot
@@ -97,7 +97,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         try XCTAssertEqual(observer.snapshot.read(counter.value), 1)
     }
     
-    // MARK: - Behavior
+    
     
     func testSnapshotIsReadOnly() throws {
         let dbPool = try makeDatabasePool()
@@ -126,7 +126,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Functions
+    
     
     func testSnapshotInheritPoolFunctions() throws {
         dbConfiguration.prepareDatabase { db in
@@ -141,7 +141,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Collations
+    
     
     func testSnapshotInheritPoolCollations() throws {
         dbConfiguration.prepareDatabase { db in
@@ -165,7 +165,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Concurrency
+    
     
     func testReadBlockIsolationStartingWithRead() throws {
         let dbPool = try makeDatabasePool()
@@ -173,29 +173,29 @@ class DatabaseSnapshotTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
         }
         
-        // Block 1                      Block 2
-        // dbSnapshot.read {
-        // >
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                              INSERT INTO items (id) VALUES (NULL)
-        //                              <
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // SELECT COUNT(*) FROM items -> 0
-        // >
+        
+        
         let s3 = DispatchSemaphore(value: 0)
-        //                              INSERT INTO items (id) VALUES (NULL)
-        //                              <
+        
+        
         let s4 = DispatchSemaphore(value: 0)
-        // SELECT COUNT(*) FROM items -> 0
-        // }
+        
+        
         
         let block1 = { () in
             let snapshot = try! dbPool.makeSnapshot()
             try! snapshot.read { db in
                 s1.signal()
                 _ = s2.wait(timeout: .distantFuture)
-                // We read 0 due to snaphot isolation which was acquired before
-                // `s1` could let the writer insert an item.
+                
+                
                 XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM items")!, 0)
                 s3.signal()
                 _ = s4.wait(timeout: .distantFuture)
@@ -231,8 +231,8 @@ class DatabaseSnapshotTests: GRDBTestCase {
             XCTAssertEqual(db.description, "GRDB.DatabasePool.snapshot.1")
             
 #if canImport(Darwin)
-            // This test CAN break in future releases: the dispatch queue labels
-            // are documented to be a debug-only tool.
+            
+            
             let label = String(utf8String: __dispatch_queue_get_label(nil))
             XCTAssertEqual(label, "GRDB.DatabasePool.snapshot.1")
 #endif
@@ -244,8 +244,8 @@ class DatabaseSnapshotTests: GRDBTestCase {
             XCTAssertEqual(db.description, "GRDB.DatabasePool.snapshot.2")
             
 #if canImport(Darwin)
-            // This test CAN break in future releases: the dispatch queue labels
-            // are documented to be a debug-only tool.
+            
+            
             let label = String(utf8String: __dispatch_queue_get_label(nil))
             XCTAssertEqual(label, "GRDB.DatabasePool.snapshot.2")
 #endif
@@ -262,8 +262,8 @@ class DatabaseSnapshotTests: GRDBTestCase {
             XCTAssertEqual(db.description, "Toreador.snapshot.1")
             
 #if canImport(Darwin)
-            // This test CAN break in future releases: the dispatch queue labels
-            // are documented to be a debug-only tool.
+            
+            
             let label = String(utf8String: __dispatch_queue_get_label(nil))
             XCTAssertEqual(label, "Toreador.snapshot.1")
 #endif
@@ -275,15 +275,15 @@ class DatabaseSnapshotTests: GRDBTestCase {
             XCTAssertEqual(db.description, "Toreador.snapshot.2")
             
 #if canImport(Darwin)
-            // This test CAN break in future releases: the dispatch queue labels
-            // are documented to be a debug-only tool.
+            
+            
             let label = String(utf8String: __dispatch_queue_get_label(nil))
             XCTAssertEqual(label, "Toreador.snapshot.2")
 #endif
         }
     }
     
-    // MARK: - Checkpoints
+    
     
     func testAutomaticCheckpointDoesNotInvalidateSnapshot() throws {
         let dbPool = try makeDatabasePool()
@@ -292,7 +292,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         let snapshot = try dbPool.makeSnapshot()
         try XCTAssertEqual(snapshot.read(counter.value), 1)
         try dbPool.writeWithoutTransaction { db in
-            // 1000 is enough to trigger automatic snapshot
+            
             for _ in 0..<1000 {
                 try counter.increment(db)
             }
@@ -305,7 +305,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         let counter = try Counter(dbPool: dbPool)
         try dbPool.write(counter.increment)
         let snapshot = try dbPool.makeSnapshot()
-        try? dbPool.writeWithoutTransaction { _ = try $0.checkpoint(.passive) } // ignore if error or not, that's not the point
+        try? dbPool.writeWithoutTransaction { _ = try $0.checkpoint(.passive) } 
         try XCTAssertEqual(snapshot.read(counter.value), 1)
         try dbPool.write(counter.increment)
         try XCTAssertEqual(snapshot.read(counter.value), 1)
@@ -316,7 +316,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         let counter = try Counter(dbPool: dbPool)
         try dbPool.write(counter.increment)
         let snapshot = try dbPool.makeSnapshot()
-        try? dbPool.writeWithoutTransaction { _ = try $0.checkpoint(.full) } // ignore if error or not, that's not the point
+        try? dbPool.writeWithoutTransaction { _ = try $0.checkpoint(.full) } 
         try XCTAssertEqual(snapshot.read(counter.value), 1)
         try dbPool.write(counter.increment)
         try XCTAssertEqual(snapshot.read(counter.value), 1)
@@ -327,7 +327,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         let counter = try Counter(dbPool: dbPool)
         try dbPool.write(counter.increment)
         let snapshot = try dbPool.makeSnapshot()
-        try? dbPool.writeWithoutTransaction { _ = try $0.checkpoint(.restart) } // ignore if error or not, that's not the point
+        try? dbPool.writeWithoutTransaction { _ = try $0.checkpoint(.restart) } 
         try XCTAssertEqual(snapshot.read(counter.value), 1)
         try dbPool.write(counter.increment)
         try XCTAssertEqual(snapshot.read(counter.value), 1)
@@ -338,13 +338,13 @@ class DatabaseSnapshotTests: GRDBTestCase {
         let counter = try Counter(dbPool: dbPool)
         try dbPool.write(counter.increment)
         let snapshot = try dbPool.makeSnapshot()
-        try? dbPool.writeWithoutTransaction { _ = try $0.checkpoint(.truncate) } // ignore if error or not, that's not the point
+        try? dbPool.writeWithoutTransaction { _ = try $0.checkpoint(.truncate) } 
         try XCTAssertEqual(snapshot.read(counter.value), 1)
         try dbPool.write(counter.increment)
         try XCTAssertEqual(snapshot.read(counter.value), 1)
     }
     
-    // MARK: - Schema Cache
+    
     
     func testSnapshotSchemaCache() throws {
         let dbPool = try makeDatabasePool()
@@ -353,24 +353,24 @@ class DatabaseSnapshotTests: GRDBTestCase {
         }
         let snapshot = try dbPool.makeSnapshot()
         try snapshot.read { db in
-            // Schema cache is updated
+            
             XCTAssertNil(db.schemaCache[.main].primaryKey("t"))
             _ = try db.primaryKey("t")
             XCTAssertNotNil(db.schemaCache[.main].primaryKey("t"))
         }
         snapshot.read { db in
-            // Schema cache is not cleared between reads
+            
             XCTAssertNotNil(db.schemaCache[.main].primaryKey("t"))
         }
     }
     
-    // MARK: - Closing
+    
     
     func testClose() throws {
         let snapshot = try makeDatabasePool().makeSnapshot()
         try snapshot.close()
         
-        // After close, access throws SQLITE_MISUSE
+        
         do {
             try snapshot.read { db in
                 try db.execute(sql: "SELECT * FROM sqlite_master")
@@ -378,7 +378,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
             XCTFail("Expected Error")
         } catch DatabaseError.SQLITE_MISUSE { }
         
-        // After close, closing is a noop
+        
         try snapshot.close()
     }
     
@@ -389,7 +389,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         }
         try snapshot.close()
         
-        // After close, access throws SQLITE_MISUSE
+        
         do {
             try snapshot.read { db in
                 try db.execute(sql: "SELECT * FROM sqlite_master")
@@ -397,7 +397,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
             XCTFail("Expected Error")
         } catch DatabaseError.SQLITE_MISUSE { }
         
-        // After close, closing is a noop
+        
         try snapshot.close()
     }
     
@@ -408,7 +408,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         }
         try snapshot.close()
         
-        // After close, access throws SQLITE_MISUSE
+        
         do {
             try snapshot.read { db in
                 try db.execute(sql: "SELECT * FROM sqlite_master")
@@ -416,7 +416,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
             XCTFail("Expected Error")
         } catch DatabaseError.SQLITE_MISUSE { }
         
-        // After close, closing is a noop
+        
         try snapshot.close()
     }
     
@@ -434,7 +434,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         }
         XCTAssert(lastSQLiteDiagnostic!.message.contains("unfinalized statement: SELECT * FROM sqlite_master"))
         
-        // Database is not closed: no error
+        
         try snapshot.read { db in
             try db.execute(sql: "SELECT * FROM sqlite_master")
         }

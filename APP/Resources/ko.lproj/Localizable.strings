@@ -52,7 +52,7 @@
 "color_customize_hint" = "색상을 탭하면 시스템 색상 선택기가 열립니다. 스포이드로 화면의 아무 색이나 추출할 수 있습니다.";
 "graphics" = "그래픽";
 "graphics_acceleration" = "하드웨어 가속";
-"graphics_acceleration_hint" = "Metal로 배경을 직접 렌더링하여 CPU 부하를 줄이고 애니메이션을 부드럽게 합니다.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "이 기기는 Metal을 지원하지 않습니다.";
 "corner_style" = "모서리 반경";
 "shape" = "모양";
@@ -1376,5 +1376,6 @@
 "font_heiti" = "흑체";
 
 "hdr_color" = "HDR 색상";
-"hdr_color_hint" = "HDR 디스플레이에서 배경 광채를 일반 흰색보다 밝게 표시합니다(하드웨어 가속 필요)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "현재 디스플레이 또는 렌더링 방식이 HDR을 지원하지 않습니다";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

@@ -1,8 +1,8 @@
 import XCTest
 import GRDB
 
-// A -> B <- C
-// A -> D
+
+
 private struct A: TableRecord {
     static let databaseTableName = "a"
     static let b = belongsTo(B.self)
@@ -25,7 +25,7 @@ private struct D: TableRecord {
     static let databaseTableName = "d"
 }
 
-/// Test SQL generation
+
 class AssociationParallelSQLTests: GRDBTestCase {
     
     override func setup(_ dbWriter: some DatabaseWriter) throws {
@@ -580,7 +580,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
     func testRequestRefiningSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // joining + joining
+            
             do {
                 let request = A
                     .joining(required: A.b.select(Column("id"), 1.databaseValue))
@@ -612,7 +612,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
                 """)
             }
             
-            // joining + including
+            
             do {
                 let request = A
                     .joining(required: A.b.select(Column("id"), 1.databaseValue))
@@ -644,7 +644,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
                 """)
             }
             
-            // including + joining
+            
             do {
                 let request = A
                     .including(required: A.b.select(Column("id"), 1.databaseValue))
@@ -676,7 +676,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
                 """)
             }
             
-            // including + including
+            
             do {
                 let request = A
                     .including(required: A.b.select(Column("id"), 1.databaseValue))

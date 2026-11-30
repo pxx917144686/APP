@@ -52,7 +52,7 @@
 "color_customize_hint" = "Touchez une pastille pour ouvrir le sélecteur de couleurs du système. Utilisez la pipette pour prélever n'importe quelle couleur à l'écran.";
 "graphics" = "Graphismes";
 "graphics_acceleration" = "Accélération matérielle";
-"graphics_acceleration_hint" = "Le fond est rendu directement par Metal, ce qui réduit la charge CPU et fluidifie les animations.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "Metal n'est pas disponible sur cet appareil.";
 "corner_style" = "Rayon des angles";
 "shape" = "Forme";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Couleurs HDR";
-"hdr_color_hint" = "Lueur plus lumineuse que le blanc normal sur écrans HDR (nécessite l'accélération matérielle)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "L'écran ou le mode de rendu actuel ne prend pas en charge le HDR";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

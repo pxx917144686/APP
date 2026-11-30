@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-// A -> B <- C -> D
+
 private struct A: Codable, FetchableRecord, PersistableRecord {
     static let databaseTableName = "a"
     static let defaultB = belongsTo(B.self)
@@ -32,7 +32,7 @@ private struct D: Codable, FetchableRecord, PersistableRecord {
     var name: String
 }
 
-/// Test row scopes
+
 class AssociationChainRowScopesTests: GRDBTestCase {
     
     override func setup(_ dbWriter: some DatabaseWriter) throws {
@@ -113,9 +113,9 @@ class AssociationChainRowScopesTests: GRDBTestCase {
             XCTAssertEqual(rows[2].scopes["b"]!.scopes["c"]!, ["id":nil, "bid":nil, "did":nil, "name":nil])
         }
         do {
-            // TODO: chainOptionalRequired
-//            let request = A.including(optional: A.defaultB.including(required: B.defaultC)).order(sql: "a.id, b.id, c.id")
-//            let rows = try dbQueue.inDatabase { try Row.fetchAll($0, request) }
+            
+
+
         }
         do {
             let request = A.including(optional: A.defaultB.including(optional: B.defaultC)).order(sql: "a.id, b.id, c.id")
@@ -178,9 +178,9 @@ class AssociationChainRowScopesTests: GRDBTestCase {
             XCTAssertEqual(rows[1].scopes["c"]!.scopes["d"]!, ["id":nil, "name":nil])
         }
         do {
-            // TODO: chainOptionalRequired
-//            let request = B.including(optional: B.defaultC.including(required: C.defaultD)).order(sql: "b.id, c.id, d.id")
-//            let rows = try dbQueue.inDatabase { try Row.fetchAll($0, request) }
+            
+
+
         }
         do {
             let request = B.including(optional: B.defaultC.including(optional: C.defaultD)).order(sql: "b.id, c.id, d.id")
@@ -248,9 +248,9 @@ class AssociationChainRowScopesTests: GRDBTestCase {
             XCTAssertTrue(rows[2].scopes["b"]!.scopes.names.isEmpty)
         }
         do {
-            // TODO: chainOptionalRequired
-//            let request = A.including(optional: A.defaultB.joining(required: B.defaultC)).order(sql: "a.id, b.id, c.id")
-//            let rows = try dbQueue.inDatabase { try Row.fetchAll($0, request) }
+            
+
+
         }
         do {
             let request = A.including(optional: A.defaultB.joining(optional: B.defaultC)).order(sql: "a.id, b.id, c.id")
@@ -306,9 +306,9 @@ class AssociationChainRowScopesTests: GRDBTestCase {
             XCTAssertTrue(rows[1].scopes["c"]!.scopes.names.isEmpty)
         }
         do {
-            // TODO: chainOptionalRequired
-//            let request = B.including(optional: B.defaultC.joining(required: C.defaultD)).order(sql: "b.id, c.id, d.id")
-//            let rows = try dbQueue.inDatabase { try Row.fetchAll($0, request) }
+            
+
+
         }
         do {
             let request = B.including(optional: B.defaultC.joining(optional: C.defaultD)).order(sql: "b.id, c.id, d.id")
@@ -378,9 +378,9 @@ class AssociationChainRowScopesTests: GRDBTestCase {
             XCTAssertEqual(rows[2].scopes["b"]!.scopes["c"]!, ["id":nil, "bid":nil, "did":nil, "name":nil])
         }
         do {
-            // TODO: chainOptionalRequired
-//            let request = A.joining(optional: A.defaultB.including(required: B.defaultC)).order(sql: "a.id, b.id, c.id")
-//            let rows = try dbQueue.inDatabase { try Row.fetchAll($0, request) }
+            
+
+
         }
         do {
             let request = A.joining(optional: A.defaultB.including(optional: B.defaultC)).order(sql: "a.id, b.id, c.id")
@@ -443,9 +443,9 @@ class AssociationChainRowScopesTests: GRDBTestCase {
             XCTAssertEqual(rows[1].scopes["c"]!.scopes["d"]!, ["id":nil, "name":nil])
         }
         do {
-            // TODO: chainOptionalRequired
-//            let request = B.joining(optional: B.defaultC.including(required: C.defaultD)).order(sql: "b.id, c.id, d.id")
-//            let rows = try dbQueue.inDatabase { try Row.fetchAll($0, request) }
+            
+
+
         }
         do {
             let request = B.joining(optional: B.defaultC.including(optional: C.defaultD)).order(sql: "b.id, c.id, d.id")
@@ -503,9 +503,9 @@ class AssociationChainRowScopesTests: GRDBTestCase {
             XCTAssertTrue(rows[2].scopes.names.isEmpty)
         }
         do {
-            // TODO: chainOptionalRequired
-//            let request = A.joining(optional: A.defaultB.joining(required: B.defaultC)).order(sql: "a.id, b.id, c.id")
-//            let rows = try dbQueue.inDatabase { try Row.fetchAll($0, request) }
+            
+
+
         }
         do {
             let request = A.joining(optional: A.defaultB.joining(optional: B.defaultC)).order(sql: "a.id, b.id, c.id")
@@ -547,9 +547,9 @@ class AssociationChainRowScopesTests: GRDBTestCase {
             XCTAssertTrue(rows[1].scopes.names.isEmpty)
         }
         do {
-            // TODO: chainOptionalRequired
-//            let request = B.joining(optional: B.defaultC.joining(required: C.defaultD)).order(sql: "b.id, c.id, d.id")
-//            let rows = try dbQueue.inDatabase { try Row.fetchAll($0, request) }
+            
+
+
         }
         do {
             let request = B.joining(optional: B.defaultC.joining(optional: C.defaultD)).order(sql: "b.id, c.id, d.id")

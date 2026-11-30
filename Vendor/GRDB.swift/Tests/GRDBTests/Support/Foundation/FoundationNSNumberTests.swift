@@ -20,7 +20,7 @@ class FoundationNSNumberTests: GRDBTestCase {
             }
         }
         
-        // case "c":
+        
         do {
             let number = NSNumber(value: Int8.min + 1)
             XCTAssertEqual(String(cString: number.objCType), "c")
@@ -28,15 +28,15 @@ class FoundationNSNumberTests: GRDBTestCase {
             XCTAssertEqual(Int64.fromDatabaseValue(number.databaseValue), Int64(Int8.min + 1))
         }
         
-        // case "C":
+        
         do {
             let number = NSNumber(value: UInt8.max - 1)
-            // XCTAssertEqual(String(cString: number.objCType), "C") // get "s" instead of "C"
+            
             XCTAssertEqual(storage(number), .integer)
             XCTAssertEqual(Int64.fromDatabaseValue(number.databaseValue), Int64(UInt8.max - 1))
         }
         
-        // case "s":
+        
         do {
             let number = NSNumber(value: Int16.min + 1)
             XCTAssertEqual(String(cString: number.objCType), "s")
@@ -44,15 +44,15 @@ class FoundationNSNumberTests: GRDBTestCase {
             XCTAssertEqual(Int64.fromDatabaseValue(number.databaseValue), Int64(Int16.min + 1))
         }
         
-        // case "S":
+        
         do {
             let number = NSNumber(value: UInt16.max - 1)
-            // XCTAssertEqual(String(cString: number.objCType), "S") // get "i" instead of "S"
+            
             XCTAssertEqual(storage(number), .integer)
             XCTAssertEqual(Int64.fromDatabaseValue(number.databaseValue), Int64(UInt16.max - 1))
         }
         
-        // case "i":
+        
         do {
             let number = NSNumber(value: Int32.min + 1)
             XCTAssertEqual(String(cString: number.objCType), "i")
@@ -60,31 +60,31 @@ class FoundationNSNumberTests: GRDBTestCase {
             XCTAssertEqual(Int64.fromDatabaseValue(number.databaseValue), Int64(Int32.min + 1))
         }
         
-        // case "I":
+        
         do {
             let number = NSNumber(value: UInt32.max - 1)
-            // XCTAssertEqual(String(cString: number.objCType), "I") // get "q" instead of "I"
+            
             XCTAssertEqual(storage(number), .integer)
             XCTAssertEqual(Int64.fromDatabaseValue(number.databaseValue), Int64(UInt32.max - 1))
         }
         
-        // case "l":
+        
         do {
             let number = NSNumber(value: Int.min + 1)
-            // XCTAssertEqual(String(cString: number.objCType), "l") // get "q" instead of "l"
+            
             XCTAssertEqual(storage(number), .integer)
             XCTAssertEqual(Int64.fromDatabaseValue(number.databaseValue), Int64(Int.min + 1))
         }
         
-        // case "L":
+        
         do {
             let number = NSNumber(value: UInt(UInt32.max))
-            // XCTAssertEqual(String(cString: number.objCType), "L") // get "q" instead of "L"
+            
             XCTAssertEqual(storage(number), .integer)
             XCTAssertEqual(Int64.fromDatabaseValue(number.databaseValue), Int64(UInt32.max))
         }
         
-        // case "q":
+        
         do {
             let number = NSNumber(value: Int64.min + 1)
             XCTAssertEqual(String(cString: number.objCType), "q")
@@ -92,15 +92,15 @@ class FoundationNSNumberTests: GRDBTestCase {
             XCTAssertEqual(Int64.fromDatabaseValue(number.databaseValue), Int64(Int64.min + 1))
         }
         
-        // case "Q":
+        
         do {
             let number = NSNumber(value: UInt64(Int64.max))
-            // XCTAssertEqual(String(cString: number.objCType), "Q") // get "q" instead of "Q"
+            
             XCTAssertEqual(storage(number), .integer)
             XCTAssertEqual(Int64.fromDatabaseValue(number.databaseValue), Int64.max)
         }
         
-        // case "f":
+        
         do {
             let number = NSNumber(value: Float(3))
             XCTAssertEqual(String(cString: number.objCType), "f")
@@ -108,7 +108,7 @@ class FoundationNSNumberTests: GRDBTestCase {
             XCTAssertEqual(Float.fromDatabaseValue(number.databaseValue), Float(3))
         }
         
-        // case "d":
+        
         do {
             let number = NSNumber(value: 10.0)
             XCTAssertEqual(String(cString: number.objCType), "d")
@@ -116,7 +116,7 @@ class FoundationNSNumberTests: GRDBTestCase {
             XCTAssertEqual(Double.fromDatabaseValue(number.databaseValue), 10.0)
         }
         
-        // case "B":
+        
         do {
             let number = NSNumber(value: true)
             XCTAssertEqual(String(cString: number.objCType), "c")

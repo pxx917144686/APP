@@ -3,24 +3,24 @@ import Dispatch
 @testable import GRDB
 
 class ValueObservationTests: GRDBTestCase {
-    // Test passes if it compiles.
-    // See <https://github.com/groue/GRDB.swift/issues/1541>
+    
+    
     func testStartFromAnyDatabaseReader(reader: any DatabaseReader) {
         _ = ValueObservation
             .trackingConstantRegion { _ in }
             .start(in: reader, onError: { _ in }, onChange: { })
     }
     
-    // Test passes if it compiles.
-    // See <https://github.com/groue/GRDB.swift/issues/1541>
+    
+    
     func testStartFromAnyDatabaseWriter(writer: any DatabaseWriter) {
         _ = ValueObservation
             .trackingConstantRegion { _ in }
             .start(in: writer, onError: { _ in }, onChange: { })
     }
     
-    // Test passes if it compiles.
-    // See <https://github.com/groue/GRDB.swift/issues/1541>
+    
+    
     func testValuesFromAnyDatabaseWriter(writer: any DatabaseWriter) {
         func observe<T>(
             fetch: @escaping @Sendable (Database) throws -> T
@@ -33,10 +33,10 @@ class ValueObservationTests: GRDBTestCase {
         struct TestError: Error { }
         
         func test(_ dbWriter: some DatabaseWriter) throws {
-            // Create an observation
+            
             let observation = ValueObservation.trackingConstantRegion { _ in throw TestError() }
             
-            // Start observation
+            
             let errorMutex: Mutex<TestError?> = Mutex(nil)
             _ = observation.start(
                 in: dbWriter,
@@ -56,16 +56,16 @@ class ValueObservationTests: GRDBTestCase {
         struct TestError: Error { }
         
         func test(_ dbWriter: some DatabaseWriter) throws {
-            // We need something to change
+            
             try dbWriter.write { try $0.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)") }
             
-            // Track reducer process
+            
             let notificationExpectation = expectation(description: "notification")
             notificationExpectation.assertForOverFulfill = true
             notificationExpectation.expectedFulfillmentCount = 4
             notificationExpectation.isInverted = true
             
-            let nextErrorMutex: Mutex<Error?> = Mutex(nil) // If not null, observation throws an error
+            let nextErrorMutex: Mutex<Error?> = Mutex(nil) 
             let observation = ValueObservation.trackingConstantRegion {
                 _ = try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM t")
                 try nextErrorMutex.withLock { error in
@@ -73,7 +73,7 @@ class ValueObservationTests: GRDBTestCase {
                 }
             }
             
-            // Start observation
+            
             let errorCaughtMutex = Mutex(false)
             let cancellable = observation.start(
                 in: dbWriter,
@@ -85,7 +85,7 @@ class ValueObservationTests: GRDBTestCase {
                     XCTAssertFalse(errorCaughtMutex.load())
                     nextErrorMutex.store(TestError())
                     notificationExpectation.fulfill()
-                    // Trigger another change
+                    
                     try! dbWriter.writeWithoutTransaction { db in
                         try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
                     }
@@ -110,16 +110,16 @@ class ValueObservationTests: GRDBTestCase {
                 """)
         }
         
-        // Test that view v is included in the request region
+        
         let request = SQLRequest<Row>(sql: "SELECT name FROM v ORDER BY id")
         try dbQueue.inDatabase { db in
             let region = try request.databaseRegion(db)
             XCTAssertEqual(region.description, "t(id,name),v(id,name)")
         }
         
-        // Test that view v is not included in the observed region.
-        // This optimization helps observation of views that feed from a
-        // single table.
+        
+        
+        
         let regionMutex: Mutex<DatabaseRegion?> = Mutex(nil)
         let expectation = self.expectation(description: "")
         let observation = ValueObservation
@@ -134,7 +134,7 @@ class ValueObservationTests: GRDBTestCase {
             onChange: { _ in })
         withExtendedLifetime(observer) {
             waitForExpectations(timeout: 2, handler: nil)
-            XCTAssertEqual(regionMutex.load()!.description, "t(id,name)") // view is NOT tracked
+            XCTAssertEqual(regionMutex.load()!.description, "t(id,name)") 
         }
     }
     
@@ -148,11 +148,11 @@ class ValueObservationTests: GRDBTestCase {
         
         struct T: TableRecord { }
         
-        // A request that requires a pragma introspection query
+        
         let request = T.filter(key: 1).asRequest(of: Row.self)
         
-        // Test that no pragma table is included in the observed region.
-        // This optimization helps observation that feed from a single table.
+        
+        
         let regionMutex: Mutex<DatabaseRegion?> = Mutex(nil)
         let expectation = self.expectation(description: "")
         let observation = ValueObservation
@@ -167,11 +167,11 @@ class ValueObservationTests: GRDBTestCase {
             onChange: { _ in })
         withExtendedLifetime(observer) {
             waitForExpectations(timeout: 2, handler: nil)
-            XCTAssertEqual(regionMutex.load()?.description, "t(id,name)[1]") // pragma_table_xinfo is NOT tracked
+            XCTAssertEqual(regionMutex.load()?.description, "t(id,name)[1]") 
         }
     }
     
-    // MARK: - Constant Explicit Region
+    
     
     func testTrackingExplicitRegion() throws {
         class TestStream: TextOutputStream {
@@ -182,7 +182,7 @@ class ValueObservationTests: GRDBTestCase {
             }
         }
         
-        // Test behavior with DatabaseQueue, DatabasePool, etc
+        
         do {
             try assertValueObservation(
                 ValueObservation
@@ -207,7 +207,7 @@ class ValueObservationTests: GRDBTestCase {
                 })
         }
         
-        // Track only table "t"
+        
         do {
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
@@ -251,7 +251,7 @@ class ValueObservationTests: GRDBTestCase {
             }
         }
         
-        // Track only table "other"
+        
         do {
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
@@ -295,7 +295,7 @@ class ValueObservationTests: GRDBTestCase {
             }
         }
         
-        // Track both "t" and "other"
+        
         do {
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
@@ -343,7 +343,7 @@ class ValueObservationTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Snapshot Optimization
+    
     
     func testDisallowedSnapshotOptimizationWithAsyncScheduler() throws {
         let dbPool = try makeDatabasePool()
@@ -351,9 +351,9 @@ class ValueObservationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)")
         }
         
-        // Force DatabasePool to perform two initial fetches, because between
-        // its first read access, and its write access that installs the
-        // transaction observer, some write did happen.
+        
+        
+        
         let needsChangeMutex = Mutex(true)
         let observation = ValueObservation.trackingConstantRegion { db -> Int in
             let needsChange = needsChangeMutex.withLock { needed in
@@ -395,9 +395,9 @@ class ValueObservationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)")
         }
         
-        // Force DatabasePool to perform two initial fetches, because between
-        // its first read access, and its write access that installs the
-        // transaction observer, some write did happen.
+        
+        
+        
         let needsChangeMutex = Mutex(true)
         let observation = ValueObservation.trackingConstantRegion { db -> Int in
             let needsChange = needsChangeMutex.withLock { needed in
@@ -439,9 +439,9 @@ class ValueObservationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)")
         }
         
-        // Allow pool to perform a single initial fetch, because between
-        // its first read access, and its write access that installs the
-        // transaction observer, no write did happen.
+        
+        
+        
         let needsChangeMutex = Mutex(true)
         let observation = ValueObservation.trackingConstantRegion { db -> Int in
             let needsChange = needsChangeMutex.withLock { needed in
@@ -463,10 +463,10 @@ class ValueObservationTests: GRDBTestCase {
         
         let expectedCounts: [Int]
 #if SQLITE_ENABLE_SNAPSHOT && !SQLITE_DISABLE_SNAPSHOT
-        // Optimization available
+        
         expectedCounts = [0, 1]
 #else
-        // Optimization not available
+        
         expectedCounts = [0, 0, 1]
 #endif
         
@@ -493,9 +493,9 @@ class ValueObservationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)")
         }
         
-        // Allow pool to perform a single initial fetch, because between
-        // its first read access, and its write access that installs the
-        // transaction observer, no write did happen.
+        
+        
+        
         let needsChangeMutex = Mutex(true)
         let observation = ValueObservation.trackingConstantRegion { db -> Int in
             let needsChange = needsChangeMutex.withLock { needed in
@@ -517,10 +517,10 @@ class ValueObservationTests: GRDBTestCase {
         
         let expectedCounts: [Int]
 #if SQLITE_ENABLE_SNAPSHOT && !SQLITE_DISABLE_SNAPSHOT
-        // Optimization available
+        
         expectedCounts = [0, 1]
 #else
-        // Optimization not available
+        
         expectedCounts = [0, 0, 1]
 #endif
         
@@ -541,7 +541,7 @@ class ValueObservationTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Snapshot Observation
+    
     
 #if SQLITE_ENABLE_SNAPSHOT && !SQLITE_DISABLE_SNAPSHOT
     func testDatabaseSnapshotPoolObservation() throws {
@@ -568,7 +568,7 @@ class ValueObservationTests: GRDBTestCase {
     }
 #endif
     
-    // MARK: - Unspecified Changes
+    
     
     func test_ValueObservation_is_triggered_by_explicit_change_notification() throws {
         let dbQueue1 = try makeDatabaseQueue(filename: "test.sqlite")
@@ -577,11 +577,11 @@ class ValueObservationTests: GRDBTestCase {
         }
         
         let undetectedExpectation = expectation(description: "undetected")
-        undetectedExpectation.expectedFulfillmentCount = 2 // initial value and change
+        undetectedExpectation.expectedFulfillmentCount = 2 
         undetectedExpectation.isInverted = true
 
         let detectedExpectation = expectation(description: "detected")
-        detectedExpectation.expectedFulfillmentCount = 2 // initial value and change
+        detectedExpectation.expectedFulfillmentCount = 2 
         
         let observation = ValueObservation.tracking { db in
             try Table("test").fetchCount(db)
@@ -596,14 +596,14 @@ class ValueObservationTests: GRDBTestCase {
             })
 
         try withExtendedLifetime(cancellable) {
-            // Change performed from external connection is not detected...
+            
             let dbQueue2 = try makeDatabaseQueue(filename: "test.sqlite")
             try dbQueue2.write { db in
                 try db.execute(sql: "INSERT INTO test (a) VALUES (1)")
             }
             wait(for: [undetectedExpectation], timeout: 2)
             
-            // ... until we perform an explicit change notification
+            
             try dbQueue1.write { db in
                 try db.notifyChanges(in: Table("test"))
             }
@@ -611,25 +611,25 @@ class ValueObservationTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Cancellation
+    
     
     func testCancellableLifetime() throws {
-        // We need something to change
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { try $0.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)") }
         
-        // Track reducer process
+        
         let changesCountMutex = Mutex(0)
         let notificationExpectation = expectation(description: "notification")
         notificationExpectation.assertForOverFulfill = true
         notificationExpectation.expectedFulfillmentCount = 2
         
-        // Create an observation
+        
         let observation = ValueObservation.trackingConstantRegion {
             try Int.fetchOne($0, sql: "SELECT * FROM t")
         }
         
-        // Start observation and deallocate cancellable after second change
+        
         nonisolated(unsafe) var cancellable: (any DatabaseCancellable)?
         cancellable = observation.start(
             in: dbQueue,
@@ -641,17 +641,17 @@ class ValueObservationTests: GRDBTestCase {
                 notificationExpectation.fulfill()
             })
         
-        // notified
+        
         try dbQueue.write { db in
             try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         }
         
-        // not notified
+        
         try dbQueue.write { db in
             try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         }
         
-        // Avoid "Variable 'cancellable' was written to, but never read" warning
+        
         _ = cancellable
         
         waitForExpectations(timeout: 2, handler: nil)
@@ -659,22 +659,22 @@ class ValueObservationTests: GRDBTestCase {
     }
     
     func testCancellableExplicitCancellation() throws {
-        // We need something to change
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { try $0.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)") }
         
-        // Track reducer process
+        
         let changesCountMutex = Mutex(0)
         let notificationExpectation = expectation(description: "notification")
         notificationExpectation.assertForOverFulfill = true
         notificationExpectation.expectedFulfillmentCount = 2
         
-        // Create an observation
+        
         let observation = ValueObservation.trackingConstantRegion {
             try Int.fetchOne($0, sql: "SELECT * FROM t")
         }
         
-        // Start observation and cancel cancellable after second change
+        
         nonisolated(unsafe) var cancellable: (any DatabaseCancellable)!
         cancellable = observation.start(
             in: dbQueue,
@@ -687,12 +687,12 @@ class ValueObservationTests: GRDBTestCase {
             })
         
         try withExtendedLifetime(cancellable) {
-            // notified
+            
             try dbQueue.write { db in
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
             }
             
-            // not notified
+            
             try dbQueue.write { db in
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
             }
@@ -703,7 +703,7 @@ class ValueObservationTests: GRDBTestCase {
     }
     
     func testCancellableInvalidation1() throws {
-        // Test that observation stops when cancellable is deallocated
+        
         func test(_ dbWriter: some DatabaseWriter) throws {
             try dbWriter.write { try $0.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)") }
             
@@ -713,7 +713,7 @@ class ValueObservationTests: GRDBTestCase {
             
             do {
                 nonisolated(unsafe) var cancellable: (any DatabaseCancellable)? = nil
-                _ = cancellable // Avoid "Variable 'cancellable' was written to, but never read" warning
+                _ = cancellable 
                 let shouldStopObservationMutex = Mutex(false)
                 let observation = ValueObservation(
                     trackingMode: .nonConstantRegionRecordedFromSelection,
@@ -722,7 +722,7 @@ class ValueObservationTests: GRDBTestCase {
                             fetch: { _ in
                                 shouldStopObservationMutex.withLock { shouldStopObservation in
                                     if shouldStopObservation {
-                                        cancellable = nil /* deallocation */
+                                        cancellable = nil 
                                     }
                                     shouldStopObservation = true
                                 }
@@ -749,7 +749,7 @@ class ValueObservationTests: GRDBTestCase {
     }
     
     func testCancellableInvalidation2() throws {
-        // Test that observation stops when cancellable is deallocated
+        
         func test(_ dbWriter: some DatabaseWriter) throws {
             try dbWriter.write { try $0.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)") }
             
@@ -759,7 +759,7 @@ class ValueObservationTests: GRDBTestCase {
             
             do {
                 nonisolated(unsafe) var cancellable: (any DatabaseCancellable)? = nil
-                _ = cancellable // Avoid "Variable 'cancellable' was written to, but never read" warning
+                _ = cancellable 
                 let shouldStopObservationMutex = Mutex(false)
                 let observation = ValueObservation(
                     trackingMode: .nonConstantRegionRecordedFromSelection,
@@ -769,7 +769,7 @@ class ValueObservationTests: GRDBTestCase {
                             value: { _ in
                                 shouldStopObservationMutex.withLock { shouldStopObservation in
                                     if shouldStopObservation {
-                                        cancellable = nil /* deallocation right before notification */
+                                        cancellable = nil 
                                     }
                                     shouldStopObservation = true
                                 }
@@ -799,7 +799,7 @@ class ValueObservationTests: GRDBTestCase {
         func test(_ writer: some DatabaseWriter) throws {
             try writer.write { try $0.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)") }
             
-            // Start observing
+            
             let countsMutex: Mutex<[Int]> = Mutex([])
             let cancellable = ValueObservation
                 .trackingConstantRegion { try Table("t").fetchCount($0) }
@@ -809,9 +809,9 @@ class ValueObservationTests: GRDBTestCase {
                     countsMutex.withLock { $0.append(count) }
                 }
             
-            // Perform a write after cancellation, but before the
-            // observation could schedule the removal of its transaction
-            // observer from the writer dispatch queue.
+            
+            
+            
             let semaphore = DispatchSemaphore(value: 0)
             writer.asyncWriteWithoutTransaction { db in
                 semaphore.wait()
@@ -824,17 +824,17 @@ class ValueObservationTests: GRDBTestCase {
             cancellable.cancel()
             semaphore.signal()
             
-            // Wait until a second write could run, after the observation
-            // has removed its transaction observer from the writer
-            // dispatch queue.
+            
+            
+            
             let secondWriteExpectation = expectation(description: "cancelled")
             writer.asyncWriteWithoutTransaction { _ in
                 secondWriteExpectation.fulfill()
             }
             wait(for: [secondWriteExpectation], timeout: 5)
             
-            // We should not have been notified of the first write, because
-            // it was performed after cancellation.
+            
+            
             XCTAssertFalse(countsMutex.load().contains(1))
         }
         
@@ -848,18 +848,18 @@ class ValueObservationTests: GRDBTestCase {
                 try $0.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)")
             }
             
-            // We'll start N observations
+            
             let N = 100
             
-            // We'll wait for initial value notification before modifying the database
+            
             let initialValueExpectation = expectation(description: "")
             initialValueExpectation.expectedFulfillmentCount = N
             
-            // The test will pass if we get change notifications
+            
             let changeExpectation = expectation(description: "")
             changeExpectation.expectedFulfillmentCount = N
             
-            // Observe N times
+            
             let cancellables = (0..<N).map { _ in
                 ValueObservation
                     .tracking(Table("t").fetchCount)
@@ -882,7 +882,7 @@ class ValueObservationTests: GRDBTestCase {
             }
             wait(for: [changeExpectation], timeout: 5)
             
-            // Cleanup
+            
             for cancellable in cancellables { cancellable.cancel() }
             try dbWriter.close()
         }
@@ -891,7 +891,7 @@ class ValueObservationTests: GRDBTestCase {
         try test(makeDatabasePool())
     }
     
-    // MARK: - Main Actor
+    
     @MainActor func test_mainActor_observation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -904,7 +904,7 @@ class ValueObservationTests: GRDBTestCase {
             try Table("test").fetchCount($0)
         }
         
-        var value = 0 // No mutex necessary!
+        var value = 0 
         let expectation = self.expectation(description: "completion")
         let cancellable = observation.start(
             in: dbQueue,
@@ -925,12 +925,12 @@ class ValueObservationTests: GRDBTestCase {
         }
     }
 
-    // MARK: - Async Await
+    
 #if canImport(Combine)
     
     func testAsyncAwait_values_prefix() async throws {
         func test(_ writer: some DatabaseWriter) async throws {
-            // We need something to change
+            
             try await writer.write { try $0.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)") }
             
             let cancellationExpectation = expectation(description: "cancelled")
@@ -952,7 +952,7 @@ class ValueObservationTests: GRDBTestCase {
             XCTAssertTrue(counts.contains(where: { $0 >= 2 }))
             XCTAssertEqual(counts.sorted(), counts)
             
-            // Observation was ended
+            
             await fulfillment(of: [cancellationExpectation], timeout: 2)
         }
         
@@ -963,7 +963,7 @@ class ValueObservationTests: GRDBTestCase {
     
     func testAsyncAwait_values_break() async throws {
         func test(_ writer: some DatabaseWriter) async throws {
-            // We need something to change
+            
             try await writer.write { try $0.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)") }
             
             let cancellationExpectation = expectation(description: "cancelled")
@@ -989,7 +989,7 @@ class ValueObservationTests: GRDBTestCase {
             XCTAssertTrue(counts.contains(where: { $0 >= 2 }))
             XCTAssertEqual(counts.sorted(), counts)
             
-            // Observation was ended
+            
             await fulfillment(of: [cancellationExpectation], timeout: 2)
         }
         
@@ -1000,14 +1000,14 @@ class ValueObservationTests: GRDBTestCase {
     
     func testAsyncAwait_values_cancelled() async throws {
         func test(_ writer: some DatabaseWriter) async throws {
-            // We need something to change
+            
             try await writer.write { try $0.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)") }
             
             let cancellationExpectation = expectation(description: "cancelled")
             
-            // Launch a task that we'll cancel
+            
             let cancelledTask = Task<String, Error> {
-                // Loops until cancelled
+                
                 let observation = ValueObservation.trackingConstantRegion(Table("t").fetchCount)
                 let cancelledObservation = observation.handleEvents(didCancel: {
                     cancellationExpectation.fulfill()
@@ -1016,7 +1016,7 @@ class ValueObservationTests: GRDBTestCase {
                 return "cancelled loop"
             }
             
-            // Launch the task that cancels
+            
             Task {
                 do {
                     let observation = ValueObservation.trackingConstantRegion(Table("t").fetchCount)
@@ -1036,11 +1036,11 @@ class ValueObservationTests: GRDBTestCase {
                 }
             }
             
-            // Make sure loop has ended in the cancelled task
+            
             let cancelledValue = try await cancelledTask.value
             XCTAssertEqual(cancelledValue, "cancelled loop")
             
-            // Make sure observation was cancelled as well
+            
             await fulfillment(of: [cancellationExpectation], timeout: 2)
         }
         
@@ -1049,16 +1049,16 @@ class ValueObservationTests: GRDBTestCase {
         try await AsyncTest(test).runAtTemporaryDatabasePath { try DatabasePool(path: $0) }
     }
     
-    // An attempt at finding a regression test for <https://github.com/groue/GRDB.swift/issues/1362>
+    
     func testManyObservations() throws {
-        // TODO: Fix flaky test with SQLCipher 3
+        
         #if SQLITE_HAS_CODEC
         if Database.sqliteLibVersionNumber <= 3020001 {
             throw XCTSkip("Skip flaky test with SQLCipher 3")
         }
         #endif
         
-        // We'll start many observations
+        
         let observationCount = 100
         dbConfiguration.maximumReaderCount = 5
         
@@ -1074,7 +1074,7 @@ class ValueObservationTests: GRDBTestCase {
 #if SQLITE_ENABLE_SNAPSHOT && !SQLITE_DISABLE_SNAPSHOT
             initialValueExpectation.assertForOverFulfill = true
 #else
-            // ValueObservation on DatabasePool will notify the first value twice
+            
             initialValueExpectation.assertForOverFulfill = false
 #endif
             initialValueExpectation.expectedFulfillmentCount = observationCount
@@ -1114,9 +1114,9 @@ class ValueObservationTests: GRDBTestCase {
         try Test(test).runAtTemporaryDatabasePath { try (DatabasePool(path: $0), .async(onQueue: .main)) }
     }
     
-    // An attempt at finding a regression test for <https://github.com/groue/GRDB.swift/issues/1362>
+    
     func testManyObservationsWithLongConcurrentWrite() throws {
-        // We'll start many observations
+        
         let observationCount = 100
         dbConfiguration.maximumReaderCount = 5
         
@@ -1132,7 +1132,7 @@ class ValueObservationTests: GRDBTestCase {
 #if SQLITE_ENABLE_SNAPSHOT && !SQLITE_DISABLE_SNAPSHOT
             initialValueExpectation.assertForOverFulfill = true
 #else
-            // ValueObservation on DatabasePool will notify the first value twice
+            
             initialValueExpectation.assertForOverFulfill = false
 #endif
             initialValueExpectation.expectedFulfillmentCount = observationCount
@@ -1179,21 +1179,21 @@ class ValueObservationTests: GRDBTestCase {
         try Test(test).runAtTemporaryDatabasePath { try (DatabasePool(path: $0), .immediate) }
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1362>
+    
     func testIssue1362() throws {
         func test(_ writer: some DatabaseWriter) throws {
             try writer.write { try $0.execute(sql: "CREATE TABLE s(id INTEGER PRIMARY KEY AUTOINCREMENT)") }
             var cancellables = [AnyDatabaseCancellable]()
             
-            // Start an observation and wait until it has installed its
-            // transaction observer.
+            
+            
             let installedExpectation = expectation(description: "transaction observer installed")
             let finalExpectation = expectation(description: "final value")
             let initialObservation = ValueObservation.trackingConstantRegion(Table("s").fetchCount)
             let cancellable = initialObservation.start(
                 in: writer,
-                // Immediate initial value so that the next value comes
-                // from the write access that installs the transaction observer.
+                
+                
                 scheduling: .immediate,
                 onError: { error in XCTFail("Unexpected error: \(error)") },
                 onChange: { count in
@@ -1205,21 +1205,21 @@ class ValueObservationTests: GRDBTestCase {
                     }
                 })
             cancellables.append(cancellable)
-            try writer.write { try $0.execute(sql: "INSERT INTO s DEFAULT VALUES") } // count = 1
+            try writer.write { try $0.execute(sql: "INSERT INTO s DEFAULT VALUES") } 
             wait(for: [installedExpectation], timeout: 2)
             
-            // Start a write that will trigger initialObservation when we decide.
+            
             let semaphore = DispatchSemaphore(value: 0)
             writer.asyncWriteWithoutTransaction { db in
                 semaphore.wait()
                 do {
-                    try db.execute(sql: "INSERT INTO s DEFAULT VALUES") // count = 2
+                    try db.execute(sql: "INSERT INTO s DEFAULT VALUES") 
                 } catch {
                     XCTFail("Unexpected error: \(error)")
                 }
             }
             
-            // Start as many observations as there are readers
+            
             for _ in 0..<writer.configuration.maximumReaderCount {
                 let observation = ValueObservation.trackingConstantRegion(Table("s").fetchCount)
                 let cancellable = observation.start(
@@ -1229,14 +1229,14 @@ class ValueObservationTests: GRDBTestCase {
                 cancellables.append(cancellable)
             }
             
-            // Wait until all observations are waiting for the writer so
-            // that they can install their transaction observer.
+            
+            
             Thread.sleep(forTimeInterval: 0.5)
             
-            // Perform the write that triggers initialObservation
+            
             semaphore.signal()
             
-            // initialObservation should get its final value
+            
             wait(for: [finalExpectation], timeout: 2)
             
             withExtendedLifetime(cancellables) {}
@@ -1246,13 +1246,13 @@ class ValueObservationTests: GRDBTestCase {
     }
 #endif
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1383>
+    
     func testIssue1383() throws {
         do {
             let dbPool = try makeDatabasePool(filename: "test")
             try dbPool.writeWithoutTransaction { db in
                 try db.execute(sql: "CREATE TABLE t(a)")
-                // Truncate the wal file (size zero)
+                
                 try db.checkpoint(.truncate)
             }
         }
@@ -1270,13 +1270,13 @@ class ValueObservationTests: GRDBTestCase {
         }
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1383>
+    
     func testIssue1383_async() throws {
         do {
             let dbPool = try makeDatabasePool(filename: "test")
             try dbPool.writeWithoutTransaction { db in
                 try db.execute(sql: "CREATE TABLE t(a)")
-                // Truncate the wal file (size zero)
+                
                 try db.checkpoint(.truncate)
             }
         }
@@ -1301,10 +1301,10 @@ class ValueObservationTests: GRDBTestCase {
         }
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1383>
+    
     func testIssue1383_createWal() throws {
         let url = testBundle.url(forResource: "Issue1383", withExtension: "sqlite")!
-        // Delete files created by previous test runs
+        
         try? FileManager.default.removeItem(at: url.deletingLastPathComponent().appendingPathComponent("Issue1383.sqlite-wal"))
         try? FileManager.default.removeItem(at: url.deletingLastPathComponent().appendingPathComponent("Issue1383.sqlite-shm"))
         
@@ -1319,7 +1319,7 @@ class ValueObservationTests: GRDBTestCase {
             })
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1500>
+    
     func testIssue1500() throws {
         let pool = try makeDatabasePool()
         
@@ -1348,24 +1348,24 @@ class ValueObservationTests: GRDBTestCase {
                 })
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/discussions/1746>
+    
     @MainActor func testIssue1746() async throws {
         let dbQueue = try makeDatabaseQueue()
         try await dbQueue.write { db in
             try db.execute(sql: "CREATE TABLE test (id INTEGER PRIMARY KEY)")
         }
         
-        // Start a task that waits for writeContinuation before it writes.
+        
         let (writeStream, writeContinuation) = AsyncStream.makeStream(of: Void.self)
         let task = Task {
             for await _ in writeStream { }
             try? await dbQueue.write { db in
-                XCTAssertFalse(Task.isCancelled) // Required for the test to be meaningful
+                XCTAssertFalse(Task.isCancelled) 
                 try db.execute(sql: "INSERT INTO test DEFAULT VALUES")
             }
         }
         
-        // A transaction observer that cancels a Task after commit.
+        
         class CancelObserver: TransactionObserver {
             let task: Task<Void, Never>
             init(task: Task<Void, Never>) {
@@ -1379,21 +1379,21 @@ class ValueObservationTests: GRDBTestCase {
             }
         }
         
-        // Register CancelObserver first, so no other observer could access
-        // the database before the task is cancelled.
+        
+        
         dbQueue.add(transactionObserver: CancelObserver(task: task), extent: .databaseLifetime)
 
-        // Start observing.
-        // We expect to see 0, then 1.
+        
+        
         let values = ValueObservation
             .tracking(Table("test").fetchCount)
             .values(in: dbQueue)
         for try await value in values {
             if value == 0 {
-                // Perform the write.
+                
                 writeContinuation.finish()
             } else if value == 1 {
-                // Test passes
+                
                 break
             } else {
                 XCTFail("Unexpected value \(value)")

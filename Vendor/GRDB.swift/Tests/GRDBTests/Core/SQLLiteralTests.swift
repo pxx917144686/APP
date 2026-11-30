@@ -80,7 +80,7 @@ class SQLLiteralTests: GRDBTestCase {
     
     func testSequenceJoined() throws {
         try makeDatabaseQueue().inDatabase { db in
-            // A sequence that can't be consumed twice
+            
             var i = 0
             let sequence = AnySequence<SQL> {
                 return AnyIterator {
@@ -142,7 +142,7 @@ class SQLLiteralTests: GRDBTestCase {
             }
             
             do {
-                // Test of SQL.init(_:) documentation (plus qualification)
+                
                 let columnLiteral = SQL(Column("name"))
                 let suffixLiteral = SQL("O'Brien".databaseValue)
                 let literal = [columnLiteral, suffixLiteral].joined(separator: " || ")
@@ -153,7 +153,7 @@ class SQLLiteralTests: GRDBTestCase {
             }
             
             do {
-                // Test qualification of interpolated literal
+                
                 let literal: SQL = "\(Column("name")) || 'foo'"
                 let request = Player.aliased(TableAlias(name: "p")).select(literal)
                 try assertEqualSQL(db, request, """
@@ -204,7 +204,7 @@ extension SQLLiteralTests {
     func testSelectableInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             do {
-                // Non-existential
+                
                 let query: SQL = """
                     SELECT \(AllColumns())
                     FROM player
@@ -218,7 +218,7 @@ extension SQLLiteralTests {
                 XCTAssert(arguments.isEmpty)
             }
             do {
-                // Existential
+                
                 let query: SQL = """
                     SELECT \(AllColumns() as any SQLSelectable)
                     FROM player
@@ -232,7 +232,7 @@ extension SQLLiteralTests {
                 XCTAssert(arguments.isEmpty)
             }
             do {
-                // Existential
+                
                 let query: SQL = """
                     SELECT \(nil as (any SQLSelectable)?)
                     """
@@ -250,7 +250,7 @@ extension SQLLiteralTests {
         try makeDatabaseQueue().inDatabase { db in
             struct Player: TableRecord { }
             do {
-                // Table
+                
                 let table = Table("player")
                 let query: SQL = """
                     SELECT *
@@ -265,7 +265,7 @@ extension SQLLiteralTests {
                 XCTAssert(arguments.isEmpty)
             }
             do {
-                // Non-existential
+                
                 let query: SQL = """
                     SELECT *
                     FROM \(Player.self)
@@ -279,7 +279,7 @@ extension SQLLiteralTests {
                 XCTAssert(arguments.isEmpty)
             }
             do {
-                // Non-existential
+                
                 let query: SQL = """
                     INSERT INTO \(tableOf: Player()) DEFAULT VALUES
                     """
@@ -291,7 +291,7 @@ extension SQLLiteralTests {
                 XCTAssert(arguments.isEmpty)
             }
             do {
-                // Existential
+                
                 let query: SQL = """
                     INSERT INTO \(tableOf: Player() as any TableRecord) DEFAULT VALUES
                     """
@@ -470,8 +470,8 @@ extension SQLLiteralTests {
     
     func testDataInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
-            // This test makes sure the Sequence conformance of Data does not
-            // kick in.
+            
+            
             let data = "SQLite".data(using: .utf8)!
             let query: SQL = "SELECT \(data)"
             
@@ -594,8 +594,8 @@ extension SQLLiteralTests {
     }
     
     func testSQLLiteralInterpolation2() throws {
-        // Since SQL conforms to SQLExpressible, make sure it is NOT
-        // interpreted as an expression when embedded in another literal.
+        
+        
         let literal: SQL = "\("foo") \(SQL("bar \("baz".dropFirst())"))"
         XCTAssertEqual(literal.elements.count, 4)
         switch literal.elements[0] { case .expression:      break; default: XCTFail("Expected expression") }
@@ -770,7 +770,7 @@ extension SQLLiteralTests {
             }
             
             do {
-                // Test of documentation
+                
                 let date = "2020-01-23"
                 let createdAt = Column("createdAt")
                 let creationDate = SQL("DATE(\(createdAt))")
@@ -781,8 +781,8 @@ extension SQLLiteralTests {
             }
             
             do {
-                // Here we test that users can define functions that return
-                // literal expressions (existential variant).
+                
+                
                 func date(_ value: any SQLExpressible) -> SQLExpression {
                     SQL("DATE(\(value))").sqlExpression
                 }
@@ -794,8 +794,8 @@ extension SQLLiteralTests {
             }
             
             do {
-                // Here we test that users can define functions that return
-                // literal expressions (generic variant).
+                
+                
                 func date(_ value: some SQLExpressible) -> SQLExpression {
                     SQL("DATE(\(value))").sqlExpression
                 }
@@ -807,9 +807,9 @@ extension SQLLiteralTests {
             }
             
             do {
-                // Here we test that users can still define functions that
-                // return literal expressions with the previously
-                // supported technique (existential variant).
+                
+                
+                
                 func date(_ value: any SQLExpressible) -> SQLExpression {
                     SQL("DATE(\(value.sqlExpression))").sqlExpression
                 }
@@ -821,9 +821,9 @@ extension SQLLiteralTests {
             }
             
             do {
-                // Here we test that users can still define functions that
-                // return literal expressions with the previously
-                // supported technique (generic variant).
+                
+                
+                
                 func date(_ value: some SQLExpressible) -> SQLExpression {
                     SQL("DATE(\(value.sqlExpression))").sqlExpression
                 }
@@ -839,7 +839,7 @@ extension SQLLiteralTests {
     func testCollationInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             do {
-                // Database.CollationName
+                
                 let query: SQL = "SELECT * FROM player ORDER BY email COLLATION \(.nocase)"
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
@@ -848,7 +848,7 @@ extension SQLLiteralTests {
                 XCTAssertEqual(arguments, [])
             }
             do {
-                // DatabaseCollation
+                
                 let query: SQL = "SELECT * FROM player ORDER BY name COLLATION \(.localizedCompare)"
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
@@ -866,7 +866,7 @@ extension SQLLiteralTests {
     }
     
     func testProtocolResolution() throws {
-        // SQL can feed ordering, selection, and expressions.
+        
         acceptOrderingTerm_generic(SQL(""))
         acceptSelectable_generic(SQL(""))
         acceptSpecificExpressible_generic(SQL(""))
@@ -877,32 +877,32 @@ extension SQLLiteralTests {
         acceptSpecificExpressible_existential(SQL(""))
         acceptExpressible_existential(SQL(""))
         
-        // SQL can build complex expressions and orderings
+        
         _ = SQL("") + 1
         _ = SQL("").desc
         
-        // Swift String literals are interpreted as String, even when SQL
-        // is an accepted type.
-        //
-        // should not compile: XCTAssertEqual(acceptOrderingTerm_generic(""), String(describing: String.self))
-        // should not compile: XCTAssertEqual(acceptSelectable_generic(""), String(describing: String.self))
-        // should not compile: XCTAssertEqual(acceptSpecificExpressible_generic(""), String(describing: String.self))
+        
+        
+        
+        
+        
+        
         XCTAssertEqual(acceptExpressible_generic(""), String(describing: String.self))
-        // should not compile: XCTAssertEqual(acceptOrderingTerm_existential(""), String(describing: String.self))
-        // should not compile: XCTAssertEqual(acceptSelectable_existential(""), String(describing: String.self))
-        // should not compile: XCTAssertEqual(acceptSpecificExpressible_existential(""), String(describing: String.self))
+        
+        
+        
         XCTAssertEqual(acceptExpressible_existential(""), String(describing: String.self))
 
-        // When a literal can be interpreted as an ordering, a selection, or an
-        // expression, then the expression interpretation is favored.
-        // This test targets TableAlias subscript.
-        //
-        // should not compile: XCTAssertEqual(overloaded_generic(""), "a")
+        
+        
+        
+        
+        
         XCTAssertEqual(overloaded_generic(SQL("")), "SQLSpecificExpressible")
-        // should not compile: XCTAssertEqual(overloaded_existential(""), "a")
+        
         XCTAssertEqual(overloaded_existential(SQL("")), "SQLSpecificExpressible")
 
-        // In practice:
+        
         try makeDatabaseQueue().write { db in
             struct Player: TableRecord { }
             try db.create(table: "player") { t in
@@ -926,7 +926,7 @@ extension SQLLiteralTests {
     }
 }
 
-// Support for testProtocolResolution()
+
 @discardableResult
 private func acceptOrderingTerm_generic(_ x: some SQLOrderingTerm) -> String {
     String(describing: type(of: x))

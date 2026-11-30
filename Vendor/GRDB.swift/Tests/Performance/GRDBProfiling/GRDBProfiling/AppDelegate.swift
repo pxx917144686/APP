@@ -22,10 +22,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         try! insertRecords()
     }
     
-    // MARK: -
+    
     
     func parseDateComponents() throws {
-        /// Selects many dates
+        
         let request = """
             WITH RECURSIVE
                 cnt(x) AS (
@@ -44,7 +44,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     func parseDates() throws {
-        /// Selects many dates
+        
         let request = """
             WITH RECURSIVE
                 cnt(x) AS (
@@ -62,7 +62,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     
-    // MARK: -
+    
     
     func fetchValues() throws {
         let databasePath = Bundle(for: type(of: self)).path(forResource: "ProfilingDatabase", ofType: "sqlite")!
@@ -81,7 +81,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         assert(count == expectedRowCount)
     }
     
-    // MARK: -
+    
     
     func fetchPositionalValues() throws {
         let databasePath = Bundle(for: type(of: self)).path(forResource: "ProfilingDatabase", ofType: "sqlite")!
@@ -110,7 +110,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         assert(count == expectedRowCount)
     }
     
-    // MARK: -
+    
     
     func fetchNamedValues() throws {
         let databasePath = Bundle(for: type(of: self)).path(forResource: "ProfilingDatabase", ofType: "sqlite")!
@@ -140,7 +140,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         assert(count == expectedRowCount)
     }
     
-    // MARK: -
+    
     
     func fetchStructs() throws {
         let databasePath = Bundle(for: type(of: self)).path(forResource: "ProfilingDatabase", ofType: "sqlite")!
@@ -156,7 +156,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         try ItemStruct.fetchAll(db)
     }
     
-    // MARK: -
+    
     
     func fetchCodables() throws {
         let databasePath = Bundle(for: type(of: self)).path(forResource: "ProfilingDatabase", ofType: "sqlite")!
@@ -172,7 +172,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         try ItemCodable.fetchAll(db)
     }
 
-    // MARK: -
+    
     
     func fetchRecords() throws {
         let databasePath = Bundle(for: type(of: self)).path(forResource: "ProfilingDatabase", ofType: "sqlite")!
@@ -188,7 +188,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         try ItemRecord.fetchAll(db)
     }
     
-    // MARK: -
+    
     
     func insertPositionalValues() throws {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"
@@ -217,7 +217,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     
-    // MARK: -
+    
     
     func insertNamedValues() throws {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"
@@ -246,7 +246,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     
-    // MARK: -
+    
     
     func insertStructs() throws {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"
@@ -274,7 +274,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     
-    // MARK: -
+    
     
     func insertCodables() throws {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"
@@ -302,7 +302,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    // MARK: -
+    
     
     func insertRecords() throws {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"

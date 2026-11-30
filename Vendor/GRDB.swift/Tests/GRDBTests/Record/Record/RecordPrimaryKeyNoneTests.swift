@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-// Item has no primary key.
+
 private class Item : Record, Hashable {
     var name: String?
     var email: String?
@@ -22,7 +22,7 @@ private class Item : Record, Hashable {
             """)
     }
     
-    // Record
+    
     
     override class var databaseTableName: String {
         "items"
@@ -65,7 +65,7 @@ class RecordPrimaryKeyNoneTests: GRDBTestCase {
     }
     
     
-    // MARK: - Insert
+    
     
     func testInsertInsertsARow() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -81,7 +81,7 @@ class RecordPrimaryKeyNoneTests: GRDBTestCase {
     }
     
     
-    // MARK: - Save
+    
     
     func testSaveInsertsARow() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -96,7 +96,7 @@ class RecordPrimaryKeyNoneTests: GRDBTestCase {
     }
     
     
-    // MARK: - Fetch With Key
+    
     
     func testFetchOneWithKey() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -123,7 +123,7 @@ class RecordPrimaryKeyNoneTests: GRDBTestCase {
     }
 
     
-    // MARK: - Fetch With Key Request
+    
     
     func testFetchOneWithKeyRequest() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -138,7 +138,7 @@ class RecordPrimaryKeyNoneTests: GRDBTestCase {
     }
     
     
-    // MARK: - Order By Primary Key
+    
     
     func testOrderByPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -149,7 +149,7 @@ class RecordPrimaryKeyNoneTests: GRDBTestCase {
     }
     
     
-    // MARK: - Stable order
+    
     
     func testStableOrder() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -160,7 +160,7 @@ class RecordPrimaryKeyNoneTests: GRDBTestCase {
     }
     
     
-    // MARK: - Fetch With Primary Key
+    
     
     func testFetchCursorWithPrimaryKeys() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -185,7 +185,7 @@ class RecordPrimaryKeyNoneTests: GRDBTestCase {
                 let fetchedNames = Set(fetchedRecords.map { $0.name! })
                 let expectedNames = Set([record1, record2].map { $0.name! })
                 XCTAssertEqual(fetchedNames, expectedNames)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -287,7 +287,7 @@ class RecordPrimaryKeyNoneTests: GRDBTestCase {
     }
 
     
-    // MARK: - Fetch With Primary Key Request
+    
     
     func testFetchCursorWithPrimaryKeysRequest() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -312,7 +312,7 @@ class RecordPrimaryKeyNoneTests: GRDBTestCase {
                 let fetchedNames = Set(fetchedRecords.map { $0.name! })
                 let expectedNames = Set([record1, record2].map { $0.name! })
                 XCTAssertEqual(fetchedNames, expectedNames)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }

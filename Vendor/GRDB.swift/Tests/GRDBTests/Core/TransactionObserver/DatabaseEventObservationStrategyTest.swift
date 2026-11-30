@@ -32,7 +32,7 @@ class DatabaseEventObservationStrategyTest: GRDBTestCase {
     func testIndirectWrite() throws {
         var config = Configuration()
         config.prepareDatabase{ database in
-            // Replicate what a native SQLite extension might do, running statements in a user-defined functions
+            
             let ptr = SendablePtr(ptr: database.sqliteConnection!)
 
             database.add(function: DatabaseFunction("custom_clear_function", function: { values in

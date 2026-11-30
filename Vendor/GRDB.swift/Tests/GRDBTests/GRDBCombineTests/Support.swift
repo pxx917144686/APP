@@ -4,7 +4,7 @@ import Foundation
 import XCTest
 
 final class Test<Context> {
-    // Raise the repeatCount in order to help spotting flaky tests.
+    
     private let repeatCount: Int
     private let test: (Context, Int) throws -> ()
     
@@ -52,7 +52,7 @@ final class Test<Context> {
 }
 
 final class AsyncTest<Context> {
-    // Raise the repeatCount in order to help spotting flaky tests.
+    
     private let repeatCount: Int
     private let test: (Context, Int) async throws -> ()
     

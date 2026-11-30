@@ -18,7 +18,7 @@ struct PlayerEditionView: View {
         .navigationTitle(player.name)
         .onChange(of: isPresented) {
             if !isPresented {
-                // Back button was pressed
+                
                 save()
             }
         }
@@ -32,7 +32,7 @@ struct PlayerEditionView: View {
     }
 }
 
-// MARK: - Previews
+
 
 #Preview {
     NavigationStack {

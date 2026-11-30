@@ -482,25 +482,6 @@ struct ColorPreset: Identifiable {
     }
 }
 
-private final class InterfaceStyleObserverView: UIView {
-    var onChange: (() -> Void)?
-    private var registration: (any UITraitChangeRegistration)?
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        registration = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: Self, _) in
-            self?.onChange?()
-        }
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        registration = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: Self, _) in
-            self?.onChange?()
-        }
-    }
-
-}
 
 enum AppTheme: Int, CaseIterable {
     case light = 1
@@ -602,6 +583,15 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     }() {
         didSet {
             UserDefaults.standard.set(graphicsAcceleration, forKey: "APP.graphicsAcceleration")
+        }
+    }
+
+    @Published var hdrStrength: Double = {
+        if UserDefaults.standard.object(forKey: "APP.hdrStrength") == nil { return 0.8 }
+        return UserDefaults.standard.double(forKey: "APP.hdrStrength")
+    }() {
+        didSet {
+            UserDefaults.standard.set(hdrStrength, forKey: "APP.hdrStrength")
         }
     }
 
@@ -855,7 +845,6 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         useCustomText = false
     }
 
-    private var interfaceStyleObserver: InterfaceStyleObserverView?
     private var notificationObserver: Any?
     private var lastAppliedAccentHex: String?
 
@@ -1105,8 +1094,6 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
 
     func updateUserInterfaceStyle() {
 
-        installInterfaceStyleObserver()
-
         let target: UIUserInterfaceStyle
         switch selectedTheme {
         case .light: target = .light
@@ -1128,33 +1115,10 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    private func installInterfaceStyleObserver() {
-        let view: InterfaceStyleObserverView
-        if let existing = interfaceStyleObserver {
-            view = existing
-        } else {
-            let created = InterfaceStyleObserverView(frame: .zero)
-            created.isHidden = true
-            created.isUserInteractionEnabled = false
-            created.onChange = { [weak self] in
-                DispatchQueue.main.async {
-                    guard let self else { return }
-                    self.objectWillChange.send()
-                    self.applyActivePresetColors()
-                }
-            }
-            interfaceStyleObserver = created
-            view = created
-        }
 
-        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
-              let window = scene.windows.first(where: { $0.isKeyWindow }) ?? scene.windows.first,
-              view.superview !== window else { return }
-        window.addSubview(view)
-    }
-
-    func ensureInterfaceObserverInstalled() {
-        installInterfaceStyleObserver()
+    func systemColorSchemeDidChange() {
+        objectWillChange.send()
+        applyActivePresetColors()
     }
 
     func syncFromSettings() {
@@ -1216,7 +1180,7 @@ struct ThemePreviewCard: View {
                             RoundedRectangle(cornerRadius: AppCorner.r(28))
                                 .stroke(isSelected ? themeManager.accentColor : borderColor, lineWidth: isSelected ? 3 : 1.5)
                         )
-                        .shadow(color: isSelected ? themeManager.accentColor.opacity(0.35) : Color.black.opacity(0.15), radius: isSelected ? 16 : 8, x: 0, y: isSelected ? 8 : 4)
+                        .shadow(color: isSelected ? themeManager.accentColor.hdrGlow.opacity(0.35) : Color.black.opacity(0.15), radius: isSelected ? 16 : 8, x: 0, y: isSelected ? 8 : 4)
 
                     VStack(spacing: 0) {
                         statusBar
@@ -1523,7 +1487,7 @@ struct FloatingThemeOption: View {
                             RoundedRectangle(cornerRadius: AppCorner.r(16))
                                 .stroke(isSelected ? ThemeManager.shared.accentColor : Color.clear, lineWidth: 4)
                         )
-                        .shadow(color: isSelected ? ThemeManager.shared.accentColor.opacity(0.4) : Color.black.opacity(0.15), radius: isSelected ? 12 : 6, x: 0, y: 4)
+                        .shadow(color: isSelected ? ThemeManager.shared.accentColor.hdrGlow.opacity(0.4) : Color.black.opacity(0.15), radius: isSelected ? 12 : 6, x: 0, y: 4)
 
                     VStack(spacing: 8) {
 

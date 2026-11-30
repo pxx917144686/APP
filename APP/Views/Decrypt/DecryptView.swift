@@ -3,7 +3,7 @@ import UIKit
 
 struct DecryptView: SwiftUI.View {
     @EnvironmentObject var themeManager: ThemeManager
-    @EnvironmentObject var tabBarStyleManager: TabBarStyleManager
+    @Environment(TabBarStyleManager.self) var tabBarStyleManager
     @StateObject private var store = DecryptInboxStore.shared
 
     @State private var showImporter = false
@@ -289,7 +289,7 @@ private struct DecryptJobCard: SwiftUI.View {
     private var header: some SwiftUI.View {
         HStack(alignment: .top, spacing: 10) {
             Group {
-                if let data = job.metadata.iconPNG, let image = UIImage(data: data) {
+                if let data = job.metadata.iconPNG, let image = AppImageDownsampler.downsampledImage(from: data, maxPixel: 132) {
                     Image(uiImage: image)
                         .resizable()
                         .aspectRatio(contentMode: .fit)

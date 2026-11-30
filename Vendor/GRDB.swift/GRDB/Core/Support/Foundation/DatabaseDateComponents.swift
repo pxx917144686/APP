@@ -1,48 +1,48 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
 import Foundation
 
-/// A database value that holds date components.
+
 public struct DatabaseDateComponents: Sendable {
     
-    /// The SQLite formats for date components.
+    
     public enum Format: String, Sendable {
         
-        /// The format "yyyy-MM-dd".
+        
         case YMD = "yyyy-MM-dd"
         
-        /// The format "yyyy-MM-dd HH:mm".
-        ///
-        /// This format is lexically comparable with SQLite's CURRENT_TIMESTAMP.
+        
+        
+        
         case YMD_HM = "yyyy-MM-dd HH:mm"
         
-        /// The format "yyyy-MM-dd HH:mm:ss".
-        ///
-        /// This format is lexically comparable with SQLite's CURRENT_TIMESTAMP.
+        
+        
+        
         case YMD_HMS = "yyyy-MM-dd HH:mm:ss"
         
-        /// The format "yyyy-MM-dd HH:mm:ss.SSS".
-        ///
-        /// This format is lexically comparable with SQLite's CURRENT_TIMESTAMP.
+        
+        
+        
         case YMD_HMSS = "yyyy-MM-dd HH:mm:ss.SSS"
         
-        /// The format "HH:mm".
+        
         case HM = "HH:mm"
         
-        /// The format "HH:mm:ss".
+        
         case HMS = "HH:mm:ss"
         
-        /// The format "HH:mm:ss.SSS".
+        
         case HMSS = "HH:mm:ss.SSS"
         
         var hasYMDComponents: Bool {
@@ -55,18 +55,18 @@ public struct DatabaseDateComponents: Sendable {
         }
     }
     
-    /// The date components
+    
     public let dateComponents: DateComponents
     
-    /// The database format
+    
     public let format: Format
     
-    /// Creates a DatabaseDateComponents from a DateComponents and a format.
-    ///
-    /// - parameters:
-    ///     - dateComponents: An optional DateComponents.
-    ///     - format: The format used for storing the date components in
-    ///       the database.
+    
+    
+    
+    
+    
+    
     public init(_ dateComponents: DateComponents, format: Format) {
         self.format = format
         self.dateComponents = dateComponents
@@ -74,21 +74,21 @@ public struct DatabaseDateComponents: Sendable {
 }
 
 extension DatabaseDateComponents: StatementColumnConvertible {
-    /// Returns a value initialized from a raw SQLite statement pointer.
-    ///
-    /// - parameters:
-    ///     - sqliteStatement: A pointer to an SQLite statement.
-    ///     - index: The column index.
+    
+    
+    
+    
+    
     @inline(__always)
     @inlinable
     public init?(sqliteStatement: SQLiteStatement, index: CInt) {
         guard let cString = sqlite3_column_text(sqliteStatement, index) else {
             return nil
         }
-        let length = Int(sqlite3_column_bytes(sqliteStatement, index)) // avoid an strlen
+        let length = Int(sqlite3_column_bytes(sqliteStatement, index)) 
         let components = cString.withMemoryRebound(
             to: CChar.self,
-            capacity: length + 1 /* trailing \0 */) { cString in
+            capacity: length + 1 ) { cString in
             SQLiteDateParser().components(cString: cString, length: length)
         }
         guard let components else {
@@ -99,7 +99,7 @@ extension DatabaseDateComponents: StatementColumnConvertible {
 }
 
 extension DatabaseDateComponents: DatabaseValueConvertible {
-    /// Returns a TEXT database value.
+    
     public var databaseValue: DatabaseValue {
         let dateString: String?
         switch format {
@@ -138,22 +138,22 @@ extension DatabaseDateComponents: DatabaseValueConvertible {
         return [dateString, timeString].compactMap { $0 }.joined(separator: " ").databaseValue
     }
     
-    /// Creates a `DatabaseDateComponents` from the specified database value.
-    ///
-    /// The supported formats are:
-    ///
-    /// - `YYYY-MM-DD`
-    /// - `YYYY-MM-DD HH:MM`
-    /// - `YYYY-MM-DD HH:MM:SS`
-    /// - `YYYY-MM-DD HH:MM:SS.SSS`
-    /// - `YYYY-MM-DDTHH:MM`
-    /// - `YYYY-MM-DDTHH:MM:SS`
-    /// - `YYYY-MM-DDTHH:MM:SS.SSS`
-    /// - `HH:MM`
-    /// - `HH:MM:SS`
-    /// - `HH:MM:SS.SSS`
-    ///
-    /// Related SQLite documentation: <https://www.sqlite.org/lang_datefunc.html>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> DatabaseDateComponents? {
         guard let string = String.fromDatabaseValue(dbValue) else {
             return nil

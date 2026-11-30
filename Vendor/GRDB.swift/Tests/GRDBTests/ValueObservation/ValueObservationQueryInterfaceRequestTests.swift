@@ -202,7 +202,7 @@ class ValueObservationQueryInterfaceRequestTests: GRDBTestCase {
             setup: setup,
             recordedUpdates: performDatabaseModifications)
         
-        // The fundamental technique for removing duplicates of non-Equatable types
+        
         try assertValueObservation(
             ValueObservation
                 .trackingConstantRegion { db in try Row.fetchOne(db, request) }
@@ -307,7 +307,7 @@ class ValueObservationQueryInterfaceRequestTests: GRDBTestCase {
             setup: setup,
             recordedUpdates: performDatabaseModifications)
         
-        // The fundamental technique for removing duplicates of non-Equatable types
+        
         try assertValueObservation(
             ValueObservation
                 .trackingConstantRegion { db in try Row.fetchAll(db, request) }

@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationFileAttributeTests.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import XCTest
 #if canImport(Android)
@@ -51,7 +51,7 @@ extension ZIPFoundationTests {
     }
 
     func testSymlinkPermissionsTransferErrorConditions() {
-        // Applying permissions on symlinks is only relevant on Darwin platforms.
+        
 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
         let fileManager = FileManager()
         let assetURL = self.resourceURL(for: #function, pathExtension: "png")
@@ -82,7 +82,7 @@ extension ZIPFoundationTests {
                             throwsErrorWithCode: .ENOENT)
         let attributes: [FileAttributeKey: Any] = [.posixPermissions: providedPermissions, .modificationDate: Date()]
 #if os(Linux)
-        // Setting the modification date of a symlink is best effort on Linux.
+        
         XCTAssertNoThrow(try fileManager.setAttributes(attributes, ofItemAtURL: nonExistentURL, traverseLink: false))
 #else
         XCTAssertPOSIXError(try fileManager.setAttributes(attributes, ofItemAtURL: nonExistentURL,
@@ -110,7 +110,7 @@ extension ZIPFoundationTests {
         XCTAssert(permissions == defaultFilePermissions)
         permissions = FileManager.permissions(for: UInt32(0), osType: .msdos, entryType: .directory)
         XCTAssert(permissions == defaultDirectoryPermissions)
-        // Directories that are marked as regular files get the execute permission wherever reading is permitted.
+        
         let regularFileType = UInt32(S_IFREG) << 16
         permissions = FileManager.permissions(for: regularFileType | 0o644 << 16, osType: .unix, entryType: .directory)
         XCTAssertEqual(permissions, 0o755)
@@ -121,7 +121,7 @@ extension ZIPFoundationTests {
         let directoryType = UInt32(S_IFDIR) << 16
         permissions = FileManager.permissions(for: directoryType | 0o644 << 16, osType: .unix, entryType: .directory)
         XCTAssertEqual(permissions, 0o644)
-        // Without file type bits, the stored permissions are the ones that were intended for the directory.
+        
         permissions = FileManager.permissions(for: 0o744 << 16, osType: .unix, entryType: .directory)
         XCTAssertEqual(permissions, 0o744)
     }
@@ -207,8 +207,8 @@ extension ZIPFoundationTests {
             }
             let currentTimeInterval = testDate.timeIntervalSinceReferenceDate
             let fileTimeInterval = fileDate.timeIntervalSinceReferenceDate
-            // ZIP uses MSDOS timestamps, which provide very poor accuracy
-            // https://blogs.msdn.microsoft.com/oldnewthing/20151030-00/?p=91881
+            
+            
             XCTAssertEqual(currentTimeInterval, fileTimeInterval, accuracy: 2.0)
         } catch { XCTFail("Failed to test last file modification date") }
     }

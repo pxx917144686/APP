@@ -4,7 +4,7 @@ import XCTest
 
 class FetchableRecordDecodableTests: GRDBTestCase { }
 
-// MARK: - FetchableRecord conformance derived from Decodable
+
 
 extension FetchableRecordDecodableTests {
     
@@ -55,7 +55,7 @@ extension FetchableRecordDecodableTests {
     }
 }
 
-// MARK: - Different kinds of single-value properties
+
 
 extension FetchableRecordDecodableTests {
     
@@ -66,19 +66,19 @@ extension FetchableRecordDecodableTests {
         }
         
         do {
-            // No null values
+            
             let s = try Struct(row: ["int64": 1, "optionalInt64": 2])
             XCTAssertEqual(s.int64, 1)
             XCTAssertEqual(s.optionalInt64, 2)
         }
         do {
-            // Null values
+            
             let s = try Struct(row: ["int64": 2, "optionalInt64": nil])
             XCTAssertEqual(s.int64, 2)
             XCTAssertNil(s.optionalInt64)
         }
         do {
-            // Missing and extra values
+            
             let s = try Struct(row: ["int64": 3, "ignored": "?"])
             XCTAssertEqual(s.int64, 3)
             XCTAssertNil(s.optionalInt64)
@@ -100,21 +100,21 @@ extension FetchableRecordDecodableTests {
         }
         
         do {
-            // No null values
+            
             let s = try Struct(row: ["value": "foo", "optionalValue": "bar"])
             XCTAssertEqual(s.value.string, "foo")
             XCTAssertEqual(s.optionalValue!.string, "bar")
         }
         
         do {
-            // Null values
+            
             let s = try Struct(row: ["value": "foo", "optionalValue": nil])
             XCTAssertEqual(s.value.string, "foo")
             XCTAssertNil(s.optionalValue)
         }
         
         do {
-            // Missing and extra values
+            
             let s = try Struct(row: ["value": "foo", "ignored": "?"])
             XCTAssertEqual(s.value.string, "foo")
             XCTAssertNil(s.optionalValue)
@@ -143,21 +143,21 @@ extension FetchableRecordDecodableTests {
         }
         
         do {
-            // No null values
+            
             let s = try Struct(row: ["value": "foo", "optionalValue": "bar"])
             XCTAssertEqual(s.value.data, Data([1, 2, 3]))
             XCTAssertEqual(s.optionalValue?.data, Data([98, 97, 114]))
         }
         
         do {
-            // Null values
+            
             let s = try Struct(row: ["value": "foo", "optionalValue": nil])
             XCTAssertEqual(s.value.data, Data([1, 2, 3]))
             XCTAssertNil(s.optionalValue)
         }
         
         do {
-            // Missing and extra values
+            
             let s = try Struct(row: ["value": "foo", "ignored": "?"])
             XCTAssertEqual(s.value.data, Data([1, 2, 3]))
             XCTAssertNil(s.optionalValue)
@@ -186,21 +186,21 @@ extension FetchableRecordDecodableTests {
         }
         
         do {
-            // No null values
+            
             let s = try Struct(row: ["value": "foo", "optionalValue": "2001-01-01 00:00:00"])
             XCTAssertEqual(s.value.date, Date(timeIntervalSince1970: 0))
             XCTAssertEqual(s.optionalValue?.date, Date(timeIntervalSinceReferenceDate: 0))
         }
         
         do {
-            // Null values
+            
             let s = try Struct(row: ["value": "foo", "optionalValue": nil])
             XCTAssertEqual(s.value.date, Date(timeIntervalSince1970: 0))
             XCTAssertNil(s.optionalValue)
         }
         
         do {
-            // Missing and extra values
+            
             let s = try Struct(row: ["value": "foo", "ignored": "?"])
             XCTAssertEqual(s.value.date, Date(timeIntervalSince1970: 0))
             XCTAssertNil(s.optionalValue)
@@ -230,21 +230,21 @@ extension FetchableRecordDecodableTests {
         }
         
         do {
-            // No null values
+            
             let s = try Struct(row: ["value": "foo", "optionalValue": "bar"])
             XCTAssertEqual(s.value.nestedValue.string, "foo")
             XCTAssertEqual(s.optionalValue!.nestedValue.string, "bar")
         }
         
         do {
-            // Null values
+            
             let s = try Struct(row: ["value": "foo", "optionalValue": nil])
             XCTAssertEqual(s.value.nestedValue.string, "foo")
             XCTAssertNil(s.optionalValue)
         }
         
         do {
-            // Missing and extra values
+            
             let s = try Struct(row: ["value": "foo", "ignored": "?"])
             XCTAssertEqual(s.value.nestedValue.string, "foo")
             XCTAssertNil(s.optionalValue)
@@ -252,11 +252,11 @@ extension FetchableRecordDecodableTests {
     }
     
     func testDecodableRawRepresentableProperty() throws {
-        // This test is somewhat redundant with testSingleValueDecodableProperty,
-        // since a RawRepresentable enum is a "single-value" Decodable.
-        //
-        // But with an explicit test for enums, we are sure that enums, widely
-        // used, are supported.
+        
+        
+        
+        
+        
         enum Value : String, Decodable {
             case foo, bar
         }
@@ -267,21 +267,21 @@ extension FetchableRecordDecodableTests {
         }
         
         do {
-            // No null values
+            
             let s = try Struct(row: ["value": "foo", "optionalValue": "bar"])
             XCTAssertEqual(s.value, .foo)
             XCTAssertEqual(s.optionalValue!, .bar)
         }
         
         do {
-            // Null values
+            
             let s = try Struct(row: ["value": "foo", "optionalValue": nil])
             XCTAssertEqual(s.value, .foo)
             XCTAssertNil(s.optionalValue)
         }
         
         do {
-            // Missing and extra values
+            
             let s = try Struct(row: ["value": "foo", "ignored": "?"])
             XCTAssertEqual(s.value, .foo)
             XCTAssertNil(s.optionalValue)
@@ -289,10 +289,10 @@ extension FetchableRecordDecodableTests {
     }
     
     func testDatabaseValueConvertibleProperty() throws {
-        // This test makes sure that Date, for example, can be read from a String.
-        //
-        // Without this preference for fromDatabaseValue(_:) over init(from:Decoder),
-        // Date would only decode from doubles.
+        
+        
+        
+        
         struct Value : Decodable, DatabaseValueConvertible {
             let string: String
             
@@ -304,7 +304,7 @@ extension FetchableRecordDecodableTests {
                 string = try decoder.singleValueContainer().decode(String.self) + " (Decodable)"
             }
             
-            // DatabaseValueConvertible adoption
+            
             
             var databaseValue: DatabaseValue { fatalError("irrelevant") }
             
@@ -323,21 +323,21 @@ extension FetchableRecordDecodableTests {
         }
         
         do {
-            // No null values
+            
             let s = try Struct(row: ["value": "foo", "optionalValue": "bar"])
             XCTAssertEqual(s.value.string, "foo (DatabaseValueConvertible)")
             XCTAssertEqual(s.optionalValue!.string, "bar (DatabaseValueConvertible)")
         }
         
         do {
-            // Null values
+            
             let s = try Struct(row: ["value": "foo", "optionalValue": nil])
             XCTAssertEqual(s.value.string, "foo (DatabaseValueConvertible)")
             XCTAssertNil(s.optionalValue)
         }
         
         do {
-            // Missing and extra values
+            
             let s = try Struct(row: ["value": "foo", "ignored": "?"])
             XCTAssertEqual(s.value.string, "foo (DatabaseValueConvertible)")
             XCTAssertNil(s.optionalValue)
@@ -345,7 +345,7 @@ extension FetchableRecordDecodableTests {
     }
 }
 
-// MARK: - Foundation Codable Types
+
 
 extension FetchableRecordDecodableTests {
 
@@ -496,7 +496,7 @@ extension FetchableRecordDecodableTests {
     }
 }
 
-// MARK: - Custom nested Decodable types - nested saved as JSON
+
 
 extension FetchableRecordDecodableTests {
     func testOptionalNestedStruct() throws {
@@ -526,7 +526,7 @@ extension FetchableRecordDecodableTests {
                 return
             }
             
-            // Check the nested model contains the expected values of first and last name
+            
             XCTAssertEqual(nestedModel.firstName, "Bob")
             XCTAssertEqual(nestedModel.lastName, "Dylan")
         }
@@ -586,10 +586,10 @@ extension FetchableRecordDecodableTests {
                 return
             }
             
-            // Check there are two models in array
+            
             XCTAssertTrue(arrayOfNestedModel.count == 2)
             
-            // Check the nested model contains the expected values of first and last name
+            
             XCTAssertEqual(firstNestedModelInArray.firstName, "Bob")
             XCTAssertEqual(firstNestedModelInArray.lastName, "Dylan")
         }
@@ -649,7 +649,7 @@ extension FetchableRecordDecodableTests {
                 return
             }
             
-            // Check the nested model contains the expected values of first and last name
+            
             XCTAssertEqual(nestedModel.firstName, "Bob")
             XCTAssertEqual(nestedModel.lastName, "Dylan")
         }
@@ -686,10 +686,10 @@ extension FetchableRecordDecodableTests {
                 return .rollback
             }
             
-            // Check there are two models in array
+            
             XCTAssertEqual(nested.count, 2)
             
-            // Check the nested model contains the expected values of first and last name
+            
             XCTAssertEqual(nested[0].firstName, "Bob")
             XCTAssertEqual(nested[0].lastName, "Dylan")
             
@@ -723,7 +723,7 @@ extension FetchableRecordDecodableTests {
             let timeline: [String: PlayerMedal]
         }
 
-        // A simple Codable that will be nested in a parent Codable
+        
         struct PlayerMedal : Codable {
             let name: String?
             let type: String?
@@ -753,10 +753,10 @@ extension FetchableRecordDecodableTests {
                 return
             }
 
-            // Check there are two models in array
+            
             XCTAssertTrue(first.medals.count == 2)
 
-            // Check the nested model contains the expected values of first and last name
+            
             XCTAssertEqual(firstNestedModelInArray.name, "First")
             XCTAssertEqual(secondNestedModelInArray.name, "Second")
 
@@ -770,7 +770,7 @@ extension FetchableRecordDecodableTests {
 
     }
     
-    // MARK: - JSON data in Detached Rows
+    
     
     func testDetachedRows() throws {
         struct NestedStruct : PersistableRecord, FetchableRecord, Codable {
@@ -813,7 +813,7 @@ extension FetchableRecordDecodableTests {
         
         try dbQueue.read { db in
             
-            // ... with an array of detached rows:
+            
             let array = try Row.fetchAll(db, sql: "SELECT * FROM t1")
             for row in array {
                 let data1: Data? = row["name"]
@@ -845,7 +845,7 @@ extension FetchableRecordDecodableTests {
         
         try dbQueue.read { db in
             
-            // ... with an array of detached rows:
+            
             let array = try Row.fetchAll(db, sql: "SELECT * FROM t1")
             for row in array {
                 let string: String? = row["name"]
@@ -874,7 +874,7 @@ extension FetchableRecordDecodableTests {
         }
         
         try dbQueue.read { db in
-            // Compare cursor of low-level rows:
+            
             let cursor = try Row.fetchCursor(db, sql: "SELECT * FROM t1")
             while let row = try cursor.next() {
                 let data1: Data? = row["name"]
@@ -905,7 +905,7 @@ extension FetchableRecordDecodableTests {
         }
         
         try dbQueue.read { db in
-            // Compare cursor of low-level rows:
+            
             let cursor = try Row.fetchCursor(db, sql: "SELECT * FROM t1")
             while let row = try cursor.next() {
                 let string: String? = row["name"]
@@ -967,7 +967,7 @@ extension FetchableRecordDecodableTests {
         }
     }
     
-    // MARK: - DatabaseColumnDecodingStrategy
+    
     
     func testDatabaseColumnDecodingStrategy_useDefaultKeys() throws {
         struct Record: FetchableRecord, Decodable, Equatable {
@@ -1072,7 +1072,7 @@ extension FetchableRecordDecodableTests {
         
         struct IncorrectRecord: FetchableRecord, Decodable, Equatable {
             static let databaseColumnDecodingStrategy = DatabaseColumnDecodingStrategy.convertFromSnakeCase
-            let requiredID: Int // incorrect: should be requiredId
+            let requiredID: Int 
             let optionalName: String?
             let requiredDates: [Date]
             let optionalDates: [Date?]
@@ -1142,7 +1142,7 @@ extension FetchableRecordDecodableTests {
         }
         
         do {
-            // Matches JSONDecoder.KeyDecodingStrategy.convertFromSnakeCase behavior
+            
             let record = try FetchableRecordDecoder().decode(Record.self, from: [
                 "requiredId": 1,
                 "optionalName": "test1",
@@ -1289,7 +1289,7 @@ extension FetchableRecordDecodableTests {
     }
 }
 
-// MARK: - User Infos & Coding Keys
+
 
 private let testKeyRoot = CodingUserInfoKey(rawValue: "test1")!
 private let testKeyNested = CodingUserInfoKey(rawValue: "test2")!
@@ -1393,7 +1393,7 @@ extension FetchableRecordDecodableTests {
         }
     }
     
-    // Used as a reference
+    
     func testFoundationBehavior() throws {
         let json = """
             {
@@ -1444,17 +1444,17 @@ extension FetchableRecordDecodableTests {
                 XCTAssertNil(record.key)
                 XCTAssertNil(record.context)
                 
-                // scope
+                
                 XCTAssertEqual(record.nestedKeyed.name, "foo")
                 XCTAssertEqual(record.nestedKeyed.key, "nestedKeyed")
                 XCTAssertNil(record.nestedKeyed.context)
                 
-                // column
+                
                 XCTAssertEqual(record.nestedSingle.name, "bar")
                 XCTAssertEqual(record.nestedSingle.key, "nestedSingle")
                 XCTAssertNil(record.nestedSingle.context)
                 
-                // JSON column
+                
                 XCTAssertEqual(record.nestedUnkeyed.name, "baz")
                 XCTAssertNil(record.nestedUnkeyed.key)
                 XCTAssertNil(record.nestedUnkeyed.context)
@@ -1481,17 +1481,17 @@ extension FetchableRecordDecodableTests {
                 XCTAssertNil(record.key)
                 XCTAssertNil(record.context)
                 
-                // JSON column
+                
                 XCTAssertEqual(record.nestedKeyed.name, "foo")
                 XCTAssertNil(record.nestedKeyed.key)
                 XCTAssertNil(record.nestedKeyed.context)
                 
-                // column
+                
                 XCTAssertEqual(record.nestedSingle.name, "bar")
                 XCTAssertEqual(record.nestedSingle.key, "nestedSingle")
                 XCTAssertNil(record.nestedSingle.context)
                 
-                // JSON column
+                
                 XCTAssertEqual(record.nestedUnkeyed.name, "baz")
                 XCTAssertNil(record.nestedUnkeyed.key)
                 XCTAssertNil(record.nestedUnkeyed.context)
@@ -1516,17 +1516,17 @@ extension FetchableRecordDecodableTests {
                 XCTAssertNil(record.key)
                 XCTAssertEqual(record.context, "GRDB root")
                 
-                // scope
+                
                 XCTAssertEqual(record.nestedKeyed.name, "foo")
                 XCTAssertEqual(record.nestedKeyed.key, "nestedKeyed")
                 XCTAssertEqual(record.nestedKeyed.context, "GRDB column or scope")
                 
-                // column
+                
                 XCTAssertEqual(record.nestedSingle.name, "bar")
                 XCTAssertEqual(record.nestedSingle.key, "nestedSingle")
                 XCTAssertEqual(record.nestedSingle.context, "GRDB column or scope")
                 
-                // JSON column
+                
                 XCTAssertEqual(record.nestedUnkeyed.name, "baz")
                 XCTAssertNil(record.nestedUnkeyed.key)
                 XCTAssertEqual(record.nestedUnkeyed.context, "JSON column: nestedUnkeyed")
@@ -1553,17 +1553,17 @@ extension FetchableRecordDecodableTests {
                 XCTAssertNil(record.key)
                 XCTAssertEqual(record.context, "GRDB root")
                 
-                // JSON column
+                
                 XCTAssertEqual(record.nestedKeyed.name, "foo")
                 XCTAssertNil(record.nestedKeyed.key)
                 XCTAssertEqual(record.nestedKeyed.context, "JSON column: nestedKeyed")
                 
-                // column
+                
                 XCTAssertEqual(record.nestedSingle.name, "bar")
                 XCTAssertEqual(record.nestedSingle.key, "nestedSingle")
                 XCTAssertEqual(record.nestedSingle.context, "GRDB column or scope")
 
-                // JSON column
+                
                 XCTAssertEqual(record.nestedUnkeyed.name, "baz")
                 XCTAssertNil(record.nestedUnkeyed.key)
                 XCTAssertEqual(record.nestedUnkeyed.context, "JSON column: nestedUnkeyed")
@@ -1591,17 +1591,17 @@ extension FetchableRecordDecodableTests {
             var c: C?
         }
         
-        // No error expected:
-        // - a is successfully decoded because it consumes the one and unique
-        //   allowed missing key
-        // - b and c are successfully decoded, because they are optionals, and
-        //   all optionals decode missing keys are nil. This is because GRDB
-        //   records accept rows with missing columns, and b and c may want to
-        //   decode columns.
+        
+        
+        
+        
+        
+        
+        
         _ = try FetchableRecordDecoder().decode(Composed.self, from: [:])
     }
     
-    // This is a regression test for https://github.com/groue/GRDB.swift/issues/664
+    
     func testMissingKeys2() throws {
         struct A: Decodable { }
         struct B: Decodable { }
@@ -1613,11 +1613,11 @@ extension FetchableRecordDecodableTests {
             _ = try FetchableRecordDecoder().decode(Composed.self, from: [:])
             XCTFail("Expected error")
         } catch DecodingError.keyNotFound {
-            // a or b can not be decoded because only one key is allowed to be missing
+            
         }
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/issues/836
+    
     func testRootKeyDecodingError() throws {
         struct Record: Decodable { }
         struct Composed: Decodable, FetchableRecord {
@@ -1627,8 +1627,8 @@ extension FetchableRecordDecodableTests {
         }
         try makeDatabaseQueue().read { db in
             do {
-                // - a is present
-                // - root is b and c is missing, or the opposite (two possible user intents)
+                
+                
                 let row = try Row.fetchOne(db, sql: "SELECT NULL", adapter: ScopeAdapter(["a": EmptyRowAdapter()]))!
                 _ = try FetchableRecordDecoder().decode(Composed.self, from: row)
                 XCTFail("Expected error")
@@ -1637,8 +1637,8 @@ extension FetchableRecordDecodableTests {
                 XCTAssertEqual(context.debugDescription, "No such key: b or c")
             }
             do {
-                // - b is present
-                // - root is a and c is missing, or the opposite (two possible user intents)
+                
+                
                 let row = try Row.fetchOne(db, sql: "SELECT NULL", adapter: ScopeAdapter(["b": EmptyRowAdapter()]))!
                 _ = try FetchableRecordDecoder().decode(Composed.self, from: row)
                 XCTFail("Expected error")
@@ -1647,8 +1647,8 @@ extension FetchableRecordDecodableTests {
                 XCTAssertEqual(context.debugDescription, "No such key: a or c")
             }
             do {
-                // - c is present
-                // - root is a and b is missing, or the opposite (two possible user intents)
+                
+                
                 let row = try Row.fetchOne(db, sql: "SELECT NULL", adapter: ScopeAdapter(["c": EmptyRowAdapter()]))!
                 _ = try FetchableRecordDecoder().decode(Composed.self, from: row)
                 XCTFail("Expected error")
@@ -1707,7 +1707,7 @@ extension FetchableRecordDecodableTests {
                 return
             }
 
-            // Check the nested model contains the expected values of first and last name
+            
             XCTAssertEqual(nestedModel.firstName, "Bob")
             XCTAssertEqual(nestedModel.lastName, "Dylan")
         }
@@ -1718,10 +1718,10 @@ fileprivate extension CodingUserInfoKey {
     static let testKey = CodingUserInfoKey(rawValue: "correct")!
 }
 
-// MARK: - Decodable + custom init
+
 
 extension FetchableRecordDecodableTests {
-    // Test for <https://github.com/groue/GRDB.swift/issues/1366#issuecomment-1527280022>
+    
     func testStructWithCustomizedRowInitializer() throws {
         struct Player: Decodable, FetchableRecord {
             var id: Int
@@ -1760,7 +1760,7 @@ extension FetchableRecordDecodableTests {
     }
 }
 
-// MARK: - KeyedContainer tests
+
 
 extension FetchableRecordDecodableTests {
     struct AnyCodingKey: CodingKey {
@@ -1783,10 +1783,10 @@ extension FetchableRecordDecodableTests {
     func test_allKeys_and_containsKey() throws {
         struct Witness: Decodable, FetchableRecord {
             init(from decoder: any Decoder) throws {
-                // Top
+                
                 let container = try decoder.container(keyedBy: AnyCodingKey.self)
                 do {
-                    // Test allKeys
+                    
                     let allKeys = container.allKeys
                     XCTAssertEqual(Set(allKeys.map(\.stringValue)), [
                         "a",
@@ -1797,7 +1797,7 @@ extension FetchableRecordDecodableTests {
                         "prefetchedRows1",
                         "prefetchedRows2"])
 
-                    // Test contains(_:)
+                    
                     for key in allKeys {
                         XCTAssertTrue(container.contains(key))
                     }
@@ -1805,29 +1805,29 @@ extension FetchableRecordDecodableTests {
                     XCTAssertFalse(container.contains(AnyCodingKey("c")))
                 }
                 
-                // topLevelScope1
+                
                 let topLevelScope1Container = try container.nestedContainer(
                     keyedBy: AnyCodingKey.self,
                     forKey: AnyCodingKey("topLevelScope1"))
                 do {
-                    // Test allKeys
+                    
                     let allKeys = topLevelScope1Container.allKeys
                     XCTAssertEqual(Set(allKeys.map(\.stringValue)), [
                         "c",
                     ])
 
-                    // Test contains(_:)
+                    
                     for key in allKeys {
                         XCTAssertTrue(topLevelScope1Container.contains(key))
                     }
                 }
                 
-                // topLevelScope2
+                
                 let topLevelScope2Container = try container.nestedContainer(
                     keyedBy: AnyCodingKey.self,
                     forKey: AnyCodingKey("topLevelScope2"))
                 do {
-                    // Test allKeys
+                    
                     let allKeys = topLevelScope2Container.allKeys
                     XCTAssertEqual(Set(allKeys.map(\.stringValue)), [
                         "nestedScope2",
@@ -1835,7 +1835,7 @@ extension FetchableRecordDecodableTests {
                         "prefetchedRows2",
                     ])
 
-                    // Test contains(_:)
+                    
                     for key in allKeys {
                         XCTAssertTrue(topLevelScope2Container.contains(key))
                     }
@@ -1863,7 +1863,7 @@ extension FetchableRecordDecodableTests {
             
             row.prefetchedRows.setRows([], forKeyPath: ["prefetchedRows1"])
             row.prefetchedRows.setRows([Row()], forKeyPath: ["topLevelScope2", "prefetchedRows2"])
-            // Check test setup
+            
             XCTAssertEqual(row.debugDescription, """
                 ▿ [a:1]
                   unadapted: [a:1 b:2 c:3 d:4 e:5]
@@ -1876,12 +1876,12 @@ extension FetchableRecordDecodableTests {
                   + prefetchedRows2: 1 row
                 """)
             
-            // Test keyed container
+            
             _ = try FetchableRecordDecoder().decode(Witness.self, from: row)
         }
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1531>
+    
     func test_decodeNil_and_containsKey() throws {
         struct Witness: Decodable, FetchableRecord {
             struct NestedRecord: Decodable, FetchableRecord { }
@@ -1889,7 +1889,7 @@ extension FetchableRecordDecodableTests {
             init(from decoder: any Decoder) throws {
                 let container = try decoder.container(keyedBy: AnyCodingKey.self)
                 
-                // column
+                
                 do {
                     let key = AnyCodingKey("a")
                     let nilDecoded = try container.decodeNil(forKey: key)
@@ -1898,7 +1898,7 @@ extension FetchableRecordDecodableTests {
                     XCTAssertTrue(container.contains(key))
                 }
                 
-                // scope
+                
                 do {
                     let key = AnyCodingKey("nested")
                     let nilDecoded = try container.decodeNil(forKey: key)
@@ -1907,7 +1907,7 @@ extension FetchableRecordDecodableTests {
                     XCTAssertTrue(container.contains(key))
                 }
                 
-                // missing key
+                
                 do {
                     let key = AnyCodingKey("missing")
                     try XCTAssertTrue(container.decodeNil(forKey: key))
@@ -1928,14 +1928,14 @@ extension FetchableRecordDecodableTests {
                         "nested": RangeRowAdapter(1..<2),
                     ]))!
                 
-                // Check test setup
+                
                 XCTAssertEqual(row.debugDescription, """
                 ▿ [a:1 b:2]
                   unadapted: [a:1 b:2]
                   - nested: [b:2]
                 """)
                 
-                // Test keyed container
+                
                 _ = try FetchableRecordDecoder().decode(Witness.self, from: row)
             }
             
@@ -1948,20 +1948,20 @@ extension FetchableRecordDecodableTests {
                         "nested": RangeRowAdapter(1..<2),
                     ]))!
                 
-                // Check test setup
+                
                 XCTAssertEqual(row.debugDescription, """
                 ▿ [a:NULL b:NULL]
                   unadapted: [a:NULL b:NULL]
                   - nested: [b:NULL]
                 """)
                 
-                // Test keyed container
+                
                 _ = try FetchableRecordDecoder().decode(Witness.self, from: row)
             }
         }
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1531>
+    
     func test_decodeNil_when_scope_and_column_have_the_same_name() throws {
         struct Witness: Decodable, FetchableRecord {
             struct NestedRecord: Decodable, FetchableRecord { }
@@ -1988,14 +1988,14 @@ extension FetchableRecordDecodableTests {
                         "a": SuffixRowAdapter(fromIndex: 0),
                     ]))!
                 
-                // Check test setup
+                
                 XCTAssertEqual(row.debugDescription, """
                 ▿ [a:1]
                   unadapted: [a:1]
                   - a: [a:1]
                 """)
                 
-                // Test keyed container
+                
                 _ = try FetchableRecordDecoder().decode(Witness.self, from: row)
             }
             
@@ -2008,20 +2008,20 @@ extension FetchableRecordDecodableTests {
                         "a": SuffixRowAdapter(fromIndex: 0),
                     ]))!
                 
-                // Check test setup
+                
                 XCTAssertEqual(row.debugDescription, """
                 ▿ [a:NULL]
                   unadapted: [a:NULL]
                   - a: [a:NULL]
                 """)
                 
-                // Test keyed container
+                
                 _ = try FetchableRecordDecoder().decode(Witness.self, from: row)
             }
         }
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1572>
+    
     func testSingleValueContainer() throws {
         struct Struct: Decodable {
             let value: String
@@ -2051,9 +2051,9 @@ extension FetchableRecordDecodableTests {
         XCTAssertEqual(wrapper.otherValue, "bar")
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1572>
-    // Here we test that `FetchableRecord` takes precedence over `Decodable`
-    // when a record is encoded with a `SingleValueEncodingContainer`.
+    
+    
+    
     func testSingleValueContainerWithFetchableRecord() throws {
         struct Struct: Decodable, FetchableRecord {
             let value: String

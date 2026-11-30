@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-/// Here we test the return of string values from a custom SQL function.
+
 class FunctionResultTests: XCTestCase {
 
     private let rowCount = 100_000

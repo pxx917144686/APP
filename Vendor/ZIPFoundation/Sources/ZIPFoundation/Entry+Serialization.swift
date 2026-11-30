@@ -1,12 +1,12 @@
-//
-//  Entry+Serialization.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 
@@ -154,7 +154,7 @@ extension Entry.DataDescriptor {
     init?(data: Data, additionalDataProvider provider: (Int) throws -> Data) {
         guard data.count == Self.size else { return nil }
         let signature: UInt32 = data.scanValue(start: 0)
-        // The DataDescriptor signature is not mandatory so we have to re-arrange the input data if it is missing.
+        
         self.hasSignature = signature == self.dataDescriptorSignature
         var readOffset = self.hasSignature ? 4 : 0
         self.crc32 = data.scanValue(start: readOffset)
@@ -162,14 +162,14 @@ extension Entry.DataDescriptor {
         self.compressedSize = data.scanValue(start: readOffset)
         readOffset += Self.memoryLengthOfSize
         self.uncompressedSize = data.scanValue(start: readOffset)
-        // Our add(_ entry:) methods always maintain compressed & uncompressed
-        // sizes and so we don't need a data descriptor for newly added entries.
-        // Data descriptors of already existing entries are manually preserved
-        // when copying those entries to the tempArchive during remove(_ entry:).
+        
+        
+        
+        
         self.data = Data()
     }
 
-    /// Checks if the sizes of the receiver are the sizes that the central directory states for its entry.
+    
     func matchesSizes(of centralDirectoryStructure: Entry.CentralDirectoryStructure) -> Bool {
         return UInt64(self.compressedSize) == centralDirectoryStructure.effectiveCompressedSize
             && UInt64(self.uncompressedSize) == centralDirectoryStructure.effectiveUncompressedSize

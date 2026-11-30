@@ -1,12 +1,12 @@
-//
-//  Archive+Writing.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 #if canImport(Android)
@@ -21,17 +21,17 @@ extension Archive {
 
     typealias EndOfCentralDirectoryStructure = (EndOfCentralDirectoryRecord, ZIP64EndOfCentralDirectory?)
 
-    /// Write files, directories or symlinks to the receiver.
-    ///
-    /// - Parameters:
-    ///   - path: The path that is used to identify an `Entry` within the `Archive` file.
-    ///   - baseURL: The base URL of the resource to add.
-    ///              The `baseURL` combined with `path` must form a fully qualified file URL.
-    ///   - compressionMethod: Indicates the `CompressionMethod` that should be applied to `Entry`.
-    ///                        By default, no compression will be applied.
-    ///   - bufferSize: The maximum size of the write buffer and the compression buffer (if needed).
-    ///   - progress: A progress object that can be used to track or cancel the add operation.
-    /// - Throws: An error if the source file cannot be read or the receiver is not writable.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public func addEntry(with path: String, relativeTo baseURL: URL,
                          compressionMethod: CompressionMethod = .none,
                          bufferSize: Int = defaultWriteChunkSize, progress: Progress? = nil) throws {
@@ -41,16 +41,16 @@ extension Archive {
                           bufferSize: bufferSize, progress: progress)
     }
 
-    /// Write files, directories or symlinks to the receiver.
-    ///
-    /// - Parameters:
-    ///   - path: The path that is used to identify an `Entry` within the `Archive` file.
-    ///   - fileURL: An absolute file URL referring to the resource to add.
-    ///   - compressionMethod: Indicates the `CompressionMethod` that should be applied to `Entry`.
-    ///                        By default, no compression will be applied.
-    ///   - bufferSize: The maximum size of the write buffer and the compression buffer (if needed).
-    ///   - progress: A progress object that can be used to track or cancel the add operation.
-    /// - Throws: An error if the source file cannot be read or the receiver is not writable.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public func addEntry(with path: String, fileURL: URL, compressionMethod: CompressionMethod = .none,
                          bufferSize: Int = defaultWriteChunkSize, progress: Progress? = nil) throws {
         let fileManager = FileManager()
@@ -58,7 +58,7 @@ extension Archive {
             throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: fileURL.path])
         }
         let type = try FileManager.typeForItem(at: fileURL)
-        // symlinks do not need to be readable
+        
         guard type == .symlink || fileManager.isReadableFile(atPath: fileURL.path) else {
             throw CocoaError(.fileReadNoPermission, userInfo: [NSFilePathErrorKey: fileURL.path])
         }
@@ -100,32 +100,32 @@ extension Archive {
         }
     }
 
-    /// Write files, directories or symlinks to the receiver.
-    ///
-    /// - Parameters:
-    ///   - path: The path that is used to identify an `Entry` within the `Archive` file.
-    ///   - type: Indicates the `Entry.EntryType` of the added content.
-    ///   - uncompressedSize: The uncompressed size of the data that is going to be added with `provider`.
-    ///   - modificationDate: A `Date` describing the file modification date of the `Entry`.
-    ///                       Default is the current `Date`.
-    ///   - permissions: POSIX file permissions for the `Entry`.
-    ///                  Default is `0`o`644` for files and symlinks and `0`o`755` for directories.
-    ///   - compressionMethod: Indicates the `CompressionMethod` that should be applied to `Entry`.
-    ///                        By default, no compression will be applied.
-    ///   - bufferSize: The maximum size of the write buffer and the compression buffer (if needed).
-    ///   - progress: A progress object that can be used to track or cancel the add operation.
-    ///   - provider: A closure that accepts a position and a chunk size. Returns a `Data` chunk.
-    /// - Throws: An error if the source data is invalid or the receiver is not writable.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public func addEntry(with path: String, type: Entry.EntryType, uncompressedSize: Int64,
                          modificationDate: Date = Date(), permissions: UInt16? = nil,
                          compressionMethod: CompressionMethod = .none, bufferSize: Int = defaultWriteChunkSize,
                          progress: Progress? = nil, provider: Provider) throws {
         guard self.accessMode != .read else { throw ArchiveError.unwritableArchive }
-        // The destination of a symlink is provided at once. Its actual size is recorded, so that the sizes
-        // of the entry match the stored data even if `uncompressedSize` is wrong.
+        
+        
         let linkData = type == .symlink ? try Self.readLinkDestination(size: uncompressedSize, from: provider) : nil
         let uncompressedSize = linkData.map { Int64($0.count) } ?? uncompressedSize
-        // Directories and symlinks cannot be compressed
+        
         let compressionMethod = type == .file ? compressionMethod : .none
         progress?.totalUnitCount = type == .directory ? defaultDirectoryUnitCount : uncompressedSize
         let (eocdRecord, zip64EOCD) = (self.endOfCentralDirectoryRecord, self.zip64EndOfCentralDirectory)
@@ -142,11 +142,11 @@ extension Archive {
         let modDateTime = modificationDate.fileModificationDateTime
         defer { fflush(self.archiveFile) }
         do {
-            // Local File Header
+            
             var localFileHeader = try self.writeLocalFileHeader(path: path, compressionMethod: compressionMethod,
                                                                 size: (UInt64(uncompressedSize), 0), checksum: 0,
                                                                 modificationDateTime: modDateTime)
-            // File Data
+            
             let (written, checksum) = try self.writeEntry(uncompressedSize: uncompressedSize, type: type,
                                                           compressionMethod: compressionMethod, bufferSize: bufferSize,
                                                           progress: progress) { position, size in
@@ -155,12 +155,12 @@ extension Archive {
             startOfCD = Int64(ftello(self.archiveFile))
             guard startOfCD >= 0 else { throw ArchiveError.unwritableArchive }
 
-            // Write the local file header a second time. Now with compressedSize (if applicable) and a valid checksum.
+            
             fseeko(self.archiveFile, zip_off_t(fileHeaderStart), SEEK_SET)
             localFileHeader = try self.writeLocalFileHeader(path: path, compressionMethod: compressionMethod,
                                                             size: (UInt64(uncompressedSize), UInt64(written)),
                                                             checksum: checksum, modificationDateTime: modDateTime)
-            // Central Directory
+            
             fseeko(self.archiveFile, zip_off_t(startOfCD), SEEK_SET)
             _ = try Data.writeLargeChunk(existingData, size: existingSize, bufferSize: bufferSize, to: archiveFile)
             let permissions = permissions ?? (type == .directory ? defaultDirectoryPermissions : defaultFilePermissions)
@@ -168,7 +168,7 @@ extension Archive {
             let centralDir = try self.writeCentralDirectoryStructure(localFileHeader: localFileHeader,
                                                                      relativeOffset: UInt64(fileHeaderStart),
                                                                      externalFileAttributes: externalAttributes)
-            // End of Central Directory Record (including ZIP64 End of Central Directory Record/Locator)
+            
             let startOfEOCD = Int64(ftello(self.archiveFile))
             guard startOfEOCD >= 0 else { throw ArchiveError.unwritableArchive }
 
@@ -183,13 +183,13 @@ extension Archive {
         }
     }
 
-    /// Remove a ZIP `Entry` from the receiver.
-    ///
-    /// - Parameters:
-    ///   - entry: The `Entry` to remove.
-    ///   - bufferSize: The maximum size for the read and write buffers used during removal.
-    ///   - progress: A progress object that can be used to track or cancel the remove operation.
-    /// - Throws: An error if the `Entry` is malformed or the receiver is not writable.
+    
+    
+    
+    
+    
+    
+    
     public func remove(_ entry: Entry, bufferSize: Int = defaultReadChunkSize, progress: Progress? = nil) throws {
         guard self.accessMode != .read else { throw ArchiveError.unwritableArchive }
         let (tempArchive, tempDir) = try self.makeTempArchive()
@@ -200,9 +200,9 @@ extension Archive {
             let cds = currentEntry.centralDirectoryStructure
             let entryStart = cds.effectiveRelativeOffsetOfLocalHeader
             guard entryStart <= Int64.max else { throw ArchiveError.invalidLocalHeaderDataOffset }
-            // The remaining entries are written in the order of the central directory. That order can differ
-            // from the order in which they are stored in the receiver. The new offset of an entry is
-            // therefore the position it is written to and not its old offset minus the removed size.
+            
+            
+            
             let updatedOffset = Int64(ftello(tempArchive.archiveFile))
             guard updatedOffset >= 0 else { throw ArchiveError.unwritableArchive }
             fseeko(self.archiveFile, zip_off_t(entryStart), SEEK_SET)
@@ -275,7 +275,7 @@ extension Archive {
     }
 }
 
-// MARK: - Private
+
 
 private extension Archive {
 
@@ -284,11 +284,11 @@ private extension Archive {
         return try provider(0, count)
     }
 
-    /// Reads the central directory of the receiver.
-    ///
-    /// The offset and the size of the central directory can't be trusted. A central directory that is not
-    /// located within the receiver is rejected. Otherwise, a claimed size could allocate an arbitrary amount
-    /// of memory and grow the receiver by that size when the central directory is written again.
+    
+    
+    
+    
+    
     func readCentralDirectoryData(at offset: Int64, size: UInt64) throws -> Data {
         fseeko(self.archiveFile, 0, SEEK_END)
         let archiveLength = Int64(ftello(self.archiveFile))
@@ -306,7 +306,7 @@ private extension Archive {
                                         updatedOffset: UInt64) throws -> CentralDirectoryStructure {
         let updatedStructure = CentralDirectoryStructure(centralDirectoryStructure: centralDirectoryStructure,
                                                          updatedOffset: updatedOffset)
-        // The updated extra fields don't fit into the central directory structure.
+        
         guard let updatedStructure = updatedStructure else { throw ArchiveError.invalidCentralDirectorySize }
         return updatedStructure
     }

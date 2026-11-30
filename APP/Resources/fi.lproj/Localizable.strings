@@ -52,7 +52,7 @@
 "color_customize_hint" = "Napauta väriä avataksesi järjestelmän värinvalitsimen. Valitse mikä tahansa näytön väri pipetillä.";
 "graphics" = "Grafiikka";
 "graphics_acceleration" = "Laitteistokiihdytys";
-"graphics_acceleration_hint" = "Tausta piirretään suoraan Metalilla, mikä vähentää CPU-kuormaa ja tekee animaatioista sulavampia.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "Metal ei ole käytettävissä tällä laitteella.";
 "corner_style" = "Kulman säde";
 "shape" = "Muoto";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR-väri";
-"hdr_color_hint" = "Taustan hehku kirkkaampi kuin tavallinen valkoinen HDR-näytöillä (vaatii laitteistokiihdytyksen)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "Nykyinen näyttö tai renderöintitila ei tue HDR:ää";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

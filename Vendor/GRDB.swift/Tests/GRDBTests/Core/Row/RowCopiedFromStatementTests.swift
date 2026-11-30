@@ -38,25 +38,25 @@ class RowCopiedFromStatementTests: RowTestCase {
             try db.execute(sql: "INSERT INTO ints (a,b,c) VALUES (0, 1, 2)")
             let row = try Row.fetchOne(db, sql: "SELECT * FROM ints")!
             
-            // Raw extraction
+            
             assertRowRawValueEqual(row, index: 0, value: 0 as Int64)
             assertRowRawValueEqual(row, index: 1, value: 1 as Int64)
             assertRowRawValueEqual(row, index: 2, value: 2 as Int64)
             
-            // DatabaseValueConvertible & StatementColumnConvertible
+            
             try assertRowConvertedValueEqual(row, index: 0, value: 0 as Int)
             try assertRowConvertedValueEqual(row, index: 1, value: 1 as Int)
             try assertRowConvertedValueEqual(row, index: 2, value: 2 as Int)
             
-            // DatabaseValueConvertible
+            
             try assertRowConvertedValueEqual(row, index: 0, value: CustomValue.a)
             try assertRowConvertedValueEqual(row, index: 1, value: CustomValue.b)
             try assertRowConvertedValueEqual(row, index: 2, value: CustomValue.c)
             
-            // Expect fatal error:
-            //
-            // row[-1]
-            // row[3]
+            
+            
+            
+            
         }
     }
 
@@ -67,17 +67,17 @@ class RowCopiedFromStatementTests: RowTestCase {
             try db.execute(sql: "INSERT INTO ints (a,b,c) VALUES (0, 1, 2)")
             let row = try Row.fetchOne(db, sql: "SELECT * FROM ints")!
             
-            // Raw extraction
+            
             assertRowRawValueEqual(row, name: "a", value: 0 as Int64)
             assertRowRawValueEqual(row, name: "b", value: 1 as Int64)
             assertRowRawValueEqual(row, name: "c", value: 2 as Int64)
             
-            // DatabaseValueConvertible & StatementColumnConvertible
+            
             try assertRowConvertedValueEqual(row, name: "a", value: 0 as Int)
             try assertRowConvertedValueEqual(row, name: "b", value: 1 as Int)
             try assertRowConvertedValueEqual(row, name: "c", value: 2 as Int)
             
-            // DatabaseValueConvertible
+            
             try assertRowConvertedValueEqual(row, name: "a", value: CustomValue.a)
             try assertRowConvertedValueEqual(row, name: "b", value: CustomValue.b)
             try assertRowConvertedValueEqual(row, name: "c", value: CustomValue.c)
@@ -91,17 +91,17 @@ class RowCopiedFromStatementTests: RowTestCase {
             try db.execute(sql: "INSERT INTO ints (a,b,c) VALUES (0, 1, 2)")
             let row = try Row.fetchOne(db, sql: "SELECT * FROM ints")!
             
-            // Raw extraction
+            
             assertRowRawValueEqual(row, column: Column("a"), value: 0 as Int64)
             assertRowRawValueEqual(row, column: Column("b"), value: 1 as Int64)
             assertRowRawValueEqual(row, column: Column("c"), value: 2 as Int64)
             
-            // DatabaseValueConvertible & StatementColumnConvertible
+            
             try assertRowConvertedValueEqual(row, column: Column("a"), value: 0 as Int)
             try assertRowConvertedValueEqual(row, column: Column("b"), value: 1 as Int)
             try assertRowConvertedValueEqual(row, column: Column("c"), value: 2 as Int)
             
-            // DatabaseValueConvertible
+            
             try assertRowConvertedValueEqual(row, column: Column("a"), value: CustomValue.a)
             try assertRowConvertedValueEqual(row, column: Column("b"), value: CustomValue.b)
             try assertRowConvertedValueEqual(row, column: Column("c"), value: CustomValue.c)

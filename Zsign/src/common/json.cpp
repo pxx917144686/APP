@@ -974,12 +974,12 @@ bool jvalue::is_date_string() const
 	return false;
 }
 
-bool jvalue::read_plist(const string& strdoc, string* pstrerr /*= NULL*/, bool* is_binary /*= NULL*/)
+bool jvalue::read_plist(const string& strdoc, string* pstrerr , bool* is_binary )
 {
 	return read_plist(strdoc.data(), strdoc.size(), pstrerr, is_binary);
 }
 
-bool jvalue::read_plist(const char* pdoc, size_t len /*= 0*/, string* pstrerr /*= NULL*/, bool* is_binary /*= NULL*/)
+bool jvalue::read_plist(const char* pdoc, size_t len , string* pstrerr , bool* is_binary )
 {
 	if (NULL == pdoc) {
 		return false;
@@ -1186,8 +1186,8 @@ string jvalue::write_to_html() const
 }
 
 
-// Class Reader
-// //////////////////////////////////////////////////////////////////
+
+
 jreader::jreader()
 {
 	m_pbegin = NULL;
@@ -1402,7 +1402,7 @@ bool jreader::_read_object(jvalue& jval)
 		jval = jvalue(jvalue::E_OBJECT);
 	}
 	while (_read_token(token_name)) {
-		if (jtoken::E_JTOKEN_OBJECT_END == token_name.type) {//empty
+		if (jtoken::E_JTOKEN_OBJECT_END == token_name.type) {
 			return true;
 		}
 
@@ -1420,7 +1420,7 @@ bool jreader::_read_object(jvalue& jval)
 			return _add_error("missing ':' after object member name", colon.pbegin);
 		}
 
-		if (!_read_value(jval[name.c_str()])) {// error already set
+		if (!_read_value(jval[name.c_str()])) {
 			return false;
 		}
 
@@ -1442,7 +1442,7 @@ bool jreader::_read_array(jvalue& jval)
 {
 	jval = jvalue(jvalue::E_ARRAY);
 	_skip_spaces();
-	if (']' == *m_pcursor) // empty array
+	if (']' == *m_pcursor) 
 	{
 		jtoken endArray;
 		_read_token(endArray);
@@ -1451,7 +1451,7 @@ bool jreader::_read_array(jvalue& jval)
 
 	size_t index = 0;
 	while (true) {
-		if (!_read_value(jval[index++])) {//error already set
+		if (!_read_value(jval[index++])) {
 			return false;
 		}
 
@@ -1544,7 +1544,7 @@ bool jreader::_decode_string(jtoken& token, string& strdec)
 					strdec += '/';
 					break;
 				case 'u':
-				{// based on description from http://en.wikipedia.org/wiki/UTF-8
+				{
 
 					string strUnic;
 					strUnic.append(pcur, 4);
@@ -1636,8 +1636,8 @@ jwriter::jwriter()
 	m_add_child = false;
 }
 
-// Class Writer
-// //////////////////////////////////////////////////////////////////
+
+
 void jwriter::write(const jvalue& jval, string& strdoc)
 {
 	strdoc = "";
@@ -1831,7 +1831,7 @@ bool jwriter::_is_multiline_array(const jvalue& jval)
 	if (!is_multiline) {
 		m_add_child = true;
 		m_child_values.reserve(usize);
-		size_t lineLength = 4 + (usize - 1) * 2; // '[ ' + ', '*n + ' ]'
+		size_t lineLength = 4 + (usize - 1) * 2; 
 		for (size_t i = 0; i < usize; i++) {
 			_style_write_value(jval[i]);
 			lineLength += m_child_values[i].length();
@@ -1974,7 +1974,7 @@ void jwriter::_write_value_to_html(const jvalue& jval, string& strdoc)
 		strdoc += v2s(jval.as_double());
 		break;
 	case jvalue::E_STRING:
-		strdoc += vstring2s(jval.as_cstr()); //don't escape here, escape before
+		strdoc += vstring2s(jval.as_cstr()); 
 		break;
 	case jvalue::E_ARRAY:
 	{
@@ -2045,7 +2045,7 @@ string jwriter::vstring2html(const char* pstr)
 			case '\"':
 				ret += "&quot;";
 				break;
-				//	case '&':	ret += "&amp;";	break;
+				
 			default:
 				ret += *c;
 				break;
@@ -2059,16 +2059,16 @@ string jwriter::vstring2html(const char* pstr)
 
 }
 
-//////////////////////////////////////////////////////////////////////////
+
 jpreader::jpreader()
 {
-	//xml
+	
 	m_pbegin = NULL;
 	m_pend = NULL;
 	m_pcursor = NULL;
 	m_perror = NULL;
 
-	//binary
+	
 	m_ptrailer = NULL;
 	m_num_objects = 0;
 	m_offset_table_offset_size = 0;
@@ -2354,7 +2354,7 @@ bool jpreader::_read_dictionary(jvalue& pval)
 		pval = jvalue(jvalue::E_OBJECT);
 	}
 	while (_read_token(key)) {
-		if (ptoken::E_PTOKEN_DICTIONARY_END == key.type) {//empty
+		if (ptoken::E_PTOKEN_DICTIONARY_END == key.type) {
 			return true;
 		}
 
@@ -2386,7 +2386,7 @@ bool jpreader::_read_array(jvalue& pval)
 		_read_token(elem);
 		if (ptoken::E_PTOKEN_ARRAY_END == elem.type) {
 			return true;
-		} else if (ptoken::E_PTOKEN_KEY == elem.type) { //dictionary, found in ipod nano 1
+		} else if (ptoken::E_PTOKEN_KEY == elem.type) { 
 			string strkey = "";
 			if (!_decode_string(elem, strkey)) {
 				return false;
@@ -2488,7 +2488,7 @@ void jpreader::error(string& strmsg) const
 	strmsg += msg + m_strerr + "\n";
 }
 
-//////////////////////////////////////////////////////////////////////////
+
 uint32_t jpreader::_get_uint24_from_be(const char* v)
 {
 	uint32_t ret = 0;
@@ -2801,7 +2801,7 @@ jpwriter::jpwriter()
 	m_line = "\n";
 }
 
-//////////////////////////////////////////////////////////////////////////
+
 void jpwriter::write(const jvalue& pval, string& strdoc)
 {
 	m_tab = "";
@@ -2923,7 +2923,7 @@ void jpwriter::write_to_binary(const jvalue& pval, string& strdoc)
 	vector<uint64_t> array_offset_indexes;
 	_write_value_to_binary(pval, array_objects, array_offset_indexes);
 
-	//check object ref size
+	
 	uint8_t object_ref_size = 1;
 	uint64_t offset_table_size = array_offset_indexes.size();
 	if (offset_table_size < (1 << 8)) {
@@ -2936,12 +2936,12 @@ void jpwriter::write_to_binary(const jvalue& pval, string& strdoc)
 		object_ref_size = 8;
 	}
 
-	//rebuild dictionary and array object data ad build address
+	
 	uint64_t start_address = 0x08;
 	vector<uint64_t> array_offset_addresses;
 	for (size_t i = 0; i < array_objects.size(); i++) {
 
-		//rebuild dictionary and array object data
+		
 		bplist_object& object = array_objects[i];
 		if (jpreader::NS_DICTIONARY == object.type || jpreader::NS_ARRAY == object.type) {
 
@@ -2969,22 +2969,22 @@ void jpwriter::write_to_binary(const jvalue& pval, string& strdoc)
 
 		}
 
-		//build offset table address
+		
 		array_offset_addresses.push_back(start_address);
 		start_address += object.data.size();
 	}
 
-	//header
+	
 	strdoc.append("bplist00", 8);
 
-	//objects
+	
 	for (size_t i = 0; i < array_objects.size(); i++) {
 		strdoc.append(array_objects[i].data);
 	}
 
 	uint64_t offset_table_start = strdoc.size();
 
-	//offset table
+	
 	uint8_t offset_table_offset_size = 1;
 	if (start_address < (1 << 8)) {
 		offset_table_offset_size = 1;
@@ -3030,7 +3030,7 @@ void jpwriter::write_to_binary(const jvalue& pval, string& strdoc)
 		}
 	}
 
-	//tailer
+	
 	strdoc.append(6, '\0');
 
 	uint8_t val[2] = { 0 };
@@ -3183,7 +3183,7 @@ int64_t jpwriter::_write_value_to_binary(const jvalue& pval, vector<bplist_objec
 		size_t obj_size = strData.size();
 		_serialize_object_size(object.data, jpreader::NS_DATA, obj_size);
 		object.data.append(strData.data(), obj_size);
-	} else if (pval.is_string()) { //must behind date and data
+	} else if (pval.is_string()) { 
 		const char* szVal = pval.as_cstr();
 		size_t obj_size = strlen(szVal);
 		bool unicode = false;
@@ -3363,9 +3363,9 @@ void jpwriter::_xml_escape(string& str)
 {
 	_string_replace(str, "&", "&amp;");
 	_string_replace(str, "<", "&lt;");
-	//_string_replace(str, ">", "&gt;");	//optional
-	//_string_replace(str, "'", "&apos;");	//optional
-	//_string_replace(str, "\"", "&quot;");	//optional
+	
+	
+	
 }
 
 string& jpwriter::_string_replace(string& context, const string& from, const string& to)

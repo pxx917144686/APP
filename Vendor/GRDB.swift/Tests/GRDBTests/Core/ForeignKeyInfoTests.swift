@@ -12,7 +12,7 @@ class ForeignKeyInfoTests: GRDBTestCase {
         }
     }
     
-    // MARK: Foreign key info
+    
     
     func testForeignKeys() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -102,8 +102,8 @@ class ForeignKeyInfoTests: GRDBTestCase {
     
     func testSpecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         
@@ -126,13 +126,13 @@ class ForeignKeyInfoTests: GRDBTestCase {
         }
     }
     
-    // The `children` table in the attached database should not
-    // be found unless explicitly specified as it is after
-    // `main.children` in resolution order.
+    
+    
+    
     func testUnspecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         
@@ -157,8 +157,8 @@ class ForeignKeyInfoTests: GRDBTestCase {
     
     func testUnspecifiedSchemaFindsAttachedDatabase() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         
@@ -182,7 +182,7 @@ class ForeignKeyInfoTests: GRDBTestCase {
     }
     
     
-    // MARK: Foreign key violations
+    
     
     func testForeignKeyViolations() throws {
         try makeDatabaseQueue().writeWithoutTransaction { db in
@@ -262,7 +262,7 @@ class ForeignKeyInfoTests: GRDBTestCase {
                 }
             }
             
-            // Case insensitivity
+            
             do {
                 let violations = try Array(db.foreignKeyViolations(in: "cHiLd2"))
                 XCTAssertEqual(violations.count, 1)
@@ -275,7 +275,7 @@ class ForeignKeyInfoTests: GRDBTestCase {
                 }
             }
             
-            // Missing table
+            
             do {
                 _ = try db.foreignKeyViolations(in: "missing")
             } catch DatabaseError.SQLITE_ERROR { }
@@ -387,8 +387,8 @@ class ForeignKeyInfoTests: GRDBTestCase {
     
     func testForeignKeyViolationsInSpecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         
@@ -431,13 +431,13 @@ class ForeignKeyInfoTests: GRDBTestCase {
         }
     }
     
-    // The `child` table in the attached database should not
-    // be found unless explicitly specified as it is after
-    // `main.child` in resolution order.
+    
+    
+    
     func testForeignKeyViolationsInUnspecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         
@@ -482,8 +482,8 @@ class ForeignKeyInfoTests: GRDBTestCase {
     
     func testForeignKeyViolationsInUnspecifiedSchemaFindsAttachedDatabase() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         

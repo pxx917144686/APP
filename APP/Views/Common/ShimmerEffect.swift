@@ -3,11 +3,28 @@ import SwiftUI
 struct ShimmerModifier: ViewModifier {
     var active: Bool
 
-    @State private var phase: CGFloat = -1
-
     @ViewBuilder
     func body(content: Content) -> some View {
         if active {
+            if #available(iOS 17.0, *) {
+                TimelineView(.animation) { timeline in
+                    let time = timeline.date.timeIntervalSinceReferenceDate
+                    content
+                        .colorEffect(ShaderLibrary.shimmerSweep(.float(time)))
+                }
+            } else {
+                legacyShimmer(content)
+            }
+        } else {
+            content
+        }
+    }
+
+    @ViewBuilder
+    private func legacyShimmer(_ content: Content) -> some View {
+        TimelineView(.animation) { timeline in
+            let phase = CGFloat(timeline.date.timeIntervalSinceReferenceDate
+                .truncatingRemainder(dividingBy: 1.3) / 1.3)
             content
                 .overlay {
                     GeometryReader { proxy in
@@ -21,19 +38,11 @@ struct ShimmerModifier: ViewModifier {
                             endPoint: .bottomTrailing
                         )
                         .frame(width: max(proxy.size.width * 0.55, 1))
-                        .offset(x: phase * proxy.size.width * 1.55)
+                        .offset(x: (phase * 2.2 - 1) * proxy.size.width * 1.55)
                     }
                     .allowsHitTesting(false)
                 }
                 .mask(content)
-                .onAppear {
-                    phase = -1
-                    withAnimation(.linear(duration: 1.3).repeatForever(autoreverses: false)) {
-                        phase = 1.2
-                    }
-                }
-        } else {
-            content
         }
     }
 }

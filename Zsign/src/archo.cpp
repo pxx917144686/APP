@@ -344,7 +344,7 @@ bool ZArchO::BuildCodeSignature(ZSignAsset* pSignAsset,
 
 	string strRequirementsSlotSHA1;
 	string strRequirementsSlotSHA256;
-	if (strRequirementsSlot.empty()) { //empty
+	if (strRequirementsSlot.empty()) { 
 		strRequirementsSlotSHA1.append(20, 0);
 		strRequirementsSlotSHA256.append(32, 0);
 	} else {
@@ -353,7 +353,7 @@ bool ZArchO::BuildCodeSignature(ZSignAsset* pSignAsset,
 
 	string strEntitlementsSlotSHA1;
 	string strEntitlementsSlotSHA256;
-	if (strEntitlementsSlot.empty()) { //empty
+	if (strEntitlementsSlot.empty()) { 
 		strEntitlementsSlotSHA1.append(20, 0);
 		strEntitlementsSlotSHA256.append(32, 0);
 	} else {
@@ -362,7 +362,7 @@ bool ZArchO::BuildCodeSignature(ZSignAsset* pSignAsset,
 
 	string strDerEntitlementsSlotSHA1;
 	string strDerEntitlementsSlotSHA256;
-	if (strDerEntitlementsSlot.empty()) { //empty
+	if (strDerEntitlementsSlot.empty()) { 
 		strDerEntitlementsSlotSHA1.append(20, 0);
 		strDerEntitlementsSlotSHA256.append(32, 0);
 	} else {
@@ -440,13 +440,13 @@ bool ZArchO::BuildCodeSignature(ZSignAsset* pSignAsset,
 		return false;
 	}
 	if (pSignAsset->m_bSHA256Only) {
-		// SHA256-based code directory is usually the alternate; however, make it the primary (and only)
-		// code directory if `m_bUseSHA256Only == true`.
+		
+		
 		strAltnateCodeDirectorySlot.swap(strCodeDirectorySlot);
 	}
 
 	string strCMSSignatureSlot;
-	if (!pSignAsset->m_bAdhoc) { //adhoc remove cms signature slot
+	if (!pSignAsset->m_bAdhoc) { 
 		if (!ZSign::SlotBuildCMSSignature(pSignAsset, strCodeDirectorySlot, strAltnateCodeDirectorySlot, strCMSSignatureSlot)) {
 			ZLog::Error(">>> Build CMS signature failed!\n");
 			return false;
@@ -590,7 +590,7 @@ bool ZArchO::Sign(ZSignAsset* pSignAsset,
 	}
 
 	memcpy(m_pBase + m_uCodeLength, strCodeSignBlob.data(), strCodeSignBlob.size());
-	//memset(m_pBase + m_uCodeLength + strCodeSignBlob.size(), 0, nSpaceLength);
+	
 	return true;
 }
 
@@ -684,12 +684,12 @@ bool ZArchO::InjectDylib(bool bWeakInject, const char* szDylibFile)
 	uint32_t uDylibFileLength = (uint32_t)strlen(szDylibFile);
 	uint32_t uDylibFilePadding = (8 - uDylibFileLength % 8);
 	uint32_t uDylibCommandSize = sizeof(dylib_command) + uDylibFileLength + uDylibFilePadding;
-	if (m_uLoadCommandsFreeSpace > 0 && m_uLoadCommandsFreeSpace < uDylibCommandSize) { // some bin doesn't have '__text'
+	if (m_uLoadCommandsFreeSpace > 0 && m_uLoadCommandsFreeSpace < uDylibCommandSize) { 
 		ZLog::Error(">>> Can't find free space of LoadCommands for LC_LOAD_DYLIB or LC_LOAD_WEAK_DYLIB!\n");
 		return false;
 	}
 
-	//add
+	
 	dylib_command* dlc = (dylib_command*)(m_pBase + m_uHeaderSize + BO(m_pHeader->sizeofcmds));
 	dlc->cmd = BO((uint32_t)(bWeakInject ? LC_LOAD_WEAK_DYLIB : LC_LOAD_DYLIB));
 	dlc->cmdsize = BO(uDylibCommandSize);

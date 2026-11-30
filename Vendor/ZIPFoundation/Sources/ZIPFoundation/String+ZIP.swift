@@ -1,12 +1,12 @@
-//
-//  String+ZIP.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 
@@ -20,24 +20,24 @@ extension String.Encoding {
         return String.Encoding(rawValue: dosLatinUSStringEncoding)
     }()
     #else
-    // Sentinel value — Foundation on non-Apple platforms does not recognize this
-    // raw value as an encoding. Decoding is routed through `cp437Lookup` in the
-    // `init(pathData:encoding:)` initializer below; passing this encoding to any
-    // other Foundation API will yield nil/empty results.
+    
+    
+    
+    
     static let codepage437 = String.Encoding(rawValue: 0x400)
-    // The encoding that CoreFoundation derives for code page 437. Callers can pass it as path encoding.
+    
     static let coreFoundationCodepage437 = String.Encoding(rawValue: 0x80000400)
     #endif
 }
 
 extension String {
 
-    // Codepage-437 to Unicode lookup used on platforms without `CFStringEncoding`
-    // (Linux / Windows / Android). On Apple platforms the Foundation /
-    // CoreFoundation pair handles cp437 natively; the lookup here matches that
-    // behavior byte-for-byte for archives created on legacy MS-DOS toolchains.
-    //
-    // Source: https://en.wikipedia.org/wiki/Code_page_437#Character_set
+    
+    
+    
+    
+    
+    
     init(pathData: Data, encoding: String.Encoding) {
         #if os(Linux) || os(Windows) || os(Android)
         if encoding == .codepage437 || encoding == .coreFoundationCodepage437 {

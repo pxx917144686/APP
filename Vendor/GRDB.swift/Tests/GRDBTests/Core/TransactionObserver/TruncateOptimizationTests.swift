@@ -2,33 +2,33 @@ import XCTest
 import GRDB
 
 class TruncateOptimizationTests: GRDBTestCase {
-    // https://www.sqlite.org/c3ref/update_hook.html
-    //
-    // > In the current implementation, the update hook is not invoked [...]
-    // > when rows are deleted using the truncate optimization.
-    //
-    // https://www.sqlite.org/lang_delete.html#truncateopt
-    //
-    // > When the WHERE is omitted from a DELETE statement and the table
-    // > being deleted has no triggers, SQLite uses an optimization to erase
-    // > the entire table content without having to visit each row of the
-    // > table individually.
-    //
-    // We  will thus test that the truncate optimization does not prevent
-    // transaction observers from observing individual deletions.
-    //
-    // But that's not enough: preventing the truncate optimization requires GRDB
-    // to fiddle with sqlite3_set_authorizer. When badly done, this can prevent
-    // DROP TABLE statements from dropping tables. SQLite3 authorizers are
-    // invoked during both compilation and execution of SQL statements. We will
-    // thus test that DROP TABLE statements perform as expected when compilation
-    // and execution are grouped, and when they are performed separately.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     class DeletionObserver : TransactionObserver {
         private var notify: ([String: Int]) -> Void
         private var deletionEvents: [String: Int] = [:]
         
-        // Notifies table names with the number of deleted rows
+        
         init(_ notify: @escaping ([String: Int]) -> Void) {
             self.notify = notify
         }
@@ -167,16 +167,16 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.cachedStatement(sql: "DELETE FROM t").execute()
             
-            // Start observing after statement has been cached: it does not
-            // prevent the truncate optimization.
+            
+            
             let observer = DeletionObserver { deletionEvents.append($0) }
             db.add(transactionObserver: observer, extent: .databaseLifetime)
 
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             deletionEvents = []
-            // This must be a recompiled statement, so that the truncate
-            // optimization is prevented.
+            
+            
             try db.cachedStatement(sql: "DELETE FROM t").execute()
             XCTAssertEqual(deletionEvents.count, 1)
             XCTAssertEqual(deletionEvents[0], ["t": 2])
@@ -195,7 +195,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.tableExists("t"))
-            try db.execute(sql: "DROP TABLE t") // compile + execute
+            try db.execute(sql: "DROP TABLE t") 
             try XCTAssertFalse(db.tableExists("t"))
         }
     }
@@ -207,7 +207,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.tableExists("t"))
-            try db.execute(sql: "DROP TABLE t") // compile + execute
+            try db.execute(sql: "DROP TABLE t") 
             try XCTAssertFalse(db.tableExists("t"))
         }
     }
@@ -218,8 +218,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.tableExists("t"))
-            let dropStatement = try db.makeStatement(sql: "DROP TABLE t") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP TABLE t") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.tableExists("t"))
         }
     }
@@ -231,8 +231,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.tableExists("t"))
-            let dropStatement = try db.makeStatement(sql: "DROP TABLE t") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP TABLE t") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.tableExists("t"))
         }
     }
@@ -243,7 +243,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TEMPORARY TABLE t(a)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.tableExists("t"))
-            try db.execute(sql: "DROP TABLE t") // compile + execute
+            try db.execute(sql: "DROP TABLE t") 
             try XCTAssertFalse(db.tableExists("t"))
         }
     }
@@ -255,7 +255,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TEMPORARY TABLE t(a)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.tableExists("t"))
-            try db.execute(sql: "DROP TABLE t") // compile + execute
+            try db.execute(sql: "DROP TABLE t") 
             try XCTAssertFalse(db.tableExists("t"))
         }
     }
@@ -266,8 +266,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TEMPORARY TABLE t(a)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.tableExists("t"))
-            let dropStatement = try db.makeStatement(sql: "DROP TABLE t") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP TABLE t") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.tableExists("t"))
         }
     }
@@ -279,8 +279,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TEMPORARY TABLE t(a)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.tableExists("t"))
-            let dropStatement = try db.makeStatement(sql: "DROP TABLE t") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP TABLE t") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.tableExists("t"))
         }
     }
@@ -291,7 +291,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE VIRTUAL TABLE t USING fts3(a)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.tableExists("t"))
-            try db.execute(sql: "DROP TABLE t") // compile + execute
+            try db.execute(sql: "DROP TABLE t") 
             try XCTAssertFalse(db.tableExists("t"))
         }
     }
@@ -303,7 +303,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE VIRTUAL TABLE t USING fts3(a)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.tableExists("t"))
-            try db.execute(sql: "DROP TABLE t") // compile + execute
+            try db.execute(sql: "DROP TABLE t") 
             try XCTAssertFalse(db.tableExists("t"))
         }
     }
@@ -314,8 +314,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE VIRTUAL TABLE t USING fts3(a)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.tableExists("t"))
-            let dropStatement = try db.makeStatement(sql: "DROP TABLE t") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP TABLE t") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.tableExists("t"))
         }
     }
@@ -327,8 +327,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE VIRTUAL TABLE t USING fts3(a)")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.tableExists("t"))
-            let dropStatement = try db.makeStatement(sql: "DROP TABLE t") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP TABLE t") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.tableExists("t"))
         }
     }
@@ -340,7 +340,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE VIEW v AS SELECT * FROM t")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.viewExists("v"))
-            try db.execute(sql: "DROP VIEW v") // compile + execute
+            try db.execute(sql: "DROP VIEW v") 
             try XCTAssertFalse(db.viewExists("v"))
         }
     }
@@ -353,7 +353,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE VIEW v AS SELECT * FROM t")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.viewExists("v"))
-            try db.execute(sql: "DROP VIEW v") // compile + execute
+            try db.execute(sql: "DROP VIEW v") 
             try XCTAssertFalse(db.viewExists("v"))
         }
     }
@@ -365,8 +365,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE VIEW v AS SELECT * FROM t")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.viewExists("v"))
-            let dropStatement = try db.makeStatement(sql: "DROP VIEW v") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP VIEW v") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.viewExists("v"))
         }
     }
@@ -379,8 +379,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE VIEW v AS SELECT * FROM t")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.viewExists("v"))
-            let dropStatement = try db.makeStatement(sql: "DROP VIEW v") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP VIEW v") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.viewExists("v"))
         }
     }
@@ -392,7 +392,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TEMPORARY VIEW v AS SELECT * FROM t")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.viewExists("v"))
-            try db.execute(sql: "DROP VIEW v") // compile + execute
+            try db.execute(sql: "DROP VIEW v") 
             try XCTAssertFalse(db.viewExists("v"))
         }
     }
@@ -405,7 +405,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TEMPORARY VIEW v AS SELECT * FROM t")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.viewExists("v"))
-            try db.execute(sql: "DROP VIEW v") // compile + execute
+            try db.execute(sql: "DROP VIEW v") 
             try XCTAssertFalse(db.viewExists("v"))
         }
     }
@@ -417,8 +417,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TEMPORARY VIEW v AS SELECT * FROM t")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.viewExists("v"))
-            let dropStatement = try db.makeStatement(sql: "DROP VIEW v") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP VIEW v") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.viewExists("v"))
         }
     }
@@ -431,8 +431,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TEMPORARY VIEW v AS SELECT * FROM t")
             try db.execute(sql: "INSERT INTO t VALUES (NULL)")
             try XCTAssertTrue(db.viewExists("v"))
-            let dropStatement = try db.makeStatement(sql: "DROP VIEW v") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP VIEW v") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.viewExists("v"))
         }
     }
@@ -443,7 +443,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "CREATE INDEX i ON t(a)")
             try XCTAssertFalse(db.indexes(on: "t").isEmpty)
-            try db.execute(sql: "DROP INDEX i") // compile + execute
+            try db.execute(sql: "DROP INDEX i") 
             try XCTAssertTrue(db.indexes(on: "t").isEmpty)
         }
     }
@@ -455,7 +455,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "CREATE INDEX i ON t(a)")
             try XCTAssertFalse(db.indexes(on: "t").isEmpty)
-            try db.execute(sql: "DROP INDEX i") // compile + execute
+            try db.execute(sql: "DROP INDEX i") 
             try XCTAssertTrue(db.indexes(on: "t").isEmpty)
         }
     }
@@ -467,8 +467,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE INDEX i ON t(a)")
             try db.execute(sql: "INSERT INTO t VALUES (1)")
             try XCTAssertFalse(db.indexes(on: "t").isEmpty)
-            let dropStatement = try db.makeStatement(sql: "DROP INDEX i") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP INDEX i") 
+            try dropStatement.execute() 
             try XCTAssertTrue(db.indexes(on: "t").isEmpty)
         }
     }
@@ -481,8 +481,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE INDEX i ON t(a)")
             try db.execute(sql: "INSERT INTO t VALUES (1)")
             try XCTAssertFalse(db.indexes(on: "t").isEmpty)
-            let dropStatement = try db.makeStatement(sql: "DROP INDEX i") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP INDEX i") 
+            try dropStatement.execute() 
             try XCTAssertTrue(db.indexes(on: "t").isEmpty)
         }
     }
@@ -493,7 +493,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TEMPORARY TABLE t(a)")
             try db.execute(sql: "CREATE INDEX i ON t(a)")
             try XCTAssertFalse(db.indexes(on: "t").isEmpty)
-            try db.execute(sql: "DROP INDEX i") // compile + execute
+            try db.execute(sql: "DROP INDEX i") 
             try XCTAssertTrue(db.indexes(on: "t").isEmpty)
         }
     }
@@ -505,7 +505,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TEMPORARY TABLE t(a)")
             try db.execute(sql: "CREATE INDEX i ON t(a)")
             try XCTAssertFalse(db.indexes(on: "t").isEmpty)
-            try db.execute(sql: "DROP INDEX i") // compile + execute
+            try db.execute(sql: "DROP INDEX i") 
             try XCTAssertTrue(db.indexes(on: "t").isEmpty)
         }
     }
@@ -517,8 +517,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE INDEX i ON t(a)")
             try db.execute(sql: "INSERT INTO t VALUES (1)")
             try XCTAssertFalse(db.indexes(on: "t").isEmpty)
-            let dropStatement = try db.makeStatement(sql: "DROP INDEX i") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP INDEX i") 
+            try dropStatement.execute() 
             try XCTAssertTrue(db.indexes(on: "t").isEmpty)
         }
     }
@@ -531,8 +531,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE INDEX i ON t(a)")
             try db.execute(sql: "INSERT INTO t VALUES (1)")
             try XCTAssertFalse(db.indexes(on: "t").isEmpty)
-            let dropStatement = try db.makeStatement(sql: "DROP INDEX i") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP INDEX i") 
+            try dropStatement.execute() 
             try XCTAssertTrue(db.indexes(on: "t").isEmpty)
         }
     }
@@ -543,7 +543,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "CREATE TRIGGER r INSERT ON t BEGIN DELETE FROM t; END")
             try XCTAssertTrue(db.triggerExists("r"))
-            try db.execute(sql: "DROP TRIGGER r") // compile + execute
+            try db.execute(sql: "DROP TRIGGER r") 
             try XCTAssertFalse(db.triggerExists("r"))
         }
     }
@@ -555,7 +555,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "CREATE TRIGGER r INSERT ON t BEGIN DELETE FROM t; END")
             try XCTAssertTrue(db.triggerExists("r"))
-            try db.execute(sql: "DROP TRIGGER r") // compile + execute
+            try db.execute(sql: "DROP TRIGGER r") 
             try XCTAssertFalse(db.triggerExists("r"))
         }
     }
@@ -566,8 +566,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "CREATE TRIGGER r INSERT ON t BEGIN DELETE FROM t; END")
             try XCTAssertTrue(db.triggerExists("r"))
-            let dropStatement = try db.makeStatement(sql: "DROP TRIGGER r") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP TRIGGER r") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.triggerExists("r"))
         }
     }
@@ -579,8 +579,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "CREATE TRIGGER r INSERT ON t BEGIN DELETE FROM t; END")
             try XCTAssertTrue(db.triggerExists("r"))
-            let dropStatement = try db.makeStatement(sql: "DROP TRIGGER r") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP TRIGGER r") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.triggerExists("r"))
         }
     }
@@ -591,7 +591,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "CREATE TEMPORARY TRIGGER r INSERT ON t BEGIN DELETE FROM t; END")
             try XCTAssertTrue(db.triggerExists("r"))
-            try db.execute(sql: "DROP TRIGGER r") // compile + execute
+            try db.execute(sql: "DROP TRIGGER r") 
             try XCTAssertFalse(db.triggerExists("r"))
         }
     }
@@ -603,7 +603,7 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "CREATE TEMPORARY TRIGGER r INSERT ON t BEGIN DELETE FROM t; END")
             try XCTAssertTrue(db.triggerExists("r"))
-            try db.execute(sql: "DROP TRIGGER r") // compile + execute
+            try db.execute(sql: "DROP TRIGGER r") 
             try XCTAssertFalse(db.triggerExists("r"))
         }
     }
@@ -614,8 +614,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "CREATE TEMPORARY TRIGGER r INSERT ON t BEGIN DELETE FROM t; END")
             try XCTAssertTrue(db.triggerExists("r"))
-            let dropStatement = try db.makeStatement(sql: "DROP TRIGGER r") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP TRIGGER r") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.triggerExists("r"))
         }
     }
@@ -627,8 +627,8 @@ class TruncateOptimizationTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t(a)")
             try db.execute(sql: "CREATE TEMPORARY TRIGGER r INSERT ON t BEGIN DELETE FROM t; END")
             try XCTAssertTrue(db.triggerExists("r"))
-            let dropStatement = try db.makeStatement(sql: "DROP TRIGGER r") // compile...
-            try dropStatement.execute() // ... then execute
+            let dropStatement = try db.makeStatement(sql: "DROP TRIGGER r") 
+            try dropStatement.execute() 
             try XCTAssertFalse(db.triggerExists("r"))
         }
     }

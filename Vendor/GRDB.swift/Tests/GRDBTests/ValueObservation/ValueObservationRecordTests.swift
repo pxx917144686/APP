@@ -40,7 +40,7 @@ class ValueObservationRecordTests: GRDBTestCase {
                 try db.execute(sql: "DELETE FROM t WHERE id = 1")
         })
         
-        // The fundamental technique for removing duplicates of non-Equatable types
+        
         try assertValueObservation(
             ValueObservation
                 .trackingConstantRegion { try Row.fetchAll($0, request) }
@@ -95,7 +95,7 @@ class ValueObservationRecordTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t (id, name) VALUES (3, 'toto')")
         })
         
-        // The fundamental technique for removing duplicates of non-Equatable types
+        
         try assertValueObservation(
             ValueObservation
                 .trackingConstantRegion { try Row.fetchOne($0, request) }

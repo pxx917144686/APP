@@ -40,7 +40,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
         try migrator.migrate(dbWriter)
     }
     
-    // MARK: - Preparation
+    
     
     func testSimpleRequestDoesNotUseAnyRowAdapter() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -50,7 +50,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Fetch rows
+    
     
     func testFetchRowFromRequest() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -91,7 +91,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Count
+    
     
     func testFetchCount() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -164,7 +164,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
         }
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1357>
+    
     func testIssue1357() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -180,7 +180,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Select
+    
     
     func testSelectLiteral() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -248,7 +248,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(rows[1][1] as Int64, 1)
             }
             try test(tableRequest.select(literal: SQL(sql: ":name, id - :value", arguments: ["name": "O'Brien", "value": 1])))
-            // Interpolation
+            
             try test(tableRequest.select(literal: "\("O'Brien"), id - \(1)"))
         }
     }
@@ -403,8 +403,8 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                     .joining(required: Book.author.aliased(alias))
                 let rows = try Row.fetchCursor(db, request)
                 while let row = try rows.next() {
-                    // Just some sanity checks that the "author"."name" SQL column is
-                    // simply exposed as "name" in Swift code:
+                    
+                    
                     XCTAssertEqual(row, ["id":2, "authorId":1, "name":"Arthur"])
                     XCTAssertEqual(Set(row.columnNames), ["id", "authorId", "name"])
                     XCTAssertEqual(row["name"], "Arthur")
@@ -422,8 +422,8 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                     .joining(required: Book.author.aliased(alias))
                 let rows = try Row.fetchCursor(db, request)
                 while let row = try rows.next() {
-                    // Just some sanity checks that the "author"."name" SQL column is
-                    // simply exposed as "name" in Swift code:
+                    
+                    
                     XCTAssertEqual(row, ["id":2, "authorId":1, "name":"Arthur"])
                     XCTAssertEqual(Set(row.columnNames), ["id", "authorId", "name"])
                     XCTAssertEqual(row["name"], "Arthur")
@@ -452,46 +452,46 @@ class QueryInterfaceRequestTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.execute(sql: "INSERT INTO readers (name, age) VALUES (?, ?)", arguments: ["Arthur", 42])
             
-            // select(..., as: String.self)
+            
             do {
-                // Type.select(..., as:)
+                
                 do {
-                    // DatabaseComponents
+                    
                     do {
                         let value = try Reader
                             .select({ $0.name }, as: String.self)
                             .fetchOne(db)!
                         XCTAssertEqual(value, "Arthur")
                     }
-                    // variadic
+                    
                     do {
                         let value = try Reader
                             .select(Columns.name, as: String.self)
                             .fetchOne(db)!
                         XCTAssertEqual(value, "Arthur")
                     }
-                    // array
+                    
                     do {
                         let value = try Reader
                             .select([Columns.name], as: String.self)
                             .fetchOne(db)!
                         XCTAssertEqual(value, "Arthur")
                     }
-                    // `SQL` literal
+                    
                     do {
                         let value = try Reader
                             .select(literal: SQL(sql: "? AS name", arguments: ["O'Brien"]), as: String.self)
                             .fetchOne(db)!
                         XCTAssertEqual(value, "O'Brien")
                     }
-                    // `SQL` literal with interpolation
+                    
                     do {
                         let value = try Reader
                             .select(literal: "\("O'Brien") AS name", as: String.self)
                             .fetchOne(db)!
                         XCTAssertEqual(value, "O'Brien")
                     }
-                    // raw sql without argument
+                    
                     do {
                         let value = try Reader
                             .select(sql: "name", as: String.self)
@@ -499,9 +499,9 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                         XCTAssertEqual(value, "Arthur")
                     }
                 }
-                // request.select(..., as:)
+                
                 do {
-                    // DatabaseComponents
+                    
                     do {
                         let value = try Reader
                             .all()
@@ -509,7 +509,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                             .fetchOne(db)!
                         XCTAssertEqual(value, "Arthur")
                     }
-                    // variadic
+                    
                     do {
                         let value = try Reader
                             .all()
@@ -517,7 +517,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                             .fetchOne(db)!
                         XCTAssertEqual(value, "Arthur")
                     }
-                    // array
+                    
                     do {
                         let value = try Reader
                             .all()
@@ -525,7 +525,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                             .fetchOne(db)!
                         XCTAssertEqual(value, "Arthur")
                     }
-                    // `SQL` literal
+                    
                     do {
                         let value = try Reader
                             .all()
@@ -533,7 +533,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                             .fetchOne(db)!
                         XCTAssertEqual(value, "O'Brien")
                     }
-                    // `SQL` literal with interpolation
+                    
                     do {
                         let value = try Reader
                             .all()
@@ -541,7 +541,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                             .fetchOne(db)!
                         XCTAssertEqual(value, "O'Brien")
                     }
-                    // raw sql without argument
+                    
                     do {
                         let value = try Reader
                             .all()
@@ -552,39 +552,39 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                 }
             }
             
-            // select(..., as: Row.self)
+            
             do {
-                // Type.select(..., as:)
+                
                 do {
-                    // variadic
+                    
                     do {
                         let value = try Reader
                             .select(Columns.name, Columns.age, as: Row.self)
                             .fetchOne(db)!
                         XCTAssertEqual(value, ["name": "Arthur", "age": 42])
                     }
-                    // array
+                    
                     do {
                         let value = try Reader
                             .select([Columns.name, Columns.age], as: Row.self)
                             .fetchOne(db)!
                         XCTAssertEqual(value, ["name": "Arthur", "age": 42])
                     }
-                    // `SQL` literal with named argument
+                    
                     do {
                         let value = try Reader
                             .select(literal: SQL(sql: "name, :age AS age", arguments: ["age": 22]), as: Row.self)
                             .fetchOne(db)!
                         XCTAssertEqual(value, ["name": "Arthur", "age": 22])
                     }
-                    // `SQL` literal with interpolation
+                    
                     do {
                         let value = try Reader
                             .select(literal: "\("O'Brien") AS name, \(22) AS age", as: Row.self)
                             .fetchOne(db)!
                         XCTAssertEqual(value, ["name": "O'Brien", "age": 22])
                     }
-                    // raw sql with named argument
+                    
                     do {
                         let value = try Reader
                             .select(sql: "name, :age AS age", arguments: ["age": 22], as: Row.self)
@@ -592,9 +592,9 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                         XCTAssertEqual(value, ["name": "Arthur", "age": 22])
                     }
                 }
-                // request.select(..., as:)
+                
                 do {
-                    // variadic
+                    
                     do {
                         let value = try Reader
                             .all()
@@ -602,7 +602,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                             .fetchOne(db)!
                         XCTAssertEqual(value, ["name": "Arthur", "age": 42])
                     }
-                    // array
+                    
                     do {
                         let value = try Reader
                             .all()
@@ -610,7 +610,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                             .fetchOne(db)!
                         XCTAssertEqual(value, ["name": "Arthur", "age": 42])
                     }
-                    // `SQL` literal with positional argument
+                    
                     do {
                         let value = try Reader
                             .all()
@@ -618,7 +618,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                             .fetchOne(db)!
                         XCTAssertEqual(value, ["name": "Arthur", "age": 22])
                     }
-                    // `SQL` literal with interpolation
+                    
                     do {
                         let value = try Reader
                             .all()
@@ -626,7 +626,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
                             .fetchOne(db)!
                         XCTAssertEqual(value, ["name": "O'Brien", "age": 22])
                     }
-                    // raw sql with positional argument
+                    
                     do {
                         let value = try Reader
                             .all()
@@ -639,7 +639,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
         }
     }
     
-    // This test passes if this method compiles
+    
     func testSelectAsTypeInference() {
         _ = Reader.select(Columns.name) as QueryInterfaceRequest<String>
         _ = Reader.select { $0.name } as QueryInterfaceRequest<String>
@@ -660,7 +660,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
             Reader.select { $0.name }
         }
         
-        // Those should be, without any ambiguuity, requests of Reader.
+        
         do {
             let request = Reader.select(Columns.name)
             _ = request as QueryInterfaceRequest<Reader>
@@ -696,7 +696,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Distinct
+    
     
     func testDistinct() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -709,7 +709,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Filter
+    
     
     func testFilterLiteral() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -769,7 +769,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
             "SELECT * FROM \"readers\" WHERE 1 AND 0")
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/issues/812
+    
     func testFilterOnView() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -785,7 +785,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Group
+    
     
     func testGroupLiteral() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -835,7 +835,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Having
+    
     
     func testHavingLiteral() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -879,7 +879,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Sort
+    
     
     func testSortLiteral() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -1059,7 +1059,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Reverse
+    
     
     func testReverse() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -1196,7 +1196,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Limit
+    
     
     func testLimit() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -1215,10 +1215,10 @@ class QueryInterfaceRequestTests: GRDBTestCase {
             "SELECT * FROM \"readers\" LIMIT 3")
     }
     
-    // MARK: - FetchOne Optimization
+    
     
     func testFetchOneLimitOptimization() throws {
-        // Test that we avoid emitting "LIMIT 1" when possible
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
@@ -1280,7 +1280,7 @@ class QueryInterfaceRequestTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Exists
+    
     
     func testIsEmpty() throws {
         let dbQueue = try makeDatabaseQueue()

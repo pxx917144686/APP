@@ -11,7 +11,7 @@ class ValueObservationPrintTests: GRDBTestCase {
         }
     }
     
-    /// Helps dealing with various SQLite versions
+    
     private func region(sql: String, in dbReader: some DatabaseReader) throws -> String {
         try dbReader.read { db in
             try db
@@ -21,7 +21,7 @@ class ValueObservationPrintTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Readonly
+    
     
     func test_readonly_success_asynchronousScheduling() throws {
         let dbPool = try makeDatabasePool(filename: "test")
@@ -100,8 +100,8 @@ class ValueObservationPrintTests: GRDBTestCase {
     func test_readonly_failure_asynchronousScheduling() throws {
         struct TestError: Error { }
         let dbPool = try makeDatabasePool(filename: "test")
-        // workaround Xcode 14.1 compiler (???) bug: database is not in the WAL
-        // mode unless the pool is used.
+        
+        
         try dbPool.write { _ in }
         
         func test(_ dbReader: some DatabaseReader) throws {
@@ -138,8 +138,8 @@ class ValueObservationPrintTests: GRDBTestCase {
     func test_readonly_failure_immediateScheduling() throws {
         struct TestError: Error { }
         let dbPool = try makeDatabasePool(filename: "test")
-        // workaround Xcode 14.1 compiler (???) bug: database is not in the WAL
-        // mode unless the pool is used.
+        
+        
         try dbPool.write { _ in }
         
         func test(_ dbReader: some DatabaseReader) throws {
@@ -173,7 +173,7 @@ class ValueObservationPrintTests: GRDBTestCase {
 #endif
     }
     
-    // MARK: - Writeonly
+    
     
     func test_writeonly_success_asynchronousScheduling() throws {
         func test(_ dbWriter: some DatabaseWriter) throws {
@@ -399,7 +399,7 @@ class ValueObservationPrintTests: GRDBTestCase {
         try test(makeDatabasePool())
     }
     
-    // MARK: - Concurrent
+    
     
     func test_concurrent_success_asynchronousScheduling() throws {
         let dbPool = try makeDatabasePool()
@@ -408,9 +408,9 @@ class ValueObservationPrintTests: GRDBTestCase {
         }
         
         let logger = TestStream()
-        // Force DatabasePool to perform two initial fetches, because between
-        // its first read access, and its write access that installs the
-        // transaction observer, some write did happen.
+        
+        
+        
         let needsChangeMutex = Mutex(true)
         let observation = ValueObservation
             .trackingConstantRegion { db -> Int? in
@@ -441,10 +441,10 @@ class ValueObservationPrintTests: GRDBTestCase {
             onChange: { _ in expectation.fulfill() })
         withExtendedLifetime(cancellable) {
             waitForExpectations(timeout: 1, handler: nil)
-            // Order of events may not be stable, because the first
-            // "value: nil" is notified concurrently (from the reduce queue)
-            // with the first "database did change" (from the writer queue).
-            // That's why we test the sorted output.
+            
+            
+            
+            
             XCTAssertEqual(logger.strings.sorted(), [
                 "database did change",
                 "fetch",
@@ -463,9 +463,9 @@ class ValueObservationPrintTests: GRDBTestCase {
         }
         
         let logger = TestStream()
-        // Force DatabasePool to perform two initial fetches, because between
-        // its first read access, and its write access that installs the
-        // transaction observer, some write did happen.
+        
+        
+        
         let needsChangeMutex = Mutex(true)
         let observation = ValueObservation
             .trackingConstantRegion { db -> Int? in
@@ -507,7 +507,7 @@ class ValueObservationPrintTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Varying Database Region
+    
     
     func test_varyingRegion() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -563,7 +563,7 @@ class ValueObservationPrintTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Variations
+    
     
     func test_prefix() throws {
         let dbQueue = try makeDatabaseQueue()

@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-// Pet has a non-RowID primary key.
+
 class Pet : Record, Hashable {
     var UUID: String?
     var name: String
@@ -20,7 +20,7 @@ class Pet : Record, Hashable {
             """)
     }
     
-    // Record
+    
     
     override class var databaseTableName: String {
         "pets"
@@ -58,7 +58,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Insert
+    
     
     func testInsertWithNilPrimaryKeyThrowsDatabaseError() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -69,7 +69,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 try record.insert(db)
                 XCTFail("Expected DatabaseError")
             } catch is DatabaseError {
-                // Expected DatabaseError
+                
             }
         }
     }
@@ -94,7 +94,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 try record.insert(db)
                 XCTFail("Expected DatabaseError")
             } catch is DatabaseError {
-                // Expected DatabaseError
+                
             }
         }
     }
@@ -113,7 +113,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Update
+    
     
     func testUpdateWithNilPrimaryKeyThrowsRecordNotFound() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -123,7 +123,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 try record.update(db)
                 XCTFail("Expected RecordError.recordNotFound")
             } catch let RecordError.recordNotFound(databaseTableName: databaseTableName, key: key) {
-                // Expected RecordError.recordNotFound
+                
                 XCTAssertEqual(databaseTableName, "pets")
                 XCTAssertEqual(key, ["UUID": .null])
             }
@@ -138,7 +138,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 try record.update(db)
                 XCTFail("Expected RecordError.recordNotFound")
             } catch let RecordError.recordNotFound(databaseTableName: databaseTableName, key: key) {
-                // Expected RecordError.recordNotFound
+                
                 XCTAssertEqual(databaseTableName, "pets")
                 XCTAssertEqual(key, ["UUID": "BobbyUUID".databaseValue])
             }
@@ -168,7 +168,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 try record.update(db)
                 XCTFail("Expected RecordError.recordNotFound")
             } catch let RecordError.recordNotFound(databaseTableName: databaseTableName, key: key) {
-                // Expected RecordError.recordNotFound
+                
                 XCTAssertEqual(databaseTableName, "pets")
                 XCTAssertEqual(key, ["UUID": "BobbyUUID".databaseValue])
             }
@@ -176,7 +176,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Save
+    
     
     func testSaveWithNilPrimaryKeyThrowsDatabaseError() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -187,7 +187,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 try record.save(db)
                 XCTFail("Expected DatabaseError")
             } catch is DatabaseError {
-                // Expected DatabaseError
+                
             }
         }
     }
@@ -208,9 +208,9 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             let record = Pet(UUID: "BobbyUUID", name: "Bobby")
             try record.insert(db)
-            try record.save(db)   // Test that useless update succeeds. It is a proof that save() has performed an UPDATE statement, and not an INSERT statement: INSERT would have throw a database error for duplicated key.
+            try record.save(db)   
             record.name = "Carl"
-            try record.save(db)   // Actual update
+            try record.save(db)   
             
             let row = try Row.fetchOne(db, sql: "SELECT * FROM pets WHERE UUID = ?", arguments: [record.UUID])!
             try assert(record, isEncodedIn: row)
@@ -231,7 +231,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Delete
+    
     
     func testDeleteWithNilPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -277,7 +277,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Fetch With Key
+    
     
     func testFetchCursorWithKeys() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -296,14 +296,14 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try Pet.fetchCursor(db, keys: [["UUID": record1.UUID], ["UUID": record2.UUID]])
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.UUID! }), Set([record1.UUID!, record2.UUID!]))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             
             do {
                 let cursor = try Pet.fetchCursor(db, keys: [["UUID": record1.UUID], ["UUID": nil]])
                 let fetchedRecord = try cursor.next()!
                 XCTAssertEqual(fetchedRecord.UUID!, record1.UUID!)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -389,7 +389,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
     }
 
     
-    // MARK: - Fetch With Key Request
+    
     
     func testFetchCursorWithKeysRequest() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -408,14 +408,14 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try Pet.filter(keys: [["UUID": record1.UUID], ["UUID": record2.UUID]]).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.UUID! }), Set([record1.UUID!, record2.UUID!]))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             
             do {
                 let cursor = try Pet.filter(keys: [["UUID": record1.UUID], ["UUID": nil]]).fetchCursor(db)
                 let fetchedRecord = try cursor.next()!
                 XCTAssertEqual(fetchedRecord.UUID!, record1.UUID!)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -488,7 +488,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Order By Primary Key
+    
     
     func testOrderByPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -499,7 +499,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Stable order
+    
     
     func testStableOrder() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -510,7 +510,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Fetch With Primary Key
+    
     
     func testFetchCursorWithPrimaryKeys() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -531,7 +531,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try Pet.fetchCursor(db, keys: UUIDs)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.UUID! }), Set(UUIDs))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -625,7 +625,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
     }
 
     
-    // MARK: - Fetch With Primary Key Request
+    
     
     func testFetchCursorWithPrimaryKeysRequest() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -646,7 +646,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try Pet.filter(keys: UUIDs).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.UUID! }), Set(UUIDs))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -719,7 +719,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Exists
+    
     
     func testExistsWithNilPrimaryKeyReturnsFalse() throws {
         let dbQueue = try makeDatabaseQueue()

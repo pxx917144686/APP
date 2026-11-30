@@ -37,11 +37,11 @@ typedef enum aauth_status {
     AAUTH_UNSUPPORTED = 7
 } aauth_status;
 
-// Error text is thread-local, valid until the next API call on that thread.
+
 APPLE_AUTH_EXPORT const char* aauth_last_error(void);
 APPLE_AUTH_EXPORT const char* aauth_version(void);
-// Optional AES-256-GCM storage helpers. Keys are exactly 32 raw bytes.
-// Size query: output=NULL, capacity=0, written!=NULL. Failed decrypts never copy plaintext.
+
+
 APPLE_AUTH_EXPORT aauth_status aauth_session_key_generate(uint8_t* output, size_t capacity);
 APPLE_AUTH_EXPORT aauth_status aauth_session_encrypt(const uint8_t* data, size_t size,
     const uint8_t* key, size_t key_size, uint8_t* output, size_t capacity, size_t* written);
@@ -50,7 +50,7 @@ APPLE_AUTH_EXPORT aauth_status aauth_session_decrypt(const uint8_t* data, size_t
 APPLE_AUTH_EXPORT aauth_status aauth_local_hardware_id(uint8_t* output, size_t capacity);
 APPLE_AUTH_EXPORT aauth_status aauth_time_counter(int64_t unix_seconds, uint32_t* output);
 
-// A handle output is assigned only on success. Caller destroys every returned handle.
+
 APPLE_AUTH_EXPORT aauth_status aauth_profile_import(const uint8_t* file,
                                                     size_t file_size,
                                                     const uint8_t hardware[20],
@@ -66,8 +66,8 @@ APPLE_AUTH_EXPORT aauth_status aauth_profile_otp(const aauth_profile* profile,
                                                  uint8_t* output,
                                                  size_t capacity);
 
-// Size query: output=NULL, capacity=0. On insufficient capacity only *written changes.
-// Prefix and IV are caller-supplied per-file randomness; never reuse an IV with one key.
+
+
 APPLE_AUTH_EXPORT aauth_status aauth_profile_export(const aauth_profile* profile,
                                                     const uint8_t hardware[20],
                                                     const char* filename,
@@ -79,8 +79,8 @@ APPLE_AUTH_EXPORT aauth_status aauth_profile_export(const aauth_profile* profile
                                                     size_t capacity,
                                                     size_t* written);
 
-// Optional deterministic entropy for protocol tests. All byte arrays have fixed lengths.
-// Pass NULL for all three entropy pointers to use the secure random generator.
+
+
 APPLE_AUTH_EXPORT aauth_status aauth_provisioning_begin(const uint8_t* challenge,
                                                         size_t challenge_size,
                                                         const uint8_t hardware[20],
@@ -101,7 +101,7 @@ APPLE_AUTH_EXPORT aauth_status aauth_provisioning_finish(aauth_provisioning* ses
                                                          aauth_profile** output);
 APPLE_AUTH_EXPORT void aauth_provisioning_free(aauth_provisioning* session);
 
-// NULL secret selects secure randomness. Explicit secrets are for protocol tests.
+
 APPLE_AUTH_EXPORT aauth_status aauth_srp_create(const uint8_t* secret, size_t secret_size,
                                                aauth_srp** output);
 APPLE_AUTH_EXPORT void aauth_srp_free(aauth_srp* session);
@@ -116,7 +116,7 @@ APPLE_AUTH_EXPORT aauth_status aauth_srp_complete(const aauth_srp* session,
 APPLE_AUTH_EXPORT void aauth_srp_proof_free(aauth_srp_proof* proof);
 APPLE_AUTH_EXPORT aauth_status aauth_srp_client_proof(const aauth_srp_proof* proof, uint8_t* output,
                                                      size_t capacity, size_t* written);
-// Verify M2 before decrypting SPD. Output is authenticated plist data, possibly a dict fragment.
+
 APPLE_AUTH_EXPORT aauth_status aauth_srp_verify_session(const aauth_srp_proof* proof,
                                                        const uint8_t* server_proof, size_t proof_size,
                                                        const uint8_t* encrypted, size_t encrypted_size,

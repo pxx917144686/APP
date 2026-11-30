@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationFileManagerTests.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import XCTest
 @testable import ZIPFoundation
@@ -54,7 +54,7 @@ extension ZIPFoundationTests {
     }
 
     func testZipItemErrorConditions() {
-        // The expected errors depend on Darwin file system behavior and on not running as root.
+        
 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
         let fileManager = FileManager()
         let nonExistingURL1 = URL(fileURLWithPath: "/nothing")
@@ -106,7 +106,7 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipItemToRelativeDestination() throws {
-        // Destination URLs that were created from relative paths have to be resolved against their base URL.
+        
         let fileManager = FileManager()
         let archive = self.archive(for: "testUnzipItem", mode: .read)
         let baseURL = self.createDirectory(for: #function)
@@ -175,7 +175,7 @@ extension ZIPFoundationTests {
         let linkURL = linkArchiveURL.deletingLastPathComponent()
         let linkTarget = linkURL.path
         let linkArchive = try XCTUnwrap(try? Archive(url: linkArchiveURL, accessMode: .create))
-        // The stated size is too small. The actual size of the destination is recorded.
+        
         try linkArchive.addEntry(with: "link", type: .symlink, uncompressedSize: Int64(4),
                                  provider: { (_, _) -> Data in
             return Data(linkTarget.utf8)
@@ -188,8 +188,8 @@ extension ZIPFoundationTests {
         try fileManager.unzipItem(at: linkArchiveURL, to: destinationURL, symlinksValidWithin: URL.rootFS)
         XCTAssert(fileManager.itemExists(at: destinationURL.appendingPathComponent("link")))
 
-        // Link destinations that can't be resolved reliably are only valid,
-        // if the caller opted out of the restriction.
+        
+        
         let unresolvableArchive = self.archive(for: #function, mode: .create)
         try unresolvableArchive.addEntry(with: "unresolvable", type: .symlink, uncompressedSize: Int64(17),
                                          provider: { (_, _) -> Data in
@@ -204,11 +204,11 @@ extension ZIPFoundationTests {
         XCTAssertEqual(try? fileManager.destinationOfSymbolicLink(atPath: unresolvableURL.path), "missing/../target")
     }
 
-    // On Darwin platforms, we want the same behavior as the system-provided ZIP utilities.
-    // On the Mac, this includes the graphical Archive Utility as well as the `ditto`
-    // command line tool.
+    
+    
+    
     func testUnzipEntryThroughSymlinkToTildeDirectory() throws {
-        // POSIX resolves a symlink destination that starts with a tilde relative to the link's parent.
+        
         let fileManager = FileManager()
         let destinationURL = self.createDirectory(for: #function)
         let tildeURL = destinationURL.appendingPathComponent("~")
@@ -242,8 +242,8 @@ extension ZIPFoundationTests {
 
     func testConsistentBehaviorWithSystemZIPUtilities() {
 #if os(macOS)
-        // We use a macOS framework bundle here because it covers a lot of file system edge cases like
-        // double-symlinked directories etc.
+        
+        
         let testBundleURL = URL(fileURLWithPath: "/System/Library/Frameworks/Foundation.framework/", isDirectory: true)
         let fileManager = FileManager()
         let builtInZIPURL = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -276,7 +276,7 @@ extension ZIPFoundationTests {
     }
 }
 
-// MARK: - Private
+
 
 #if os(macOS)
 private struct ZIPInfo: Hashable {
@@ -297,12 +297,12 @@ private struct ZIPInfo: Hashable {
     }
 
     init(logLine: String) {
-        // We are parsing the output of `unzip -ZT` here.
-        // The following assumptions must be met:
-        // - 8 columns
-        // - size field at index 3
-        // - date/time field at index 6
-        // - path field at index 7
+        
+        
+        
+        
+        
+        
         let fields = logLine
             .split(separator: " ", maxSplits: 8, omittingEmptySubsequences: true)
             .map { String($0) }
@@ -373,7 +373,7 @@ extension ZIPInfo: Equatable {
     static func == (lhs: Self, rhs: Self) -> Bool {
         let hasSamePath = lhs.path == rhs.path
         let hasSameSize = lhs.size == rhs.size
-        // ZIP date/timesstamps have very low resolution. We have to compare with some leeway.
+        
         let startDate = lhs.modificationDate.addingTimeInterval(-2)
         let endDate = lhs.modificationDate.addingTimeInterval(+2)
         let dateRange = startDate...endDate

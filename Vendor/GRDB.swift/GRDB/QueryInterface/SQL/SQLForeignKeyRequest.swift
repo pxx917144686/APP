@@ -1,11 +1,11 @@
-/// SQLForeignKeyRequest looks for the foreign keys associations need to
-/// join tables.
-///
-/// Columns mapping come from foreign keys, when they exist in the
-/// database schema.
-///
-/// When the schema does not define any foreign key, we can still infer complete
-/// mapping from partial information and primary keys.
+
+
+
+
+
+
+
+
 struct SQLForeignKeyRequest {
     let originTable: String
     let destinationTable: String
@@ -20,10 +20,10 @@ struct SQLForeignKeyRequest {
         self.destinationColumns = foreignKey?.destinationColumns
     }
     
-    /// The (origin, destination) column pairs that join a left table to a right table.
+    
     func fetchForeignKeyMapping(_ db: Database) throws -> ForeignKeyMapping {
         if let originColumns, let destinationColumns {
-            // Total information: no need to query the database schema.
+            
             GRDBPrecondition(originColumns.count == destinationColumns.count, "Number of columns don't match")
             let mapping = zip(originColumns, destinationColumns).map {
                 (origin: $0, destination: $1)
@@ -31,12 +31,12 @@ struct SQLForeignKeyRequest {
             return mapping
         }
         
-        // Incomplete information: let's look for schema foreign keys
-        //
-        // But maybe the tables are views. In this case, don't throw
-        // "no such table" error, because this is confusing for the user,
-        // as discovered in <https://github.com/groue/GRDB.swift/discussions/1481>.
-        // Instead, we'll crash with a clear message.
+        
+        
+        
+        
+        
+        
         
         guard let originType = try tableType(db, for: originTable) else {
             throw DatabaseError.noSuchTable(originTable)
@@ -63,7 +63,7 @@ struct SQLForeignKeyRequest {
                     }
                 }
                 if let destinationColumns {
-                    // TODO: test
+                    
                     let destinationColumns = Set(destinationColumns.lazy.map { $0.lowercased() })
                     let foreignKeyColumns = Set(foreignKey.mapping.lazy.map { $0.destination.lowercased() })
                     if destinationColumns != foreignKeyColumns {
@@ -73,13 +73,13 @@ struct SQLForeignKeyRequest {
                 return true
             }
             
-            // Matching foreign key(s) found
+            
             if let foreignKey = foreignKeys.first {
                 if foreignKeys.count == 1 {
-                    // Non-ambiguous
+                    
                     return foreignKey.mapping
                 } else {
-                    // Ambiguous: can't choose
+                    
                     fatalError("""
                     Ambiguous foreign key from '\(originTable)' to \
                     '\(destinationTable)'. To fix this error, provide an \
@@ -89,7 +89,7 @@ struct SQLForeignKeyRequest {
             }
         }
         
-        // No matching foreign key found: use the destination primary key
+        
         if let originColumns {
             guard let destinationType = try tableType(db, for: destinationTable) else {
                 throw DatabaseError.noSuchTable(destinationTable)
@@ -136,37 +136,37 @@ struct SQLForeignKeyRequest {
     }
 }
 
-// Foreign key columns mapping
+
 typealias ForeignKeyMapping = [(origin: String, destination: String)]
 
-// Join columns mapping
+
 typealias JoinMapping = [(left: String, right: String)]
 
 extension ForeignKeyMapping {
-    /// Orient the foreign key mapping for a SQL join.
-    ///
-    /// - parameter originIsLeft: Whether the table at the origin of a
-    ///   foreign key is on the left of a JOIN clause.
-    ///
-    ///     For example, the two requests below use the same
-    ///     `ForeignKeyMapping` from `book.authorID` (origin of the foreign key)
-    ///     to `author.id` (destination).
-    ///
-    ///     In the first request, the book origin is on the left of the
-    ///     join clause:
-    ///
-    ///         // SELECT book.*, author.*
-    ///         // FROM book
-    ///         // JOIN author ON author.id = book.authorID
-    ///         Book.including(required: Book.author)
-    ///
-    ///     In the second request, the book origin is on the right of the
-    ///     join clause:
-    ///
-    ///         // SELECT author.*, book.*
-    ///         // FROM author
-    ///         // JOIN book ON book.authorID = author.id
-    ///         Author.including(required: Author.books)
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     func joinMapping(originIsLeft: Bool) -> JoinMapping {
         if originIsLeft {
             return map { (left: $0.origin, right: $0.destination) }

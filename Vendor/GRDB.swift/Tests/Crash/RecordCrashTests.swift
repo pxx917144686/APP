@@ -57,8 +57,8 @@ private class RecordWithRowIDPrimaryKeyNotExposedInPersistentDictionary : Record
 
 class RecordCrashTests: GRDBCrashTestCase {
     
-    // =========================================================================
-    // MARK: - RecordWithoutDatabaseTableName
+    
+    
     
     func testRecordWithoutDatabaseTableNameCanNotBeFetchedByID() {
         assertCrash("subclass must override") {
@@ -117,8 +117,8 @@ class RecordCrashTests: GRDBCrashTestCase {
     }
     
     
-    // =========================================================================
-    // MARK: - RecordWithInexistingDatabaseTable
+    
+    
     
     func testRecordWithInexistingDatabaseTableCanNotBeFetchedByID() {
         assertCrash("no such table: foo") {
@@ -177,8 +177,8 @@ class RecordCrashTests: GRDBCrashTestCase {
     }
 
     
-    // =========================================================================
-    // MARK: - RecordWithEmptyPersistentDictionary
+    
+    
     
     func testRecordWithEmptyPersistentDictionaryCanNotBeInserted() {
         assertCrash("RecordWithEmptyPersistentDictionary.persistentDictionary: invalid empty dictionary") {
@@ -226,8 +226,8 @@ class RecordCrashTests: GRDBCrashTestCase {
     }
     
     
-    // =========================================================================
-    // MARK: - RecordWithNilPrimaryKey
+    
+    
     
     func testRecordWithNilPrimaryKeyCanNotBeUpdated() {
         assertCrash("invalid primary key in <RecordWithNilPrimaryKey id:nil>") {
@@ -257,8 +257,8 @@ class RecordCrashTests: GRDBCrashTestCase {
     }
     
     
-    // =========================================================================
-    // MARK: - RecordForTableWithoutPrimaryKey
+    
+    
     
     func testRecordForTableWithoutPrimaryKeyCanNotBeFetchedByID() {
         assertCrash("expected single column primary key in table: records") {
@@ -297,8 +297,8 @@ class RecordCrashTests: GRDBCrashTestCase {
     }
 
     
-    // =========================================================================
-    // MARK: - RecordForTableWithMultipleColumnsPrimaryKey
+    
+    
     
     func testRecordForTableWithMultipleColumnsPrimaryKeyCanNotBeFetchedByID() {
         assertCrash("expected single column primary key in table: records") {
@@ -310,8 +310,8 @@ class RecordCrashTests: GRDBCrashTestCase {
     }
     
     
-    // =========================================================================
-    // MARK: - RecordWithRowIDPrimaryKeyNotExposedInPersistentDictionary
+    
+    
     
     func testRecordWithRowIDPrimaryKeyNotExposedInPersistentDictionaryCanNotBeInserted() {
         assertCrash("invalid primary key in <RecordWithRowIDPrimaryKeyNotExposedInPersistentDictionary name:\"foo\">") {

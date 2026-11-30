@@ -1,12 +1,12 @@
 import XCTest
 @testable import GRDB
 
-// https://github.com/rails/rails/blob/v6.0.0.rc1/activesupport/test/inflector_test.rb
+
 class InflectionsTests: GRDBTestCase {
     private var originalInflections: Inflections?
     
     override func setUp() {
-        // Dups the singleton before each test, restoring the original inflections later.
+        
         originalInflections = Inflections.default
     }
     

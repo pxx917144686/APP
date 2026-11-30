@@ -24,7 +24,7 @@ struct HttpRequest {
 struct HttpResponse {
     long status = 0;
     Bytes body;
-    // Preserve duplicates, particularly Set-Cookie.
+    
     std::vector<std::pair<std::string, std::string>> headers{};
 };
 
@@ -49,9 +49,9 @@ struct VerificationOptions {
     std::function<std::int64_t(const std::vector<TrustedPhoneNumber>&)> select_phone;
 };
 
-// Device identity platform, independent of the host OS.
+
 enum class DevicePlatform {
-    automatic = 0, // Reuse the saved platform; Windows for a new identity.
+    automatic = 0, 
     windows = 1,
     mac = 2,
     iphone = 3,
@@ -59,8 +59,8 @@ enum class DevicePlatform {
 };
 
 struct MacDevice {
-    // Empty fields reuse saved values, or defaults for a new Mac identity.
-    // Reopen with a new version/build pair to update the OS, keeping the model.
+    
+    
     std::string model;
     std::string macos_version;
     std::string macos_build;
@@ -69,7 +69,7 @@ struct MacDevice {
 };
 
 struct IPhoneDevice {
-    // OS version/build can change on reopen; model and device identity stay fixed.
+    
     std::string model;
     std::string ios_version;
     std::string ios_build;
@@ -78,21 +78,21 @@ struct IPhoneDevice {
 };
 
 struct ClientOptions {
-    // Empty selects the bundled curl HTTPS transport.
+    
     Transport transport;
     std::function<std::int64_t()> clock;
     DevicePlatform device_platform = DevicePlatform::automatic;
     MacDevice mac_device{};
-    // Unset reuses the saved serial; omitted for new identities. Empty or "0" means absent.
+    
     std::optional<std::string> serial_number{};
     IPhoneDevice iphone_device{};
-    // Optional SAP entropy source; empty uses the SDK CSPRNG.
+    
     std::function<SapEntropy()> sap_entropy;
-    // Device-profile shortcuts; empty values use the platform defaults.
-    // Protocol-specific requests may replace them (e.g. User-Agent: Xcode).
+    
+    
     std::string user_agent;
     std::string client_info;
-    // Explicit global overrides, applied after device and protocol defaults.
+    
     Headers headers;
 };
 
@@ -112,7 +112,7 @@ struct AccountSession {
 };
 
 struct DeveloperSession {
-    // Opaque GrandSlam ADSID, preserved as returned by Apple (not necessarily numeric).
+    
     std::string account_id;
     std::string token;
     std::int64_t expires_at_ms = 0;
@@ -153,7 +153,7 @@ class StoreSession {
         std::optional<ByteView> encryption_key = {});
     APPLE_AUTH_CLIENT_EXPORT static StoreSession load(const std::filesystem::path& file, ByteView encryption_key);
     APPLE_AUTH_CLIENT_EXPORT void save(const std::filesystem::path& file, ByteView encryption_key) const;
-    // JSON contexts for AppStoreIosClient and TestFlightClient.
+    
     APPLE_AUTH_CLIENT_EXPORT Bytes ios_context(const std::string& country) const;
     APPLE_AUTH_CLIENT_EXPORT Bytes testflight_context(ByteView hardware20,
                                                       Headers device_headers) const;
@@ -170,7 +170,7 @@ class StoreSession {
     friend class StoreClient;
 };
 
-// The default protocol is Android Music.
+
 class StoreClient {
   public:
     APPLE_AUTH_CLIENT_EXPORT explicit StoreClient(std::filesystem::path directory,
@@ -188,13 +188,13 @@ class StoreClient {
     APPLE_AUTH_CLIENT_EXPORT StoreSession login(const std::string& email,
                                                 const std::string& password,
                                                 const TwoFactor& two_factor);
-    // macOS Accounts only. Does not obtain or refresh PET. Callback supplies
-    // fresh Mac GrandSlam device headers; Store anisette remains separate.
+    
+    
     APPLE_AUTH_CLIENT_EXPORT StoreSession
     login_with_pet(const std::string& email,
                    const AccountSession& account,
                    const std::function<Headers()>& device_headers);
-    // Adds fresh anisette, session authentication and SAP; updates session cookies.
+    
     APPLE_AUTH_CLIENT_EXPORT HttpResponse request(StoreSession& session, HttpRequest request);
 
   private:
@@ -204,19 +204,19 @@ class StoreClient {
     std::unique_ptr<Impl> impl_;
 };
 
-// Local identity, provisioning and GrandSlam login, in memory or in private files.
-// Serialize calls on each instance; independent file clients need separate directories.
+
+
 class Client {
   public:
-    // No directory or temporary files: identity and provisioning stay in RAM.
+    
     APPLE_AUTH_CLIENT_EXPORT explicit Client(ClientOptions options = {});
     APPLE_AUTH_CLIENT_EXPORT explicit Client(std::filesystem::path directory,
                                              ClientOptions options = {});
-    // Restore a snapshot into memory. Explicit encryption is optional.
+    
     APPLE_AUTH_CLIENT_EXPORT Client(ByteView state, ClientOptions options = {},
                                     std::optional<ByteView> encryption_key = {});
     APPLE_AUTH_CLIENT_EXPORT Bytes serialize_state(std::optional<ByteView> encryption_key = {}) const;
-    // Opaque serialized session bytes, used by higher-level automatic storage.
+    
     APPLE_AUTH_CLIENT_EXPORT Bytes session_data(SessionKind kind = SessionKind::account) const;
     APPLE_AUTH_CLIENT_EXPORT void set_session_data(ByteView data, SessionKind kind = SessionKind::account);
     APPLE_AUTH_CLIENT_EXPORT ~Client();
@@ -228,7 +228,7 @@ class Client {
     APPLE_AUTH_CLIENT_EXPORT void provision();
     APPLE_AUTH_CLIENT_EXPORT Headers headers();
     APPLE_AUTH_CLIENT_EXPORT DevicePlatform device_platform() const noexcept;
-    // Resolved metadata; empty fields for another platform. No HTTP.
+    
     APPLE_AUTH_CLIENT_EXPORT MacDevice mac_device() const;
     APPLE_AUTH_CLIENT_EXPORT IPhoneDevice iphone_device() const;
     APPLE_AUTH_CLIENT_EXPORT std::string serial_number() const;
@@ -246,7 +246,7 @@ class Client {
     APPLE_AUTH_CLIENT_EXPORT StoreSession login_store(const std::string& email,
                                                       const std::string& password,
                                                       const TwoFactor& two_factor);
-    // Requires a Mac Client and an existing Mac GSA/PET session.
+    
     APPLE_AUTH_CLIENT_EXPORT StoreSession login_store_with_pet(const std::string& email,
                                                                const AccountSession& account);
     APPLE_AUTH_CLIENT_EXPORT HttpResponse store_request(StoreSession& session, HttpRequest request);
@@ -256,4 +256,4 @@ class Client {
     std::unique_ptr<Impl> impl_;
 };
 
-} // namespace apple_auth
+} 

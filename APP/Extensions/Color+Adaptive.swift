@@ -1,20 +1,16 @@
 import SwiftUI
 import UIKit
+import os
 
 private final class HexColorCache: @unchecked Sendable {
-    private var storage: [String: Color] = [:]
-    private let lock = NSLock()
+    private let storage = OSAllocatedUnfairLock<[String: Color]>(initialState: [:])
 
     func color(for key: String) -> Color? {
-        lock.lock()
-        defer { lock.unlock() }
-        return storage[key]
+        storage.withLock { $0[key] }
     }
 
     func store(_ color: Color, for key: String) {
-        lock.lock()
-        storage[key] = color
-        lock.unlock()
+        storage.withLock { $0[key] = color }
     }
 }
 

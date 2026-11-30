@@ -1,19 +1,19 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
 import XCTest
 import GRDB
 
-// A type that adopts DatabaseValueConvertible and StatementColumnConvertible
+
 private struct Fetched: DatabaseValueConvertible, StatementColumnConvertible, Hashable {
     let int: Int
     let fast: Bool
@@ -116,7 +116,7 @@ class StatementColumnConvertibleFetchTests: GRDBTestCase {
         }
     }
 
-    // MARK: - StatementColumnConvertible.fetch
+    
 
     func testFetchCursor() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -128,8 +128,8 @@ class StatementColumnConvertibleFetchTests: GRDBTestCase {
                 i = try cursor.next()!
                 XCTAssertEqual(i.int, 2)
                 XCTAssertTrue(i.fast)
-                XCTAssertTrue(try cursor.next() == nil) // end
-                XCTAssertTrue(try cursor.next() == nil) // past the end
+                XCTAssertTrue(try cursor.next() == nil) 
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             do {
                 let sql = "SELECT 1 UNION ALL SELECT 2"
@@ -181,8 +181,8 @@ class StatementColumnConvertibleFetchTests: GRDBTestCase {
                     _ = try cursor.next()
                     XCTFail()
                 } catch is DatabaseError {
-                    // Various SQLite and SQLCipher versions don't emit the same
-                    // error. What we care about is that there is an error.
+                    
+                    
                 }
             }
             do {
@@ -590,7 +590,7 @@ class StatementColumnConvertibleFetchTests: GRDBTestCase {
         }
     }
 
-    // MARK: - Optional<StatementColumnConvertible>.fetch
+    
 
     func testOptionalFetchCursor() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -600,8 +600,8 @@ class StatementColumnConvertibleFetchTests: GRDBTestCase {
                 XCTAssertEqual(i!.int, 1)
                 XCTAssertTrue(i!.fast)
                 XCTAssertTrue(try cursor.next()! == nil)
-                XCTAssertTrue(try cursor.next() == nil) // end
-                XCTAssertTrue(try cursor.next() == nil) // past the end
+                XCTAssertTrue(try cursor.next() == nil) 
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             do {
                 let sql = "SELECT 1 UNION ALL SELECT NULL"

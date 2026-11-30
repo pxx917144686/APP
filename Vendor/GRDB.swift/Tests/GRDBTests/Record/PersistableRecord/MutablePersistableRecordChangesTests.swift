@@ -51,7 +51,7 @@ class MutablePersistableRecordChangesTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // table must exist
+            
             try db.create(table: DegenerateRecord.databaseTableName) { t in
                 t.autoIncrementedPrimaryKey("id")
             }
@@ -96,7 +96,7 @@ class MutablePersistableRecordChangesTests: GRDBTestCase {
         }
         
         do {
-            // non-nil vs. non-nil
+            
             var newPlayer = player
             newPlayer.name = "Bobby"
             
@@ -113,7 +113,7 @@ class MutablePersistableRecordChangesTests: GRDBTestCase {
             }
         }
         do {
-            // non-nil vs. nil
+            
             var newPlayer = player
             newPlayer.name = nil
             
@@ -130,7 +130,7 @@ class MutablePersistableRecordChangesTests: GRDBTestCase {
             }
         }
         do {
-            // nil vs. non-nil
+            
             var newPlayer = player
             newPlayer.score = 41
             
@@ -147,7 +147,7 @@ class MutablePersistableRecordChangesTests: GRDBTestCase {
             }
         }
         do {
-            // multiple changes
+            
             var newPlayer = player
             newPlayer.name = "Bobby"
             newPlayer.score = 41
@@ -170,7 +170,7 @@ class MutablePersistableRecordChangesTests: GRDBTestCase {
     }
 
     func testDatabaseEqualsWithDifferentTypesAndDifferentWidth() throws {
-        // Mangle column case as well, for fun ;-)
+        
         struct NarrowPlayer: MutablePersistableRecord, Codable {
             static let databaseTableName = "players"
             var ID: Int64?

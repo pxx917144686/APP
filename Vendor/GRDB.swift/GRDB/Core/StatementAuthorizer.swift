@@ -1,12 +1,12 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
@@ -22,31 +22,31 @@ import Darwin
 import ucrt
 #endif
 
-/// `StatementAuthorizer` provides information about compiled database
-/// statements, and prevents the truncate optimization when row deletions are
-/// observed by transaction observers.
-///
-/// <https://www.sqlite.org/c3ref/set_authorizer.html>
-/// <https://www.sqlite.org/lang_delete.html#the_truncate_optimization>
+
+
+
+
+
+
 final class StatementAuthorizer {
     private unowned var database: Database
     
-    /// What a statement reads.
+    
     var selectedRegion = DatabaseRegion()
     
-    /// What a statement writes.
+    
     var databaseEventKinds: [DatabaseEventKind] = []
     
-    /// True if a statement alters the schema in a way that requires
-    /// invalidation of the schema cache. For example, adding a column to a
-    /// table invalidates the schema cache.
+    
+    
+    
     var invalidatesDatabaseSchemaCache = false
     
-    /// Not nil if a statement is a BEGIN/COMMIT/ROLLBACK/RELEASE transaction or
-    /// savepoint statement.
+    
+    
     var transactionEffect: Statement.TransactionEffect?
     
-    /// If true, the statement executes is a `PRAGMA QUERY_ONLY` statement.
+    
     var isQueryOnlyPragma = false
     
     private var isDropStatement = false
@@ -55,7 +55,7 @@ final class StatementAuthorizer {
         self.database = database
     }
     
-    /// Registers the authorizer with `sqlite3_set_authorizer`.
+    
     func register() {
         let authorizerP = Unmanaged.passUnretained(self).toOpaque()
         sqlite3_set_authorizer(
@@ -69,7 +69,7 @@ final class StatementAuthorizer {
             authorizerP)
     }
     
-    /// Reset before compiling a new statement
+    
     func reset() {
         selectedRegion = DatabaseRegion()
         databaseEventKinds = []
@@ -87,12 +87,12 @@ final class StatementAuthorizer {
         _ cString4: UnsafePointer<CChar>?)
     -> CInt
     {
-        // Uncomment when debugging
-        // print("""
-        //     StatementAuthorizer: \
-        //     \(AuthorizerActionCode(rawValue: actionCode)) \
-        //     \([cString1, cString2, cString3, cString4].compactMap { $0.map(String.init) }.joined(separator: ", "))
-        //     """)
+        
+        
+        
+        
+        
+        
         
         switch actionCode {
         case SQLITE_DROP_TABLE, SQLITE_DROP_VTABLE, SQLITE_DROP_TEMP_TABLE,
@@ -116,10 +116,10 @@ final class StatementAuthorizer {
             guard let tableName = cString1.map(String.init) else { return SQLITE_OK }
             guard let columnName = cString2.map(String.init) else { return SQLITE_OK }
             if columnName.isEmpty {
-                // SELECT COUNT(*) FROM table
+                
                 selectedRegion.insert(table: tableName)
             } else {
-                // SELECT column FROM table
+                
                 selectedRegion.insert(table: tableName, column: columnName)
             }
             return SQLITE_OK
@@ -133,10 +133,10 @@ final class StatementAuthorizer {
             if isDropStatement { return SQLITE_OK }
             guard let cString1 else { return SQLITE_OK }
             
-            // Deletions from sqlite_master and sqlite_temp_master are not like
-            // other deletions: `sqlite3_update_hook` does not notify them, and
-            // they are prevented when the truncate optimization is disabled.
-            // Let's always authorize such deletions by returning SQLITE_OK:
+            
+            
+            
+            
             guard strcmp(cString1, "sqlite_master") != 0 else { return SQLITE_OK }
             guard strcmp(cString1, "sqlite_temp_master") != 0 else { return SQLITE_OK }
             
@@ -146,9 +146,9 @@ final class StatementAuthorizer {
             if let observationBroker = database.observationBroker,
                observationBroker.observesDeletions(on: tableName)
             {
-                // Prevent the truncate optimization so that
-                // `sqlite3_update_hook` notifies individual row deletions to
-                // transaction observers.
+                
+                
+                
                 return SQLITE_IGNORE
             } else {
                 return SQLITE_OK
@@ -184,15 +184,15 @@ final class StatementAuthorizer {
             return SQLITE_OK
             
         case SQLITE_FUNCTION:
-            // SQLite 3.37.2 does not report ALTER TABLE DROP COLUMN with the
-            // SQLITE_ALTER_TABLE action code. SQLite 3.38 does.
-            //
-            // Until SQLite 3.38, we need to find another way to set the
-            // `invalidatesDatabaseSchemaCache` flag for such
-            // statement, and it is SQLITE_FUNCTION sqlite_drop_column.
-            //
-            // See <https://github.com/groue/GRDB.swift/pull/1144#issuecomment-1015155717>
-            // See <https://sqlite.org/forum/forumpost/bd47580ec2>
+            
+            
+            
+            
+            
+            
+            
+            
+            
             if sqlite3_libversion_number() < 3038000,
                let cString2,
                strcmp(cString2, "sqlite_drop_column") == 0

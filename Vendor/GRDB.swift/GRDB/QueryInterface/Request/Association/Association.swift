@@ -1,95 +1,95 @@
 import Foundation
 
-/// A type that defines a connection between two tables.
-///
-/// ``Association`` feeds methods of the ``JoinableRequest`` protocol. They are
-/// built from a ``TableRecord`` type, or a ``Table`` instance.
-///
-/// ## Topics
-///
-/// ### Instance Methods
-///
-/// - ``forKey(_:)-247af``
-/// - ``forKey(_:)-54yh6``
-///
-/// ### Associations To One
-///
-/// - ``BelongsToAssociation``
-/// - ``HasOneAssociation``
-/// - ``HasOneThroughAssociation``
-/// - ``AssociationToOne``
-///
-/// ### Associations To Many
-///
-/// - ``HasManyAssociation``
-/// - ``HasManyThroughAssociation``
-/// - ``AssociationToMany``
-///
-/// ### Associations to Common Table Expressions
-///
-/// - ``JoinAssociation``
-///
-/// ### Supporting Types
-///
-/// - ``ForeignKey``
-/// - ``Inflections``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public protocol Association: DerivableRequest, Sendable {
-    // OriginRowDecoder and RowDecoder inherited from DerivableRequest provide
-    // type safety:
-    //
-    //      Book.including(required: Book.author)  // compiles
-    //      Fruit.including(required: Book.author) // does not compile
     
-    /// The record type at the origin of the association.
-    ///
-    /// In the ``BelongsToAssociation`` association below, it is `Book`:
-    ///
-    /// ```swift
-    /// struct Book: TableRecord {
-    ///     // BelongsToAssociation<Book, Author>
-    ///     static let author = belongsTo(Author.self)
-    /// }
-    /// ```
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     associatedtype OriginRowDecoder
     
     var _sqlAssociation: _SQLAssociation { get set }
     
-    /// Returns an association with the given key.
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// struct Employee: FetchableRecord, TableRecord {
-    ///     static let manager = belongsTo(Employee.self).forKey("manager")
-    ///     static let subordinates = hasMany(Employee.self).forKey("subordinates")
-    /// }
-    ///
-    /// struct EmployeeInfo: FetchableRecord, Decodable {
-    ///     var employee: Employee
-    ///     var manager: Employee?       // property name matches the association key
-    ///     var subordinates: [Employee] // property name matches the association key
-    /// }
-    ///
-    /// try dbQueue.read { db in
-    ///     let employeeInfos: [EmployeeInfo] = try Employee
-    ///         .including(optional: Employee.manager)
-    ///         .including(all: Employee.subordinates)
-    ///         .asRequest(of: EmployeeInfo.self)
-    ///         .fetchAll(db)
-    /// }
-    /// ```
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     func forKey(_ key: String) -> Self
 }
 
 extension Association {
-    /// Returns self modified with the *update* function.
+    
     func with(_ update: (inout Self) throws -> Void) rethrows -> Self {
         var result = self
         try update(&result)
         return result
     }
     
-    /// Returns self with destination relation modified with the *update* function.
+    
     fileprivate func withDestinationRelation(_ update: (inout SQLRelation) throws -> Void) rethrows -> Self {
         var result = self
         try update(&result._sqlAssociation.destination.relation)
@@ -130,39 +130,39 @@ extension Association {
 }
 
 extension Association {
-    /// The association key defines how rows fetched from this association
-    /// should be consumed.
-    ///
-    /// For example:
-    ///
-    ///     struct Player: TableRecord {
-    ///         // The default key of this association is the name of the
-    ///         // database table for teams, let's say "team":
-    ///         static let team = belongsTo(Team.self)
-    ///     }
-    ///     print(Player.team.key) // Prints "team"
-    ///
-    ///     // Consume rows:
-    ///     let request = Player.including(required: Player.team)
-    ///     for row in Row.fetchAll(db, request) {
-    ///         let team: Team = row["team"] // the association key
-    ///     }
-    ///
-    /// The key can be redefined with the `forKey` method:
-    ///
-    ///     let request = Player.including(required: Player.team.forKey("custom"))
-    ///     for row in Row.fetchAll(db, request) {
-    ///         let team: Team = row["custom"]
-    ///     }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     var key: SQLAssociationKey { _sqlAssociation.destination.key }
     
-    /// Returns an association with the given key.
+    
     public func forKey(_ codingKey: some CodingKey) -> Self {
         forKey(codingKey.stringValue)
     }
 }
 
-// TableRequest conformance
+
 extension Association {
     public func _aliased(_ alias: TableAliasBase) -> Self {
         withDestinationRelation { relation in
@@ -171,7 +171,7 @@ extension Association {
     }
 }
 
-// SelectionRequest conformance
+
 extension Association {
     public func selectWhenConnected(
         _ selection: @escaping @Sendable (Database) throws -> [any SQLSelectable]
@@ -194,7 +194,7 @@ extension Association {
     }
 }
 
-// FilteredRequest conformance
+
 extension Association {
     public func filterWhenConnected(
         _ predicate: @escaping @Sendable (Database) throws -> any SQLExpressible
@@ -207,7 +207,7 @@ extension Association {
     }
 }
 
-// OrderedRequest conformance
+
 extension Association {
     public func orderWhenConnected(
         _ orderings: @escaping @Sendable (Database) throws -> [any SQLOrderingTerm]
@@ -238,14 +238,14 @@ extension Association {
     }
 }
 
-// TableRequest conformance
+
 extension Association {
     public var databaseTableName: String {
         _sqlAssociation.destination.relation.source.tableName
     }
 }
 
-// AggregatingRequest conformance
+
 extension Association {
     public func groupWhenConnected(
         _ expressions: @escaping @Sendable (Database) throws -> [any SQLExpressible]
@@ -268,7 +268,7 @@ extension Association {
     }
 }
 
-// DerivableRequest conformance
+
 extension Association {
     public func distinct() -> Self {
         withDestinationRelation { relation in
@@ -283,9 +283,9 @@ extension Association {
     }
 }
 
-// MARK: - AssociationToOne
 
-/// An association that defines a to-one connection.
+
+
 public protocol AssociationToOne: Association { }
 
 extension AssociationToOne {
@@ -297,33 +297,33 @@ extension AssociationToOne {
     }
 }
 
-// MARK: - AssociationToMany
 
-/// An association that defines a to-many connection.
-///
-/// ## Topics
-///
-/// ### Building Association Aggregates
-///
-/// - ``average(_:)-1ehdb``
-/// - ``count``
-/// - ``isEmpty``
-/// - ``max(_:)-a32j``
-/// - ``min(_:)-41jp8``
-/// - ``sum(_:)-47yg7``
-/// - ``total(_:)-6dd9d``
-///
-/// - ``AssociationAggregate``
-///
-/// ### Legacy APIs
-///
-/// It is recommended to prefer the closure-based apis defined above.
-///
-/// - ``average(_:)-4bbk9``
-/// - ``max(_:)-4g5ut``
-/// - ``min(_:)-6al4w``
-/// - ``sum(_:)-6ge96``
-/// - ``total(_:)-56v8i``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public protocol AssociationToMany: Association { }
 
 extension AssociationToMany {

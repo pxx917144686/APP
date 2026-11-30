@@ -4,7 +4,7 @@ import XCTest
 class DatabaseRegionTests : GRDBTestCase {
     
     func testRegionEquatable() {
-        // An array of distinct selection infos
+        
         let regions = [
             DatabaseRegion.fullDatabase,
             DatabaseRegion(),
@@ -25,7 +25,7 @@ class DatabaseRegionTests : GRDBTestCase {
             }
         }
         
-        // Case insensitivity
+        
         XCTAssertEqual(
             DatabaseRegion(table: "foo"),
             DatabaseRegion(table: "FOO"))
@@ -314,7 +314,7 @@ class DatabaseRegionTests : GRDBTestCase {
             try db.execute(sql: "CREATE TABLE foo (id INTEGER PRIMARY KEY, name TEXT)")
             
             do {
-                // Select the rowid
+                
                 let statement = try db.makeStatement(sql: "SELECT id FROM foo")
                 let expectedRegion = DatabaseRegion(table: "foo")
                 XCTAssertEqual(statement.databaseRegion, expectedRegion)
@@ -384,7 +384,7 @@ class DatabaseRegionTests : GRDBTestCase {
                 static let databaseTableName = "foo"
             }
             
-            // Undefined rowIds
+            
             
             do {
                 let request = Record.all()
@@ -403,7 +403,7 @@ class DatabaseRegionTests : GRDBTestCase {
                 try XCTAssertEqual(request.databaseRegion(db).description, "foo(a,id)")
             }
 
-            // No rowId
+            
             
             do {
                 let request = Record.none()
@@ -442,7 +442,7 @@ class DatabaseRegionTests : GRDBTestCase {
                 try XCTAssertEqual(request.databaseRegion(db).description, "empty")
             }
 
-            // Single rowId
+            
             
             do {
                 let request = Record.filter(Column("id") == 1)
@@ -485,7 +485,7 @@ class DatabaseRegionTests : GRDBTestCase {
                 try XCTAssertEqual(request.databaseRegion(db).description, "foo(a,id)[1]")
             }
 
-            // Multiple rowIds
+            
             
             do {
                 let request = Record.filter(Column("id") == 1 || Column.rowID == 2)
@@ -540,14 +540,14 @@ class DatabaseRegionTests : GRDBTestCase {
                 let request = A.filter(key: 1)
                     .including(optional: A.b.filter(key: 2))
                     .including(optional: A.c.filter(keys: [1, 2, 3]))
-                // This test will fail when we are able to improve regions of joined requestt
+                
                 try XCTAssertEqual(request.databaseRegion(db).description, "a(id,name)[1],b(aid,id,name),c(aid,id,name)")
             }
             do {
                 let request = B.filter(key: 1)
                     .including(optional: B.a.filter(key: 2)
                         .including(optional: A.c.filter(keys: [1, 2, 3])))
-                // This test will fail when we are able to improve regions of joined requestt
+                
                 try XCTAssertEqual(request.databaseRegion(db).description, "a(id,name),b(aid,id,name)[1],c(aid,id,name)")
             }
         }
@@ -609,15 +609,15 @@ class DatabaseRegionTests : GRDBTestCase {
     }
     
     func testRowIdNameInSelectStatement() throws {
-        // Here we test that sqlite authorizer gives the "ROWID" name to
-        // the rowid column, regardless of its name in the request (rowid, oid, _rowid_)
-        //
-        // See also testRowIdNameInUpdateStatement
+        
+        
+        
+        
         
         guard Database.sqliteLibVersionNumber < 3019003 else {
-            // This test fails on SQLite 3.19.3 (iOS 11.2) and SQLite 3.21.0 (custom build),
-            // but succeeds on SQLite 3.16.0 (iOS 10.3.1).
-            // TODO: evaluate the consequences
+            
+            
+            
             return
         }
         let dbQueue = try makeDatabaseQueue()
@@ -645,10 +645,10 @@ class DatabaseRegionTests : GRDBTestCase {
     }
 
     func testRowIdNameInUpdateStatement() throws {
-        // Here we test that sqlite authorizer gives the "ROWID" name to
-        // the rowid column, regardless of its name in the request (rowid, oid, _rowid_)
-        //
-        // See also testRowIdNameInSelectStatement
+        
+        
+        
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE foo (name TEXT)")
@@ -736,31 +736,31 @@ class DatabaseRegionTests : GRDBTestCase {
     
     func testRegionIsModifiedByDatabaseEvent() {
         do {
-            // Empty selection
+            
             let region = DatabaseRegion()
             XCTAssertEqual(region.description, "empty")
             
             do {
                 let eventKind = DatabaseEventKind.insert(tableName: "foo")
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                // Can't test for individual events due to DatabaseRegion.isModified(by:) precondition
+                
             }
 
             do {
                 let eventKind = DatabaseEventKind.delete(tableName: "foo")
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                // Can't test for individual events due to DatabaseRegion.isModified(by:) precondition
+                
             }
             
             do {
                 let eventKind = DatabaseEventKind.update(tableName: "foo", columnNames: ["a", "b"])
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                // Can't test for individual events due to DatabaseRegion.isModified(by:) precondition
+                
             }
         }
         
         do {
-            // Full database selection
+            
             let region = DatabaseRegion.fullDatabase
             XCTAssertEqual(region.description, "full database")
             
@@ -796,7 +796,7 @@ class DatabaseRegionTests : GRDBTestCase {
         }
         
         do {
-            // Complex selection
+            
             let region = DatabaseRegion(table: "foo")
                 .union(DatabaseRegion(table: "bar", columns: ["a"])
                     .intersection(DatabaseRegion(table: "bar", rowIds: [1])))
@@ -877,30 +877,30 @@ class DatabaseRegionTests : GRDBTestCase {
             do {
                 let eventKind = DatabaseEventKind.update(tableName: "bar", columnNames: ["b", "c"])
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                // Can't test for individual events due to DatabaseRegion.isModified(by:) precondition
+                
             }
             
             do {
                 let eventKind = DatabaseEventKind.insert(tableName: "qux")
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                // Can't test for individual events due to DatabaseRegion.isModified(by:) precondition
+                
             }
             
             do {
                 let eventKind = DatabaseEventKind.delete(tableName: "qux")
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                // Can't test for individual events due to DatabaseRegion.isModified(by:) precondition
+                
             }
             
             do {
                 let eventKind = DatabaseEventKind.update(tableName: "qux", columnNames: ["a", "b"])
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                // Can't test for individual events due to DatabaseRegion.isModified(by:) precondition
+                
             }
         }
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/issues/514
+    
     func testIssue514() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -909,12 +909,12 @@ class DatabaseRegionTests : GRDBTestCase {
                 CREATE TABLE b (id TEXT, name TEXT);
                 """)
             
-            // INTEGER PRIMARY KEY
+            
             do {
-                // TODO: contact SQLite and ask if this test is expected to fail
-//                let statement = try db.makeStatement(sql: "SELECT id FROM a")
-//                let expectedRegion = DatabaseRegion(table: "a", columns: ["id"])
-//                XCTAssertEqual(statement.databaseRegion, expectedRegion)
+                
+
+
+
             }
             do {
                 let statement = try db.makeStatement(sql: "SELECT name FROM a")
@@ -927,7 +927,7 @@ class DatabaseRegionTests : GRDBTestCase {
                 XCTAssertEqual(statement.databaseRegion, expectedRegion)
             }
             
-            // TEXT primary key
+            
             do {
                 let statement = try db.makeStatement(sql: "SELECT id FROM b")
                 let expectedRegion = DatabaseRegion(table: "b", columns: ["id"])

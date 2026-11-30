@@ -113,8 +113,8 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertEqual(primaryKey.columnInfos?.map(\.name), ["id"])
             XCTAssertEqual(primaryKey.columnInfos?.map(\.type), ["INTEGER"])
             XCTAssertEqual(primaryKey.columns, ["id"])
-            // An INTEGER primary key is an alias for the rowid in rowid
-            // tables only: https://www.sqlite.org/lang_createtable.html
+            
+            
             XCTAssertNil(primaryKey.rowIDColumn)
             XCTAssertFalse(primaryKey.isRowID)
             XCTAssertFalse(primaryKey.tableHasRowID)
@@ -193,8 +193,8 @@ class PrimaryKeyInfoTests: GRDBTestCase {
     
     func testSpecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         
@@ -225,13 +225,13 @@ class PrimaryKeyInfoTests: GRDBTestCase {
         }
     }
     
-    // The `items` table in the attached database should never
-    // be found unless explicitly specified as it is after
-    // `main.items` in resolution order.
+    
+    
+    
     func testUnspecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         
@@ -255,8 +255,8 @@ class PrimaryKeyInfoTests: GRDBTestCase {
     
     func testUnspecifiedSchemaFindsAttachedDatabase() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         
@@ -277,7 +277,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Customization with DatabaseSchemaSource
+    
     
     func test_custom_schemaSource_nil_result() throws {
         struct MySchemaSource: DatabaseSchemaSource {

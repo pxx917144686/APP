@@ -27,4 +27,4 @@ private:
 	vector<char*> m_array_encodes;
 };
 
-#endif // BASE64_INCLUDED
+#endif 

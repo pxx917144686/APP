@@ -7,13 +7,13 @@ import RealmSwift
 
 private let expectedRowCount = 200_000
 
-/// Here we test the extraction of model objects able to tell if they were
-/// modified since last fetched from the database.
+
+
 class FetchRecordClassTests: XCTestCase {
 
     func testGRDB() throws {
-        /// Record is the superclass of objects able to tell if they were
-        /// modified since last fetched from the database.
+        
+        
         class Item: Record {
             var i0: Int
             var i1: Int

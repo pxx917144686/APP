@@ -102,15 +102,15 @@ struct SigningPaneBar: View {
                 if isActive {
                     if #available(iOS 26.0, *) {
                         Capsule(style: .continuous)
-                            .fill(accent)
+                            .fill(accent.hdrAccent)
                             .matchedGeometryEffect(id: "signing.pane.indicator", in: indicator)
-                            .shadow(color: accent.opacity(0.35), radius: 6, y: 2)
+                            .shadow(color: accent.hdrGlow.opacity(0.35), radius: 6, y: 2)
                             .glassEffectTransition(.matchedGeometry)
                     } else {
                         Capsule(style: .continuous)
-                            .fill(accent)
+                            .fill(accent.hdrAccent)
                             .matchedGeometryEffect(id: "signing.pane.indicator", in: indicator)
-                            .shadow(color: accent.opacity(0.35), radius: 6, y: 2)
+                            .shadow(color: accent.hdrGlow.opacity(0.35), radius: 6, y: 2)
                     }
                 }
             }

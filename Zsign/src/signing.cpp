@@ -484,10 +484,10 @@ bool ZSign::SlotBuildCodeDirectory(bool bAlternate,
 	arrSpecialSlots.push_back(strRequirementsSlotSHA.empty() ? strEmptySHA : strRequirementsSlotSHA);
 	arrSpecialSlots.push_back(strInfoPlistSHA.empty() ? strEmptySHA : strInfoPlistSHA);
 
-	// Trailing entries whose hash == strEmptySHA in `arrSpecialSlots` can be omitted; erase them.
-	// Special slots have negative indexes and come before code slots, i.e. index -1 is the 'Info.plist'
-	// slot, and -2 is 'Requirements slot'.
-	// Note that in `arrSpecialSlots` is reversed and trailing elements appear at front.
+	
+	
+	
+	
 	auto itLastUsedSpecialSlot = std::find_if(arrSpecialSlots.begin(), arrSpecialSlots.end(),
 		[&](const string& strSHA) { return strSHA != strEmptySHA; });
 	if (itLastUsedSpecialSlot != arrSpecialSlots.begin()) {
@@ -524,7 +524,7 @@ bool ZSign::SlotBuildCodeDirectory(bool bAlternate,
 	uint32_t uSlotLength = uHeaderLength + uBundleIDLength + uSpecialSlotsLength + uCodeSlotsLength;
 	strOutput.reserve(uSlotLength + uTeamIDLength);
 	if (uVersion >= 0x20100) {
-		//todo
+		
 	}
 	if (uVersion >= 0x20200 && !strTeamId.empty()) {
 		uSlotLength += uTeamIDLength;
@@ -537,10 +537,10 @@ bool ZSign::SlotBuildCodeDirectory(bool bAlternate,
 
 	uint32_t uHashOffset = uHeaderLength + uBundleIDLength + uSpecialSlotsLength;
 	if (uVersion >= 0x20100) {
-		//todo
+		
 	}
-	// `strTeamId` may be empty for ad-hoc signature; in that case, `cdHeader.teamOffset == 0` and string
-	// data is not serialized below.
+	
+	
 	if (uVersion >= 0x20200 && !strTeamId.empty()) {
 		uHashOffset += uTeamIDLength;
 		cdHeader.teamOffset = BE(uHeaderLength + uBundleIDLength);
@@ -550,7 +550,7 @@ bool ZSign::SlotBuildCodeDirectory(bool bAlternate,
 	strOutput.append((const char*)&cdHeader, uHeaderLength);
 	strOutput.append(strBundleId.data(), strBundleId.size() + 1);
 	if (uVersion >= 0x20100) {
-		//todo
+		
 	}
 	if (uVersion >= 0x20200 && !strTeamId.empty()) {
 		strOutput.append(strTeamId.data(), strTeamId.size() + 1);
@@ -560,7 +560,7 @@ bool ZSign::SlotBuildCodeDirectory(bool bAlternate,
 		strOutput.append(arrSpecialSlots[i].data(), arrSpecialSlots[i].size());
 	}
 
-	if (NULL != pCodeSlotsData && (uCodeSlotsDataLength == uCodeSlots * cdHeader.hashSize)) { //use exists
+	if (NULL != pCodeSlotsData && (uCodeSlotsDataLength == uCodeSlots * cdHeader.hashSize)) { 
 		strOutput.append((const char*)pCodeSlotsData, uCodeSlotsDataLength);
 	} else {
 		uint8_t hash[32];
@@ -596,7 +596,7 @@ bool ZSign::SlotParseCMSSignature(uint8_t* pSlotBase, CS_BlobIndex* pbi)
 
 	jvalue jvInfo;
 	ZSignAsset::GetCMSInfo(pSlotBase + 8, uSlotLength - 8, jvInfo);
-	//ZLog::PrintV("%s\n", jvInfo.styleWrite().c_str());
+	
 
 	ZLog::Print("\tCertificates: \n");
 	for (size_t i = 0; i < jvInfo["certs"].size(); i++) {
@@ -650,7 +650,7 @@ bool ZSign::SlotBuildCMSSignature(ZSignAsset* pSignAsset,
 	string& strOutput)
 {
 	strOutput.clear();
-	if (pSignAsset->m_bAdhoc) { // The empty CSSLOT_SIGNATURESLOT
+	if (pSignAsset->m_bAdhoc) { 
 		uint8_t ldid[] = { 0xfa, 0xde, 0x0b, 0x01, 0x00, 0x00, 0x00, 0x08 };
 		strOutput.append((const char*)ldid, sizeof(ldid));
 		return true;

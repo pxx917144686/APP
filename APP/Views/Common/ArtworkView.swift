@@ -10,39 +10,107 @@ struct ArtworkView: View {
     var cornerRadius: CGFloat = 0
     var showsBorder: Bool = false
     var loadingAnimation: Bool = true
-    var isPreview: Bool = false
     var onImageLoaded: ((UIImage) -> Void)?
 
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.displayScale) private var displayScale
     @State private var loadedImage: UIImage?
-    @State private var previewImage: UIImage?
     @State private var isLoading = false
     @State private var hasFailed = false
     @State private var loadTask: Task<Void, Never>?
+
+    init(
+        url: URL?,
+        pointSize: CGSize = CGSize(width: 140, height: 250),
+        placeholderColor: Color? = nil,
+        aspectRatio: CGFloat? = nil,
+        contentMode: ContentMode = .fill,
+        cornerRadius: CGFloat = 0,
+        showsBorder: Bool = false,
+        loadingAnimation: Bool = true,
+        onImageLoaded: ((UIImage) -> Void)? = nil
+    ) {
+        self.url = url
+        self.pointSize = pointSize
+        self.placeholderColor = placeholderColor
+        self.aspectRatio = aspectRatio
+        self.contentMode = contentMode
+        self.cornerRadius = cornerRadius
+        self.showsBorder = showsBorder
+        self.loadingAnimation = loadingAnimation
+        self.onImageLoaded = onImageLoaded
+
+        if let url {
+            let request = AppImagePipeline.request(url: url, pointSize: pointSize, contentMode: contentMode)
+            _loadedImage = State(initialValue: AppImagePipeline.cachedImage(for: request))
+        }
+    }
 
     private var fullRequest: ImageRequest? {
         guard let url else { return nil }
         return AppImagePipeline.request(url: url, pointSize: pointSize, contentMode: contentMode)
     }
 
-    private var previewRequest: ImageRequest? {
-        guard let url else { return nil }
-        return AppImagePipeline.previewRequest(url: url)
+    var body: some View {
+        Group {
+            if cornerRadius > 0 && !themeManager.hdrColorEnabled {
+                bakedBody
+            } else {
+                plainBody
+            }
+        }
+        .onAppear {
+            loadImage()
+        }
+        .onDisappear {
+            loadTask?.cancel()
+        }
+        .onChange(of: url) { _, _ in
+            loadedImage = nil
+            hasFailed = false
+            loadTask?.cancel()
+            loadImage()
+        }
     }
 
-    var body: some View {
+    private var bakedBody: some View {
         ZStack {
-            placeholderBackground
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(placeholderFill)
 
-            if let image = loadedImage ?? previewImage {
-                Image(uiImage: image)
-                    .resizable()
-                    .aspectRatio(aspectRatio, contentMode: contentMode)
-                    .opacity(isLoading && loadedImage == nil ? 0 : 1)
+            if let image = loadedImage {
+                AsyncArtworkImage(source: image, spec: rasterSpec(for: image))
                     .animation(loadingAnimation ? .easeInOut(duration: 0.2) : nil, value: isLoading)
             }
 
-            if isLoading && loadingAnimation && !isPreview && loadedImage == nil && previewImage == nil {
+            if isLoading && loadingAnimation && loadedImage == nil {
+                LoadingPlaceholderView()
+                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                    .transition(.opacity)
+            }
+
+            if hasFailed {
+                FailedPlaceholderView()
+                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var plainBody: some View {
+        ZStack {
+            placeholderBackground
+
+            if let image = loadedImage {
+                Image(uiImage: image)
+                    .resizable()
+                    .aspectRatio(aspectRatio, contentMode: contentMode)
+                    .allowedDynamicRange(.high)
+                    .modifier(HDRImageHighlight(headroom: themeManager.hdrColorEnabled ? 1 + themeManager.hdrStrength : 1))
+                    .animation(loadingAnimation ? .easeInOut(duration: 0.2) : nil, value: isLoading)
+            }
+
+            if isLoading && loadingAnimation && loadedImage == nil {
                 LoadingPlaceholderView()
                     .transition(.opacity)
             }
@@ -52,39 +120,47 @@ struct ArtworkView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .clipped()
-        .cornerRadius(cornerRadius)
+        .modifier(ArtworkClip(cornerRadius: cornerRadius))
         .overlay(
             showsBorder ? RoundedRectangle(cornerRadius: cornerRadius)
                 .stroke(Color(.separator).opacity(0.5), lineWidth: 0.5) : nil
         )
-        .onAppear {
-            loadImage()
-        }
-        .onDisappear {
-            loadTask?.cancel()
-        }
-        .onChange(of: url) { _, _ in
-            loadedImage = nil
-            previewImage = nil
-            hasFailed = false
-            loadTask?.cancel()
-            loadImage()
-        }
-        .onChange(of: isPreview) { _, newValue in
-            if !newValue && previewImage != nil && loadedImage == nil {
-                loadFullQualityImage()
-            }
-        }
+    }
+
+    private var placeholderFill: Color {
+        placeholderColor ?? themeManager.fillTertiary
+    }
+
+    private func rasterSpec(for image: UIImage) -> RasterSpec {
+        let borderWidth: CGFloat = showsBorder ? 0.5 : 0
+        let borderColor = showsBorder ? UIColor.separator.withAlphaComponent(0.5).cgColor : nil
+        let identity = String(describing: ObjectIdentifier(image))
+        let key = [
+            identity,
+            "\(Int(pointSize.width.rounded()))x\(Int(pointSize.height.rounded()))",
+            "\(displayScale)",
+            "\(cornerRadius)",
+            "\(borderWidth)",
+            contentMode == .fill ? "fill" : "fit",
+            "\(aspectRatio ?? 0)",
+            themeManager.isDarkMode ? "dark" : "light"
+        ].joined(separator: "|")
+
+        return RasterSpec(
+            key: key,
+            pointSize: pointSize,
+            scale: displayScale,
+            cornerRadius: cornerRadius,
+            borderWidth: borderWidth,
+            borderColor: borderColor,
+            contentMode: contentMode,
+            aspectRatio: aspectRatio
+        )
     }
 
     @ViewBuilder
     private var placeholderBackground: some View {
-        if let color = placeholderColor {
-            color
-        } else {
-            themeManager.fillTertiary
-        }
+        placeholderFill
     }
 
     private func loadImage() {
@@ -100,38 +176,6 @@ struct ArtworkView: View {
             return
         }
 
-        if isPreview {
-            if let previewRequest, let preview = AppImagePipeline.cachedImage(for: previewRequest) {
-                previewImage = preview
-                return
-            }
-
-            isLoading = true
-            hasFailed = false
-
-            loadTask = Task {
-                let image = await AppImagePipeline.loadImage(for: previewRequest ?? fullRequest)
-                await MainActor.run {
-                    isLoading = false
-                    if let image = image {
-                        previewImage = image
-                    } else {
-                        hasFailed = true
-                    }
-                }
-            }
-        } else {
-            if let previewRequest, let preview = AppImagePipeline.cachedImage(for: previewRequest) {
-                previewImage = preview
-            }
-
-            loadFullQualityImage()
-        }
-    }
-
-    private func loadFullQualityImage() {
-        guard let fullRequest else { return }
-
         isLoading = true
         hasFailed = false
 
@@ -144,9 +188,8 @@ struct ArtworkView: View {
                 isLoading = false
                 if let image = image {
                     loadedImage = image
-                    previewImage = nil
                     onImageLoaded?(image)
-                } else if previewImage == nil {
+                } else {
                     hasFailed = true
                 }
             }
@@ -155,36 +198,15 @@ struct ArtworkView: View {
 }
 
 private struct LoadingPlaceholderView: View {
-    @State private var isAnimating = false
     @EnvironmentObject private var themeManager: ThemeManager
 
     var body: some View {
         ZStack {
             themeManager.fillTertiary
 
-            LinearGradient(
-                colors: [
-                    themeManager.fillTertiary,
-                    themeManager.fillSecondary,
-                    themeManager.fillTertiary
-                ],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-            .mask(
-                Rectangle()
-                    .offset(x: isAnimating ? 300 : -300)
-            )
-            .animation(
-                .linear(duration: 1.2).repeatForever(autoreverses: false),
-                value: isAnimating
-            )
-        }
-        .onAppear {
-            isAnimating = true
-        }
-        .onDisappear {
-            isAnimating = false
+            Image(systemName: "photo")
+                .font(.system(size: 22, weight: .regular))
+                .foregroundStyle(themeManager.textTertiary.opacity(0.35))
         }
     }
 }
@@ -199,6 +221,18 @@ private struct FailedPlaceholderView: View {
             Image(systemName: "photo")
                 .font(.system(size: 20))
                 .foregroundColor(themeManager.textSecondary)
+        }
+    }
+}
+
+private struct ArtworkClip: ViewModifier {
+    let cornerRadius: CGFloat
+
+    func body(content: Content) -> some View {
+        if cornerRadius > 0 {
+            content.clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        } else {
+            content.clipped()
         }
     }
 }

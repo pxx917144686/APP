@@ -75,7 +75,7 @@ private struct AWithRequiredBNameAndOptionalCName: FetchableRecord {
     }
 }
 
-/// Test support for FetchableRecord records
+
 class AssociationHasOneThroughFetchableRecordTests: GRDBTestCase {
     
     override func setup(_ dbWriter: some DatabaseWriter) throws {

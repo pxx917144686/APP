@@ -2,15 +2,15 @@
 import Combine
 import Foundation
 
-/// A publisher that delivers values to its downstream subscriber on a
-/// specific scheduler.
-///
-/// Unlike Combine's Publishers.ReceiveOn, ReceiveValuesOn only re-schedule
-/// values and completion. It does not re-schedule subscription.
-///
-/// This scheduling guarantee is used by GRDB in order to be able
-/// to make promises on the scheduling of database values without surprising
-/// the users as in <https://forums.swift.org/t/28631>.
+
+
+
+
+
+
+
+
+
 struct ReceiveValuesOn<Upstream: Publisher, Context: Scheduler>: Publisher {
     typealias Output = Upstream.Output
     typealias Failure = Upstream.Failure
@@ -63,7 +63,7 @@ where
         self.state = .waitingForRequest(upstream, target)
     }
     
-    // MARK: Subscription
+    
     
     func request(_ demand: Subscribers.Demand) {
         lock.synchronized { sideEffect in
@@ -106,7 +106,7 @@ where
         }
     }
     
-    // MARK: Subscriber
+    
     
     func receive(subscription: Subscription) {
         lock.synchronized { sideEffect in
@@ -121,15 +121,15 @@ where
                 preconditionFailure()
                 
             case .finished:
-                // We receive the upstream subscription requested by
-                // `upstream.receive(subscriber: self)` above.
-                //
-                // But self has been cancelled since, so let's cancel this
-                // upstream subscription that has turned purposeless.
-                //
-                // This cancellation avoids the bug described in
-                // https://github.com/groue/GRDB.swift/pull/932
-                // TODO: write a regression test.
+                
+                
+                
+                
+                
+                
+                
+                
+                
                 sideEffect = {
                     subscription.cancel()
                 }
@@ -151,11 +151,11 @@ where
             }
         }
         
-        // TODO: what problem are we creating by returning .unlimited and
-        // ignoring downstream's result?
-        //
-        // `Publisher.receive(on:options:)` does not document its behavior
-        // regarding backpressure.
+        
+        
+        
+        
+        
         return .unlimited
     }
     
@@ -182,7 +182,7 @@ where
             case .waitingForRequest, .waitingForSubscription:
                 break
             case let .subscribed(target, _):
-                // TODO: don't ignore demand
+                
                 sideEffect = {
                     _ = target.downstream.receive(input)
                 }
@@ -210,10 +210,10 @@ where
 }
 
 extension Publisher {
-    /// Specifies the scheduler on which to receive values from the publisher
-    ///
-    /// The difference with the stock `receive(on:options:)` Combine method is
-    /// that only values and completion are re-scheduled. Subscriptions are not.
+    
+    
+    
+    
     func receiveValues<S: Scheduler>(on scheduler: S, options: S.SchedulerOptions? = nil) -> ReceiveValuesOn<Self, S> {
         ReceiveValuesOn(upstream: self, context: scheduler, options: options)
     }

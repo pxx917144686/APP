@@ -19,7 +19,7 @@ private struct Player: Codable, FetchableRecord, PersistableRecord {
 
 class ValueObservationPublisherTests : XCTestCase {
     
-    // MARK: - Default Scheduler
+    
     
     func testDefaultSchedulerChangesNotifications() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
@@ -48,7 +48,7 @@ class ValueObservationPublisherTests : XCTestCase {
                 let elements = try wait(for: recorder.next(expectedElements.count), timeout: 1)
                 XCTAssertEqual(elements, expectedElements)
             } else {
-                // TODO: prefix(until:)
+                
                 let elements = try wait(for: recorder.prefix(expectedElements.count + 2).inverted, timeout: 1)
                 assertValueObservationRecordingMatch(recorded: elements, expected: expectedElements)
             }
@@ -108,7 +108,7 @@ class ValueObservationPublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try DatabasePool(path: $0) }
     }
     
-    // MARK: - Immediate Scheduler
+    
     
     func testImmediateSchedulerChangesNotifications() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
@@ -137,7 +137,7 @@ class ValueObservationPublisherTests : XCTestCase {
                 let elements = try wait(for: recorder.next(expectedElements.count), timeout: 1)
                 XCTAssertEqual(elements, expectedElements)
             } else {
-                // TODO: prefix(until:)
+                
                 let elements = try wait(for: recorder.prefix(expectedElements.count + 2).inverted, timeout: 1)
                 assertValueObservationRecordingMatch(recorded: elements, expected: expectedElements)
             }
@@ -200,7 +200,7 @@ class ValueObservationPublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try DatabasePool(path: $0) }
     }
     
-    // MARK: - Demand
+    
     
     private class DemandSubscriber<Input, Failure: Error>: Subscriber {
         private var subscription: Subscription?
@@ -315,7 +315,7 @@ class ValueObservationPublisherTests : XCTestCase {
             
             ValueObservation
                 .trackingConstantRegion(Player.fetchCount)
-                .publisher(in: writer, scheduling: .immediate /* make sure we get the initial db state */)
+                .publisher(in: writer, scheduling: .immediate )
                 .subscribe(subscriber)
             
             subscriber.request(.max(1))
@@ -354,7 +354,7 @@ class ValueObservationPublisherTests : XCTestCase {
             
             ValueObservation
                 .trackingConstantRegion(Player.fetchCount)
-                .publisher(in: writer, scheduling: .immediate /* make sure we get two db states */)
+                .publisher(in: writer, scheduling: .immediate )
                 .subscribe(subscriber)
             
             subscriber.request(.max(2))
@@ -373,9 +373,9 @@ class ValueObservationPublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
     
-    // MARK: - Regression Tests
     
-    /// Regression test for https://github.com/groue/GRDB.swift/issues/1194
+    
+    
     func testIssue1194() throws {
         struct Record: Codable, FetchableRecord, PersistableRecord {
             var id: Int64

@@ -52,7 +52,7 @@
 "color_customize_hint" = "Tik op een staal om de systeemkleurkiezer te openen. Met de pipet kun je elke kleur op het scherm pakken.";
 "graphics" = "Grafisch";
 "graphics_acceleration" = "Hardwareversnelling";
-"graphics_acceleration_hint" = "De achtergrond wordt rechtstreeks met Metal gerenderd, wat de CPU-belasting verlaagt en animaties vloeiender maakt.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "Metal is niet beschikbaar op dit apparaat.";
 "corner_style" = "Hoekradius";
 "shape" = "Vorm";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR-kleur";
-"hdr_color_hint" = "Achtergrond gloeit feller dan normaal wit op HDR-schermen (vereist hardwareversnelling)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "Huidig scherm of weergavemodus ondersteunt geen HDR";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

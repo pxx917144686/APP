@@ -61,17 +61,17 @@ class DatabaseSavepointTests: GRDBTestCase {
             
             try db.execute(sql: "BEGIN DEFERRED TRANSACTION")
             XCTAssertTrue(db.isInsideTransaction)
-            try db.execute(sql: "COMMIT")    // does not trigger sqlite3_commit_hook, because transaction was not open yet.
+            try db.execute(sql: "COMMIT")    
             XCTAssertFalse(db.isInsideTransaction)
             
             try db.execute(sql: "BEGIN DEFERRED TRANSACTION")
             XCTAssertTrue(db.isInsideTransaction)
-            try db.execute(sql: "ROLLBACK")  // does trigger sqlite3_rollback_hook
+            try db.execute(sql: "ROLLBACK")  
             XCTAssertFalse(db.isInsideTransaction)
             
             try db.execute(sql: "BEGIN IMMEDIATE TRANSACTION")
             XCTAssertTrue(db.isInsideTransaction)
-            try db.execute(sql: "COMMIT")    // does trigger sqlite3_commit_hook
+            try db.execute(sql: "COMMIT")    
             XCTAssertFalse(db.isInsideTransaction)
             
             try db.execute(sql: "BEGIN IMMEDIATE TRANSACTION")

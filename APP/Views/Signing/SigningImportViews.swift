@@ -338,7 +338,7 @@ struct CertificateImportSheet: View {
                         .padding(.vertical, 12)
                         .background(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(LinearGradient(colors: [themeManager.accentColor, themeManager.accentColor.opacity(0.72)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                .fill(LinearGradient(colors: [themeManager.accentColor.hdrAccent, themeManager.accentColor.opacity(0.72)], startPoint: .topLeading, endPoint: .bottomTrailing))
                         )
                     }
                     .buttonStyle(.plain)

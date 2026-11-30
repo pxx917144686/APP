@@ -45,25 +45,25 @@ class RowFromStatementTests : RowTestCase {
             while let row = try rows.next() {
                 rowFetched = true
                 
-                // Raw extraction
+                
                 assertRowRawValueEqual(row, index: 0, value: 0 as Int64)
                 assertRowRawValueEqual(row, index: 1, value: 1 as Int64)
                 assertRowRawValueEqual(row, index: 2, value: 2 as Int64)
                 
-                // DatabaseValueConvertible & StatementColumnConvertible
+                
                 try assertRowConvertedValueEqual(row, index: 0, value: 0 as Int)
                 try assertRowConvertedValueEqual(row, index: 1, value: 1 as Int)
                 try assertRowConvertedValueEqual(row, index: 2, value: 2 as Int)
                 
-                // DatabaseValueConvertible
+                
                 try assertRowConvertedValueEqual(row, index: 0, value: CustomValue.a)
                 try assertRowConvertedValueEqual(row, index: 1, value: CustomValue.b)
                 try assertRowConvertedValueEqual(row, index: 2, value: CustomValue.c)
                 
-                // Expect fatal error:
-                //
-                // row[-1]
-                // row[3]
+                
+                
+                
+                
             }
             XCTAssertTrue(rowFetched)
         }
@@ -79,17 +79,17 @@ class RowFromStatementTests : RowTestCase {
             while let row = try rows.next() {
                 rowFetched = true
                 
-                // Raw extraction
+                
                 assertRowRawValueEqual(row, name: "a", value: 0 as Int64)
                 assertRowRawValueEqual(row, name: "b", value: 1 as Int64)
                 assertRowRawValueEqual(row, name: "c", value: 2 as Int64)
                 
-                // DatabaseValueConvertible & StatementColumnConvertible
+                
                 try assertRowConvertedValueEqual(row, name: "a", value: 0 as Int)
                 try assertRowConvertedValueEqual(row, name: "b", value: 1 as Int)
                 try assertRowConvertedValueEqual(row, name: "c", value: 2 as Int)
                 
-                // DatabaseValueConvertible
+                
                 try assertRowConvertedValueEqual(row, name: "a", value: CustomValue.a)
                 try assertRowConvertedValueEqual(row, name: "b", value: CustomValue.b)
                 try assertRowConvertedValueEqual(row, name: "c", value: CustomValue.c)
@@ -108,17 +108,17 @@ class RowFromStatementTests : RowTestCase {
             while let row = try rows.next() {
                 rowFetched = true
                 
-                // Raw extraction
+                
                 assertRowRawValueEqual(row, column: Column("a"), value: 0 as Int64)
                 assertRowRawValueEqual(row, column: Column("b"), value: 1 as Int64)
                 assertRowRawValueEqual(row, column: Column("c"), value: 2 as Int64)
                 
-                // DatabaseValueConvertible & StatementColumnConvertible
+                
                 try assertRowConvertedValueEqual(row, column: Column("a"), value: 0 as Int)
                 try assertRowConvertedValueEqual(row, column: Column("b"), value: 1 as Int)
                 try assertRowConvertedValueEqual(row, column: Column("c"), value: 2 as Int)
                 
-                // DatabaseValueConvertible
+                
                 try assertRowConvertedValueEqual(row, column: Column("a"), value: CustomValue.a)
                 try assertRowConvertedValueEqual(row, column: Column("b"), value: CustomValue.b)
                 try assertRowConvertedValueEqual(row, column: Column("c"), value: CustomValue.c)
@@ -407,8 +407,8 @@ class RowFromStatementTests : RowTestCase {
     }
     
     func testRowsAfterSchemaChange() throws {
-        // SQLite recompiles statements after a schema change, and this can
-        // change the result columns.
+        
+        
         try makeDatabaseQueue().inDatabase { db in
             try db.execute(sql: """
                 CREATE TABLE t(a);
@@ -419,8 +419,8 @@ class RowFromStatementTests : RowTestCase {
             
             try db.execute(sql: "ALTER TABLE t ADD COLUMN b DEFAULT 2")
             
-            // The cursor is created before the statement is recompiled,
-            // on the first step.
+            
+            
             let rows = try Row.fetchCursor(statement)
             let row = try XCTUnwrap(rows.next())
             XCTAssertEqual(row.count, 2)

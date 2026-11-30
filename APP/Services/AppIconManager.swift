@@ -4,6 +4,7 @@ extension Notification.Name {
     static let appIconDidChange = Notification.Name("APP.appIconDidChange")
 }
 
+@MainActor
 final class AppIconManager: NSObject {
     static let shared = AppIconManager()
 

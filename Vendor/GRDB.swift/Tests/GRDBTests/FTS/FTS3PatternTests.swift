@@ -20,28 +20,28 @@ class FTS3PatternTests: GRDBTestCase {
     func testValidFTS3Pattern() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Couples (raw pattern, expected count of matching rows)
+            
             let validRawPatterns: [(String, Int)] = [
-                // Empty query
+                
                 ("", 0),
                 ("?!", 0),
-                // Token queries
+                
                 ("Moby", 1),
                 ("écarlates", 1),
                 ("fooéı👨👨🏿🇫🇷🇨🇮", 0),
-                // Prefix queries
+                
                 ("*", 0),
                 ("Robin*", 1),
-                // Phrase queries
+                
                 ("\"foulent muscles\"", 1),
                 ("\"Kim Stan* Robin*\"", 1),
-                // NEAR queries
+                
                 ("history NEAR evolution", 1),
-                // Logical queries
+                
                 ("years NOT months", 1),
                 ("years AND months", 1),
                 ("years OR months", 2),
-                // column queries
+                
                 ("title:brest", 1)
             ]
             for (rawPattern, expectedCount) in validRawPatterns {
@@ -76,7 +76,7 @@ class FTS3PatternTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Couples (pattern, expected raw pattern, expected count of matching rows)
+            
             let cases = [
                 ("écarlates", "écarlates", 1),
                 ("^Moby*", "moby", 1),
@@ -106,7 +106,7 @@ class FTS3PatternTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Couples (pattern, expected raw pattern, expected count of matching rows)
+            
             let cases = [
                 ("écarlates", "écarlates", 1),
                 ("^Moby*", "moby", 1),
@@ -136,7 +136,7 @@ class FTS3PatternTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Couples (pattern, expected raw pattern, expected count of matching rows)
+            
             let cases = [
                 ("écarlate", "écarlate*", 1),
                 ("^Mob*", "mob*", 1),
@@ -166,7 +166,7 @@ class FTS3PatternTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Couples (pattern, expected raw pattern, expected count of matching rows)
+            
             let cases = [
                 ("écarlates", "\"écarlates\"", 1),
                 ("^Moby*", "\"moby\"", 1),

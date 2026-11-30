@@ -1,4 +1,4 @@
-/// An internal struct that defines a migration.
+
 struct Migration: Sendable {
     enum ForeignKeyChecks {
         case deferred
@@ -11,7 +11,7 @@ struct Migration: Sendable {
     let identifier: String
     let mergedIdentifiers: Set<String>
     var foreignKeyChecks: ForeignKeyChecks
-    // Private so that the guarantees of `run(_:)` are enforced.
+    
     private let migrate: Migrate
     
     init(
@@ -27,9 +27,9 @@ struct Migration: Sendable {
     }
     
     func run(_ db: Database, mergedIdentifiers: Set<String>) throws {
-        // Migrations access the raw SQLite schema, without alteration due
-        // to the schemaSource. The goal is to ensure that migrations are
-        // immutable, immune from spooky actions at a distance.
+        
+        
+        
         try db.withSchemaSource(nil) {
             if try Bool.fetchOne(db, sql: "PRAGMA foreign_keys") ?? false {
                 switch foreignKeyChecks {
@@ -77,33 +77,33 @@ struct Migration: Sendable {
     }
 
     private func runWithDeferredForeignKeysChecks(_ db: Database, mergedIdentifiers: Set<String>) throws {
-        // Support for database alterations described at
-        // https://www.sqlite.org/lang_altertable.html#otheralter
-        //
-        // > 1. If foreign key constraints are enabled, disable them using
-        // > PRAGMA foreign_keys=OFF.
+        
+        
+        
+        
+        
         try db.execute(sql: "PRAGMA foreign_keys = OFF")
         
         try throwingFirstError(
             execute: {
-                // > 2. Start a transaction.
+                
                 try db.inTransaction(.immediate) {
                     try migrate(db, mergedIdentifiers)
                     try updateAppliedIdentifier(db)
                     
-                    // > 10. If foreign key constraints were originally enabled
-                    // > then run PRAGMA foreign_key_check to verify that the
-                    // > schema change did not break any foreign
-                    // > key constraints.
+                    
+                    
+                    
+                    
                     try db.checkForeignKeys()
                     
-                    // > 11. Commit the transaction started in step 2.
+                    
                     return .commit
                 }
             },
             finally: {
-                // > 12. If foreign keys constraints were originally enabled,
-                // > reenable them now.
+                
+                
                 try db.execute(sql: "PRAGMA foreign_keys = ON")
             })
     }

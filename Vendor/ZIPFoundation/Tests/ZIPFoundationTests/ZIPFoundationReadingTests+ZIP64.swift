@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationReadingTests+ZIP64.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import XCTest
 @testable import ZIPFoundation
@@ -54,13 +54,13 @@ extension ZIPFoundationTests {
         } catch {
             XCTFail("\(error)")
         }
-        // The size of the only entry includes its data descriptor. The central directory follows it.
+        
         let archive = self.archive(for: #function, mode: .read)
         XCTAssertNotNil(archive["simple.data"]?.zip64DataDescriptor)
         XCTAssertEqual(archive["simple.data"]?.localSize, archive.offsetToStartOfCentralDirectory)
     }
 
-    // MARK: - Helpers
+    
 
     private func extractEntryFromZIP64Archive(for testFunction: String, reservedFileName: String? = nil) throws {
         let archive = self.archive(for: testFunction, mode: .read)
@@ -69,14 +69,14 @@ extension ZIPFoundationTests {
             throw ZIP64ReadingTestsError.failedToReadEntry(name: fileName)
         }
         do {
-            // Test extracting to memory
+            
             let checksum = try archive.extract(entry, bufferSize: 32, consumer: { _ in })
             XCTAssert(entry.checksum == checksum)
         } catch {
             throw ZIP64ReadingTestsError.failedToExtractEntry(type: .memory)
         }
         do {
-            // Test extracting to file
+            
             var fileURL = self.createDirectory(for: testFunction)
             fileURL.appendPathComponent(entry.path)
             let checksum = try archive.extract(entry, to: fileURL)
@@ -94,7 +94,7 @@ extension ZIPFoundationTests {
     }
 
     func testIterateZIP64EntryWithDefaultDataDescriptor() throws {
-        // Entry "a.txt" requires version 4.5, but its data descriptor has 4 byte sizes.
+        
         let archive = self.archive(for: #function, mode: .read)
         let entry = try XCTUnwrap(archive["a.txt"])
         XCTAssertTrue(entry.centralDirectoryStructure.isZIP64)
@@ -106,7 +106,7 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryNextToDefaultDataDescriptor() throws {
-        // Entry "a.txt" has ZIP64 extended information for its offset and a data descriptor with 4 byte sizes.
+        
         let archive = self.archive(for: #function, mode: .update)
         XCTAssertEqual(archive["a.txt"]?.uncompressedSize, 240)
         try archive.remove(XCTUnwrap(archive["pad.txt"]))
@@ -120,8 +120,8 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryNextToWrongDefaultDataDescriptor() throws {
-        // Entry "a.txt" has ZIP64 extended information for its offset and a data descriptor with 4 byte sizes.
-        // The descriptor states a wrong compressed size, so neither descriptor layout matches the central directory.
+        
+        
         let archive = self.archive(for: #function, mode: .update)
         let entry = try XCTUnwrap(archive["a.txt"])
         XCTAssertTrue(entry.centralDirectoryStructure.isZIP64)
@@ -131,7 +131,7 @@ extension ZIPFoundationTests {
         let reopenedArchive = try Archive(url: archive.url, accessMode: .read)
         XCTAssertEqual(reopenedArchive.map { $0.path }, ["a.txt", "c.txt"])
         XCTAssert(reopenedArchive.checkIntegrity())
-        // The following entry starts right after the descriptor.
+        
         let entryA = try XCTUnwrap(reopenedArchive["a.txt"])
         let entryC = try XCTUnwrap(reopenedArchive["c.txt"])
         XCTAssertEqual(entryC.centralDirectoryStructure.effectiveRelativeOffsetOfLocalHeader,
@@ -145,9 +145,9 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryNextToWrongZIP64DataDescriptor() throws {
-        // Entry "a.txt" has ZIP64 extended information in its local file header and a data descriptor
-        // with 8 byte sizes. The descriptor states a wrong compressed size, so neither descriptor layout
-        // matches the central directory.
+        
+        
+        
         let archive = self.archive(for: #function, mode: .update)
         let entry = try XCTUnwrap(archive["a.txt"])
         XCTAssertTrue(entry.centralDirectoryStructure.isZIP64)
@@ -157,7 +157,7 @@ extension ZIPFoundationTests {
         let reopenedArchive = try Archive(url: archive.url, accessMode: .read)
         XCTAssertEqual(reopenedArchive.map { $0.path }, ["a.txt", "c.txt"])
         XCTAssert(reopenedArchive.checkIntegrity())
-        // The following entry starts right after the descriptor.
+        
         let entryA = try XCTUnwrap(reopenedArchive["a.txt"])
         let entryC = try XCTUnwrap(reopenedArchive["c.txt"])
         XCTAssertEqual(entryC.centralDirectoryStructure.effectiveRelativeOffsetOfLocalHeader,

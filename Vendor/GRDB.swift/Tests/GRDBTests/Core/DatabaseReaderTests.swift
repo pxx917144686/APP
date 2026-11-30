@@ -5,29 +5,29 @@ import GRDB
 
 class DatabaseReaderTests : GRDBTestCase {
     func testAnyDatabaseReader() throws {
-        // This test passes if this code compiles.
+        
         let dbQueue = try DatabaseQueue()
         let _: any DatabaseReader = AnyDatabaseReader(dbQueue)
     }
     
-    // Test passes if it compiles.
+    
     func testInitFromGeneric(_ reader: some DatabaseReader) {
         _ = AnyDatabaseReader(reader)
     }
     
-    // Test passes if it compiles.
-    // See <https://github.com/groue/GRDB.swift/issues/1541>
+    
+    
     func testInitFromExistentialReader(_ reader: any DatabaseReader) {
         _ = AnyDatabaseReader(reader)
     }
     
-    // Test passes if it compiles.
-    // See <https://github.com/groue/GRDB.swift/issues/1541>
+    
+    
     func testInitFromExistentialWriter(_ writer: any DatabaseWriter) {
         _ = AnyDatabaseReader(writer)
     }
     
-    // MARK: - Read
+    
     
     func testReadCanRead() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
@@ -111,7 +111,7 @@ class DatabaseReaderTests : GRDBTestCase {
 #endif
     }
     
-    // MARK: - UnsafeRead
+    
     
     func testUnsafeReadCanRead() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
@@ -157,7 +157,7 @@ class DatabaseReaderTests : GRDBTestCase {
 #endif
     }
     
-    // MARK: - UnsafeReentrantRead
+    
     
     func testUnsafeReentrantReadCanRead() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
@@ -217,7 +217,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try test(makeDatabasePool())
     }
     
-    // MARK: - AsyncRead
+    
     
     func testAsyncRead() throws {
         func test(_ dbReader: some DatabaseReader) throws {
@@ -225,7 +225,7 @@ class DatabaseReaderTests : GRDBTestCase {
             let semaphore = DispatchSemaphore(value: 0)
             let countMutex: Mutex<Int?> = Mutex(nil)
             dbReader.asyncRead { dbResult in
-                // Make sure this block executes asynchronously
+                
                 semaphore.wait()
                 do {
                     try countMutex.store(Int.fetchOne(dbResult.get(), sql: "SELECT COUNT(*) FROM sqlite_master"))
@@ -253,7 +253,7 @@ class DatabaseReaderTests : GRDBTestCase {
             let expectation = self.expectation(description: "updates")
             let semaphore = DispatchSemaphore(value: 0)
             dbReader.asyncRead { dbResult in
-                // Make sure this block executes asynchronously
+                
                 semaphore.wait()
                 do {
                     try dbResult.get().execute(sql: "CREATE TABLE testAsyncReadPreventsDatabaseModification (a)")
@@ -277,7 +277,7 @@ class DatabaseReaderTests : GRDBTestCase {
 #endif
     }
     
-    // MARK: - Function
+    
     
     func testAddFunction() throws {
         func test(_ dbReader: some DatabaseReader) throws {
@@ -297,7 +297,7 @@ class DatabaseReaderTests : GRDBTestCase {
 #endif
     }
     
-    // MARK: - Collation
+    
     
     func testAddCollation() throws {
         func test(_ dbReader: some DatabaseReader) throws {
@@ -317,7 +317,7 @@ class DatabaseReaderTests : GRDBTestCase {
 #endif
     }
     
-    // MARK: - Backup
+    
     
     func testBackup() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
@@ -335,7 +335,7 @@ class DatabaseReaderTests : GRDBTestCase {
             XCTAssertEqual(count, 0)
         }
         
-        // SQLCipher can't backup encrypted databases: use a pristine Configuration
+        
         try test(setup(makeDatabaseQueue(configuration: Configuration())))
         try test(setup(makeDatabasePool(configuration: Configuration())))
         try test(setup(makeDatabasePool(configuration: Configuration())).makeSnapshot())
@@ -344,7 +344,7 @@ class DatabaseReaderTests : GRDBTestCase {
 #endif
     }
     
-    // MARK: - Task locals
+    
     
     func testReadCanAccessTaskLocal() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
@@ -380,7 +380,7 @@ class DatabaseReaderTests : GRDBTestCase {
 #endif
     }
     
-    // MARK: - Task Cancellation
+    
     
     func test_read_is_cancelled_by_Task_cancellation_performed_before_database_access() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
@@ -401,7 +401,7 @@ class DatabaseReaderTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbReader.read { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -431,10 +431,10 @@ class DatabaseReaderTests : GRDBTestCase {
             cancelledTaskMutex.store(task)
             semaphore.signal()
             
-            // Task has completed without any error
+            
             try await task.value
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbReader.read { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -472,7 +472,7 @@ class DatabaseReaderTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbReader.read { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -514,7 +514,7 @@ class DatabaseReaderTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbReader.read { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -549,7 +549,7 @@ class DatabaseReaderTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbReader.unsafeRead { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -579,10 +579,10 @@ class DatabaseReaderTests : GRDBTestCase {
             cancelledTaskMutex.store(task)
             semaphore.signal()
             
-            // Task has completed without any error
+            
             try await task.value
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbReader.unsafeRead { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -620,7 +620,7 @@ class DatabaseReaderTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbReader.unsafeRead { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -662,7 +662,7 @@ class DatabaseReaderTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbReader.unsafeRead { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -678,11 +678,11 @@ class DatabaseReaderTests : GRDBTestCase {
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/pull/1797
+    
     func test_cancellation_does_not_impact_other_tasks() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
-            // Numbers that have the test fail more or less reliably
-            // (on my machine) unless the #1797 patch is applied.
+            
+            
             let repeatCount = 30
             let taskCount = 400
             for _ in 0..<repeatCount {
@@ -696,18 +696,18 @@ class DatabaseReaderTests : GRDBTestCase {
                         group.addTask {
                             if i.isMultiple(of: 2) {
                                 Task {
-                                    // For the test to fail, we need to be lucky, here:
-                                    // Cancellation must occur after the database access
-                                    // has completed, but before `read` has returned. This
-                                    // triggers the failure of unrelated tasks because
-                                    // the database enters the cancelled state
-                                    // (fixed by #1797).
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
                                     task.cancel()
                                 }
-                                // Ignore expected CancellationError
+                                
                                 try? await task.value
                             } else {
-                                // Unexpected CancellationError fails the test
+                                
                                 try await task.value
                             }
                         }

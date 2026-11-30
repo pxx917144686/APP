@@ -29,7 +29,7 @@ class ArgumentsTests: XCTestCase {
             let arguments: StatementArguments = [Self.shortString]
             measure {
                 for _ in 0..<1_000_000 {
-                    // Simulate old implementation of statement.execute(arguments: arguments)
+                    
                     try! statement.setArguments(arguments)
                     try! statement.execute()
                 }
@@ -74,7 +74,7 @@ class ArgumentsTests: XCTestCase {
             let arguments: StatementArguments = [Self.longString]
             measure {
                 for _ in 0..<1_000_000 {
-                    // Simulate old implementation of statement.execute(arguments: arguments)
+                    
                     try! statement.setArguments(arguments)
                     try! statement.execute()
                 }

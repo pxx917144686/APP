@@ -1,17 +1,17 @@
-// Inspired by https://github.com/groue/CombineExpectations
+
 import XCTest
 @testable import GRDB
 
-// MARK: - ValueObservationRecorder
+
 
 public class ValueObservationRecorder<Value> {
     private struct RecorderExpectation {
         var expectation: XCTestExpectation
-        var remainingCount: Int? // nil for error expectation
-        var isIncluded: ((Value) -> Bool)? // nil for error expectation
+        var remainingCount: Int? 
+        var isIncluded: ((Value) -> Bool)? 
     }
     
-    /// The recorder state
+    
     private struct State {
         var values: [Value]
         var error: Error?
@@ -23,7 +23,7 @@ public class ValueObservationRecorder<Value> {
     private var state = State(values: [], recorderExpectation: nil, cancellable: nil)
     private var consumedCount = 0
     
-    /// Internal for testability. Use ValueObservation.record(in:) instead.
+    
     init() { }
     
     private func synchronized<T>(_ execute: () throws -> T) rethrows -> T {
@@ -32,13 +32,13 @@ public class ValueObservationRecorder<Value> {
         return try execute()
     }
     
-    // MARK: ValueObservation API
     
-    // Internal for testability.
+    
+    
     func onChange(_ value: Value) {
         return synchronized {
             if state.error != nil {
-                // This is possible with ValueObservation, but not supported by ValueObservationRecorder
+                
                 XCTFail("ValueObservationRecorder got unexpected value after error: \(String(reflecting: value))")
             }
             
@@ -64,11 +64,11 @@ public class ValueObservationRecorder<Value> {
         }
     }
     
-    // Internal for testability.
+    
     func onError(_ error: Error) {
         return synchronized {
             if state.error != nil {
-                // This is possible with ValueObservation, but not supported by ValueObservationRecorder
+                
                 XCTFail("f got unexpected error after error: \(String(describing: error))")
             }
             
@@ -80,7 +80,7 @@ public class ValueObservationRecorder<Value> {
         }
     }
     
-    // MARK: ValueObservationExpectation API
+    
     
     func fulfillOnValue(_ expectation: XCTestExpectation, includingConsumed: Bool, isIncluded: @escaping (Value) -> Bool) {
         synchronized {
@@ -129,15 +129,15 @@ public class ValueObservationRecorder<Value> {
         }
     }
     
-    /// Returns a value based on the recorded state.
-    ///
-    /// - parameter value: A function which returns the value, given the
-    ///   recorded state.
-    /// - parameter values: All recorded values.
-    /// - parameter remainingValues: The values that were not consumed yet.
-    /// - parameter consume: A function which consumes values.
-    /// - parameter count: The number of consumed values.
-    /// - returns: The value
+    
+    
+    
+    
+    
+    
+    
+    
+    
     func value<T>(_ value: (
         _ values: [Value],
         _ error: Error?,
@@ -156,20 +156,20 @@ public class ValueObservationRecorder<Value> {
         }
     }
     
-    /// Checks that recorder can fulfill an expectation.
-    ///
-    /// The reason this method exists is that a recorder can fulfill a single
-    /// expectation at a given time. It is a programmer error to wait for two
-    /// expectations concurrently.
-    ///
-    /// This method MUST be called within a synchronized block.
+    
+    
+    
+    
+    
+    
+    
     private func preconditionCanFulfillExpectation() {
         if let exp = state.recorderExpectation {
-            // We are already waiting for an expectation! Is it a programmer
-            // error? Recorder drops references to non-inverted expectations
-            // when they are fulfilled. But inverted expectations are not
-            // fulfilled, and thus not dropped. We can't quite know if an
-            // inverted expectations has expired yet, so just let it go.
+            
+            
+            
+            
+            
             precondition(exp.expectation.isInverted, "Already waiting for an expectation")
         }
     }
@@ -184,7 +184,7 @@ public class ValueObservationRecorder<Value> {
     }
 }
 
-// MARK: - ValueObservationRecorder + Expectations
+
 
 extension ValueObservationRecorder {
     public func failure() -> ValueObservationExpectations.Failure<Value> {
@@ -214,7 +214,7 @@ extension ValueObservationRecorder {
     }
 }
 
-// MARK: - ValueObservation + ValueObservationRecorder
+
 
 extension ValueObservation {
     public func record(
@@ -242,7 +242,7 @@ extension ValueObservation {
     }
 }
 
-// MARK: - ValueObservationExpectation
+
 
 public enum ValueRecordingError: Error {
     case notEnoughValues
@@ -269,7 +269,7 @@ public protocol ValueObservationExpectation: _ValueObservationExpectationBase {
     func get() throws -> Output
 }
 
-// MARK: - XCTestCase + ValueObservationExpectation
+
 
 extension XCTestCase {
     public func wait<E: ValueObservationExpectation>(
@@ -284,31 +284,31 @@ extension XCTestCase {
         return try valueObservationExpectation.get()
     }
     
-    /// This test checks the fundamental promise of ValueObservation by
-    /// comparing recorded values with expected values.
-    ///
-    /// Recorded values match the expected values if and only if:
-    ///
-    /// - The last recorded value is the last expected value
-    /// - Recorded values are in the same order as expected values
-    ///
-    /// However, both missing and repeated values are allowed - with the only
-    /// exception of the last expected value which can not be missed.
-    ///
-    /// For example, if the expected values are [0, 1], then the following
-    /// recorded values match:
-    ///
-    /// - `[0, 1]` (identical values)
-    /// - `[1]` (missing value but the last one)
-    /// - `[0, 0, 1, 1]` (repeated value)
-    ///
-    /// However the following recorded values don't match, and fail the test:
-    ///
-    /// - `[1, 0]` (wrong order)
-    /// - `[0]` (missing last value)
-    /// - `[]` (missing last value)
-    /// - `[0, 1, 2]` (unexpected value)
-    /// - `[1, 0, 1]` (unexpected value)
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     func assertValueObservationRecordingMatch<R, E>(
         recorded: R,
         expected: E,
@@ -350,7 +350,7 @@ extension XCTestCase {
     }
 }
 
-// MARK: - GRDBTestCase + ValueObservationExpectation
+
 
 extension GRDBTestCase {
     func assertValueObservation<Reducer: ValueReducer>(
@@ -380,12 +380,12 @@ extension GRDBTestCase {
                         value = $0
                 })
                 
-                // Test that initial value is set when scheduler is immediate
+                
                 if scheduler.immediateInitialValue() {
                     XCTAssertNotNil(value)
                 }
                 
-                // Perform writes after start
+                
                 try writer.writeWithoutTransaction(recordedUpdates)
                 
                 let expectation = recorder.next(expectedValues.count)
@@ -407,13 +407,13 @@ extension GRDBTestCase {
                         testValueDispatching()
                         valueCount += 1
                         if valueCount == 1 {
-                            // Perform writes after initial value
+                            
                             try! writer.writeWithoutTransaction(recordedUpdates)
                         }
                         value = $0
                 })
                 
-                // Test that initial value is set when scheduler is immediate
+                
                 if scheduler.immediateInitialValue() {
                     XCTAssertNotNil(value)
                 }
@@ -437,7 +437,7 @@ extension GRDBTestCase {
                         value = $0
                 })
                 
-                // Test that initial value is set when scheduler is immediate
+                
                 if scheduler.immediateInitialValue() {
                     XCTAssertNotNil(value)
                 }
@@ -448,14 +448,14 @@ extension GRDBTestCase {
                 let lastExpectedValue = expectedValues.last!
                 let waitForLast = expectedValues.firstIndex(of: lastExpectedValue) == expectedValues.count - 1
                 if waitForLast {
-                    // Optimization!
+                    
                     let expectation = recorder.prefix(until: { $0 == lastExpectedValue } )
                     recordedValues = try wait(for: expectation, timeout: 5)
                 } else {
-                    // Slow!
+                    
                     assertionFailure("Please rewrite your test, because it is too slow: make sure the last expected value is unique.")
                     let expectation = recorder
-                        .prefix(expectedValues.count + 2 /* pool may perform double initial fetch */)
+                        .prefix(expectedValues.count + 2 )
                         .inverted
                     recordedValues = try wait(for: expectation, timeout: 5)
                 }
@@ -482,13 +482,13 @@ extension GRDBTestCase {
                         testValueDispatching()
                         valueCount += 1
                         if valueCount == 1 {
-                            // Perform writes after initial value
+                            
                             try! writer.writeWithoutTransaction(recordedUpdates)
                         }
                         value = $0
                 })
                 
-                // Test that initial value is set when scheduler is immediate
+                
                 if scheduler.immediateInitialValue() {
                     XCTAssertNotNil(value)
                 }
@@ -497,14 +497,14 @@ extension GRDBTestCase {
                 let lastExpectedValue = expectedValues.last!
                 let waitForLast = expectedValues.firstIndex(of: lastExpectedValue) == expectedValues.count - 1
                 if waitForLast {
-                    // Optimization!
+                    
                     let expectation = recorder.prefix(until: { $0 == lastExpectedValue } )
                     recordedValues = try wait(for: expectation, timeout: 5)
                 } else {
-                    // Slow!
+                    
                     assertionFailure("Please rewrite your test, because it is too slow: make sure the last expected value is unique.")
                     let expectation = recorder
-                        .prefix(expectedValues.count + 2 /* pool may perform double initial fetch */)
+                        .prefix(expectedValues.count + 2 )
                         .inverted
                     recordedValues = try wait(for: expectation, timeout: 5)
                 }
@@ -527,7 +527,7 @@ extension GRDBTestCase {
                 try testRecordingEqualWhenWriteAfterStart(writer: makeDatabasePool())
                 try testRecordingEqualWhenWriteAfterFirstValue(writer: makeDatabasePool())
             } else {
-                // DatabasePool may miss some changes
+                
                 try testRecordingMatchWhenWriteAfterStart(writer: makeDatabasePool())
                 try testRecordingMatchWhenWriteAfterFirstValue(writer: makeDatabasePool())
             }
@@ -636,13 +636,13 @@ extension GRDBTestCase {
     }
 }
 
-// MARK: - ValueObservationExpectations
+
 
 public enum ValueObservationExpectations { }
 
 extension ValueObservationExpectations {
     
-    // MARK: Inverted
+    
     
     public struct Inverted<Base: ValueObservationExpectation>: ValueObservationExpectation {
         let base: Base
@@ -657,7 +657,7 @@ extension ValueObservationExpectations {
         }
     }
     
-    // MARK: NextOne
+    
     
     public struct NextOne<Value>: ValueObservationExpectation {
         let recorder: ValueObservationRecorder<Value>
@@ -685,7 +685,7 @@ extension ValueObservationExpectations {
         }
     }
     
-    // MARK: NextOneInverted
+    
     
     public struct NextOneInverted<Value>: ValueObservationExpectation {
         let recorder: ValueObservationRecorder<Value>
@@ -707,7 +707,7 @@ extension ValueObservationExpectations {
         }
     }
     
-    // MARK: Next
+    
     
     public struct Next<Value>: ValueObservationExpectation {
         let recorder: ValueObservationRecorder<Value>
@@ -721,7 +721,7 @@ extension ValueObservationExpectations {
         
         public func _setup(_ expectation: XCTestExpectation) {
             if count == 0 {
-                // Such an expectation is immediately fulfilled, by essence.
+                
                 expectation.expectedFulfillmentCount = 1
                 expectation.fulfill()
             } else {
@@ -745,7 +745,7 @@ extension ValueObservationExpectations {
         }
     }
     
-    // MARK: Prefix
+    
     
     public struct Prefix<Value>: ValueObservationExpectation {
         let recorder: ValueObservationRecorder<Value>
@@ -761,7 +761,7 @@ extension ValueObservationExpectations {
         
         public func _setup(_ expectation: XCTestExpectation) {
             if expectedFulfillmentCount == 0 {
-                // Such an expectation is immediately fulfilled, by essence.
+                
                 expectation.expectedFulfillmentCount = 1
                 expectation.fulfill()
             } else {
@@ -800,7 +800,7 @@ extension ValueObservationExpectations {
         }
     }
     
-    // MARK: Failure
+    
     
     public struct Failure<Value>: ValueObservationExpectation {
         let recorder: ValueObservationRecorder<Value>
@@ -822,7 +822,7 @@ extension ValueObservationExpectations {
     }
 }
 
-// MARK: - Convenience
+
 
 extension XCTestExpectation {
     fileprivate func fulfill(count: Int) {

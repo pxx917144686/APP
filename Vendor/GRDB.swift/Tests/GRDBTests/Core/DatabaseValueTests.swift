@@ -29,7 +29,7 @@ class DatabaseValueTests: GRDBTestCase {
         let fooData = "foo".data(using: .utf8)!
         let barData = "bar".data(using: .utf8)!
         
-        // Any integer up to 2^53 has an exact representation as a IEEE-754 double
+        
         let twoPower53 = Int64(1) << 53
 
         XCTAssertEqual(DatabaseValue.null, DatabaseValue.null)
@@ -86,7 +86,7 @@ class DatabaseValueTests: GRDBTestCase {
     }
     
     func testDatabaseValueHash() {
-        // Equal => Same hash
+        
         let intValue = 1.databaseValue
         let doubleValue = 1.0.databaseValue
         XCTAssertEqual(intValue, doubleValue)
@@ -114,6 +114,6 @@ class DatabaseValueTests: GRDBTestCase {
         XCTAssertEqual(databaseValue_Int64.description, "1")
         XCTAssertEqual(databaseValue_Double.description, "100000.1")
         XCTAssertEqual(databaseValue_String.description, "\"foo\\n\\t\\r\"")
-        XCTAssertEqual(databaseValue_Data.description, "Data(3 bytes)")   // may be fragile
+        XCTAssertEqual(databaseValue_Data.description, "Data(3 bytes)")   
     }
 }

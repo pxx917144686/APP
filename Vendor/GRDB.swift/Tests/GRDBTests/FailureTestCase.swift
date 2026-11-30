@@ -1,8 +1,8 @@
 #if canImport(Darwin)
-// Inspired by https://github.com/groue/CombineExpectations
+
 import XCTest
 
-/// A XCTestCase subclass that can test its own failures.
+
 class FailureTestCase: XCTestCase {
     private struct Failure: Hashable {
         let issue: XCTIssue
@@ -123,7 +123,7 @@ class FailureTestCase: XCTestCase {
     }
 }
 
-// MARK: - Tests
+
 
 class FailureTestCaseTests: FailureTestCase {
     func testEmptyTest() {

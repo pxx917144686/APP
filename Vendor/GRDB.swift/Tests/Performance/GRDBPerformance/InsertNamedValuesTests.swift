@@ -6,7 +6,7 @@ import SQLite
 
 private let insertedRowCount = 50_000
 
-// Here we insert rows, referencing statement arguments by name.
+
 class InsertNamedValuesTests: XCTestCase {
     
     func testGRDB() {

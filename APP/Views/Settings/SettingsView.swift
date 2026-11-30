@@ -30,12 +30,12 @@ struct SettingsView: View {
     @State private var currentIcon = AppIconManager.shared.currentAlternateIconName
     @EnvironmentObject private var themeManager: ThemeManager
     @EnvironmentObject private var appStore: AppStore
-    @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
-    @ObservedObject private var tabOrder = TabOrderStore.shared
-    @ObservedObject private var languageManager = LanguageManager.shared
+    @Environment(TabBarStyleManager.self) private var tabBarStyleManager
+    private var tabOrder = TabOrderStore.shared
+    private var languageManager = LanguageManager.shared
 
     @AppStorage("APP.userTintColor") private var selectedColorHex: String = "#007AFF"
-    @ObservedObject private var updateChecker = UpdateChecker.shared
+    private var updateChecker = UpdateChecker.shared
     @State private var showingIconError = false
     @State private var iconErrorMessage = ""
     @State private var pendingIconID: String?
@@ -53,7 +53,7 @@ struct SettingsView: View {
     @AppStorage(SoundEffects.enabledKey) private var soundEffects = true
     @AppStorage(SoundEffects.volumeKey) private var soundVolume = 1.0
     @AppStorage(SoundEffects.modeKey) private var soundModeRaw = SoundMode.standard.rawValue
-    @ObservedObject private var islandSettings = IslandSettings.shared
+    @Bindable private var islandSettings = IslandSettings.shared
     @AppStorage(DownloadConnectionSettings.key) private var downloadConnections = DownloadConnectionSettings.fallback
 
     var body: some View {
@@ -78,6 +78,7 @@ struct SettingsView: View {
                     .padding(.bottom, 28)
                 }
                 .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
                 .modifier(HideTopScrollEdgeEffect())
                 .background(Color.clear)
             }
@@ -181,7 +182,7 @@ struct SettingsView: View {
                                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                                     .strokeBorder(.white.opacity(0.22), lineWidth: 0.8)
                             )
-                            .shadow(color: themeManager.accentColor.opacity(0.3), radius: 8, x: 0, y: 4)
+                            .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.3), radius: 8, x: 0, y: 4)
 
                         Image(systemName: "person.fill")
                             .font(.system(size: 24, weight: .semibold))
@@ -256,7 +257,7 @@ struct SettingsView_Previews: PreviewProvider {
         SettingsView()
             .environmentObject(ThemeManager.shared)
             .environmentObject(AppStore.this)
-            .environmentObject(TabBarStyleManager.shared)
+            .environment(TabBarStyleManager.shared)
     }
 }
 
@@ -671,10 +672,14 @@ extension SettingsView {
         }
     }
 
+    private var hdrHintKey: String {
+        if !HDRSupport.isAPIAvailable { return "hdr_color_requires_ios26" }
+        if !HDRSupport.isDisplayCapable { return "hdr_color_unavailable" }
+        return "hdr_color_hint"
+    }
+
     private var hdrColorRow: some View {
-        let usable = EDRSupport.isDisplayCapable
-            && themeManager.graphicsAcceleration
-            && MetalBackdropSupport.isBackdropAccelerationAvailable
+        let usable = HDRSupport.isAvailable
 
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
@@ -692,11 +697,60 @@ extension SettingsView {
                     .disabled(!usable)
             }
 
-            Text(usable ? "hdr_color_hint".localized : "hdr_color_unavailable".localized)
+            Text(hdrHintKey.localized)
                 .font(.app(size: 11))
                 .foregroundColor(usable ? themeManager.textSecondary : .orange)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, 38)
+
+            if usable && themeManager.hdrColorEnabled {
+                HStack(spacing: 10) {
+                    Text("1.0×")
+                        .font(.app(size: 11))
+                        .foregroundColor(themeManager.textTertiary)
+
+                    Slider(value: $themeManager.hdrStrength, in: 0...1.6, step: 0.1)
+                        .tint(themeManager.accentColor)
+
+                    Text(String(format: "%.1f×", 1 + themeManager.hdrStrength))
+                        .font(.app(size: 11, weight: .medium))
+                        .foregroundColor(themeManager.textSecondary)
+                        .frame(width: 40, alignment: .trailing)
+                }
+                .padding(.leading, 38)
+                .padding(.top, 2)
+
+                Text("hdr_preview".localized)
+                    .font(.app(size: 11))
+                    .foregroundColor(themeManager.textTertiary)
+                    .padding(.leading, 38)
+                    .padding(.top, 4)
+
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(Color(hex: "#0E0E12"))
+                    .frame(height: 14)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        Color.white.opacity(0.40),
+                                        HDRColor.boosted(.white, headroom: 1 + themeManager.hdrStrength),
+                                        Color.white.opacity(0.40)
+                                    ],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                            .padding(2)
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .strokeBorder(themeManager.borderSecondary.opacity(0.85), lineWidth: 0.5)
+                    }
+                    .padding(.leading, 38)
+                    .padding(.top, 2)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -732,14 +786,14 @@ extension SettingsView {
                                 .fill(
                                     LinearGradient(
                                         colors: [
-                                            themeManager.accentColor.opacity(0.86),
-                                            themeManager.accentColor
+                                            themeManager.accentColor.opacity(0.86).hdrAccent,
+                                            themeManager.accentColor.hdrAccent
                                         ],
                                         startPoint: .top,
                                         endPoint: .bottom
                                     )
                                 )
-                                .shadow(color: themeManager.accentColor.opacity(0.32), radius: 5, x: 0, y: 2)
+                                .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.32), radius: 5, x: 0, y: 2)
                                 .matchedGeometryEffect(id: "theme-selection", in: themeSelectionNS)
                         }
                     }
@@ -800,16 +854,16 @@ extension SettingsView {
                 Toggle("", isOn: $themeManager.graphicsAcceleration)
                     .labelsHidden()
                     .toggleStyle(SoundingToggleStyle())
-                    .disabled(!MetalBackdropSupport.isBackdropAccelerationAvailable)
+                    .disabled(!MetalBackdropSupport.isAvailable)
             }
 
             Text(
-                MetalBackdropSupport.isBackdropAccelerationAvailable
+                MetalBackdropSupport.isAvailable
                     ? "graphics_acceleration_hint".localized
                     : "graphics_acceleration_unavailable".localized
             )
             .font(.app(size: 11))
-            .foregroundColor(MetalBackdropSupport.isBackdropAccelerationAvailable ? themeManager.textSecondary : .orange)
+            .foregroundColor(MetalBackdropSupport.isAvailable ? themeManager.textSecondary : .orange)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.leading, 38)
         }
@@ -1352,7 +1406,7 @@ struct SettingsIconBadge: View {
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: size * 0.46, weight: .semibold))
-            .foregroundStyle(glyphColor)
+            .foregroundStyle(glyphColor.hdrGlow)
             .frame(width: size, height: size)
             .background {
                 RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
@@ -1367,12 +1421,25 @@ struct SettingsIconBadge: View {
                                 )
                             )
                     }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [.clear, HDRColor.boosted(.white, headroom: 1 + HDRColor.strength * 0.6), .clear],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                            .frame(height: 1.2)
+                            .offset(y: -size * 0.31)
+                            .clipShape(RoundedRectangle(cornerRadius: size * 0.31, style: .continuous))
+                    }
             }
             .overlay {
                 RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
                     .strokeBorder(.white.opacity(0.20), lineWidth: 0.6)
             }
-            .shadow(color: tint.opacity(0.24), radius: 4, x: 0, y: 2)
+            .shadow(color: tint.hdrGlow.opacity(0.4), radius: 5, x: 0, y: 2)
     }
 }
 
@@ -1404,11 +1471,11 @@ struct SettingsSoftBadge: View {
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: size * 0.5, weight: .semibold))
-            .foregroundStyle(tint)
+            .foregroundStyle(tint.hdrAccent)
             .frame(width: size, height: size)
             .background {
                 RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
-                    .fill(tint.opacity(0.14))
+                    .fill(tint.hdrGlow.opacity(0.2))
             }
     }
 }

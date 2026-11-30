@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-// A type that adopts DatabaseValueConvertible but does not adopt StatementColumnConvertible
+
 private struct Fetched: DatabaseValueConvertible, Hashable {
     let int: Int
     init(int: Int) {
@@ -18,7 +18,7 @@ private struct Fetched: DatabaseValueConvertible, Hashable {
 
 class DatabaseValueConvertibleFetchTests: GRDBTestCase {
     
-    // MARK: - DatabaseValueConvertible.fetch
+    
     
     func testFetchCursor() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -26,8 +26,8 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             func test(_ cursor: DatabaseValueCursor<Fetched>) throws {
                 XCTAssertEqual(try cursor.next()!.int, 1)
                 XCTAssertEqual(try cursor.next()!.int, 2)
-                XCTAssertTrue(try cursor.next() == nil) // end
-                XCTAssertTrue(try cursor.next() == nil) // past the end
+                XCTAssertTrue(try cursor.next() == nil) 
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             do {
                 let sql = "SELECT 1 UNION ALL SELECT 2"
@@ -78,8 +78,8 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
                     _ = try cursor.next()
                     XCTFail()
                 } catch is DatabaseError {
-                    // Various SQLite and SQLCipher versions don't emit the same
-                    // error. What we care about is that there is an error.
+                    
+                    
                 }
             }
             do {
@@ -481,7 +481,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Optional<DatabaseValueConvertible>.fetch
+    
     
     func testOptionalFetchCursor() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -489,8 +489,8 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             func test(_ cursor: DatabaseValueCursor<Fetched?>) throws {
                 XCTAssertEqual(try cursor.next()!!.int, 1)
                 XCTAssertTrue(try cursor.next()! == nil)
-                XCTAssertTrue(try cursor.next() == nil) // end
-                XCTAssertTrue(try cursor.next() == nil) // past the end
+                XCTAssertTrue(try cursor.next() == nil) 
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             do {
                 let sql = "SELECT 1 UNION ALL SELECT NULL"
@@ -541,8 +541,8 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
                     _ = try cursor.next()
                     XCTFail()
                 } catch is DatabaseError {
-                    // Various SQLite and SQLCipher versions don't emit the same
-                    // error. What we care about is that there is an error.
+                    
+                    
                 }
             }
             do {

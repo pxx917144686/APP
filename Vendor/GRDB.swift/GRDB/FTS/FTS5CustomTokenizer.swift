@@ -1,52 +1,52 @@
 #if SQLITE_ENABLE_FTS5
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
-/// A type that implements a custom tokenizer for the ``FTS5`` full-text engine.
-///
-/// See [FTS5 Tokenizers](https://github.com/groue/GRDB.swift/blob/master/Documentation/FTS5Tokenizers.md)
-/// for more information.
+
+
+
+
 public protocol FTS5CustomTokenizer: FTS5Tokenizer {
-    /// The name of the tokenizer.
-    ///
-    /// The name should uniquely identify the tokenizer: don't use a built-in
-    /// name such as `ascii`, `porter` or `unicode61`.
+    
+    
+    
+    
     static var name: String { get }
     
-    /// Creates a custom tokenizer.
-    ///
-    /// The arguments parameter is an array of String built from the CREATE
-    /// VIRTUAL TABLE statement. In the example below, the arguments will
-    /// be `["arg1", "arg2"]`.
-    ///
-    ///     CREATE VIRTUAL TABLE document USING fts5(
-    ///         tokenize='custom arg1 arg2'
-    ///     )
-    ///
-    /// - parameter db: A Database connection
-    /// - parameter arguments: An array of string arguments
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     init(db: Database, arguments: [String]) throws
 }
 
 extension FTS5CustomTokenizer {
     
-    /// Creates an FTS5 tokenizer descriptor.
-    ///
-    ///     class MyTokenizer : FTS5CustomTokenizer { ... }
-    ///
-    ///     try db.create(virtualTable: "book", using: FTS5()) { t in
-    ///         let tokenizer = MyTokenizer.tokenizerDescriptor(arguments: ["unicode61", "remove_diacritics", "0"])
-    ///         t.tokenizer = tokenizer
-    ///     }
+    
+    
+    
+    
+    
+    
+    
+    
     public static func tokenizerDescriptor(arguments: [String] = []) -> FTS5TokenizerDescriptor {
         FTS5TokenizerDescriptor(components: [name] + arguments)
     }
@@ -54,7 +54,7 @@ extension FTS5CustomTokenizer {
 
 extension Database {
     
-    // MARK: - FTS5
+    
     
     private class FTS5TokenizerConstructor {
         let db: Database
@@ -69,18 +69,18 @@ extension Database {
         }
     }
     
-    /// Add a custom FTS5 tokenizer.
-    ///
-    ///     class MyTokenizer : FTS5CustomTokenizer { ... }
-    ///     db.add(tokenizer: MyTokenizer.self)
+    
+    
+    
+    
     public func add(tokenizer: (some FTS5CustomTokenizer).Type) {
         let api = FTS5.api(self)
         
-        // Swift won't let the @convention(c) xCreate() function below create
-        // an instance of the generic Tokenizer type.
-        //
-        // We thus hide the generic Tokenizer type inside a neutral type:
-        // FTS5TokenizerConstructor
+        
+        
+        
+        
+        
         let constructor = FTS5TokenizerConstructor(
             db: self,
             constructor: { (db, arguments, tokenizerHandle) in
@@ -90,8 +90,8 @@ extension Database {
                 do {
                     let tokenizer = try tokenizer.init(db: db, arguments: arguments)
                     
-                    // Tokenizer must remain alive until xDeleteTokenizer()
-                    // is called, as the xDelete member of xTokenizer
+                    
+                    
                     let tokenizerPointer = OpaquePointer(Unmanaged.passRetained(tokenizer).toOpaque())
                     
                     tokenizerHandle.pointee = tokenizerPointer
@@ -103,8 +103,8 @@ extension Database {
                 }
             })
         
-        // Constructor must remain alive until deleteConstructor() is
-        // called, as the last argument of the xCreateTokenizer() function.
+        
+        
         let constructorPointer = Unmanaged.passRetained(constructor).toOpaque()
         
         func deleteConstructor(constructorPointer: UnsafeMutableRawPointer?) {
@@ -145,7 +145,7 @@ extension Database {
             flags: CInt,
             pText: UnsafePointer<CChar>?,
             nText: CInt,
-            // swiftlint:disable:next line_length
+            
             tokenCallback: (@convention(c) (UnsafeMutableRawPointer?, CInt, UnsafePointer<CChar>?, CInt, CInt, CInt) -> CInt)?)
         -> CInt
         {
@@ -176,7 +176,7 @@ extension Database {
                 deleteConstructor)
         }
         guard code == SQLITE_OK else {
-            // Assume a GRDB bug: there is no point throwing any error.
+            
             fatalError(DatabaseError(resultCode: code, message: lastErrorMessage))
         }
     }

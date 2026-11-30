@@ -354,7 +354,7 @@ final class SourceDiskCache {
             .appendingPathComponent("SourceBrowser", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         fileURL = dir.appendingPathComponent("cache.json")
-        if let data = try? Data(contentsOf: fileURL),
+        if let data = try? Data(contentsOf: fileURL, options: .mappedIfSafe),
            let decoded = try? JSONDecoder().decode(DiskCacheEnvelope.self, from: data) {
             envelope = decoded
         }

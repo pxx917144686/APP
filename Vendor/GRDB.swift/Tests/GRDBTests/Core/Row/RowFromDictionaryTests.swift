@@ -34,41 +34,41 @@ class RowFromDictionaryTests : RowTestCase {
         let bIndex = dictionary.distance(from: dictionary.startIndex, to: dictionary.index(forKey: "b")!)
         let cIndex = dictionary.distance(from: dictionary.startIndex, to: dictionary.index(forKey: "c")!)
         
-        // Raw extraction
+        
         assertRowRawValueEqual(row, index: aIndex, value: 0 as Int64)
         assertRowRawValueEqual(row, index: bIndex, value: 1 as Int64)
         assertRowRawValueEqual(row, index: cIndex, value: 2 as Int64)
         
-        // DatabaseValueConvertible & StatementColumnConvertible
+        
         try assertRowConvertedValueEqual(row, index: aIndex, value: 0 as Int)
         try assertRowConvertedValueEqual(row, index: bIndex, value: 1 as Int)
         try assertRowConvertedValueEqual(row, index: cIndex, value: 2 as Int)
         
-        // DatabaseValueConvertible
+        
         try assertRowConvertedValueEqual(row, index: aIndex, value: CustomValue.a)
         try assertRowConvertedValueEqual(row, index: bIndex, value: CustomValue.b)
         try assertRowConvertedValueEqual(row, index: cIndex, value: CustomValue.c)
         
-        // Expect fatal error:
-        //
-        // row[-1]
-        // row[3]
+        
+        
+        
+        
     }
     
     func testRowValueNamed() throws {
         let row = Row(["a": 0, "b": 1, "c": 2])
         
-        // Raw extraction
+        
         assertRowRawValueEqual(row, name: "a", value: 0 as Int64)
         assertRowRawValueEqual(row, name: "b", value: 1 as Int64)
         assertRowRawValueEqual(row, name: "c", value: 2 as Int64)
         
-        // DatabaseValueConvertible & StatementColumnConvertible
+        
         try assertRowConvertedValueEqual(row, name: "a", value: 0 as Int)
         try assertRowConvertedValueEqual(row, name: "b", value: 1 as Int)
         try assertRowConvertedValueEqual(row, name: "c", value: 2 as Int)
         
-        // DatabaseValueConvertible
+        
         try assertRowConvertedValueEqual(row, name: "a", value: CustomValue.a)
         try assertRowConvertedValueEqual(row, name: "b", value: CustomValue.b)
         try assertRowConvertedValueEqual(row, name: "c", value: CustomValue.c)
@@ -77,17 +77,17 @@ class RowFromDictionaryTests : RowTestCase {
     func testRowValueFromColumn() throws {
         let row = Row(["a": 0, "b": 1, "c": 2])
         
-        // Raw extraction
+        
         assertRowRawValueEqual(row, column: Column("a"), value: 0 as Int64)
         assertRowRawValueEqual(row, column: Column("b"), value: 1 as Int64)
         assertRowRawValueEqual(row, column: Column("c"), value: 2 as Int64)
         
-        // DatabaseValueConvertible & StatementColumnConvertible
+        
         try assertRowConvertedValueEqual(row, column: Column("a"), value: 0 as Int)
         try assertRowConvertedValueEqual(row, column: Column("b"), value: 1 as Int)
         try assertRowConvertedValueEqual(row, column: Column("c"), value: 2 as Int)
         
-        // DatabaseValueConvertible
+        
         try assertRowConvertedValueEqual(row, column: Column("a"), value: CustomValue.a)
         try assertRowConvertedValueEqual(row, column: Column("b"), value: CustomValue.b)
         try assertRowConvertedValueEqual(row, column: Column("c"), value: CustomValue.c)

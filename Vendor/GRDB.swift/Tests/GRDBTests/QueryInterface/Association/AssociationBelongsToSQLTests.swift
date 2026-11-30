@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-/// Test SQL generation
+
 class AssociationBelongsToSQLTests: GRDBTestCase {
     
     func testSingleColumnNoForeignKeyNoPrimaryKey() throws {
@@ -1871,7 +1871,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
     }
     
     func testForeignKeyDefinitionFromColumn() {
-        // This test pass if code compiles
+        
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
             enum Columns {
@@ -1968,7 +1968,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
         }
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/issues/495
+    
     func testFetchCount() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -2215,8 +2215,8 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
         }
     }
     
-    // Test for the "How do I filter records and only keep those that are
-    // associated to another record?" FAQ
+    
+    
     func testRecordsFilteredByExistingAssociatedRecord() throws {
         struct Book: TableRecord {
             static let author = belongsTo(Author.self)
@@ -2243,8 +2243,8 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
         }
     }
     
-    // Test for the "How do I filter records and only keep those that are NOT
-    // associated to another record?" FAQ
+    
+    
     func testRecordsFilteredByNonExistingAssociatedRecord() throws {
         struct Book: TableRecord {
             static let author = belongsTo(Author.self)
@@ -2253,8 +2253,8 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
         struct Author: TableRecord { }
         
         do {
-            // Primary key is the rowid:
-            // Existence check is performed on the primary key.
+            
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
                 try db.create(table: "author") { t in
@@ -2278,8 +2278,8 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
         }
         
         do {
-            // Primary key is not the rowid:
-            // Existence check is performed on the rowid.
+            
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
                 try db.create(table: "author") { t in
@@ -2303,8 +2303,8 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
         }
         
         do {
-            // Compound primary key, WITHOUT ROWID optimization:
-            // Existence check is performed on the primary key.
+            
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
                 try db.create(table: "author", options: [.withoutRowID]) { t in
@@ -2332,7 +2332,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
         }
         
         do {
-            // View: existence check is performed on all columns.
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
                 try db.create(table: "author") { t in
@@ -2361,8 +2361,8 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
         }
         
         do {
-            // View with custom primary key.
-            // Existence check is performed on the primary key.
+            
+            
             struct SchemaSource: DatabaseSchemaSource {
                 func columnsForPrimaryKey(_ db: Database, inView view: DatabaseObjectID) throws -> [String]? {
                     ["id"]

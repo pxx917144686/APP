@@ -1,21 +1,21 @@
-//
-//  Archive+Progress.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 
 extension Archive {
-    /// The number of the work units that have to be performed when
-    /// removing `entry` from the receiver.
-    ///
-    /// - Parameter entry: The entry that will be removed.
-    /// - Returns: The number of the work units.
+    
+    
+    
+    
+    
     public func totalUnitCountForRemoving(_ entry: Entry) -> Int64 {
         let (offsetToStartOfCD, localSize) = (self.offsetToStartOfCentralDirectory, entry.localSize)
         return localSize <= offsetToStartOfCD ? Int64(clamping: offsetToStartOfCD - localSize) : 0
@@ -25,11 +25,11 @@ extension Archive {
         return Progress(totalUnitCount: self.totalUnitCountForRemoving(entry))
     }
 
-    /// The number of the work units that have to be performed when
-    /// reading `entry` from the receiver.
-    ///
-    /// - Parameter entry: The entry that will be read.
-    /// - Returns: The number of the work units.
+    
+    
+    
+    
+    
     public func totalUnitCountForReading(_ entry: Entry) -> Int64 {
         switch entry.type {
         case .file, .symlink:
@@ -43,10 +43,10 @@ extension Archive {
         return Progress(totalUnitCount: self.totalUnitCountForReading(entry))
     }
 
-    /// The number of the work units that have to be performed when
-    /// adding the file at `url` to the receiver.
-    /// - Parameter entry: The entry that will be removed.
-    /// - Returns: The number of the work units.
+    
+    
+    
+    
     public func totalUnitCountForAddingItem(at url: URL) -> Int64 {
         var count = Int64(0)
         do {

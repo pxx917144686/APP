@@ -4,6 +4,7 @@ struct SigningConsoleView: SwiftUI.View {
     @AppStorage("APP.fontFamily") private var fontFamilyRaw = AppFontFamily.yahei.rawValue
 
     @ObservedObject var session: SigningSession
+    @ObservedObject var themeManager = ThemeManager.shared
     let certificateName: String
     let profileName: String
     let onCancel: () -> Void
@@ -13,6 +14,7 @@ struct SigningConsoleView: SwiftUI.View {
     @SwiftUI.Environment(\.colorScheme) private var colorScheme
     @State private var pulse = false
     @State private var sweep: CGFloat = -0.35
+    @State private var logHeights: [CGFloat] = []
 
     private static let logTimeFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -21,6 +23,15 @@ struct SigningConsoleView: SwiftUI.View {
     }()
 
     private let bottomAnchor = "signing-console-bottom"
+
+    private var visibleLogLines: [DecryptLogLine] {
+        Array(session.lines.suffix(400))
+    }
+
+    private static func height(at index: Int, in heights: [CGFloat]) -> CGFloat? {
+        guard !heights.isEmpty, index < heights.count else { return nil }
+        return heights[index]
+    }
 
     private var consolePrimary: Color {
         colorScheme == .dark ? .white : Color(red: 0.10, green: 0.12, blue: 0.16)
@@ -44,7 +55,7 @@ struct SigningConsoleView: SwiftUI.View {
         .background {
             cardBackground
                 .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
-                .shadow(color: accent.opacity(session.outcome == .running ? 0.22 : 0.12), radius: 18, x: 0, y: 8)
+                .shadow(color: accent.hdrGlow.opacity(session.outcome == .running ? 0.22 : 0.12), radius: 18, x: 0, y: 8)
         }
         .overlay(
             RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
@@ -116,6 +127,7 @@ struct SigningConsoleView: SwiftUI.View {
 
             VStack(alignment: .trailing, spacing: 1) {
                 Text(percentText)
+                    .numericTextTransition(progress)
                     .font(.system(size: 20, weight: .heavy, design: .monospaced))
                     .foregroundStyle(LinearGradient(colors: [.cyan, .blue], startPoint: .top, endPoint: .bottom))
                     .contentTransition(.numericText())
@@ -210,9 +222,7 @@ struct SigningConsoleView: SwiftUI.View {
     }
 
     private var usesMetal: Bool {
-        guard MetalBackdropSupport.isAvailable else { return false }
-        if UserDefaults.standard.object(forKey: "APP.graphicsAcceleration") == nil { return true }
-        return UserDefaults.standard.bool(forKey: "APP.graphicsAcceleration")
+        themeManager.graphicsAcceleration && MetalBackdropSupport.isAvailable
     }
 
     private func tracePoints(size: CGSize) -> [CGPoint] {
@@ -287,7 +297,7 @@ struct SigningConsoleView: SwiftUI.View {
                 Circle()
                     .fill(accent)
                     .frame(width: 15, height: 15)
-                    .shadow(color: accent.opacity(0.6), radius: 4)
+                    .shadow(color: accent.hdrGlow.opacity(0.6), radius: 4)
                 Circle()
                     .fill(.white)
                     .frame(width: 5, height: 5)
@@ -338,33 +348,55 @@ struct SigningConsoleView: SwiftUI.View {
                 Rectangle()
                     .fill(consolePrimary.opacity(0.08))
                     .frame(height: 0.5)
-                ScrollViewReader { proxy in
-                    ScrollView(.vertical, showsIndicators: false) {
-                        LazyVStack(alignment: .leading, spacing: 3) {
-                            if session.lines.isEmpty {
-                                Text("sign_console_waiting".localized)
-                                    .font(.system(size: 9, design: .monospaced))
-                                    .foregroundStyle(consolePrimary.opacity(0.4))
-                            } else {
-                                ForEach(Array(session.lines.suffix(400))) { line in
-                                    logRow(line)
+                GeometryReader { geometry in
+                    ScrollViewReader { proxy in
+                        ScrollView(.vertical, showsIndicators: false) {
+                            LazyVStack(alignment: .leading, spacing: 3) {
+                                if visibleLogLines.isEmpty {
+                                    Text("sign_console_waiting".localized)
+                                        .font(.system(size: 9, design: .monospaced))
+                                        .foregroundStyle(consolePrimary.opacity(0.4))
+                                } else {
+                                    ForEach(Array(visibleLogLines.enumerated()), id: \.element.id) { index, line in
+                                        logRow(line)
+                                            .frame(height: Self.height(at: index, in: logHeights))
+                                    }
                                 }
+                                Color.clear
+                                    .frame(height: 1)
+                                    .id(bottomAnchor)
                             }
-                            Color.clear
-                                .frame(height: 1)
-                                .id(bottomAnchor)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
                         }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 8)
-                    }
-                    .frame(height: 160)
-                    .onChange(of: session.lines.count) { _, _ in
-                        withAnimation(.easeOut(duration: 0.12)) {
+                        .frame(height: 160)
+                        .textSelection(.enabled)
+                        .onChange(of: session.lines.count) { _, _ in
+                            withAnimation(.easeOut(duration: 0.12)) {
+                                proxy.scrollTo(bottomAnchor, anchor: .bottom)
+                            }
+                        }
+                        .onAppear {
                             proxy.scrollTo(bottomAnchor, anchor: .bottom)
                         }
-                    }
-                    .onAppear {
-                        proxy.scrollTo(bottomAnchor, anchor: .bottom)
+                        .task(id: "\(visibleLogLines.last?.id.uuidString ?? "0")#\(Int(geometry.size.width))") {
+                            let key = SourceLineLayoutCache.key(
+                                "sign-\(visibleLogLines.last?.id.uuidString ?? "0")-\(visibleLogLines.count)",
+                                width: geometry.size.width,
+                                isDark: colorScheme == .dark
+                            )
+                            if let cached = SourceLineLayoutCache.cachedHeights(for: key, count: visibleLogLines.count) {
+                                await MainActor.run { logHeights = cached }
+                                return
+                            }
+                            let heights = await SourceLineLayoutCache.precompute(
+                                visibleLogLines.map(\.text),
+                                font: .monospacedSystemFont(ofSize: 9, weight: .regular),
+                                width: max(60, geometry.size.width - 77),
+                                key: key
+                            )
+                            await MainActor.run { logHeights = heights }
+                        }
                     }
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
@@ -545,28 +577,27 @@ struct SigningConsoleView: SwiftUI.View {
     }
 
     private var cardBackground: some SwiftUI.View {
-        ZStack {
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: colorScheme == .dark
-                            ? [Color(red: 0.075, green: 0.095, blue: 0.13), Color(red: 0.04, green: 0.05, blue: 0.07)]
-                            : [Color.white, Color(red: 0.96, green: 0.975, blue: 1.0)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+        AsyncGlowBackground(
+            baseTop: colorScheme == .dark
+                ? Color(red: 0.075, green: 0.095, blue: 0.13)
+                : Color.white,
+            baseBottom: colorScheme == .dark
+                ? Color(red: 0.04, green: 0.05, blue: 0.07)
+                : Color(red: 0.96, green: 0.975, blue: 1.0),
+            blobs: [
+                GlowBlob(
+                    color: RGBAColor(UIColor(accent)).withAlpha(colorScheme == .dark ? 0.16 : 0.10),
+                    centerOffset: CGPoint(x: 130, y: -80),
+                    radius: 85,
+                    blurRadius: 55
+                ),
+                GlowBlob(
+                    color: RGBAColor(UIColor(Color.blue)).withAlpha(colorScheme == .dark ? 0.10 : 0.06),
+                    centerOffset: CGPoint(x: -120, y: 120),
+                    radius: 70,
+                    blurRadius: 50
                 )
-            Circle()
-                .fill(Color.cyan.opacity(colorScheme == .dark ? 0.16 : 0.10))
-                .frame(width: 170, height: 170)
-                .blur(radius: 55)
-                .offset(x: 130, y: -80)
-            Circle()
-                .fill(Color.blue.opacity(colorScheme == .dark ? 0.10 : 0.06))
-                .frame(width: 140, height: 140)
-                .blur(radius: 50)
-                .offset(x: -120, y: 120)
-        }
-        .drawingGroup()
+            ]
+        )
     }
 }

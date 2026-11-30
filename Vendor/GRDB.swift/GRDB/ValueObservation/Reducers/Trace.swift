@@ -1,9 +1,9 @@
 extension ValueReducers {
-    // swiftlint:disable line_length
-    /// A `ValueReducer` that handles ``ValueObservation`` events.
-    ///
-    /// See ``ValueObservation/handleEvents(willStart:willFetch:willTrackRegion:databaseDidChange:didReceiveValue:didFail:didCancel:)``
-    /// and ``ValueObservation/print(_:to:)``.
+    
+    
+    
+    
+    
     public struct Trace<Base: ValueReducer>: ValueReducer {
         public struct _Fetcher: _ValueReducerFetcher {
             let base: Base.Fetcher
@@ -31,5 +31,5 @@ extension ValueReducers {
             return value
         }
     }
-    // swiftlint:enable line_length
+    
 }

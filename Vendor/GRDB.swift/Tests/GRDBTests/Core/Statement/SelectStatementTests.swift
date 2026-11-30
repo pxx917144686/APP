@@ -28,7 +28,7 @@ class SelectStatementTests : GRDBTestCase {
             let statement = try db.makeStatement(sql: sql)
             let cursor = try statement.makeCursor()
             
-            // Test that cursor provides statement information
+            
             XCTAssertEqual(cursor.sql, sql)
             XCTAssertEqual(cursor.arguments, [])
             XCTAssertEqual(cursor.columnCount, 2)
@@ -37,8 +37,8 @@ class SelectStatementTests : GRDBTestCase {
             
             XCTAssertFalse(try cursor.next() == nil)
             XCTAssertFalse(try cursor.next() == nil)
-            XCTAssertTrue(try cursor.next() == nil) // end
-            XCTAssertTrue(try cursor.next() == nil) // past the end
+            XCTAssertTrue(try cursor.next() == nil) 
+            XCTAssertTrue(try cursor.next() == nil) 
         }
     }
     
@@ -62,8 +62,8 @@ class SelectStatementTests : GRDBTestCase {
                     _ = try cursor.next()
                     XCTFail()
                 } catch is DatabaseError {
-                    // Various SQLite and SQLCipher versions don't emit the same
-                    // error. What we care about is that there is an error.
+                    
+                    
                 }
             }
             try test(db.makeStatement(sql: "SELECT throw(), NULL").makeCursor())
@@ -100,7 +100,7 @@ class SelectStatementTests : GRDBTestCase {
             let statement = try db.makeStatement(sql: "SELECT COUNT(*) FROM persons WHERE age < :age")
             let ageDicts: [[String: (any DatabaseValueConvertible)?]] = [["age": 20], ["age": 30], ["age": 40], ["age": 50]]
             let counts = try ageDicts.map { dic -> Int in
-                // Make sure we don't trigger a failible initializer
+                
                 let arguments: StatementArguments = StatementArguments(dic)
                 return try Int.fetchOne(statement, arguments: arguments)!
             }
@@ -171,7 +171,7 @@ class SelectStatementTests : GRDBTestCase {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.writeWithoutTransaction { db in
             do {
-                // SQL, no argument
+                
                 let statements = try db.allStatements(sql: """
                     SELECT age FROM persons ORDER BY age;
                     SELECT age FROM persons ORDER BY age DESC;
@@ -180,7 +180,7 @@ class SelectStatementTests : GRDBTestCase {
                 XCTAssertEqual(ages, [13, 26, 41, 41, 26, 13])
             }
             do {
-                // Literal, no argument
+                
                 let statements = try db.allStatements(literal: """
                     SELECT age FROM persons ORDER BY age;
                     SELECT age FROM persons ORDER BY age DESC;
@@ -190,7 +190,7 @@ class SelectStatementTests : GRDBTestCase {
             }
             
             do {
-                // SQL, missing arguments
+                
                 let statements = try db.allStatements(sql: """
                     SELECT count(*) FROM persons WHERE age > ?;
                     SELECT count(*) FROM persons WHERE age < ?;
@@ -201,7 +201,7 @@ class SelectStatementTests : GRDBTestCase {
                 XCTAssertEqual(counts, [1, 2])
             }
             do {
-                // Literal, missing arguments
+                
                 let statements = try db.allStatements(literal: """
                     SELECT count(*) FROM persons WHERE age > ?;
                     SELECT count(*) FROM persons WHERE age < ?;
@@ -213,7 +213,7 @@ class SelectStatementTests : GRDBTestCase {
             }
             
             do {
-                // SQL, matching arguments
+                
                 let statements = try db.allStatements(sql: """
                     SELECT name FROM persons WHERE name = ?;
                     SELECT name FROM persons WHERE age > ? ORDER BY name;
@@ -222,7 +222,7 @@ class SelectStatementTests : GRDBTestCase {
                 XCTAssertEqual(names, [["Arthur"], ["Arthur", "Barbara"]])
             }
             do {
-                // Literal, matching arguments
+                
                 let statements = try db.allStatements(literal: """
                     SELECT name FROM persons WHERE name = \("Arthur");
                     SELECT name FROM persons WHERE age > \(20) ORDER BY name;
@@ -232,7 +232,7 @@ class SelectStatementTests : GRDBTestCase {
             }
             
             do {
-                // SQL, too few arguments
+                
                 let statements = try db.allStatements(sql: """
                     SELECT name FROM persons WHERE name = ?;
                     SELECT name FROM persons WHERE age > ? ORDER BY name;
@@ -240,10 +240,10 @@ class SelectStatementTests : GRDBTestCase {
                 _ = try Array(statements.map { try String.fetchAll($0) })
                 XCTFail("Expected Error")
             } catch DatabaseError.SQLITE_MISUSE {
-                // OK
+                
             }
             do {
-                // Literal, too few arguments
+                
                 let statements = try db.allStatements(literal: """
                     SELECT name FROM persons WHERE name = \("Arthur");
                     SELECT name FROM persons WHERE age > ? ORDER BY name;
@@ -251,11 +251,11 @@ class SelectStatementTests : GRDBTestCase {
                 _ = try Array(statements.map { try String.fetchAll($0) })
                 XCTFail("Expected Error")
             } catch DatabaseError.SQLITE_MISUSE {
-                // OK
+                
             }
             
             do {
-                // SQL, too many arguments
+                
                 let statements = try db.allStatements(sql: """
                     SELECT name FROM persons WHERE name = ?;
                     SELECT name FROM persons WHERE age > ? ORDER BY name;
@@ -263,11 +263,11 @@ class SelectStatementTests : GRDBTestCase {
                 _ = try Array(statements.map { try String.fetchAll($0) })
                 XCTFail("Expected Error")
             } catch DatabaseError.SQLITE_MISUSE {
-                // OK
+                
             }
             
             do {
-                // Mix statement kinds
+                
                 let statements = try db.allStatements(literal: """
                     CREATE TABLE t(a);
                     INSERT INTO t VALUES (0);
@@ -390,8 +390,8 @@ class SelectStatementTests : GRDBTestCase {
     }
     
     func testColumnsAfterSchemaChange() throws {
-        // SQLite recompiles statements after a schema change, and this can
-        // change the result columns.
+        
+        
         try makeDatabaseQueue().inDatabase { db in
             try db.execute(sql: """
                 CREATE TABLE t(a);
@@ -403,7 +403,7 @@ class SelectStatementTests : GRDBTestCase {
             XCTAssertNil(statement.index(ofColumn: "b"))
             
             try db.execute(sql: "ALTER TABLE t ADD COLUMN b")
-            try statement.execute() // Recompile
+            try statement.execute() 
             XCTAssertEqual(statement.columnCount, 2)
             XCTAssertEqual(statement.columnNames, ["a", "b"])
             XCTAssertEqual(statement.index(ofColumn: "a"), 0)

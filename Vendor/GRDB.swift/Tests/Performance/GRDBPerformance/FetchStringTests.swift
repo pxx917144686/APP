@@ -1,8 +1,8 @@
 import XCTest
 import GRDB
 
-/// Here we test the decoding of string columns. The other fetch tests in
-/// this target use an all-INT model, and never decode a string.
+
+
 class FetchStringTests: XCTestCase {
     static let shortString = "foo"
     static let longString = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus consectetur felis eget nibh aliquet ullamcorper. Nam sodales, tellus a cursus tincidunt, arcu purus suscipit elit, nec congue erat ipsum a purus."

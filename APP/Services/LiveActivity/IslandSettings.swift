@@ -4,7 +4,8 @@ extension Notification.Name {
     static let islandSettingsChanged = Notification.Name("APP.island.settingsChanged")
 }
 
-final class IslandSettings: ObservableObject {
+@Observable
+final class IslandSettings {
     static let shared = IslandSettings()
 
     private enum Key {
@@ -16,42 +17,42 @@ final class IslandSettings: ObservableObject {
         static let app = "APP.island.app"
     }
 
-    @Published var isEnabled: Bool {
+    var isEnabled: Bool {
         didSet {
             persist()
             notify()
         }
     }
 
-    @Published var showsDownload: Bool {
+    var showsDownload: Bool {
         didSet {
             persist()
             notify()
         }
     }
 
-    @Published var showsSign: Bool {
+    var showsSign: Bool {
         didSet {
             persist()
             notify()
         }
     }
 
-    @Published var showsDecrypt: Bool {
+    var showsDecrypt: Bool {
         didSet {
             persist()
             notify()
         }
     }
 
-    @Published var showsInstall: Bool {
+    var showsInstall: Bool {
         didSet {
             persist()
             notify()
         }
     }
 
-    @Published var showsApp: Bool {
+    var showsApp: Bool {
         didSet {
             persist()
             notify()

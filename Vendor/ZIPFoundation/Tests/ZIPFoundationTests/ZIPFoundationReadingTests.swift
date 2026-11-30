@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationReadingTests.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import XCTest
 #if canImport(Android)
@@ -20,10 +20,10 @@ extension ZIPFoundationTests {
         let archive = self.archive(for: #function, mode: .read)
         for entry in archive {
             do {
-                // Test extracting to memory
+                
                 var checksum = try archive.extract(entry, bufferSize: 32, consumer: { _ in })
                 XCTAssert(entry.checksum == checksum)
-                // Test extracting to file
+                
                 var fileURL = self.createDirectory(for: #function)
                 fileURL.appendPathComponent(entry.path)
                 checksum = try archive.extract(entry, to: fileURL)
@@ -45,10 +45,10 @@ extension ZIPFoundationTests {
         let archive = self.archive(for: #function, mode: .read)
         for entry in archive {
             do {
-                // Test extracting to memory
+                
                 var checksum = try archive.extract(entry, bufferSize: 128, consumer: { _ in })
                 XCTAssert(entry.checksum == checksum)
-                // Test extracting to file
+                
                 var fileURL = self.createDirectory(for: #function)
                 fileURL.appendPathComponent(entry.path)
                 checksum = try archive.extract(entry, to: fileURL)
@@ -146,8 +146,8 @@ extension ZIPFoundationTests {
         let destinationFile: FILEPointer = fopen(destinationFileSystemRepresentation, "r+b")
 
         fseek(destinationFile, 64, SEEK_SET)
-        // We have to inject a large enough zeroes block to guarantee that libcompression
-        // detects the failure when reading the stream
+        
+        
         _ = try Data.write(chunk: Data(count: 512*1024), to: destinationFile)
         fclose(destinationFile)
         let archive = try Archive(url: archiveURL, accessMode: .read)
@@ -159,28 +159,28 @@ extension ZIPFoundationTests {
                             throws: Data.CompressionError.corruptedData)
     }
 
-    /// Regression test for an infinite loop in the Linux `Data.decode` path
-    /// when the provider signals EOF (empty chunk) before `inflate` returns
-    /// `Z_STREAM_END`.
-    ///
-    /// The compressed data is a single deflate stored block header with
-    /// `BFINAL=0` and a 3-byte payload. After consuming that chunk `inflate`
-    /// has not seen a final block, so the outer loop asks the provider for
-    /// more input. The provider returns an empty `Data` to signal EOF.
-    ///
-    /// Prior to the fix, the empty chunk caused the inner decompression block
-    /// (which is the only place `result` is written) to be skipped by the
-    /// `rawBufferPointer.count > 0` guard. The outer `while result != Z_STREAM_END`
-    /// condition could therefore never become false, and the function looped
-    /// forever at 100% CPU with no observable output.
-    ///
-    /// After the fix, an empty provider chunk is treated as corruption and
-    /// throws `CompressionError.corruptedData` alongside the other malformed-
-    /// stream cases.
-    ///
-    /// The function is unconditional so that XCTest's Linux test discovery
-    /// picks it up via the `allTests` list, but the body is only compiled on
-    /// non-Apple platforms because `Data.decode` is only defined there.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     func testDecodeThrowsWhenProviderSignalsEOFBeforeStreamEnd() {
 #if !os(macOS) && !os(iOS) && !os(tvOS) && !os(visionOS) && !os(watchOS)
         let truncated = Data([0x00, 0x03, 0x00, 0xfc, 0xff, 0x41, 0x42, 0x43])
@@ -196,15 +196,15 @@ extension ZIPFoundationTests {
                             consumer: { _ in }),
             throws: Data.CompressionError.corruptedData
         )
-        // The error must come from the provider signalling EOF, not from decoding the first chunk.
+        
         XCTAssertEqual(providerCallCount, 2)
 #endif
     }
 
-    /// Chunks that are smaller than the buffer size must not make `inflate` read past their contents.
+    
     func testDecodeChunksSmallerThanBufferSize() throws {
 #if !os(macOS) && !os(iOS) && !os(tvOS) && !os(visionOS) && !os(watchOS)
-        // A stored block with `BFINAL=0` and the payload "ABC", followed by an empty final stored block.
+        
         let chunks = [Data([0x00, 0x03, 0x00, 0xfc, 0xff, 0x41, 0x42, 0x43]),
                       Data([0x01, 0x00, 0x00, 0xff, 0xff])]
         var providerCallCount = 0
@@ -248,7 +248,7 @@ extension ZIPFoundationTests {
         for _ in archive {
             entriesRead += 1
         }
-        // We currently don't support encryption so we expect failed initialization for entry objects.
+        
         XCTAssert(entriesRead == 0)
     }
 
@@ -262,8 +262,8 @@ extension ZIPFoundationTests {
     }
 
     func testExtractUncompressedEmptyFile() {
-        // We had a logic error, where completion handlers for empty entries were not called
-        // Ensure that this edge case works
+        
+        
         var didCallCompletion = false
         let archive = self.archive(for: #function, mode: .read)
         guard let entry = archive["empty.txt"] else { XCTFail("Failed to extract entry."); return }

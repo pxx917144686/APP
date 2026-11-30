@@ -1,12 +1,12 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
@@ -80,7 +80,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
     func testIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -88,7 +88,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 3)
@@ -115,7 +115,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[2].prefetchedRows["bs"]!.count, 0)
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -127,7 +127,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                 }
             }
             
-            // Request with avoided prefetch
+            
             do {
                 let request = A
                     .none()
@@ -136,14 +136,14 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 0)
                 }
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -159,7 +159,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .forKey("bs2"))
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 2)
@@ -185,7 +185,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[1].prefetchedRows["bs2"]![0], ["colb1": 6, "colb2": 2, "colb3": "b3", "grdb_colb2": 2])
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -203,7 +203,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
     func testIncludingAllHasManyIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -214,7 +214,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 3)
@@ -251,7 +251,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[2].prefetchedRows["cs"]!.count, 0)
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -265,7 +265,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                 }
             }
             
-            // Request with avoided prefetch
+            
             do {
                 let request = A
                     .including(all: A
@@ -277,7 +277,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 3)
@@ -301,7 +301,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[2].prefetchedRows["cs"]!.count, 0)
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -311,7 +311,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                 }
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -347,7 +347,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .forKey("cs2"))
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 2)
@@ -392,7 +392,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[1].prefetchedRows["cs2"]![0].prefetchedRows["ds2"]![0], ["cold1": 12, "cold2": 8, "cold3": "d3", "grdb_cold2": 8])
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -413,7 +413,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
     func testIncludingAllHasManyIncludingRequiredOrOptionalHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -424,7 +424,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 3)
@@ -460,7 +460,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[2].prefetchedRows["cs"]!.count, 0)
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -473,7 +473,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                 }
             }
             
-            // Request with avoided prefetch
+            
             do {
                 let request = A
                     .including(all: A
@@ -485,7 +485,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 3)
@@ -509,7 +509,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[2].prefetchedRows["cs"]!.count, 0)
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -519,7 +519,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                 }
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -555,7 +555,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .forKey("cs2"))
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 2)
@@ -594,7 +594,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[1].prefetchedRows["cs2"]![0].scopes["d2"], ["cold1": 12, "cold2": 8, "cold3": "d3"])
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -614,7 +614,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
     func testIncludingAllHasManyThroughHasManyUsingHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -622,7 +622,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 3)
@@ -650,7 +650,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[2].prefetchedRows["ds"]!.count, 0)
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -661,7 +661,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                 }
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -681,7 +681,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .forKey("ds3"))
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 2)
@@ -713,7 +713,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[1].prefetchedRows["ds3"]![0], ["cold1": 11, "cold2": 8, "cold3": "d2", "grdb_colc2": 2])
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -731,7 +731,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
     func testIncludingAllHasManyThroughBelongsToUsingHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = B
                     .including(all: B
@@ -739,7 +739,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 4)
@@ -775,7 +775,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssert(rows[3].scopes.isEmpty)
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -792,7 +792,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
     func testIncludingOptionalBelongsToIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = B
                     .including(optional: B
@@ -803,7 +803,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     )
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 4)
@@ -858,7 +858,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[3].scopes["a"]!.prefetchedRows["cs"]!.count, 0)
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -874,7 +874,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                 }
             }
             
-            // Request with filters
+            
             do {
                 let request = B
                     .including(optional: B
@@ -907,7 +907,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                         .forKey("a2"))
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 4)
@@ -979,7 +979,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[3].scopes["a2"]!.prefetchedRows["cs2"]!.count, 0)
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -1003,7 +1003,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
     func testJoiningOptionalHasOneThroughIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = D
                     .joining(optional: D
@@ -1013,7 +1013,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                             .orderByPrimaryKey()))
                     .orderByPrimaryKey()
                 
-                // Row.fetchAll
+                
                 do {
                     let rows = try Row.fetchAll(db, request)
                     XCTAssertEqual(rows.count, 5)
@@ -1055,7 +1055,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
                     XCTAssertEqual(rows[4].scopes.count, 0)
                 }
                 
-                // Row.fetchOne
+                
                 do {
                     let row = try Row.fetchOne(db, request)!
                     
@@ -1151,7 +1151,7 @@ class AssociationPrefetchingRowTests: GRDBTestCase {
         }
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/issues/871
+    
     func testCompoundColumnLimit() throws {
         struct Parent: Encodable, PersistableRecord {
             let a: Int

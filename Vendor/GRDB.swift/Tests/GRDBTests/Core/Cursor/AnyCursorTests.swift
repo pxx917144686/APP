@@ -14,7 +14,7 @@ class AnyCursorTests: GRDBTestCase {
         }
         XCTAssertEqual(try cursor.next()!, 0)
         XCTAssertEqual(try cursor.next()!, 1)
-        XCTAssertTrue(try cursor.next() == nil) // end
+        XCTAssertTrue(try cursor.next() == nil) 
     }
     
     func testAnyCursorFromThrowingClosure() {
@@ -37,15 +37,15 @@ class AnyCursorTests: GRDBTestCase {
     
     func testAnyCursorFromCursor() {
         let base = AnyCursor([0, 1])
-        // This helper function makes sure AnyCursor initializer accepts any cursor,
-        // and not only AnyCursor:
+        
+        
         func makeAnyCursor<C: Cursor>(_ cursor: C) -> AnyCursor<Int> where C.Element == Int {
             AnyCursor(cursor)
         }
         let cursor = AnyCursor(base)
         XCTAssertEqual(try cursor.next()!, 0)
         XCTAssertEqual(try cursor.next()!, 1)
-        XCTAssertTrue(try cursor.next() == nil) // end
+        XCTAssertTrue(try cursor.next() == nil) 
     }
     
     func testAnyCursorFromThrowingCursor() {
@@ -74,15 +74,15 @@ class AnyCursorTests: GRDBTestCase {
         let cursor = AnyCursor(iterator: [0, 1].makeIterator())
         XCTAssertEqual(try cursor.next()!, 0)
         XCTAssertEqual(try cursor.next()!, 1)
-        XCTAssertTrue(try cursor.next() == nil) // end
-        XCTAssertTrue(try cursor.next() == nil) // past the end
+        XCTAssertTrue(try cursor.next() == nil) 
+        XCTAssertTrue(try cursor.next() == nil) 
     }
     
     func testAnyCursorFromSequence() {
         let cursor = AnyCursor([0, 1])
         XCTAssertEqual(try cursor.next()!, 0)
         XCTAssertEqual(try cursor.next()!, 1)
-        XCTAssertTrue(try cursor.next() == nil) // end
-        XCTAssertTrue(try cursor.next() == nil) // past the end
+        XCTAssertTrue(try cursor.next() == nil) 
+        XCTAssertTrue(try cursor.next() == nil) 
     }
 }

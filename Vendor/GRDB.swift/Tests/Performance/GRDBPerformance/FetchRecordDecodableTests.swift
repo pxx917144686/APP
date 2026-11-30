@@ -3,7 +3,7 @@ import GRDB
 
 private let expectedRowCount = 200_000
 
-/// Here we test the extraction of Decodable GRDB records.
+
 class FetchRecordDecodableTests: XCTestCase {
 
     func testGRDB() throws {

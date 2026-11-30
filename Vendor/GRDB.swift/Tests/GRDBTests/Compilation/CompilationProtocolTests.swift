@@ -1,27 +1,27 @@
 import GRDB
 
-// GRDB 1.2 has shipped with a change in the DatabaseReader public protocol.
-//
-// This change in a public protocol has broken the semantic versioning contract,
-// because userland types that adopt the protocol suddenly stop compiling. And
-// indeed RxGRDB had to be modified in order to accomodate GRDB 1.2.
-//
-// To prevent such breaking change, this file contains types that adopt all GRBD
-// public protocols, but experimental ones. Test pass if this file compiles
-// without any error.
 
-// MARK: - Cursor
+
+
+
+
+
+
+
+
+
+
 
 private class UserCursor<T> : Cursor {
     func next() throws -> T? { preconditionFailure() }
 }
 
 extension UserCursor {
-    // Test presence of the Element associated type
+    
     static var elementType: Element.Type { Element.self }
 }
 
-// MARK: - DatabaseAggregate
+
 
 private struct UserDatabaseAggregate1 : DatabaseAggregate {
     let a: Int?
@@ -36,7 +36,7 @@ private class UserDatabaseAggregate2 : DatabaseAggregate {
     func finalize() throws -> (any DatabaseValueConvertible)? { preconditionFailure() }
 }
 
-// MARK: - DatabaseValueConvertible
+
 
 private struct UserDatabaseValueConvertible1 : DatabaseValueConvertible {
     var databaseValue: DatabaseValue { preconditionFailure() }
@@ -48,7 +48,7 @@ private class UserDatabaseValueConvertible2 : DatabaseValueConvertible {
     static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Self? { preconditionFailure() }
 }
 
-// MARK: - FTS5Tokenizer
+
 
 #if SQLITE_ENABLE_FTS5
 private class UserFTS5Tokenizer : FTS5Tokenizer {
@@ -56,7 +56,7 @@ private class UserFTS5Tokenizer : FTS5Tokenizer {
 }
 #endif
 
-// MARK: - FTS5CustomTokenizer
+
 
 #if SQLITE_ENABLE_FTS5
 private class UserFTS5CustomTokenizer : FTS5CustomTokenizer {
@@ -66,7 +66,7 @@ private class UserFTS5CustomTokenizer : FTS5CustomTokenizer {
 }
 #endif
 
-// MARK: - FTS5WrapperTokenizer
+
 
 #if SQLITE_ENABLE_FTS5
 private class UserFTS5WrapperTokenizer : FTS5WrapperTokenizer {
@@ -77,7 +77,7 @@ private class UserFTS5WrapperTokenizer : FTS5WrapperTokenizer {
 }
 #endif
 
-// MARK: - MutablePersistableRecord
+
 
 private struct UserMutablePersistableRecord1 : MutablePersistableRecord {
     static let databaseTableName = "UserMutablePersistableRecord1"
@@ -89,7 +89,7 @@ private class UserMutablePersistableRecord2 : MutablePersistableRecord {
     func encode(to container: inout PersistenceContainer) { }
 }
 
-// MARK: - PersistableRecord
+
 
 private struct UserPersistableRecord1 : PersistableRecord {
     static let databaseTableName = "UserPersistableRecord1"
@@ -101,7 +101,7 @@ private class UserPersistableRecord2 : PersistableRecord {
     func encode(to container: inout PersistenceContainer) { }
 }
 
-// MARK: - FetchableRecord
+
 
 private struct UserFetchableRecord1 : FetchableRecord {
     init(row: Row) { }
@@ -115,7 +115,7 @@ private struct UserFetchableRecord3 : FetchableRecord {
     init(row: Row) throws { }
 }
 
-// MARK: - StatementColumnConvertible
+
 
 private struct UserStatementColumnConvertible1 : StatementColumnConvertible {
     init?(sqliteStatement: SQLiteStatement, index: CInt) { }
@@ -133,7 +133,7 @@ private class UserStatementColumnConvertible4 : StatementColumnConvertible {
     required init(sqliteStatement: SQLiteStatement, index: CInt) { }
 }
 
-// MARK: - TableRecord
+
 
 private struct UserTableRecord1 : TableRecord {
     static let databaseTableName = "UserTableRecord1"
@@ -143,7 +143,7 @@ private class UserTableRecord2 : TableRecord {
     static let databaseTableName = "UserTableRecord2"
 }
 
-// MARK: - TransactionObserver
+
 
 private class UserTransactionObserver : TransactionObserver {
     func observes(eventsOfKind eventKind: DatabaseEventKind) -> Bool { false }
@@ -152,7 +152,7 @@ private class UserTransactionObserver : TransactionObserver {
     func databaseDidRollback(_ db: Database) { }
 }
 
-// MARK: - VirtualTableModule
+
 
 private struct UserVirtualTableModule1 : VirtualTableModule {
     struct CustomTableDefinition { }

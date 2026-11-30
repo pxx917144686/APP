@@ -1,17 +1,18 @@
 // swift-tools-version:6.4
 
-// SwiftPM manifest for Swift 6.4 and later.
+
+
 
 import PackageDescription
 
 let zlibPlatforms: [Platform] = [.linux, .android, .windows]
 let unixZlibPlatforms: [Platform] = [.linux, .android]
 
-/// Restrict `pkg-config` probes by SwiftPM to `zlibPlatforms`. This excludes macOS, where it is unnecessary, and
-/// generates a warning when compiling for Apple platforms.
-///
-/// The privacy manifest is only needed on Apple platforms. SwiftPM doesn't support platform conditions for
-/// resources, so the manifest is only copied when the package is built on Darwin.
+
+
+
+
+
 #if canImport(Darwin)
 let czlib: Target = .systemLibrary(name: "CZLib")
 let resources: [Resource] = [.copy("Resources/PrivacyInfo.xcprivacy")]

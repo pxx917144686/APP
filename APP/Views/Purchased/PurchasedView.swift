@@ -96,16 +96,13 @@ struct PurchasedView: View {
                 if filtered.isEmpty {
                     hint("no_results".localized, systemImage: "magnifyingglass")
                 } else {
-                    List(filtered) { app in
-                        row(app)
-                    }
-                    .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
-                    .scrollDismissesKeyboard(.immediately)
-                    .refreshable {
+                    HostedCollectionList(items: filtered, refresh: {
                         await load(account, force: true)
                         SoundEffects.play(.refresh)
+                    }) { app in
+                        row(app)
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
         }

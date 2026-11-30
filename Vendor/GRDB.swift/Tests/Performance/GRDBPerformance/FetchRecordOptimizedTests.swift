@@ -3,7 +3,7 @@ import GRDB
 
 private let expectedRowCount = 200_000
 
-/// A record optimized for fetching performance
+
 private struct Item: Codable, FetchableRecord, PersistableRecord {
     var i0: Int
     var i1: Int
@@ -45,7 +45,7 @@ private struct Item: Codable, FetchableRecord, PersistableRecord {
     }
 }
 
-/// Here we test the extraction of a plain Swift struct
+
 class FetchRecordOptimizedTests: XCTestCase {
     func testGRDB() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")

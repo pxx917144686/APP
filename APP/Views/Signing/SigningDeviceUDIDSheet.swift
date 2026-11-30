@@ -196,7 +196,7 @@ struct SigningDeviceUDIDSheet: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(LinearGradient(colors: [themeManager.accentColor, .cyan], startPoint: .leading, endPoint: .trailing)))
+                        .background(Capsule().fill(LinearGradient(colors: [themeManager.accentColor.hdrAccent, .cyan], startPoint: .leading, endPoint: .trailing)))
                 }
                 .buttonStyle(.plain)
 

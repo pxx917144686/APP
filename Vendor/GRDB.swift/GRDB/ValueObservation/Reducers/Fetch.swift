@@ -1,5 +1,5 @@
 extension ValueReducers {
-    /// A `ValueReducer` that perform database fetches.
+    
     public struct Fetch<Value: Sendable>: ValueReducer {
         public struct _Fetcher: _ValueReducerFetcher {
             let _fetch: @Sendable (Database) throws -> Value
@@ -12,7 +12,7 @@ extension ValueReducers {
         
         private let _fetch: @Sendable (Database) throws -> Value
         
-        /// Creates a reducer which passes raw fetched values through.
+        
         init(fetch: @escaping @Sendable (Database) throws -> Value) {
             self._fetch = fetch
         }

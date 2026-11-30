@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationWritingTests.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import XCTest
 @testable import ZIPFoundation
@@ -107,7 +107,7 @@ extension ZIPFoundationTests {
         let nonExistantBaseURL = nonExistantURL.deletingLastPathComponent()
         XCTAssertCocoaError(try archive.addEntry(with: nonExistantRelativePath, relativeTo: nonExistantBaseURL),
                             throwsErrorWithCode: .fileReadNoSuchFile)
-        // Cover the error code path when `fopen` fails during entry addition.
+        
         let assetURL = self.resourceURL(for: #function, pathExtension: "txt")
         let entryAddition = {
             let relativePath = assetURL.lastPathComponent
@@ -234,8 +234,8 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryWithReorderedCentralDirectory() throws {
-        // The entries are stored as "a.txt", "b.txt", "c.txt", "d.txt". The central directory lists them
-        // in a different order.
+        
+        
         let paths = ["b.txt", "d.txt", "a.txt", "c.txt"]
         for path in paths {
             let archive = self.archive(for: #function, mode: .update)
@@ -247,7 +247,7 @@ extension ZIPFoundationTests {
             XCTAssertEqual(reopenedArchive.map { $0.path }, paths.filter { $0 != path })
             XCTAssert(reopenedArchive.checkIntegrity())
         }
-        // An entry without ZIP64 extended information can be moved behind the maximum offset.
+        
         let archive = self.archive(for: #function, mode: .read)
         let structure = try XCTUnwrap(archive["a.txt"]).centralDirectoryStructure
         XCTAssertNil(structure.zip64ExtendedInformation)
@@ -257,7 +257,7 @@ extension ZIPFoundationTests {
         XCTAssertEqual(movedStructure.relativeOffsetOfLocalHeader, .max)
         XCTAssertEqual(movedStructure.effectiveRelativeOffsetOfLocalHeader, offset)
         XCTAssertEqual(movedStructure.versionNeededToExtract & 0xff, Archive.Version.v45.rawValue)
-        // The existing extra fields follow the new ZIP64 extended information.
+        
         XCTAssertEqual(movedStructure.extraFieldData.suffix(structure.extraFieldData.count), structure.extraFieldData)
         XCTAssertEqual(Int(movedStructure.extraFieldLength), structure.extraFieldData.count + 12)
     }
@@ -282,9 +282,9 @@ extension ZIPFoundationTests {
             XCTFail("Failed to find entry to remove in uncompressed folder")
             return
         }
-        // We don't have access to the temp archive file that Archive.remove
-        // uses. To exercise the error code path, we temporarily limit the number of open files for
-        // the test process to exercise the error code path here.
+        
+        
+        
         XCTAssertNoThrow(try self.runWithFileDescriptorLimit(0) {
             XCTAssertCocoaError(try archive.remove(entryToRemove), throwsErrorWithCode: .fileWriteUnknown)
         })

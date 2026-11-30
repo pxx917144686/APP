@@ -332,16 +332,16 @@ class AssociationAggregateTests: GRDBTestCase {
     }
     
     func testAnnotatedWithHasManyDefaultMaxJoiningRequired() throws {
-        // It is important to have an explicit test for this technique because
-        // it is the only currently available that forces a JOIN, and we don't
-        // want to break it in the future, even if association aggregates
-        // change implementation eventually.
+        
+        
+        
+        
 
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             let request = Team
                 .annotated(with: Team.players.max { $0.score })
-                .joining(required: Team.players) // <- the tested technique
+                .joining(required: Team.players) 
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
             
@@ -353,7 +353,7 @@ class AssociationAggregateTests: GRDBTestCase {
                 ORDER BY "team"."id"
                 """)
             
-            // No result with nil maxPlayerScore thanks to the inner join
+            
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 3)
             
@@ -1602,7 +1602,7 @@ class AssociationAggregateTests: GRDBTestCase {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
-                // This is a meaningless request, but this is enough for this test
+                
                 let request = Team.annotated(with: length(Team.players.max { $0.score }))
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, LENGTH(MAX("player"."score")) \
@@ -1612,7 +1612,7 @@ class AssociationAggregateTests: GRDBTestCase {
                     """)
             }
             do {
-                // This is a meaningless request, but this is enough for this test
+                
                 let request = Team.annotated(with: length(Team.players.max { $0.score }).forKey("foo"))
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, LENGTH(MAX("player"."score")) AS "foo" \

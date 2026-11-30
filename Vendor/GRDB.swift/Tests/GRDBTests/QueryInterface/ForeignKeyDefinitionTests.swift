@@ -24,13 +24,13 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent")
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY")
-                // Singularized table name
+                
                 t.belongsTo("team")
-                // Raw plural table name
+                
                 t.belongsTo("people")
-                // Custom names
+                
                 t.belongsTo("customParent", inTable: "parent")
                 t.belongsTo("customCountry", inTable: "country")
                 t.belongsTo("customTeam", inTable: "teams")
@@ -103,11 +103,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child", options: .ifNotExists) { t in
                 t.column("a")
                 t.belongsTo("parent")
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY")
-                // Singularized table name
+                
                 t.belongsTo("team")
-                // Raw plural table name
+                
                 t.belongsTo("people")
                 t.column("b")
             }
@@ -159,11 +159,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent").unique()
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY").unique()
-                // Singularized table name
+                
                 t.belongsTo("team").unique()
-                // Raw plural table name
+                
                 t.belongsTo("people").unique()
                 t.column("b")
             }
@@ -201,11 +201,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent", indexed: false)
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY", indexed: false)
-                // Singularized table name
+                
                 t.belongsTo("team", indexed: false)
-                // Raw plural table name
+                
                 t.belongsTo("people", indexed: false)
                 t.column("b")
             }
@@ -243,11 +243,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent").notNull()
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY").notNull()
-                // Singularized table name
+                
                 t.belongsTo("team").notNull()
-                // Raw plural table name
+                
                 t.belongsTo("people").notNull()
                 t.column("b")
             }
@@ -299,11 +299,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                // Singularized table name
+                
                 t.belongsTo("team", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                // Raw plural table name
+                
                 t.belongsTo("people", onDelete: .cascade, onUpdate: .setNull, deferred: true)
                 t.column("b")
             }
@@ -396,17 +396,17 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 t.primaryKey("primaryKey", .text)
             }
             
-            // Custom type
+            
             try db.create(table: "country") { t in
                 t.primaryKey("code", .init(rawValue: "CUSTOM TYPE"))
             }
             
-            // Plural table
+            
             try db.create(table: "teams") { t in
                 t.primaryKey("primaryKey", .integer)
             }
             
-            // Plural table
+            
             try db.create(table: "people") { t in
                 t.primaryKey("id", .integer)
             }
@@ -415,13 +415,13 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent")
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY")
-                // Singularized table name
+                
                 t.belongsTo("team")
-                // Raw plural table name
+                
                 t.belongsTo("people")
-                // Custom names
+                
                 t.belongsTo("customParent", inTable: "parent")
                 t.belongsTo("customCountry", inTable: "country")
                 t.belongsTo("customTeam", inTable: "teams")
@@ -479,17 +479,17 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 t.primaryKey("primaryKey", .text)
             }
             
-            // Custom type
+            
             try db.create(table: "country") { t in
                 t.primaryKey("code", .init(rawValue: "CUSTOM TYPE"))
             }
             
-            // Plural table
+            
             try db.create(table: "teams") { t in
                 t.primaryKey("primaryKey", .integer)
             }
             
-            // Plural table
+            
             try db.create(table: "people") { t in
                 t.primaryKey("id", .integer)
             }
@@ -498,11 +498,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child", options: .ifNotExists) { t in
                 t.column("a")
                 t.belongsTo("parent")
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY")
-                // Singularized table name
+                
                 t.belongsTo("team")
-                // Raw plural table name
+                
                 t.belongsTo("people")
                 t.column("e")
             }
@@ -541,17 +541,17 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 t.primaryKey("primaryKey", .text)
             }
             
-            // Custom type
+            
             try db.create(table: "country") { t in
                 t.primaryKey("code", .init(rawValue: "CUSTOM TYPE"))
             }
             
-            // Plural table
+            
             try db.create(table: "teams") { t in
                 t.primaryKey("primaryKey", .integer)
             }
             
-            // Plural table
+            
             try db.create(table: "people") { t in
                 t.primaryKey("id", .integer)
             }
@@ -560,11 +560,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent").unique()
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY").unique()
-                // Singularized table name
+                
                 t.belongsTo("team").unique()
-                // Raw plural table name
+                
                 t.belongsTo("people").unique()
                 t.column("e")
             }
@@ -589,17 +589,17 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 t.primaryKey("primaryKey", .text)
             }
             
-            // Custom type
+            
             try db.create(table: "country") { t in
                 t.primaryKey("code", .init(rawValue: "CUSTOM TYPE"))
             }
             
-            // Plural table
+            
             try db.create(table: "teams") { t in
                 t.primaryKey("primaryKey", .integer)
             }
             
-            // Plural table
+            
             try db.create(table: "people") { t in
                 t.primaryKey("id", .integer)
             }
@@ -608,11 +608,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent", indexed: false)
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY", indexed: false)
-                // Singularized table name
+                
                 t.belongsTo("team", indexed: false)
-                // Raw plural table name
+                
                 t.belongsTo("people", indexed: false)
                 t.column("e")
             }
@@ -637,17 +637,17 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 t.primaryKey("primaryKey", .text)
             }
             
-            // Custom type
+            
             try db.create(table: "country") { t in
                 t.primaryKey("code", .init(rawValue: "CUSTOM TYPE"))
             }
             
-            // Plural table
+            
             try db.create(table: "teams") { t in
                 t.primaryKey("primaryKey", .integer)
             }
             
-            // Plural table
+            
             try db.create(table: "people") { t in
                 t.primaryKey("id", .integer)
             }
@@ -656,11 +656,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent").notNull()
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY").notNull()
-                // Singularized table name
+                
                 t.belongsTo("team").notNull()
-                // Raw plural table name
+                
                 t.belongsTo("people").notNull()
                 t.column("e")
             }
@@ -699,17 +699,17 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 t.primaryKey("primaryKey", .text)
             }
             
-            // Custom type
+            
             try db.create(table: "country") { t in
                 t.primaryKey("code", .init(rawValue: "CUSTOM TYPE"))
             }
             
-            // Plural table
+            
             try db.create(table: "teams") { t in
                 t.primaryKey("primaryKey", .integer)
             }
             
-            // Plural table
+            
             try db.create(table: "people") { t in
                 t.primaryKey("id", .integer)
             }
@@ -718,11 +718,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                // Singularized table name
+                
                 t.belongsTo("team", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                // Raw plural table name
+                
                 t.belongsTo("people", onDelete: .cascade, onUpdate: .setNull, deferred: true)
                 t.column("e")
             }
@@ -885,8 +885,8 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
-                t.column("c") // No declared type
+                t.column("b", .init(rawValue: "CUSTOM TYPE")) 
+                t.column("c") 
                 t.primaryKey(["a", "b", "c"])
             }
             
@@ -897,7 +897,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 }
             }
             
-            // Plural table
+            
             try db.create(table: "teams") { t in
                 t.primaryKey {
                     t.column("top", .text)
@@ -905,7 +905,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 }
             }
             
-            // Plural table
+            
             try db.create(table: "people") { t in
                 t.primaryKey {
                     t.column("min", .text)
@@ -917,13 +917,13 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent")
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY")
-                // Singularized table name
+                
                 t.belongsTo("team")
-                // Raw plural table name
+                
                 t.belongsTo("people")
-                // Custom names
+                
                 t.belongsTo("customParent", inTable: "parent")
                 t.belongsTo("customCountry", inTable: "country")
                 t.belongsTo("customTeam", inTable: "teams")
@@ -997,8 +997,8 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
-                t.column("c") // No declared type
+                t.column("b", .init(rawValue: "CUSTOM TYPE")) 
+                t.column("c") 
                 t.primaryKey(["a", "b", "c"])
             }
             
@@ -1009,7 +1009,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 }
             }
             
-            // Plural table
+            
             try db.create(table: "teams") { t in
                 t.primaryKey {
                     t.column("top", .text)
@@ -1017,7 +1017,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 }
             }
             
-            // Plural table
+            
             try db.create(table: "people") { t in
                 t.primaryKey {
                     t.column("min", .text)
@@ -1029,11 +1029,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child", options: .ifNotExists) { t in
                 t.column("a")
                 t.belongsTo("parent")
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY")
-                // Singularized table name
+                
                 t.belongsTo("team")
-                // Raw plural table name
+                
                 t.belongsTo("people")
                 t.column("e")
             }
@@ -1079,8 +1079,8 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
-                t.column("c") // No declared type
+                t.column("b", .init(rawValue: "CUSTOM TYPE")) 
+                t.column("c") 
                 t.primaryKey(["a", "b", "c"])
             }
             
@@ -1091,7 +1091,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 }
             }
             
-            // Plural table
+            
             try db.create(table: "teams") { t in
                 t.primaryKey {
                     t.column("top", .text)
@@ -1099,7 +1099,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 }
             }
             
-            // Plural table
+            
             try db.create(table: "people") { t in
                 t.primaryKey {
                     t.column("min", .text)
@@ -1111,11 +1111,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent").unique()
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY").unique()
-                // Singularized table name
+                
                 t.belongsTo("team").unique()
-                // Raw plural table name
+                
                 t.belongsTo("people").unique()
                 t.column("e")
             }
@@ -1161,8 +1161,8 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
-                t.column("c") // No declared type
+                t.column("b", .init(rawValue: "CUSTOM TYPE")) 
+                t.column("c") 
                 t.primaryKey(["a", "b", "c"])
             }
             
@@ -1173,7 +1173,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 }
             }
             
-            // Plural table
+            
             try db.create(table: "teams") { t in
                 t.primaryKey {
                     t.column("top", .text)
@@ -1181,7 +1181,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 }
             }
             
-            // Plural table
+            
             try db.create(table: "people") { t in
                 t.primaryKey {
                     t.column("min", .text)
@@ -1193,11 +1193,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent", indexed: false)
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY", indexed: false)
-                // Singularized table name
+                
                 t.belongsTo("team", indexed: false)
-                // Raw plural table name
+                
                 t.belongsTo("people", indexed: false)
                 t.column("e")
             }
@@ -1229,8 +1229,8 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
-                t.column("c") // No declared type
+                t.column("b", .init(rawValue: "CUSTOM TYPE")) 
+                t.column("c") 
                 t.primaryKey(["a", "b", "c"])
             }
             
@@ -1241,7 +1241,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 }
             }
             
-            // Plural table
+            
             try db.create(table: "teams") { t in
                 t.primaryKey {
                     t.column("top", .text)
@@ -1249,7 +1249,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 }
             }
             
-            // Plural table
+            
             try db.create(table: "people") { t in
                 t.primaryKey {
                     t.column("min", .text)
@@ -1261,11 +1261,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent").notNull()
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY").notNull()
-                // Singularized table name
+                
                 t.belongsTo("team").notNull()
-                // Raw plural table name
+                
                 t.belongsTo("people").notNull()
                 t.column("e")
             }
@@ -1311,8 +1311,8 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
-                t.column("c") // No declared type
+                t.column("b", .init(rawValue: "CUSTOM TYPE")) 
+                t.column("c") 
                 t.primaryKey(["a", "b", "c"])
             }
             
@@ -1323,7 +1323,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 }
             }
             
-            // Plural table
+            
             try db.create(table: "teams") { t in
                 t.primaryKey {
                     t.column("top", .text)
@@ -1331,7 +1331,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 }
             }
             
-            // Plural table
+            
             try db.create(table: "people") { t in
                 t.primaryKey {
                     t.column("min", .text)
@@ -1343,11 +1343,11 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                // Modified case of table name
+                
                 t.belongsTo("COUNTRY", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                // Singularized table name
+                
                 t.belongsTo("team", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                // Raw plural table name
+                
                 t.belongsTo("people", onDelete: .cascade, onUpdate: .setNull, deferred: true)
                 t.column("e")
             }
@@ -1537,7 +1537,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
     func testTable_invalid_belongsTo_as_primary_key() throws {
         try makeDatabaseQueue().inDatabase { db in
             do {
-                // Invalid circular definition
+                
                 try db.create(table: "player") { t in
                     t.primaryKey {
                         t.belongsTo("player")

@@ -6,7 +6,7 @@ import SQLite
 
 private let expectedRowCount = 200_000
 
-/// Here we test the extraction of row values by column name.
+
 class FetchNamedValuesTests: XCTestCase {
     
     func testGRDB() throws {

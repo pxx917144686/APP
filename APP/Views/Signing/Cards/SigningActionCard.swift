@@ -48,7 +48,7 @@ struct SigningActionCard: SwiftUI.View {
                 .background {
                     RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
                         .fill(fillStyle)
-                        .shadow(color: canSign ? accent.opacity(0.35) : .clear, radius: 10, y: 5)
+                        .shadow(color: canSign ? accent.hdrGlow.opacity(0.35) : .clear, radius: 10, y: 5)
                 }
                 .overlay {
                     if !isEnabled {

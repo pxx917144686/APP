@@ -2,11 +2,11 @@ enum SQLColumnGenerator {
     case columnDefinition(ColumnDefinition)
     case columnLiteral(SQL)
     
-    /// - parameter tableName: The name of the table that contains
-    ///   the column.
-    /// - parameter primaryKeyColumns: A closure that returns the
-    ///   primary key columns in the table that contains the column. If
-    ///   the result is nil, the primary key is the hidden rowID.
+    
+    
+    
+    
+    
     func sql(
         _ db: Database,
         tableName: String,
@@ -92,17 +92,17 @@ enum SQLColumnGenerator {
         for constraint in column.foreignKeyConstraints {
             chunks.append("REFERENCES")
             if let column = constraint.destinationColumn {
-                // explicit referenced column names
+                
                 chunks.append("""
                     \(constraint.destinationTable.quotedDatabaseIdentifier)\
                     (\(column.quotedDatabaseIdentifier))
                     """)
             } else {
-                // implicit reference to primary key
+                
                 let pkColumns: [String]
                 
                 if constraint.destinationTable.lowercased() == tableName.lowercased() {
-                    // autoreference
+                    
                     let primaryKeyColumns = try primaryKeyColumns() ?? [.rowID]
                     pkColumns = primaryKeyColumns.map(\.name)
                 } else {

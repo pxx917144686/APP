@@ -52,7 +52,7 @@
 "color_customize_hint" = "Tryck på en färgruta för att öppna systemets färgväljare. Använd pipetten för att ta vilken färg som helst på skärmen.";
 "graphics" = "Grafik";
 "graphics_acceleration" = "Hårdvaruacceleration";
-"graphics_acceleration_hint" = "Bakgrunden renderas direkt med Metal, vilket minskar CPU-belastningen och gör animationer mjukare.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "Metal är inte tillgängligt på den här enheten.";
 "corner_style" = "Hörnradie";
 "shape" = "Form";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR-färg";
-"hdr_color_hint" = "Bakgrunden lyser starkare än vanligt vitt på HDR-skärmar (kräver hårdvaruacceleration)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "Aktuell skärm eller renderingsläge stöder inte HDR";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

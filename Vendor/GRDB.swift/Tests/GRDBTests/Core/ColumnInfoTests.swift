@@ -49,15 +49,15 @@ class ColumnInfoTests: GRDBTestCase {
             
             XCTAssertEqual(columns[3].name, "d")
             XCTAssertEqual(columns[3].isNotNull, false)
-            XCTAssertEqual(columns[3].type.uppercased(), "INT") // "int" or "INT" depending of SQLite version
-            XCTAssertEqual(columns[3].columnType?.rawValue.uppercased(), "INT") // "int" or "INT" depending of SQLite version
+            XCTAssertEqual(columns[3].type.uppercased(), "INT") 
+            XCTAssertEqual(columns[3].columnType?.rawValue.uppercased(), "INT") 
             XCTAssertEqual(columns[3].primaryKeyIndex, 0)
             XCTAssertEqual(columns[3].defaultValueSQL, "NULL")
             
             XCTAssertEqual(columns[4].name, "e")
             XCTAssertEqual(columns[4].isNotNull, true)
-            XCTAssertEqual(columns[4].type.uppercased(), "TEXT") // "Text" or "TEXT" depending of SQLite version
-            XCTAssertEqual(columns[4].columnType?.rawValue.uppercased(), "TEXT") // "Text" or "TEXT" depending of SQLite version
+            XCTAssertEqual(columns[4].type.uppercased(), "TEXT") 
+            XCTAssertEqual(columns[4].columnType?.rawValue.uppercased(), "TEXT") 
             XCTAssertEqual(columns[4].primaryKeyIndex, 0)
             XCTAssertEqual(columns[4].defaultValueSQL, "'foo'")
             
@@ -221,13 +221,13 @@ class ColumnInfoTests: GRDBTestCase {
             
             XCTAssertEqual(columns[3].name, "d")
             XCTAssertEqual(columns[3].isNotNull, false)
-            XCTAssertEqual(columns[3].type.uppercased(), "INT") // "int" or "INT" depending of SQLite version
+            XCTAssertEqual(columns[3].type.uppercased(), "INT") 
             XCTAssertEqual(columns[3].primaryKeyIndex, 0)
             XCTAssertNil(columns[3].defaultValueSQL)
             
             XCTAssertEqual(columns[4].name, "e")
             XCTAssertEqual(columns[3].isNotNull, false)
-            XCTAssertEqual(columns[4].type.uppercased(), "TEXT") // "Text" or "TEXT" depending of SQLite version
+            XCTAssertEqual(columns[4].type.uppercased(), "TEXT") 
             XCTAssertEqual(columns[4].primaryKeyIndex, 0)
             XCTAssertNil(columns[4].defaultValueSQL)
             
@@ -269,8 +269,8 @@ class ColumnInfoTests: GRDBTestCase {
         }
     }
 
-    // Regression test for https://github.com/groue/GRDB.swift/issues/1124
-    // See also https://sqlite.org/forum/forumpost/721da02ba2
+    
+    
     func testIssue1124() throws {
         class Observer: TransactionObserver {
             func observes(eventsOfKind eventKind: DatabaseEventKind) -> Bool { true }
@@ -318,8 +318,8 @@ class ColumnInfoTests: GRDBTestCase {
     
     func testSpecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
 
@@ -344,13 +344,13 @@ class ColumnInfoTests: GRDBTestCase {
         }
     }
     
-    // The `t` table in the attached database should never
-    // be found unless explicitly specified as it is after
-    // `main.t` in resolution order.
+    
+    
+    
     func testUnspecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         
@@ -372,8 +372,8 @@ class ColumnInfoTests: GRDBTestCase {
     
     func testUnspecifiedSchemaFindsAttachedDatabase() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         

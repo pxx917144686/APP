@@ -122,13 +122,13 @@ class MutablePersistableRecordPersistenceConflictPolicyTests: GRDBTestCase {
                 t.primaryKey("id", .integer)
             }
             
-            // Insert
+            
             var record = DefaultPolicy(id: nil)
             try record.insert(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("INSERT INTO \"records\""))
             XCTAssertEqual(record.id, 1)
             
-            // Update
+            
             record = DefaultPolicy(id: 1)
             try record.update(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("UPDATE \"records\""))
@@ -142,12 +142,12 @@ class MutablePersistableRecordPersistenceConflictPolicyTests: GRDBTestCase {
                 t.primaryKey("id", .integer)
             }
             
-            // Insert
+            
             var record = DefaultPolicy(id: nil)
             try record.insert(db, onConflict: .ignore)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("INSERT OR IGNORE INTO \"records\""))
             
-            // Update
+            
             record = DefaultPolicy(id: 1)
             try record.update(db, onConflict: .ignore)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("UPDATE OR IGNORE \"records\""))
@@ -161,13 +161,13 @@ class MutablePersistableRecordPersistenceConflictPolicyTests: GRDBTestCase {
                 t.primaryKey("id", .integer)
             }
             
-            // Insert
+            
             var record = MixedPolicy(id: nil)
             try record.insert(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("INSERT OR FAIL INTO \"records\""))
             XCTAssertEqual(record.id, 1)
             
-            // Update
+            
             record = MixedPolicy(id: 1)
             try record.update(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("UPDATE OR ROLLBACK \"records\""))
@@ -206,7 +206,7 @@ class MutablePersistableRecordPersistenceConflictPolicyTests: GRDBTestCase {
                 t.column("email", .text).unique()
             }
             
-            // Insert
+            
             var record = ReplacePolicy(id: nil, email: "arthur@example.com")
             try record.insert(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("INSERT OR REPLACE INTO \"records\""))
@@ -215,7 +215,7 @@ class MutablePersistableRecordPersistenceConflictPolicyTests: GRDBTestCase {
             XCTAssertEqual(observer.events[0].kind, .insert)
             XCTAssertEqual(observer.events[0].rowID, 1)
             
-            // Insert
+            
             record = ReplacePolicy(id: nil, email: "arthur@example.com")
             try record.insert(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("INSERT OR REPLACE INTO \"records\""))
@@ -225,7 +225,7 @@ class MutablePersistableRecordPersistenceConflictPolicyTests: GRDBTestCase {
             XCTAssertEqual(observer.events[0].kind, .insert)
             XCTAssertEqual(observer.events[0].rowID, 2)
             
-            // Update
+            
             record = ReplacePolicy(id: 2, email: "arthur@example.com")
             try record.update(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("UPDATE OR REPLACE \"records\""))
@@ -233,7 +233,7 @@ class MutablePersistableRecordPersistenceConflictPolicyTests: GRDBTestCase {
             XCTAssertEqual(observer.events[0].kind, .update)
             XCTAssertEqual(observer.events[0].rowID, 2)
             
-            // Update which replaces
+            
             record = ReplacePolicy(id: 3, email: "barbara@example.com")
             try record.insert(db)
             XCTAssertTrue(try ReplacePolicy.fetchCount(db) == 2)
@@ -257,13 +257,13 @@ class MutablePersistableRecordPersistenceConflictPolicyTests: GRDBTestCase {
                 t.primaryKey("id", .integer)
             }
             
-            // Insert
+            
             var record = IgnorePolicy(id: nil)
             try record.insert(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("INSERT OR IGNORE INTO \"records\""))
             XCTAssertEqual(record.id, 1)
             
-            // Update
+            
             record = IgnorePolicy(id: 1)
             try record.update(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("UPDATE OR IGNORE \"records\""))
@@ -277,13 +277,13 @@ class MutablePersistableRecordPersistenceConflictPolicyTests: GRDBTestCase {
                 t.primaryKey("id", .integer)
             }
             
-            // Insert
+            
             var record = FailPolicy(id: nil)
             try record.insert(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("INSERT OR FAIL INTO \"records\""))
             XCTAssertEqual(record.id, 1)
             
-            // Update
+            
             record = FailPolicy(id: 1)
             try record.update(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("UPDATE OR FAIL \"records\""))
@@ -297,13 +297,13 @@ class MutablePersistableRecordPersistenceConflictPolicyTests: GRDBTestCase {
                 t.primaryKey("id", .integer)
             }
             
-            // Insert
+            
             var record = AbortPolicy(id: nil)
             try record.insert(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("INSERT INTO \"records\""))
             XCTAssertEqual(record.id, 1)
             
-            // Update
+            
             record = AbortPolicy(id: 1)
             try record.update(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("UPDATE \"records\""))
@@ -317,13 +317,13 @@ class MutablePersistableRecordPersistenceConflictPolicyTests: GRDBTestCase {
                 t.primaryKey("id", .integer)
             }
             
-            // Insert
+            
             var record = RollbackPolicy(id: nil)
             try record.insert(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("INSERT OR ROLLBACK INTO \"records\""))
             XCTAssertEqual(record.id, 1)
             
-            // Update
+            
             record = RollbackPolicy(id: 1)
             try record.update(db)
             XCTAssertTrue(self.lastSQLQuery!.hasPrefix("UPDATE OR ROLLBACK \"records\""))

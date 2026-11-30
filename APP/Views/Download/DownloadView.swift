@@ -900,7 +900,7 @@ struct DownloadView: SwiftUI.View {
 
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject private var globalInstallManager: GlobalInstallationManager
-    @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
+    @SwiftUI.Environment(TabBarStyleManager.self) private var tabBarStyleManager
 
     @StateObject private var decryptCoordinator = DecryptCoordinator.shared
 
@@ -1008,7 +1008,7 @@ struct DownloadView: SwiftUI.View {
             NavigationStack {
                 DecryptView()
                     .environmentObject(themeManager)
-                    .environmentObject(tabBarStyleManager)
+                    .environment(tabBarStyleManager)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
                             Button("close".localized) {
@@ -1211,7 +1211,7 @@ struct DownloadView: SwiftUI.View {
                             lineWidth: 2
                         )
                 )
-                .shadow(color: themeManager.accentColor.opacity(0.35), radius: 14, x: 0, y: 8)
+                .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.35), radius: 14, x: 0, y: 8)
 
                 if badge > 0 {
                     Text(badge > 99 ? "99+" : "\(badge)")
@@ -1293,7 +1293,7 @@ struct DownloadView: SwiftUI.View {
                         )
                     )
                 )
-                .shadow(color: themeManager.accentColor.opacity(0.45), radius: 6, x: 0, y: 2)
+                .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.45), radius: 6, x: 0, y: 2)
                 .padding(.trailing, 7)
         }
     }
@@ -1401,16 +1401,9 @@ struct DownloadView: SwiftUI.View {
                     }
                 }
             }
-            .background(
-                GeometryReader { geometry in
-                    Color.clear
-                        .preference(key: DownloadScrollOffsetPreferenceKey.self, value: geometry.frame(in: .named("downloadScroll")).origin.y)
-                }
-            )
-            .onPreferenceChange(DownloadScrollOffsetPreferenceKey.self) { value in
-                scrollTracker.update(offset: value)
-            }
+            .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "downloadScroll"))
         }
+        .modifier(ScrollOffsetObserver(tracker: scrollTracker))
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Color.clear)
@@ -1489,12 +1482,6 @@ struct DownloadView: SwiftUI.View {
 
 }
 
-struct DownloadScrollOffsetPreferenceKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
-    }
-}
 
 struct DownloadCardView: SwiftUI.View {
     @ObservedObject var request: DownloadRequest
@@ -1669,6 +1656,7 @@ struct DownloadCardView: SwiftUI.View {
             HStack(spacing: 7) {
                 Image(systemName: decryptOutcome == .completed ? "checkmark.shield.fill" : "lock.open.fill")
                     .font(.system(size: 11, weight: .bold))
+                    .symbolSwapTransition()
                     .foregroundStyle(decryptOutcome == .completed ? Color.green : themeManager.accentColor)
 
                 Text("dc_console_title".localized)
@@ -1847,26 +1835,18 @@ struct DownloadCardView: SwiftUI.View {
 
     private var appIconView: some SwiftUI.View {
         Group {
-            if let iconURL = resolvedIconURL, let url = URL(string: iconURL), url.isFileURL,
-               let image = UIImage(contentsOfFile: url.path) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 52, height: 52)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(themeManager.subtleFill(0.08), lineWidth: 0.5)
-                    )
-            } else if let iconURL = resolvedIconURL, let url = URL(string: iconURL) {
+            if let iconURL = resolvedIconURL, let url = URL(string: iconURL) {
                 ResourceImage(
                     url: url,
                     pointSize: CGSize(width: 52, height: 52),
-                    contentMode: .fill,
-                    cornerRadius: 12,
-                    showsBorder: true
+                    contentMode: .fill
                 )
                 .frame(width: 52, height: 52)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(themeManager.subtleFill(0.08), lineWidth: 0.5)
+                )
             } else {
                 RoundedRectangle(cornerRadius: 12)
                     .fill(themeManager.fillSecondary)
@@ -1937,6 +1917,7 @@ struct DownloadCardView: SwiftUI.View {
                       ? "xmark.circle.fill"
                       : (decryptedURL != nil ? "checkmark.circle.fill" : "lock.open.fill"))
                     .font(.system(size: 12, weight: .bold))
+                    .symbolSwapTransition()
 
                 Text(isDecrypting ? "dc_cancel".localized : "dc_action".localized)
                     .font(.app(size: 13, weight: .bold))
@@ -2175,7 +2156,7 @@ struct DownloadCardView: SwiftUI.View {
                         )
                     )
                     .clipShape(Capsule())
-                    .shadow(color: themeManager.accentColor.opacity(0.4), radius: 6, x: 0, y: 3)
+                    .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.4), radius: 6, x: 0, y: 3)
                     .opacity(isInstalling ? 0.85 : 1.0)
                 }
                 .buttonStyle(ScaleButtonStyle())

@@ -1,5 +1,5 @@
-// Fixits for changes introduced by GRDB 7.0.0
-// swiftlint:disable all
+
+
 
 extension Configuration {
     @available(*, unavailable, message: "The default transaction kind is now automatically managed.")
@@ -17,4 +17,4 @@ extension DatabasePool {
     public func concurrentRead<T>(_ value: @escaping (Database) throws -> T) -> DatabaseFuture<T> { preconditionFailure() }
 }
 
-// swiftlint:enable all
+

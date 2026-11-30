@@ -20,7 +20,7 @@ private struct Item {
     var i9: Int
 }
 
-// GRDB support
+
 extension Item: FetchableRecord, TableRecord {
     init(row: GRDB.Row) {
         i0 = row["i0"]
@@ -36,14 +36,14 @@ extension Item: FetchableRecord, TableRecord {
     }
 }
 
-/// Here we test the extraction of a plain Swift struct
+
 class FetchRecordStructTests: XCTestCase {
 
     func testSQLite() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         var connection: OpaquePointer? = nil
-        sqlite3_open_v2(url.path, &connection, 0x00000004 /*SQLITE_OPEN_CREATE*/ | 0x00000002 /*SQLITE_OPEN_READWRITE*/, nil)
+        sqlite3_open_v2(url.path, &connection, 0x00000004  | 0x00000002 , nil)
         
         measure {
             var statement: OpaquePointer? = nil
@@ -64,9 +64,9 @@ class FetchRecordStructTests: XCTestCase {
             var items = [Item]()
             loop: while true {
                 switch sqlite3_step(statement) {
-                case 101 /*SQLITE_DONE*/:
+                case 101 :
                     break loop
-                case 100 /*SQLITE_ROW*/:
+                case 100 :
                     let item = Item(
                         i0: Int(sqlite3_column_int64(statement, index0)),
                         i1: Int(sqlite3_column_int64(statement, index1)),
@@ -114,7 +114,7 @@ class FetchRecordStructTests: XCTestCase {
     
     #if GRDB_COMPARE
     func testFMDB() throws {
-        // Here we test the loading of an array of Records.
+        
         
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)

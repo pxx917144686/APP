@@ -1,4 +1,5 @@
 // swift-tools-version:4.2
+
 import PackageDescription
 
 #if canImport(Compression)

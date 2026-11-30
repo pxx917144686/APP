@@ -1,17 +1,17 @@
-//: To run this playground:
-//:
-//: - Open GRDB.xcworkspace
-//: - Select the GRDB scheme: menu Product > Scheme > GRDB
-//: - Build: menu Product > Build
-//: - Select the playground in the Playgrounds Group
-//: - Run the playground
+
+
+
+
+
+
+
 
 import GRDB
 
 
-// Create the database
 
-let dbQueue = try DatabaseQueue()   // Memory database
+
+let dbQueue = try DatabaseQueue()   
 var migrator = DatabaseMigrator()
 migrator.registerMigration("createPerson") { db in
     try db.create(table: "person") { t in
@@ -29,7 +29,7 @@ migrator.registerMigration("createPet") { db in
 try! migrator.migrate(dbQueue)
 
 
-//
+
 
 class TableChangeObserver : NSObject, TransactionObserver {
     private var changedTableNames: Set<String> = []
@@ -54,7 +54,7 @@ let observer = TableChangeObserver()
 dbQueue.add(transactionObserver: observer)
 
 
-//
+
 
 print("-- Changes without transaction")
 try dbQueue.inDatabase { db in

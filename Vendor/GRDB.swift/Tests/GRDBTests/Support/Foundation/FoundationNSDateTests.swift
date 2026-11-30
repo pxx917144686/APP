@@ -36,7 +36,7 @@ class FoundationNSDateTests : GRDBTestCase {
             
             do {
                 let date = try NSDate.fetchOne(db, sql: "SELECT creationDate FROM dates")!
-                // All components must be preserved, but nanosecond since ISO-8601 stores milliseconds.
+                
                 XCTAssertEqual(calendar.component(.year, from: date as Date), dateComponents.year)
                 XCTAssertEqual(calendar.component(.month, from: date as Date), dateComponents.month)
                 XCTAssertEqual(calendar.component(.day, from: date as Date), dateComponents.day)
@@ -156,7 +156,7 @@ class FoundationNSDateTests : GRDBTestCase {
             XCTAssertEqual(calendar.component(.hour, from: date as Date), 1)
             XCTAssertEqual(calendar.component(.minute, from: date as Date), 2)
             XCTAssertEqual(calendar.component(.second, from: date as Date), 3)
-            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date as Date) - 4_000_000) < 10)  // We actually get 4_000_008. Some precision is lost during the NSDateComponents -> NSDate conversion. Not a big deal.
+            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date as Date) - 4_000_000) < 10)  
         }
     }
 
@@ -236,7 +236,7 @@ class FoundationNSDateTests : GRDBTestCase {
             XCTAssertEqual(calendar.component(.hour, from: date as Date), 1)
             XCTAssertEqual(calendar.component(.minute, from: date as Date), 2)
             XCTAssertEqual(calendar.component(.second, from: date as Date), 3)
-            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date as Date) - 4_000_000) < 10)  // We actually get 4_000_008. Some precision is lost during the NSDateComponents -> NSDate conversion. Not a big deal.
+            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date as Date) - 4_000_000) < 10)  
         }
     }
 }

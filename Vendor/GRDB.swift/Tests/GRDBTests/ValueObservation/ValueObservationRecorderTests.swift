@@ -3,7 +3,7 @@ import Dispatch
 import XCTest
 
 class ValueObservationRecorderTests: FailureTestCase {
-    // MARK: - NextOne
+    
     
     func testNextOneSuccess() throws {
         do {
@@ -128,7 +128,7 @@ class ValueObservationRecorderTests: FailureTestCase {
         }
     }
     
-    // MARK: - NextOne Inverted
+    
     
     func testNextOneInvertedSuccess() throws {
         do {
@@ -225,7 +225,7 @@ class ValueObservationRecorderTests: FailureTestCase {
         }
     }
     
-    // MARK: - Next
+    
     
     func testNextSuccess() throws {
         do {
@@ -335,7 +335,7 @@ class ValueObservationRecorderTests: FailureTestCase {
         } catch ValueRecordingError.notEnoughValues { }
     }
     
-    // MARK: - Prefix(maxLength)
+    
     
     func testPrefixMaxLengthSuccess() throws {
         struct CustomError: Error { }
@@ -433,7 +433,7 @@ class ValueObservationRecorderTests: FailureTestCase {
         }
     }
     
-    // MARK: - Prefix(maxLength) Inverted
+    
     
     func testPrefixMaxLengthInvertedSuccess() throws {
         do {
@@ -523,7 +523,7 @@ class ValueObservationRecorderTests: FailureTestCase {
         }
     }
     
-    // MARK: - Prefix(maxLength)
+    
     
     func testPrefixUntilSuccess() throws {
         struct CustomError: Error { }
@@ -613,7 +613,7 @@ class ValueObservationRecorderTests: FailureTestCase {
         }
     }
     
-    // MARK: - Failure
+    
     
     func testFailureSuccess() throws {
         struct CustomError: Error { }
@@ -675,7 +675,7 @@ class ValueObservationRecorderTests: FailureTestCase {
         } catch ValueRecordingError.notFailed { }
     }
     
-    // MARK: - assertValueObservationRecordingMatch
+    
     
     func testAssertValueObservationRecordingMatch() {
         do {

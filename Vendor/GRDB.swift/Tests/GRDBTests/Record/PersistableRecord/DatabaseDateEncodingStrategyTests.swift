@@ -104,7 +104,7 @@ class DatabaseDateEncodingStrategyTests: GRDBTestCase {
     }
 }
 
-// MARK: - deferredToDate
+
 
 extension DatabaseDateEncodingStrategyTests {
     func testDeferredToDate() throws {
@@ -119,7 +119,7 @@ extension DatabaseDateEncodingStrategyTests {
     }
 }
 
-// MARK: - timeIntervalSinceReferenceDate
+
 
 extension DatabaseDateEncodingStrategyTests {
     func testTimeIntervalSinceReferenceDate() throws {
@@ -134,7 +134,7 @@ extension DatabaseDateEncodingStrategyTests {
     }
 }
 
-// MARK: - timeIntervalSince1970
+
 
 extension DatabaseDateEncodingStrategyTests {
     func testTimeIntervalSince1970() throws {
@@ -149,7 +149,7 @@ extension DatabaseDateEncodingStrategyTests {
     }
 }
 
-// MARK: - secondsSince1970
+
 
 extension DatabaseDateEncodingStrategyTests {
     func testSecondsSince1970() throws {
@@ -164,7 +164,7 @@ extension DatabaseDateEncodingStrategyTests {
     }
 }
 
-// MARK: - millisecondsSince1970
+
 
 extension DatabaseDateEncodingStrategyTests {
     func testMillisecondsSince1970() throws {
@@ -179,7 +179,7 @@ extension DatabaseDateEncodingStrategyTests {
     }
 }
 
-// MARK: - iso8601(ISO8601DateFormatter)
+
 
 extension DatabaseDateEncodingStrategyTests {
     func testIso8601() throws {
@@ -194,7 +194,7 @@ extension DatabaseDateEncodingStrategyTests {
     }
 }
 
-// MARK: - formatted(DateFormatter)
+
 
 extension DatabaseDateEncodingStrategyTests {
     func testFormatted() throws {
@@ -209,7 +209,7 @@ extension DatabaseDateEncodingStrategyTests {
     }
 }
 
-// MARK: - custom((Date) -> DatabaseValueConvertible?)
+
 
 extension DatabaseDateEncodingStrategyTests {
     func testCustom() throws {
@@ -224,7 +224,7 @@ extension DatabaseDateEncodingStrategyTests {
     }
 }
 
-// MARK: - Filter
+
 
 extension DatabaseDateEncodingStrategyTests {
     func testFilterKey() throws {
@@ -372,7 +372,7 @@ extension DatabaseDateEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalDate<StrategyDeferredToDate>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery) 
             }
             
             do {
@@ -392,7 +392,7 @@ extension DatabaseDateEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalDate<StrategyTimeIntervalSinceReferenceDate>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery) 
             }
             
             do {

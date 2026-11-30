@@ -1,4 +1,4 @@
-// MARK: - Delete Callbacks
+
 
 extension MutablePersistableRecord {
     @inline(__always)
@@ -16,16 +16,16 @@ extension MutablePersistableRecord {
     public func didDelete(deleted: Bool) { }
 }
 
-// MARK: - Delete
+
 
 extension MutablePersistableRecord {
-    /// Executes a DELETE statement.
-    ///
-    /// - parameter db: A database connection.
-    /// - returns: Whether a database row was deleted.
-    /// - throws: A ``DatabaseError`` whenever an SQLite error occurs.
+    
+    
+    
+    
+    
     @discardableResult
-    @inlinable // allow specialization so that empty callbacks are removed
+    @inlinable 
     public func delete(_ db: Database) throws -> Bool {
         try willDelete(db)
         
@@ -43,14 +43,14 @@ extension MutablePersistableRecord {
     }
 }
 
-// MARK: - Internals
+
 
 extension MutablePersistableRecord {
-    /// Executes an `DELETE` statement, and DOES NOT run deletion callbacks.
+    
     @usableFromInline
     func deleteWithoutCallbacks(_ db: Database) throws -> Bool {
         guard let statement = try DAO(db, self).deleteStatement() else {
-            // Nil primary key
+            
             return false
         }
         var changesCount = 0

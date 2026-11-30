@@ -1,12 +1,12 @@
-//
-//  Entry.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 #if canImport(CoreFoundation)
@@ -16,18 +16,18 @@ import CoreFoundation
 import Android
 #endif
 
-/// A value that represents a file, a directory or a symbolic link within a ZIP `Archive`.
-///
-/// You can retrieve instances of `Entry` from an `Archive` via subscripting or iteration.
-/// Entries are identified by their `path`.
+
+
+
+
 public struct Entry: Equatable {
-    /// The type of an `Entry` in a ZIP `Archive`.
+    
     public enum EntryType: Int {
-        /// Indicates a regular file.
+        
         case file
-        /// Indicates a directory.
+        
         case directory
-        /// Indicates a symbolic link.
+        
         case symlink
 
         init(mode: mode_t) {
@@ -71,16 +71,16 @@ public struct Entry: Equatable {
         let data: Data
         let dataDescriptorSignature = UInt32(dataDescriptorStructSignature)
         let crc32: UInt32
-        // For normal archives, the compressed and uncompressed sizes are 4 bytes each.
-        // For ZIP64 format archives, the compressed and uncompressed sizes are 8 bytes each.
+        
+        
         let compressedSize: T
         let uncompressedSize: T
-        /// Indicates whether the descriptor starts with the optional signature.
+        
         let hasSignature: Bool
         static var memoryLengthOfSize: Int { MemoryLayout<T>.size }
-        /// The size of a descriptor with a signature.
+        
         static var size: Int { memoryLengthOfSize * 2 + 8 }
-        /// The size of the receiver in the archive.
+        
         var encodedSize: Int { self.hasSignature ? Self.size : Self.size - MemoryLayout<UInt32>.size }
     }
 
@@ -115,38 +115,38 @@ public struct Entry: Equatable {
         var usesUTF8PathEncoding: Bool { return (self.generalPurposeBitFlag & (1 << 11 )) != 0 }
         var isEncrypted: Bool { return (self.generalPurposeBitFlag & (1 << 0)) != 0 }
         var isZIP64: Bool {
-            // If ZIP64 extended information is existing, try to treat cd as ZIP64 format
-            // even if the version needed to extract is lower than 4.5
+            
+            
             return UInt8(truncatingIfNeeded: self.versionNeededToExtract) >= 45 || zip64ExtendedInformation != nil
         }
     }
-    /// Returns the `path` of the receiver within a ZIP `Archive` using a given encoding.
-    ///
-    /// - Parameters:
-    ///   - encoding: `String.Encoding`
+    
+    
+    
+    
     public func path(using encoding: String.Encoding) -> String {
         return String(pathData: self.centralDirectoryStructure.fileNameData, encoding: encoding)
     }
-    /// The `path` of the receiver within a ZIP `Archive`.
-    ///
-    /// Uses the encoding indicated by the header, defaulting to code page 437.
-    /// To apply an archive's explicit path encoding, call `path(using:)` with that encoding.
+    
+    
+    
+    
     public var path: String {
         let encoding = self.centralDirectoryStructure.usesUTF8PathEncoding ? String.Encoding.utf8 : .codepage437
         return self.path(using: encoding)
     }
-    /// The file attributes of the receiver as key/value pairs.
-    ///
-    /// Contains the modification date and file permissions.
+    
+    
+    
     public var fileAttributes: [FileAttributeKey: Any] {
         return FileManager.attributes(from: self)
     }
-    /// The `CRC32` checksum of the receiver.
-    ///
-    /// - Note: Always returns `0` for entries of type `EntryType.directory`.
+    
+    
+    
     public var checksum: CRC32 {
-        // Some writers only store the checksum in the data descriptor. A descriptor whose sizes differ from
-        // the central directory was not read from its actual position or is wrong, so its checksum is ignored.
+        
+        
         let centralDirectoryStructure = self.centralDirectoryStructure
         if centralDirectoryStructure.usesDataDescriptor {
             if let descriptor = self.zip64DataDescriptor, descriptor.matchesSizes(of: centralDirectoryStructure) {
@@ -158,22 +158,22 @@ public struct Entry: Equatable {
         }
         return centralDirectoryStructure.crc32
     }
-    /// The `EntryType` of the receiver.
+    
     public var type: EntryType {
-        // OS Type is stored in the upper byte of versionMadeBy
+        
         let osTypeRaw = self.centralDirectoryStructure.versionMadeBy >> 8
         let osType = OSType(rawValue: UInt(osTypeRaw)) ?? .unused
         var isDirectory = self.path.hasSuffix("/")
         switch osType {
         case .unix, .osx:
-            // Use truncatingIfNeeded for safer conversion across platforms
+            
             let modeValue = UInt16(truncatingIfNeeded: self.centralDirectoryStructure.externalFileAttributes >> 16)
             let mode = mode_t(modeValue) & S_IFMT
             switch mode {
             case S_IFREG:
-                // Some libraries incorrectly mark directories as S_IFREG.
-                // If the path has a trailing "/", it takes precedence over file type flags
-                // and must be treated as a directory.
+                
+                
+                
                 return isDirectory ? .directory : .file
             case S_IFDIR:
                 return .directory
@@ -184,43 +184,43 @@ public struct Entry: Equatable {
             }
         case .msdos:
             isDirectory = isDirectory || ((centralDirectoryStructure.externalFileAttributes >> 4) == 0x01)
-            fallthrough // For all other OSes we can only guess based on the directory suffix char
+            fallthrough 
         default: return isDirectory ? .directory : .file
         }
     }
-    /// Indicates whether or not the receiver is compressed.
+    
     public var isCompressed: Bool {
         self.localFileHeader.compressionMethod != CompressionMethod.none.rawValue
     }
-    /// The size of the receiver's compressed data.
-    ///
-    /// It is the size that the central directory states. A data descriptor or local file header that
-    /// states another size is ignored. Uncompressed entries are read by this size as well.
+    
+    
+    
+    
     public var compressedSize: UInt64 {
         return self.centralDirectoryStructure.effectiveCompressedSize
     }
-    /// The size of the receiver's uncompressed data.
-    ///
-    /// It is the size that the central directory states. A data descriptor or local file header that
-    /// states another size is ignored.
+    
+    
+    
+    
     public var uncompressedSize: UInt64 {
         return self.centralDirectoryStructure.effectiveUncompressedSize
     }
-    /// The number of bytes that reading the receiver delivers.
+    
     var readSize: UInt64 {
         return self.isCompressed ? self.uncompressedSize : self.compressedSize
     }
-    /// The combined size of the local header, the data and the optional data descriptor.
+    
     var localSize: UInt64 {
         let localFileHeader = self.localFileHeader
         var extraDataLength = Int(localFileHeader.fileNameLength)
         extraDataLength += Int(localFileHeader.extraFieldLength)
         var size = UInt64(LocalFileHeader.size + extraDataLength)
         let dataSize = self.compressedSize
-        // `dataSize` can't be trusted. Saturate, so that callers can reject sizes that exceed `Int64.max`.
+        
         guard dataSize <= Int64.max else { return .max }
         size += dataSize
-        // At most one of the descriptors is set. A ZIP64 entry can have a data descriptor with 4 byte sizes.
+        
         if let zip64DataDescriptor = self.zip64DataDescriptor {
             size += UInt64(zip64DataDescriptor.encodedSize)
         } else if let dataDescriptor = self.dataDescriptor {
@@ -251,7 +251,7 @@ public struct Entry: Equatable {
           localFileHeader: LocalFileHeader,
           dataDescriptor: DefaultDataDescriptor? = nil,
           zip64DataDescriptor: ZIP64DataDescriptor? = nil) {
-        // We currently don't support encrypted archives
+        
         guard !centralDirectoryStructure.isEncrypted else { return nil }
         self.centralDirectoryStructure = centralDirectoryStructure
         self.localFileHeader = localFileHeader
@@ -289,32 +289,32 @@ extension Entry.CentralDirectoryStructure {
         }
     }
 
-    /// Creates a copy of `centralDirectoryStructure` for an entry that has been moved to `updatedOffset`.
-    ///
-    /// Existing ZIP64 extended information is replaced or removed, depending on which fields of the
-    /// updated structure contain a ZIP64 placeholder. All other extra fields are preserved.
-    /// Returns `nil` if the updated extra fields exceed the maximum extra field length.
+    
+    
+    
+    
+    
     init?(centralDirectoryStructure: Entry.CentralDirectoryStructure, updatedOffset: UInt64) {
         let relativeOffset = updatedOffset < maxOffsetOfLocalFileHeader ? UInt32(updatedOffset) : UInt32.max
         var versionNeededToExtract = centralDirectoryStructure.versionNeededToExtract
         var extraFieldData = centralDirectoryStructure.extraFieldData
         let existingInfo = centralDirectoryStructure.zip64ExtendedInformation
-        // An entry without ZIP64 extended information needs it, if it has been moved behind the maximum offset.
-        // The remaining entries are written in the order of the central directory, so offsets can also increase.
+        
+        
         if existingInfo != nil || relativeOffset == .max {
-            // ZIP64 extended information that is no longer needed is removed.
+            
             let zip64FieldData = centralDirectoryStructure.zip64FieldData(forOffset: updatedOffset,
                                                                           usingPlaceholder: relativeOffset == .max)
-            // ZIP64 extended information requires version 4.5. An entry with a data descriptor also stays marked
-            // as ZIP64 if its ZIP64 extended information is removed. Otherwise its data descriptor would be read
-            // with a different size. Only the lower byte holds the version.
+            
+            
+            
             let needsZIP64Version = zip64FieldData != nil || centralDirectoryStructure.usesDataDescriptor
             if needsZIP64Version,
                UInt8(truncatingIfNeeded: versionNeededToExtract) < UInt8(Archive.Version.v45.rawValue) {
                 versionNeededToExtract = (versionNeededToExtract & 0xff00) | Archive.Version.v45.rawValue
             }
-            // New ZIP64 extended information precedes the existing extra fields. Data that follows the last
-            // well-formed extra field stays at the end that way.
+            
+            
             if existingInfo != nil {
                 extraFieldData = Entry.ZIP64ExtendedInformation
                     .extraFieldData(replacingZIP64FieldIn: extraFieldData, with: zip64FieldData)
@@ -324,8 +324,8 @@ extension Entry.CentralDirectoryStructure {
         }
         guard extraFieldData.count <= Int(UInt16.max) else { return nil }
         self.extraFieldData = extraFieldData
-        // The version is never lowered. It can also be required by other features of the entry,
-        // like a ZIP64 data descriptor or its compression method.
+        
+        
         self.versionNeededToExtract = versionNeededToExtract
         self.extraFieldLength = UInt16(extraFieldData.count)
         self.relativeOffsetOfLocalHeader = relativeOffset
@@ -353,12 +353,12 @@ extension Entry.CentralDirectoryStructure {
 
 extension Entry.CentralDirectoryStructure {
 
-    /// Returns the ZIP64 extended information field of the receiver for an updated offset.
-    ///
-    /// - Returns: The serialized field or `nil` if the receiver doesn't need ZIP64 extended information.
+    
+    
+    
     func zip64FieldData(forOffset offset: UInt64, usingPlaceholder: Bool) -> Data? {
         let existingInfo = self.zip64ExtendedInformation
-        // The sizes and the disk number are unchanged. Only the placeholder of the offset can change.
+        
         var fields = existingInfo == nil ? [] : self.validFields.filter { $0 != .relativeOffsetOfLocalHeader }
         if usingPlaceholder { fields.append(.relativeOffsetOfLocalHeader) }
         guard fields.isEmpty == false else { return nil }

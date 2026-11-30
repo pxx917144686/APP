@@ -2,7 +2,7 @@
 #include <mach/mach.h>
 #include "getThreadsCount.h"
 
-// https://stackoverflow.com/a/21571172/525656
+
 int getThreadsCount(void) {
     thread_array_t threadList;
     mach_msg_type_number_t threadCount;

@@ -9,16 +9,16 @@ class PrefixCursorTests: GRDBTestCase {
         do {
             let base = AnyCursor([1, 2, 3, 4, 5])
             let cursor = base.prefix(0)
-            XCTAssertTrue(try cursor.next() == nil) // end
-            XCTAssertTrue(try cursor.next() == nil) // past the end
+            XCTAssertTrue(try cursor.next() == nil) 
+            XCTAssertTrue(try cursor.next() == nil) 
         }
         do {
             let base = AnyCursor([1, 2, 3, 4, 5])
             let cursor = base.prefix(2)
             try XCTAssertEqual(cursor.next()!, 1)
             try XCTAssertEqual(cursor.next()!, 2)
-            XCTAssertTrue(try cursor.next() == nil) // end
-            XCTAssertTrue(try cursor.next() == nil) // past the end
+            XCTAssertTrue(try cursor.next() == nil) 
+            XCTAssertTrue(try cursor.next() == nil) 
         }
         do {
             let base = AnyCursor([1, 2, 3, 4, 5])
@@ -28,8 +28,8 @@ class PrefixCursorTests: GRDBTestCase {
             try XCTAssertEqual(cursor.next()!, 3)
             try XCTAssertEqual(cursor.next()!, 4)
             try XCTAssertEqual(cursor.next()!, 5)
-            XCTAssertTrue(try cursor.next() == nil) // end
-            XCTAssertTrue(try cursor.next() == nil) // past the end
+            XCTAssertTrue(try cursor.next() == nil) 
+            XCTAssertTrue(try cursor.next() == nil) 
         }
     }
     
@@ -57,7 +57,7 @@ class PrefixCursorTests: GRDBTestCase {
         let base = AnyCursor([1, 2, 3, 4, 5])
         let cursor = base.prefix(2).prefix(1)
         try XCTAssertEqual(cursor.next()!, 1)
-        XCTAssertTrue(try cursor.next() == nil) // end
-        XCTAssertTrue(try cursor.next() == nil) // past the end
+        XCTAssertTrue(try cursor.next() == nil) 
+        XCTAssertTrue(try cursor.next() == nil) 
     }
 }

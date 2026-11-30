@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 struct UpdateSheet: View {
-    @ObservedObject var checker: UpdateChecker
+    var checker: UpdateChecker
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.dismiss) private var dismiss
     @StateObject private var downloader = UpdateDownloader()

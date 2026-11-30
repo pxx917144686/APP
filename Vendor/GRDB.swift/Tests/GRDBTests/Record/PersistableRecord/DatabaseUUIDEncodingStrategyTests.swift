@@ -71,7 +71,7 @@ class DatabaseUUIDEncodingStrategyTests: GRDBTestCase {
     }
 }
 
-// MARK: - deferredToUUID
+
 
 extension DatabaseUUIDEncodingStrategyTests {
     func testDeferredToUUID() throws {
@@ -84,7 +84,7 @@ extension DatabaseUUIDEncodingStrategyTests {
     }
 }
 
-// MARK: - UppercaseString
+
 
 extension DatabaseUUIDEncodingStrategyTests {
     func testUppercaseString() throws {
@@ -104,11 +104,11 @@ extension DatabaseUUIDEncodingStrategyTests {
         try test(
             strategy: StrategyUppercaseString.self,
             encodesUUID: uuid,
-            as: uuid.uuidString.uppercased()) // Assert stable casing
+            as: uuid.uuidString.uppercased()) 
     }
 }
 
-// MARK: - LowercaseString
+
 
 extension DatabaseUUIDEncodingStrategyTests {
     func testLowercaseString() throws {
@@ -128,11 +128,11 @@ extension DatabaseUUIDEncodingStrategyTests {
         try test(
             strategy: StrategyLowercaseString.self,
             encodesUUID: uuid,
-            as: uuid.uuidString.lowercased()) // Assert stable casing
+            as: uuid.uuidString.lowercased()) 
     }
 }
 
-// MARK: - Filter
+
 
 extension DatabaseUUIDEncodingStrategyTests {
     func testFilterKey() throws {
@@ -355,7 +355,7 @@ extension DatabaseUUIDEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalUUID<StrategyDeferredToUUID>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery) 
             }
             
             do {
@@ -375,7 +375,7 @@ extension DatabaseUUIDEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalUUID<StrategyUppercaseString>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery) 
             }
             
             do {
@@ -395,7 +395,7 @@ extension DatabaseUUIDEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalUUID<StrategyLowercaseString>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery) 
             }
             
             do {

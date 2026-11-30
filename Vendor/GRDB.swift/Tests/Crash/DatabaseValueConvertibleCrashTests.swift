@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-// A type that adopts DatabaseValueConvertible but does not adopt StatementColumnConvertible
+
 private struct IntConvertible: DatabaseValueConvertible {
     let int: Int
     init(int: Int) {

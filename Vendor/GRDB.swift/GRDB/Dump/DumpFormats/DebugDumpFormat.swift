@@ -1,54 +1,54 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
 import Foundation
 
-/// A format that prints one line per database row, suitable
-/// for debugging.
-///
-/// This format may change in future releases. It is not suitable for
-/// processing by other programs, or testing.
-///
-/// On each line, database values are separated by a separator (`|`
-/// by default).
-///
-/// For example:
-///
-/// ```swift
-/// // Arthur|500
-/// // Barbara|1000
-/// // Craig|200
-/// try db.dumpRequest(Player.all(), format: .debug())
-/// ```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public struct DebugDumpFormat: Sendable {
-    /// A boolean value indicating if column labels are printed as the first
-    /// line of output.
+    
+    
     public var header: Bool
     
-    /// The separator between values.
+    
     public var separator: String
     
-    /// The string to print for NULL values.
+    
     public var nullValue: String
     
     private var firstRow = true
     
-    /// Creates a `DebugDumpFormat`.
-    ///
-    /// - Parameters:
-    ///   - header: A boolean value indicating if column labels are printed
-    ///     as the first line of output.
-    ///   - separator: The separator between values.
-    ///   - nullValue: The string to print for NULL values.
+    
+    
+    
+    
+    
+    
+    
     public init(
         header: Bool = false,
         separator: String = "|",
@@ -76,7 +76,7 @@ extension DebugDumpFormat: DumpFormat {
         let sqliteStatement = statement.sqliteStatement
         var first = true
         for index in 0..<sqlite3_column_count(sqliteStatement) {
-            // Don't log GRDB columns
+            
             let column = String(cString: sqlite3_column_name(sqliteStatement, index))
             if column.starts(with: "grdb_") { continue }
             
@@ -131,29 +131,29 @@ extension DebugDumpFormat: DumpFormat {
 }
 
 extension DumpFormat where Self == DebugDumpFormat {
-    /// A format that prints one line per database row, suitable
-    /// for debugging.
-    ///
-    /// This format may change in future releases. It is not suitable for
-    /// processing by other programs, or testing.
-    ///
-    /// On each line, database values are separated by a separator (`|`
-    /// by default).
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// // Arthur|500
-    /// // Barbara|1000
-    /// // Craig|200
-    /// try db.dumpRequest(Player.all(), format: .debug())
-    /// ```
-    ///
-    /// - Parameters:
-    ///   - header: A boolean value indicating if column labels are printed
-    ///     as the first line of output.
-    ///   - separator: The separator between values.
-    ///   - nullValue: The string to print for NULL values.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static func debug(
         header: Bool = false,
         separator: String = "|",

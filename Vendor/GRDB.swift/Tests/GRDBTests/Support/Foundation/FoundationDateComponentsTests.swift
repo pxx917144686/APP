@@ -351,7 +351,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
     func testDatabaseDateComponentsParsing() {
         func assertParse(_ string: String, _ dateComponent: DatabaseDateComponents, file: StaticString = #file, line: UInt = #line) {
             do {
-                // Test DatabaseValueConvertible adoption
+                
                 guard let parsed = DatabaseDateComponents.fromDatabaseValue(string.databaseValue) else {
                     XCTFail("Could not parse \(String(reflecting: string))", file: file, line: line)
                     return
@@ -360,7 +360,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
                 XCTAssertEqual(parsed.dateComponents, dateComponent.dateComponents, file: file, line: line)
             }
             do {
-                // Test StatementColumnConvertible adoption
+                
                 guard let parsed = try? DatabaseQueue().inDatabase({
                     try DatabaseDateComponents.fetchOne($0, sql: "SELECT ?", arguments: [string])
                 }) else {
@@ -702,7 +702,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
     }
 
     func testJSONEncodingOfDatabaseDateComponents() throws {
-        // Encoding root string is not supported by all system version: use an object
+        
         struct Record: Encodable {
             var date: DatabaseDateComponents
         }
@@ -715,7 +715,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
     }
 
     func testJSONDecodingOfDatabaseDateComponents() throws {
-        // Decoding root string is not supported by all system version: use an object
+        
         struct Record: Decodable {
             var date: DatabaseDateComponents
         }

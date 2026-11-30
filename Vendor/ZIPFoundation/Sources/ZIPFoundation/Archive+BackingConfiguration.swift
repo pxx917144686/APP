@@ -1,12 +1,12 @@
-//
-//  Archive+BackingConfiguration.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 #if canImport(Android)
@@ -109,7 +109,7 @@ extension Archive {
                                                                           zipFileCommentLength: 0,
                                                                           zipFileCommentData: Data())
             _ = endOfCentralDirectoryRecord.data.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) in
-                fwrite(buffer.baseAddress, buffer.count, 1, archiveFile) // Errors handled during read
+                fwrite(buffer.baseAddress, buffer.count, 1, archiveFile) 
             }
             fallthrough
         case .update:

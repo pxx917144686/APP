@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationArchiveTests+ZIP64.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import XCTest
 @testable import ZIPFoundation
@@ -52,8 +52,8 @@ extension ZIPFoundationTests {
                                                                           additionalDataProvider: {_ -> Data in
                                                                              return Data() })
         XCTAssertNil(invalidEOCDRecord2)
-        // Some ZIP producers (e.g. Microsoft Outlook OLM export) write valid ZIP64
-        // structures with versionNeededToExtract < 4.5. These should be accepted.
+        
+        
         let eocdRecordWithLowVersion: [UInt8] = [0x50, 0x4b, 0x06, 0x06, 0x2c, 0x00, 0x00, 0x00,
                                                   0x00, 0x00, 0x00, 0x00, 0x1e, 0x03, 0x14, 0x00,
                                                   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -98,8 +98,8 @@ extension ZIPFoundationTests {
     }
 
     func testReadZIP64ArchiveWithLowVersionNeededToExtract() throws {
-        // The ZIP64 end of central directory record has a "version needed to extract" of 1.0 and
-        // the only entry is a ZIP64 entry with a local header offset of 0.
+        
+        
         let archive = self.archive(for: #function, mode: .read)
         XCTAssertEqual(archive.map { $0.path }, ["a"])
         var extractedData = Data()
@@ -110,10 +110,10 @@ extension ZIPFoundationTests {
 
 extension ZIPFoundationTests {
 
-    // MARK: - ZIP64 Helpers
+    
 
-    // It's not practical to create compressed files that exceed the size limit every time for test,
-    // so provide helper methods to mock the maximum size limit
+    
+    
 
     func mockIntMaxValues(int32Factor: Int = 64, int16Factor: Int = 64) {
         maxUInt32 = UInt32(int32Factor * int32Factor)

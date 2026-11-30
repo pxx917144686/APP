@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 import UIKit
 
@@ -279,18 +280,31 @@ struct IPADetailsView: View {
 
     private func load() async {
         do {
-            let result = try await Task.detached(priority: .userInitiated) {
-                try IPAAnalyzer.analyze(ipaURL: ipaURL)
+            let loaded = try await Task.detached(priority: .userInitiated) { () -> (IPADetails, UIImage?) in
+                let result = try IPAAnalyzer.analyze(ipaURL: ipaURL)
+                let icon = result.iconPath.flatMap { Self.downsampledIcon(atPath: $0, maxPixel: 180) }
+                return (result, icon)
             }.value
 
             await MainActor.run {
-                details = result
-                if let path = result.iconPath {
-                    iconImage = UIImage(contentsOfFile: path)
-                }
+                details = loaded.0
+                iconImage = loaded.1
             }
         } catch {
             await MainActor.run { failure = error.localizedDescription }
         }
+    }
+
+    private nonisolated static func downsampledIcon(atPath path: String, maxPixel: CGFloat) -> UIImage? {
+        let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, sourceOptions) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: cgImage)
     }
 }

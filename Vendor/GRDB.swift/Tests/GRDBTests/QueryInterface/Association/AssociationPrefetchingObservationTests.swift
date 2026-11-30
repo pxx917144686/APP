@@ -15,13 +15,13 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
         _ expectedDescriptions: String...,
         file: StaticString = #file, line: UInt = #line) throws
     {
-        // Test DatabaseRegionConvertible
+        
         do {
             let region = try request.databaseRegion(db)
             XCTAssertTrue(expectedDescriptions.contains(region.description), region.description, file: file, line: line)
         }
         
-        // Test raw statement region, as support for Database.recordingSelection
+        
         do {
             let region = try request
                 .makePreparedRequest(db, forSingleResult: false)
@@ -70,7 +70,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
     func testIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -79,7 +79,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
                 try assertRequestRegionEqual(db, request, "a(cola1,cola2),b(colb1,colb2,colb3)")
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -95,7 +95,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
                 try assertRequestRegionEqual(db, request, "a(cola1,cola2),b(colb1,colb2,colb3)")
             }
             
-            // Request with altered selection
+            
             do {
                 let request = A
                     .including(all: A
@@ -105,7 +105,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
                 try assertRequestRegionEqual(db, request, "a(cola1,cola2),b(colb1,colb2)")
             }
             
-            // Empty requests
+            
             do {
                 let request = A.none()
                     .including(all: A
@@ -126,7 +126,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
     func testIncludingAllHasManyWithCompoundPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = CompoundPrimaryKey
                     .including(all: CompoundPrimaryKey
@@ -138,7 +138,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
                     """)
             }
             
-            // Request with altered selection
+            
             do {
                 let request = CompoundPrimaryKey
                     .including(all: CompoundPrimaryKey
@@ -156,7 +156,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
     func testIncludingAllHasManyIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -167,7 +167,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
                 try assertRequestRegionEqual(db, request, "a(cola1,cola2),c(colc1,colc2),d(cold1,cold2,cold3)")
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -199,7 +199,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
                 try assertRequestRegionEqual(db, request, "a(cola1,cola2),c(colc1,colc2),d(cold1,cold2,cold3)")
             }
             
-            // Empty requests
+            
             do {
                 let request = A.none()
                     .including(all: A
@@ -233,7 +233,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
     func testIncludingAllHasManyIncludingRequiredOrOptionalHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -244,7 +244,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
                 try assertRequestRegionEqual(db, request, "a(cola1,cola2),c(colc1,colc2),d(cold1,cold2,cold3)")
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -281,7 +281,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
     func testIncludingAllHasManyThroughHasManyUsingHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -290,7 +290,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
                 try assertRequestRegionEqual(db, request, "a(cola1,cola2),c(colc1,colc2),d(cold1,cold2,cold3)")
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -314,7 +314,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
     func testIncludingOptionalBelongsToIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = B
                     .including(optional: B
@@ -329,7 +329,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
                     "a(cola1,cola2),b(colb1,colb2,colb3),c(colc1,colc2)")
             }
             
-            // Request with filters
+            
             do {
                 let request = B
                     .including(optional: B
@@ -365,7 +365,7 @@ class AssociationPrefetchingObservationTests: GRDBTestCase {
     func testJoiningOptionalHasOneThroughIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = D
                     .joining(optional: D

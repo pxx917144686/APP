@@ -1,10 +1,10 @@
 import XCTest
 import GRDB
 
-// MinimalRowID is the most tiny class with a RowID primary key which supports
-// read and write operations of Record.
+
+
 class MinimalRowID : Record, Hashable {
-    /// Test optional ID type
+    
     var id: Int64?
     
     init(id: Int64? = nil) {
@@ -16,7 +16,7 @@ class MinimalRowID : Record, Hashable {
         try db.execute(sql: "CREATE TABLE minimalRowIDs (id INTEGER PRIMARY KEY)")
     }
     
-    // Record
+    
     
     override class var databaseTableName: String {
         "minimalRowIDs"
@@ -58,7 +58,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
     }
     
     
-    // MARK: - Insert
+    
     
     func testInsertWithNilPrimaryKeyInsertsARowAndSetsPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -94,7 +94,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
                 try record.insert(db)
                 XCTFail("Expected DatabaseError")
             } catch is DatabaseError {
-                // Expected DatabaseError
+                
             }
         }
     }
@@ -113,7 +113,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
     }
     
     
-    // MARK: - Update
+    
     
     func testUpdateWithNotNilPrimaryKeyThatDoesNotMatchAnyRowThrowsRecordNotFound() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -124,7 +124,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
                 try record.update(db)
                 XCTFail("Expected RecordError.recordNotFound")
             } catch let RecordError.recordNotFound(databaseTableName: databaseTableName, key: key) {
-                // Expected RecordError.recordNotFound
+                
                 XCTAssertEqual(databaseTableName, "minimalRowIDs")
                 XCTAssertEqual(key, ["id": record.id!.databaseValue])
             }
@@ -153,7 +153,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
                 try record.update(db)
                 XCTFail("Expected RecordError.recordNotFound")
             } catch let RecordError.recordNotFound(databaseTableName: databaseTableName, key: key) {
-                // Expected RecordError.recordNotFound
+                
                 XCTAssertEqual(databaseTableName, "minimalRowIDs")
                 XCTAssertEqual(key, ["id": record.id!.databaseValue])
             }
@@ -161,7 +161,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
     }
     
     
-    // MARK: - Save
+    
     
     func testSaveWithNilPrimaryKeyInsertsARowAndSetsPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -214,7 +214,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
     }
     
     
-    // MARK: - Delete
+    
     
     func testDeleteWithNotNilPrimaryKeyThatDoesNotMatchAnyRowDoesNothing() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -252,7 +252,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
     }
     
     
-    // MARK: - Fetch With Key
+    
     
     func testFetchCursorWithKeys() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -271,14 +271,14 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
                 let cursor = try MinimalRowID.fetchCursor(db, keys: [["id": record1.id], ["id": record2.id]])
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map(\.id)), Set([record1.id, record2.id]))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             
             do {
                 let cursor = try MinimalRowID.fetchCursor(db, keys: [["id": record1.id], ["id": nil]])
                 let fetchedRecord = try cursor.next()!
                 XCTAssertEqual(fetchedRecord.id!, record1.id!)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -362,7 +362,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
     }
 
     
-    // MARK: - Fetch With Key Request
+    
     
     func testFetchCursorWithKeysRequest() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -381,14 +381,14 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
                 let cursor = try MinimalRowID.filter(keys: [["id": record1.id], ["id": record2.id]]).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map(\.id)), Set([record1.id, record2.id]))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             
             do {
                 let cursor = try MinimalRowID.filter(keys: [["id": record1.id], ["id": nil]]).fetchCursor(db)
                 let fetchedRecord = try cursor.next()!
                 XCTAssertEqual(fetchedRecord.id!, record1.id!)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -460,7 +460,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
     }
     
     
-    // MARK: - Order By Primary Key
+    
     
     func testOrderByPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -471,7 +471,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
     }
     
     
-    // MARK: - Stable order
+    
     
     func testStableOrder() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -482,7 +482,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
     }
     
     
-    // MARK: - Fetch With Primary Key
+    
     
     func testFetchCursorWithPrimaryKeys() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -503,7 +503,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
                 let cursor = try MinimalRowID.fetchCursor(db, keys: ids)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map(\.id)), Set(ids))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             
             do {
@@ -517,7 +517,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
                 let cursor = try MinimalRowID.fetchCursor(db, ids: ids)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map(\.id)), Set(ids))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -658,7 +658,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
     }
 
     
-    // MARK: - Fetch With Primary Key Request
+    
     
     func testFetchCursorWithPrimaryKeysRequest() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -679,7 +679,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
                 let cursor = try MinimalRowID.filter(keys: ids).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map(\.id)), Set(ids))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             
             do {
@@ -693,7 +693,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
                 let cursor = try MinimalRowID.filter(ids: ids).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map(\.id)), Set(ids))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -800,7 +800,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
     }
     
     
-    // MARK: - Exists
+    
     
     func testExistsWithNotNilPrimaryKeyThatDoesNotMatchAnyRowReturnsFalse() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -830,7 +830,7 @@ class RecordMinimalPrimaryKeyRowIDTests : GRDBTestCase {
         }
     }
     
-    // MARK: Select PrimaryKey
+    
     
     func test_static_selectPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()

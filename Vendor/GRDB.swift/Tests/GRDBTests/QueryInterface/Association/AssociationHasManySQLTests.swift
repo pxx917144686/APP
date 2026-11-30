@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-/// Test SQL generation
+
 class AssociationHasManySQLTests: GRDBTestCase {
     
     func testSingleColumnNoForeignKeyNoPrimaryKey() throws {
@@ -1031,7 +1031,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
     }
     
     func testForeignKeyDefinitionFromColumn() {
-        // This test pass if code compiles
+        
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
             enum Columns {
@@ -1109,7 +1109,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     """)
             }
             do {
-                // not a realistic use case, but testable anyway
+                
                 let association = Parent.children.joining(required: Child.parent)
                 try assertEqualSQL(db, Parent.all().including(required: association), """
                     SELECT "parent1".*, "child".* \

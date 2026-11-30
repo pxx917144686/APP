@@ -30,7 +30,7 @@ class TableRecordQueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Count
+    
     
     func testFetchCount() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -108,8 +108,8 @@ class TableRecordQueryInterfaceRequestTests: GRDBTestCase {
             XCTAssertEqual(lastSQLQuery, "SELECT COUNT(*) FROM \"readers\"")
             
             XCTAssertEqual(try Reader.select(.allColumns(excluding: ["id", "name"])).distinct().fetchCount(db), 0)
-            // This test tests for a missed optimization, because
-            // SELECT COUNT(DISTINCT age) FROM readers would be correct as well.
+            
+            
             XCTAssertEqual(lastSQLQuery, "SELECT COUNT(*) FROM (SELECT DISTINCT \"age\" FROM \"readers\")")
             
             XCTAssertEqual(try Reader.select(.allColumns(excluding: ["unknown"])).fetchCount(db), 0)
@@ -121,7 +121,7 @@ class TableRecordQueryInterfaceRequestTests: GRDBTestCase {
     }
 
 
-    // MARK: - Select
+    
 
     func testSelectLiteral() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -189,7 +189,7 @@ class TableRecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(rows[1][1] as Int64, 1)
             }
             try test(Reader.select(literal: SQL(sql: ":name, id - :value", arguments: ["name": "O'Brien", "value": 1])))
-            // Interpolation
+            
             try test(Reader.select(literal: "\("O'Brien"), id - \(1)"))
         }
     }
@@ -234,7 +234,7 @@ class TableRecordQueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Filter
+    
     
     func testFilterLiteral() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -272,7 +272,7 @@ class TableRecordQueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Sort
+    
     
     func testSortLiteral() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -399,7 +399,7 @@ class TableRecordQueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Limit
+    
     
     func testLimit() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -418,7 +418,7 @@ class TableRecordQueryInterfaceRequestTests: GRDBTestCase {
             "SELECT * FROM \"readers\" LIMIT 3")
     }
     
-    // MARK: - Exists
+    
     
     func testExists() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -505,7 +505,7 @@ class TableRecordQueryInterfaceRequestTests: GRDBTestCase {
             
             clearSQLQueries()
             try XCTAssertFalse(Player.exists(db, id: nil))
-            XCTAssertNil(lastSQLQuery) // Database not hit
+            XCTAssertNil(lastSQLQuery) 
             
             return .rollback
         }

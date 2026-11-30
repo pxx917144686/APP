@@ -1,17 +1,17 @@
 import XCTest
 import GRDB
 
-// Table records
+
 private struct Hacker : TableRecord {
     static let databaseTableName = "hackers"
-    var id: Int64? // Optional
+    var id: Int64? 
 }
 
 extension Hacker: Identifiable { }
 
 private struct Person : Codable, PersistableRecord, FetchableRecord, Hashable {
     static let databaseTableName = "persons"
-    var id: Int64 // Non-optional
+    var id: Int64 
     var name: String
     var email: String
     
@@ -27,11 +27,11 @@ private struct Citizenship : TableRecord {
     static let databaseTableName = "citizenships"
 }
 
-// View records
+
 
 private struct PersonView : Codable, PersistableRecord, FetchableRecord, Hashable {
     static let databaseTableName = "personsView"
-    var id: Int64 // Non-optional
+    var id: Int64 
     var name: String
     var email: String
     
@@ -47,7 +47,7 @@ private struct CitizenshipView : TableRecord {
     static let databaseTableName = "citizenshipsView"
 }
 
-// Schema source
+
 
 private struct ViewSchemaSource: DatabaseSchemaSource {
     func columnsForPrimaryKey(_ db: Database, inView view: DatabaseObjectID) throws -> [String]? {
@@ -70,7 +70,7 @@ class TableRecordDeleteTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE persons (id INTEGER PRIMARY KEY, name TEXT, email TEXT UNIQUE)")
             try db.execute(sql: "CREATE TABLE citizenships (personId INTEGER NOT NULL, countryIsoCode TEXT NOT NULL, PRIMARY KEY (personId, countryIsoCode))")
             
-            // mutable views
+            
             try db.execute(sql: """
                 CREATE VIEW personsView AS SELECT * FROM persons;
                 -- Insert trigger
@@ -184,7 +184,7 @@ class TableRecordDeleteTests: GRDBTestCase {
     }
 
     func testSingleColumnPrimaryKey_view() throws {
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         let dbQueue = try makeDatabaseQueue()
@@ -246,7 +246,7 @@ class TableRecordDeleteTests: GRDBTestCase {
     }
 
     func testMultipleColumnPrimaryKey_view() throws {
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         let dbQueue = try makeDatabaseQueue()
@@ -312,7 +312,7 @@ class TableRecordDeleteTests: GRDBTestCase {
     }
     
     func testImplicitUniqueIndexOnSingleColumnPrimaryKey_view() throws {
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         let dbQueue = try makeDatabaseQueue()
@@ -389,7 +389,7 @@ class TableRecordDeleteTests: GRDBTestCase {
     }
     
     func testRequestDeleteAll_view() throws {
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         let dbQueue = try makeDatabaseQueue()
@@ -559,7 +559,7 @@ class TableRecordDeleteTests: GRDBTestCase {
             _ = try Person.order { $0.name }.deleteAndFetchCursor(db).next()
             XCTAssertEqual(self.lastSQLQuery, "DELETE FROM \"persons\" RETURNING *")
             
-            // No test for LIMIT ... RETURNING ... since this is not supported by SQLite
+            
         }
     }
     
@@ -573,7 +573,7 @@ class TableRecordDeleteTests: GRDBTestCase {
             throw XCTSkip("RETURNING clause is not available")
         }
 #endif
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         let dbQueue = try makeDatabaseQueue()
@@ -612,7 +612,7 @@ class TableRecordDeleteTests: GRDBTestCase {
             _ = try PersonView.order { $0.name }.deleteAndFetchCursor(db).next()
             XCTAssertEqual(self.lastSQLQuery, "DELETE FROM \"personsView\" RETURNING *")
             
-            // No test for LIMIT ... RETURNING ... since this is not supported by SQLite
+            
         }
     }
     
@@ -654,7 +654,7 @@ class TableRecordDeleteTests: GRDBTestCase {
             throw XCTSkip("RETURNING clause is not available")
         }
 #endif
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         let dbQueue = try makeDatabaseQueue()
@@ -710,7 +710,7 @@ class TableRecordDeleteTests: GRDBTestCase {
             throw XCTSkip("RETURNING clause is not available")
         }
 #endif
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         let dbQueue = try makeDatabaseQueue()
@@ -761,7 +761,7 @@ class TableRecordDeleteTests: GRDBTestCase {
             throw XCTSkip("RETURNING clause is not available")
         }
 #endif
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         let dbQueue = try makeDatabaseQueue()
@@ -776,7 +776,7 @@ class TableRecordDeleteTests: GRDBTestCase {
         }
     }
     
-    // TODO: duplicate test with views?
+    
     func testJoinedRequestDeleteAll() throws {
         try makeDatabaseQueue().inDatabase { db in
             struct Player: MutablePersistableRecord {
@@ -837,7 +837,7 @@ class TableRecordDeleteTests: GRDBTestCase {
         }
     }
     
-    // TODO: duplicate test with views?
+    
     func testJoinedRequestDeleteAndFetch() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
         guard Database.sqliteLibVersionNumber >= 3035000 else {
@@ -857,7 +857,7 @@ class TableRecordDeleteTests: GRDBTestCase {
             }
             
             struct Team: MutablePersistableRecord, FetchableRecord {
-                // Test RETURNING
+                
                 static var databaseSelection: [any SQLSelectable] { [Column("id"), Column("name")] }
                 static let players = hasMany(Player.self)
                 func encode(to container: inout PersistenceContainer) { preconditionFailure("should not be called") }

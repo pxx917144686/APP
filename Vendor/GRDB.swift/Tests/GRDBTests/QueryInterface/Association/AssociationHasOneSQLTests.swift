@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-/// Test SQL generation
+
 class AssociationHasOneSQLTests: GRDBTestCase {
     
     func testSingleColumnNoForeignKeyNoPrimaryKey() throws {
@@ -832,7 +832,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
     }
     
     func testForeignKeyDefinitionFromColumn() {
-        // This test pass if code compiles
+        
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
             enum Columns {

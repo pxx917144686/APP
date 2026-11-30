@@ -53,7 +53,8 @@ struct AppRelease: Decodable, Identifiable, Sendable {
 }
 
 @MainActor
-final class UpdateChecker: ObservableObject {
+@Observable
+final class UpdateChecker {
     static let shared = UpdateChecker()
 
     enum State: Equatable {
@@ -64,9 +65,9 @@ final class UpdateChecker: ObservableObject {
         case failed(String)
     }
 
-    @Published private(set) var state: State = .idle
-    @Published private(set) var releases: [AppRelease] = []
-    @Published private(set) var lastCheckedAt: Date?
+    private(set) var state: State = .idle
+    private(set) var releases: [AppRelease] = []
+    private(set) var lastCheckedAt: Date?
 
     private let releasesAPI = URL(string: "https://api.github.com/repos/pxx917144686/APP/releases?per_page=30")!
     private let releasesFeed = URL(string: "https://github.com/pxx917144686/APP/releases.atom")!

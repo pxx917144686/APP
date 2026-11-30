@@ -1,6 +1,6 @@
 struct JSONRequiredError: Error { }
 
-/// The encoder that always ends up with a JSONRequiredError
+
 struct JSONRequiredEncoder: Encoder {
     var codingPath: [any CodingKey]
     var userInfo: [CodingUserInfoKey: Any] { Record.databaseEncodingUserInfo }
@@ -18,7 +18,7 @@ struct JSONRequiredEncoder: Encoder {
         var codingPath: [any CodingKey]
         var userInfo: [CodingUserInfoKey: Any] { Record.databaseEncodingUserInfo }
         
-        // swiftlint:disable comma
+        
         func encodeNil(forKey key: KeyType) throws { throw JSONRequiredError() }
         func encode(_ value: Bool,   forKey key: KeyType) throws { throw JSONRequiredError() }
         func encode(_ value: Int,    forKey key: KeyType) throws { throw JSONRequiredError() }
@@ -35,7 +35,7 @@ struct JSONRequiredEncoder: Encoder {
         func encode(_ value: Double, forKey key: KeyType) throws { throw JSONRequiredError() }
         func encode(_ value: String, forKey key: KeyType) throws { throw JSONRequiredError() }
         func encode<T>(_ value: T, forKey key: KeyType) throws where T: Encodable { throw JSONRequiredError() }
-        // swiftlint:enable comma
+        
         
         func nestedContainer<NestedKey>(
             keyedBy keyType: NestedKey.Type,

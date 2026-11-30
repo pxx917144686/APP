@@ -1,8 +1,8 @@
 import Foundation
 
 extension EncodableRecord where Self: Encodable {
-    /// Encodes the record into the provided persistence container, using the
-    /// `Encodable` conformance.
+    
+    
     public func encode(to container: inout PersistenceContainer) throws {
         let encoder = RecordEncoder<Self>(persistenceContainer: container)
         try encode(to: encoder)
@@ -10,9 +10,9 @@ extension EncodableRecord where Self: Encodable {
     }
 }
 
-// MARK: - RecordEncoder
 
-/// The encoder that encodes a record into GRDB's PersistenceContainer
+
+
 private class RecordEncoder<Record: EncodableRecord>: Encoder {
     var codingPath: [any CodingKey] { [] }
     var userInfo: [CodingUserInfoKey: Any] { Record.databaseEncodingUserInfo }
@@ -42,7 +42,7 @@ private class RecordEncoder<Record: EncodableRecord>: Encoder {
         var userInfo: [CodingUserInfoKey: Any] { Record.databaseEncodingUserInfo }
         var codingPath: [any CodingKey] { [] }
         
-        // swiftlint:disable comma
+        
         func encode(_ value: Bool,   forKey key: Key) throws { recordEncoder.persist(value, forKey: key) }
         func encode(_ value: Int,    forKey key: Key) throws { recordEncoder.persist(value, forKey: key) }
         func encode(_ value: Int8,   forKey key: Key) throws { recordEncoder.persist(value, forKey: key) }
@@ -57,7 +57,7 @@ private class RecordEncoder<Record: EncodableRecord>: Encoder {
         func encode(_ value: Float,  forKey key: Key) throws { recordEncoder.persist(value, forKey: key) }
         func encode(_ value: Double, forKey key: Key) throws { recordEncoder.persist(value, forKey: key) }
         func encode(_ value: String, forKey key: Key) throws { recordEncoder.persist(value, forKey: key) }
-        // swiftlint:enable comma
+        
         
         func encode<T>(_ value: T, forKey key: Key) throws where T: Encodable {
             try recordEncoder.encode(value, forKey: key)
@@ -65,7 +65,7 @@ private class RecordEncoder<Record: EncodableRecord>: Encoder {
         
         func encodeNil(forKey key: Key) throws { recordEncoder.persist(nil, forKey: key) }
         
-        // swiftlint:disable comma
+        
         func encodeIfPresent(_ value: Bool?,   forKey key: Key) throws { recordEncoder.persist(value, forKey: key) }
         func encodeIfPresent(_ value: Int?,    forKey key: Key) throws { recordEncoder.persist(value, forKey: key) }
         func encodeIfPresent(_ value: Int8?,   forKey key: Key) throws { recordEncoder.persist(value, forKey: key) }
@@ -80,7 +80,7 @@ private class RecordEncoder<Record: EncodableRecord>: Encoder {
         func encodeIfPresent(_ value: Float?,  forKey key: Key) throws { recordEncoder.persist(value, forKey: key) }
         func encodeIfPresent(_ value: Double?, forKey key: Key) throws { recordEncoder.persist(value, forKey: key) }
         func encodeIfPresent(_ value: String?, forKey key: Key) throws { recordEncoder.persist(value, forKey: key) }
-        // swiftlint:enable comma
+        
         
         func encodeIfPresent<T>(_ value: T?, forKey key: Key) throws where T: Encodable {
             if let value {
@@ -111,7 +111,7 @@ private class RecordEncoder<Record: EncodableRecord>: Encoder {
         }
     }
     
-    /// Helper methods
+    
     fileprivate func persist(_ value: (any DatabaseValueConvertible)?, forKey key: any CodingKey) {
         _persistenceContainer[keyEncodingStrategy.column(forKey: key)] = value
     }
@@ -130,32 +130,32 @@ private class RecordEncoder<Record: EncodableRecord>: Encoder {
             let dbValue = Record.databaseUUIDEncodingStrategy(for: column).encode(uuid)
             _persistenceContainer[column] = dbValue
         } else if let value = value as? any DatabaseValueConvertible {
-            // Prefer DatabaseValueConvertible encoding over Decodable.
+            
             persist(value.databaseValue, forKey: key)
         } else {
             do {
-                // This encoding will fail for types that encode into keyed
-                // or unkeyed containers, because we're encoding a single
-                // value here (string, int, double, data, null). If such an
-                // error happens, we'll switch to JSON encoding.
+                
+                
+                
+                
                 let encoder = ColumnEncoder(recordEncoder: self, key: key)
                 try value.encode(to: encoder)
                 if encoder.requiresJSON {
-                    // Here we handle empty arrays and dictionaries.
+                    
                     throw JSONRequiredError()
                 }
             } catch is JSONRequiredError {
-                // Encode to JSON
+                
                 try autoreleasepool {
                     
                     let jsonData = try Record.databaseJSONEncoder(for: key.stringValue).encode(value)
                     
-                    // Store JSON String in the database for easier debugging and
-                    // database inspection. Thanks to SQLite weak typing, we won't
-                    // have any trouble decoding this string into data when we
-                    // eventually perform JSON decoding.
-                    // TODO: possible optimization: avoid this conversion to string,
-                    // and store raw data bytes as an SQLite string
+                    
+                    
+                    
+                    
+                    
+                    
                     let jsonString = String(decoding: jsonData, as: UTF8.self)
                     persist(jsonString, forKey: key)
                 }
@@ -238,9 +238,9 @@ extension RecordEncoder: SingleValueEncodingContainer {
     }
 }
 
-// MARK: - ColumnEncoder
 
-/// The encoder that encodes into a database column
+
+
 private class ColumnEncoder<Record: EncodableRecord>: Encoder {
     var recordEncoder: RecordEncoder<Record>
     var key: any CodingKey
@@ -254,22 +254,22 @@ private class ColumnEncoder<Record: EncodableRecord>: Encoder {
     }
     
     func container<Key>(keyedBy type: Key.Type) -> KeyedEncodingContainer<Key> where Key: CodingKey {
-        // We need to perform JSON encoding. Unfortunately we can't access the
-        // inner container of Foundation's JSONEncoder. At this point we must
-        // throw an error so that the caller can retry encoding from scratch.
-        // Unfortunately (bis), we can't throw right from here, so let's
-        // return a JSONRequiredEncoder that will throw as soon as possible.
+        
+        
+        
+        
+        
         requiresJSON = true
         let container = JSONRequiredEncoder.KeyedContainer<Key>(codingPath: codingPath)
         return KeyedEncodingContainer(container)
     }
     
     func unkeyedContainer() -> UnkeyedEncodingContainer {
-        // We need to perform JSON encoding. Unfortunately we can't access the
-        // inner container of Foundation's JSONEncoder. At this point we must
-        // throw an error so that the caller can retry encoding from scratch.
-        // Unfortunately (bis), we can't throw right from here, so let's
-        // return a JSONRequiredEncoder that will throw as soon as possible.
+        
+        
+        
+        
+        
         requiresJSON = true
         return JSONRequiredEncoder(codingPath: codingPath)
     }

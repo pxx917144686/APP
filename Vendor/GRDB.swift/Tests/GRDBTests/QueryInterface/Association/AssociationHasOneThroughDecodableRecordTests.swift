@@ -38,7 +38,7 @@ private struct AWithRequiredBAndOptionalC: Decodable, FetchableRecord {
     var c: C?
 }
 
-/// Test support for FetchableRecord records
+
 class AssociationHasOneThroughDecodableRecordTests: GRDBTestCase {
     
     override func setup(_ dbWriter: some DatabaseWriter) throws {

@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-// Inspired by <https://github.com/groue/GRDB.swift/pull/1873>
+
 class StatementPreparationPerformanceTests: XCTestCase {
     let iterationCount = 10_000
     

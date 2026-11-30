@@ -104,7 +104,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
     func testIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -112,7 +112,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
                 
-                // Array
+                
                 do {
                     struct Record: FetchableRecord, Equatable {
                         var a: A
@@ -128,7 +128,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         }
                     }
                     
-                    // Record.fetchAll
+                    
                     do {
                         let records = try Record.fetchAll(db, request)
                         XCTAssertEqual(records, [
@@ -149,7 +149,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             ])
                     }
                     
-                    // Record.fetchOne
+                    
                     do {
                         let record = try Record.fetchOne(db, request)!
                         XCTAssertEqual(record, Record(
@@ -161,7 +161,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
                 
-                // Set
+                
                 do {
                     struct Record: FetchableRecord, Equatable {
                         var a: A
@@ -177,7 +177,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         }
                     }
                     
-                    // Record.fetchAll
+                    
                     do {
                         let records = try Record.fetchAll(db, request)
                         XCTAssertEqual(records, [
@@ -198,7 +198,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             ])
                     }
                     
-                    // Record.fetchOne
+                    
                     do {
                         let record = try Record.fetchOne(db, request)!
                         XCTAssertEqual(record, Record(
@@ -211,7 +211,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                 }
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -243,7 +243,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
                 
-                // Record.fetchAll
+                
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -264,7 +264,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ])
                 }
                 
-                // Record.fetchOne
+                
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -283,7 +283,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
     func testIncludingAllHasManyIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -321,7 +321,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
                 
-                // Record.fetchAll
+                
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -355,7 +355,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ])
                 }
                 
-                // Record.fetchOne
+                
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -370,7 +370,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                 }
             }
             
-            // Request with avoided prefetch
+            
             do {
                 let request = A
                     .including(all: A
@@ -409,7 +409,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
                 
-                // Record.fetchAll
+                
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -425,7 +425,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ])
                 }
                 
-                // Record.fetchOne
+                
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -434,7 +434,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                 }
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -501,7 +501,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
                 
-                // Record.fetchAll
+                
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -547,7 +547,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ])
                 }
                 
-                // Record.fetchOne
+                
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -569,7 +569,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
     func testIncludingAllHasManyIncludingRequiredOrOptionalHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -607,7 +607,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
                 
-                // Record.fetchAll
+                
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -637,7 +637,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ])
                 }
                 
-                // Record.fetchOne
+                
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -650,7 +650,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                 }
             }
             
-            // Request with avoided prefetch
+            
             do {
                 let request = A
                     .including(all: A
@@ -689,7 +689,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
                 
-                // Record.fetchAll
+                
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -705,7 +705,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ])
                 }
                 
-                // Record.fetchOne
+                
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -714,7 +714,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                 }
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -781,7 +781,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
                 
-                // Record.fetchAll
+                
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -815,7 +815,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ])
                 }
                 
-                // Record.fetchOne
+                
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -835,7 +835,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
     func testIncludingAllHasManyThroughHasManyUsingHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -857,7 +857,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
                 
-                // Record.fetchAll
+                
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -879,7 +879,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ])
                 }
                 
-                // Record.fetchOne
+                
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -890,7 +890,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                 }
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -928,7 +928,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
                 
-                // Record.fetchAll
+                
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -955,7 +955,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ])
                 }
                 
-                // Record.fetchOne
+                
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -973,7 +973,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
     func testIncludingOptionalBelongsToIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = B
                     .including(optional: B
@@ -984,7 +984,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     )
                     .orderByPrimaryKey()
                 
-                // Record (nested)
+                
                 do {
                     struct Record: FetchableRecord, Equatable {
                         struct AInfo: FetchableRecord, Equatable {
@@ -1013,7 +1013,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         }
                     }
                     
-                    // Record.fetchAll
+                    
                     do {
                         let records = try Record.fetchAll(db, request)
                         XCTAssertEqual(records, [
@@ -1045,7 +1045,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             ])
                     }
                     
-                    // Record.fetchOne
+                    
                     do {
                         let record = try Record.fetchOne(db, request)!
                         XCTAssertEqual(record, Record(
@@ -1058,12 +1058,12 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
                 
-                // Record (flat)
+                
                 do {
                     struct Record: FetchableRecord, Equatable {
                         var b: B
                         var a: A?
-                        var cs: [C] // not optional
+                        var cs: [C] 
                         
                         init(b: B, a: A?, cs: [C]) {
                             self.b = b
@@ -1076,7 +1076,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         }
                     }
                     
-                    // Record.fetchAll
+                    
                     do {
                         let records = try Record.fetchAll(db, request)
                         XCTAssertEqual(records, [
@@ -1106,7 +1106,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             ])
                     }
                     
-                    // Record.fetchOne
+                    
                     do {
                         let record = try Record.fetchOne(db, request)!
                         XCTAssertEqual(record, Record(
@@ -1119,7 +1119,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                 }
             }
             
-            // Request with filters
+            
             do {
                 let request = B
                     .including(optional: B
@@ -1183,7 +1183,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
                 
-                // Record.fetchAll
+                
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -1223,7 +1223,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ])
                 }
                 
-                // Record.fetchOne
+                
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -1243,7 +1243,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
     func testJoiningOptionalHasOneThroughIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = D
                     .joining(optional: D
@@ -1253,11 +1253,11 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             .orderByPrimaryKey()))
                     .orderByPrimaryKey()
                 
-                // Record (flat)
+                
                 do {
                     struct Record: FetchableRecord, Equatable {
                         var d: D
-                        var bs: [B] // not optional
+                        var bs: [B] 
                         
                         init(d: D, bs: [B]) {
                             self.d = d
@@ -1269,7 +1269,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         }
                     }
                     
-                    // Record.fetchAll
+                    
                     do {
                         let records = try Record.fetchAll(db, request)
                         XCTAssertEqual(records, [
@@ -1300,7 +1300,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             ])
                     }
                     
-                    // Record.fetchOne
+                    
                     do {
                         let record = try Record.fetchOne(db, request)!
                         XCTAssertEqual(record, Record(

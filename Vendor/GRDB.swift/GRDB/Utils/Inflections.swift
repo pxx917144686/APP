@@ -1,7 +1,7 @@
 import Foundation
 
 extension String {
-    /// "player" -> "Player"
+    
     var uppercasingFirstCharacter: String {
         guard let first else {
             return self
@@ -9,56 +9,56 @@ extension String {
         return String(first).uppercased() + dropFirst()
     }
     
-    /// "player" -> "players"
-    /// "players" -> "players"
+    
+    
     var pluralized: String {
         Inflections.default.pluralize(self)
     }
     
-    /// "player" -> "player"
-    /// "players" -> "player"
+    
+    
     var singularized: String {
         Inflections.default.singularize(self)
     }
     
-    /// "bar" -> "bar"
-    /// "foo12" -> "foo"
+    
+    
     var digitlessRadical: String {
         String(prefix(upTo: Inflections.endIndexOfDigitlessRadical(self)))
     }
 }
 
-/// A type that controls GRDB string inflections.
-///
-/// - note: [**🔥 EXPERIMENTAL**](https://github.com/groue/GRDB.swift/blob/master/README.md#what-are-experimental-features)
+
+
+
 public struct Inflections: Sendable {
     private var pluralizeRules: [(NSRegularExpression, String)] = []
     private var singularizeRules: [(NSRegularExpression, String)] = []
     private var uncountablesRegularExpressions: [String: NSRegularExpression] = [:]
     
-    // For testability
+    
     var uncountables: Set<String> {
         Set(uncountablesRegularExpressions.keys)
     }
     
-    // MARK: - Initialization
+    
     
     public init() {
     }
     
-    // MARK: - Configuration
     
-    /// Appends a pluralization rule.
-    ///
-    ///     var inflections = Inflections()
-    ///     inflections.plural("$", "s")
-    ///     inflections.pluralize("player") // "players"
-    ///
-    /// - parameters:
-    ///     - pattern: A regular expression pattern.
-    ///     - options: Regular expression options (defaults to
-    ///       `[.caseInsensitive]`).
-    ///     - template: A replacement template string.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public mutating func plural(
         _ pattern: String,
         options: NSRegularExpression.Options = [.caseInsensitive],
@@ -68,17 +68,17 @@ public struct Inflections: Sendable {
         pluralizeRules.append((reg, template))
     }
     
-    /// Appends a singularization rule.
-    ///
-    ///     var inflections = Inflections()
-    ///     inflections.singular("s$", "")
-    ///     inflections.singularize("players") // "player"
-    ///
-    /// - parameters:
-    ///     - pattern: A regular expression pattern.
-    ///     - options: Regular expression options (defaults to
-    ///       `[.caseInsensitive]`).
-    ///     - template: A replacement template string.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public mutating func singular(
         _ pattern: String,
         options: NSRegularExpression.Options = [.caseInsensitive],
@@ -88,30 +88,30 @@ public struct Inflections: Sendable {
         singularizeRules.append((reg, template))
     }
     
-    /// Appends uncountable words.
-    ///
-    ///     var inflections = Inflections()
-    ///     inflections.plural("$", "s")
-    ///     inflections.uncountableWords(["foo"])
-    ///     inflections.pluralize("foo") // "foo"
-    ///     inflections.pluralize("bar") // "bars"
+    
+    
+    
+    
+    
+    
+    
     public mutating func uncountableWords(_ words: [String]) {
         for word in words {
             uncountableWord(word)
         }
     }
     
-    /// Appends an irregular singular/plural pair.
-    ///
-    ///     var inflections = Inflections()
-    ///     inflections.plural("$", "s")
-    ///     inflections.irregularSuffix("man", "men")
-    ///     inflections.pluralize("man")      // "men"
-    ///     inflections.singularizes("women") // "woman"
-    ///
-    /// - parameters:
-    ///     - singular: The singular form.
-    ///     - plural: The plural form.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public mutating func irregularSuffix(_ singular: String, _ plural: String) {
         let s0 = singular.first!
         let srest = singular.dropFirst()
@@ -138,29 +138,29 @@ public struct Inflections: Sendable {
         }
     }
     
-    // MARK: - Inflections
     
-    /// Returns a pluralized string.
-    ///
-    ///     Inflections.default.pluralize("player") // "players"
+    
+    
+    
+    
     public func pluralize(_ string: String) -> String {
         inflectString(string, with: pluralizeRules)
     }
     
-    /// Returns a singularized string.
+    
     public func singularize(_ string: String) -> String {
         inflectString(string, with: singularizeRules)
     }
     
-    // MARK: - Utils
     
-    /// Appends an uncountable word.
-    ///
-    ///     var inflections = Inflections()
-    ///     inflections.plural("$", "s")
-    ///     inflections.uncountableWord("foo")
-    ///     inflections.pluralize("foo") // "foo"
-    ///     inflections.pluralize("bar") // "bars"
+    
+    
+    
+    
+    
+    
+    
+    
     private mutating func uncountableWord(_ word: String) {
         let escWord = NSRegularExpression.escapedPattern(for: word)
         uncountablesRegularExpressions[word] = try! NSRegularExpression(
@@ -207,10 +207,10 @@ public struct Inflections: Sendable {
         return string
     }
     
-    /// startIndexOfLastWord("foo")     -> "foo"
-    /// startIndexOfLastWord("foo bar") -> "bar"
-    /// startIndexOfLastWord("foo_bar") -> "bar"
-    /// startIndexOfLastWord("fooBar")  -> "Bar"
+    
+    
+    
+    
     static func startIndexOfLastWord(_ string: String) -> String.Index {
         let range = NSRange(string.startIndex..<string.endIndex, in: string)
         
@@ -230,15 +230,15 @@ public struct Inflections: Sendable {
         return [index1, index2, index3].compactMap { $0 }.max() ?? string.startIndex
     }
     
-    /// "bar" -> "bar"
-    /// "foo12" -> "foo"
+    
+    
     static func endIndexOfDigitlessRadical(_ string: String) -> String.Index {
         let digits: ClosedRange<Character> = "0"..."9"
-        return string                               // "foo12"
-            .reversed()                             // "21oof"
-            .prefix(while: { digits.contains($0) }) // "21"
-            .endIndex                               // reversed(foo^12)
-            .base                                   // foo^12
+        return string                               
+            .reversed()                             
+            .prefix(while: { digits.contains($0) }) 
+            .endIndex                               
+            .base                                   
     }
     
     private static let wordBoundaryReg = try! NSRegularExpression(pattern: "\\b\\w+$", options: [])

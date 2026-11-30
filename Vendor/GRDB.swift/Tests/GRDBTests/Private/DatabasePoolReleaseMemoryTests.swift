@@ -1,12 +1,12 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
@@ -28,29 +28,29 @@ class DatabasePoolReleaseMemoryTests: GRDBTestCase {
             openConnectionCountMutex.decrement()
         }
         
-        // write & read
+        
         
         do {
-            // Create and release DatabasePool
+            
             let dbPool = try makeDatabasePool()
-            // Writer connection
+            
             try dbPool.write { db in
                 try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
             }
-            // Reader connection
+            
             try dbPool.read { _ in }
         }
         
-        // One reader, one writer
+        
         XCTAssertEqual(totalOpenConnectionCountMutex.load(), 2)
         
-        // All connections are closed
+        
         XCTAssertEqual(openConnectionCountMutex.load(), 0)
     }
     
 #if os(iOS)
     func testDatabasePoolReleasesMemoryOnPressureEvent() throws {
-        // Create a database pool, and expect a reader connection to be closed
+        
         let expectation = self.expectation(description: "Reader connection closed")
         
         var configuration = Configuration()
@@ -61,22 +61,22 @@ class DatabasePoolReleaseMemoryTests: GRDBTestCase {
         }
         let dbPool = try makeDatabasePool(configuration: configuration)
         
-        // Precondition: there is one reader.
+        
         try dbPool.read { _ in }
         
-        // Simulate memory warning.
+        
         NotificationCenter.default.post(
             name: UIApplication.didReceiveMemoryWarningNotification,
             object: nil)
         
-        // Postcondition: reader connection was closed
+        
         withExtendedLifetime(dbPool) { _ in
             waitForExpectations(timeout: 0.5)
         }
     }
     
     func testDatabasePoolDoesNotReleaseMemoryOnPressureEventIfDisabled() throws {
-        // Create a database pool, and do not expect any reader connection to be closed
+        
         let expectation = self.expectation(description: "Reader connection closed")
         expectation.isInverted = true
         
@@ -89,46 +89,46 @@ class DatabasePoolReleaseMemoryTests: GRDBTestCase {
         }
         let dbPool = try makeDatabasePool(configuration: configuration)
         
-        // Precondition: there is one reader.
+        
         try dbPool.read { _ in }
         
-        // Simulate memory warning.
+        
         NotificationCenter.default.post(
             name: UIApplication.didReceiveMemoryWarningNotification,
             object: nil)
         
-        // Postcondition: no reader connection was closed
+        
         withExtendedLifetime(dbPool) { _ in
             waitForExpectations(timeout: 0.5)
         }
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/pull/1253#issuecomment-1177166630>
+    
     func testDatabasePoolDoesNotPreventConcurrentReadsOnPressureEvent() throws {
         let dbPool = try makeDatabasePool()
         
-        // Start a read that blocks
+        
         let semaphore = DispatchSemaphore(value: 0)
         dbPool.asyncRead { _ in
             semaphore.wait()
         }
         
-        // Simulate memory warning.
+        
         NotificationCenter.default.post(
             name: UIApplication.didReceiveMemoryWarningNotification,
             object: nil)
         
-        // Make sure we can read
+        
         try dbPool.read { _ in }
         
-        // Cleanup
+        
         semaphore.signal()
     }
     
 #endif
     
     func test_DatabasePool_releaseMemory_closes_reader_connections() throws {
-        // A complicated test setup that opens multiple reader connections.
+        
         let openConnectionCountMutex = Mutex(0)
         let totalOpenConnectionCountMutex = Mutex(0)
         
@@ -149,19 +149,19 @@ class DatabasePoolReleaseMemoryTests: GRDBTestCase {
             }
         }
         
-        // Block 1                  Block 2                 Block3
-        // SELECT * FROM items
-        // step
-        // >
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                          SELECT * FROM items
-        //                          step
-        //                          >
+        
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // step                     step
-        // >
+        
+        
         let s3 = DispatchSemaphore(value: 0)
-        // end                      end                     releaseMemory
+        
         
         let block1 = { () in
             try! dbPool.read { db in
@@ -189,14 +189,14 @@ class DatabasePoolReleaseMemoryTests: GRDBTestCase {
             dbPool.releaseMemory()
         }
         let blocks = [block1, block2, block3]
-        DispatchQueue.concurrentPerform(iterations: blocks.count) { index in // FIXME: this crashes sometimes
+        DispatchQueue.concurrentPerform(iterations: blocks.count) { index in 
             blocks[index]()
         }
         
-        // Two readers, one writer
+        
         XCTAssertEqual(totalOpenConnectionCountMutex.load(), 3)
         
-        // Writer is still open
+        
         XCTAssertEqual(openConnectionCountMutex.load(), 1)
     }
     
@@ -214,13 +214,13 @@ class DatabasePoolReleaseMemoryTests: GRDBTestCase {
         dbConfiguration.persistentReadOnlyConnections = false
         
         let dbPool = try makeDatabasePool()
-        XCTAssertEqual(persistentConnectionCountMutex.load(), 1) // writer
+        XCTAssertEqual(persistentConnectionCountMutex.load(), 1) 
         
         try dbPool.read { _ in }
-        XCTAssertEqual(persistentConnectionCountMutex.load(), 2) // writer + reader
+        XCTAssertEqual(persistentConnectionCountMutex.load(), 2) 
         
         dbPool.releaseMemory()
-        XCTAssertEqual(persistentConnectionCountMutex.load(), 1) // writer
+        XCTAssertEqual(persistentConnectionCountMutex.load(), 1) 
     }
     
     func test_DatabasePool_releaseMemory_does_not_close_reader_connections_when_persistentReadOnlyConnections_is_true() throws {
@@ -237,13 +237,13 @@ class DatabasePoolReleaseMemoryTests: GRDBTestCase {
         dbConfiguration.persistentReadOnlyConnections = true
         
         let dbPool = try makeDatabasePool()
-        XCTAssertEqual(persistentConnectionCountMutex.load(), 1) // writer
+        XCTAssertEqual(persistentConnectionCountMutex.load(), 1) 
         
         try dbPool.read { _ in }
-        XCTAssertEqual(persistentConnectionCountMutex.load(), 2) // writer + reader
+        XCTAssertEqual(persistentConnectionCountMutex.load(), 2) 
         
         dbPool.releaseMemory()
-        XCTAssertEqual(persistentConnectionCountMutex.load(), 2) // writer + reader
+        XCTAssertEqual(persistentConnectionCountMutex.load(), 2) 
     }
     
     func testBlocksRetainConnection() throws {
@@ -259,15 +259,15 @@ class DatabasePoolReleaseMemoryTests: GRDBTestCase {
             openConnectionCountMutex.decrement()
         }
         
-        // Block 1                  Block 2
-        //                          read {
-        //                              >
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        // dbPool = nil
-        // >
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        //                              use database
-        //                          }
+        
+        
         
         let (block1, block2) = { () -> (() -> (), () -> ()) in
             var dbPool: DatabasePool? = try! self.makeDatabasePool()
@@ -298,22 +298,22 @@ class DatabasePoolReleaseMemoryTests: GRDBTestCase {
             blocks[index]()
         }
         
-        // one writer, one reader
+        
         XCTAssertEqual(totalOpenConnectionCountMutex.load(), 2)
         
-        // All connections are closed
+        
         XCTAssertEqual(openConnectionCountMutex.load(), 0)
     }
     
     func testStatementDoNotRetainDatabaseConnection() throws {
-        // Block 1                  Block 2
-        //                          create statement INSERT
-        //                          >
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        // dbPool = nil
-        // >
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        //                          dbPool is nil
+        
         
         let (block1, block2) = { () -> (() -> (), () -> ()) in
             var dbPool: DatabasePool? = try! self.makeDatabasePool()

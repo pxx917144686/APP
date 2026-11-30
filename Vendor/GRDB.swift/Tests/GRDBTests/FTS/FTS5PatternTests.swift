@@ -21,25 +21,25 @@ class FTS5PatternTests: GRDBTestCase {
     func testValidFTS5Pattern() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Couples (raw pattern, expected count of matching rows)
+            
             let validRawPatterns: [(String, Int)] = [
-                // Token queries
+                
                 ("Moby", 1),
                 ("écarlates", 1),
                 ("fooéı👨👨🏿🇫🇷🇨🇮", 0),
-                // Prefix queries
-                // ("*", 1),   // No longer valid on SQLite 3.30.1
+                
+                
                 ("Robin*", 1),
-                // Phrase queries
+                
                 ("\"foulent muscles\"", 1),
                 ("\"Kim Stan* Robin*\"", 0),
-                // NEAR queries
+                
                 ("NEAR(\"history\" \"evolution\")", 1),
-                // Logical queries
+                
                 ("years NOT months", 1),
                 ("years AND months", 1),
                 ("years OR months", 2),
-                // column queries
+                
                 ("title:brest", 1)
             ]
             for (rawPattern, expectedCount) in validRawPatterns {
@@ -92,7 +92,7 @@ class FTS5PatternTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Couples (pattern, expected raw pattern, expected count of matching rows)
+            
             let cases = [
                 ("écarlates", "écarlates", 1),
                 ("^Moby*", "moby", 1),
@@ -122,7 +122,7 @@ class FTS5PatternTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Couples (pattern, expected raw pattern, expected count of matching rows)
+            
             let cases = [
                 ("écarlates", "écarlates", 1),
                 ("^Moby*", "moby", 1),
@@ -152,7 +152,7 @@ class FTS5PatternTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Couples (pattern, expected raw pattern, expected count of matching rows)
+            
             let cases = [
                 ("écarlate", "écarlate*", 1),
                 ("^Mob*", "mob*", 1),
@@ -182,7 +182,7 @@ class FTS5PatternTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Couples (pattern, expected raw pattern, expected count of matching rows)
+            
             let cases = [
                 ("écarlates", "\"écarlates\"", 1),
                 ("^Moby*", "\"moby\"", 1),
@@ -212,7 +212,7 @@ class FTS5PatternTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Couples (pattern, expected raw pattern, expected count of matching rows)
+            
             let cases = [
                 ("écarlates", "^\"écarlates\"", 0),
                 ("^Moby-dick*", "^\"moby dick\"", 1),

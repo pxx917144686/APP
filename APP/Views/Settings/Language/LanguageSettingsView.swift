@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LanguageSettingsView: View {
-    @StateObject private var languageManager = LanguageManager.shared
+    private var languageManager = LanguageManager.shared
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.dismiss) private var dismiss
     @State private var showRestartAlert = false

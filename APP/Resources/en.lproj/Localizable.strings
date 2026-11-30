@@ -52,7 +52,7 @@
 "color_customize_hint" = "Tap a swatch to open the system color picker. Use the eyedropper to sample any color on screen.";
 "graphics" = "Graphics";
 "graphics_acceleration" = "Hardware Acceleration";
-"graphics_acceleration_hint" = "Renders the backdrop directly with Metal, reducing CPU load and improving animation smoothness.";
+"graphics_acceleration_hint" = "Renders the download and signing progress curves on the GPU, cutting CPU load.";
 "graphics_acceleration_unavailable" = "Metal is not available on this device.";
 "corner_style" = "Corner Radius";
 "shape" = "Shape";
@@ -1387,5 +1387,7 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR Color";
-"hdr_color_hint" = "Glow brighter than normal white on HDR displays (needs Hardware Acceleration)";
-"hdr_color_unavailable" = "Current display or render path doesn't support HDR";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
+"hdr_color_unavailable" = "This display doesn't support HDR";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_preview" = "Highlight preview";

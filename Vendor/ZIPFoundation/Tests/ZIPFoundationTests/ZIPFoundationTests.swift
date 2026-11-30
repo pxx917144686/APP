@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationTests.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import XCTest
 #if canImport(Android)
@@ -27,7 +27,7 @@ class ZIPFoundationTests: XCTestCase {
     static var tempZipDirectoryURL: URL = {
         var tempZipDirectory = URL(fileURLWithPath: NSTemporaryDirectory())
         tempZipDirectory.appendPathComponent("ZipTempDirectory")
-        // Parallel test processes each run setUp() and tearDown() and need their own directory.
+        
         tempZipDirectory.appendPathComponent(ProcessInfo.processInfo.globallyUniqueString)
         return tempZipDirectory
     }()
@@ -63,7 +63,7 @@ class ZIPFoundationTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: - Helpers
+    
 
     func archive(for testFunction: String, mode: Archive.AccessMode,
                  preferredEncoding: String.Encoding? = nil) -> Archive {

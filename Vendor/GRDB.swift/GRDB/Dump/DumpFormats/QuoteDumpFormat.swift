@@ -1,42 +1,42 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
-/// A format that prints one line per database row, formatting values
-/// as SQL literals.
-///
-/// For example:
-///
-/// ```swift
-/// // 'Arthur',500
-/// // 'Barbara',1000
-/// // 'Craig',200
-/// try db.dumpRequest(Player.all(), format: .quote())
-/// ```
+
+
+
+
+
+
+
+
+
+
+
 public struct QuoteDumpFormat: Sendable {
-    /// A boolean value indicating if column labels are printed as the first
-    /// line of output.
+    
+    
     public var header: Bool
     
-    /// The separator between values.
+    
     public var separator: String
     
     var firstRow = true
     
-    /// Creates a `QuoteDumpFormat`.
-    ///
-    /// - Parameters:
-    ///   - header: A boolean value indicating if column labels are printed
-    ///     as the first line of output.
-    ///   - separator: The separator between values.
+    
+    
+    
+    
+    
+    
     public init(
         header: Bool = false,
         separator: String = ",")
@@ -64,7 +64,7 @@ extension QuoteDumpFormat: DumpFormat {
         let sqliteStatement = statement.sqliteStatement
         var first = true
         for index in 0..<sqlite3_column_count(sqliteStatement) {
-            // Don't log GRDB columns
+            
             let column = String(cString: sqlite3_column_name(sqliteStatement, index))
             if column.starts(with: "grdb_") { continue }
             
@@ -91,22 +91,22 @@ extension QuoteDumpFormat: DumpFormat {
 }
 
 extension DumpFormat where Self == QuoteDumpFormat {
-    /// A format that prints one line per database row, formatting values
-    /// as SQL literals.
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// // 'Arthur',500
-    /// // 'Barbara',1000
-    /// // 'Craig',200
-    /// try db.dumpRequest(Player.all(), format: .quote())
-    /// ```
-    ///
-    /// - Parameters:
-    ///   - header: A boolean value indicating if column labels are printed
-    ///     as the first line of output.
-    ///   - separator: The separator between values.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static func quote(header: Bool = false, separator: String = ",") -> Self {
         QuoteDumpFormat(header: header, separator: separator)
     }

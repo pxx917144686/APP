@@ -3,13 +3,13 @@
 
 namespace apple_auth {
 
-// Hardware: 6 bytes for Store, 20 for TestFlight. Empty entropy uses the SDK CSPRNG.
+
 APPLE_AUTH_EXPORT Bytes generate_kbsync(std::uint64_t dsid,
                                         ByteView hardware,
                                         ByteView entropy = {});
 
-// Removes the download transport layer, preserving FairPlay-encrypted content.
-// Call with consecutive chunks of 32768 bytes; only the last chunk may be shorter.
+
+
 class TestFlightTransport {
   public:
     APPLE_AUTH_EXPORT TestFlightTransport(ByteView hardware20, ByteView dp_info88);
@@ -25,7 +25,7 @@ class TestFlightTransport {
     std::unique_ptr<Impl> impl_;
 };
 
-// Mac App Store dpInfo v3; uses the same chunk boundaries as TestFlightTransport.
+
 class AppStoreMacTransport {
   public:
     APPLE_AUTH_EXPORT AppStoreMacTransport(ByteView hardware6, ByteView dp_info88);
@@ -41,4 +41,4 @@ class AppStoreMacTransport {
     std::unique_ptr<Impl> impl_;
 };
 
-} // namespace apple_auth
+} 

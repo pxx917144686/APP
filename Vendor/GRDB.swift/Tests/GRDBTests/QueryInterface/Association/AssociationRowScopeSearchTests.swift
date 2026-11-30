@@ -1,9 +1,9 @@
 import XCTest
 @testable import GRDB
 
-// a -> b* -> c
-//         -> d*
-//   -> c*
+
+
+
 private struct A: TableRecord, FetchableRecord, Decodable {
     static let databaseTableName = "a"
     static let b = hasOne(B.self)
@@ -32,7 +32,7 @@ private struct D: TableRecord, FetchableRecord, Decodable {
 class AssociationRowScopeSearchTests: GRDBTestCase {
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
-            // 1. Prepare data
+            
             try db.create(table: "a") { t in
                 t.primaryKey("id", .integer)
             }
@@ -65,7 +65,7 @@ class AssociationRowScopeSearchTests: GRDBTestCase {
         .including(required: A.c)
     
     func testTestedRequest() throws {
-        // Assert that we fetch the expected nested scopes before we start testing breadth-first lookup
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let rows = try testedRequest.asRequest(of: Row.self).fetchAll(db)

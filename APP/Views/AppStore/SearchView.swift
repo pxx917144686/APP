@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import QuartzCore
+import Nuke
 
 struct ScrollOffsetPreferenceKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
@@ -87,7 +88,7 @@ struct SearchTimeoutError: Error {}
 
 final class SearchResultCache: @unchecked Sendable {
     static let shared = SearchResultCache()
-    private let lock = NSLock()
+    private let lock = UnfairLock()
     private var memory: [String: [iTunesSearchResult]] = [:]
     private var order: [String] = []
     private let maxEntries = 40
@@ -130,7 +131,7 @@ final class SearchResultCache: @unchecked Sendable {
 
 final class VersionListCache: @unchecked Sendable {
     static let shared = VersionListCache()
-    private let lock = NSLock()
+    private let lock = UnfairLock()
     private var storage: [Int: [StoreAppVersion]] = [:]
     private let maxAge: TimeInterval = 6 * 60 * 60
 
@@ -225,15 +226,18 @@ final class ScrollVelocityTracker: ObservableObject {
     private var lastOffset: CGFloat = 0
     private var lastTime: CFTimeInterval = CACurrentMediaTime()
     private var lastPublish: CFTimeInterval = 0
+    private var settleWork: DispatchWorkItem?
     @Published var isFast = false
 
     func update(offset: CGFloat, threshold: CGFloat = 800) {
         let now = CACurrentMediaTime()
         let timeDiff = now - lastTime
-        guard timeDiff > 0 else { return }
+        guard timeDiff > 0.016 else { return }
         let velocity = abs(offset - lastOffset) / timeDiff
         lastOffset = offset
         lastTime = now
+
+        scheduleSettle()
 
         guard now - lastPublish > 0.08 else { return }
 
@@ -249,6 +253,23 @@ final class ScrollVelocityTracker: ObservableObject {
             lastPublish = now
             isFast = fast
         }
+    }
+
+    func reset() {
+        settleWork?.cancel()
+        settleWork = nil
+        if isFast { isFast = false }
+    }
+
+    private func scheduleSettle() {
+        settleWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.settleWork = nil
+            if self.isFast { self.isFast = false }
+        }
+        settleWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
     }
 }
 
@@ -315,17 +336,11 @@ struct SearchView: SwiftUI.View {
                             searchResultsSection
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                        .background(
-                            GeometryReader { geometry in
-                                Color.clear
-                                    .preference(key: ScrollOffsetPreferenceKey.self, value: geometry.frame(in: .named("scroll")).origin.y)
-                            }
-                        )
-                        .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
-                            scrollTracker.update(offset: value)
-                        }
+                        .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "scroll"))
                     }
+                    .modifier(ScrollOffsetObserver(tracker: scrollTracker))
                     .scrollDismissesKeyboard(.immediately)
+                    .scrollBounceBehavior(.basedOnSize)
                     .coordinateSpace(name: "scroll")
                     .refreshable {
                         if !searchKey.isEmpty {
@@ -403,6 +418,7 @@ struct SearchView: SwiftUI.View {
         }
         .onDisappear {
 
+            scrollTracker.reset()
             sessionManager.stopSessionMonitoring()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("ForceRefreshUI"))) { _ in
@@ -1207,10 +1223,8 @@ struct SearchView: SwiftUI.View {
 
             handleDownloadApp(item)
         }, isDownloading: purchasingTrackId == item.trackId,
-           isPreview: scrollTracker.isFast,
            isOwned: purchasedTrackIds.contains(item.trackId) ? true : nil)
         .environmentObject(themeManager)
-        .animation(nil, value: scrollTracker.isFast)
     }
 
     func flag(country: String) -> String {
@@ -1238,25 +1252,55 @@ struct SearchView: SwiftUI.View {
         guard !bids.isEmpty else { return [] }
         var regions = [country.lowercased()]
         if !regions.contains("us") { regions.append("us") }
-        var out: [iTunesSearchResult] = []
-        var seen = Set<Int>()
-        for bid in bids {
-            for region in regions {
-                if case .some(let hit) = try? await iTunesClient.shared.lookup(bundleIdentifier: bid, countryCode: region),
-                   !seen.contains(hit.trackId) {
-                    seen.insert(hit.trackId)
-                    out.append(hit)
-                    break
+
+        let hits: [(Int, iTunesSearchResult)] = await withTaskGroup(of: (Int, iTunesSearchResult?).self) { group in
+            for (index, bid) in bids.enumerated() {
+                group.addTask {
+                    for region in regions {
+                        if let hit = try? await iTunesClient.shared.lookup(bundleIdentifier: bid, countryCode: region) {
+                            return (index, hit)
+                        }
+                    }
+                    return (index, nil)
                 }
             }
+            var collected: [(Int, iTunesSearchResult)] = []
+            for await (index, hit) in group {
+                if let hit { collected.append((index, hit)) }
+            }
+            return collected
         }
-        return out
+
+        var seen = Set<Int>()
+        return hits.sorted { $0.0 < $1.0 }.map(\.1).filter { seen.insert($0.trackId).inserted }
+    }
+
+    private func prefetchArtwork(for results: [iTunesSearchResult]) {
+        var requests: [ImageRequest] = []
+        for app in results.prefix(10) {
+            if let iconURL = app.artworkUrl100, let url = URL(string: iconURL) {
+                requests.append(AppImagePipeline.request(
+                    url: url,
+                    pointSize: CGSize(width: 64, height: 64),
+                    contentMode: .fill
+                ))
+            }
+            if let shot = (app.screenshotUrls ?? app.ipadScreenshotUrls)?.first, let url = URL(string: shot) {
+                requests.append(AppImagePipeline.request(
+                    url: url,
+                    pointSize: CGSize(width: 140, height: 250),
+                    contentMode: .fit
+                ))
+            }
+        }
+        AppImagePipeline.prefetch(requests)
     }
 
     @MainActor
     func performSearch(announce: Bool = true) async {
         let term = searchKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return }
+        scrollTracker.reset()
         if announce { SoundEffects.play(.scan) }
 
         AnalyticsManager.shared.track("search", properties: ["keyword": term])
@@ -1271,10 +1315,11 @@ struct SearchView: SwiftUI.View {
         }
         addToSearchHistory(term)
 
-        let curatedHits = await fetchCuratedApps(term: term, country: regionToUse)
+        let curatedTask = Task { await fetchCuratedApps(term: term, country: regionToUse) }
 
         let cacheKey = "\(term)_\(searchType.rawValue)_\(regionToUse)"
         if let cachedResult = SearchResultCache.shared.get(cacheKey) {
+            let curatedHits = await curatedTask.value
             let curatedIds = Set(curatedHits.map(\.trackId))
             let merged = curatedHits + cachedResult.filter { !curatedIds.contains($0.trackId) }
             await MainActor.run {
@@ -1283,6 +1328,7 @@ struct SearchView: SwiftUI.View {
                     searchResult = merged
                     searching = false
                 }
+                prefetchArtwork(for: merged)
             }
             let excludeIds = Set(cachedResult.map(\.bundleId))
             Task { @MainActor in
@@ -1307,6 +1353,7 @@ struct SearchView: SwiftUI.View {
             if finalResults.isEmpty, term.contains("."), case .some(let hit) = try? await iTunesClient.shared.lookup(bundleIdentifier: term, countryCode: regionToUse) {
                 finalResults = [hit]
             }
+            let curatedHits = await curatedTask.value
             let curatedIds = Set(curatedHits.map(\.trackId))
             let merged = curatedHits + finalResults.filter { !curatedIds.contains($0.trackId) }
             await MainActor.run {
@@ -1317,6 +1364,7 @@ struct SearchView: SwiftUI.View {
                     updateSearchSuggestions(from: merged)
                     AppDirectory.shared.record(apps: merged)
                 }
+                prefetchArtwork(for: merged)
             }
             let excludeIds = Set(finalResults.map(\.bundleId))
             Task { @MainActor in
@@ -1328,6 +1376,7 @@ struct SearchView: SwiftUI.View {
                 }
             }
         } catch {
+            curatedTask.cancel()
             let hits = await fetchLegacyApps(term: term, exclude: [])
             await MainActor.run {
                 withAnimation(.easeInOut) {
@@ -1819,13 +1868,13 @@ struct SearchView: SwiftUI.View {
                 .padding(.top, 16)
 
                 ForEach(availableVersions, id: \.id) {
-                    AnyView(createModernVersionRow(version: $0))
+                    createModernVersionRow(version: $0)
                 }
             }
             .padding(.bottom, 24)
         }
     }
-    private func createModernVersionRow(version: StoreAppVersion) -> any SwiftUI.View {
+    private func createModernVersionRow(version: StoreAppVersion) -> some SwiftUI.View {
         HStack(spacing: 16) {
 
             VStack(alignment: .leading, spacing: 8) {
@@ -1892,7 +1941,7 @@ struct SearchView: SwiftUI.View {
                     )
                 )
                 .clipShape(Capsule())
-                .shadow(color: themeManager.accentColor.opacity(0.3), radius: 4, x: 0, y: 2)
+                .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.3), radius: 4, x: 0, y: 2)
             }
             .buttonStyle(PlainButtonStyle())
         }
@@ -2087,7 +2136,7 @@ struct SearchView: SwiftUI.View {
 
         Task {
             await MainActor.run { purchasingTrackId = app.trackId }
-            defer { Task { await MainActor.run { purchasingTrackId = nil } } }
+            defer { await MainActor.run { purchasingTrackId = nil } }
 
             if (app.price ?? 0) == 0 {
                 do {

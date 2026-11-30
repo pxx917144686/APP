@@ -48,7 +48,7 @@ private struct ExtendedC : TableRecord {
     static var databaseSelection: [any SQLSelectable] { [.allColumns, .rowID] }
 }
 
-/// Test SQL generation
+
 class AssociationHasOneThroughSQLDerivationTests: GRDBTestCase {
     
     override func setup(_ dbWriter: some DatabaseWriter) throws {

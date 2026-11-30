@@ -45,7 +45,7 @@ enum class ProfileKind {
 };
 
 enum class ProfilePlatform : std::uint32_t {
-    mac = 1, // Shared by Mac and iPhone device profiles.
+    mac = 1, 
     windows = 2,
     android = 4
 };
@@ -56,7 +56,7 @@ struct HardwareFields {
     std::optional<ByteView> processor;
 };
 
-// Registry byte strings include their original terminators. Missing and empty differ.
+
 APPLE_AUTH_EXPORT HardwareId hardware_id(const HardwareFields& fields);
 APPLE_AUTH_EXPORT HardwareId local_hardware_id();
 APPLE_AUTH_EXPORT std::uint32_t time_counter(std::int64_t unix_seconds);
@@ -71,7 +71,7 @@ struct FileEncoding {
     APPLE_AUTH_EXPORT static FileEncoding random();
 };
 
-// Immutable authenticated profile; copies and concurrent OTP generation are safe.
+
 class Profile {
   public:
     APPLE_AUTH_EXPORT static Profile
@@ -83,7 +83,7 @@ class Profile {
     APPLE_AUTH_EXPORT Bytes otp_envelope(std::uint32_t counter) const;
     APPLE_AUTH_EXPORT std::string otp_header(std::uint32_t counter) const;
     APPLE_AUTH_EXPORT std::string machine_id_header() const;
-    // Canonical name; keep different profile kinds in separate directories.
+    
     APPLE_AUTH_EXPORT std::string_view filename() const noexcept;
     APPLE_AUTH_EXPORT Bytes
     export_file(const HardwareId& hardware,
@@ -106,17 +106,17 @@ struct ProvisioningEntropy {
 };
 
 struct SapEntropy {
-    // AES/HMAC keys: 36 bytes; OAEP seed: 20; loader key, nonce and IV: 16 each.
+    
     std::array<std::uint8_t, 104> initial{};
     std::array<std::uint8_t, 33> profile{};
-    // macOS SAP1 certificate generation uses 78 nonzero bytes.
+    
     std::array<std::uint8_t, 78> certificate{};
     APPLE_AUTH_EXPORT static SapEntropy random();
 };
 
 enum class SapPlatform : std::uint32_t { macos = 1, android = 66 };
 
-// SAP 200. The caller supplies the certificate and setup reply over HTTPS.
+
 class SapSession {
   public:
     APPLE_AUTH_EXPORT explicit SapSession(ByteView certificate,
@@ -140,8 +140,8 @@ class SapSession {
     std::unique_ptr<Impl> impl_;
 };
 
-// One version-4 SPIM/CPIM/PTM exchange. The caller owns HTTP and the clock.
-// A failed finish can be retried.
+
+
 class ProvisioningSession {
   public:
     APPLE_AUTH_EXPORT
@@ -174,4 +174,4 @@ class ProvisioningSession {
     std::unique_ptr<Impl> impl_;
 };
 
-} // namespace apple_auth
+} 

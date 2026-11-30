@@ -1,12 +1,12 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
@@ -37,7 +37,7 @@ class UpdateStatementTests : GRDBTestCase {
             try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Craig'); ; ;").execute()
             try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Daniel');\n \t").execute()
             try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Eugene')\r\n").execute()
-            try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Fiona')\u{000C}" /* \f */).execute()
+            try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Fiona')\u{000C}" ).execute()
             return .commit
         }
         try dbQueue.inDatabase { db in
@@ -54,7 +54,7 @@ class UpdateStatementTests : GRDBTestCase {
             try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\r\n").sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
             try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\t").sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
             try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\n").sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
-            try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\u{000C}" /* \f */).sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
+            try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\u{000C}" ).sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
         }
     }
     
@@ -169,8 +169,8 @@ class UpdateStatementTests : GRDBTestCase {
     }
 
     func testUpdateStatementAcceptsSelectQueries() throws {
-        // This test makes sure we do not introduce any regression for
-        // https://github.com/groue/GRDB.swift/issues/15
+        
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.execute(sql: "SELECT 1")
@@ -202,7 +202,7 @@ class UpdateStatementTests : GRDBTestCase {
             try db.execute(sql: ";;")
             try db.execute(sql: " \n;\t; ")
             try db.execute(sql: "\r\n")
-            try db.execute(sql: "\u{000C}") // \f
+            try db.execute(sql: "\u{000C}") 
             try db.execute(sql: "-- comment")
             try db.execute(sql: "-- comment\\n; -----ignored")
         }
@@ -334,7 +334,7 @@ class UpdateStatementTests : GRDBTestCase {
                 XCTAssertEqual(error.description, "SQLite error 21: wrong number of statement arguments: 3")
             }
             
-            // Both statements were run
+            
             let count = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM persons")!
             XCTAssertEqual(count, 2)
             
@@ -360,7 +360,7 @@ class UpdateStatementTests : GRDBTestCase {
                     """)
             }
             
-            // First statement did run
+            
             let count = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM persons")!
             XCTAssertEqual(count, 1)
             
@@ -453,7 +453,7 @@ class UpdateStatementTests : GRDBTestCase {
         }
     }
     
-    // MARK: - SQLITE_STATIC vs SQLITE_TRANSIENT
+    
     
     func test_SQLITE_STATIC_then_SQLITE_TRANSIENT() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -465,27 +465,27 @@ class UpdateStatementTests : GRDBTestCase {
             func test(value: some DatabaseValueConvertible) throws {
                 defer { try! db.execute(sql: "DELETE FROM t") }
                 
-                // Execute with temporary bindings (SQLITE_STATIC)
+                
                 let statement = try db.makeStatement(sql: "INSERT INTO t VALUES (?)")
                 try statement.execute(arguments: [value])
                 
-                // Execute with non temporary bindings (SQLITE_TRANSIENT)
+                
                 try statement.execute()
                 
-                // Since bindings are not temporary, they are not cleared,
-                // so insert the value again.
+                
+                
                 sqlite3_reset(statement.sqliteStatement)
                 sqlite3_step(statement.sqliteStatement)
                 sqlite3_reset(statement.sqliteStatement)
                 
-                // Test that we have inserted the value thrice.
+                
                 try XCTAssertEqual(
                     DatabaseValue.fetchSet(db, sql: "SELECT a FROM t"),
                     [value.databaseValue])
             }
             
             try test(value: "Foo")
-            try test(value: "foo\u{0}bar") // https://sqlite.org/nulinstr.html
+            try test(value: "foo\u{0}bar") 
             try test(value: "")
             try test(value: "Hello".data(using: .utf8)!)
             try test(value: Data())
@@ -504,23 +504,23 @@ class UpdateStatementTests : GRDBTestCase {
             func test(value: some DatabaseValueConvertible) throws {
                 defer { try! db.execute(sql: "DELETE FROM t") }
                 
-                // Execute with temporary bindings (SQLITE_STATIC)
+                
                 let statement = try db.makeStatement(sql: "INSERT INTO t VALUES (?)")
                 try statement.execute(arguments: [value])
                 
-                // Since bindings were temporary, and cleared, we now insert NULL
+                
                 sqlite3_reset(statement.sqliteStatement)
                 sqlite3_step(statement.sqliteStatement)
                 sqlite3_reset(statement.sqliteStatement)
                 
-                // Test that we have inserted the value, and NULL
+                
                 try XCTAssertEqual(
                     DatabaseValue.fetchSet(db, sql: "SELECT a FROM t"),
                     [value.databaseValue, .null])
             }
             
             try test(value: "Foo")
-            try test(value: "foo\u{0}bar") // https://sqlite.org/nulinstr.html
+            try test(value: "foo\u{0}bar") 
             try test(value: "")
             try test(value: "Hello".data(using: .utf8)!)
             try test(value: Data())
@@ -530,12 +530,12 @@ class UpdateStatementTests : GRDBTestCase {
     }
     
     func test_SQLITE_TRANSIENT_due_to_high_number_of_arguments() throws {
-        // SQLITE_STATIC optimization is disabled for more than 20 arguments.
+        
         let argumentCount = 21
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // "a0, a1, a2, ..."
+            
             let columns = (0..<argumentCount).map { "a\($0)" }.joined(separator: ",")
             try db.execute(sql: """
                 CREATE TABLE t(\(columns));
@@ -544,25 +544,25 @@ class UpdateStatementTests : GRDBTestCase {
             func test(value: some DatabaseValueConvertible) throws {
                 defer { try! db.execute(sql: "DELETE FROM t") }
                 
-                // Execute with non temporary bindings (SQLITE_TRANSIENT),
-                // because there are more than 20 arguments
+                
+                
                 let statement = try db.makeStatement(sql: "INSERT INTO t VALUES (\(databaseQuestionMarks(count: argumentCount)))")
                 try statement.execute(arguments: StatementArguments(Array(repeating: value, count: argumentCount)))
                 
-                // Since bindings are not temporary, they are not cleared,
-                // so insert the value again.
+                
+                
                 sqlite3_reset(statement.sqliteStatement)
                 sqlite3_step(statement.sqliteStatement)
                 sqlite3_reset(statement.sqliteStatement)
                 
-                // Test that we have inserted the value twice.
+                
                 try XCTAssertEqual(
                     DatabaseValue.fetchSet(db, sql: "SELECT a0 FROM t"),
                     [value.databaseValue])
             }
             
             try test(value: "Foo")
-            try test(value: "foo\u{0}bar") // https://sqlite.org/nulinstr.html
+            try test(value: "foo\u{0}bar") 
             try test(value: "")
             try test(value: "Hello".data(using: .utf8)!)
             try test(value: Data())
@@ -581,25 +581,25 @@ class UpdateStatementTests : GRDBTestCase {
             func test(value: some DatabaseValueConvertible) throws {
                 defer { try! db.execute(sql: "DELETE FROM t") }
                 
-                // Execute with non temporary bindings (SQLITE_TRANSIENT)
+                
                 let statement = try db.makeStatement(sql: "INSERT INTO t VALUES (?)")
                 try statement.setArguments([value])
                 try statement.execute()
                 
-                // Since bindings are not temporary, they are not cleared,
-                // so insert the value again.
+                
+                
                 sqlite3_reset(statement.sqliteStatement)
                 sqlite3_step(statement.sqliteStatement)
                 sqlite3_reset(statement.sqliteStatement)
                 
-                // Test that we have inserted the value twice.
+                
                 try XCTAssertEqual(
                     DatabaseValue.fetchSet(db, sql: "SELECT a FROM t"),
                     [value.databaseValue])
             }
             
             try test(value: "Foo")
-            try test(value: "foo\u{0}bar") // https://sqlite.org/nulinstr.html
+            try test(value: "foo\u{0}bar") 
             try test(value: "")
             try test(value: "Hello".data(using: .utf8)!)
             try test(value: Data())

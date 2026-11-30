@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationFileManagerTests+ZIP64.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import XCTest
 @testable import ZIPFoundation
@@ -47,20 +47,20 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipCompressedZIP64Item() {
-        // stored by zip 3.0 via command line: zip -0 -fz
-        //
-        // testUnzipCompressedZIP64Item.zip/
-        //   ├─ directory
-        //   ├─ testLink
-        //   ├─ nested
-        //     ├─ nestedLink
-        //     ├─ faust copy.txt
-        //     ├─ deep
-        //       ├─ another.random
-        //   ├─ faust.txt
-        //   ├─ empty
-        //   ├─ data.random
-        //   ├─ random.data
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         do {
             try unarchiveZIP64Item(for: #function)
         } catch {
@@ -69,20 +69,20 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipUncompressedZIP64Item() {
-        // stored by zip 3.0 via command line: zip -0 -fz
-        //
-        // testUnzipCompressedZIP64Item.zip/
-        //   ├─ directory
-        //   ├─ testLink
-        //   ├─ nested
-        //     ├─ nestedLink
-        //     ├─ faust copy.txt
-        //     ├─ deep
-        //       ├─ another.random
-        //   ├─ faust.txt
-        //   ├─ empty
-        //   ├─ data.random
-        //   ├─ random.data
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         do {
             try unarchiveZIP64Item(for: #function)
         } catch {
@@ -91,8 +91,8 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipItemWithZIP64DataDescriptor() {
-        // testUnzipCompressedZIP64Item.zip
-        //   ├─ simple.data
+        
+        
         do {
             try unarchiveZIP64Item(for: #function)
         } catch {
@@ -101,13 +101,13 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipSymlink() {
-        // stored by zip 3.0 via command line: zip -ry
-        //
-        // testUnzipSymlink.zip/
-        //   ├─ directory1
-        //     ├─ testUnzipSymlink
-        //   ├─ directory2
-        //     ├─ testUnzipSymlink.png
+        
+        
+        
+        
+        
+        
+        
         do {
             try unarchiveZIP64Item(for: #function)
         } catch {
@@ -116,11 +116,11 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipCompressedSymlink() {
-        // testUnzipCompressedSymlink.zip/
-        //   ├─ directory1
-        //     ├─ testUnzipSymlink (compressed)
-        //   ├─ directory2
-        //     ├─ testUnzipSymlink.png
+        
+        
+        
+        
+        
         do {
             try unarchiveZIP64Item(for: #function)
         } catch {
@@ -128,7 +128,7 @@ extension ZIPFoundationTests {
         }
     }
 
-    // MARK: - Helpers
+    
 
     private func archiveZIP64Item(for testFunction: String, compressionMethod: CompressionMethod) throws {
         self.mockIntMaxValues(int32Factor: 16, int16Factor: 16)

@@ -14,14 +14,14 @@ class EnumeratedCursorTests: GRDBTestCase {
         (n, x) = try cursor.next()!
         XCTAssertEqual(x, "bar")
         XCTAssertEqual(n, 1)
-        XCTAssertTrue(try cursor.next() == nil) // end
-        XCTAssertTrue(try cursor.next() == nil) // past the end
+        XCTAssertTrue(try cursor.next() == nil) 
+        XCTAssertTrue(try cursor.next() == nil) 
     }
     
     func testEnumeratedCursorForEach() throws {
-        // Test that enumerated().forEach() calls base.forEach().
-        // This is important in order to prevent
-        // <https://github.com/groue/GRDB.swift/issues/1124>
+        
+        
+        
         class TestCursor: Cursor {
             func next() -> String? {
                 fatalError("Must not be called during forEach")

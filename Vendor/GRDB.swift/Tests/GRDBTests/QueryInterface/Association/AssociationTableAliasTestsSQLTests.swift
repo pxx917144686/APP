@@ -1,9 +1,9 @@
 import XCTest
 import GRDB
 
-// A -> A
-// A -> B1
-// A -> B2
+
+
+
 private struct A : TableRecord {
     static let databaseTableName = "a"
     static let parent = belongsTo(A.self)
@@ -29,8 +29,8 @@ private struct B : TableRecord {
     }
 }
 
-/// Tests for table name conflicts, recursive associations,
-/// user-defined table aliases, and expressions that involve several tables.
+
+
 class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     
     override func setup(_ dbWriter: some DatabaseWriter) throws {
@@ -49,7 +49,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
     
     func testTableAliasBasics() throws {
-        // A table reference qualifies all unqualified selectables, expressions, and orderings
+        
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -131,7 +131,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
     
     func testTableAliasBasics_swift61() throws {
-        // A table reference qualifies all unqualified selectables, expressions, and orderings
+        
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -209,8 +209,8 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
     
     func testRecursiveRelationDepth1() throws {
-        // A.include(A.parent)
-        // A.include(A.child)
+        
+        
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -228,7 +228,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
 
     func testRecursiveRelationDepth2() throws {
-        // A.include(B1).include(A)
+        
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -245,9 +245,9 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
 
     func testMultipleForeignKeys() throws {
-        // A
-        //   .include(B1)
-        //   .include(B2)
+        
+        
+        
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -264,9 +264,9 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
 
     func testRecursiveThroughMultipleForeignKeys() throws {
-        // A
-        //   .include(B1.include(A))
-        //   .include(B2.include(A))
+        
+        
+        
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -287,14 +287,14 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
     
     func testUserDefinedAlias() throws {
-        // A
-        //   .aliased("customA")
-        //   .include(B1.aliased("customB"))
+        
+        
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            let aAlias1 = TableAlias(name: "customA1")  // On TableMapping and QueryInterfaceRequest
-            let bAlias = TableAlias(name: "customB")    // On BelongsToAssociation
-            let aAlias2 = TableAlias(name: "customA2")  // On HasOneAssociation
+            let aAlias1 = TableAlias(name: "customA1")  
+            let bAlias = TableAlias(name: "customB")    
+            let aAlias2 = TableAlias(name: "customA2")  
             
             let expectedSQL = """
                 SELECT "customA1".*, "customB".*, "customA2".* \
@@ -304,7 +304,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                 """
             
             do {
-                // Alias first
+                
                 let request = A
                     .aliased(aAlias1)
                     .including(required: A.b1
@@ -315,7 +315,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
             }
             
             do {
-                // Alias last
+                
                 let request = A
                     .including(required: A.b1
                         .including(required: B.a2
@@ -328,8 +328,8 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
 
     func testUserInducedNameConflict() throws {
-        // A.include(B1.aliased("a"))
-        // A.aliased("b").include(B1)
+        
+        
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -373,9 +373,9 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
     
     func testCrossTableExpressions() throws {
-        // A
-        //   .include(B1.include(A))
-        //   .include(B2.include(A))
+        
+        
+        
         
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -397,7 +397,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                 """
             
             do {
-                // Filter first
+                
                 let request = A
                     .filter(condition)
                     .aliased(rootA)
@@ -409,7 +409,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
             }
             
             do {
-                // Filter last
+                
                 let request = A
                     .aliased(rootA)
                     .including(required: A.b1

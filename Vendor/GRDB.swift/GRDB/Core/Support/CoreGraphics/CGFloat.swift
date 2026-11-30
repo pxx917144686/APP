@@ -4,9 +4,9 @@ import CoreGraphics
 import Foundation
 #endif
 
-/// CGFloat adopts DatabaseValueConvertible
+
 extension CGFloat: DatabaseValueConvertible {
-    /// Returns a REAL database value.
+    
     public var databaseValue: DatabaseValue {
         Double(self).databaseValue
     }

@@ -17,14 +17,14 @@ class DatabaseQueueReleaseMemoryTests: GRDBTestCase {
         }
         
         do {
-            // Open & release connection
+            
             _ = try makeDatabaseQueue()
         }
         
-        // One reader, one writer
+        
         XCTAssertEqual(totalOpenConnectionCountMutex.load(), 1)
         
-        // All connections are closed
+        
         XCTAssertEqual(openConnectionCountMutex.load(), 0)
     }
     
@@ -41,15 +41,15 @@ class DatabaseQueueReleaseMemoryTests: GRDBTestCase {
             openConnectionCountMutex.decrement()
         }
         
-        // Block 1                  Block 2
-        //                          inDatabase {
-        //                              >
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        // dbQueue = nil
-        // >
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        //                              use database
-        //                          }
+        
+        
         
         let (block1, block2) = { () -> (() -> (), () -> ()) in
             var dbQueue: DatabaseQueue? = try! self.makeDatabaseQueue()
@@ -80,22 +80,22 @@ class DatabaseQueueReleaseMemoryTests: GRDBTestCase {
             blocks[index]()
         }
         
-        // one writer
+        
         XCTAssertEqual(totalOpenConnectionCountMutex.load(), 1)
         
-        // All connections are closed
+        
         XCTAssertEqual(openConnectionCountMutex.load(), 0)
     }
     
     func testStatementDoNotRetainDatabaseConnection() throws {
-        // Block 1                  Block 2
-        //                          create statement INSERT
-        //                          >
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        // dbQueue = nil
-        // >
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        //                          dbQueue is nil
+        
         
         let (block1, block2) = { () -> (() -> (), () -> ()) in
             var dbQueue: DatabaseQueue? = try! self.makeDatabaseQueue()

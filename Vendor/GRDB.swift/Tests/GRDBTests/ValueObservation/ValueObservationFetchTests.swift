@@ -3,7 +3,7 @@ import GRDB
 
 class ValueObservationFetchTests: GRDBTestCase {
     func testFetch() throws {
-        // Count
+        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM t")!
@@ -18,7 +18,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
         
-        // Select rowid
+        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchAll($0, sql: "SELECT id FROM t ORDER BY id")
@@ -33,7 +33,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
         
-        // Select non-rowid
+        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try String.fetchAll($0, sql: "SELECT name FROM t ORDER BY name")
@@ -44,14 +44,14 @@ class ValueObservationFetchTests: GRDBTestCase {
         },
             recordedUpdates: { db in
                 try db.execute(sql: "INSERT INTO t (name) VALUES ('Arthur')")
-                try db.execute(sql: "UPDATE t SET id = id") // does not trigger the observation
+                try db.execute(sql: "UPDATE t SET id = id") 
                 try db.execute(sql: "INSERT INTO t (name) VALUES ('Barbara')")
         })
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/issues/954
+    
     func testCaseInsensitivityForTable() throws {
-        // Count
+        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM t")!
@@ -66,7 +66,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
         
-        // Select rowid
+        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchAll($0, sql: "SELECT id FROM t ORDER BY id")
@@ -81,7 +81,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
         
-        // Select non-rowid
+        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try String.fetchAll($0, sql: "SELECT name FROM t ORDER BY name")
@@ -92,14 +92,14 @@ class ValueObservationFetchTests: GRDBTestCase {
         },
             recordedUpdates: { db in
                 try db.execute(sql: "INSERT INTO t (name) VALUES ('Arthur')")
-                try db.execute(sql: "UPDATE t SET id = id") // does not trigger the observation
+                try db.execute(sql: "UPDATE t SET id = id") 
                 try db.execute(sql: "INSERT INTO t (name) VALUES ('Barbara')")
         })
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/issues/954
+    
     func testCaseInsensitivityForFetch() throws {
-        // Count
+        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM T")!
@@ -114,7 +114,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
         
-        // Select rowid
+        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchAll($0, sql: "SELECT ID FROM T ORDER BY ID")
@@ -129,7 +129,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
         
-        // Select non-rowid
+        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try String.fetchAll($0, sql: "SELECT NAME FROM T ORDER BY NAME")
@@ -140,14 +140,14 @@ class ValueObservationFetchTests: GRDBTestCase {
         },
             recordedUpdates: { db in
                 try db.execute(sql: "INSERT INTO t (name) VALUES ('Arthur')")
-                try db.execute(sql: "UPDATE t SET id = id") // does not trigger the observation
+                try db.execute(sql: "UPDATE t SET id = id") 
                 try db.execute(sql: "INSERT INTO t (name) VALUES ('Barbara')")
         })
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/issues/954
+    
     func testCaseInsensitivityForUpdates() throws {
-        // Count
+        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM t")!
@@ -162,7 +162,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO T DEFAULT VALUES")
         })
         
-        // Select rowid
+        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchAll($0, sql: "SELECT id FROM t ORDER BY id")
@@ -177,7 +177,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO T DEFAULT VALUES")
         })
         
-        // Select non-rowid
+        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try String.fetchAll($0, sql: "SELECT name FROM t ORDER BY name")
@@ -188,7 +188,7 @@ class ValueObservationFetchTests: GRDBTestCase {
         },
             recordedUpdates: { db in
                 try db.execute(sql: "INSERT INTO T (NAME) VALUES ('Arthur')")
-                try db.execute(sql: "UPDATE T SET ID = ID") // does not trigger the observation
+                try db.execute(sql: "UPDATE T SET ID = ID") 
                 try db.execute(sql: "INSERT INTO T (NAME) VALUES ('Barbara')")
         })
     }

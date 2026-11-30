@@ -46,7 +46,7 @@ class DatabaseWriterTests : GRDBTestCase {
             let expectation = self.expectation(description: "updates")
             let semaphore = DispatchSemaphore(value: 0)
             dbWriter.asyncWriteWithoutTransaction { db in
-                // Make sure this block executes asynchronously
+                
                 semaphore.wait()
                 do {
                     try db.execute(sql: "CREATE TABLE testAsyncWriteWithoutTransaction (a)")
@@ -71,7 +71,7 @@ class DatabaseWriterTests : GRDBTestCase {
             let expectation = self.expectation(description: "updates")
             let semaphore = DispatchSemaphore(value: 0)
             dbWriter.asyncWriteWithoutTransaction { db in
-                // Make sure this block executes asynchronously
+                
                 semaphore.wait()
                 do {
                     try db.execute(sql: "This is not SQL")
@@ -96,7 +96,7 @@ class DatabaseWriterTests : GRDBTestCase {
             let expectation = self.expectation(description: "updates")
             let semaphore = DispatchSemaphore(value: 0)
             dbWriter.asyncWrite({ db in
-                // Make sure this block executes asynchronously
+                
                 semaphore.wait()
                 try db.execute(sql: "CREATE TABLE testAsyncWrite (a)")
             }, completion: { db, result in
@@ -125,7 +125,7 @@ class DatabaseWriterTests : GRDBTestCase {
             let expectation = self.expectation(description: "updates")
             let semaphore = DispatchSemaphore(value: 0)
             dbWriter.asyncWrite({ db in
-                // Make sure this block executes asynchronously
+                
                 semaphore.wait()
                 try db.execute(sql: "This is not SQL")
             }, completion: { db, result in
@@ -151,7 +151,7 @@ class DatabaseWriterTests : GRDBTestCase {
     }
     
     func testAnyDatabaseWriter() throws {
-        // This test passes if this code compiles.
+        
         let dbQueue = try DatabaseQueue()
         let _: any DatabaseWriter = AnyDatabaseWriter(dbQueue)
     }
@@ -164,8 +164,8 @@ class DatabaseWriterTests : GRDBTestCase {
     private func testEraseAndVacuum(writer: some DatabaseWriter) throws {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("init") { db in
-            // Create a database with recursive constraints, so that we test
-            // that those don't prevent database erasure.
+            
+            
             try db.execute(sql: """
                 CREATE TABLE t1 (id INTEGER PRIMARY KEY AUTOINCREMENT, b UNIQUE, c REFERENCES t2(id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED);
                 CREATE TABLE t2 (id INTEGER PRIMARY KEY AUTOINCREMENT, b UNIQUE, c REFERENCES t1(id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED);
@@ -200,7 +200,7 @@ class DatabaseWriterTests : GRDBTestCase {
         guard #available(iOS 14, macOS 10.16, tvOS 14, *) else {
             throw XCTSkip("VACUUM INTO is not available")
         }
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3027000 else {
             throw XCTSkip("VACUUM INTO is not available")
         }
@@ -225,8 +225,8 @@ class DatabaseWriterTests : GRDBTestCase {
             let intoPath = NSTemporaryDirectory().appending(ProcessInfo.processInfo.globallyUniqueString).appending("-vacuum-into-db.sqlite")
             try writer.vacuum(into: intoPath)
             
-            // open newly created file and ensure table was copied, and
-            // encrypted like the original.
+            
+            
             let newWriter = try DatabaseQueue(path: intoPath, configuration: writer.configuration)
             try newWriter.read { db in
                 try XCTAssertTrue(db.tableExists("t1"))
@@ -238,7 +238,7 @@ class DatabaseWriterTests : GRDBTestCase {
         try testVacuumInto(writer: makeDatabasePool())
     }
     
-    // See https://github.com/groue/GRDB.swift/issues/424
+    
     func testIssue424() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -253,9 +253,9 @@ class DatabaseWriterTests : GRDBTestCase {
         try dbQueue.erase()
     }
     
-    // See https://github.com/groue/GRDB.swift/issues/424
+    
     func testIssue424Minimal() throws {
-        // SQLCipher can't backup encrypted databases: use a pristine Configuration
+        
         let dbQueue = try makeDatabaseQueue(configuration: Configuration())
         try dbQueue.inDatabase { db in
             try db.execute(sql: """
@@ -363,9 +363,9 @@ class DatabaseWriterTests : GRDBTestCase {
         try await test(setup(makeDatabasePool()))
     }
     
-    @available(iOS 14, macOS 10.16, tvOS 14, *) // async + vacuum into
+    @available(iOS 14, macOS 10.16, tvOS 14, *) 
     func testAsyncAwait_vacuumInto() async throws {
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3027000 else {
             throw XCTSkip("VACUUM INTO is not available")
         }
@@ -380,8 +380,8 @@ class DatabaseWriterTests : GRDBTestCase {
             let intoPath = NSTemporaryDirectory().appending(ProcessInfo.processInfo.globallyUniqueString).appending("-vacuum-into-db.sqlite")
             try await dbWriter.vacuum(into: intoPath)
             do {
-                // open newly created file and ensure table was copied, and
-                // encrypted like the original.
+                
+                
                 let dbQueue = try DatabaseQueue(path: intoPath, configuration: dbWriter.configuration)
                 let tableExists = try await dbQueue.read { try $0.tableExists("t") }
                 XCTAssertTrue(tableExists)
@@ -393,9 +393,9 @@ class DatabaseWriterTests : GRDBTestCase {
         try await test(setup(makeDatabasePool()))
     }
     
-    /// A test related to <https://github.com/groue/GRDB.swift/issues/1456>
+    
     func testAsyncWriteThenRead() async throws {
-        /// An async read performed after an async write should see the write.
+        
         func test(_ dbWriter: some DatabaseWriter) async throws {
             try await dbWriter.write { db in
                 try db.execute(sql: """
@@ -415,7 +415,7 @@ class DatabaseWriterTests : GRDBTestCase {
         try await test(makeDatabasePool())
     }
     
-    // MARK: - Task locals
+    
     
     func test_write_can_access_task_local() async throws {
         func test<T: DatabaseWriter>(_ dbWriter: T) async throws {
@@ -457,49 +457,49 @@ class DatabaseWriterTests : GRDBTestCase {
     }
 
     
-    // MARK: - Task Cancellation
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1715>.
+    
+    
     func test_write_is_possible_after_read_cancelled_after_database_access() async throws {
-        // When a read access is cancelled, DatabaseQueue needs to execute
-        // `PRAGMA query_only=0` in order to restore the read/write access.
-        //
-        // Here we test that this pragma can run from a cancelled read.
-        //
-        // Small difficulty: some SQLite versions (seen with 3.43.2) execute
-        // the `query_only` pragma at compile time, not only at execution
-        // time (yeah, that's an SQLite bug). The problem of this bug is
-        // that even if the `PRAGMA query_only=0` is not executed due to
-        // Task cancellation, its side effect is still executed when it is
-        // compiled, unintentionally. A cancelled `PRAGMA query_only=0`
-        // still works!
-        //
-        // To avoid this SQLite bug from messing with our test, we perform
-        // two reads: one that compiles and cache `PRAGMA query_only`
-        // statements, and a second read that we cancel. This time the
-        // `PRAGMA query_only=0` triggers its side effect if and only if it
-        // is actually executed (the behavior we are testing).
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
             let cancelledTaskMutex = Mutex<Task<Void, any Error>?>(nil)
             let task = Task {
                 await semaphore.wait()
                 
-                // First read, not cancelled, so that all `query_only`
-                // pragma statements are compiled (see above).
+                
+                
                 try await dbWriter.read { db in }
                 
-                // Second read, cancelled.
+                
                 try await dbWriter.read { db in
                     try XCTUnwrap(cancelledTaskMutex.load()).cancel()
                 }
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            // Wait until reads are completed
+            
             try? await task.value
             
-            // Write access is restored after read cancellation (no error is thrown)
+            
             try await dbWriter.write { db in
                 try db.execute(sql: "CREATE TABLE test(a)")
             }
@@ -529,7 +529,7 @@ class DatabaseWriterTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbWriter.writeWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -554,10 +554,10 @@ class DatabaseWriterTests : GRDBTestCase {
             cancelledTaskMutex.store(task)
             semaphore.signal()
             
-            // Task has completed without any error
+            
             try await task.value
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbWriter.writeWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -590,7 +590,7 @@ class DatabaseWriterTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbWriter.writeWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -627,7 +627,7 @@ class DatabaseWriterTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbWriter.writeWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -657,7 +657,7 @@ class DatabaseWriterTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbWriter.write { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -688,7 +688,7 @@ class DatabaseWriterTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbWriter.write { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -721,7 +721,7 @@ class DatabaseWriterTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbWriter.write { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -758,7 +758,7 @@ class DatabaseWriterTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbWriter.write { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -788,7 +788,7 @@ class DatabaseWriterTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbWriter.barrierWriteWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -813,10 +813,10 @@ class DatabaseWriterTests : GRDBTestCase {
             cancelledTaskMutex.store(task)
             semaphore.signal()
             
-            // Task has completed without any error
+            
             try await task.value
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbWriter.barrierWriteWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -849,7 +849,7 @@ class DatabaseWriterTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbWriter.barrierWriteWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -886,7 +886,7 @@ class DatabaseWriterTests : GRDBTestCase {
                 XCTAssert(error is CancellationError)
             }
             
-            // Database access is restored after cancellation (no error is thrown)
+            
             try await dbWriter.barrierWriteWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
@@ -897,12 +897,12 @@ class DatabaseWriterTests : GRDBTestCase {
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/pull/1838
+    
     func test_cancellation_does_not_prevent_rollback() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
-            // Numbers that have the test fail more or less reliably
-            // (on my machine) unless the #1838 patch is applied.
-            // When the test fails, we have a fatal error: A transaction has been left opened at the end of a database access.
+            
+            
+            
             let repeatCount = 400
             let taskCount = 50
             for _ in 0..<repeatCount {
@@ -916,12 +916,12 @@ class DatabaseWriterTests : GRDBTestCase {
                         }
                         group.addTask {
                             Task {
-                                // For the test to fail, we need to be lucky, here:
-                                // Cancellation must occur during the compilation
-                                // or the execution of the rollback statement.
+                                
+                                
+                                
                                 task.cancel()
                             }
-                            // Ignore expected CancellationError
+                            
                             try? await task.value
                         }
                     }

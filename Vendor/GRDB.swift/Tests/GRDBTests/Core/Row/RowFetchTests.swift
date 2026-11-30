@@ -4,7 +4,7 @@ import GRDB
 class RowFetchTests: GRDBTestCase {
 
     func testStatementInformationFromCursor() throws {
-        // Test that cursor provides statement information
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let request: SQLRequest<Row> = "SELECT \("Arthur") AS firstName, \("Martin") AS lastName"
@@ -27,8 +27,8 @@ class RowFetchTests: GRDBTestCase {
                 row = try cursor.next()!
                 XCTAssertEqual(row["firstName"] as String, "Barbara")
                 XCTAssertEqual(row["lastName"] as String, "Gourde")
-                XCTAssertTrue(try cursor.next() == nil) // end
-                XCTAssertTrue(try cursor.next() == nil) // past the end
+                XCTAssertTrue(try cursor.next() == nil) 
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             do {
                 let sql = "SELECT 'Arthur' AS firstName, 'Martin' AS lastName UNION ALL SELECT 'Barbara', 'Gourde'"
@@ -79,8 +79,8 @@ class RowFetchTests: GRDBTestCase {
                     _ = try cursor.next()
                     XCTFail()
                 } catch is DatabaseError {
-                    // Various SQLite and SQLCipher versions don't emit the same
-                    // error. What we care about is that there is an error.
+                    
+                    
                 }
             }
             do {

@@ -66,7 +66,7 @@ class TransactionObserverSavepointsTests: GRDBTestCase {
 #endif
     
     
-    // MARK: - Events
+    
     func testSavepointAsTransaction() throws {
         let dbQueue = try makeDatabaseQueue()
         let observer = Observer()

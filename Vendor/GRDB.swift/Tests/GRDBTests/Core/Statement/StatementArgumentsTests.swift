@@ -23,14 +23,14 @@ class StatementArgumentsTests: GRDBTestCase {
             let statement = try db.makeStatement(sql: "INSERT INTO persons (firstName, age) VALUES (?, ?)")
             
             do {
-                // Correct number of arguments
+                
                 try statement.validateArguments(["foo", 1])
             } catch {
                 XCTFail("Unexpected error: \(error)")
             }
             
             do {
-                // Missing arguments
+                
                 try statement.validateArguments([])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -39,7 +39,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Two few arguments
+                
                 try statement.validateArguments(["foo"])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -48,7 +48,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Two many arguments
+                
                 try statement.validateArguments(["foo", 1, "bar"])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -57,7 +57,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Missing arguments
+                
                 try statement.validateArguments([:])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -66,7 +66,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Unmappable arguments
+                
                 try statement.validateArguments(["firstName": "foo", "age": 1])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -160,28 +160,28 @@ class StatementArgumentsTests: GRDBTestCase {
             let statement = try db.makeStatement(sql: "INSERT INTO persons (firstName, age) VALUES (:firstName, :age)")
             
             do {
-                // Correct number of arguments
+                
                 try statement.validateArguments(["foo", 1])
             } catch {
                 XCTFail("Unexpected error: \(error)")
             }
             
             do {
-                // All arguments are mapped
+                
                 try statement.validateArguments(["firstName": "foo", "age": 1])
             } catch {
                 XCTFail("Unexpected error: \(error)")
             }
             
             do {
-                // All arguments are mapped
+                
                 try statement.validateArguments(["firstName": "foo", "age": 1, "bar": "baz"])
             } catch {
                 XCTFail("Unexpected error: \(error)")
             }
             
             do {
-                // Missing arguments
+                
                 try statement.validateArguments([])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -190,7 +190,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Missing arguments
+                
                 try statement.validateArguments(["foo"])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -199,7 +199,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Too many arguments
+                
                 try statement.validateArguments(["foo", 1, "baz"])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -208,7 +208,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Missing arguments
+                
                 try statement.validateArguments([:])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -217,7 +217,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Missing arguments
+                
                 try statement.validateArguments(["firstName": "foo"])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -319,28 +319,28 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Correct number of arguments
+                
                 try statement.validateArguments(["foo", 1])
             } catch {
                 XCTFail("Unexpected error: \(error)")
             }
             
             do {
-                // All arguments are mapped
+                
                 try statement.validateArguments(["name": "foo", "age": 1])
             } catch {
                 XCTFail("Unexpected error: \(error)")
             }
             
             do {
-                // All arguments are mapped
+                
                 try statement.validateArguments(["name": "foo", "age": 1, "bar": "baz"])
             } catch {
                 XCTFail("Unexpected error: \(error)")
             }
             
             do {
-                // Missing arguments
+                
                 try statement.validateArguments([])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -349,7 +349,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Missing arguments
+                
                 try statement.validateArguments(["foo"])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -358,7 +358,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Too many arguments
+                
                 try statement.validateArguments(["foo", 1, "baz"])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -367,7 +367,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Missing arguments
+                
                 try statement.validateArguments([:])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -376,7 +376,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // Missing arguments
+                
                 try statement.validateArguments(["name": "foo"])
                 XCTFail("Expected error")
             } catch DatabaseError.SQLITE_MISUSE {
@@ -516,7 +516,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // + does not allow overrides
+                
                 let arguments: StatementArguments = ["foo": "foo", "bar": "bar", "toto": "titi"] + ["tata": "tutu"]
                 let row = try Row.fetchOne(db, sql: "SELECT :foo, :bar, :toto, :tata", arguments: arguments)!
                 XCTAssertEqual(row, [":foo": "foo", ":bar": "bar", ":toto": "titi", ":tata": "tutu"])
@@ -540,7 +540,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // &+ does not allow overrides
+                
                 let arguments: StatementArguments = ["foo": "foo", "bar": "bar", "toto": "titi"] &+ ["foo": "qux", "bar": "baz", "tata": "tutu"]
                 let row = try Row.fetchOne(db, sql: "SELECT :foo, :bar, :toto, :tata", arguments: arguments)!
                 XCTAssertEqual(row, [":foo": "qux", ":bar": "baz", ":toto": "titi", ":tata": "tutu"])
@@ -565,7 +565,7 @@ class StatementArgumentsTests: GRDBTestCase {
             }
             
             do {
-                // += does not allow overrides
+                
                 var arguments: StatementArguments = ["foo": "foo", "bar": "bar", "toto": "titi"]
                 arguments += ["tata": "tutu"]
                 let row = try Row.fetchOne(db, sql: "SELECT :foo, :bar, :toto, :tata", arguments: arguments)!

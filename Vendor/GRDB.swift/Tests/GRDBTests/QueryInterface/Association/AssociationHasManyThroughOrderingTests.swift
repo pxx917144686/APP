@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-// Ordered hasManyThrough
+
 private struct Team: Codable, FetchableRecord, PersistableRecord, Equatable {
     static let playerRoles = hasMany(PlayerRole.self).order(Column("position"))
     static let players = hasMany(Player.self, through: playerRoles, using: PlayerRole.player)
@@ -26,7 +26,7 @@ private struct TeamInfo: Decodable, FetchableRecord, Equatable {
     var players: [Player]
 }
 
-/// A usage test for ordered hasManyThrough association
+
 class AssociationHasManyThroughOrderingTests: GRDBTestCase {
     
     override func setup(_ dbWriter: some DatabaseWriter) throws {

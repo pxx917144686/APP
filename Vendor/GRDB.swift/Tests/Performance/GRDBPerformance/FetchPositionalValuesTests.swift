@@ -7,14 +7,14 @@ import SQLite
 
 private let expectedRowCount = 200_000
 
-/// Here we test the extraction of row values by column index.
+
 class FetchPositionalValuesTests: XCTestCase {
     
     func testSQLite() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         var connection: OpaquePointer? = nil
-        sqlite3_open_v2(url.path, &connection, 0x00000004 /*SQLITE_OPEN_CREATE*/ | 0x00000002 /*SQLITE_OPEN_READWRITE*/, nil)
+        sqlite3_open_v2(url.path, &connection, 0x00000004  | 0x00000002 , nil)
         
         let options = XCTMeasureOptions()
         options.iterationCount = 50
@@ -25,9 +25,9 @@ class FetchPositionalValuesTests: XCTestCase {
             
             loop: while true {
                 switch sqlite3_step(statement) {
-                case 101 /*SQLITE_DONE*/:
+                case 101 :
                     break loop
-                case 100 /*SQLITE_ROW*/:
+                case 100 :
                     _ = sqlite3_column_int64(statement, 0)
                     _ = sqlite3_column_int64(statement, 1)
                     _ = sqlite3_column_int64(statement, 2)
@@ -126,7 +126,7 @@ class FetchPositionalValuesTests: XCTestCase {
             var count = 0
             
             for row in try! db.prepare("SELECT * FROM item") {
-                // Direct Int extraction is not supported.
+                
                 _ = Int(row[0] as! Int64)
                 _ = Int(row[1] as! Int64)
                 _ = Int(row[2] as! Int64)

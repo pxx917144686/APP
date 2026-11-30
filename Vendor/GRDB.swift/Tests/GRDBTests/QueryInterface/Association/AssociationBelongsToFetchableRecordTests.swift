@@ -52,7 +52,7 @@ private struct PlayerWithTeamName: FetchableRecord {
     }
 }
 
-/// Test support for FetchableRecord records
+
 class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
     
     override func setup(_ dbWriter: some DatabaseWriter) throws {

@@ -3,7 +3,7 @@ import GRDB
 
 private let insertedRowCount = 50_000
 
-// Here we insert records.
+
 class InsertRecordEncodableTests: XCTestCase {
     
     func testGRDB() {

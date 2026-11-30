@@ -260,21 +260,21 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 t.column("content")
             }
             
-            // Prepopulated
+            
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["foo"])!, 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["bar"])!, 0)
             
-            // Synchronized on update
+            
             try db.execute(sql: "UPDATE documents SET content = ?", arguments: ["bar"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["foo"])!, 0)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["bar"])!, 1)
             
-            // Synchronized on insert
+            
             try db.execute(sql: "INSERT INTO documents (content) VALUES (?)", arguments: ["foo"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["foo"])!, 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["bar"])!, 1)
             
-            // Synchronized on delete
+            
             try db.execute(sql: "DELETE FROM documents WHERE content = ?", arguments: ["foo"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["foo"])!, 0)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["bar"])!, 1)
@@ -321,12 +321,12 @@ class FTS5TableBuilderTests: GRDBTestCase {
             try db.drop(table: "ft_documents")
             try db.dropFTS5SynchronizationTriggers(forTable: "ft_documents")
             
-            // It is possible to modify the content table
+            
             try db.execute(sql: "UPDATE documents SET content = ?", arguments: ["bar"])
             try db.execute(sql: "INSERT INTO documents (content) VALUES (?)", arguments: ["foo"])
             try db.execute(sql: "DELETE FROM documents WHERE content = ?", arguments: ["foo"])
             
-            // It is possible to recreate the FT table
+            
             try db.create(virtualTable: "ft_documents", using: FTS5()) { t in
                 t.synchronize(withTable: "documents")
                 t.column("content")
@@ -348,15 +348,15 @@ class FTS5TableBuilderTests: GRDBTestCase {
             }
             
             try db.drop(table: "ft_documents")
-            try db.dropFTS5SynchronizationTriggers(forTable: "documents") // legacy GRDB <= 2.3.1
+            try db.dropFTS5SynchronizationTriggers(forTable: "documents") 
             try db.dropFTS5SynchronizationTriggers(forTable: "ft_documents")
             
-            // It is possible to modify the content table
+            
             try db.execute(sql: "UPDATE documents SET content = ?", arguments: ["bar"])
             try db.execute(sql: "INSERT INTO documents (content) VALUES (?)", arguments: ["foo"])
             try db.execute(sql: "DELETE FROM documents WHERE content = ?", arguments: ["foo"])
             
-            // It is possible to recreate the FT table
+            
             try db.create(virtualTable: "ft_documents", using: FTS5()) { t in
                 t.synchronize(withTable: "documents")
                 t.column("content")
@@ -364,7 +364,7 @@ class FTS5TableBuilderTests: GRDBTestCase {
         }
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1390>
+    
     func testIssue1390() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
         guard Database.sqliteLibVersionNumber >= 3035000 else {

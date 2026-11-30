@@ -1,38 +1,38 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
 import Foundation
 
-/// NSDate is stored in the database using the format
-/// "yyyy-MM-dd HH:mm:ss.SSS", in the UTC time zone.
+
+
 extension NSDate: DatabaseValueConvertible {
-    /// Returns a TEXT database value that contains the date encoded as
-    /// "yyyy-MM-dd HH:mm:ss.SSS", in the UTC time zone.
+    
+    
     public var databaseValue: DatabaseValue {
         (self as Date).databaseValue
     }
     
-    /// Creates an `NSDate` with the specified database value.
-    ///
-    /// If the database value contains a number, that number is interpreted as a
-    /// timeinterval since 00:00:00 UTC on 1 January 1970.
-    ///
-    /// If the database value contains a string, that string is interpreted as a
-    /// [SQLite date](https://sqlite.org/lang_datefunc.html) in the UTC time
-    /// zone. Nil is returned if the date string does not contain at least the
-    /// year, month and day components. Other components (minutes, etc.)
-    /// are set to zero if missing.
-    ///
-    /// Otherwise, returns nil.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Self? {
         guard let date = Date.fromDatabaseValue(dbValue) else {
             return nil
@@ -41,27 +41,27 @@ extension NSDate: DatabaseValueConvertible {
     }
 }
 
-/// Date is stored in the database using the format
-/// "yyyy-MM-dd HH:mm:ss.SSS", in the UTC time zone.
+
+
 extension Date: DatabaseValueConvertible {
-    /// Returns a TEXT database value that contains the date encoded as
-    /// "yyyy-MM-dd HH:mm:ss.SSS", in the UTC time zone.
+    
+    
     public var databaseValue: DatabaseValue {
         storageDateFormatter.string(from: self).databaseValue
     }
     
-    /// Creates an `Date` with the specified database value.
-    ///
-    /// If the database value contains a number, that number is interpreted as a
-    /// timeinterval since 00:00:00 UTC on 1 January 1970.
-    ///
-    /// If the database value contains a string, that string is interpreted as a
-    /// [SQLite date](https://sqlite.org/lang_datefunc.html) in the UTC time
-    /// zone. Nil is returned if the date string does not contain at least the
-    /// year, month and day components. Other components (minutes, etc.)
-    /// are set to zero if missing.
-    ///
-    /// Otherwise, returns nil.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Date? {
         if let databaseDateComponents = DatabaseDateComponents.fromDatabaseValue(dbValue) {
             return Date(databaseDateComponents: databaseDateComponents)
@@ -75,7 +75,7 @@ extension Date: DatabaseValueConvertible {
     @usableFromInline
     init?(databaseDateComponents: DatabaseDateComponents) {
         guard databaseDateComponents.format.hasYMDComponents else {
-            // Refuse to turn hours without any date information into Date:
+            
             return nil
         }
         guard let date = UTCCalendar.date(from: databaseDateComponents.dateComponents) else {
@@ -84,10 +84,10 @@ extension Date: DatabaseValueConvertible {
         self.init(timeIntervalSinceReferenceDate: date.timeIntervalSinceReferenceDate)
     }
     
-    /// Creates a date from a [Julian Day](https://en.wikipedia.org/wiki/Julian_day).
+    
     public init?(julianDay: Double) {
-        // Conversion uses the same algorithm as SQLite: https://www.sqlite.org/src/artifact/8ec787fed4929d8c
-        // TODO: check for overflows one day, and return nil when computation can't complete.
+        
+        
         let JD = Int64(julianDay * 86400000)
         let Z = Int(((JD + 43200000)/86400000))
         var A = Int(((Double(Z) - 1867216.25)/36524.25))
@@ -127,11 +127,11 @@ extension Date: DatabaseValueConvertible {
 
 extension Date: StatementColumnConvertible {
     
-    /// Returns a value initialized from a raw SQLite statement pointer.
-    ///
-    /// - parameters:
-    ///     - sqliteStatement: A pointer to an SQLite statement.
-    ///     - index: The column index.
+    
+    
+    
+    
+    
     @inline(__always)
     @inlinable
     public init?(sqliteStatement: SQLiteStatement, index: CInt) {
@@ -151,7 +151,7 @@ extension Date: StatementColumnConvertible {
     }
 }
 
-/// The DatabaseDate date formatter for stored dates.
+
 private let storageDateFormatter: DateFormatter = {
     let formatter = DateFormatter()
     formatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
@@ -160,7 +160,7 @@ private let storageDateFormatter: DateFormatter = {
     return formatter
 }()
 
-// The NSCalendar for stored dates.
+
 private let UTCCalendar: Calendar = {
     var calendar = Calendar(identifier: .gregorian)
     calendar.locale = Locale(identifier: "en_US_POSIX")

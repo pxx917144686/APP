@@ -1,15 +1,15 @@
-/// Describes an association in the database schema.
-///
-/// You get instances of `ForeignKeyDefinition` when you create a database
-/// tables. For example:
-///
-/// ```swift
-/// try db.create(table: "player") { t in
-///     t.belongsTo("team") // ForeignKeyDefinition
-/// }
-/// ```
-///
-/// See ``TableDefinition/belongsTo(_:inTable:onDelete:onUpdate:deferred:indexed:)``.
+
+
+
+
+
+
+
+
+
+
+
+
 public final class ForeignKeyDefinition {
     enum Indexing {
         case index
@@ -40,47 +40,47 @@ public final class ForeignKeyDefinition {
         self.isDeferred = isDeferred
     }
     
-    /// Adds a not null constraint.
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// // CREATE TABLE player(
-    /// //   teamId INTEGER NOT NULL REFERENCES team(id)
-    /// // )
-    /// try db.create(table: "player") { t in
-    ///     t.belongsTo("team").notNull()
-    /// }
-    /// ```
-    ///
-    /// Related SQLite documentation: <https://www.sqlite.org/lang_createtable.html#notnullconst>
-    ///
-    /// - parameter conflictResolution: An optional ``Database/ConflictResolution``.
-    /// - returns: `self` so that you can further refine the definition of
-    ///   the association.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     @discardableResult
     public func notNull(onConflict conflictResolution: Database.ConflictResolution? = nil) -> Self {
         notNullConflictResolution = conflictResolution ?? .abort
         return self
     }
     
-    /// Adds a unique constraint.
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// // CREATE TABLE player(
-    /// //   teamId INTEGER UNIQUE REFERENCES team(id)
-    /// // )
-    /// try db.create(table: "player") { t in
-    ///     t.belongsTo("team").unique()
-    /// }
-    /// ```
-    ///
-    /// Related SQLite documentation: <https://www.sqlite.org/lang_createtable.html#uniqueconst>
-    ///
-    /// - returns: `self` so that you can further refine the definition of
-    ///   the association.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     @discardableResult
     public func unique() -> Self {
         indexing = .unique
@@ -105,7 +105,7 @@ public final class ForeignKeyDefinition {
     }
 }
 
-// Explicit non-conformance to Sendable: `ForeignKeyDefinition` is a mutable
-// class and there is no known reason for making it thread-safe.
+
+
 @available(*, unavailable)
 extension ForeignKeyDefinition: Sendable { }

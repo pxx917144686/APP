@@ -13,14 +13,14 @@ private struct CustomValueType : DatabaseValueConvertible {
 
 class DatabaseFunctionTests: GRDBTestCase {
     
-    // MARK: - Default functions
+    
     
     func testDefaultFunctions() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             
-            // Those functions are automatically added to all connections.
-            // See Database.setupDefaultFunctions()
+            
+            
             
             let capitalize = DatabaseFunction.capitalize
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT \(capitalize.name)('jérÔME')"), "Jérôme")
@@ -31,7 +31,7 @@ class DatabaseFunctionTests: GRDBTestCase {
             let uppercase = DatabaseFunction.uppercase
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT \(uppercase.name)('jérÔME')"), "JÉRÔME")
             
-            // Locale-dependent tests. Are they fragile?
+            
             
             let localizedCapitalize = DatabaseFunction.localizedCapitalize
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT \(localizedCapitalize.name)('jérÔME')"), "Jérôme")
@@ -44,7 +44,7 @@ class DatabaseFunctionTests: GRDBTestCase {
         }
     }
 
-    // MARK: - Return values
+    
 
     func testFunctionReturningNull() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -93,8 +93,8 @@ class DatabaseFunctionTests: GRDBTestCase {
     func testFunctionReturningStringWithNULCharacter() throws {
         let dbQueue = try makeDatabaseQueue()
         let fn = DatabaseFunction("f", argumentCount: 0) { dbValues in
-            // SQLite supports strings that contain a NUL character:
-            // https://sqlite.org/nulinstr.html
+            
+            
             return "foo\u{0}bar"
         }
         try dbQueue.inDatabase { db in
@@ -125,7 +125,7 @@ class DatabaseFunctionTests: GRDBTestCase {
         }
     }
 
-    // MARK: - Argument values
+    
     
     func testFunctionArgumentNil() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -188,8 +188,8 @@ class DatabaseFunctionTests: GRDBTestCase {
         }
         try dbQueue.inDatabase { db in
             db.add(function: fn)
-            // A NUL character can not be written in an SQL string literal:
-            // the string is passed as a statement argument.
+            
+            
             XCTAssertEqual(
                 try String.fetchOne(db, sql: "SELECT f(?)", arguments: ["foo\u{0}bar"])!,
                 "foo\u{0}bar")
@@ -221,7 +221,7 @@ class DatabaseFunctionTests: GRDBTestCase {
         }
     }
 
-    // MARK: - Argument count
+    
     
     func testFunctionWithoutArgument() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -299,7 +299,7 @@ class DatabaseFunctionTests: GRDBTestCase {
         }
     }
 
-    // MARK: - Errors
+    
 
     func testFunctionThrowingDatabaseErrorWithMessage() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -371,7 +371,7 @@ class DatabaseFunctionTests: GRDBTestCase {
         }
     }
 
-    // MARK: - Misc
+    
 
     func testFunctionsAreClosures() throws {
         let dbQueue = try makeDatabaseQueue()

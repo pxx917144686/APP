@@ -50,12 +50,12 @@ class DatabaseRegionObservationPublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
     
-    // This is an usage test. Do the available APIs allow to prepend a
-    // database connection synchronously, with the guarantee that no race can
-    // have the subscriber miss an impactful change?
-    //
-    // TODO: do the same, but asynchronously. If this is too hard, update the
-    // public API so that users can easily do it.
+    
+    
+    
+    
+    
+    
     func testPrependInitialDatabaseSync() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
             try writer.write(Player.createTable)

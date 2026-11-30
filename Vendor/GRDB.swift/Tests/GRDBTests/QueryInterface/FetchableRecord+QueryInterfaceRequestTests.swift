@@ -60,7 +60,7 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Fetch FetchableRecord
+    
     
     func testAll() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -98,7 +98,7 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(try names.next()!, barbara.name)
                 XCTAssertTrue(try names.next() == nil)
                 
-                // validate query *after* cursor has retrieved a record
+                
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
             }
         }
@@ -148,7 +148,7 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(try names.next()!, barbara.name)
                 XCTAssertTrue(try names.next() == nil)
                 
-                // validate query *after* cursor has retrieved a record
+                
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
             }
 
@@ -198,7 +198,7 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(try names.next()!, barbara.name)
                 XCTAssertTrue(try names.next() == nil)
                 
-                // validate query *after* cursor has retrieved a record
+                
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
             }
         }

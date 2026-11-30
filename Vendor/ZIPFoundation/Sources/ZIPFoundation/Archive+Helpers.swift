@@ -1,24 +1,24 @@
-//
-//  Archive+Helpers.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 
 extension Archive {
 
-    // MARK: - Reading
+    
 
     func readUncompressed(entry: Entry, bufferSize: Int, skipCRC32: Bool,
                           progress: Progress? = nil, with consumer: Consumer) throws -> CRC32 {
-        // The file data of an uncompressed entry is read in full, even if its uncompressed size differs,
-        // e.g. for symlinks of writers that stored a wrong uncompressed size. Reading doesn't verify
-        // the checksum. Callers compare the returned checksum with `Entry.checksum`.
+        
+        
+        
         let size = entry.compressedSize
         return try self.readUncompressed(size: size, bufferSize: bufferSize, skipCRC32: skipCRC32,
                                          progress: progress, with: consumer)
@@ -51,7 +51,7 @@ extension Archive {
                                    })
     }
 
-    // MARK: - Writing
+    
 
     func writeEntry(uncompressedSize: Int64, type: Entry.EntryType,
                     compressionMethod: CompressionMethod, bufferSize: Int, progress: Progress? = nil,
@@ -85,18 +85,18 @@ extension Archive {
     func writeLocalFileHeader(path: String, compressionMethod: CompressionMethod,
                               size: (uncompressed: UInt64, compressed: UInt64), checksum: CRC32,
                               modificationDateTime: (UInt16, UInt16)) throws -> LocalFileHeader {
-        // We always set Bit 11 in generalPurposeBitFlag, which indicates an UTF-8 encoded path.
+        
         let fileNameData = Data(path.utf8)
         var uncompressedSizeOfLFH = UInt32(0)
         var compressedSizeOfLFH = UInt32(0)
         var extraFieldLength = UInt16(0)
         var zip64ExtendedInformation: Entry.ZIP64ExtendedInformation?
         var versionNeededToExtract = Version.v20.rawValue
-        // ZIP64 Extended Information in the Local header MUST include BOTH original and compressed file size fields.
+        
         if size.uncompressed >= maxUncompressedSize || size.compressed >= maxCompressedSize {
             uncompressedSizeOfLFH = .max
             compressedSizeOfLFH = .max
-            extraFieldLength = UInt16(20) // 2 + 2 + 8 + 8
+            extraFieldLength = UInt16(20) 
             versionNeededToExtract = Version.v45.rawValue
             zip64ExtendedInformation = Entry.ZIP64ExtendedInformation(dataSize: extraFieldLength - 4,
                                                                       uncompressedSize: size.uncompressed,
@@ -146,7 +146,7 @@ extension Archive {
             .compactMap { $0 }
             .reduce(UInt16(0), { $0 + UInt16(MemoryLayout.size(ofValue: $1)) })
         if extraFieldLength > 0 {
-            // Size of extra fields, shouldn't include the leading 4 bytes
+            
             zip64ExtendedInformation = Entry.ZIP64ExtendedInformation(dataSize: extraFieldLength,
                                                                       uncompressedSize: extraUncompressedSize ?? 0,
                                                                       compressedSize: extraCompressedSize ?? 0,
@@ -186,9 +186,9 @@ extension Archive {
                 }
                 return (sizeOfCD + UInt64(cdDataLengthChange), numberOfTotalEntries + UInt64(countChange))
             case .remove:
-                // The central directory structures of the remaining entries can change their size when their
-                // ZIP64 extended information is updated. The size of the written central directory has to be used.
-                // The size that the receiver states is therefore not required to be valid.
+                
+                
+                
                 guard startOfEndOfCentralDirectory >= startOfCentralDirectory else {
                     throw ArchiveError.invalidCentralDirectorySize
                 }
@@ -206,7 +206,7 @@ extension Archive {
         let offsetOfCDForEOCD = startOfCentralDirectory >= maxOffsetOfCentralDirectory
             ? UInt32.max
             : UInt32(startOfCentralDirectory)
-        // ZIP64 End of Central Directory
+        
         var zip64EOCD: ZIP64EndOfCentralDirectory?
         if numberOfTotalEntriesForEOCD == .max || offsetOfCDForEOCD == .max || sizeOfCDForEOCD == .max {
             zip64EOCD = try self.writeZIP64EOCD(totalNumberOfEntries: updatedNumberOfEntries,
@@ -254,7 +254,7 @@ extension Archive {
     }
 
     func writeSymbolicLink(size: Int, provider: Provider) throws -> (sizeWritten: Int, checksum: CRC32) {
-        // The reported size of a symlink is the number of characters in the path it points to.
+        
         let linkData = try provider(0, size)
         let checksum = linkData.crc32(checksum: 0)
         let sizeWritten = try Data.write(chunk: linkData, to: self.archiveFile)
@@ -266,7 +266,7 @@ extension Archive {
                         offsetOfCentralDirectory: UInt64,
                         offsetOfEndOfCentralDirectory: UInt64) throws -> ZIP64EndOfCentralDirectory {
         var zip64EOCD: ZIP64EndOfCentralDirectory = self.zip64EndOfCentralDirectory ?? {
-            // Shouldn't include the leading 12 bytes: (size - 12 = 44)
+            
             let record = ZIP64EndOfCentralDirectoryRecord(sizeOfZIP64EndOfCentralDirectoryRecord: UInt64(44),
                                                           versionMadeBy: UInt16(789),
                                                           versionNeededToExtract: Version.v45.rawValue,
@@ -297,7 +297,7 @@ extension Archive {
 
 extension Archive {
 
-    // MARK: - End of Central Directory
+    
 
     static func scanForEndOfCentralDirectoryRecord(in file: FILEPointer)
     -> EndOfCentralDirectoryStructure? {
@@ -317,8 +317,8 @@ extension Archive {
             }
             index += 1
         }
-        // A record that is followed by more data than a ZIP file comment can hold is not within reach of
-        // the scan above. The remaining part of the file is searched in chunks.
+        
+        
         guard let offset = self.scanForEndOfCentralDirectorySignature(in: file,
                                                                       before: archiveLength - index + 1) else {
             return nil
@@ -335,13 +335,13 @@ extension Archive {
         return (eocd, zip64EOCD)
     }
 
-    /// Searches for the last end of central directory signature that starts before `endOffset`.
+    
     static func scanForEndOfCentralDirectorySignature(in file: FILEPointer, before endOffset: Int64)
     -> UInt64? {
         var signature = UInt32(endOfCentralDirectoryStructSignature).littleEndian
         let signatureData = Data(bytes: &signature, count: MemoryLayout<UInt32>.size)
         let chunkSize = Int64(defaultReadChunkSize)
-        // A signature that starts before `end` can extend past it.
+        
         var end = endOffset + Int64(signatureData.count - 1)
         while end >= Int64(signatureData.count) {
             let start = Swift.max(0, end - chunkSize)
@@ -352,7 +352,7 @@ extension Archive {
                 return UInt64(start) + UInt64(range.lowerBound - chunk.startIndex)
             }
             guard start > 0 else { return nil }
-            // Consecutive chunks overlap, so that a signature at a chunk boundary is found.
+            
             end = start + Int64(signatureData.count - 1)
         }
         return nil

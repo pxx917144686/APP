@@ -16,8 +16,8 @@ class DatabaseValueConvertibleEncodableTests: GRDBTestCase {
                 preconditionFailure("not tested")
             }
             
-            // Inferred, tested
-            // var databaseValue: DatabaseValue { ... }
+            
+            
         }
         
         let dbValue = Value(string: "foo").databaseValue
@@ -50,8 +50,8 @@ class DatabaseValueConvertibleEncodableTests: GRDBTestCase {
                 preconditionFailure("not tested")
             }
             
-            // Inferred, tested
-            // var databaseValue: DatabaseValue { ... }
+            
+            
         }
         
         let dbValue = Wrapper(value: Value(string: "foo")).databaseValue
@@ -79,8 +79,8 @@ class DatabaseValueConvertibleEncodableTests: GRDBTestCase {
                 preconditionFailure("not tested")
             }
             
-            // Inferred, tested
-            // var databaseValue: DatabaseValue { ... }
+            
+            
         }
         
         let dbValue = Wrapper(nested: Wrapper.Nested(string: "foo")).databaseValue
@@ -206,7 +206,7 @@ class DatabaseValueConvertibleEncodableTests: GRDBTestCase {
     }
     
     func testEncodableRawRepresentable() {
-        // Test that the rawValue is encoded with DatabaseValueConvertible, not with Encodable
+        
         struct Value : RawRepresentable, Encodable, DatabaseValueConvertible {
             let rawValue: Date
         }
@@ -216,7 +216,7 @@ class DatabaseValueConvertibleEncodableTests: GRDBTestCase {
     }
     
     func testEncodableRawRepresentableEnum() {
-        // Make sure this kind of declaration is possible
+        
         enum Value : String, Encodable, DatabaseValueConvertible {
             case foo, bar
         }
@@ -225,7 +225,7 @@ class DatabaseValueConvertibleEncodableTests: GRDBTestCase {
     }
 }
 
-// MARK: - Foundation Codable Types
+
 
 extension DatabaseValueConvertibleEncodableTests {
     func testDateProperty() {
@@ -241,16 +241,16 @@ extension DatabaseValueConvertibleEncodableTests {
                 preconditionFailure("not tested")
             }
             
-            // Inferred, tested
-            // var databaseValue: DatabaseValue { ... }
+            
+            
         }
         
         let value = Value(date: Date())
         let dbValue = value.databaseValue
         
-        // Date has a default Encodable implementation which encodes a Double.
-        // We expect here a String, because DatabaseValueConvertible has
-        // precedence over Encodable.
+        
+        
+        
         XCTAssert(dbValue.storage.value is String)
         
         let encodedDate = Date.fromDatabaseValue(dbValue)!
@@ -270,8 +270,8 @@ extension DatabaseValueConvertibleEncodableTests {
                 preconditionFailure("not tested")
             }
             
-            // Inferred, tested
-            // var databaseValue: DatabaseValue { ... }
+            
+            
         }
         
         let value = Value(url: URL(string: "https://github.com")!)
@@ -294,8 +294,8 @@ extension DatabaseValueConvertibleEncodableTests {
                 preconditionFailure("not tested")
             }
             
-            // Inferred, tested
-            // var databaseValue: DatabaseValue { ... }
+            
+            
         }
         
         let value = Value(uuid: UUID())
@@ -322,7 +322,7 @@ extension DatabaseValueConvertibleEncodableTests {
                     negativeInfinity: "-InF",
                     nan: "NaN"
                 )
-                // guarantee some stability in order to ease value comparison
+                
                 encoder.outputFormatting = .sortedKeys
                 return encoder
             }

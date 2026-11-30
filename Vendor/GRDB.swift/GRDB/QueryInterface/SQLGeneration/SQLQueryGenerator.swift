@@ -1,14 +1,14 @@
-/// SQLQueryGenerator is able to generate an SQL SELECT query.
+
 struct SQLQueryGenerator: Refinable {
     fileprivate private(set) var relation: SQLQualifiedRelation
     private let singleResult: Bool
-    // For database region
+    
     private let prefetchedAssociations: [_SQLAssociation]
     
-    /// Creates an SQL query generator.
-    ///
-    /// - parameter singleResult: A hint as to whether the query should be
-    ///   optimized for a single result.
+    
+    
+    
+    
     init(
         relation: SQLRelation,
         forSingleResult singleResult: Bool = false)
@@ -97,7 +97,7 @@ struct SQLQueryGenerator: Refinable {
             adapter: rowAdapter(SQLGenerationContext(db, ctes: relation.ctes)))
     }
     
-    /// The number of fetched columns.
+    
     func columnCount(_ db: Database) throws -> Int {
         try relation
             .selectionPromise
@@ -105,36 +105,36 @@ struct SQLQueryGenerator: Refinable {
             .columnCount(SQLGenerationContext(db, ctes: relation.ctes))
     }
     
-    /// Returns a prepared statement
+    
     func makeStatement(_ db: Database) throws -> Statement {
-        // Build
+        
         let context = SQLGenerationContext(db)
         let sql = try requestSQL(context)
         
-        // Compile & set arguments
+        
         let statement = try db.makeStatement(sql: sql)
         statement.arguments = context.arguments
         
-        // Optimize statement region. This allows us to track individual rowids,
-        // and also find some provably empty requests such as `Player.none()`.
+        
+        
         statement.databaseRegion = try optimizedSelectedRegion(db, statement.databaseRegion)
         
         if !statement.databaseRegion.isEmpty {
-            // Unless the statement region is provably empty, also append the
-            // region of prefetched associations.
-            //
-            // This makes sure we observe the correct database region when the
-            // statement is executed, even if we don't actually fetch prefetched
-            // associations, due to lacking database content.
-            //
-            // For example, fetching `parent.including(all: children)` will
-            // select parents, but won't attempt to select any children if there
-            // is no parent in the database. And yet we need to observe the
-            // table for children. This is why we include the prefetched region.
-            //
-            // Note that the request `parent.none().including(all: children)` is
-            // different. Since `parent.none()` is provably empty, its region
-            // is empty, and we thus avoid this code branch.
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             let region = try prefetchedRegion(
                 db,
                 associations: prefetchedAssociations,
@@ -145,24 +145,24 @@ struct SQLQueryGenerator: Refinable {
         return statement
     }
     
-    /// Returns an optimized database region, when possible.
-    ///
-    /// The optimized region allows us to track individual rowids, and also
-    /// discard some provably empty requests such as `Player.none()`.
+    
+    
+    
+    
     private func optimizedSelectedRegion(_ db: Database, _ selectedRegion: DatabaseRegion) throws -> DatabaseRegion {
         var optimizedRegion = selectedRegion
         
-        // Give up unless request feeds from a database table
+        
         let tableName = relation.source.tableName
-        guard try db.tableExists(tableName) else { // skip views
+        guard try db.tableExists(tableName) else { 
             return optimizedRegion
         }
         
-        // If the request is filtered on rowIds, we can optimize the region:
-        //
-        // - Player.filter(Column("id") == 1) // region "player(*)[1]"
-        // - Player.filter(ids: [1, 2, 3])    // region "player(*)[1, 2, 3]"
-        // - Player.none()                    // region "empty"
+        
+        
+        
+        
+        
         if let filter = try relation.filterPromise?.resolve(db),
            let rowIDs = try filter.identifyingRowIDs(db, for: relation.source.alias)
         {
@@ -172,8 +172,8 @@ struct SQLQueryGenerator: Refinable {
         return optimizedRegion
     }
     
-    /// If true, executing this query yields at most one row.
-    /// If false, we don't know how many rows this query returns.
+    
+    
     private func expectsSingleResult(
         _ db: Database,
         selection: [SQLSelection],
@@ -182,31 +182,31 @@ struct SQLQueryGenerator: Refinable {
     throws -> Bool
     {
         if relation.joins.isEmpty == false {
-            // Don't expect single results as soon as there is a join
+            
             return false
         }
         
-        // Do we filter on a unique key?
+        
         let tableName = relation.source.tableName
-        if try db.tableExists(tableName), // skip views
+        if try db.tableExists(tableName), 
            let identifyingColums = try filter?.identifyingColums(db, for: relation.source.alias),
            try db.table(tableName, hasUniqueKey: identifyingColums)
         {
-            // Filter by unique key: guaranteed single row!
+            
             return true
         }
         
-        // Do we aggregate without grouping?
+        
         if groupExpressions.isEmpty && selection.contains(where: \.isAggregate) {
-            // Selection contains an aggregate function: guaranteed single row!Ë
+            
             return true
         }
         
         return false
     }
     
-    /// Returns a `DELETE` statement, with `RETURNING` clause if `selection`
-    /// is not empty.
+    
+    
     func makeDeleteStatement(_ db: Database, selection: [any SQLSelectable] = []) throws -> Statement {
         switch try grouping(db) {
         case .none:
@@ -245,13 +245,13 @@ struct SQLQueryGenerator: Refinable {
             return try makeTrivialDeleteStatement(db, selection: selection)
             
         case .nonUnique:
-            // Programmer error
+            
             fatalError("Can't delete query with GROUP BY clause")
         }
     }
     
-    /// DELETE FROM table WHERE id IN (SELECT id FROM table ...)
-    /// DELETE FROM table WHERE id IN (SELECT id FROM table ...) RETURNING ...
+    
+    
     private func makeTrivialDeleteStatement(_ db: Database, selection: [any SQLSelectable]) throws -> Statement {
         let tableName = relation.source.tableName
         let alias = TableAlias(tableName: tableName)
@@ -275,10 +275,10 @@ struct SQLQueryGenerator: Refinable {
             from: tableName)
     }
     
-    /// Returns an `UPDATE` statement, with `RETURNING` clause if `selection`
-    /// is not empty.
-    ///
-    /// Returns nil if assignments is empty.
+    
+    
+    
+    
     func makeUpdateStatement(
         _ db: Database,
         conflictResolution: Database.ConflictResolution,
@@ -345,14 +345,14 @@ struct SQLQueryGenerator: Refinable {
                 selection: selection)
             
         case .nonUnique:
-            // Programmer error
+            
             fatalError("Can't update query with GROUP BY clause")
         }
     }
     
-    /// UPDATE table SET ... WHERE id IN (SELECT id FROM table ...)
-    /// UPDATE table SET ... WHERE id IN (SELECT id FROM table ...) RETURNING ...
-    /// Returns nil if assignments is empty
+    
+    
+    
     private func makeTrivialUpdateStatement(
         _ db: Database,
         conflictResolution: Database.ConflictResolution,
@@ -369,14 +369,14 @@ struct SQLQueryGenerator: Refinable {
             $0.relation = $0.relation.selectOnly([.expression(primaryKey)])
         }
         
-        // UPDATE table...
+        
         var sql = "UPDATE "
         if conflictResolution != .abort {
             sql += "OR \(conflictResolution.rawValue) "
         }
         sql += tableName.quotedDatabaseIdentifier
         
-        // SET column = value...
+        
         let updateSQL = try assignments
             .compactMap { try $0.sql(context) }
             .joined(separator: ", ")
@@ -385,7 +385,7 @@ struct SQLQueryGenerator: Refinable {
         }
         sql += " SET \(updateSQL)"
         
-        // WHERE id IN (SELECT id FROM ...)
+        
         sql += " WHERE "
         sql += try alias[primaryKey].sql(context)
         sql += " IN ("
@@ -399,7 +399,7 @@ struct SQLQueryGenerator: Refinable {
             from: tableName)
     }
     
-    // Support for the RETURNING clause
+    
     private func makeStatement(
         _ db: Database,
         sql: String,
@@ -413,10 +413,10 @@ struct SQLQueryGenerator: Refinable {
             statement.arguments = arguments
             return statement
         } else {
-            // Generate the RETURNING clause by turning selection into SQL.
-            // Make sure the selection is qualified with a table alias, so
-            // that selectables such as `.allColumns(excluding:)` can query
-            // the database about the database table.
+            
+            
+            
+            
             let alias = TableAlias(tableName: tableName)
             let context = SQLGenerationContext(db, aliases: [alias])
             var sql = sql
@@ -460,134 +460,134 @@ struct SQLQueryGenerator: Refinable {
         return sql
     }
     
-    /// Informs about the query grouping
+    
     private enum GroupingInfo {
-        /// No grouping at all: SELECT ... FROM player
+        
         case none
-        /// Grouped by unique key: SELECT ... FROM player GROUP BY id
+        
         case unique
-        /// Grouped by some non-unique columnns: SELECT ... FROM player GROUP BY teamId
+        
         case nonUnique
     }
     
-    /// Informs about the query grouping
+    
     private func grouping(_ db: Database) throws -> GroupingInfo {
-        // Empty group clause: no grouping
-        // SELECT * FROM player
+        
+        
         guard let groupExpressions = try relation.groupPromise?.resolve(db), groupExpressions.isEmpty == false else {
             return .none
         }
         
-        // Grouping something which is not a table: assume non unique grouping.
+        
         let tableName = relation.source.tableName
-        guard try db.tableExists(tableName) else { // skip views
+        guard try db.tableExists(tableName) else { 
             return .nonUnique
         }
         
         var groupingColumns: Set<String> = []
         for expression in groupExpressions {
             guard let column = try expression.column(db, for: relation.source.alias, acceptsBijection: true) else {
-                // Grouping by something which is not a column: assume non
-                // unique grouping.
+                
+                
                 return .nonUnique
             }
             groupingColumns.insert(column)
         }
         
-        // Grouping by some column(s) which are unique
-        // SELECT * FROM player GROUP BY id
+        
+        
         if try db.table(tableName, hasUniqueKey: groupingColumns) {
             return .unique
         }
         
-        // Grouping by some column(s) which are not unique
-        // SELECT * FROM player GROUP BY score
+        
+        
         return .nonUnique
     }
     
-    /// Returns the row adapter which presents the fetched rows according to the
-    /// tree of joined relations.
-    ///
-    /// The adapter is nil for queries without any included relation,
-    /// because the fetched rows don't need any processing:
-    ///
-    ///     // SELECT * FROM book
-    ///     let request = Book.all()
-    ///     for row in try Row.fetchAll(db, request) {
-    ///         row // [id:1, title:"Moby-Dick"]
-    ///         let book = try Book(row: row)
-    ///     }
-    ///
-    /// But as soon as the selection includes columns of a included relation,
-    /// we need an adapter:
-    ///
-    ///     // SELECT book.*, author.* FROM book JOIN author ON author.id = book.authorId
-    ///     let request = Book.including(required: Book.author)
-    ///     for row in try Row.fetchAll(db, request) {
-    ///         row // [id:1, title:"Moby-Dick"]
-    ///         let book = try Book(row: row)
-    ///
-    ///         row.scopes["author"] // [id:12, name:"Herman Melville"]
-    ///         let author: Author = row["author"]
-    ///     }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     private func rowAdapter(_ context: SQLGenerationContext) throws -> (any RowAdapter)? {
         try relation.rowAdapter(context, fromIndex: 0, rootRelation: true)?.adapter
     }
 }
 
-// This type is marked as `Sendable` in order to avoid compiler warnings,
-// but it should not need to be: instances are synchronously created, used,
-// and discarded.
-/// To generate SQL, we need a "qualified" relation, where all tables,
-/// expressions, etc, are qualified with table aliases.
-///
-/// All those aliases let us disambiguate tables at the SQL level, and
-/// prefix columns names. For example, the following request...
-///
-///      Book.filter(Column("kind") == Book.Kind.novel)
-///          .including(optional: Book.author)
-///          .including(optional: Book.translator)
-///          .annotated(with: Book.awards.count)
-///
-/// ... generates the following SQL, where all identifiers are correctly
-/// disambiguated and qualified:
-///
-///      SELECT book.*, person1.*, person2.*, COUNT(DISTINCT award.id)
-///      FROM book
-///      LEFT JOIN person person1 ON person1.id = book.authorId
-///      LEFT JOIN person person2 ON person2.id = book.translatorId
-///      LEFT JOIN award ON award.bookId = book.id
-///      GROUP BY book.id
-///      WHERE book.kind = 'novel'
-///
-/// `SQLQualifiedRelation` contains the following information:
-///
-///     WITH ...     -- ctes
-///     SELECT ...   -- selectionPromise
-///     FROM ...     -- source
-///     JOIN ...     -- joins
-///     WHERE ...    -- filterPromise
-///     GROUP BY ... -- groupPromise
-///     HAVING ...   -- havingExpressionPromise
-///     ORDER BY ... -- ordering
-///     LIMIT ...    -- limit
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 private struct SQLQualifiedRelation: Sendable {
-    /// All aliases, including aliases of joined relations
+    
     var allAliases: [TableAliasBase] {
         joins.reduce(into: [source.alias].compactMap { $0 }) {
             $0.append(contentsOf: $1.value.relation.allAliases)
         }
     }
     
-    /// The source
+    
     let source: SQLQualifiedSource
     
-    /// The selection from source, not including selection of joined relations
+    
     private var sourceSelectionPromise: DatabasePromise<[SQLSelection]>
     
     var isDistinct: Bool
 
-    /// The full selection, including selection of joined relations
+    
     var selectionPromise: DatabasePromise<[SQLSelection]> {
         DatabasePromise { db in
             let selection = try sourceSelectionPromise.resolve(db)
@@ -600,10 +600,10 @@ private struct SQLQualifiedRelation: Sendable {
     
     let filterPromise: DatabasePromise<SQLExpression>?
     
-    /// The ordering of source, not including ordering of joined relations
+    
     private let sourceOrdering: SQLRelation.Ordering
     
-    /// The full ordering, including orderings of joined relations
+    
     var ordering: SQLRelation.Ordering {
         joins.reduce(sourceOrdering) {
             $0.appending($1.value.relation.ordering)
@@ -617,15 +617,15 @@ private struct SQLQualifiedRelation: Sendable {
     let ctes: OrderedDictionary<String, SQLCTE>
 
     init(_ relation: SQLRelation) {
-        // Qualify the source, so that it be disambiguated with an SQL alias
-        // if needed (when a select query uses the same table several times).
-        // This disambiguation job will be actually performed by
-        // SQLGenerationContext, when the SQLSelectQueryGenerator which owns
-        // this SQLQualifiedRelation generates SQL.
+        
+        
+        
+        
+        
         source = SQLQualifiedSource(relation.source)
         
-        // Qualify all selection, filter, etc, so that all identifiers
-        // can be correctly disambiguated and qualified.
+        
+        
         let sourceAlias = source.alias
         sourceSelectionPromise = relation.selectionPromise.map {
             $0.map { $0.qualified(with: sourceAlias) }
@@ -641,42 +641,42 @@ private struct SQLQualifiedRelation: Sendable {
             $0.map { $0.qualified(with: sourceAlias) }
         }
         
-        // Turns relation children into joins. `including(all:)` children are
-        // discarded on the way.
+        
+        
         joins = relation.children.compactMapValues { SQLQualifiedJoin($0) }
         
-        // Copy other flags
+        
         limit = relation.limit
         isDistinct = relation.isDistinct
         ctes = relation.allCTEs
     }
     
-    /// See SQLQueryGenerator.rowAdapter(_:)
-    ///
-    /// - parameter startIndex: The index of the leftmost selected column of
-    ///   this relation in a full SQL query.
-    /// - parameter rootRelation: True iff the relation is at the root of a
-    ///   SQLQueryGenerator (as opposed to the joined relations).
-    /// - returns: An optional tuple made of a RowAdapter and the index past the
-    ///   rightmost selected column of this relation. Nil is returned if this
-    ///   relations does not need any row adapter.
+    
+    
+    
+    
+    
+    
+    
+    
+    
     func rowAdapter(
         _ context: SQLGenerationContext,
         fromIndex startIndex: Int,
         rootRelation: Bool) throws
     -> (adapter: any RowAdapter, endIndex: Int)?
     {
-        // Root relation && no join => no need for any adapter
+        
         if rootRelation && joins.isEmpty {
             return nil
         }
         
-        // The number of columns in source selection. Columns selected by joined
-        // relations are appended after.
+        
+        
         let sourceSelectionWidth = try sourceSelectionPromise.resolve(context.db).columnCount(context)
         
-        // Recursively build adapters for each joined relation with a selection.
-        // Name them according to the join keys.
+        
+        
         var endIndex = startIndex + sourceSelectionWidth
         var scopes: [String: any RowAdapter] = [:]
         for (key, join) in joins {
@@ -689,35 +689,35 @@ private struct SQLQualifiedRelation: Sendable {
             }
         }
         
-        // (Root relation || empty selection) && no included relation => no need for any adapter
+        
         if (rootRelation || sourceSelectionWidth == 0) && scopes.isEmpty {
             return nil
         }
         
-        // Build a RangeRowAdapter extended with the adapters of joined relations.
-        //
-        //      // SELECT book.*, author.* FROM book JOIN author ON author.id = book.authorId
-        //      let request = Book.including(required: Book.author)
-        //      for row in try Row.fetchAll(db, request) {
-        //
-        // The RangeRowAdapter hides the columns appended by joined relations:
-        //
-        //          row // [id:1, title:"Moby-Dick"]
-        //          let book = try Book(row: row)
-        //
-        // Scopes give access to those joined relations:
-        //
-        //          row.scopes["author"] // [id:12, name:"Herman Melville"]
-        //          let author: Author = row["author"]
-        //      }
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         let rangeAdapter = RangeRowAdapter(startIndex ..< (startIndex + sourceSelectionWidth))
         let adapter = rangeAdapter.addingScopes(scopes)
         
         return (adapter: adapter, endIndex: endIndex)
     }
     
-    /// Sets the selection, removes all selections from joins, and clears the
-    /// `isDistinct` flag.
+    
+    
     func selectOnly(_ selection: [SQLSelection]) -> Self {
         let qualifiedSelection = selection.map {
             $0.qualified(with: source.alias)
@@ -736,7 +736,7 @@ private struct SQLQualifiedRelation: Sendable {
 
 extension SQLQualifiedRelation: Refinable { }
 
-/// A "qualified" source, where all tables are identified with a table alias.
+
 private struct SQLQualifiedSource {
     var tableName: String
     var alias: TableAliasBase
@@ -756,7 +756,7 @@ private struct SQLQualifiedSource {
     }
 }
 
-/// A "qualified" join, where all tables are identified with a table alias.
+
 private struct SQLQualifiedJoin: Refinable {
     enum Kind: String {
         case leftJoin = "LEFT JOIN"
@@ -769,7 +769,7 @@ private struct SQLQualifiedJoin: Refinable {
             case .oneOptional:
                 self = .leftJoin
             case .all, .bridge:
-                // Eager loading of to-many associations is not implemented with joins
+                
                 return nil
             }
         }
@@ -803,21 +803,21 @@ private struct SQLQualifiedJoin: Refinable {
         switch self.kind {
         case .innerJoin:
             guard allowsInnerJoin else {
-                // TODO: chainOptionalRequired
-                //
-                // When we eventually implement this, make sure we both support:
-                // - joining(optional: assoc.joining(required: ...))
-                // - having(assoc.joining(required: ...).isEmpty)
+                
+                
+                
+                
+                
                 fatalError("Not implemented: chaining a required association behind an optional association")
             }
         case .leftJoin:
             allowsInnerJoin = false
         }
         
-        // JOIN table...
+        
         var sql = try "\(kind.rawValue) \(relation.source.sql(context))"
         
-        // ... ON <join conditions> AND <other filters>
+        
         let rightAlias = relation.source.alias
         var conditions: [SQLExpression] = []
         
@@ -840,7 +840,7 @@ private struct SQLQualifiedJoin: Refinable {
         }
         
         for (_, join) in relation.joins {
-            // Right becomes left as we dig further
+            
             sql += try " \(join.sql(context, leftAlias: rightAlias, allowingInnerJoin: allowsInnerJoin))"
         }
         

@@ -25,7 +25,7 @@ private class Person : Record {
             """)
     }
     
-    // Record
+    
     
     override class var databaseTableName: String {
         "persons"
@@ -62,7 +62,7 @@ private class Person : Record {
 private class MinimalPersonWithOverrides : Person {
     var extra: Int!
     
-    // Record
+    
     
     required init(row: Row) throws {
         extra = row["extra"]
@@ -83,7 +83,7 @@ private class PersonWithOverrides : Person {
         super.init(id: id, name: name, age: age, creationDate: creationDate)
     }
     
-    // Record
+    
     
     required init(row: Row) throws {
         extra = row["extra"]
@@ -112,7 +112,7 @@ class RecordSubClassTests: GRDBTestCase {
     }
     
     
-    // MARK: - Save
+    
     
     func testSaveWithNilPrimaryKeyCallsInsertMethod() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -156,7 +156,7 @@ class RecordSubClassTests: GRDBTestCase {
     }
     
     
-    // MARK: - Select
+    
     
     func testSelect() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -169,7 +169,7 @@ class RecordSubClassTests: GRDBTestCase {
                 XCTAssertTrue(fetchedRecord.id == record.id)
                 XCTAssertTrue(fetchedRecord.name == record.name)
                 XCTAssertTrue(fetchedRecord.age == record.age)
-                XCTAssertTrue(abs(fetchedRecord.creationDate.timeIntervalSince(record.creationDate)) < 1e-3)    // ISO-8601 is precise to the millisecond.
+                XCTAssertTrue(abs(fetchedRecord.creationDate.timeIntervalSince(record.creationDate)) < 1e-3)    
                 XCTAssertTrue(fetchedRecord.extra == 123)
             }
             
@@ -178,7 +178,7 @@ class RecordSubClassTests: GRDBTestCase {
                 XCTAssertTrue(fetchedRecord.id == record.id)
                 XCTAssertTrue(fetchedRecord.name == record.name)
                 XCTAssertTrue(fetchedRecord.age == record.age)
-                XCTAssertTrue(abs(fetchedRecord.creationDate.timeIntervalSince(record.creationDate)) < 1e-3)    // ISO-8601 is precise to the millisecond.
+                XCTAssertTrue(abs(fetchedRecord.creationDate.timeIntervalSince(record.creationDate)) < 1e-3)    
                 XCTAssertTrue(fetchedRecord.extra == 123)
             }
         }

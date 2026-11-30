@@ -10,14 +10,14 @@ class FilterCursorTests: GRDBTestCase {
         let cursor = base.filter { $0 % 2 == 0 }
         XCTAssertEqual(try cursor.next()!, 2)
         XCTAssertEqual(try cursor.next()!, 4)
-        XCTAssertTrue(try cursor.next() == nil) // end
-        XCTAssertTrue(try cursor.next() == nil) // past the end
+        XCTAssertTrue(try cursor.next() == nil) 
+        XCTAssertTrue(try cursor.next() == nil) 
     }
     
     func testFilterCursorForEach() throws {
-        // Test that filter().forEach() calls base.forEach().
-        // This is important in order to prevent
-        // <https://github.com/groue/GRDB.swift/issues/1124>
+        
+        
+        
         class TestCursor: Cursor {
             func next() -> Int? {
                 fatalError("Must not be called during forEach")

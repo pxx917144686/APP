@@ -1,20 +1,20 @@
-/// A protocol indicating that an activity or action supports cancellation.
-///
-/// ## Topics
-///
-/// ### Supporting Types
-///
-/// - ``AnyDatabaseCancellable``
+
+
+
+
+
+
+
 public protocol DatabaseCancellable: Sendable {
-    /// Cancel the activity.
+    
     func cancel()
 }
 
-/// A type-erasing cancellable object that executes a provided closure
-/// when canceled.
-///
-/// An `AnyDatabaseCancellable` instance automatically calls ``cancel()``
-///  when deinitialized.
+
+
+
+
+
 public final class AnyDatabaseCancellable: DatabaseCancellable {
     private let cancelMutex: Mutex<(@Sendable () -> Void)?>
     
@@ -26,12 +26,12 @@ public final class AnyDatabaseCancellable: DatabaseCancellable {
         self.init(cancel: { })
     }
     
-    /// Initializes the cancellable object with the given cancel-time closure.
+    
     public init(cancel: @escaping @Sendable () -> Void) {
         cancelMutex = Mutex(cancel)
     }
     
-    /// Creates a cancellable object that forwards cancellation to `base`.
+    
     public convenience init(_ base: some DatabaseCancellable) {
         self.init {
             base.cancel()

@@ -36,25 +36,25 @@ class AdapterRowTests : RowTestCase {
             let adapter = ColumnMapping(["a": "basea", "b": "baseb", "c": "basec"])
             let row = try Row.fetchOne(db, sql: "SELECT 0 AS basea, 'XXX' AS extra, 1 AS baseb, 2 as basec", adapter: adapter)!
             
-            // Raw extraction
+            
             assertRowRawValueEqual(row, index: 0, value: 0 as Int64)
             assertRowRawValueEqual(row, index: 1, value: 1 as Int64)
             assertRowRawValueEqual(row, index: 2, value: 2 as Int64)
             
-            // DatabaseValueConvertible & StatementColumnConvertible
+            
             try assertRowConvertedValueEqual(row, index: 0, value: 0 as Int)
             try assertRowConvertedValueEqual(row, index: 1, value: 1 as Int)
             try assertRowConvertedValueEqual(row, index: 2, value: 2 as Int)
             
-            // DatabaseValueConvertible
+            
             try assertRowConvertedValueEqual(row, index: 0, value: CustomValue.a)
             try assertRowConvertedValueEqual(row, index: 1, value: CustomValue.b)
             try assertRowConvertedValueEqual(row, index: 2, value: CustomValue.c)
             
-            // Expect fatal error:
-            //
-            // row[-1]
-            // row[3]
+            
+            
+            
+            
         }
     }
     
@@ -64,17 +64,17 @@ class AdapterRowTests : RowTestCase {
             let adapter = ColumnMapping(["a": "basea", "b": "baseb", "c": "basec"])
             let row = try Row.fetchOne(db, sql: "SELECT 0 AS basea, 'XXX' AS extra, 1 AS baseb, 2 as basec", adapter: adapter)!
             
-            // Raw extraction
+            
             assertRowRawValueEqual(row, name: "a", value: 0 as Int64)
             assertRowRawValueEqual(row, name: "b", value: 1 as Int64)
             assertRowRawValueEqual(row, name: "c", value: 2 as Int64)
             
-            // DatabaseValueConvertible & StatementColumnConvertible
+            
             try assertRowConvertedValueEqual(row, name: "a", value: 0 as Int)
             try assertRowConvertedValueEqual(row, name: "b", value: 1 as Int)
             try assertRowConvertedValueEqual(row, name: "c", value: 2 as Int)
             
-            // DatabaseValueConvertible
+            
             try assertRowConvertedValueEqual(row, name: "a", value: CustomValue.a)
             try assertRowConvertedValueEqual(row, name: "b", value: CustomValue.b)
             try assertRowConvertedValueEqual(row, name: "c", value: CustomValue.c)
@@ -87,17 +87,17 @@ class AdapterRowTests : RowTestCase {
             let adapter = ColumnMapping(["a": "basea", "b": "baseb", "c": "basec"])
             let row = try Row.fetchOne(db, sql: "SELECT 0 AS basea, 'XXX' AS extra, 1 AS baseb, 2 as basec", adapter: adapter)!
             
-            // Raw extraction
+            
             assertRowRawValueEqual(row, column: Column("a"), value: 0 as Int64)
             assertRowRawValueEqual(row, column: Column("b"), value: 1 as Int64)
             assertRowRawValueEqual(row, column: Column("c"), value: 2 as Int64)
             
-            // DatabaseValueConvertible & StatementColumnConvertible
+            
             try assertRowConvertedValueEqual(row, column: Column("a"), value: 0 as Int)
             try assertRowConvertedValueEqual(row, column: Column("b"), value: 1 as Int)
             try assertRowConvertedValueEqual(row, column: Column("c"), value: 2 as Int)
             
-            // DatabaseValueConvertible
+            
             try assertRowConvertedValueEqual(row, column: Column("a"), value: CustomValue.a)
             try assertRowConvertedValueEqual(row, column: Column("b"), value: CustomValue.b)
             try assertRowConvertedValueEqual(row, column: Column("c"), value: CustomValue.c)
@@ -352,10 +352,10 @@ class AdapterRowTests : RowTestCase {
             let adapter1 = ColumnMapping(["id": "id1", "val": "val1"])
             let adapter2 = ColumnMapping(["id": "id2", "val": "val2"])
             
-            // - sub0 is defined in the the first scoped adapter
-            // - sub1 is defined in the the first scoped adapter, and then
-            // redefined in the second
-            // - sub2 is defined in the the second scoped adapter
+            
+            
+            
+            
             let mainAdapter = ScopeAdapter(["sub0": adapter0, "sub1": adapter2])
             let adapter = mainAdapter.addingScopes(["sub1": adapter1, "sub2": adapter2])
             let row = try Row.fetchOne(db, sql: "SELECT 0 AS id0, 'foo0' AS val0, 1 AS id1, 'foo1' AS val1, 2 as id2, 'foo2' AS val2", adapter: adapter)!
@@ -430,7 +430,7 @@ class AdapterRowTests : RowTestCase {
             XCTAssertEqual(scopedRow.scopes["sub2"]!, ["id": 2, "val": "foo2"])
             XCTAssertTrue(scopedRow.scopes["sub2"]!.scopes.isEmpty)
             
-            // sub2 is only defined in sub1
+            
             XCTAssertTrue(row.scopes["sub2"] == nil)
             
             XCTAssertEqual(row.scopesTree.names, ["sub1", "sub2"])
@@ -502,7 +502,7 @@ class AdapterRowTests : RowTestCase {
             XCTAssertEqual(subScopedRow, ["a1": 1, "a2": 2, "a3": 3])
             XCTAssertTrue(subScopedRow.scopes.isEmpty)
             
-            // sub2 is only defined in sub1
+            
             XCTAssertTrue(row.scopes["sub2"] == nil)
             
             XCTAssertEqual(row.scopesTree.names, ["sub1", "sub2"])
@@ -611,7 +611,7 @@ class AdapterRowTests : RowTestCase {
             XCTAssertEqual(subScopedRow, ["a1": 1, "a2": 2])
             XCTAssertTrue(subScopedRow.scopes.isEmpty)
             
-            // sub2 is only defined in sub1
+            
             XCTAssertTrue(row.scopes["sub2"] == nil)
             
             XCTAssertEqual(row.scopesTree.names, ["sub1", "sub2"])
@@ -722,13 +722,13 @@ class AdapterRowTests : RowTestCase {
             let nonMappedRow1 = try Row.fetchOne(db, sql: "SELECT 1 AS id, 'foo' AS val")!
             let nonMappedRow2 = try Row.fetchOne(db, sql: "SELECT 'foo' AS val, 1 AS id")!
             
-            // All rows contain the same values. But they differ by column ordering.
+            
             XCTAssertEqual(Array(mappedRow1.columnNames), ["id", "val"])
             XCTAssertEqual(Array(mappedRow2.columnNames), ["val", "id"])
             XCTAssertEqual(Array(nonMappedRow1.columnNames), ["id", "val"])
             XCTAssertEqual(Array(nonMappedRow2.columnNames), ["val", "id"])
             
-            // Row equality takes ordering in account:
+            
             XCTAssertNotEqual(mappedRow1, mappedRow2)
             XCTAssertEqual(mappedRow1, nonMappedRow1)
             XCTAssertNotEqual(mappedRow1, nonMappedRow2)
@@ -831,9 +831,9 @@ class AdapterRowTests : RowTestCase {
     }
     
     func testRenameColumnAdapter() throws {
-        // Test RenameColumn with the use case it was introduced for:
-        // columns that have a `:NNN` suffix.
-        // See https://github.com/groue/GRDB.swift/issues/810
+        
+        
+        
         let request: SQLRequest<Row> = #"SELECT 1 AS "id:1", 'foo' AS name, 2 AS "id:2""#
         let adaptedRequest = request
             .adapted { _ in RenameColumnAdapter { String($0.prefix(while: { $0 != ":" })) } }

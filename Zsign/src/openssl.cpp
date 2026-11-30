@@ -193,12 +193,12 @@ bool ZSignAsset::GenerateCMS(void* pscert, void* pspkey, const string& strCDHash
 	}
 
 	CMS_SignerInfo* si = CMS_add1_signer(cms, scert, spkey, EVP_sha256(), nFlags);
-	//    CMS_add1_signer(cms, NULL, NULL, EVP_sha1(), nFlags);
+	
 	if (!si) {
 		return CMSError();
 	}
 
-	// add plist
+	
 	ASN1_OBJECT* obj = OBJ_txt2obj("1.2.840.113635.100.9.1", 1);
 	if (!obj) {
 		return CMSError();
@@ -210,7 +210,7 @@ bool ZSignAsset::GenerateCMS(void* pscert, void* pspkey, const string& strCDHash
 		return CMSError();
 	}
 
-	// add CDHashes
+	
 	string sha256;
 	char buf[16] = { 0 };
 	for (size_t i = 0; i < strAltnateCodeDirectorySlot256.size(); i++) {
@@ -244,7 +244,7 @@ bool ZSignAsset::GenerateCMS(void* pscert, void* pspkey, const string& strCDHash
 		return CMSError();
 	}
 
-	//PEM_write_bio_CMS(out, cms);
+	
 	if (!i2d_CMS_bio(out, cms)) {
 		return CMSError();
 	}
@@ -446,7 +446,7 @@ bool ZSignAsset::GetCMSInfo(uint8_t * pCMSData, uint32_t uCMSLength, jvalue & jv
 	STACK_OF(CMS_SignerInfo)* sis = CMS_get0_SignerInfos(cms);
 	for (int i = 0; i < sk_CMS_SignerInfo_num(sis); i++) {
 		CMS_SignerInfo* si = sk_CMS_SignerInfo_value(sis, i);
-		//int CMS_SignerInfo_get0_signer_id(CMS_SignerInfo *si, ASN1_OCTET_STRING **keyid, X509_NAME **issuer, ASN1_INTEGER **sno);
+		
 
 		int nSignedAttsCount = CMS_signed_get_attr_count(si);
 		for (int j = 0; j < nSignedAttsCount; j++) {
@@ -467,13 +467,13 @@ bool ZSignAsset::GetCMSInfo(uint8_t * pCMSData, uint32_t uCMSLength, jvalue & jv
 			char txtobj[128] = { 0 };
 			OBJ_obj2txt(txtobj, 128, obj, 1);
 
-			if (0 == strcmp("1.2.840.113549.1.9.3", txtobj)) { //V_ASN1_OBJECT
+			if (0 == strcmp("1.2.840.113549.1.9.3", txtobj)) { 
 				ASN1_TYPE* av = X509_ATTRIBUTE_get0_type(attr, 0);
 				if (NULL != av) {
 					jvOutput["attrs"]["ContentType"]["obj"] = txtobj;
 					jvOutput["attrs"]["ContentType"]["data"] = OBJ_nid2ln(OBJ_obj2nid(av->value.object));
 				}
-			} else if (0 == strcmp("1.2.840.113549.1.9.4", txtobj)) { //V_ASN1_OCTET_STRING
+			} else if (0 == strcmp("1.2.840.113549.1.9.4", txtobj)) { 
 				ASN1_TYPE* av = X509_ATTRIBUTE_get0_type(attr, 0);
 				if (NULL != av) {
 					string strSHASum;
@@ -485,7 +485,7 @@ bool ZSignAsset::GetCMSInfo(uint8_t * pCMSData, uint32_t uCMSLength, jvalue & jv
 					jvOutput["attrs"]["MessageDigest"]["obj"] = txtobj;
 					jvOutput["attrs"]["MessageDigest"]["data"] = strSHASum;
 				}
-			} else if (0 == strcmp("1.2.840.113549.1.9.5", txtobj)) { //V_ASN1_UTCTIME
+			} else if (0 == strcmp("1.2.840.113549.1.9.5", txtobj)) { 
 				ASN1_TYPE* av = X509_ATTRIBUTE_get0_type(attr, 0);
 				if (NULL != av) {
 					BIO* mem = BIO_new(BIO_s_mem());
@@ -500,7 +500,7 @@ bool ZSignAsset::GetCMSInfo(uint8_t * pCMSData, uint32_t uCMSLength, jvalue & jv
 					jvOutput["attrs"]["SigningTime"]["obj"] = txtobj;
 					jvOutput["attrs"]["SigningTime"]["data"] = strTime;
 				}
-			} else if (0 == strcmp("1.2.840.113635.100.9.2", txtobj)) { //V_ASN1_SEQUENCE
+			} else if (0 == strcmp("1.2.840.113635.100.9.2", txtobj)) { 
 				jvOutput["attrs"]["CDHashes2"]["obj"] = txtobj;
 				for (int m = 0; m < nCount; m++) {
 					ASN1_TYPE* av = X509_ATTRIBUTE_get0_type(attr, m);
@@ -529,7 +529,7 @@ bool ZSignAsset::GetCMSInfo(uint8_t * pCMSData, uint32_t uCMSLength, jvalue & jv
 						jvOutput["attrs"]["CDHashes2"]["data"].push_back(strSHASum);
 					}
 				}
-			} else if (0 == strcmp("1.2.840.113635.100.9.1", txtobj)) { //V_ASN1_OCTET_STRING
+			} else if (0 == strcmp("1.2.840.113635.100.9.1", txtobj)) { 
 				ASN1_TYPE* av = X509_ATTRIBUTE_get0_type(attr, 0);
 				if (NULL != av) {
 					string strPList;

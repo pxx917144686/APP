@@ -52,7 +52,7 @@
 "color_customize_hint" = "Πατήστε ένα δείγμα για να ανοίξει ο επιλογέας χρωμάτων του συστήματος. Χρησιμοποιήστε τον σταγονόμετρο για οποιοδήποτε χρώμα στην οθόνη.";
 "graphics" = "Γραφικά";
 "graphics_acceleration" = "Επιτάχυνση υλικού";
-"graphics_acceleration_hint" = "Το φόντο σχεδιάζεται απευθείας με Metal, μειώνοντας το φόρτο CPU και βελτιώνοντας την ομαλότητα.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "Το Metal δεν είναι διαθέσιμο σε αυτή τη συσκευή.";
 "corner_style" = "Ακτίνα γωνιών";
 "shape" = "Σχήμα";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Χρώματα HDR";
-"hdr_color_hint" = "Πιο φωτεινή λάμψη από το κανονικό λευκό σε οθόνες HDR (απαιτεί επιτάχυνση υλικού)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "Η τρέχουσα οθόνη ή λειτουργία απόδοσης δεν υποστηρίζει HDR";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

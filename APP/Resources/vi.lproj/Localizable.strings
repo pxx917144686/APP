@@ -52,7 +52,7 @@
 "color_customize_hint" = "Chạm vào mẫu để mở bộ chọn màu hệ thống. Dùng ống hút để lấy bất kỳ màu nào trên màn hình.";
 "graphics" = "Đồ họa";
 "graphics_acceleration" = "Tăng tốc phần cứng";
-"graphics_acceleration_hint" = "Nền được kết xuất trực tiếp bằng Metal, giảm tải CPU và giúp hoạt ảnh mượt hơn.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "Metal không khả dụng trên thiết bị này.";
 "corner_style" = "Bo góc";
 "shape" = "Hình dạng";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Màu HDR";
-"hdr_color_hint" = "Ánh sáng nền rực hơn màu trắng thường trên màn hình HDR (cần Tăng tốc phần cứng)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "Màn hình hoặc chế độ kết xuất hiện tại không hỗ trợ HDR";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

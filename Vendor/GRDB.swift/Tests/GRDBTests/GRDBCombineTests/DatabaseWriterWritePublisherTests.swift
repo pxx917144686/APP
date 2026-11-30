@@ -19,7 +19,7 @@ private struct Player: Codable, FetchableRecord, PersistableRecord {
 
 class DatabaseWriterWritePublisherTests : XCTestCase {
     
-    // MARK: -
+    
     
     func testWritePublisher() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
@@ -42,7 +42,7 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
     
-    // MARK: -
+    
     
     func testWritePublisherValue() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
@@ -65,7 +65,7 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
     
-    // MARK: -
+    
     
     func testWritePublisherError() throws {
         func test(writer: some DatabaseWriter) throws {
@@ -113,7 +113,7 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
     
-    // MARK: -
+    
     
     func testWritePublisherIsAsynchronous() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
@@ -145,7 +145,7 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
     
-    // MARK: -
+    
     
     func testWritePublisherDefaultScheduler() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
@@ -155,7 +155,7 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         
         func test<Writer: DatabaseWriter>(writer: Writer) {
             let expectation = self.expectation(description: "")
-            expectation.expectedFulfillmentCount = 2 // value + completion
+            expectation.expectedFulfillmentCount = 2 
             let cancellable = writer
                 .writePublisher(updates: { db in
                     try Player(id: 1, name: "Arthur", score: 1000).insert(db)
@@ -179,7 +179,7 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
     
-    // MARK: -
+    
     
     func testWritePublisherCustomScheduler() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
@@ -190,7 +190,7 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         func test<Writer: DatabaseWriter>(writer: Writer) {
             let queue = DispatchQueue(label: "test")
             let expectation = self.expectation(description: "")
-            expectation.expectedFulfillmentCount = 2 // value + completion
+            expectation.expectedFulfillmentCount = 2 
             let cancellable = writer
                 .writePublisher(receiveOn: queue, updates: { db in
                     try Player(id: 1, name: "Arthur", score: 1000).insert(db)
@@ -214,10 +214,10 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
     
-    // MARK: -
     
-    // TODO: Fix flaky test with both pool and on-disk queue:
-    // - Expectation timeout
+    
+    
+    
     func testWriteThenReadPublisher() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
             try writer.write(Player.createTable)
@@ -239,7 +239,7 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
     
-    // MARK: -
+    
     
     func testWriteThenReadPublisherIsReadonly() throws {
         func test(writer: some DatabaseWriter) throws {
@@ -260,7 +260,7 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try DatabasePool(path: $0) }
     }
     
-    // MARK: -
+    
     
     func testWriteThenReadPublisherWriteError() throws {
         func test(writer: some DatabaseWriter) throws {
@@ -310,10 +310,10 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
     
-    // MARK: -
     
-    // TODO: Fix flaky test with both pool and on-disk queue:
-    // - Expectation timeout
+    
+    
+    
     func testWriteThenReadPublisherReadError() throws {
         func test(writer: some DatabaseWriter) throws {
             let publisher = writer.writePublisher(
@@ -333,10 +333,10 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         try Test(test).runAtTemporaryDatabasePath { try DatabasePool(path: $0) }
     }
     
-    // MARK: - Regression tests
     
-    // Regression test against deadlocks created by concurrent completion
-    // and cancellations triggered by .switchToLatest().prefix(1)
+    
+    
+    
     func testDeadlockPrevention() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
             try writer.write(Player.createTable)
@@ -344,7 +344,7 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
         }
         
         func test(writer: some DatabaseWriter, iteration: Int) throws {
-            // print(iteration)
+            
             let scoreSubject = PassthroughSubject<Int, Error>()
             let publisher = scoreSubject
                 .map { score in

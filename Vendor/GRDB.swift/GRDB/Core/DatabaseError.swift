@@ -1,57 +1,57 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
 import Foundation
 
-/// An SQLite result code.
-///
-/// Related SQLite documentation: <https://www.sqlite.org/rescode.html>
+
+
+
 public struct ResultCode: RawRepresentable, Equatable {
-    /// The raw SQLite result code.
+    
     public let rawValue: CInt
     
-    /// Creates a `ResultCode` from a raw SQLite result code.
+    
     public init(rawValue: CInt) {
         self.rawValue = rawValue
     }
     
-    /// A primary result code limited to the least significant 8 bits.
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// let resultCode = .SQLITE_CONSTRAINT_FOREIGNKEY
-    /// resultCode.primaryResultCode == .SQLITE_CONSTRAINT // true
-    /// ```
+    
+    
+    
+    
+    
+    
+    
+    
     public var primaryResultCode: ResultCode {
         ResultCode(rawValue: rawValue & 0xFF)
     }
     
     var isPrimary: Bool { self == primaryResultCode }
     
-    /// Returns true if the code on the left matches the code on the right.
-    ///
-    /// Primary result codes match themselves and their extended result codes,
-    /// while extended result codes match only themselves:
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// switch error.extendedResultCode {
-    /// case .SQLITE_CONSTRAINT_FOREIGNKEY: // foreign key constraint error
-    /// case .SQLITE_CONSTRAINT:            // any other constraint error
-    /// default:                            // any other database error
-    /// }
-    /// ```
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static func ~= (pattern: ResultCode, code: ResultCode) -> Bool {
         if pattern.isPrimary {
             return pattern == code.primaryResultCode
@@ -60,47 +60,47 @@ public struct ResultCode: RawRepresentable, Equatable {
         }
     }
     
-    // Primary Result codes
-    // https://www.sqlite.org/rescode.html#primary_result_code_list
     
-    // swiftlint:disable operator_usage_whitespace
-    public static let SQLITE_OK           = ResultCode(rawValue: 0)   // Successful result
-    public static let SQLITE_ERROR        = ResultCode(rawValue: 1)   // SQL error or missing database
-    public static let SQLITE_INTERNAL     = ResultCode(rawValue: 2)   // Internal logic error in SQLite
-    public static let SQLITE_PERM         = ResultCode(rawValue: 3)   // Access permission denied
-    public static let SQLITE_ABORT        = ResultCode(rawValue: 4)   // Callback routine requested an abort
-    public static let SQLITE_BUSY         = ResultCode(rawValue: 5)   // The database file is locked
-    public static let SQLITE_LOCKED       = ResultCode(rawValue: 6)   // A table in the database is locked
-    public static let SQLITE_NOMEM        = ResultCode(rawValue: 7)   // A malloc() failed
-    public static let SQLITE_READONLY     = ResultCode(rawValue: 8)   // Attempt to write a readonly database
-    public static let SQLITE_INTERRUPT    = ResultCode(rawValue: 9)   // Operation terminated by sqlite3_interrupt()
-    public static let SQLITE_IOERR        = ResultCode(rawValue: 10)  // Some kind of disk I/O error occurred
-    public static let SQLITE_CORRUPT      = ResultCode(rawValue: 11)  // The database disk image is malformed
-    public static let SQLITE_NOTFOUND     = ResultCode(rawValue: 12)  // Unknown opcode in sqlite3_file_control()
-    public static let SQLITE_FULL         = ResultCode(rawValue: 13)  // Insertion failed because database is full
-    public static let SQLITE_CANTOPEN     = ResultCode(rawValue: 14)  // Unable to open the database file
-    public static let SQLITE_PROTOCOL     = ResultCode(rawValue: 15)  // Database lock protocol error
-    public static let SQLITE_EMPTY        = ResultCode(rawValue: 16)  // Database is empty
-    public static let SQLITE_SCHEMA       = ResultCode(rawValue: 17)  // The database schema changed
-    public static let SQLITE_TOOBIG       = ResultCode(rawValue: 18)  // String or BLOB exceeds size limit
-    public static let SQLITE_CONSTRAINT   = ResultCode(rawValue: 19)  // Abort due to constraint violation
-    public static let SQLITE_MISMATCH     = ResultCode(rawValue: 20)  // Data type mismatch
-    public static let SQLITE_MISUSE       = ResultCode(rawValue: 21)  // Library used incorrectly
-    public static let SQLITE_NOLFS        = ResultCode(rawValue: 22)  // Uses OS features not supported on host
-    public static let SQLITE_AUTH         = ResultCode(rawValue: 23)  // Authorization denied
-    public static let SQLITE_FORMAT       = ResultCode(rawValue: 24)  // Auxiliary database format error
-    public static let SQLITE_RANGE        = ResultCode(rawValue: 25)  // 2nd parameter to sqlite3_bind out of range
-    public static let SQLITE_NOTADB       = ResultCode(rawValue: 26)  // File opened that is not a database file
-    public static let SQLITE_NOTICE       = ResultCode(rawValue: 27)  // Notifications from sqlite3_log()
-    public static let SQLITE_WARNING      = ResultCode(rawValue: 28)  // Warnings from sqlite3_log()
-    public static let SQLITE_ROW          = ResultCode(rawValue: 100) // sqlite3_step() has another row ready
-    public static let SQLITE_DONE         = ResultCode(rawValue: 101) // sqlite3_step() has finished executing
-    // swiftlint:enable operator_usage_whitespace
     
-    // Extended Result Code
-    // https://www.sqlite.org/rescode.html#extended_result_code_list
     
-    // swiftlint:disable operator_usage_whitespace line_length
+    
+    public static let SQLITE_OK           = ResultCode(rawValue: 0)   
+    public static let SQLITE_ERROR        = ResultCode(rawValue: 1)   
+    public static let SQLITE_INTERNAL     = ResultCode(rawValue: 2)   
+    public static let SQLITE_PERM         = ResultCode(rawValue: 3)   
+    public static let SQLITE_ABORT        = ResultCode(rawValue: 4)   
+    public static let SQLITE_BUSY         = ResultCode(rawValue: 5)   
+    public static let SQLITE_LOCKED       = ResultCode(rawValue: 6)   
+    public static let SQLITE_NOMEM        = ResultCode(rawValue: 7)   
+    public static let SQLITE_READONLY     = ResultCode(rawValue: 8)   
+    public static let SQLITE_INTERRUPT    = ResultCode(rawValue: 9)   
+    public static let SQLITE_IOERR        = ResultCode(rawValue: 10)  
+    public static let SQLITE_CORRUPT      = ResultCode(rawValue: 11)  
+    public static let SQLITE_NOTFOUND     = ResultCode(rawValue: 12)  
+    public static let SQLITE_FULL         = ResultCode(rawValue: 13)  
+    public static let SQLITE_CANTOPEN     = ResultCode(rawValue: 14)  
+    public static let SQLITE_PROTOCOL     = ResultCode(rawValue: 15)  
+    public static let SQLITE_EMPTY        = ResultCode(rawValue: 16)  
+    public static let SQLITE_SCHEMA       = ResultCode(rawValue: 17)  
+    public static let SQLITE_TOOBIG       = ResultCode(rawValue: 18)  
+    public static let SQLITE_CONSTRAINT   = ResultCode(rawValue: 19)  
+    public static let SQLITE_MISMATCH     = ResultCode(rawValue: 20)  
+    public static let SQLITE_MISUSE       = ResultCode(rawValue: 21)  
+    public static let SQLITE_NOLFS        = ResultCode(rawValue: 22)  
+    public static let SQLITE_AUTH         = ResultCode(rawValue: 23)  
+    public static let SQLITE_FORMAT       = ResultCode(rawValue: 24)  
+    public static let SQLITE_RANGE        = ResultCode(rawValue: 25)  
+    public static let SQLITE_NOTADB       = ResultCode(rawValue: 26)  
+    public static let SQLITE_NOTICE       = ResultCode(rawValue: 27)  
+    public static let SQLITE_WARNING      = ResultCode(rawValue: 28)  
+    public static let SQLITE_ROW          = ResultCode(rawValue: 100) 
+    public static let SQLITE_DONE         = ResultCode(rawValue: 101) 
+    
+    
+    
+    
+    
+    
     public static let SQLITE_ERROR_MISSING_COLLSEQ   = ResultCode(rawValue: (SQLITE_ERROR.rawValue | (1<<8)))
     public static let SQLITE_ERROR_RETRY             = ResultCode(rawValue: (SQLITE_ERROR.rawValue | (2<<8)))
     public static let SQLITE_ERROR_SNAPSHOT          = ResultCode(rawValue: (SQLITE_ERROR.rawValue | (3<<8)))
@@ -146,7 +146,7 @@ public struct ResultCode: RawRepresentable, Equatable {
     public static let SQLITE_CANTOPEN_ISDIR          = ResultCode(rawValue: (SQLITE_CANTOPEN.rawValue | (2<<8)))
     public static let SQLITE_CANTOPEN_FULLPATH       = ResultCode(rawValue: (SQLITE_CANTOPEN.rawValue | (3<<8)))
     public static let SQLITE_CANTOPEN_CONVPATH       = ResultCode(rawValue: (SQLITE_CANTOPEN.rawValue | (4<<8)))
-    public static let SQLITE_CANTOPEN_DIRTYWAL       = ResultCode(rawValue: (SQLITE_CANTOPEN.rawValue | (5<<8))) /* Not Used */
+    public static let SQLITE_CANTOPEN_DIRTYWAL       = ResultCode(rawValue: (SQLITE_CANTOPEN.rawValue | (5<<8))) 
     public static let SQLITE_CANTOPEN_SYMLINK        = ResultCode(rawValue: (SQLITE_CANTOPEN.rawValue | (6<<8)))
     public static let SQLITE_CORRUPT_VTAB            = ResultCode(rawValue: (SQLITE_CORRUPT.rawValue | (1<<8)))
     public static let SQLITE_CORRUPT_SEQUENCE        = ResultCode(rawValue: (SQLITE_CORRUPT.rawValue | (2<<8)))
@@ -176,28 +176,28 @@ public struct ResultCode: RawRepresentable, Equatable {
     public static let SQLITE_AUTH_USER               = ResultCode(rawValue: (SQLITE_AUTH.rawValue | (1<<8)))
     public static let SQLITE_OK_LOAD_PERMANENTLY     = ResultCode(rawValue: (SQLITE_OK.rawValue | (1<<8)))
     public static let SQLITE_OK_SYMLINK              = ResultCode(rawValue: (SQLITE_OK.rawValue | (2<<8)))
-    // swiftlint:enable operator_usage_whitespace line_length
+    
 }
 
 extension ResultCode {
-    /// Returns true if the code on the left matches the error on the right.
-    ///
-    /// Primary result codes match themselves and their extended result codes,
-    /// while extended result codes match only themselves.
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// do {
-    ///     try ...
-    /// } catch ResultCode.SQLITE_CONSTRAINT_FOREIGNKEY {
-    ///     // foreign key constraint error
-    /// } catch ResultCode.SQLITE_CONSTRAINT {
-    ///     // any other constraint error
-    /// } catch {
-    ///     // any other database error
-    /// }
-    /// ```
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static func ~= (lhs: Self, rhs: Error) -> Bool {
         guard let error = rhs as? DatabaseError else { return false }
         return lhs ~= error.extendedResultCode
@@ -220,145 +220,145 @@ extension ResultCode: CustomStringConvertible {
 
 extension ResultCode: Sendable { }
 
-/// A `DatabaseError` describes an SQLite error.
-///
-/// For example:
-///
-/// ```swift
-/// do {
-///     try player.insert(db)
-/// } catch let error as DatabaseError {
-///     print(error) // prints debugging information
-///     
-///     switch error {
-///     case DatabaseError.SQLITE_CONSTRAINT_FOREIGNKEY:
-///         // foreign key constraint error
-///     case DatabaseError.SQLITE_CONSTRAINT:
-///         // any other constraint error
-///     default:
-///         // any other database error
-///     }
-/// }
-/// ```
-///
-/// The above example can also be written in a shorter way:
-///
-/// ```swift
-/// do {
-///     try player.insert(db)
-/// } catch DatabaseError.SQLITE_CONSTRAINT_FOREIGNKEY {
-///     // foreign key constraint error
-/// } catch DatabaseError.SQLITE_CONSTRAINT {
-///     // any other constraint error
-/// } catch {
-///     // any other database error
-/// }
-/// ```
-///
-/// Related SQLite documentation: <https://www.sqlite.org/rescode.html>
-///
-/// ## Topics
-///
-/// ### Creating DatabaseError
-///
-/// - ``init(resultCode:message:sql:arguments:publicStatementArguments:)``
-/// - ``ResultCode``
-///
-/// ### Error Information
-///
-/// - ``arguments``
-/// - ``extendedResultCode``
-/// - ``isInterruptionError``
-/// - ``message``
-/// - ``resultCode``
-/// - ``sql``
-///
-/// ### Converting DatabaseError to String
-///
-/// - ``description``
-/// - ``expandedDescription``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public struct DatabaseError: Error {
-    /// The SQLite primary result code.
-    ///
-    /// This property returns a "primary result code", that is to say the least
-    /// significant 8 bits of any SQLite result code.
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// do {
-    ///     ...
-    /// } catch let error as DatabaseError where error.resultCode == .SQL_CONSTRAINT {
-    ///     // A constraint error
-    /// }
-    /// ```
-    ///
-    /// The above example can also be written in a shorter way:
-    ///
-    /// ```swift
-    /// do {
-    ///     ...
-    /// } catch DatabaseError.SQL_CONSTRAINT {
-    ///     // A constraint error
-    /// }
-    /// ```
-    ///
-    /// See also ``extendedResultCode``.
-    ///
-    /// Related SQLite documentation: <https://www.sqlite.org/rescode.html>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public var resultCode: ResultCode {
         extendedResultCode.primaryResultCode
     }
     
-    /// The SQLite extended error code.
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// do {
-    ///     ...
-    /// } catch let error as DatabaseError where error.extendedResultCode == .SQLITE_CONSTRAINT_FOREIGNKEY {
-    ///     // A foreign key constraint error
-    /// }
-    /// ```
-    ///
-    /// The above example can also be written in a shorter way:
-    ///
-    /// ```swift
-    /// do {
-    ///     ...
-    /// } catch DatabaseError.SQLITE_CONSTRAINT_FOREIGNKEY {
-    ///     // A foreign key constraint error
-    /// }
-    /// ```
-    ///
-    /// See also ``resultCode``.
-    ///
-    /// Related SQLite documentation: <https://www.sqlite.org/rescode.html>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public let extendedResultCode: ResultCode
     
-    /// The SQLite error message.
+    
     public let message: String?
     
-    /// The SQL query that yielded the error.
+    
     public let sql: String?
     
-    /// The query arguments that yielded the error.
+    
     public let arguments: StatementArguments?
     
-    /// See Configuration.publicStatementArguments
+    
     var publicStatementArguments: Bool
     
-    /// Creates a `DatabaseError`.
-    ///
-    /// - parameters:
-    ///     - resultCode: A ResultCode (defaults to .SQLITE_ERROR).
-    ///     - message: An eventual error message. If nil, the error message is
-    ///       derived from the result code.
-    ///     - sql: An eventual SQL string.
-    ///     - arguments: Eventual statement arguments.
-    ///     - publicStatementArguments: If false (the default), statement
-    ///       arguments are not visible in the error's ``description`` property.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public init(
         resultCode: ResultCode = .SQLITE_ERROR,
         message: String? = nil,
@@ -373,10 +373,10 @@ public struct DatabaseError: Error {
         self.publicStatementArguments = publicStatementArguments
     }
     
-    /// Creates a Database Error with a raw CInt result code.
-    ///
-    /// This initializer is not public because library user is not supposed to
-    /// be exposed to raw result codes.
+    
+    
+    
+    
     @usableFromInline
     init(resultCode: CInt, message: String? = nil, sql: String? = nil) {
         self.init(
@@ -385,10 +385,10 @@ public struct DatabaseError: Error {
             sql: sql)
     }
     
-    /// Creates a Database Error with a raw CInt result code.
-    ///
-    /// This initializer is not public because library user is not supposed to
-    /// be exposed to raw result codes.
+    
+    
+    
+    
     @usableFromInline
     init(
         resultCode: CInt,
@@ -424,7 +424,7 @@ extension DatabaseError {
     }
 }
 
-// Support for `catch DatabaseError.SQLITE_XXX`
+
 extension DatabaseError {
     public static let SQLITE_OK = ResultCode.SQLITE_OK
     public static let SQLITE_ERROR = ResultCode.SQLITE_ERROR
@@ -535,14 +535,14 @@ extension DatabaseError {
 }
 
 extension DatabaseError {
-    /// A boolean value indicating if the error has code
-    /// `SQLITE_ABORT` or `SQLITE_INTERRUPT`.
-    ///
-    /// Such an error can be thrown when a database has been interrupted, or
-    /// when the database is suspended.
-    ///
-    /// See ``DatabaseReader/interrupt()`` and ``Database/suspendNotification``
-    /// for more information.
+    
+    
+    
+    
+    
+    
+    
+    
     public var isInterruptionError: Bool {
         switch resultCode {
         case .SQLITE_ABORT, .SQLITE_INTERRUPT:
@@ -554,15 +554,15 @@ extension DatabaseError {
 }
 
 extension DatabaseError: CustomStringConvertible {
-    /// The error description.
-    ///
-    /// For example:
-    ///
-    ///     SQLite error 19: NOT NULL constraint failed: player.score
-    ///     - while executing `UPDATE player SET score = ? WHERE email = ?
-    ///
-    /// The format of the error description may change between GRDB releases,
-    /// without notice: don't have your application rely on any specific format.
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public var description: String {
         var description = "SQLite error \(resultCode.rawValue)"
         if let message {
@@ -577,20 +577,20 @@ extension DatabaseError: CustomStringConvertible {
         return description
     }
     
-    /// The error description, where bound parameters, if present, are visible.
-    ///
-    /// For example:
-    ///
-    ///     SQLite error 19: NOT NULL constraint failed: player.score
-    ///     - while executing `UPDATE player SET score = ? WHERE email = ?
-    ///     with arguments [nil, "arthur@example.com"]
-    ///
-    /// The format of the error description may change between GRDB releases,
-    /// without notice: don't have your application rely on any specific format.
-    ///
-    /// - warning: It is your responsibility to prevent sensitive
-    ///   information from leaking in unexpected locations, so use this
-    ///   property with care.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public var expandedDescription: String {
         var description = "SQLite error \(resultCode.rawValue)"
         if let message {
@@ -607,17 +607,17 @@ extension DatabaseError: CustomStringConvertible {
 }
 
 extension DatabaseError: CustomNSError {
-    /// Part of the `CustomNSError` conformance.
-    ///
-    /// Returns `GRDB.DatabaseError`.
+    
+    
+    
     public static var errorDomain: String { "GRDB.DatabaseError" }
     
-    /// Part of the `CustomNSError` conformance.
-    ///
-    /// Returns the ``extendedResultCode``.
+    
+    
+    
     public var errorCode: Int { Int(extendedResultCode.rawValue) }
     
-    /// Part of the `CustomNSError` conformance.
+    
     public var errorUserInfo: [String: Any] {
         var userInfo = [NSLocalizedDescriptionKey: description]
         if let message {

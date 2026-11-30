@@ -27,7 +27,7 @@ private class PersistableRecordPersonClass : PersistableRecord {
     static let databaseTableName = "persons"
     
     func encode(to container: inout PersistenceContainer) {
-        // mangle case
+        
         container["ID"] = id
         container["naME"] = name
         container["Age"] = age
@@ -85,13 +85,13 @@ private struct PersistableRecordCustomizedCountry : PersistableRecord {
     }
     
     func willInsert(_ db: Database) throws {
-        // Make sure database can be used
+        
         try db.execute(sql: "SELECT 1")
         callbacks.willInsertCount += 1
     }
     
     func aroundInsert(_ db: Database, insert: () throws -> InsertionSuccess) throws {
-        // Make sure database can be used
+        
         try db.execute(sql: "SELECT 1")
         
         callbacks.aroundInsertEnterCount += 1
@@ -104,13 +104,13 @@ private struct PersistableRecordCustomizedCountry : PersistableRecord {
     }
     
     func willUpdate(_ db: Database, columns: Set<String>) throws {
-        // Make sure database can be used
+        
         try db.execute(sql: "SELECT 1")
         callbacks.willUpdateCount += 1
     }
     
     func aroundUpdate(_ db: Database, columns: Set<String>, update: () throws -> PersistenceSuccess) throws {
-        // Make sure database can be used
+        
         try db.execute(sql: "SELECT 1")
         
         callbacks.aroundUpdateEnterCount += 1
@@ -123,13 +123,13 @@ private struct PersistableRecordCustomizedCountry : PersistableRecord {
     }
     
     func willSave(_ db: Database) throws {
-        // Make sure database can be used
+        
         try db.execute(sql: "SELECT 1")
         callbacks.willSaveCount += 1
     }
     
     func aroundSave(_ db: Database, save: () throws -> PersistenceSuccess) throws {
-        // Make sure database can be used
+        
         try db.execute(sql: "SELECT 1")
         
         callbacks.aroundSaveEnterCount += 1
@@ -142,13 +142,13 @@ private struct PersistableRecordCustomizedCountry : PersistableRecord {
     }
     
     func willDelete(_ db: Database) throws {
-        // Make sure database can be used
+        
         try db.execute(sql: "SELECT 1")
         callbacks.willDeleteCount += 1
     }
     
     func aroundDelete(_ db: Database, delete: () throws -> Bool) throws {
-        // Make sure database can be used
+        
         try db.execute(sql: "SELECT 1")
         
         callbacks.aroundDeleteEnterCount += 1
@@ -342,7 +342,7 @@ class PersistableRecordTests: GRDBTestCase {
         try migrator.migrate(dbWriter)
     }
     
-    // MARK: - PersistableRecordPerson
+    
     
     func testInsertPersistableRecordPerson() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -368,7 +368,7 @@ class PersistableRecordTests: GRDBTestCase {
         }
     }
     
-    // MARK: - PersistableRecordPersonClass
+    
     
     func testInsertPersistableRecordPersonClass() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -448,7 +448,7 @@ class PersistableRecordTests: GRDBTestCase {
             
             do {
                 person1.name = "David"
-                try person1.update(db, columns: ["AgE"])    // case insensitivity
+                try person1.update(db, columns: ["AgE"])    
                 XCTAssertEqual(self.lastSQLQuery, "UPDATE \"persons\" SET \"age\"=25 WHERE \"id\"=1")
                 
                 let rows = try Row.fetchAll(db, sql: "SELECT * FROM persons ORDER BY id")
@@ -531,7 +531,7 @@ class PersistableRecordTests: GRDBTestCase {
         }
     }
     
-    // MARK: - PersistableRecordCountry
+    
     
     func testInsertPersistableRecordCountry() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -671,7 +671,7 @@ class PersistableRecordTests: GRDBTestCase {
         }
     }
     
-    // MARK: - PersistableRecordCustomizedCountry
+    
     
     func testInsertPersistableRecordCustomizedCountry() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -773,13 +773,13 @@ class PersistableRecordTests: GRDBTestCase {
         
         XCTAssertEqual(country.callbacks.willUpdateCount, 1)
         XCTAssertEqual(country.callbacks.aroundUpdateEnterCount, 1)
-        XCTAssertEqual(country.callbacks.aroundUpdateExitCount, 0) // last update has failed
-        XCTAssertEqual(country.callbacks.didUpdateCount, 0)        // last update has failed
+        XCTAssertEqual(country.callbacks.aroundUpdateExitCount, 0) 
+        XCTAssertEqual(country.callbacks.didUpdateCount, 0)        
         
         XCTAssertEqual(country.callbacks.willSaveCount, 1)
         XCTAssertEqual(country.callbacks.aroundSaveEnterCount, 1)
-        XCTAssertEqual(country.callbacks.aroundSaveExitCount, 0) // last update has failed
-        XCTAssertEqual(country.callbacks.didSaveCount, 0)        // last update has failed
+        XCTAssertEqual(country.callbacks.aroundSaveExitCount, 0) 
+        XCTAssertEqual(country.callbacks.didSaveCount, 0)        
         
         XCTAssertEqual(country.callbacks.willDeleteCount, 0)
         XCTAssertEqual(country.callbacks.aroundDeleteEnterCount, 0)
@@ -847,8 +847,8 @@ class PersistableRecordTests: GRDBTestCase {
             
             XCTAssertEqual(country1.callbacks.willUpdateCount, 1)
             XCTAssertEqual(country1.callbacks.aroundUpdateEnterCount, 1)
-            XCTAssertEqual(country1.callbacks.aroundUpdateExitCount, 0) // last update has failed
-            XCTAssertEqual(country1.callbacks.didUpdateCount, 0)        // last update has failed
+            XCTAssertEqual(country1.callbacks.aroundUpdateExitCount, 0) 
+            XCTAssertEqual(country1.callbacks.didUpdateCount, 0)        
             
             XCTAssertEqual(country1.callbacks.willSaveCount, 1)
             XCTAssertEqual(country1.callbacks.aroundSaveEnterCount, 1)
@@ -910,8 +910,8 @@ class PersistableRecordTests: GRDBTestCase {
             
             XCTAssertEqual(country1.callbacks.willUpdateCount, 3)
             XCTAssertEqual(country1.callbacks.aroundUpdateEnterCount, 3)
-            XCTAssertEqual(country1.callbacks.aroundUpdateExitCount, 1) // last update has failed
-            XCTAssertEqual(country1.callbacks.didUpdateCount, 1)       // last update has failed
+            XCTAssertEqual(country1.callbacks.aroundUpdateExitCount, 1) 
+            XCTAssertEqual(country1.callbacks.didUpdateCount, 1)       
             
             XCTAssertEqual(country1.callbacks.willSaveCount, 3)
             XCTAssertEqual(country1.callbacks.aroundSaveEnterCount, 3)
@@ -1032,7 +1032,7 @@ class PersistableRecordTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Errors
+    
     
     func testInsertErrorDoesNotPreventSubsequentInserts() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -1050,7 +1050,7 @@ class PersistableRecordTests: GRDBTestCase {
     }
 }
 
-// MARK: - Custom nested Codable types - nested saved as JSON
+
 
 extension PersistableRecordTests {
     
@@ -1077,8 +1077,8 @@ extension PersistableRecordTests {
             
             let dbValue = try DatabaseValue.fetchOne(db, sql: "SELECT nested FROM t1")!
             
-            // Encodable has a default implementation which encodes a model to JSON as String.
-            // We expect here JSON in the form of a String
+            
+            
             XCTAssert(dbValue.storage.value is String)
             let string = dbValue.storage.value as! String
             if let data = string.data(using: .utf8) {
@@ -1117,7 +1117,7 @@ extension PersistableRecordTests {
             
             let dbValue = try DatabaseValue.fetchOne(db, sql: "SELECT nested FROM t1")!
             
-            // We expect here nil
+            
             XCTAssertNil(dbValue.storage.value)
         }
     }
@@ -1145,8 +1145,8 @@ extension PersistableRecordTests {
             
             let dbValue = try DatabaseValue.fetchOne(db, sql: "SELECT nested FROM t1")!
             
-            // Encodable has a default implementation which encodes a model to JSON as String.
-            // We expect here JSON in the form of a String
+            
+            
             XCTAssert(dbValue.storage.value is String)
             let string = dbValue.storage.value as! String
             if let data = string.data(using: .utf8) {
@@ -1188,7 +1188,7 @@ extension PersistableRecordTests {
             
             let dbValue = try DatabaseValue.fetchOne(db, sql: "SELECT nested FROM t1")!
             
-            // We expect here nil
+            
             XCTAssertNil(dbValue.storage.value)
         }
     }
@@ -1216,8 +1216,8 @@ extension PersistableRecordTests {
             
             let dbValue = try DatabaseValue.fetchOne(db, sql: "SELECT nested FROM t1")!
             
-            // Encodable has a default implementation which encodes a model to JSON as String.
-            // We expect here JSON in the form of a String
+            
+            
             XCTAssert(dbValue.storage.value is String)
             let string = dbValue.storage.value as! String
             if let data = string.data(using: .utf8) {
@@ -1257,8 +1257,8 @@ extension PersistableRecordTests {
             
             let dbValue = try DatabaseValue.fetchOne(db, sql: "SELECT nested FROM t1")!
             
-            // Encodable has a default implementation which encodes a model to JSON as String.
-            // We expect here JSON in the form of a String
+            
+            
             XCTAssert(dbValue.storage.value is String)
             let string = dbValue.storage.value as! String
             if let data = string.data(using: .utf8) {
@@ -1290,8 +1290,8 @@ extension PersistableRecordTests {
             let model = TestStruct(numbers: ["test1", "test2", "test3"])
             try model.insert(db)
             
-            // Encodable has a default implementation which encodes a model to JSON as String.
-            // We expect here JSON in the form of a String
+            
+            
             
             guard let fetchModel = try TestStruct.fetchOne(db) else {
                 XCTFail("Could not find record in db")
@@ -1317,8 +1317,8 @@ extension PersistableRecordTests {
             let model = TestStruct(numbers: ["test1", "test2", "test3"])
             try model.insert(db)
             
-            // Encodable has a default implementation which encodes a model to JSON as String.
-            // We expect here JSON in the form of a String
+            
+            
             
             guard let fetchModel = try TestStruct.fetchOne(db) else {
                 XCTFail("Could not find record in db")
@@ -1331,7 +1331,7 @@ extension PersistableRecordTests {
     
 }
 
-// MARK: - Insert and Fetch
+
 
 extension PersistableRecordTests {
     func test_insertAndFetch_as() throws {
@@ -1684,7 +1684,7 @@ extension PersistableRecordTests {
     }
 }
 
-// MARK: - Save and Fetch
+
 
 extension PersistableRecordTests {
     func test_saveAndFetch_as() throws {
@@ -2184,7 +2184,7 @@ extension PersistableRecordTests {
     }
 }
 
-// MARK: - Upsert
+
 
 extension PersistableRecordTests {
     func test_upsert() throws {
@@ -2203,7 +2203,7 @@ extension PersistableRecordTests {
                 let player = FullPlayer(name: "Arthur", score: 1000)
                 try player.upsert(db)
                 
-                // Test SQL
+                
                 XCTAssertEqual(lastSQLQuery, """
                     INSERT INTO "player" ("id", "name", "score") \
                     VALUES (NULL,'Arthur',1000) \
@@ -2211,13 +2211,13 @@ extension PersistableRecordTests {
                     RETURNING "rowid"
                     """)
                 
-                // Test database state
+                
                 let rows = try Row.fetchAll(db, FullPlayer.orderByPrimaryKey())
                 XCTAssertEqual(rows, [
                     ["id": 1, "name": "Arthur", "score":1000],
                 ])
                 
-                // Test callbacks
+                
                 XCTAssertEqual(player.callbacks.willInsertCount, 1)
                 XCTAssertEqual(player.callbacks.aroundInsertEnterCount, 1)
                 XCTAssertEqual(player.callbacks.aroundInsertExitCount, 1)
@@ -2239,16 +2239,16 @@ extension PersistableRecordTests {
                 XCTAssertEqual(player.callbacks.didDeleteCount, 0)
             }
             
-            // Test conflict on name
+            
             do {
-                // Set the last inserted row id to some arbitrary value
+                
                 _ = try FullPlayer(id: 42, name: "Barbara", score: 0).inserted(db)
                 XCTAssertNotEqual(db.lastInsertedRowID, 1)
                 
                 let player = FullPlayer(name: "Arthur", score: 100)
                 try player.upsert(db)
                 
-                // Test database state
+                
                 let rows = try Row.fetchAll(db, FullPlayer.orderByPrimaryKey())
                 XCTAssertEqual(rows, [
                     ["id": 1, "name": "Arthur", "score":100],
@@ -2256,12 +2256,12 @@ extension PersistableRecordTests {
                 ])
             }
             
-            // Test conflict on id
+            
             do {
                 let player = FullPlayer(id: 1, name: "Craig", score: 500)
                 try player.upsert(db)
                 
-                // Test database state
+                
                 let rows = try Row.fetchAll(db, FullPlayer.orderByPrimaryKey())
                 XCTAssertEqual(rows, [
                     ["id": 1, "name": "Craig", "score":500],
@@ -2269,12 +2269,12 @@ extension PersistableRecordTests {
                 ])
             }
             
-            // Test conflict on both id and name (same row)
+            
             do {
                 let player = FullPlayer(id: 1, name: "Craig", score: 200)
                 try player.upsert(db)
                 
-                // Test database state
+                
                 let rows = try Row.fetchAll(db, FullPlayer.orderByPrimaryKey())
                 XCTAssertEqual(rows, [
                     ["id": 1, "name": "Craig", "score":200],
@@ -2282,7 +2282,7 @@ extension PersistableRecordTests {
                 ])
             }
             
-            // Test conflict on both id and name (different rows)
+            
             do {
                 let player = FullPlayer(id: 1, name: "Barbara", score: 300)
                 
@@ -2300,7 +2300,7 @@ extension PersistableRecordTests {
                         """)
                 }
                 
-                // Test callbacks
+                
                 XCTAssertEqual(player.callbacks.willInsertCount, 1)
                 XCTAssertEqual(player.callbacks.aroundInsertEnterCount, 1)
                 XCTAssertEqual(player.callbacks.aroundInsertExitCount, 0)
@@ -2440,7 +2440,7 @@ extension PersistableRecordTests {
             let record = MyRecord(id: 1, name: "foo")
             let upserted = try record.upsertAndFetch(db)
             
-            // No rowid in the RETURNING clause: the table has none
+            
             XCTAssertEqual(lastSQLQuery, """
                 INSERT INTO "myRecord" ("id", "name") \
                 VALUES (1,'foo') \
@@ -2465,7 +2465,7 @@ extension PersistableRecordTests {
 #endif
         
         try makeDatabaseQueue().write { db in
-            // Test exemples of https://www.sqlite.org/lang_UPSERT.html
+            
             do {
                 try db.execute(sql: """
                     CREATE TABLE vocabulary(
@@ -2483,19 +2483,19 @@ extension PersistableRecordTests {
                     var count: Int?
                     
                     func encode(to container: inout PersistenceContainer) {
-                        // Don't encode count
+                        
                         container["word"] = word
                         container["kind"] = kind
                         container["isTainted"] = isTainted
                     }
                 }
                 
-                // No column specified, no unique index specified
+                
                 do {
                     let vocabulary = Vocabulary(word: "jovial", kind: "ambiguous", isTainted: true)
                     let upserted = try vocabulary.upsertAndFetch(db)
                     
-                    // Test SQL
+                    
                     XCTAssertEqual(lastSQLQuery, """
                         INSERT INTO "vocabulary" ("word", "kind", "isTainted") \
                         VALUES ('jovial','ambiguous',1) \
@@ -2504,32 +2504,32 @@ extension PersistableRecordTests {
                         RETURNING *, "rowid"
                         """)
                     
-                    // Test database state
+                    
                     let rows = try Row.fetchAll(db, sql: "SELECT * FROM vocabulary")
                     XCTAssertEqual(rows, [
                         ["word": "jovial", "kind": "ambiguous", "isTainted": 1, "count": 1],
                     ])
                     
-                    // Test upserted record
+                    
                     XCTAssertEqual(upserted.word, "jovial")
                     XCTAssertEqual(upserted.kind, "ambiguous")
                     XCTAssertEqual(upserted.isTainted, true)
                     XCTAssertEqual(upserted.count, 1)
                 }
                 
-                // One column with specific assignment (count)
-                // One column with no assignment (isTainted)
-                // One column with default overwrite assignment (kind)
+                
+                
+                
                 do {
                     let vocabulary = Vocabulary(word: "jovial", kind: "adjective", isTainted: false)
                     let upserted = try vocabulary.upsertAndFetch(
                         db, onConflict: ["word"],
                         doUpdate: { _ in
-                            [Column("count") += 1,             // increment count
-                             Column("isTainted").noOverwrite] // don't overwrite isTainted
+                            [Column("count") += 1,             
+                             Column("isTainted").noOverwrite] 
                         })
                     
-                    // Test SQL
+                    
                     XCTAssertEqual(lastSQLQuery, """
                         INSERT INTO "vocabulary" ("word", "kind", "isTainted") \
                         VALUES ('jovial','adjective',0) \
@@ -2538,20 +2538,20 @@ extension PersistableRecordTests {
                         RETURNING *, "rowid"
                         """)
                     
-                    // Test database state
+                    
                     let rows = try Row.fetchAll(db, sql: "SELECT * FROM vocabulary")
                     XCTAssertEqual(rows, [
                         ["word": "jovial", "kind": "adjective", "isTainted": 1, "count": 2],
                     ])
                     
-                    // Test upserted record
+                    
                     XCTAssertEqual(upserted.word, "jovial")
                     XCTAssertEqual(upserted.kind, "adjective")
-                    XCTAssertEqual(upserted.isTainted, true)   // Not overwritten
-                    XCTAssertEqual(upserted.count, 2)          // incremented
+                    XCTAssertEqual(upserted.isTainted, true)   
+                    XCTAssertEqual(upserted.count, 2)          
                 }
                 
-                // All columns with no assignment: make sure we return something
+                
                 do {
                     let vocabulary = Vocabulary(word: "jovial", kind: "ignored", isTainted: false)
                     let upserted = try vocabulary.upsertAndFetch(
@@ -2562,8 +2562,8 @@ extension PersistableRecordTests {
                              Column("kind").noOverwrite]
                         })
                     
-                    // Test SQL (the DO UPDATE clause is not empty, so that the
-                    // RETURNING clause could return something).
+                    
+                    
                     XCTAssertEqual(lastSQLQuery, """
                         INSERT INTO "vocabulary" ("word", "kind", "isTainted") \
                         VALUES ('jovial','ignored',0) \
@@ -2572,13 +2572,13 @@ extension PersistableRecordTests {
                         RETURNING *, "rowid"
                         """)
                     
-                    // Test database state
+                    
                     let rows = try Row.fetchAll(db, sql: "SELECT * FROM vocabulary")
                     XCTAssertEqual(rows, [
                         ["word": "jovial", "kind": "adjective", "isTainted": 1, "count": 2],
                     ])
                     
-                    // Test upserted record
+                    
                     XCTAssertEqual(upserted.word, "jovial")
                     XCTAssertEqual(upserted.kind, "adjective")
                     XCTAssertEqual(upserted.isTainted, true)
@@ -2604,7 +2604,7 @@ extension PersistableRecordTests {
                         [Column("phonenumber").set(to: excluded["phonenumber"])]
                     })
                 
-                // Test SQL
+                
                 XCTAssertEqual(lastSQLQuery, """
                     INSERT INTO "phonebook" ("name", "phonenumber") \
                     VALUES ('Alice','704-555-1212') \
@@ -2612,13 +2612,13 @@ extension PersistableRecordTests {
                     RETURNING *, "rowid"
                     """)
                 
-                // Test database state
+                
                 let rows = try Row.fetchAll(db, sql: "SELECT * FROM phonebook")
                 XCTAssertEqual(rows, [
                     ["name": "Alice", "phonenumber": "704-555-1212"],
                 ])
                 
-                // Test upserted record
+                
                 XCTAssertEqual(upserted.name, "Alice")
                 XCTAssertEqual(upserted.phonenumber, "704-555-1212")
             }
@@ -2637,7 +2637,7 @@ extension PersistableRecordTests {
 #endif
         
         try makeDatabaseQueue().write { db in
-            // Test exemples of https://www.sqlite.org/lang_UPSERT.html
+            
             do {
                 try db.execute(sql: """
                     CREATE TABLE vocabulary(
@@ -2655,27 +2655,27 @@ extension PersistableRecordTests {
                     var count: Int?
                     
                     func encode(to container: inout PersistenceContainer) {
-                        // Don't encode count
+                        
                         container["word"] = word
                         container["kind"] = kind
                         container["isTainted"] = isTainted
                     }
                 }
                 
-                // One column with specific assignment (count)
-                // One column with no assignment (isTainted)
-                // One column with default overwrite assignment (kind)
+                
+                
+                
                 do {
                     let vocabulary = Vocabulary(word: "jovial", kind: "adjective", isTainted: false)
                     let upserted = try vocabulary.upsertAndFetch(
                         db, onConflict: ["word"],
                         updating: .noColumnUnlessSpecified,
                         doUpdate: { excluded in
-                            [Column("count") += 1,                     // increment count
-                             Column("kind").set(to: excluded["kind"])] // overwrite kind
+                            [Column("count") += 1,                     
+                             Column("kind").set(to: excluded["kind"])] 
                         })
                     
-                    // Test SQL
+                    
                     XCTAssertEqual(lastSQLQuery, """
                         INSERT INTO "vocabulary" ("word", "kind", "isTainted") \
                         VALUES ('jovial','adjective',0) \
@@ -2684,20 +2684,20 @@ extension PersistableRecordTests {
                         RETURNING *, "rowid"
                         """)
                     
-                    // Test database state
+                    
                     let rows = try Row.fetchAll(db, sql: "SELECT * FROM vocabulary")
                     XCTAssertEqual(rows, [
                         ["word": "jovial", "kind": "adjective", "isTainted": 1, "count": 2],
                     ])
                     
-                    // Test upserted record
+                    
                     XCTAssertEqual(upserted.word, "jovial")
                     XCTAssertEqual(upserted.kind, "adjective")
-                    XCTAssertEqual(upserted.isTainted, true)   // Not overwritten
-                    XCTAssertEqual(upserted.count, 2)          // incremented
+                    XCTAssertEqual(upserted.isTainted, true)   
+                    XCTAssertEqual(upserted.count, 2)          
                 }
                 
-                // All columns with no assignment: make sure we return something
+                
                 do {
                     let vocabulary = Vocabulary(word: "jovial", kind: "ignored", isTainted: false)
                     let upserted = try vocabulary.upsertAndFetch(
@@ -2707,8 +2707,8 @@ extension PersistableRecordTests {
                             []
                         })
                     
-                    // Test SQL (the DO UPDATE clause is not empty, so that the
-                    // RETURNING clause could return something).
+                    
+                    
                     XCTAssertEqual(lastSQLQuery, """
                         INSERT INTO "vocabulary" ("word", "kind", "isTainted") \
                         VALUES ('jovial','ignored',0) \
@@ -2717,13 +2717,13 @@ extension PersistableRecordTests {
                         RETURNING *, "rowid"
                         """)
                     
-                    // Test database state
+                    
                     let rows = try Row.fetchAll(db, sql: "SELECT * FROM vocabulary")
                     XCTAssertEqual(rows, [
                         ["word": "jovial", "kind": "adjective", "isTainted": 1, "count": 2],
                     ])
                     
-                    // Test upserted record
+                    
                     XCTAssertEqual(upserted.word, "jovial")
                     XCTAssertEqual(upserted.kind, "adjective")
                     XCTAssertEqual(upserted.isTainted, true)
@@ -2750,7 +2750,7 @@ extension PersistableRecordTests {
                         [Column("phonenumber").set(to: excluded["phonenumber"])]
                     })
                 
-                // Test SQL
+                
                 XCTAssertEqual(lastSQLQuery, """
                     INSERT INTO "phonebook" ("name", "phonenumber") \
                     VALUES ('Alice','704-555-1212') \
@@ -2758,13 +2758,13 @@ extension PersistableRecordTests {
                     RETURNING *, "rowid"
                     """)
                 
-                // Test database state
+                
                 let rows = try Row.fetchAll(db, sql: "SELECT * FROM phonebook")
                 XCTAssertEqual(rows, [
                     ["name": "Alice", "phonenumber": "704-555-1212"],
                 ])
                 
-                // Test upserted record
+                
                 XCTAssertEqual(upserted.name, "Alice")
                 XCTAssertEqual(upserted.phonenumber, "704-555-1212")
             }
@@ -2796,7 +2796,7 @@ extension PersistableRecordTests {
                     RETURNING *, "rowid"
                     """), sqlQueries.joined(separator: "\n"))
                 
-                // Test database state
+                
                 let rows = try Row.fetchAll(db, FullPlayer.orderByPrimaryKey())
                 XCTAssertEqual(rows, [
                     ["id": 1, "name": "Arthur", "score":1000],
@@ -2840,7 +2840,7 @@ extension PersistableRecordTests {
                     RETURNING *, "rowid"
                     """), sqlQueries.joined(separator: "\n"))
 
-                // Test database state
+                
                 let rows = try Row.fetchAll(db, FullPlayer.orderByPrimaryKey())
                 XCTAssertEqual(rows, [
                     ["id": 1, "name": "Barbara", "score":100],
@@ -2939,7 +2939,7 @@ extension PersistableRecordTests {
         
         struct Player: Codable, FetchableRecord, PersistableRecord {
             static let databaseTableName = "other_player"
-            var id: Int64 // The primary key
+            var id: Int64 
             var name: String
             var score: Int
             var bestScore: Int

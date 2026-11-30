@@ -27,7 +27,7 @@ class TestFlightClient {
                                                        Transport transport = {});
     APPLE_AUTH_CLIENT_EXPORT
     TestFlightClient(ByteView saved_session_json, Transport transport, TestFlightOptions options);
-    // Creates a TestFlight session from saved Store cookies.
+    
     APPLE_AUTH_CLIENT_EXPORT static TestFlightClient
     from_store_cookies(ByteView saved_store_context_json, Transport transport = {});
     APPLE_AUTH_CLIENT_EXPORT static TestFlightClient from_store_cookies(
@@ -58,7 +58,7 @@ class TestFlightClient {
     APPLE_AUTH_CLIENT_EXPORT void save_catalog(const std::filesystem::path& file);
     APPLE_AUTH_CLIENT_EXPORT void save_install_metadata(const std::string& bundle,
                                                         const std::filesystem::path& file);
-    // Copies Apple's SINF records into SC_Info by default; content remains encrypted.
+    
     APPLE_AUTH_CLIENT_EXPORT TestFlightDownload download(const std::string& bundle,
                                                          const std::filesystem::path& output,
                                                          bool include_sinf = true);
@@ -78,4 +78,4 @@ normalize_testflight_ipa(const std::filesystem::path& input,
                          const std::filesystem::path& output,
                          const std::string& expected_bundle = {});
 
-} // namespace apple_auth
+} 

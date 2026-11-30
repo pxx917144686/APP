@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationDataSerializationTests.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import XCTest
 #if canImport(Android)
@@ -29,8 +29,8 @@ extension ZIPFoundationTests {
         let unreachableStructure: Entry.CentralDirectoryStructure? = Data.readStruct(from: file, at: .max)
         XCTAssertNil(unreachableStructure)
         fclose(file)
-        // Use a write-only file to exercise the error path during readStructure that deals with
-        // unreadable file data.
+        
+        
         let writeOnlyFile: FILEPointer = fopen(fileSystemRepresentation, "wb")
         defer { fclose(writeOnlyFile) }
         let centralDirectoryStructure: Entry.CentralDirectoryStructure? = Data.readStruct(from: writeOnlyFile, at: 0)
@@ -46,8 +46,8 @@ extension ZIPFoundationTests {
                                             attributes: nil)
         XCTAssert(result == true)
         let fileSystemRepresentation = fileManager.fileSystemRepresentation(withPath: fileURL.path)
-        // Use a write-only file to exercise the error path during readChunk that deals with
-        // unreadable file data.
+        
+        
         let file: FILEPointer = fopen(fileSystemRepresentation, "wb")
         defer { fclose(file) }
         XCTAssertSwiftError(try Data.readChunk(of: 10, from: file),
@@ -63,8 +63,8 @@ extension ZIPFoundationTests {
                                             attributes: nil)
         XCTAssert(result == true)
         let fileSystemRepresentation = fileManager.fileSystemRepresentation(withPath: fileURL.path)
-        // Use a read-only file to exercise the error path during writeChunk that deals with
-        // unwritable files.
+        
+        
         let file: FILEPointer = fopen(fileSystemRepresentation, "rb")
         defer { fclose(file) }
         XCTAssertSwiftError(try Data.write(chunk: Data(count: 10), to: file),
@@ -111,8 +111,8 @@ extension ZIPFoundationTests {
                                             attributes: nil)
         XCTAssert(result == true)
         let fileSystemRepresentation = fileManager.fileSystemRepresentation(withPath: fileURL.path)
-        // Use a read-only file to exercise the error path during writeChunk that deals with
-        // unwritable files.
+        
+        
         let file: FILEPointer = fopen(fileSystemRepresentation, "rb")
         defer { fclose(file) }
         let data = Data.makeRandomData(size: 1024)
@@ -120,7 +120,7 @@ extension ZIPFoundationTests {
                             throws: Data.DataError.unwritableFile)
     }
 
-    /// Consumers can keep the data they receive. A chunk must not change when the next chunk is processed.
+    
     func testConsumersCanKeepProcessedData() throws {
         let bufferSize = 1024
         let data = Data.makeRandomData(size: bufferSize * 16)

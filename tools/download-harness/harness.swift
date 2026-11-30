@@ -1,22 +1,22 @@
-// 下载器回归测试工具（独立于 App 目标，macOS 上直接编译运行）
-//
-// 编译时把 APP/Services/Download/SegmentedIPADownloader.swift 一起编进来
-// （见 run.sh）。文件顶部的 DownloadError / .localized 是 App 环境的最小 stub，
-// **若 App 里的 DownloadError 或下载器用到的 case 有变动，请同步更新 stub**。
-//
-// 用法（一般直接跑 run.sh）：
-//   testrun              —— 基础套件：分段 / 回退 / 取消 / 暂停恢复 / 取消后续传
-//   testrun die          —— 下载到 ~20MB 时直接 exit(0) 模拟进程被杀（保留临时文件+断点）
-//   testrun resume       —— 紧接 die 阶段：新进程从断点续传并校验 MD5
-//   testrun corrupt      —— 故意写坏断点文件：应自动丢弃、全新下载
-//
-// 端口约定：18999=Range 正常  18998=无 Range  18997=限速  18996=限速  18995=超慢速(die 用)
+
+
+
+
+
+
+
+
+
+
+
+
+
 import Foundation
 import CryptoKit
 
 let baseDir = "./.harness_tmp"
 
-// --- 最小 stub，模拟 App 工程环境（DownloadError / .localized） ---
+
 enum DownloadError: Error, LocalizedError {
     case invalidURL(String)
     case networkError(Error)
@@ -118,7 +118,7 @@ struct TestMain {
         }
     }
 
-    /// 阶段 die：下载到 ~20MB 时直接 exit(0) 模拟进程被杀（不取消、不清理）
+    
     static func phaseDie() async {
         let temp = URL(fileURLWithPath: "\(baseDir)/out_resume.tmp")
         try? FileManager.default.removeItem(at: temp)
@@ -133,7 +133,7 @@ struct TestMain {
             },
             onFinish: { _ in }
         )
-        // 等收满至少 20MB（超慢速服务器 ~12.8MB/s，约 1.6 秒）
+        
         for _ in 0..<200 {
             if box.lastProgress.0 >= 20 * 1024 * 1024 { break }
             try? await Task.sleep(nanoseconds: 50_000_000)
@@ -145,10 +145,10 @@ struct TestMain {
             print("[die] FAIL: artifacts missing before exit")
             exit(1)
         }
-        exit(0) // 模拟进程被杀
+        exit(0) 
     }
 
-    /// 阶段 corrupt：故意写坏断点文件（保留上阶段完整临时文件），应丢弃断点回退全新下载并完成
+    
     static func phaseCorrupt(expectedMD5: String) async {
         let temp = URL(fileURLWithPath: "\(baseDir)/out_resume.tmp")
         try? "garbage-not-json".data(using: .utf8)!.write(to: URL(fileURLWithPath: temp.path + ".segresume"))
@@ -157,11 +157,11 @@ struct TestMain {
         exit(ok ? 0 : 1)
     }
 
-    /// 阶段 probedge：探测窗口期（服务器延迟 1.5s 响应头）的暂停/取消边界
+    
     static func phaseProbeEdge(expectedMD5: String) async {
         var allPass = true
 
-        // 1) 探测期间暂停 → resume 延迟发起各段并正常完成
+        
         let tempA = URL(fileURLWithPath: "\(baseDir)/out_probe_pause.tmp")
         try? FileManager.default.removeItem(at: tempA)
         try? FileManager.default.removeItem(at: URL(fileURLWithPath: tempA.path + ".segresume"))
@@ -179,7 +179,7 @@ struct TestMain {
                 onFinish: { r in boxA.result = r; semA.signal() }
             )
         }
-        try? await Task.sleep(nanoseconds: 200_000_000) // 探测仍在进行（服务器延迟 1.5s）
+        try? await Task.sleep(nanoseconds: 200_000_000) 
         SegmentedIPADownloader.shared.pause(downloadId: "probe-pause")
         await startTaskA.value
         SegmentedIPADownloader.shared.resume(downloadId: "probe-pause")
@@ -194,7 +194,7 @@ struct TestMain {
             allPass = false
         }
 
-        // 2) 探测期暂停后再取消（延迟启动状态、无任务可取消）→ 应立即结束
+        
         let tempB = URL(fileURLWithPath: "\(baseDir)/out_probe_cancel.tmp")
         try? FileManager.default.removeItem(at: tempB)
         try? FileManager.default.removeItem(at: URL(fileURLWithPath: tempB.path + ".segresume"))
@@ -229,7 +229,7 @@ struct TestMain {
         exit(allPass ? 0 : 1)
     }
 
-    /// 阶段 stall：服务器扣住连接不发数据 → 看门狗应在阈值后判定失败并保留断点
+    
     static func phaseStall() async {
         SegmentedIPADownloader.stallTimeout = 3
         let temp = URL(fileURLWithPath: "\(baseDir)/out_stall.tmp")
@@ -289,15 +289,15 @@ struct TestMain {
             await phaseStall()
         default:
             var allPass = true
-            // 1) 分段模式（服务器支持 Range）
+            
             allPass = await runOne(name: "segmented", port: 18999, expectedMD5: expected, mode: .plain) && allPass
-            // 2) 回退单流模式（服务器忽略 Range 返回 200）
+            
             allPass = await runOne(name: "fallback", port: 18998, expectedMD5: expected, mode: .plain) && allPass
-            // 3) 取消（限速服务器，确保下载未提前完成）
+            
             allPass = await runOne(name: "cancel", port: 18997, expectedMD5: expected, mode: .cancel) && allPass
-            // 4) 暂停后恢复（限速服务器）
+            
             allPass = await runOne(name: "pause", port: 18996, expectedMD5: expected, mode: .pauseResume) && allPass
-            // 5) 取消后重新下载同一 id → 应从断点续传
+            
             allPass = await runOne(name: "cancelresume", port: 18997, expectedMD5: expected, mode: .cancel) && allPass
             allPass = await runOne(name: "cancelresume", port: 18997, expectedMD5: expected, mode: .expectResume, clean: false) && allPass
             print(allPass ? "ALL TESTS PASSED" : "TESTS FAILED")

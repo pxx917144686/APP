@@ -48,8 +48,8 @@ class SQLRequestTests: GRDBTestCase {
     }
     
     func testCachedSQLRequestAfterSchemaChange() throws {
-        // SQLite recompiles statements after a schema change, and this can
-        // change the result columns.
+        
+        
         let dbQueue = try makeDatabaseQueue(filename: "test.sqlite")
         try dbQueue.write { db in
             try db.execute(sql: """
@@ -63,7 +63,7 @@ class SQLRequestTests: GRDBTestCase {
             XCTAssertEqual(try request.fetchAll(db), [["a": 1]])
         }
         
-        // Schema change performed by another connection
+        
         let otherQueue = try makeDatabaseQueue(filename: "test.sqlite")
         try otherQueue.write { db in
             try db.execute(sql: "ALTER TABLE t ADD COLUMN b DEFAULT 2")
@@ -129,9 +129,9 @@ class SQLRequestTests: GRDBTestCase {
     }
     
     func testSQLInterpolation() throws {
-        // This test assumes SQLRequest interpolation is based on
-        // SQLInterpolation, just like `SQL` literal. We thus test much less
-        // cases.
+        
+        
+        
         struct Player: Codable, TableRecord, FetchableRecord, PersistableRecord {
             var id: Int64
             var name: String
@@ -162,7 +162,7 @@ class SQLRequestTests: GRDBTestCase {
                 """
             }
             
-            // The test pass if this method compiles.
+            
             static func complexRequest() -> SQLRequest<Player> {
                 let query: SQL = "SELECT * FROM \(self)"
                 return SQLRequest(literal: query)

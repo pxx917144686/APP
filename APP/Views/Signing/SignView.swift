@@ -14,13 +14,13 @@ struct SignView: SwiftUI.View {
     private static let scrollBottomAnchor = "signing.scroll.bottom"
 
     @EnvironmentObject var themeManager: ThemeManager
-    @EnvironmentObject var tabBarStyleManager: TabBarStyleManager
+    @Environment(TabBarStyleManager.self) var tabBarStyleManager
     @StateObject private var store = SigningStore.shared
     @StateObject private var session = SigningSession()
     @StateObject private var downloads = UnifiedDownloadManager.shared
     @ObservedObject private var historyStore = SigningHistoryStore.shared
 
-    @ObservedObject private var handoff = SigningHandoff.shared
+    private var handoff = SigningHandoff.shared
     @State private var selectedIPA: SigningIPAInfo?
     @State private var bundleID = ""
     @State private var displayName = ""
@@ -408,6 +408,7 @@ struct SignView: SwiftUI.View {
                             .id(Self.scrollBottomAnchor)
                     }
                 }
+                .scrollBounceBehavior(.basedOnSize)
                 .safeAreaInset(edge: .top, spacing: 0) {
                     SigningPaneBar(
                         selection: $activePane,
@@ -687,7 +688,7 @@ struct SignView: SwiftUI.View {
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .fill(LinearGradient(colors: [accent, accent.opacity(0.60)], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: 46, height: 46)
-                    .shadow(color: accent.opacity(0.40), radius: 8, y: 3)
+                    .shadow(color: accent.hdrGlow.opacity(0.40), radius: 8, y: 3)
                 Image(systemName: "signature")
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(.white)

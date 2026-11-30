@@ -52,7 +52,7 @@
 "color_customize_hint" = "點按色塊開啟系統取色器，可用吸管從螢幕任意位置取色";
 "graphics" = "圖形";
 "graphics_acceleration" = "硬體加速";
-"graphics_acceleration_hint" = "使用 Metal 直接渲染介面背景，降低 CPU 佔用並提升動畫流暢度";
+"graphics_acceleration_hint" = "下載與簽名進度曲線改用 GPU 算圖，CPU 佔用更低";
 "graphics_acceleration_unavailable" = "目前裝置不支援 Metal";
 "corner_style" = "圓角";
 "shape" = "形狀";
@@ -1387,5 +1387,7 @@
 "font_heiti" = "黑體";
 
 "hdr_color" = "HDR 色彩";
-"hdr_color_hint" = "在 HDR 螢幕上讓背景光暈亮過一般白色（需硬體加速）";
-"hdr_color_unavailable" = "目前螢幕或算圖方式不支援 HDR";
+"hdr_color_hint" = "在 HDR 螢幕上讓背景光暈與高光亮過一般白色，強度可調";
+"hdr_color_unavailable" = "目前螢幕不支援 HDR 顯示";
+"hdr_color_requires_ios26" = "需要 iOS 26 及以上系統才能顯示 HDR 提亮效果";
+"hdr_preview" = "高光預覽";

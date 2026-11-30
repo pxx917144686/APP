@@ -184,6 +184,15 @@ private struct HeartbeatTracePanel: View {
                     .allowsHitTesting(false)
                 }
 
+                if points.count >= 2 {
+                    Canvas { context, _ in
+                        drawAxes(&context, plot: plot, range: range, hasCurve: true, fractions: fractions, labels: labels)
+                        drawAverageLine(&context, plot: plot, range: range)
+                        drawPeak(&context, plot: plot, range: range)
+                    }
+                    .allowsHitTesting(false)
+                }
+
                 TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !isLive || isStale)) { timeline in
                     Canvas { context, _ in
                         let hasData = points.count >= 2
@@ -195,14 +204,11 @@ private struct HeartbeatTracePanel: View {
                             return
                         }
 
-                        drawAxes(&context, plot: plot, range: range, hasCurve: true, fractions: fractions, labels: labels)
-                        drawAverageLine(&context, plot: plot, range: range)
                         if !usesMetal {
                             drawArea(&context, plot: plot, points: points)
                             drawTrace(&context, points: points)
                         }
                         drawNodes(&context, points: points)
-                        drawPeak(&context, plot: plot, range: range)
                         drawHead(&context, plot: plot, points: points,
                                  pulse: Self.pulsePhase(at: timeline.date),
                                  pulsing: isLive && !isStale)
@@ -443,12 +449,14 @@ private struct HeartbeatTracePanel: View {
 
     private func drawTrace(_ context: inout GraphicsContext, points: [CGPoint]) {
         let path = tracePath(points)
-        var glow = context
-        glow.addFilter(.shadow(color: color.opacity(0.55), radius: 3))
-        glow.stroke(path, with: .color(color.opacity(0.30)),
-                    style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-        glow.stroke(path, with: .color(color),
-                    style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+        context.stroke(path, with: .color(color.opacity(0.08)),
+                       style: StrokeStyle(lineWidth: 7.5, lineCap: .round, lineJoin: .round))
+        context.stroke(path, with: .color(color.opacity(0.16)),
+                       style: StrokeStyle(lineWidth: 4.5, lineCap: .round, lineJoin: .round))
+        context.stroke(path, with: .color(color.opacity(0.30)),
+                       style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+        context.stroke(path, with: .color(color),
+                       style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
     }
 
     private func drawNodes(_ context: inout GraphicsContext, points: [CGPoint]) {
@@ -487,12 +495,13 @@ private struct HeartbeatTracePanel: View {
         context.stroke(dashed, with: .color(color.opacity(0.22)),
                        style: StrokeStyle(lineWidth: 0.8, dash: [3, 3]))
 
-        var glow = context
-        glow.addFilter(.shadow(color: color.opacity(0.6), radius: 6))
         let dot = CGRect(x: last.x - 3, y: last.y - 3, width: 6, height: 6)
-        glow.fill(Path(ellipseIn: dot), with: .color(color))
+        context.fill(Path(ellipseIn: dot.insetBy(dx: -7, dy: -7)), with: .color(color.opacity(0.08)))
+        context.fill(Path(ellipseIn: dot.insetBy(dx: -4, dy: -4)), with: .color(color.opacity(0.14)))
+        context.fill(Path(ellipseIn: dot.insetBy(dx: -1.5, dy: -1.5)), with: .color(color.opacity(0.35)))
+        context.fill(Path(ellipseIn: dot), with: .color(color))
         let core = CGRect(x: last.x - 1.5, y: last.y - 1.5, width: 3, height: 3)
-        glow.fill(Path(ellipseIn: core), with: .color(Color.white.opacity(0.95)))
+        context.fill(Path(ellipseIn: core), with: .color(Color.white.opacity(0.95)))
 
         if pulsing {
             let ringRadius = 3 + 8 * CGFloat(pulse)

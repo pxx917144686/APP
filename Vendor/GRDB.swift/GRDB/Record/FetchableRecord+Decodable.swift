@@ -1,95 +1,95 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
 import Foundation
 
 extension FetchableRecord where Self: Decodable {
-    /// Creates a record from `row`, using the `Decodable` conformance.
+    
     public init(row: Row) throws {
         self = try FetchableRecordDecoder().decode(Self.self, from: row)
     }
 }
 
-// TODO GRDB7: make it a final class, and Sendable.
-/// An object that decodes fetchable records from database rows.
-///
-/// The example below shows how to decode an instance of a simple `Player`
-/// type, that conforms to both ``FetchableRecord`` and `Decodable`, from a
-/// database row.
-///
-/// ```swift
-/// struct Player: FetchableRecord, Decodable {
-///     var id: Int64
-///     var name: String
-///     var score: Int
-/// }
-///
-/// try dbQueue.read { db in
-///     if let row = try Row.fetchOne(db, sql: "SELECT * FROM player WHERE id = 42") {
-///         let decoder = FetchableRecordDecoder()
-///         let player = try decoder.decode(Player.self, from: row)
-///         print(player.name)
-///     }
-/// }
-/// ```
-///
-/// You will generally not need to create an instance of
-/// `FetchableRecordDecoder`. The above sample code is correct, but you will
-/// generally write instead:
-///
-/// ```swift
-/// try dbQueue.read { db in
-///     // Prefer the init(row:) initializer:
-///     if let row = try Row.fetchOne(db, sql: "SELECT * FROM player WHERE id = 42") {
-///         let player = try Player(row: row)
-///         print(player.name)
-///     }
-///
-///     // OR just directly fetch a player:
-///     if let player = try Player.fetchOne(db, sql: "SELECT * FROM player WHERE id = 42") {
-///         print(player.name)
-///     }
-/// }
-/// ```
-///
-/// The behavior of the decoder depends on the decoded type. See:
-///
-/// - ``FetchableRecord/databaseColumnDecodingStrategy-6uefz``
-/// - ``FetchableRecord/databaseDataDecodingStrategy(for:)``
-/// - ``FetchableRecord/databaseDateDecodingStrategy(for:)``
-/// - ``FetchableRecord/databaseDecodingUserInfo-77jim``
-/// - ``FetchableRecord/databaseJSONDecoder(for:)-7lmxd``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public class FetchableRecordDecoder {
-    /// Creates a decoder for fetchable records.
+    
     public init() { }
     
-    /// Returns a record of the type you specify, decoded from a
-    /// database row.
-    ///
-    /// - Parameters:
-    ///   - type: The type of the record to decode from the supplied
-    ///     database row.
-    ///   - row: The database row to decode.
-    /// - Returns: An instance of the specified record type, if the decoder
-    ///   can parse the database row.
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public func decode<T: FetchableRecord & Decodable>(_ type: T.Type, from row: Row) throws -> T {
         let decoder = _RowDecoder<T>(row: row, codingPath: [], columnDecodingStrategy: T.databaseColumnDecodingStrategy)
         return try T(from: decoder)
     }
 }
 
-// MARK: - _RowDecoder
 
-/// The decoder that decodes a record from a database row
+
+
 private struct _RowDecoder<R: FetchableRecord>: Decoder {
     var row: Row
     var codingPath: [CodingKey]
@@ -120,21 +120,21 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
     
     func singleValueContainer() throws -> SingleValueDecodingContainer {
         guard let key = codingPath.last else {
-            // Not yet sure what we are decoding, this will be decided in the SingleValueDecodingContainer functions.
-            // For decoding an array of scalars (in case of prefetched rows) we pick the first column.
+            
+            
             return SingleValueRowDecoder(
                 columnDecoder: ColumnDecoder<R>(row: row, columnIndex: 0, codingPath: codingPath),
                 columnDecodingStrategy: columnDecodingStrategy
             )
         }
         guard let index = row.index(forColumn: key.stringValue) else {
-            // Don't use DecodingError.keyNotFound:
-            // We need to specifically recognize missing columns in order to
-            // provide correct feedback.
+            
+            
+            
             throw RowDecodingError.columnNotFound(key.stringValue, context: RowDecodingContext(row: row))
         }
-        // TODO: test
-        // See DatabaseValueConversionErrorTests.testDecodableFetchableRecord2
+        
+        
         return ColumnDecoder<R>(row: row, columnIndex: index, codingPath: codingPath)
     }
     
@@ -142,7 +142,7 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
         private let decoder: _RowDecoder
         var codingPath: [CodingKey] { decoder.codingPath }
         private var decodedRootKey: CodingKey?
-        // Not nil iff decoder has a columnDecodingStrategy
+        
         private let _columnForKey: [String: String]?
         
         init(decoder: _RowDecoder) {
@@ -163,7 +163,7 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
         
         lazy var allKeys: [Key] = {
             let row = decoder.row
-            // TODO: test when _columnForKey is not nil
+            
             var keys = _columnForKey.map { Set($0.keys) } ?? Set(row.columnNames)
             keys.formUnion(row.scopesTree.names)
             keys.formUnion(row.prefetchedRows.keys)
@@ -192,29 +192,29 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
         func decodeNil(forKey key: Key) throws -> Bool {
             let row = decoder.row
             
-            // Column?
+            
             if let column = try? decodeColumn(forKey: key),
                let index = row.index(forColumn: column)
             {
                 return row.hasNull(atIndex: index)
             }
             
-            // Scope?
+            
             if let scopedRow = row.scopesTree[key.stringValue] {
                 return scopedRow.containsNonNullValue == false
             }
             
-            // Prefetched Rows?
+            
             if row.prefetchedRows[key.stringValue] != nil {
                 return false
             }
             
-            // Unknown key
+            
             return true
         }
         
-        // swiftlint:disable comma
-        // swiftlint:disable line_length
+        
+        
         func decode(_ type: Bool.Type,   forKey key: Key) throws -> Bool   { try decoder.row.decode(forColumn: decodeColumn(forKey: key)) }
         func decode(_ type: Int.Type,    forKey key: Key) throws -> Int    { try decoder.row.decode(forColumn: decodeColumn(forKey: key)) }
         func decode(_ type: Int8.Type,   forKey key: Key) throws -> Int8   { try decoder.row.decode(forColumn: decodeColumn(forKey: key)) }
@@ -229,8 +229,8 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
         func decode(_ type: Float.Type,  forKey key: Key) throws -> Float  { try decoder.row.decode(forColumn: decodeColumn(forKey: key)) }
         func decode(_ type: Double.Type, forKey key: Key) throws -> Double { try decoder.row.decode(forColumn: decodeColumn(forKey: key)) }
         func decode(_ type: String.Type, forKey key: Key) throws -> String { try decoder.row.decode(forColumn: decodeColumn(forKey: key)) }
-        // swiftlint:enable line_length
-        // swiftlint:enable comma
+        
+        
         
         private func decodeColumn(forKey key: Key) throws -> String {
             guard let _columnForKey else {
@@ -241,8 +241,8 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
                 let errorDescription: String
                 switch decoder.columnDecodingStrategy {
                 case .convertFromSnakeCase:
-                    // In this case we can attempt to recover the original value
-                    // by reversing the transform
+                    
+                    
                     let original = key.stringValue
                     let converted = DatabaseColumnEncodingStrategy._convertToSnakeCase(original)
                     let roundtrip = DatabaseColumnDecodingStrategy._convertFromSnakeCase(converted)
@@ -261,15 +261,15 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
                             """
                     }
                 default:
-                    // Otherwise, just report the converted string
+                    
                     errorDescription = "\(key) (\"\(key.stringValue)\")"
                 }
                 
-                // TODO: this is not quite correct: key IS NOT a column name.
-                // So we shouldn't use RowKey.columnName. Yet this only impacts
-                // internal types, so the damage is limited.
+                
+                
+                
                 throw RowDecodingError.keyNotFound(
-                    .columnName(key.stringValue), // <- See above TODO
+                    .columnName(key.stringValue), 
                     RowDecodingError.Context(
                         decodingContext: RowDecodingContext(row: decoder.row),
                         debugDescription: "key not found: \(errorDescription)"))
@@ -281,12 +281,12 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
         func decodeIfPresent<T>(_ type: T.Type, forKey key: Key) throws -> T? where T: Decodable {
             let row = decoder.row
             
-            // Column?
+            
             if let column = try? decodeColumn(forKey: key),
                let index = row.index(forColumn: column)
             {
-                // Prefer DatabaseValueConvertible decoding over Decodable.
-                // This allows decoding Date from String, or DatabaseValue from NULL.
+                
+                
                 if type == Data.self {
                     return try R
                         .databaseDataDecodingStrategy(for: column)
@@ -306,10 +306,10 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
                 }
             }
             
-            // Scope?
+            
             if let scopedRow = row.scopesTree[key.stringValue] {
-                // Beware left joins: check if scoped row contains non-null
-                // values before decoding
+                
+                
                 if scopedRow.containsNonNullValue {
                     return try decode(type, fromRow: scopedRow, codingPath: codingPath + [key])
                 } else {
@@ -317,25 +317,25 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
                 }
             }
             
-            // Prefetched Rows?
+            
             if let prefetchedRows = row.prefetchedRows[key.stringValue] {
                 let decoder = PrefetchedRowsDecoder<R>(rows: prefetchedRows, codingPath: codingPath)
                 return try T(from: decoder)
             }
             
-            // Unknown key
+            
             return nil
         }
         
         func decode<T>(_ type: T.Type, forKey key: Key) throws -> T where T: Decodable {
             let row = decoder.row
             
-            // Column?
+            
             if let column = try? decodeColumn(forKey: key),
                let index = row.index(forColumn: column)
             {
-                // Prefer DatabaseValueConvertible decoding over Decodable.
-                // This allows decoding Date from String, or DatabaseValue from NULL.
+                
+                
                 if type == Data.self {
                     return try R
                         .databaseDataDecodingStrategy(for: column)
@@ -353,46 +353,46 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
                 }
             }
             
-            // Scope?
+            
             if let scopedRow = row.scopesTree[key.stringValue] {
                 return try decode(type, fromRow: scopedRow, codingPath: codingPath + [key])
             }
             
-            // Prefetched Rows?
+            
             if let prefetchedRows = row.prefetchedRows[key.stringValue] {
                 let decoder = PrefetchedRowsDecoder<R>(rows: prefetchedRows, codingPath: codingPath)
                 return try T(from: decoder)
             }
             
-            // Unknown key
-            //
-            // Should we throw an error? Well... The use case is the following:
-            //
-            //      // SELECT book.*, author.* FROM book
-            //      // JOIN author ON author.id = book.authorId
-            //      let request = Book.including(required: Book.author)
-            //
-            // Rows loaded from this request don't have any "book" key:
-            //
-            //      let row = try Row.fetchOne(db, request)!
-            //      print(row.debugDescription)
-            //      // ▿ [id:1 title:"Moby-Dick" authorId:2]
-            //      //   unadapted: [id:1 title:"Moby-Dick" authorId:2 id:2 name:"Melville"]
-            //      //   author: [id:2 name:"Melville"]
-            //
-            // And yet we have to decode the "book" key when we decode the
-            // BookInfo type below:
-            //
-            //      struct BookInfo {
-            //          var book: Book // <- decodes from the "book" key
-            //          var author: Author
-            //      }
-            //      let infos = try BookInfos.fetchAll(db, request)
-            //
-            // Our current strategy is to assume that a missing key (such as
-            // "book", which is not the name of a column, and not the name of a
-            // scope) has to be decoded right from the base row. But this can
-            // happen only once.
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             if let decodedRootKey {
                 let keys = [decodedRootKey.stringValue, key.stringValue].sorted()
                 throw DecodingError.keyNotFound(key, DecodingError.Context(
@@ -409,11 +409,11 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
         {
             let row = decoder.row
             
-            // Column?
+            
             if let column = try? decodeColumn(forKey: key),
                row.index(forColumn: column) != nil
             {
-                // We need a JSON container, but how do we create one?
+                
                 throw DecodingError.typeMismatch(
                     KeyedDecodingContainer<NestedKey>.self,
                     DecodingError.Context(
@@ -423,7 +423,7 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
                             """))
             }
             
-            // Scope?
+            
             if let scopedRow = row.scopesTree[key.stringValue] {
                 return KeyedDecodingContainer(KeyedContainer<NestedKey>(decoder: _RowDecoder(
                     row: scopedRow,
@@ -431,7 +431,7 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
                     columnDecodingStrategy: decoder.columnDecodingStrategy)))
             }
             
-            // Don't look for prefetched rows: those need a unkeyed container.
+            
             
             throw DecodingError.typeMismatch(
                 KeyedDecodingContainer<NestedKey>.self,
@@ -454,7 +454,7 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
             decoder
         }
         
-        // Helper methods
+        
         
         private func decode<T>(
             _ type: T.Type,
@@ -464,7 +464,7 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
         where T: Decodable
         {
             if let type = T.self as? any FetchableRecord.Type {
-                // Prefer FetchableRecord decoding over Decodable.
+                
                 return try type.init(row: row) as! T
             } else {
                 let decoder = _RowDecoder(row: row, codingPath: codingPath, columnDecodingStrategy: .useDefaultKeys)
@@ -481,17 +481,17 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
         where T: Decodable
         {
             do {
-                // This decoding will fail for types that decode from keyed
-                // or unkeyed containers, because we're decoding a single
-                // value here (string, int, double, data, null). If such an
-                // error happens, we'll switch to JSON decoding.
+                
+                
+                
+                
                 let columnDecoder = ColumnDecoder<R>(
                     row: row,
                     columnIndex: index,
                     codingPath: codingPath + [key])
                 return try T(from: columnDecoder)
             } catch is JSONRequiredError {
-                // Decode from JSON
+                
                 return try row.withUnsafeData(atIndex: index) { data in
                     guard let data else {
                         throw DecodingError.valueNotFound(Data.self, DecodingError.Context(
@@ -534,7 +534,7 @@ private struct SingleValueRowDecoder<R: FetchableRecord>: SingleValueDecodingCon
     
     func decode<T>(_ type: T.Type) throws -> T where T: Decodable {
         if let type = T.self as? any FetchableRecord.Type {
-            // Prefer FetchableRecord decoding over Decodable.
+            
             return try type.init(row: columnDecoder.row) as! T
         } else {
             let decoder = _RowDecoder<R>(
@@ -547,7 +547,7 @@ private struct SingleValueRowDecoder<R: FetchableRecord>: SingleValueDecodingCon
     }
 }
 
-// MARK: - PrefetchedRowsDecoder
+
 
 private struct PrefetchedRowsDecoder<R: FetchableRecord>: Decoder {
     var rows: [Row]
@@ -612,9 +612,9 @@ extension PrefetchedRowsDecoder: UnkeyedDecodingContainer {
     }
 }
 
-// MARK: - ColumnDecoder
 
-/// The decoder that decodes from a database column
+
+
 private struct ColumnDecoder<R: FetchableRecord>: Decoder {
     var row: Row
     var columnIndex: Int
@@ -622,12 +622,12 @@ private struct ColumnDecoder<R: FetchableRecord>: Decoder {
     var userInfo: [CodingUserInfoKey: Any] { R.databaseDecodingUserInfo }
     
     func container<Key>(keyedBy type: Key.Type) throws -> KeyedDecodingContainer<Key> {
-        // We need to switch to JSON decoding
+        
         throw JSONRequiredError()
     }
     
     func unkeyedContainer() throws -> UnkeyedDecodingContainer {
-        // We need to switch to JSON decoding
+        
         throw JSONRequiredError()
     }
     
@@ -675,7 +675,7 @@ extension ColumnDecoder: SingleValueDecodingContainer {
     }
 }
 
-// Assume this non-Sendable instance can be used from multiple threads concurrently.
+
 nonisolated(unsafe) private let iso8601Formatter: ISO8601DateFormatter = {
     let formatter = ISO8601DateFormatter()
     formatter.formatOptions = .withInternetDateTime
@@ -719,7 +719,7 @@ extension DatabaseDataDecodingStrategy {
         }
     }
     
-    /// - precondition: value is not NULL
+    
     fileprivate func decode(
         fromStatement sqliteStatement: SQLiteStatement,
         atUncheckedIndex index: CInt,
@@ -780,7 +780,7 @@ extension DatabaseDataDecodingStrategy {
         }
     }
     
-    // Returns nil if decoding fails
+    
     private func dataFromDatabaseValue(_ dbValue: DatabaseValue) -> Data? {
         switch self {
         case .deferredToData:
@@ -828,7 +828,7 @@ extension DatabaseDateDecodingStrategy {
         }
     }
     
-    /// - precondition: value is not NULL
+    
     fileprivate func decode(
         fromStatement sqliteStatement: SQLiteStatement,
         atUncheckedIndex index: CInt,
@@ -922,7 +922,7 @@ extension DatabaseDateDecodingStrategy {
         }
     }
     
-    // Returns nil if decoding fails
+    
     private func dateFromDatabaseValue(_ dbValue: DatabaseValue) -> Date? {
         switch self {
         case .deferredToDate:

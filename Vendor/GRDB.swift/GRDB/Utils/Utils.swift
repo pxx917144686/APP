@@ -3,39 +3,39 @@
 #endif
 import Foundation
 
-// MARK: - Public
+
 
 extension String {
-    /// Returns the receiver, quoted for safe insertion as an identifier in an
-    /// SQL query.
-    ///
-    ///     db.execute(sql: "SELECT * FROM \(tableName.quotedDatabaseIdentifier)")
+    
+    
+    
+    
     public var quotedDatabaseIdentifier: String {
-        // See <https://www.sqlite.org/lang_keywords.html>
+        
         return "\"\(self)\""
     }
 }
 
-/// Return as many question marks separated with commas as the *count* argument.
-///
-///     databaseQuestionMarks(count: 3) // "?,?,?"
+
+
+
 public func databaseQuestionMarks(count: Int) -> String {
     repeatElement("?", count: count).joined(separator: ",")
 }
 
 #if compiler(>=6.2)
-/// A synonym for the standard `SendableMetatype` protocol in Swift 6.2,
-/// and `Any` in previous compiler versions.
+
+
 public typealias GRDBSendableMetatype = SendableMetatype
 #else
-/// A synonym for the standard `SendableMetatype` protocol in Swift 6.2,
-/// and `Any` in previous compiler versions.
+
+
 public typealias GRDBSendableMetatype = Any
 #endif
 
-// MARK: - Internal
 
-/// Reserved for GRDB: do not use.
+
+
 @inline(__always)
 @inlinable
 func GRDBPrecondition(
@@ -44,9 +44,9 @@ func GRDBPrecondition(
     file: StaticString = #file,
     line: UInt = #line)
 {
-    // Custom precondition function which aims at solving
-    // <https://bugs.swift.org/browse/SR-905> and
-    // <https://github.com/groue/GRDB.swift/issues/37>
+    
+    
+    
     if !condition() {
         fatalError(message(), file: file, line: line)
     }
@@ -56,13 +56,13 @@ func fatalError<E: Error>(_ error: E) -> Never {
     try! { throw error }()
 }
 
-// Workaround Swift inconvenience around factory methods of non-final classes
+
 func cast<T, U>(_ value: T) -> U? {
     value as? U
 }
 
 extension RangeReplaceableCollection {
-    /// Removes the first object that matches *predicate*.
+    
     mutating func removeFirst(where predicate: (Element) throws -> Bool) rethrows {
         if let index = try firstIndex(where: predicate) {
             remove(at: index)
@@ -71,7 +71,7 @@ extension RangeReplaceableCollection {
 }
 
 extension Dictionary {
-    /// Removes the first object that matches *predicate*.
+    
     mutating func removeFirst(where predicate: (Element) throws -> Bool) rethrows {
         if let index = try firstIndex(where: predicate) {
             remove(at: index)
@@ -101,15 +101,15 @@ extension Sequence {
     }
 }
 
-/// Makes sure the `finally` function is executed even if `execute` throws, and
-/// rethrows the eventual first thrown error.
-///
-/// Usage:
-///
-///     try setup()
-///     try throwingFirstError(
-///         execute: work,
-///         finally: cleanup)
+
+
+
+
+
+
+
+
+
 func throwingFirstError<T>(execute: () throws -> T, finally: () throws -> Void) throws -> T {
     var result: T?
     var firstError: Error?
@@ -137,10 +137,10 @@ struct PrintOutputStream: TextOutputStream, Sendable {
     }
 }
 
-/// A Sendable strong reference to an object.
-///
-/// This type hides its retained object in order to provide the
-/// Sendable guarantee.
+
+
+
+
 final class StrongReference<Value: AnyObject>: @unchecked Sendable {
     private let value: Value
     
@@ -149,7 +149,7 @@ final class StrongReference<Value: AnyObject>: @unchecked Sendable {
     }
 }
 
-/// Concatenates two functions
+
 func concat(
     _ rhs: (@Sendable () -> Void)?,
     _ lhs: (@Sendable () -> Void)?
@@ -167,7 +167,7 @@ func concat(
     }
 }
 
-/// Concatenates two functions
+
 func concat<T>(
     _ rhs: (@Sendable (T) -> Void)?,
     _ lhs: (@Sendable (T) -> Void)?
@@ -196,22 +196,22 @@ extension NSLocking {
         return try block()
     }
     
-    // // Verbose version which helps understanding locking bugs
-    // func synchronized<T>(_ message: @autoclosure () -> String = "", _ block: () throws -> T) rethrows -> T {
-    //     let queueName = String(validatingUTF8: __dispatch_queue_get_label(nil))
-    //     print("\(queueName ?? "n/d"): \(message()) acquiring \(self)")
-    //     lock()
-    //     print("\(queueName ?? "n/d"): \(message()) acquired \(self)")
-    //     defer {
-    //         print("\(queueName ?? "n/d"): \(message()) releasing \(self)")
-    //         unlock()
-    //         print("\(queueName ?? "n/d"): \(message()) released \(self)")
-    //     }
-    //     return try block()
-    // }
     
-    /// Performs the side effect outside of the synchronized block. This allows
-    /// avoiding deadlocks, when the side effect feedbacks.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     func synchronized(
         _ message: @autoclosure () -> String = #function,
         _ block: (inout (() -> Void)?) -> Void)

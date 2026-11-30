@@ -1,14 +1,14 @@
-//: To run this playground:
-//:
-//: - Open GRDB.xcworkspace
-//: - Select the GRDB scheme: menu Product > Scheme > GRDB
-//: - Build: menu Product > Build
-//: - Select the playground in the Playgrounds Group
-//: - Run the playground
+
+
+
+
+
+
+
 
 import GRDB
 
-//: Open a database connection
+
 
 var configuration = Configuration()
 configuration.prepareDatabase { db in
@@ -16,7 +16,7 @@ configuration.prepareDatabase { db in
 }
 let dbQueue = try DatabaseQueue(configuration: configuration)
 
-//: Use a migrator to define the database schema
+
 
 var migrator = DatabaseMigrator()
 
@@ -35,7 +35,7 @@ migrator.registerMigration("createLibrary") { db in
 
 try migrator.migrate(dbQueue)
 
-//: Define Record types
+
 
 struct Author: Codable, FetchableRecord, MutablePersistableRecord {
     var id: Int64?
@@ -56,7 +56,7 @@ struct Book: Codable, FetchableRecord, MutablePersistableRecord {
     }
 }
 
-//: Define Associations
+
 
 extension Author {
     static let books = hasMany(Book.self)
@@ -68,7 +68,7 @@ extension Book {
     var author: QueryInterfaceRequest<Author> { request(for: Book.author) }
 }
 
-//: Populate the database
+
 
 print("----------")
 print("Populate the database")
@@ -86,7 +86,7 @@ try dbQueue.write { db in
     try lesBonnes.insert(db)
 }
 
-//: Fetch author information
+
 
 print("----------")
 print("Fetch author information")
@@ -108,7 +108,7 @@ if let authorInfo {
 }
 
 
-//: Fetch book information
+
 
 print("----------")
 print("Fetch book information")
@@ -127,7 +127,7 @@ if let bookInfo {
     print("\(bookInfo.book.title) was written by \(bookInfo.author.name)")
 }
 
-//: Fetch all authorships
+
 
 print("----------")
 print("Fetch all authorships")

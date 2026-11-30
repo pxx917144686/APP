@@ -158,7 +158,7 @@ class TableRecordUpdateTests: GRDBTestCase {
     }
     
     func testRequestUpdateAll_view() throws {
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         try makeDatabaseQueue().write { db in
@@ -329,7 +329,7 @@ class TableRecordUpdateTests: GRDBTestCase {
     }
     
     func testRequestUpdateAll_DatabaseComponents_view() throws {
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         try makeDatabaseQueue().write { db in
@@ -598,11 +598,11 @@ class TableRecordUpdateTests: GRDBTestCase {
     }
     
     func testRequestUpdateAndFetchCursor_view() throws {
-        // Mixing INSTEAD OF triggers and RETURNING used to trigger a bug
-        // that was fixed in SQLite 3.42. The SQLite test linked below
-        // landed on 2023-03-28, and SQLite 3.42 shipped on 2023-05-16.
-        // (iOS 17.2, macOS 14.2, tvOS 17.2, watchOS 10.2)
-        // <https://sqlite.org/src/artifact/db532cde>
+        
+        
+        
+        
+        
         guard Database.sqliteLibVersionNumber >= 3042000 else {
             throw XCTSkip("RETURNING and INSTEAD OF are buggy")
         }
@@ -612,13 +612,13 @@ class TableRecordUpdateTests: GRDBTestCase {
             throw XCTSkip("RETURNING clause is not available")
         }
 #endif
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
-        // Fail in iOS 15.5 (SQLite 3.37)
-        // Fail in iOS 16.4 (SQLite 3.39)
-        // Fail in iOS 17.0 (SQLite 3.39)
-        // Passes in iOS 17.2 (SQLite 3.43)
+        
+        
+        
+        
         try makeDatabaseQueue().write { db in
             try Player.createTable(db)
             try PlayerView.createTable(db)
@@ -664,11 +664,11 @@ class TableRecordUpdateTests: GRDBTestCase {
     }
     
     func testRequestUpdateAndFetchCursor_DatabaseComponents_view() throws {
-        // Mixing INSTEAD OF triggers and RETURNING used to trigger a bug
-        // that was fixed in SQLite 3.42. The SQLite test linked below
-        // landed on 2023-03-28, and SQLite 3.42 shipped on 2023-05-16.
-        // (iOS 17.2, macOS 14.2, tvOS 17.2, watchOS 10.2)
-        // <https://sqlite.org/src/artifact/db532cde>
+        
+        
+        
+        
+        
         guard Database.sqliteLibVersionNumber >= 3042000 else {
             throw XCTSkip("RETURNING and INSTEAD OF are buggy")
         }
@@ -678,7 +678,7 @@ class TableRecordUpdateTests: GRDBTestCase {
             throw XCTSkip("RETURNING clause is not available")
         }
 #endif
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         try makeDatabaseQueue().write { db in
@@ -727,11 +727,11 @@ class TableRecordUpdateTests: GRDBTestCase {
     }
     
     func testRequestUpdateAndFetchAll_view() throws {
-        // Mixing INSTEAD OF triggers and RETURNING used to trigger a bug
-        // that was fixed in SQLite 3.42. The SQLite test linked below
-        // landed on 2023-03-28, and SQLite 3.42 shipped on 2023-05-16.
-        // (iOS 17.2, macOS 14.2, tvOS 17.2, watchOS 10.2)
-        // <https://sqlite.org/src/artifact/db532cde>
+        
+        
+        
+        
+        
         guard Database.sqliteLibVersionNumber >= 3042000 else {
             throw XCTSkip("RETURNING and INSTEAD OF are buggy")
         }
@@ -741,7 +741,7 @@ class TableRecordUpdateTests: GRDBTestCase {
             throw XCTSkip("RETURNING clause is not available")
         }
 #endif
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         try makeDatabaseQueue().write { db in
@@ -791,11 +791,11 @@ class TableRecordUpdateTests: GRDBTestCase {
     }
 
     func testRequestUpdateAndFetchAll_DatabaseComponents_view() throws {
-        // Mixing INSTEAD OF triggers and RETURNING used to trigger a bug
-        // that was fixed in SQLite 3.42. The SQLite test linked below
-        // landed on 2023-03-28, and SQLite 3.42 shipped on 2023-05-16.
-        // (iOS 17.2, macOS 14.2, tvOS 17.2, watchOS 10.2)
-        // <https://sqlite.org/src/artifact/db532cde>
+        
+        
+        
+        
+        
         guard Database.sqliteLibVersionNumber >= 3042000 else {
             throw XCTSkip("RETURNING and INSTEAD OF are buggy")
         }
@@ -805,7 +805,7 @@ class TableRecordUpdateTests: GRDBTestCase {
             throw XCTSkip("RETURNING clause is not available")
         }
 #endif
-        // Views need a schema source
+        
         dbConfiguration.schemaSource = ViewSchemaSource()
         
         try makeDatabaseQueue().write { db in
@@ -1679,7 +1679,7 @@ class TableRecordUpdateTests: GRDBTestCase {
         }
     }
     
-    // TODO: duplicate test with views?
+    
     func testJoinedRequestUpdate() throws {
         try makeDatabaseQueue().inDatabase { db in
             struct Player: MutablePersistableRecord {
@@ -1713,7 +1713,7 @@ class TableRecordUpdateTests: GRDBTestCase {
                     """)
             }
             do {
-                // Regression test for https://github.com/groue/GRDB.swift/issues/758
+                
                 try Player.including(required: Player.team.filter(Column("active") == 1)).updateAll(db, Column("score").set(to: 0))
                 XCTAssertEqual(self.lastSQLQuery, """
                     UPDATE "player" SET "score" = 0 WHERE "id" IN (\
@@ -1752,7 +1752,7 @@ class TableRecordUpdateTests: GRDBTestCase {
         }
     }
     
-    // TODO: duplicate test with views?
+    
     func testJoinedRequestUpdate_DatabaseComponents() throws {
         try makeDatabaseQueue().inDatabase { db in
             struct Player: MutablePersistableRecord {
@@ -1792,7 +1792,7 @@ class TableRecordUpdateTests: GRDBTestCase {
                     """)
             }
             do {
-                // Regression test for https://github.com/groue/GRDB.swift/issues/758
+                
                 try Player.including(required: Player.team.filter(Column("active") == 1)).updateAll(db) { $0.score.set(to: 0) }
                 XCTAssertEqual(self.lastSQLQuery, """
                     UPDATE "player" SET "score" = 0 WHERE "id" IN (\

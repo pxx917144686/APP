@@ -1,30 +1,30 @@
-/* ioapi.h -- IO base function header for compress/uncompress .zip
-   part of the MiniZip project - ( https://www.winimage.com/zLibDll/minizip.html )
 
-         Copyright (C) 1998-2026 Gilles Vollant (minizip) ( https://www.winimage.com/zLibDll/minizip.html )
 
-         Modifications for Zip64 support
-         Copyright (C) 2009-2010 Mathias Svensson ( https://result42.com )
 
-         For more info read MiniZip_info.txt
 
-         Changes
 
-    Oct-2009 - Defined ZPOS64_T to fpos_t on windows and u_int64_t on linux. (might need to find a better why for this)
-    Oct-2009 - Change to fseeko64, ftello64 and fopen64 so large files would work on linux.
-               More if/def section may be needed to support other platforms
-    Oct-2009 - Defined fxxxx64 calls to normal fopen/ftell/fseek so they would compile on windows.
-                          (but you should use iowin32.c for windows instead)
 
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #ifndef ZLIBIOAPI64_H
 #define ZLIBIOAPI64_H
 
 #if (!defined(_WIN32)) && (!defined(WIN32)) && (!defined(__APPLE__)) && (!defined(__ANDROID_API__) || __ANDROID_API__ >= 24)
 
-  /* Linux needs this to support file operation on files larger then 4+GB */
-  /* But might need better if/def to select just the platforms that needs them.*/
+  
+  
 
         #ifndef __USE_FILE_OFFSET64
                 #define __USE_FILE_OFFSET64
@@ -60,7 +60,7 @@
  #if (_MSC_VER >= 1400) && (!(defined(NO_MSCVER_FILE64_FUNC)))
   #define ftello64 _ftelli64
   #define fseeko64 _fseeki64
- #else // old MSC
+ #else 
   #define ftello64 ftell
   #define fseeko64 fseek
  #endif
@@ -74,7 +74,7 @@
 #include "ints.h"
 typedef ui64_t ZPOS64_T;
 
-/* Maximum unsigned 32-bit value used as placeholder for zip64 */
+
 #ifndef MAXU32
 #define MAXU32 (0xffffffff)
 #endif
@@ -117,7 +117,7 @@ typedef long     (ZCALLBACK *tell_file_func)      (voidpf opaque, voidpf stream)
 typedef long     (ZCALLBACK *seek_file_func)      (voidpf opaque, voidpf stream, uLong offset, int origin);
 
 
-/* here is the "old" 32 bits structure */
+
 typedef struct zlib_filefunc_def_s
 {
     open_file_func      zopen_file;
@@ -149,7 +149,7 @@ typedef struct zlib_filefunc64_def_s
 void fill_fopen64_filefunc(zlib_filefunc64_def* pzlib_filefunc_def);
 void fill_fopen_filefunc(zlib_filefunc_def* pzlib_filefunc_def);
 
-/* now internal definition, only for zip.c and unzip.h */
+
 typedef struct zlib_filefunc64_32_def_s
 {
     zlib_filefunc64_def zfile_func64;
@@ -161,8 +161,8 @@ typedef struct zlib_filefunc64_32_def_s
 
 #define ZREAD64(filefunc,filestream,buf,size)     ((*((filefunc).zfile_func64.zread_file))   ((filefunc).zfile_func64.opaque,filestream,buf,size))
 #define ZWRITE64(filefunc,filestream,buf,size)    ((*((filefunc).zfile_func64.zwrite_file))  ((filefunc).zfile_func64.opaque,filestream,buf,size))
-/*#define ZTELL64(filefunc,filestream)            ((*((filefunc).ztell64_file)) ((filefunc).opaque,filestream)) */
-/*#define ZSEEK64(filefunc,filestream,pos,mode)   ((*((filefunc).zseek64_file)) ((filefunc).opaque,filestream,pos,mode)) */
+
+
 #define ZCLOSE64(filefunc,filestream)             ((*((filefunc).zfile_func64.zclose_file))  ((filefunc).zfile_func64.opaque,filestream))
 #define ZERROR64(filefunc,filestream)             ((*((filefunc).zfile_func64.zerror_file))  ((filefunc).zfile_func64.opaque,filestream))
 

@@ -1,6 +1,6 @@
 import Foundation
 
-// inspired by: http://jordansmith.io/performant-date-parsing/
+
 
 @usableFromInline
 struct SQLiteDateParser {
@@ -17,10 +17,10 @@ struct SQLiteDateParser {
     func components(cString: UnsafePointer<CChar>, length: Int) -> DatabaseDateComponents? {
         assert(strlen(cString) == length)
         
-        // "HH:MM" is the shortest valid string
+        
         guard length >= 5 else { return nil }
         
-        // "YYYY-..." -> datetime
+        
         if cString[4] == UInt8(ascii: "-") {
             var components = DateComponents()
             var parser = Parser(cString: cString, length: length)
@@ -32,7 +32,7 @@ struct SQLiteDateParser {
             return DatabaseDateComponents(components, format: format)
         }
         
-        // "HH-:..." -> time
+        
         if cString[2] == UInt8(ascii: ":") {
             var components = DateComponents()
             var parser = Parser(cString: cString, length: length)
@@ -44,17 +44,17 @@ struct SQLiteDateParser {
             return DatabaseDateComponents(components, format: format)
         }
         
-        // Invalid
+        
         return nil
     }
     
-    // - YYYY-MM-DD
-    // - YYYY-MM-DD HH:MM
-    // - YYYY-MM-DD HH:MM:SS
-    // - YYYY-MM-DD HH:MM:SS.SSS
-    // - YYYY-MM-DDTHH:MM
-    // - YYYY-MM-DDTHH:MM:SS
-    // - YYYY-MM-DDTHH:MM:SS.SSS
+    
+    
+    
+    
+    
+    
+    
     private func parseDatetimeFormat(
         parser: inout Parser,
         into components: inout DateComponents)
@@ -85,9 +85,9 @@ struct SQLiteDateParser {
         }
     }
     
-    // - HH:MM
-    // - HH:MM:SS
-    // - HH:MM:SS.SSS
+    
+    
+    
     private func parseTimeFormat(
         parser: inout Parser,
         into components: inout DateComponents)
@@ -111,8 +111,8 @@ struct SQLiteDateParser {
         
         guard parser.parse(".") else { return nil }
         
-        // Parse one to three digits
-        // Rationale: https://github.com/groue/GRDB.swift/pull/362
+        
+        
         var nanosecond = 0
         guard parser.parseDigit(into: &nanosecond) else { return nil }
         if parser.length == 0 || parseTimeZone(parser: &parser, into: &components) {
@@ -207,7 +207,7 @@ struct SQLiteDateParser {
                     && parseDigit(into: &number)
                     && parseDigit(into: &number)
             else {
-                // Don't restore self to initial state because we don't need it
+                
                 return nil
             }
             return number
@@ -218,7 +218,7 @@ struct SQLiteDateParser {
             guard parseDigit(into: &number)
                     && parseDigit(into: &number)
             else {
-                // Don't restore self to initial state because we don't need it
+                
                 return nil
             }
             return number

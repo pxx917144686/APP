@@ -185,7 +185,7 @@ bool ZMachO::ReallocCodeSignSpace()
 		if (0 == rename(strNewArchOFile.c_str(), m_strFile.c_str())) {
 			return OpenFile(m_strFile.c_str());
 		}
-	} else { //fat
+	} else { 
 		uint32_t uAlign = 16384;
 		vector<fat_arch> arrArches;
 		fat_header fath = *((fat_header*)m_pBase);

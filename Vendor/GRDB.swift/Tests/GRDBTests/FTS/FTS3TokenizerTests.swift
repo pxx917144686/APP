@@ -18,16 +18,16 @@ class FTS3TokenizerTests: GRDBTestCase {
                 t.tokenizer = .simple
             }
             
-            // simple match
+            
             XCTAssertTrue(match(db, "abcDÉF", "abcDÉF"))
             
-            // English stemming
+            
             XCTAssertFalse(match(db, "database", "databases"))
             
-            // diacritics in latin characters
+            
             XCTAssertFalse(match(db, "eéÉ", "Èèe"))
             
-            // unicode case
+            
             XCTAssertFalse(match(db, "jérôme", "JÉRÔME"))
         }
     }
@@ -39,16 +39,16 @@ class FTS3TokenizerTests: GRDBTestCase {
                 t.tokenizer = .porter
             }
             
-            // simple match
+            
             XCTAssertTrue(match(db, "abcDÉF", "abcDÉF"))
             
-            // English stemming
+            
             XCTAssertTrue(match(db, "database", "databases"))
             
-            // diacritics in latin characters
+            
             XCTAssertFalse(match(db, "eéÉ", "Èèe"))
             
-            // unicode case
+            
             XCTAssertFalse(match(db, "jérôme", "JÉRÔME"))
         }
     }
@@ -60,16 +60,16 @@ class FTS3TokenizerTests: GRDBTestCase {
                 t.tokenizer = .unicode61()
             }
             
-            // simple match
+            
             XCTAssertTrue(match(db, "abcDÉF", "abcDÉF"))
             
-            // English stemming
+            
             XCTAssertFalse(match(db, "database", "databases"))
             
-            // diacritics in latin characters
+            
             XCTAssertTrue(match(db, "eéÉ", "Èèe"))
             
-            // unicode case
+            
             XCTAssertTrue(match(db, "jérôme", "JÉRÔME"))
         }
     }
@@ -81,16 +81,16 @@ class FTS3TokenizerTests: GRDBTestCase {
                 t.tokenizer = .unicode61(diacritics: .keep)
             }
             
-            // simple match
+            
             XCTAssertTrue(match(db, "abcDÉF", "abcDÉF"))
             
-            // English stemming
+            
             XCTAssertFalse(match(db, "database", "databases"))
             
-            // diacritics in latin characters
+            
             XCTAssertFalse(match(db, "eéÉ", "Èèe"))
             
-            // unicode case
+            
             XCTAssertTrue(match(db, "jérôme", "JÉRÔME"))
         }
     }
@@ -106,16 +106,16 @@ class FTS3TokenizerTests: GRDBTestCase {
                 t.tokenizer = .unicode61(diacritics: .remove)
             }
             
-            // simple match
+            
             XCTAssertTrue(match(db, "abcDÉF", "abcDÉF"))
             
-            // English stemming
+            
             XCTAssertFalse(match(db, "database", "databases"))
             
-            // diacritics in latin characters
+            
             XCTAssertTrue(match(db, "eéÉ", "Èèe"))
             
-            // unicode case
+            
             XCTAssertTrue(match(db, "jérôme", "JÉRÔME"))
         }
     }
@@ -130,16 +130,16 @@ class FTS3TokenizerTests: GRDBTestCase {
                 t.tokenizer = .unicode61(diacritics: .remove)
             }
             
-            // simple match
+            
             XCTAssertTrue(match(db, "abcDÉF", "abcDÉF"))
             
-            // English stemming
+            
             XCTAssertFalse(match(db, "database", "databases"))
             
-            // diacritics in latin characters
+            
             XCTAssertTrue(match(db, "eéÉ", "Èèe"))
             
-            // unicode case
+            
             XCTAssertTrue(match(db, "jérôme", "JÉRÔME"))
         }
     }
@@ -173,7 +173,7 @@ class FTS3TokenizerTests: GRDBTestCase {
     }
     
     func testTokenize() throws {
-        // Empty query
+        
         try XCTAssertEqual(FTS3.tokenize(""), [])
         try XCTAssertEqual(FTS3.tokenize("", withTokenizer: .simple), [])
         try XCTAssertEqual(FTS3.tokenize("", withTokenizer: .porter), [])
@@ -186,7 +186,7 @@ class FTS3TokenizerTests: GRDBTestCase {
         try XCTAssertEqual(FTS3.tokenize("?!", withTokenizer: .unicode61()), [])
         try XCTAssertEqual(FTS3.tokenize("?!", withTokenizer: .unicode61(diacritics: .keep)), [])
         
-        // Token queries
+        
         try XCTAssertEqual(FTS3.tokenize("Moby"), ["moby"])
         try XCTAssertEqual(FTS3.tokenize("Moby", withTokenizer: .simple), ["moby"])
         try XCTAssertEqual(FTS3.tokenize("Moby", withTokenizer: .porter), ["mobi"])
@@ -201,9 +201,9 @@ class FTS3TokenizerTests: GRDBTestCase {
         
         try XCTAssertEqual(FTS3.tokenize("fooéı👨👨🏿🇫🇷🇨🇮"), ["fooéı👨👨🏿🇫🇷🇨🇮"])
         try XCTAssertEqual(FTS3.tokenize("fooéı👨👨🏿🇫🇷🇨🇮", withTokenizer: .simple), ["fooéı👨👨🏿🇫🇷🇨🇮"])
-        try XCTAssertEqual(FTS3.tokenize("fooéı👨👨🏿🇫🇷🇨🇮", withTokenizer: .porter), ["fooéı👇�🇨🇮"]) // ¯\_(ツ)_/¯
-        try XCTAssertEqual(FTS3.tokenize("fooéı👨👨🏿🇫🇷🇨🇮", withTokenizer: .unicode61()), ["fooeı", "🏿"]) // ¯\_(ツ)_/¯
-        try XCTAssertEqual(FTS3.tokenize("fooéı👨👨🏿🇫🇷🇨🇮", withTokenizer: .unicode61(diacritics: .keep)), ["fooéı", "🏿"]) // ¯\_(ツ)_/¯
+        try XCTAssertEqual(FTS3.tokenize("fooéı👨👨🏿🇫🇷🇨🇮", withTokenizer: .porter), ["fooéı👇�🇨🇮"]) 
+        try XCTAssertEqual(FTS3.tokenize("fooéı👨👨🏿🇫🇷🇨🇮", withTokenizer: .unicode61()), ["fooeı", "🏿"]) 
+        try XCTAssertEqual(FTS3.tokenize("fooéı👨👨🏿🇫🇷🇨🇮", withTokenizer: .unicode61(diacritics: .keep)), ["fooéı", "🏿"]) 
         
         try XCTAssertEqual(FTS3.tokenize("SQLite database"), ["sqlite", "database"])
         try XCTAssertEqual(FTS3.tokenize("SQLite database", withTokenizer: .simple), ["sqlite", "database"])
@@ -217,7 +217,7 @@ class FTS3TokenizerTests: GRDBTestCase {
         try XCTAssertEqual(FTS3.tokenize("Édouard Manet", withTokenizer: .unicode61()), ["edouard", "manet"])
         try XCTAssertEqual(FTS3.tokenize("Édouard Manet", withTokenizer: .unicode61(diacritics: .keep)), ["édouard", "manet"])
         
-        // Prefix queries
+        
         try XCTAssertEqual(FTS3.tokenize("*"), [])
         try XCTAssertEqual(FTS3.tokenize("*", withTokenizer: .simple), [])
         try XCTAssertEqual(FTS3.tokenize("*", withTokenizer: .porter), [])
@@ -230,7 +230,7 @@ class FTS3TokenizerTests: GRDBTestCase {
         try XCTAssertEqual(FTS3.tokenize("Robin*", withTokenizer: .unicode61()), ["robin"])
         try XCTAssertEqual(FTS3.tokenize("Robin*", withTokenizer: .unicode61(diacritics: .keep)), ["robin"])
         
-        // Phrase queries
+        
         try XCTAssertEqual(FTS3.tokenize("\"foulent muscles\""), ["foulent", "muscles"])
         try XCTAssertEqual(FTS3.tokenize("\"foulent muscles\"", withTokenizer: .simple), ["foulent", "muscles"])
         try XCTAssertEqual(FTS3.tokenize("\"foulent muscles\"", withTokenizer: .porter), ["foulent", "muscl"])
@@ -243,14 +243,14 @@ class FTS3TokenizerTests: GRDBTestCase {
         try XCTAssertEqual(FTS3.tokenize("\"Kim Stan* Robin*\"", withTokenizer: .unicode61()), ["kim", "stan", "robin"])
         try XCTAssertEqual(FTS3.tokenize("\"Kim Stan* Robin*\"", withTokenizer: .unicode61(diacritics: .keep)), ["kim", "stan", "robin"])
         
-        // Logical queries
+        
         try XCTAssertEqual(FTS3.tokenize("years AND months"), ["years", "and", "months"])
         try XCTAssertEqual(FTS3.tokenize("years AND months", withTokenizer: .simple), ["years", "and", "months"])
         try XCTAssertEqual(FTS3.tokenize("years AND months", withTokenizer: .porter), ["year", "and", "month"])
         try XCTAssertEqual(FTS3.tokenize("years AND months", withTokenizer: .unicode61()), ["years", "and", "months"])
         try XCTAssertEqual(FTS3.tokenize("years AND months", withTokenizer: .unicode61(diacritics: .keep)), ["years", "and", "months"])
         
-        // column queries
+        
         try XCTAssertEqual(FTS3.tokenize("title:brest"), ["title", "brest"])
         try XCTAssertEqual(FTS3.tokenize("title:brest", withTokenizer: .simple), ["title", "brest"])
         try XCTAssertEqual(FTS3.tokenize("title:brest", withTokenizer: .porter), ["titl", "brest"])

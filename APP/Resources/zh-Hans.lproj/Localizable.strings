@@ -52,7 +52,7 @@
 "color_customize_hint" = "点按色块打开系统取色器，可用吸管从屏幕任意位置取色";
 "graphics" = "图形";
 "graphics_acceleration" = "硬件加速";
-"graphics_acceleration_hint" = "使用 Metal 直接渲染界面背景，降低 CPU 占用并提升动画流畅度";
+"graphics_acceleration_hint" = "下载与签名进度曲线改用 GPU 渲染，CPU 占用更低";
 "graphics_acceleration_unavailable" = "当前设备不支持 Metal";
 "corner_style" = "圆角";
 "shape" = "形状";
@@ -1388,5 +1388,7 @@
 "font_heiti" = "黑体";
 
 "hdr_color" = "HDR 色彩";
-"hdr_color_hint" = "在 HDR 屏幕上让背景光晕亮过普通白色（需硬件加速）";
-"hdr_color_unavailable" = "当前屏幕或渲染方式不支持 HDR";
+"hdr_color_hint" = "在 HDR 屏幕上让背景光晕与高光亮过普通白色，强度可调";
+"hdr_color_unavailable" = "当前屏幕不支持 HDR 显示";
+"hdr_color_requires_ios26" = "需要 iOS 26 及以上系统才能显示 HDR 提亮效果";
+"hdr_preview" = "高光预览";

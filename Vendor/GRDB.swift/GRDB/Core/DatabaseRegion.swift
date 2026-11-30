@@ -1,108 +1,108 @@
-/// An observable region of the database.
-///
-/// A `DatabaseRegion` is the union of any number of "table regions", which can
-/// cover a full table, or the combination of columns and rows identified by
-/// their rowids:
-///
-///     |Table1 |   |Table2 |   |Table3 |   |Table4 |   |Table5 |
-///     |-------|   |-------|   |-------|   |-------|   |-------|
-///     |x|x|x|x|   |x| | | |   |x|x|x|x|   |x|x| |x|   | | | | |
-///     |x|x|x|x|   |x| | | |   | | | | |   | | | | |   | |x| | |
-///     |x|x|x|x|   |x| | | |   | | | | |   |x|x| |x|   | | | | |
-///     |x|x|x|x|   |x| | | |   | | | | |   | | | | |   | | | | |
-///
-/// It is dedicated to help ``TransactionObserver`` types detect impactful
-/// database changes.
-///
-/// You get `DatabaseRegion` instances from a ``DatabaseRegionConvertible``
-/// value, a prepared ``Statement``, or from the initializers described below.
-///
-/// ## Topics
-///
-/// ### Creating Regions
-///
-/// - ``fullDatabase-3ir3p``
-/// - ``init()``
-///
-/// ### Instance Properties
-///
-/// - ``isEmpty``
-/// - ``isFullDatabase``
-///
-/// ### Combining Regions
-///
-/// - ``formUnion(_:)``
-/// - ``union(_:)``
-///
-/// ### Detecting Database Changes
-///
-/// Use those methods from ``TransactionObserver`` methods.
-///
-/// - ``isModified(byEventsOfKind:)``
-/// - ``isModified(by:)``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public struct DatabaseRegion: Sendable {
-    /// Nil means that the region is the full database.
+    
     private var tableRegions: [CaseInsensitiveIdentifier: TableRegion]?
     
     private init(tableRegions: [CaseInsensitiveIdentifier: TableRegion]?) {
         self.tableRegions = tableRegions
     }
     
-    /// Returns whether the region is empty.
+    
     public var isEmpty: Bool {
         guard let tableRegions else {
-            // full database
+            
             return false
         }
         return tableRegions.isEmpty
     }
     
-    /// Returns whether the region covers the full database.
+    
     public var isFullDatabase: Bool {
         tableRegions == nil
     }
     
-    /// The region that covers the full database.
+    
     public static let fullDatabase = DatabaseRegion(tableRegions: nil)
     
-    /// The empty database region.
+    
     public init() {
         self.init(tableRegions: [:])
     }
     
-    /// Creates a region that spans all rows and columns of a database table.
-    ///
-    /// - parameter table: A table name.
+    
+    
+    
     init(table: String) {
         let table = CaseInsensitiveIdentifier(rawValue: table)
         self.init(tableRegions: [table: TableRegion(columns: nil, rowIds: nil)])
     }
     
-    /// Some columns from all rows in a table.
+    
     init(table: String, columns: Set<String>) {
         let table = CaseInsensitiveIdentifier(rawValue: table)
         let columns = Set(columns.map(CaseInsensitiveIdentifier.init))
         self.init(tableRegions: [table: TableRegion(columns: columns, rowIds: nil)])
     }
     
-    /// All columns from some rows in a table.
+    
     init(table: String, rowIds: Set<Int64>) {
         let table = CaseInsensitiveIdentifier(rawValue: table)
         self.init(tableRegions: [table: TableRegion(columns: nil, rowIds: rowIds)])
     }
     
-    /// Some columns from some rows in a table.
+    
     init(table: String, columns: Set<String>, rowIds: Set<Int64>) {
         let table = CaseInsensitiveIdentifier(rawValue: table)
         let columns = Set(columns.map(CaseInsensitiveIdentifier.init))
         self.init(tableRegions: [table: TableRegion(columns: columns, rowIds: rowIds)])
     }
     
-    /// Returns the intersection of this region and the given one.
-    ///
-    /// This method is not public because there is no known public use case for
-    /// this intersection. It is currently only used as support for
-    /// the isModified(byEventsOfKind:) method.
+    
+    
+    
+    
+    
     func intersection(_ other: DatabaseRegion) -> DatabaseRegion {
         guard let tableRegions else { return other }
         guard let otherTableRegions = other.tableRegions else { return self }
@@ -120,7 +120,7 @@ public struct DatabaseRegion: Sendable {
         return DatabaseRegion(tableRegions: tableRegionsIntersection)
     }
     
-    /// Only keeps those rowIds in the given table
+    
     func tableIntersection(_ table: String, rowIds: Set<Int64>) -> DatabaseRegion {
         guard var tableRegions else {
             return DatabaseRegion(table: table, rowIds: rowIds)
@@ -140,7 +140,7 @@ public struct DatabaseRegion: Sendable {
         return DatabaseRegion(tableRegions: tableRegions)
     }
     
-    /// Returns the union of this region and the given one.
+    
     public func union(_ other: DatabaseRegion) -> DatabaseRegion {
         guard let tableRegions else { return .fullDatabase }
         guard let otherTableRegions = other.tableRegions else { return .fullDatabase }
@@ -165,19 +165,19 @@ public struct DatabaseRegion: Sendable {
         return DatabaseRegion(tableRegions: tableRegionsUnion)
     }
     
-    /// Inserts the given region into this region
+    
     public mutating func formUnion(_ other: DatabaseRegion) {
         self = union(other)
     }
     
-    /// Inserts all columns and rows from the given table.
+    
     mutating func insert(table: String) {
         guard tableRegions != nil else { return }
         let table = CaseInsensitiveIdentifier(rawValue: table)
         tableRegions![table, default: TableRegion()].insertAllRowsAndColumns()
     }
     
-    /// Inserts the specified column and all rows from the given table.
+    
     mutating func insert(table: String, column: String) {
         assert(!column.isEmpty)
         guard tableRegions != nil else { return }
@@ -186,22 +186,22 @@ public struct DatabaseRegion: Sendable {
         tableRegions![table, default: TableRegion(columns: [column])].insertAllRowsAndColumn(column)
     }
     
-    /// Returns a region suitable for database observation
+    
     func observableRegion(_ db: Database) throws -> DatabaseRegion {
-        // SQLite does not expose schema changes to the
-        // TransactionObserver protocol. By removing internal SQLite tables from
-        // the observed region, we optimize database observation.
-        //
-        // And by canonicalizing table names, we remove views, and help the
-        // `isModified` methods. (TODO: is this comment still accurate?
-        // Isn't it about providing TransactionObserver.observes() with
-        // real tables names, instead?)
+        
+        
+        
+        
+        
+        
+        
+        
         try ignoringInternalSQLiteTables().canonicalTables(db)
     }
     
-    /// Returns a region only made of actual tables with their canonical names.
-    ///
-    /// This method removes views.
+    
+    
+    
     func canonicalTables(_ db: Database) throws -> DatabaseRegion {
         guard let tableRegions else { return .fullDatabase }
         var region = DatabaseRegion()
@@ -214,7 +214,7 @@ public struct DatabaseRegion: Sendable {
         return region
     }
     
-    /// Returns a region which doesn't contain any SQLite internal table.
+    
     private func ignoringInternalSQLiteTables() -> DatabaseRegion {
         guard let tableRegions else { return .fullDatabase }
         let filteredRegions = tableRegions.filter {
@@ -226,45 +226,45 @@ public struct DatabaseRegion: Sendable {
 
 extension DatabaseRegion {
     
-    // MARK: - Database Events
     
-    /// Returns whether the content in the region would be impacted if the
-    /// database were modified by an event of this kind.
+    
+    
+    
     public func isModified(byEventsOfKind eventKind: DatabaseEventKind) -> Bool {
         intersection(eventKind.modifiedRegion).isEmpty == false
     }
     
-    /// Returns whether the content in the region is impacted by this event.
-    ///
-    /// - precondition: event has been filtered by the same region
-    ///   in the TransactionObserver.observes(eventsOfKind:) method, by calling
-    ///   region.isModified(byEventsOfKind:)
+    
+    
+    
+    
+    
     public func isModified(by event: DatabaseEvent) -> Bool {
         guard let tableRegions else {
-            // Full database: all changes are impactful
+            
             return true
         }
         
         guard let tableRegion = tableRegions[CaseInsensitiveIdentifier(rawValue: event.tableName)] else {
-            // FTS4 (and maybe other virtual tables) perform unadvertised
-            // changes. For example, an "INSERT INTO document ..." statement
-            // advertises an insertion in the `document` table, but the
-            // actual change events happen in the `document_content` shadow
-            // table. When such a non-advertised event happens, assume that
-            // the region is modified.
-            // See https://github.com/groue/GRDB.swift/issues/620
+            
+            
+            
+            
+            
+            
+            
             return true
         }
         return tableRegion.contains(rowID: event.rowID)
     }
     
-    /// Returns an array of all event kinds that can impact this region.
-    ///
-    /// - precondition: the region is canonical.
+    
+    
+    
     func impactfulEventKinds(_ db: Database) throws -> [DatabaseEventKind] {
         if let tableRegions {
             return try tableRegions.flatMap { (table, tableRegion) -> [DatabaseEventKind] in
-                let tableName = table.rawValue // canonical table name
+                let tableName = table.rawValue 
                 let columnNames: Set<String>
                 if let columns = tableRegion.columns {
                     columnNames = Set(columns.map(\.rawValue))
@@ -279,7 +279,7 @@ extension DatabaseRegion {
                 ]
             }
         } else {
-            // full database
+            
             return try db.fetchSchemaIdentifiers().flatMap { schemaID in
                 let schema = try db.schema(schemaID)
                 return try schema.objects
@@ -345,8 +345,8 @@ extension DatabaseRegion: CustomStringConvertible {
 }
 
 private struct TableRegion: Equatable {
-    var columns: Set<CaseInsensitiveIdentifier>? // nil means "all columns"
-    var rowIds: Set<Int64>? // nil means "all rowids"
+    var columns: Set<CaseInsensitiveIdentifier>? 
+    var rowIds: Set<Int64>? 
     
     var isEmpty: Bool {
         if let columns, columns.isEmpty { return true }
@@ -414,54 +414,54 @@ private struct TableRegion: Equatable {
     }
 }
 
-// MARK: - DatabaseRegionConvertible
 
-/// A type that operates on a specific ``DatabaseRegion``.
-///
-/// A `DatabaseRegionConvertible` instance feeds database observation tools such
-/// as ``DatabaseRegionObservation`` and ``ValueObservation``:
-///
-/// ```swift
-/// // An observation triggered by all changes to the database
-/// DatabaseRegionObservation(tracking: .fullDatabase)
-///
-/// // An observation triggered by all changes to the 'player' table
-/// DatabaseRegionObservation(tracking: Table("player"))
-///
-/// // An observation triggered by all changes to the row
-/// // with rowid 1 in the 'player' table
-/// DatabaseRegionObservation(tracking: Player.filter(id: 1))
-///
-/// // An observation triggered by all changes to the 'score' column
-/// // of the 'player' table
-/// DatabaseRegionObservation(tracking: SQLRequest("SELECT score FROM player"))
-/// ```
-///
-/// Specifying a region from a ``FetchRequest`` does not execute the request.
-/// In the above example, `Player.filter(id: 1)` and `SELECT score FROM player`
-/// are only compiled by SQLite, so that GRDB can understand the tables, rows,
-/// and columns that constitute the database region.
-///
-/// ## Topics
-///
-/// ### Creating a DatabaseRegion
-///
-/// - ``fullDatabase``
-/// - ``databaseRegion(_:)``
-///
-/// ### Supporting Types
-///
-///  - ``AnyDatabaseRegionConvertible``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public protocol DatabaseRegionConvertible: Sendable {
-    /// Returns a database region.
-    ///
-    /// - parameter db: A database connection.
+    
+    
+    
     func databaseRegion(_ db: Database) throws -> DatabaseRegion
 }
 
 extension DatabaseRegionConvertible where Self == DatabaseRegion {
-    /// The region that covers the full database: all columns and all rows
-    /// from all tables.
+    
+    
     public static var fullDatabase: Self { DatabaseRegion.fullDatabase }
 }
 
@@ -471,7 +471,7 @@ extension DatabaseRegion: DatabaseRegionConvertible {
     }
 }
 
-/// A type-erased DatabaseRegionConvertible
+
 public struct AnyDatabaseRegionConvertible: DatabaseRegionConvertible {
     let _region: @Sendable (Database) throws -> DatabaseRegion
     
@@ -488,7 +488,7 @@ public struct AnyDatabaseRegionConvertible: DatabaseRegionConvertible {
     }
 }
 
-// MARK: - Utils
+
 
 extension DatabaseRegion {
     static func union(_ regions: DatabaseRegion...) -> DatabaseRegion {

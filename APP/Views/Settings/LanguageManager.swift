@@ -206,10 +206,11 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 }
 
-final class LanguageManager: ObservableObject {
+@Observable
+final class LanguageManager {
     static let shared = LanguageManager()
 
-    @Published private(set) var currentLanguage: AppLanguage
+    private(set) var currentLanguage: AppLanguage
 
     private let userDefaultsKey = "AppleLanguages"
     private var _currentBundle: Bundle?

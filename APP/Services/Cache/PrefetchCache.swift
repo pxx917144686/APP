@@ -655,7 +655,7 @@ final class PrefetchCanaryChecker {
 }
 
 private final class PrefetchOnce: @unchecked Sendable {
-    private let lock = NSLock()
+    private let lock = UnfairLock()
     private var done = false
 
     func run(_ body: () -> Void) {
@@ -688,7 +688,7 @@ final class PrefetchOriginProber {
                 self?.tlsChecker.setNetworkKey(key)
             }
         }
-        pathMonitor.start(queue: DispatchQueue(label: "com.app.prefetch.pathmonitor"))
+        pathMonitor.start(queue: DispatchQueue(label: "com.app.prefetch.pathmonitor", qos: .utility))
     }
 
     deinit {
@@ -744,7 +744,7 @@ final class PrefetchOriginProber {
                     break
                 }
             }
-            connection.start(queue: DispatchQueue(label: "com.app.prefetch.tlsprobe", attributes: .concurrent))
+            connection.start(queue: DispatchQueue(label: "com.app.prefetch.tlsprobe", qos: .utility, attributes: .concurrent))
             DispatchQueue.main.asyncAfter(deadline: .now() + PrefetchParams.canaryTimeout) {
                 finish(.kTLSProbeFailure)
                 connection.cancel()
@@ -1168,7 +1168,7 @@ enum PrefetchURLInterceptor {
 
 @MainActor
 struct PrefetchServingHandle {
-    private(set) weak var container: PrefetchContainer?
+    weak let container: PrefetchContainer?
 
     init(_ container: PrefetchContainer) {
         self.container = container

@@ -1,59 +1,59 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
 import Foundation
 
-/// A format that prints database rows as a JSON array.
-///
-/// For example:
-///
-/// ```swift
-/// // [{"name":"Arthur","score":500},
-/// // {"name":"Barbara","score":1000}]
-/// try db.dumpRequest(Player.all(), format: .json())
-/// ```
-///
-/// For a pretty-printed output, customize the JSON encoder:
-///
-/// ```swift
-/// // [
-/// //   {
-/// //     "name": "Arthur",
-/// //     "score": 500
-/// //   },
-/// //   {
-/// //     "name": "Barbara",
-/// //     "score": 1000
-/// //   }
-/// // ]
-/// let encoder = JSONDumpFormat.defaultEncoder
-/// encoder.outputFormatting = .prettyPrinted
-/// try db.dumpRequest(Player.all(), format: .json(encoder))
-/// ```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public struct JSONDumpFormat: Sendable {
-    /// The default `JSONEncoder` for database values.
-    ///
-    /// It is configured so that blob values (`Data`) are encoded in the
-    /// base64 format, and Non-conforming floats are encoded as "inf",
-    /// "-inf" and "nan".
-    ///
-    /// It uses the output formatting option
-    /// `JSONEncoder.OutputFormatting.withoutEscapingSlashes` when available.
-    ///
-    /// Modifying the returned encoder does not affect any encoder returned
-    /// by future calls to this method. It is always safe to use the
-    /// returned encoder as a starting point for additional customization.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static var defaultEncoder: JSONEncoder {
-        // This encoder MUST NOT CHANGE, because some people rely on this format.
+        
         let encoder = JSONEncoder()
         encoder.outputFormatting = .withoutEscapingSlashes
         encoder.nonConformingFloatEncodingStrategy = .convertToString(
@@ -64,16 +64,16 @@ public struct JSONDumpFormat: Sendable {
         return encoder
     }
     
-    /// The JSONEncoder that formats individual database values.
+    
     public var encoder: JSONEncoder
     
     var firstRow = true
     
-    /// Creates a `JSONDumpFormat`.
-    ///
-    /// - Parameter encoder: The JSONEncoder that formats individual
-    ///   database values. If the outputFormatting` options contain
-    ///   `.prettyPrinted`, the printed array has one value per line.
+    
+    
+    
+    
+    
     public init(encoder: JSONEncoder = JSONDumpFormat.defaultEncoder) {
         self.encoder = encoder
     }
@@ -102,7 +102,7 @@ extension JSONDumpFormat: DumpFormat {
         let sqliteStatement = statement.sqliteStatement
         var first = true
         for index in 0..<sqlite3_column_count(sqliteStatement) {
-            // Don't log GRDB columns
+            
             let column = String(cString: sqlite3_column_name(sqliteStatement, index))
             if column.starts(with: "grdb_") {
                 continue
@@ -174,37 +174,37 @@ extension JSONDumpFormat: DumpFormat {
 }
 
 extension DumpFormat where Self == JSONDumpFormat {
-    /// A format that prints database rows as a JSON array.
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// // [{"name":"Arthur","score":500},
-    /// // {"name":"Barbara","score":1000}]
-    /// try db.dumpRequest(Player.all(), format: .json())
-    /// ```
-    ///
-    /// For a pretty-printed output, customize the JSON encoder:
-    ///
-    /// ```swift
-    /// // [
-    /// //   {
-    /// //     "name": "Arthur",
-    /// //     "score": 500
-    /// //   },
-    /// //   {
-    /// //     "name": "Barbara",
-    /// //     "score": 1000
-    /// //   }
-    /// // ]
-    /// let encoder = JSONDumpFormat.defaultEncoder
-    /// encoder.outputFormatting = .prettyPrinted
-    /// try db.dumpRequest(Player.all(), format: .json(encoder))
-    /// ```
-    ///
-    /// - Parameter encoder: The JSONEncoder that formats individual
-    ///   database values. If the outputFormatting` options contain
-    ///   `.prettyPrinted`, the printed array has one value per line.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static func json(encoder: JSONEncoder = JSONDumpFormat.defaultEncoder) -> Self {
         JSONDumpFormat(encoder: encoder)
     }

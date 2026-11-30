@@ -48,7 +48,7 @@ private struct SchemaSource: DatabaseSchemaSource {
         if view.name == "captain" {
             return ["id"]
         } else {
-            // Do not customize
+            
             return nil
         }
     }
@@ -70,7 +70,7 @@ class RecordMappedOnMutableViewTests : GRDBTestCase {
                 t.column("isCaptain", .boolean).notNull()
             }
             
-            // One unique captain per team
+            
             try db.create(
                 indexOn: "player", columns: ["teamId"],
                 options: .unique,
@@ -127,7 +127,7 @@ class RecordMappedOnMutableViewTests : GRDBTestCase {
     }()
     
     func test_read_only() throws {
-        // No schema source, no CRUD
+        
         let dbQueue = try makeDatabaseQueue()
         try migrator.migrate(dbQueue, upTo: "Read-only captains")
         try dbQueue.write { db in
@@ -145,7 +145,7 @@ class RecordMappedOnMutableViewTests : GRDBTestCase {
     }
     
     func test_read_only_primary_key() throws {
-        // No CRUD
+        
         dbConfiguration.schemaSource = SchemaSource()
         let dbQueue = try makeDatabaseQueue()
         try migrator.migrate(dbQueue, upTo: "Read-only captains")
@@ -180,7 +180,7 @@ class RecordMappedOnMutableViewTests : GRDBTestCase {
             let blue = Team(id: "blue", name: "Blue")
             try blue.insert(db)
             
-            // Insert in view
+            
             let alice = Captain(id: "alice", name: "Alice", teamId: red.id)
             try alice.insert(db)
             
@@ -192,40 +192,40 @@ class RecordMappedOnMutableViewTests : GRDBTestCase {
                     Player(id: "bob", name: "Bob", teamId: "blue", isCaptain: true))
             }
             
-            // Update in view
+            
             let modified = try bob.updateChanges(db) {
                 $0.name = "Bobby"
                 $0.teamId = red.id
             }
             XCTAssertTrue(modified)
             do {
-                // Bob is captain of reds.
+                
                 try XCTAssertEqual(
                     Player.find(db, id: "bob"),
                     Player(id: "bob", name: "Bobby", teamId: "red", isCaptain: true))
                 
-                // Alice is no longer captain.
+                
                 try XCTAssertEqual(
                     Player.find(db, id: "alice"),
                     Player(id: "alice", name: "Alice", teamId: "red", isCaptain: false))
             }
             
-            // Insert in view and replace caption
+            
             let craig = Captain(id: "craig", name: "Craig", teamId: "red")
             try craig.insert(db)
             do {
-                // Craig is captain of reds.
+                
                 try XCTAssertEqual(
                     Player.find(db, id: "craig"),
                     Player(id: "craig", name: "Craig", teamId: "red", isCaptain: true))
                 
-                // Bob is no longer captain.
+                
                 try XCTAssertEqual(
                     Player.find(db, id: "bob"),
                     Player(id: "bob", name: "Bobby", teamId: "red", isCaptain: false))
             }
             
-            // Delete in view
+            
             let deleted = try craig.delete(db)
             XCTAssertTrue(deleted)
             do {
@@ -285,16 +285,16 @@ class RecordMappedOnMutableViewTests : GRDBTestCase {
             
             do {
                 let captain = try red.request(for: Team.captain).fetchOne(db)
-                // This LIMIT 1 can't be removed until we know that teamId
-                // is a unique key on the captain view.
-                //
-                // We considered using the teamId as the primary key for
-                // captains, but when a captain does not know its player id:
-                //
-                // - Conversion between Player and Captain is uneasy
-                // - We can't insert a captain because the player id is not
-                //   auto-incremented (no sqlite3_last_insert_rowid
-                //   from triggers)
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
                 XCTAssertEqual(lastSQLQuery, """
                     SELECT * FROM "captain" WHERE "teamId" = 'red' LIMIT 1
                     """)

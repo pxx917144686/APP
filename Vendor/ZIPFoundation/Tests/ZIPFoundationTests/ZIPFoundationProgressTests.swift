@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationProgressTests.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 import XCTest
 @testable import ZIPFoundation
 
@@ -43,7 +43,7 @@ extension ZIPFoundationTests {
         zipQueue.sync {
             XCTAssert(progress.fractionCompleted > 0.5)
             XCTAssert(archive.checkIntegrity())
-            // A cancelled operation restores the archive.
+            
             XCTAssertEqual(try? Data(contentsOf: archive.url), originalData)
         }
     }
@@ -79,7 +79,7 @@ extension ZIPFoundationTests {
         zipQueue.sync {
             XCTAssert(progress.fractionCompleted > 0.5)
             XCTAssert(archive.checkIntegrity())
-            // A cancelled operation restores the archive.
+            
             XCTAssertEqual(try? Data(contentsOf: archive.url), originalData)
         }
     }
@@ -219,7 +219,7 @@ extension ZIPFoundationTests {
         zipQueue.sync {
             XCTAssert(progress.fractionCompleted > 0.5)
             XCTAssert(archive.checkIntegrity())
-            // A cancelled operation restores the archive.
+            
             XCTAssertEqual(try? Data(contentsOf: archive.url), originalData)
         }
     }

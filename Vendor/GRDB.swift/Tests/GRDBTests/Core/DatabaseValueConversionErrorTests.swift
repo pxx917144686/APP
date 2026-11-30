@@ -13,7 +13,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         
-        // conversion error
+        
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS name")
             statement.arguments = [nil]
@@ -64,7 +64,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
             }
         }
         
-        // missing column
+        
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS unused")
             statement.arguments = ["ignored"]
@@ -129,7 +129,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         
-        // conversion error
+        
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT 1, ? AS value")
             statement.arguments = ["invalid"]
@@ -180,7 +180,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
             }
         }
         
-        // missing column
+        
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS unused")
             statement.arguments = ["ignored"]
@@ -238,7 +238,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         
-        // conversion error
+        
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT NULL AS name, ? AS team")
             statement.arguments = ["invalid"]
@@ -289,7 +289,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
             }
         }
         
-        // missing column
+        
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS unused")
             statement.arguments = ["ignored"]
@@ -350,7 +350,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         
-        // conversion error
+        
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT NULL AS name, ? AS value")
             statement.arguments = ["invalid"]
@@ -401,7 +401,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
             }
         }
         
-        // missing column
+        
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS unused")
             statement.arguments = ["ignored"]
@@ -462,7 +462,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         
-        // conversion error
+        
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT NULL AS name, ? AS value")
             statement.arguments = ["invalid"]
@@ -511,7 +511,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
             }
         }
         
-        // missing column
+        
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS unused")
             statement.arguments = ["ignored"]

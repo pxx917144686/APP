@@ -120,7 +120,7 @@ bool ZBundle::GetObjectsToSign(const string& strFolder, jvalue& jvInfo)
 	sort(allBundles.begin(), allBundles.end(), [](const string& a, const string& b) {
 		size_t depthA = count(a.begin(), a.end(), '/');
 		size_t depthB = count(b.begin(), b.end(), '/');
-		// deeper paths first
+		
 		return depthA > depthB;
 	});
 	
@@ -270,7 +270,7 @@ void ZBundle::GetNodeChangedFiles(jvalue& jvNode, bool excludeProvisioning)
 	}
 	
 	if (excludeProvisioning) {
-		if ("/" == jvNode["path"]) { // root
+		if ("/" == jvNode["path"]) { 
 			jvNode["changed"].push_back("embedded.mobileprovision");
 		}
 	}
@@ -297,12 +297,12 @@ bool ZBundle::SignNode(jvalue& jvNode)
 				if (!macho.Sign(m_pSignAsset, m_bForceSign, "", "", "", "")) {
 					signFailedFiles += strFile;
 					signFailedFiles += "\n";
-//					return false;
+
 				}
 			} else {
 				signFailedFiles += strFile;
 				signFailedFiles += "\n";
-//				return false;
+
 			}
 		}
 	}
@@ -348,7 +348,7 @@ bool ZBundle::SignNode(jvalue& jvNode)
 		ZLog::ErrorV(">>> Can't parse BundleExecute file! %s\n", strExePath.c_str());
 		signFailedFiles += strExePath;
 		signFailedFiles += "\n";
-//		return false;
+
 		return true;
 	}
 
@@ -360,12 +360,12 @@ bool ZBundle::SignNode(jvalue& jvNode)
 		jvCodeRes.read_plist_from_file(strCodeResFile.c_str());
 	}
 
-	if (m_bForceSign || jvCodeRes.is_null()) { // create
+	if (m_bForceSign || jvCodeRes.is_null()) { 
 		if (!GenerateCodeResources(strBaseFolder, jvCodeRes)) {
 			ZLog::ErrorV(">>> Create CodeResources failed! %s\n", strBaseFolder.c_str());
 			return false;
 		}
-	} else if (jvNode.has("changed")) { // use existsed
+	} else if (jvNode.has("changed")) { 
 		for (size_t i = 0; i < jvNode["changed"].size(); i++) {
 			string strFile = jvNode["changed"][i].as_cstr();
 			string strRealFile = m_strAppFolder + "/" + strFile;
@@ -398,7 +398,7 @@ bool ZBundle::SignNode(jvalue& jvNode)
 	}
 
 	bool bForceSign = m_bForceSign;
-	if ("/" == strFolder) { // inject dylib
+	if ("/" == strFolder) { 
 		for (const string& strDylibFile : m_arrInjectDylibs) {
 			if (macho.InjectDylib(m_bWeakInject, strDylibFile.c_str())) {
 				bForceSign = true;
@@ -569,7 +569,7 @@ bool ZBundle::SignFolder(ZSignAsset* pSignAsset,
 	ZFile::RemoveFileV("%s/embedded.mobileprovision", m_strAppFolder.c_str());
 	if (!pSignAsset->m_strProvData.empty()) {
 		if (excludeProvisioning) {
-			if (!ZFile::WriteFileV(pSignAsset->m_strProvData, "%s/embedded.mobileprovision", m_strAppFolder.c_str())) { // embedded.mobileprovision
+			if (!ZFile::WriteFileV(pSignAsset->m_strProvData, "%s/embedded.mobileprovision", m_strAppFolder.c_str())) { 
 				ZLog::ErrorV(">>> Can't write embedded.mobileprovision!\n");
 				return false;
 			}

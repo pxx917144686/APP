@@ -1,11 +1,11 @@
 import XCTest
 import GRDB
 
-// MinimalNonOptionalPrimaryKeySingle is the most tiny class with a Single row
-// primary key (with non-optional primary key property) which supports read and
-// write operations of Record.
+
+
+
 private class MinimalNonOptionalPrimaryKeySingle: Record, Hashable {
-    /// Test non-optional ID type
+    
     var id: String
     
     init(id: String) {
@@ -17,7 +17,7 @@ private class MinimalNonOptionalPrimaryKeySingle: Record, Hashable {
         try db.execute(sql: "CREATE TABLE minimalSingles (id TEXT NOT NULL PRIMARY KEY)")
     }
     
-    // Record
+    
     
     override class var databaseTableName: String {
         "minimalSingles"
@@ -54,7 +54,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Insert
+    
     
     func testInsertWithNotNilPrimaryKeyThatDoesNotMatchAnyRowInsertsARow() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -76,7 +76,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
                 try record.insert(db)
                 XCTFail("Expected DatabaseError")
             } catch is DatabaseError {
-                // Expected DatabaseError
+                
             }
         }
     }
@@ -95,7 +95,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Update
+    
     
     func testUpdateWithNotNilPrimaryKeyThatDoesNotMatchAnyRowThrowsRecordNotFound() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -105,7 +105,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
                 try record.update(db)
                 XCTFail("Expected RecordError.recordNotFound")
             } catch let RecordError.recordNotFound(databaseTableName: databaseTableName, key: key) {
-                // Expected RecordError.recordNotFound
+                
                 XCTAssertEqual(databaseTableName, "minimalSingles")
                 XCTAssertEqual(key, ["id": "theUUID".databaseValue])
             }
@@ -134,7 +134,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
                 try record.update(db)
                 XCTFail("Expected RecordError.recordNotFound")
             } catch let RecordError.recordNotFound(databaseTableName: databaseTableName, key: key) {
-                // Expected RecordError.recordNotFound
+                
                 XCTAssertEqual(databaseTableName, "minimalSingles")
                 XCTAssertEqual(key, ["id": "theUUID".databaseValue])
             }
@@ -142,7 +142,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Save
+    
     
     func testSaveWithNotNilPrimaryKeyThatDoesNotMatchAnyRowInsertsARow() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -181,7 +181,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Delete
+    
     
     func testDeleteWithNotNilPrimaryKeyThatDoesNotMatchAnyRowDoesNothing() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -218,7 +218,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Fetch With Key
+    
     
     func testFetchCursorWithKeys() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -237,14 +237,14 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try MinimalNonOptionalPrimaryKeySingle.fetchCursor(db, keys: [["id": record1.id], ["id": record2.id]])
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.id }), Set([record1.id, record2.id]))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             
             do {
                 let cursor = try MinimalNonOptionalPrimaryKeySingle.fetchCursor(db, keys: [["id": record1.id], ["id": nil]])
                 let fetchedRecord = try cursor.next()!
                 XCTAssertEqual(fetchedRecord.id, record1.id)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -328,7 +328,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
     }
 
     
-    // MARK: - Fetch With Key Request
+    
     
     func testFetchCursorWithKeysRequest() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -347,14 +347,14 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try MinimalNonOptionalPrimaryKeySingle.filter(keys: [["id": record1.id], ["id": record2.id]]).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.id }), Set([record1.id, record2.id]))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             
             do {
                 let cursor = try MinimalNonOptionalPrimaryKeySingle.filter(keys: [["id": record1.id], ["id": nil]]).fetchCursor(db)
                 let fetchedRecord = try cursor.next()!
                 XCTAssertEqual(fetchedRecord.id, record1.id)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -426,7 +426,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Order By Primary Key
+    
     
     func testOrderByPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -437,7 +437,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Stable order
+    
     
     func testStableOrder() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -448,7 +448,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Fetch With Primary Key
+    
     
     func testFetchCursorWithPrimaryKeys() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -469,7 +469,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try MinimalNonOptionalPrimaryKeySingle.fetchCursor(db, keys: ids)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.id }), Set(ids))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             
             do {
@@ -483,7 +483,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try MinimalNonOptionalPrimaryKeySingle.fetchCursor(db, ids: ids)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.id }), Set(ids))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -618,7 +618,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
     }
     
 
-    // MARK: - Fetch With Primary Key Request
+    
     
     func testFetchCursorWithPrimaryKeysRequest() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -639,7 +639,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try MinimalNonOptionalPrimaryKeySingle.filter(keys: ids).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.id }), Set(ids))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             
             do {
@@ -653,7 +653,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try MinimalNonOptionalPrimaryKeySingle.filter(ids: ids).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.id }), Set(ids))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -757,7 +757,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Exists
+    
     
     func testExistsWithNotNilPrimaryKeyThatDoesNotMatchAnyRowReturnsFalse() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -786,7 +786,7 @@ class RecordMinimalNonOptionalPrimaryKeySingleTests: GRDBTestCase {
         }
     }
     
-    // MARK: Select PrimaryKey
+    
     
     func test_static_selectPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()

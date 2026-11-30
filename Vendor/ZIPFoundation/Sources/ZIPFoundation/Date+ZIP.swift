@@ -1,12 +1,12 @@
-//
-//  Date+ZIP.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 #if canImport(Android)
@@ -24,11 +24,11 @@ extension Date {
         guard let unixTime = gmtime(&time) else {
             return 0
         }
-        var year = unixTime.pointee.tm_year + 1900 // UNIX time structs count in "years since 1900".
-        // ZIP uses the MSDOS date format which has a valid range of 1980 - 2099.
+        var year = unixTime.pointee.tm_year + 1900 
+        
         year = year >= 1980 ? year : 1980
         year = year <= 2099 ? year : 2099
-        let month = unixTime.pointee.tm_mon + 1 // UNIX time struct month entries are zero based.
+        let month = unixTime.pointee.tm_mon + 1 
         let day = unixTime.pointee.tm_mday
         return (UInt16)(day + ((month) * 32) +  ((year - 1980) * 512))
     }
@@ -54,9 +54,9 @@ extension Date {
         unixTime.tm_hour = Int32((Int(dateTime.1)>>11)&31)
         unixTime.tm_mday = Int32((msdosDateTime>>16)&31)
         unixTime.tm_mon = Int32((msdosDateTime>>21)&15)
-        unixTime.tm_mon -= 1 // UNIX time struct month entries are zero based.
+        unixTime.tm_mon -= 1 
         unixTime.tm_year = Int32(1980+(msdosDateTime>>25))
-        unixTime.tm_year -= 1900 // UNIX time structs count in "years since 1900".
+        unixTime.tm_year -= 1900 
         let time = timegm(&unixTime)
         self = Date(timeIntervalSince1970: TimeInterval(time))
     }

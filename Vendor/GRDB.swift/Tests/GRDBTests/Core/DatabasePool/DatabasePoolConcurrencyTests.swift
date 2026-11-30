@@ -6,24 +6,24 @@ import Foundation
 class DatabasePoolConcurrencyTests: GRDBTestCase {
     
     func testDatabasePoolFundamental1() throws {
-        // Constraint: the sum of values, the balance, must remain zero.
-        //
-        // This test shows (if needed) that writes that are not wrapped in a
-        // transaction can not provide our guarantee, and that deferred
-        // transaction provide the immutable view of the database needed by
-        // dbPool.read().
-        //
-        // Reader                                   Writer
-        // BEGIN DEFERRED TRANSACTION
+        
+        
+        
+        
+        
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                                          INSERT INTO moves VALUES (1)
+        
         let s2 = DispatchSemaphore(value: 0)
-        // SELECT SUM(value) AS balance FROM moves
+        
         let s3 = DispatchSemaphore(value: 0)
-        //                                          INSERT INTO moves VALUES (-1)
+        
         let s4 = DispatchSemaphore(value: 0)
-        // SELECT SUM(value) AS balance FROM moves
-        // END
+        
+        
         
         do {
             let dbQueue = try makeDatabaseQueue(filename: "test.sqlite")
@@ -37,20 +37,20 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
         let s0 = DispatchSemaphore(value: 0)
         let block1 = { () in
             let dbQueue = try! self.makeDatabaseQueue(filename: "test.sqlite")
-            s0.signal() // Avoid "database is locked" error: don't open the two databases at the same time
+            s0.signal() 
             try! dbQueue.writeWithoutTransaction { db in
                 try db.execute(sql: "BEGIN DEFERRED TRANSACTION")
                 s1.signal()
                 _ = s2.wait(timeout: .distantFuture)
-                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT SUM(value) AS balance FROM moves"), 1)  // Non-zero balance
+                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT SUM(value) AS balance FROM moves"), 1)  
                 s3.signal()
                 _ = s4.wait(timeout: .distantFuture)
-                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT SUM(value) AS balance FROM moves"), 1)  // Non-zero balance
+                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT SUM(value) AS balance FROM moves"), 1)  
                 try db.execute(sql: "END")
             }
         }
         let block2 = { () in
-            _ = s0.wait(timeout: .distantFuture) // Avoid "database is locked" error: don't open the two databases at the same time
+            _ = s0.wait(timeout: .distantFuture) 
             let dbQueue = try! self.makeDatabaseQueue(filename: "test.sqlite")
             try! dbQueue.writeWithoutTransaction { db in
                 _ = s1.wait(timeout: .distantFuture)
@@ -68,24 +68,24 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
     }
     
     func testDatabasePoolFundamental2() throws {
-        // Constraint: the sum of values, the balance, must remain zero.
-        //
-        // This test shows that deferred transactions play well with concurrent
-        // immediate transactions.
-        //
-        // Reader                                   Writer
-        //                                          BEGIN IMMEDIATE TRANSACTION
+        
+        
+        
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        // BEGIN DEFERRED TRANSACTION
+        
         let s2 = DispatchSemaphore(value: 0)
-        //                                          INSERT INTO moves VALUES (1)
+        
         let s3 = DispatchSemaphore(value: 0)
-        // SELECT SUM(value) AS balance FROM moves
+        
         let s4 = DispatchSemaphore(value: 0)
-        //                                          INSERT INTO moves VALUES (-1)
+        
         let s5 = DispatchSemaphore(value: 0)
-        // SELECT SUM(value) AS balance FROM moves
-        // END                                      END
+        
+        
         
         do {
             let dbQueue = try makeDatabaseQueue(filename: "test.sqlite")
@@ -99,21 +99,21 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
         let s0 = DispatchSemaphore(value: 0)
         let block1 = { () in
             let dbQueue = try! self.makeDatabaseQueue(filename: "test.sqlite")
-            s0.signal() // Avoid "database is locked" error: don't open the two databases at the same time
+            s0.signal() 
             try! dbQueue.writeWithoutTransaction { db in
                 _ = s1.wait(timeout: .distantFuture)
                 try db.execute(sql: "BEGIN DEFERRED TRANSACTION")
                 s2.signal()
                 _ = s3.wait(timeout: .distantFuture)
-                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT SUM(value) AS balance FROM moves"), 0)  // Zero balance
+                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT SUM(value) AS balance FROM moves"), 0)  
                 s4.signal()
                 _ = s5.wait(timeout: .distantFuture)
-                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT SUM(value) AS balance FROM moves"), 0)  // Zero balance
+                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT SUM(value) AS balance FROM moves"), 0)  
                 try db.execute(sql: "END")
             }
         }
         let block2 = { () in
-            _ = s0.wait(timeout: .distantFuture) // Avoid "database is locked" error: don't open the two databases at the same time
+            _ = s0.wait(timeout: .distantFuture) 
             let dbQueue = try! self.makeDatabaseQueue(filename: "test.sqlite")
             try! dbQueue.writeWithoutTransaction { db in
                 try db.execute(sql: "BEGIN DEFERRED TRANSACTION")
@@ -134,23 +134,23 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
     }
     
     func testDatabasePoolFundamental3() throws {
-        // Constraint: the sum of values, the balance, must remain zero.
-        //
-        // This test shows that deferred transactions play well with concurrent
-        // immediate transactions.
-        //
-        // Reader                                   Writer
-        // BEGIN DEFERRED TRANSACTION
+        
+        
+        
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                                          BEGIN IMMEDIATE TRANSACTION
-        //                                          INSERT INTO moves VALUES (1)
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // SELECT SUM(value) AS balance FROM moves
+        
         let s3 = DispatchSemaphore(value: 0)
-        //                                          INSERT INTO moves VALUES (-1)
+        
         let s4 = DispatchSemaphore(value: 0)
-        // SELECT SUM(value) AS balance FROM moves  END
-        // END
+        
+        
         
         do {
             let dbQueue = try makeDatabaseQueue(filename: "test.sqlite")
@@ -164,20 +164,20 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
         let s0 = DispatchSemaphore(value: 0)
         let block1 = { () in
             let dbQueue = try! self.makeDatabaseQueue(filename: "test.sqlite")
-            s0.signal() // Avoid "database is locked" error: don't open the two databases at the same time
+            s0.signal() 
             try! dbQueue.writeWithoutTransaction { db in
                 try db.execute(sql: "BEGIN DEFERRED TRANSACTION")
                 s1.signal()
                 _ = s2.wait(timeout: .distantFuture)
-                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT SUM(value) AS balance FROM moves"), 0)  // Zero balance
+                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT SUM(value) AS balance FROM moves"), 0)  
                 s3.signal()
                 _ = s4.wait(timeout: .distantFuture)
-                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT SUM(value) AS balance FROM moves"), 0)  // Zero balance
+                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT SUM(value) AS balance FROM moves"), 0)  
                 try db.execute(sql: "END")
             }
         }
         let block2 = { () in
-            _ = s0.wait(timeout: .distantFuture) // Avoid "database is locked" error: don't open the two databases at the same time
+            _ = s0.wait(timeout: .distantFuture) 
             let dbQueue = try! self.makeDatabaseQueue(filename: "test.sqlite")
             try! dbQueue.writeWithoutTransaction { db in
                 _ = s1.wait(timeout: .distantFuture)
@@ -267,16 +267,16 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
     }
     
     func testReadError() throws {
-        // Necessary for this test to run as quickly as possible
+        
         dbConfiguration.readonlyBusyMode = .immediateError
         let dbPool = try makeDatabasePool()
         
-        // Block 1                          Block 2
-        // PRAGMA locking_mode=EXCLUSIVE
-        // CREATE TABLE
-        // >
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                                  dbPool.read // throws
+        
         
         let block1 = { () in
             try! dbPool.writeWithoutTransaction { db in
@@ -312,19 +312,19 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             }
         }
         
-        // Block 1                      Block 2
-        // dbPool.read {                dbPool.read {
-        // SELECT * FROM items          SELECT * FROM items
-        // step                         step
-        // >
+        
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                              step
-        //                              <
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // step                         step
-        // step                         end
-        // end                          }
-        // }
+        
+        
+        
+        
         
         let block1 = { () in
             try! dbPool.read { db in
@@ -363,18 +363,18 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             }
         }
         
-        // Block 1                      Block 2
-        // dbPool.read {
-        // SELECT * FROM items
-        // step
-        // >
+        
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                              DELETE * FROM items
-        //                              <
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // step
-        // end
-        // }
+        
+        
+        
         
         let block1 = { () in
             try! dbPool.read { db in
@@ -412,19 +412,19 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             }
         }
         
-        // Block 1                      Block 2
-        // dbPool.read {
-        // SELECT * FROM items
-        // step
-        // >
+        
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                              DELETE * FROM items
-        //                              Checkpoint
-        //                              <
+        
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // step
-        // end
-        // }
+        
+        
+        
         
         let block1 = { () in
             try! dbPool.read { db in
@@ -460,29 +460,29 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
         }
         
-        // Block 1                      Block 2
-        // dbPool.read {
-        // >
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                              INSERT INTO items (id) VALUES (NULL)
-        //                              <
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // SELECT COUNT(*) FROM items -> 0
-        // >
+        
+        
         let s3 = DispatchSemaphore(value: 0)
-        //                              INSERT INTO items (id) VALUES (NULL)
-        //                              <
+        
+        
         let s4 = DispatchSemaphore(value: 0)
-        // SELECT COUNT(*) FROM items -> 0
-        // }
+        
+        
         
         let block1 = { () in
             try! dbPool.read { db in
                 s1.signal()
                 _ = s2.wait(timeout: .distantFuture)
-                // We read 0 due to snaphot isolation: the reader has checked
-                // the schema version before `s1` could let the writer insert
-                // an item.
+                
+                
+                
                 XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM items")!, 0)
                 s3.signal()
                 _ = s4.wait(timeout: .distantFuture)
@@ -515,17 +515,17 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
         }
         
-        // Block 1                      Block 2
-        // dbPool.read {
-        // SELECT COUNT(*) FROM items -> 0
-        // >
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                              INSERT INTO items (id) VALUES (NULL)
-        //                              Checkpoint
-        //                              <
+        
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // SELECT COUNT(*) FROM items -> 0
-        // }
+        
+        
         
         let block1 = { () in
             try! dbPool.read { db in
@@ -559,24 +559,24 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
         }
         
-        // Block 1                      Block 2
-        // INSERT INTO items (id) VALUES (NULL)
-        // >
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                              dbPool.read {
-        //                              SELECT COUNT(*) FROM items -> 1
-        //                              <
+        
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // INSERT INTO items (id) VALUES (NULL)
-        // >
+        
+        
         let s3 = DispatchSemaphore(value: 0)
-        //                              SELECT COUNT(*) FROM items -> 1
-        //                              <
+        
+        
         let s4 = DispatchSemaphore(value: 0)
-        // >
+        
         let s5 = DispatchSemaphore(value: 0)
-        //                              SELECT COUNT(*) FROM items -> 1
-        //                              }
+        
+        
         
         let block1 = { () in
             do {
@@ -617,26 +617,26 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
         }
         
-        // Block 1                      Block 2
-        // BEGIN IMMEDIATE TRANSACTION
-        // INSERT INTO items (id) VALUES (NULL)
-        // >
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                              dbPool.read {
-        //                              SELECT COUNT(*) FROM items -> 0
-        //                              <
+        
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // INSERT INTO items (id) VALUES (NULL)
-        // >
+        
+        
         let s3 = DispatchSemaphore(value: 0)
-        //                              SELECT COUNT(*) FROM items -> 0
-        //                              <
+        
+        
         let s4 = DispatchSemaphore(value: 0)
-        // COMMIT
-        // >
+        
+        
         let s5 = DispatchSemaphore(value: 0)
-        //                              SELECT COUNT(*) FROM items -> 0
-        //                              }
+        
+        
         
         let block1 = { () in
             do {
@@ -681,19 +681,19 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             }
         }
         
-        // Block 1                      Block 2
-        // dbPool.unsafeRead {
-        // SELECT * FROM items
-        // step
-        // >
+        
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                              DELETE * FROM items
-        //                              <
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // step
-        // end
-        // SELECT COUNT(*) FROM items -> 0
-        // }
+        
+        
+        
+        
         
         let block1 = { () in
             try! dbPool.unsafeRead { db in
@@ -732,19 +732,19 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             }
         }
         
-        // Block 1                      Block 2
-        // dbPool.unsafeRead {
-        // SELECT * FROM items
-        // step
-        // >
+        
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                              DELETE * FROM items
-        //                              Checkpoint
-        //                              <
+        
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // step
-        // end
-        // }
+        
+        
+        
         
         let block1 = { () in
             try! dbPool.unsafeRead { db in
@@ -780,17 +780,17 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
         }
         
-        // Block 1                      Block 2
-        // dbPool.unsafeRead {
-        // SELECT COUNT(*) FROM items -> 0
-        // >
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                              INSERT INTO items (id) VALUES (NULL)
-        //                              Checkpoint
-        //                              <
+        
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // SELECT COUNT(*) FROM items -> 1
-        // }
+        
+        
         
         let block1 = { () in
             try! dbPool.unsafeRead { db in
@@ -819,7 +819,7 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
     }
     
     func testLongRunningReadTransaction() throws {
-        // A test for a "user-defined" DatabaseSnapshot based on DatabaseQueue
+        
         let dbName = "test.sqlite"
         let dbPool = try makeDatabasePool(filename: dbName)
         dbConfiguration.allowsUnsafeTransactions = true
@@ -851,16 +851,16 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
     }
     
     func testIssue80() throws {
-        // See https://github.com/groue/GRDB.swift/issues/80
-        //
-        // Here we test that `SELECT * FROM search`, which is announced by
-        // SQLite has a statement that modifies the sqlite_master table, is
-        // still allowed as a regular select statement.
-        //
-        // This test uses a database pool, a connection for creating the
-        // search virtual table, and another connection for reading.
-        //
-        // This is the tested setup: don't change it.
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         
         let dbPool = try makeDatabasePool()
         try dbPool.write { db in
@@ -878,8 +878,8 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             XCTAssertEqual(db.description, "GRDB.DatabasePool.writer")
             
 #if canImport(Darwin)
-            // This test CAN break in future releases: the dispatch queue labels
-            // are documented to be a debug-only tool.
+            
+            
             let label = String(utf8String: __dispatch_queue_get_label(nil))
             XCTAssertEqual(label, "GRDB.DatabasePool.writer")
 #endif
@@ -893,8 +893,8 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
                 XCTAssertEqual(db.description, "GRDB.DatabasePool.reader.1")
                 
 #if canImport(Darwin)
-                // This test CAN break in future releases: the dispatch queue labels
-                // are documented to be a debug-only tool.
+                
+                
                 let label = String(utf8String: __dispatch_queue_get_label(nil))
                 XCTAssertEqual(label, "GRDB.DatabasePool.reader.1")
 #endif
@@ -911,8 +911,8 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
                 XCTAssertEqual(db.description, "GRDB.DatabasePool.reader.2")
                 
 #if canImport(Darwin)
-                // This test CAN break in future releases: the dispatch queue labels
-                // are documented to be a debug-only tool.
+                
+                
                 let label = String(utf8String: __dispatch_queue_get_label(nil))
                 XCTAssertEqual(label, "GRDB.DatabasePool.reader.2")
 #endif
@@ -932,8 +932,8 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             XCTAssertEqual(db.description, "Toreador.writer")
             
 #if canImport(Darwin)
-            // This test CAN break in future releases: the dispatch queue labels
-            // are documented to be a debug-only tool.
+            
+            
             let label = String(utf8String: __dispatch_queue_get_label(nil))
             XCTAssertEqual(label, "Toreador.writer")
 #endif
@@ -947,8 +947,8 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
                 XCTAssertEqual(db.description, "Toreador.reader.1")
                 
 #if canImport(Darwin)
-                // This test CAN break in future releases: the dispatch queue labels
-                // are documented to be a debug-only tool.
+                
+                
                 let label = String(utf8String: __dispatch_queue_get_label(nil))
                 XCTAssertEqual(label, "Toreador.reader.1")
 #endif
@@ -965,8 +965,8 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
                 XCTAssertEqual(db.description, "Toreador.reader.2")
                 
 #if canImport(Darwin)
-                // This test CAN break in future releases: the dispatch queue labels
-                // are documented to be a debug-only tool.
+                
+                
                 let label = String(utf8String: __dispatch_queue_get_label(nil))
                 XCTAssertEqual(label, "Toreador.reader.2")
 #endif
@@ -990,10 +990,10 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             }
         }
         
-        // background queue
+        
         try test(targetQueue: .global(qos: .background))
         
-        // main queue
+        
         let expectation = self.expectation(description: "main")
         DispatchQueue.global(qos: .default).async {
             try! test(targetQueue: .main)
@@ -1015,10 +1015,10 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             }
         }
         
-        // background queue
+        
         try test(targetQueue: .global(qos: .background), writeTargetQueue: DispatchQueue(label: "writer"))
         
-        // main queue
+        
         let expectation = self.expectation(description: "main")
         DispatchQueue.global(qos: .default).async {
             try! test(targetQueue: .main, writeTargetQueue: .main)
@@ -1028,16 +1028,16 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
     }
     
     func testWriteTargetQueueReadOnly() throws {
-        // Create a database before we perform read-only accesses
+        
         _ = try makeDatabasePool(filename: "test")
         
         func test(targetQueue: DispatchQueue, writeTargetQueue: DispatchQueue) throws {
             dbConfiguration.readonly = true
             dbConfiguration.targetQueue = targetQueue
-            dbConfiguration.writeTargetQueue = writeTargetQueue // unused
+            dbConfiguration.writeTargetQueue = writeTargetQueue 
             let dbPool = try makeDatabasePool(filename: "test")
             try dbPool.write { _ in
-                // Not on writeTargetQueue because read-only
+                
                 dispatchPrecondition(condition: .onQueue(targetQueue))
             }
             try dbPool.read { _ in
@@ -1053,23 +1053,23 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
         throw XCTSkip("__dispatch_get_global_queue unavailable")
 #else
         func test(qos: DispatchQoS) throws {
-            // https://forums.swift.org/t/what-is-the-default-target-queue-for-a-serial-queue/18094/5
-            //
-            // > [...] the default target queue [for a serial queue] is the
-            // > [default] overcommit [global concurrent] queue.
-            //
-            // We want this default target queue in order to test database QoS
-            // with dispatchPrecondition(condition:).
-            //
-            // > [...] You can get a reference to the overcommit queue by
-            // > dropping down to the C function dispatch_get_global_queue
-            // > (available in Swift with a __ prefix) and passing the private
-            // > value of DISPATCH_QUEUE_OVERCOMMIT.
-            // >
-            // > [...] Of course you should not do this in production code,
-            // > because DISPATCH_QUEUE_OVERCOMMIT is not a public API. I don't
-            // > know of a way to get a reference to the overcommit queue using
-            // > only public APIs.
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             let DISPATCH_QUEUE_OVERCOMMIT: UInt = 2
             let targetQueue = __dispatch_get_global_queue(
                 Int(qos.qosClass.rawValue.rawValue),
@@ -1090,7 +1090,7 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
 #endif
     }
     
-    // MARK: - AsyncConcurrentRead
+    
     
     func testAsyncConcurrentReadOpensATransaction() throws {
         let dbPool = try makeDatabasePool()
@@ -1124,17 +1124,17 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             }
         }
         
-        // Writer                       Reader
-        // dbPool.writeWithoutTransaction {
-        // >
-        //                              dbPool.asyncConcurrentRead {
-        //                              <
-        // INSERT INTO items (id) VALUES (NULL)
-        // >
+        
+        
+        
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        // }                            SELECT COUNT(*) FROM persons -> 0
-        //                              <
-        //                              }
+        
+        
+        
         
         let countMutex: Mutex<Int?> = Mutex(nil)
         let expectation = self.expectation(description: "read")
@@ -1157,7 +1157,7 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
     }
     
     func testAsyncConcurrentReadError() throws {
-        // Necessary for this test to run as quickly as possible
+        
         dbConfiguration.readonlyBusyMode = .immediateError
         let dbPool = try makeDatabasePool()
         let readErrorMutex: Mutex<DatabaseError?> = Mutex(nil)
@@ -1181,7 +1181,7 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Barrier
+    
     
     func testBarrierLocksReads() throws {
         let expectation = self.expectation(description: "lock")
@@ -1205,7 +1205,7 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
         }
         
         DispatchQueue.global().async {
-            // Wait for barrier to start
+            
             s1.wait()
             
             fetchedValue = try! dbPool.read { db in
@@ -1215,13 +1215,13 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             s3.signal()
         }
         
-        // Assert that read is blocked
+        
         waitForExpectations(timeout: 1)
         
-        // Release barrier
+        
         s2.signal()
         
-        // Wait for read to complete
+        
         s3.wait()
         XCTAssertEqual(fetchedValue, 1)
     }
@@ -1249,7 +1249,7 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
         }
         
         DispatchQueue.global().async {
-            // Wait for read to start
+            
             s1.wait()
             
             try! dbPool.barrierWriteWithoutTransaction { _ in }
@@ -1257,17 +1257,17 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             s4.signal()
         }
         
-        // Assert that barrier is blocked
+        
         waitForExpectations(timeout: 1)
         
-        // Release read
+        
         s3.signal()
         
-        // Wait for barrier to complete
+        
         s4.wait()
     }
     
-    // MARK: - Concurrent opening
+    
     
     func testConcurrentOpening() throws {
 #if !canImport(Darwin)
@@ -1281,8 +1281,8 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             try FileManager.default.createDirectory(atPath: directoryURL.path, withIntermediateDirectories: true, attributes: nil)
             defer { try! FileManager.default.removeItem(at: directoryURL) }
             DispatchQueue.concurrentPerform(iterations: 10) { n in
-                // WTF I could never Google for the proper correct error handling
-                // of NSFileCoordinator. What a weird API.
+                
+                
                 let coordinator = NSFileCoordinator(filePresenter: nil)
                 var coordinatorError: NSError?
                 var poolError: Error?
@@ -1299,10 +1299,10 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
 #endif
     }
     
-    // MARK: - NSFileCoordinator sample code tests
     
-    // Test for sample code in Documentation.docc/DatabaseSharing.md.
-    // This test passes if this method compiles
+    
+    
+    
     private func openSharedDatabase(at databaseURL: URL) throws -> DatabasePool {
 #if !canImport(Darwin)
         throw XCTSkip("NSFileCoordinator unavailable")
@@ -1325,17 +1325,17 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
 #endif
     }
     
-    // Test for sample code in Documentation.docc/DatabaseSharing.md.
-    // This test passes if this method compiles
+    
+    
     private func openDatabase(at databaseURL: URL) throws -> DatabasePool {
         let dbPool = try DatabasePool(path: databaseURL.path)
-        // Perform here other database setups, such as defining
-        // the database schema with a DatabaseMigrator.
+        
+        
         return dbPool
     }
     
-    // Test for sample code in Documentation.docc/DatabaseSharing.md.
-    // This test passes if this method compiles
+    
+    
     private func openSharedReadOnlyDatabase(at databaseURL: URL) throws -> DatabasePool? {
 #if !canImport(Darwin)
         throw XCTSkip("NSFileCoordinator unavailable")
@@ -1358,8 +1358,8 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
 #endif
     }
     
-    // Test for sample code in Documentation.docc/DatabaseSharing.md.
-    // This test passes if this method compiles
+    
+    
     private func openReadOnlyDatabase(at databaseURL: URL) throws -> DatabasePool? {
         do {
             var configuration = Configuration()
@@ -1367,10 +1367,10 @@ class DatabasePoolConcurrencyTests: GRDBTestCase {
             return try DatabasePool(path: databaseURL.path, configuration: configuration)
         } catch {
             if FileManager.default.fileExists(atPath: databaseURL.path) {
-                // Something went wrong
+                
                 throw error
             } else {
-                // Database file does not exist
+                
                 return nil
             }
         }

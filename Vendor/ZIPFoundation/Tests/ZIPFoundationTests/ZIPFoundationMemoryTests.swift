@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationMemoryTests.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 
@@ -21,10 +21,10 @@ extension ZIPFoundationTests {
         let archive = self.memoryArchive(for: #function, mode: .read)
         for entry in archive {
             do {
-                // Test extracting to memory
+                
                 var checksum = try archive.extract(entry, bufferSize: 32, consumer: { _ in })
                 XCTAssert(entry.checksum == checksum)
-                // Test extracting to file
+                
                 var fileURL = self.createDirectory(for: #function)
                 fileURL.appendPathComponent(entry.path)
                 checksum = try archive.extract(entry, to: fileURL)
@@ -47,10 +47,10 @@ extension ZIPFoundationTests {
         let archive = self.memoryArchive(for: #function, mode: .read)
         for entry in archive {
             do {
-                // Test extracting to memory
+                
                 var checksum = try archive.extract(entry, bufferSize: 128, consumer: { _ in })
                 XCTAssert(entry.checksum == checksum)
-                // Test extracting to file
+                
                 var fileURL = self.createDirectory(for: #function)
                 fileURL.appendPathComponent(entry.path)
                 checksum = try archive.extract(entry, to: fileURL)
@@ -111,7 +111,7 @@ extension ZIPFoundationTests {
     }
 
     func testMemoryArchiveWithInvalidLocalHeaderOffset() {
-        // The local header offset of the entry points behind the end of the backing data.
+        
         let archive = self.memoryArchive(for: #function, mode: .read)
         XCTAssertTrue(Array(archive).isEmpty)
     }
@@ -186,7 +186,7 @@ extension ZIPFoundationTests {
         XCTAssertEqual(fwrite("face", 1, 4, file), 4)
         XCTAssertEqual(fflush(file), 0)
         XCTAssertEqual(mem.data, Data("watchface".utf8))
-        // Also exercise the codepath where we explicitly seek beyond `data.count`
+        
         XCTAssertEqual(fseek(file, 10, SEEK_SET), 0)
         XCTAssertEqual(fwrite("x", 1, 1, file), 1)
         XCTAssertEqual(fseek(file, 2, SEEK_SET), 0)
@@ -196,7 +196,7 @@ extension ZIPFoundationTests {
     }
 }
 
-// MARK: - Helpers
+
 
 extension ZIPFoundationTests {
 

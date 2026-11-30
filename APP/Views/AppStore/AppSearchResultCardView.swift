@@ -5,7 +5,6 @@ struct AppSearchResultCardView: View {
     let onTap: () -> Void
     var onGetAction: (() -> Void)? = nil
     var isDownloading: Bool
-    var isPreview: Bool = false
     var showLicenseHint: Bool = false
     var isOwned: Bool? = nil
     var onHistory: (() -> Void)? = nil
@@ -35,9 +34,7 @@ struct AppSearchResultCardView: View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 16) {
                 topSection
-                if !isPreview {
-                    screenshotsSection
-                }
+                screenshotsSection
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -51,7 +48,6 @@ struct AppSearchResultCardView: View {
         HStack(alignment: .top, spacing: 12) {
             appIconView
             appInfoView
-            Spacer(minLength: 8)
             getButtonView
         }
     }
@@ -132,14 +128,20 @@ struct AppSearchResultCardView: View {
             Text(ratingText)
                 .font(.app(size: 12))
                 .foregroundColor(themeManager.textSecondary)
+                .lineLimit(1)
+                .fixedSize()
 
             Text("·")
                 .font(.app(size: 12))
                 .foregroundColor(.secondary.opacity(0.6))
+                .lineLimit(1)
+                .fixedSize()
 
             Text(ratingCountText)
                 .font(.app(size: 12))
                 .foregroundColor(themeManager.textSecondary)
+                .lineLimit(1)
+                .fixedSize()
         }
     }
 
@@ -200,7 +202,7 @@ struct AppSearchResultCardView: View {
         let screenshots = app.screenshotUrls ?? app.ipadScreenshotUrls ?? []
         if !screenshots.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                LazyHStack(spacing: 8) {
                     ForEach(Array(screenshots.enumerated()), id: \.offset) { _, screenshotURL in
                         if let url = URL(string: screenshotURL) {
                             ArtworkView(
@@ -210,8 +212,7 @@ struct AppSearchResultCardView: View {
                                 contentMode: .fit,
                                 cornerRadius: 12,
                                 showsBorder: true,
-                                loadingAnimation: false,
-                                isPreview: isPreview
+                                loadingAnimation: false
                             )
                             .frame(
                                 width: screenshotWidth,

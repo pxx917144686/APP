@@ -17,7 +17,7 @@ struct AppStoreIosDownload {
     std::vector<std::string> version_ids;
 };
 
-// saved_context is the JSON returned by StoreSession::ios_context().
+
 class AppStoreIosClient {
   public:
     APPLE_AUTH_CLIENT_EXPORT explicit AppStoreIosClient(ByteView saved_context,
@@ -42,10 +42,10 @@ class AppStoreIosClient {
 
     APPLE_AUTH_CLIENT_EXPORT Bytes metadata(std::uint64_t app_id);
 
-    // Makes one purchase request after verifying that the offer is free.
+    
     APPLE_AUTH_CLIENT_EXPORT Bytes acquire_free(std::uint64_t app_id);
 
-    // Copies Apple's SINF records into SC_Info by default; false keeps original CDN bytes.
+    
     APPLE_AUTH_CLIENT_EXPORT AppStoreIosDownload download(std::uint64_t app_id,
                                                           const std::filesystem::path& destination,
                                                           bool include_sinf = true);
@@ -83,7 +83,7 @@ struct AppStoreMacDownload {
     std::uint64_t members = 0;
 };
 
-// Requires a saved macOS Store session and matching Store ADI state.
+
 class AppStoreMacClient {
   public:
     APPLE_AUTH_CLIENT_EXPORT AppStoreMacClient(const StoreSession& session,
@@ -104,7 +104,7 @@ class AppStoreMacClient {
     APPLE_AUTH_CLIENT_EXPORT AppStoreMacDownload download(std::uint64_t app_id,
                                                           const std::filesystem::path& destination);
 
-    // Validates and unwraps XAR; download() preserves the original asset.
+    
     APPLE_AUTH_CLIENT_EXPORT AppStoreMacDownload
     download_package(std::uint64_t app_id, const std::filesystem::path& destination);
 
@@ -113,4 +113,4 @@ class AppStoreMacClient {
     std::unique_ptr<Impl> impl_;
 };
 
-} // namespace apple_auth
+} 

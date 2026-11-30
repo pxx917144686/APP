@@ -1,35 +1,35 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
 import Foundation
 
-/// Decimal adopts DatabaseValueConvertible
+
 extension Decimal: DatabaseValueConvertible {
-    /// Returns a TEXT decimal value.
+    
     public var databaseValue: DatabaseValue {
         NSDecimalNumber(decimal: self)
             .description(withLocale: Locale(identifier: "en_US_POSIX"))
             .databaseValue
     }
     
-    /// Creates an `Decimal` with the specified database value.
-    ///
-    /// If the database value contains a integer or a double, returns a
-    /// `Decimal` initialized from this number.
-    ///
-    /// If the database value contains a string, parses the string with the
-    /// `en_US_POSIX` locale.
-    ///
-    /// Otherwise, returns nil.
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Self? {
         switch dbValue.storage {
         case .int64(let int64):
@@ -37,7 +37,7 @@ extension Decimal: DatabaseValueConvertible {
         case .double(let double):
             return self.init(double)
         case let .string(string):
-            // Must match NSNumber.fromDatabaseValue(_:)
+            
             return self.init(string: string, locale: _posixLocale)
         default:
             return nil
@@ -45,7 +45,7 @@ extension Decimal: DatabaseValueConvertible {
     }
 }
 
-/// Decimal adopts StatementColumnConvertible
+
 extension Decimal: StatementColumnConvertible {
     @inline(__always)
     @inlinable

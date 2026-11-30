@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A view that displays a list of players.
+
 struct PlayerListView: View {
     @Bindable var model: PlayerListModel
     
@@ -44,15 +44,15 @@ struct PlayerRow: View {
     }
 }
 
-// MARK: - Previews
+
 
 #Preview {
     struct Preview: View {
         @Environment(\.appDatabase) var appDatabase
         
         var body: some View {
-            // This technique makes it possible to create an observable object
-            // (PlayerListModel) from the SwiftUI environment.
+            
+            
             ContentView(appDatabase: appDatabase)
         }
     }

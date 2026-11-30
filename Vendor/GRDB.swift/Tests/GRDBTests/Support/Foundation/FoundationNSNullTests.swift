@@ -9,7 +9,7 @@ class FoundationNSNullTests: GRDBTestCase {
     }
     
     func testNSNullFromDatabaseValue() {
-        // NSNull.fromDatabaseValue always returns nil
+        
         let dbValue = DatabaseValue.null
         XCTAssertNil(NSNull.fromDatabaseValue(dbValue))
     }

@@ -1,19 +1,19 @@
-/// SQLGenerationContext supports SQL generation:
-///
-/// - It provides a database connection during SQL generation, for any purpose
-///   such as schema introspection.
-///
-/// - It provides unique table aliases in order to disambiguates table names
-///   and columns.
-///
-/// - It gathers SQL arguments in order to prevent SQL injection.
+
+
+
+
+
+
+
+
+
 final class SQLGenerationContext {
     private enum Parent {
         case none(db: Database, argumentsSink: StatementArgumentsSink)
         case context(SQLGenerationContext)
     }
     
-    /// A database connection.
+    
     var db: Database {
         switch parent {
         case let .none(db: db, argumentsSink: _): return db
@@ -21,15 +21,15 @@ final class SQLGenerationContext {
         }
     }
     
-    /// All gathered arguments
+    
     var arguments: StatementArguments { argumentsSink.arguments }
     
-    /// Access to the database connection, the arguments sink, ctes, and resolved
-    /// names of table aliases from outer contexts (useful in case of
-    /// subquery generation).
+    
+    
+    
     private let parent: Parent
     
-    /// The arguments sink which prevents SQL injection.
+    
     private var argumentsSink: StatementArgumentsSink {
         switch parent {
         case let .none(db: _, argumentsSink: argumentsSink): return argumentsSink
@@ -41,12 +41,12 @@ final class SQLGenerationContext {
     private let ownAliases: Set<TableAliasBase>
     private let ownCTEs: [String: SQLCTE]
     
-    /// Creates a generation context.
-    ///
-    /// - parameter db: A database connection.
-    /// - parameter argumentsSink: An arguments sink.
-    /// - parameter aliases: An array of table aliases to disambiguate.
-    /// - parameter ctes: An dictionary of available CTEs.
+    
+    
+    
+    
+    
+    
     init(
         _ db: Database,
         argumentsSink: StatementArgumentsSink = StatementArgumentsSink(),
@@ -59,11 +59,11 @@ final class SQLGenerationContext {
         self.ownCTEs = Dictionary(uniqueKeysWithValues: ctes.lazy.map { ($0.lowercased(), $1) })
     }
     
-    /// Creates a generation context.
-    ///
-    /// - parameter parent: A parent context.
-    /// - parameter aliases: An array of table aliases to disambiguate.
-    /// - parameter ctes: An dictionary of available CTEs.
+    
+    
+    
+    
+    
     private init(
         parent: SQLGenerationContext,
         aliases: [TableAliasBase],
@@ -75,7 +75,7 @@ final class SQLGenerationContext {
         self.ownCTEs = Dictionary(uniqueKeysWithValues: ctes.lazy.map { ($0.lowercased(), $1) })
     }
     
-    /// Returns a generation context suitable for subqueries.
+    
     func subqueryContext(
         aliases: [TableAliasBase] = [],
         ctes: OrderedDictionary<String, SQLCTE> = [:]) -> SQLGenerationContext
@@ -83,41 +83,41 @@ final class SQLGenerationContext {
         SQLGenerationContext(parent: self, aliases: aliases, ctes: ctes)
     }
     
-    /// Returns whether arguments could be appended.
-    ///
-    /// A false result means that the generation context does not support
-    /// SQL arguments, and `?` placeholders are not supported.
-    /// This happens, for example, when we are creating tables:
-    ///
-    ///     // CREATE TABLE player (
-    ///     //   name TEXT DEFAULT 'Anonymous' -- String literal instead of ?
-    ///     // )
-    ///     let defaultName = "Anonymous"
-    ///     try db.create(table: "player") { t in
-    ///         t.column(literal: "name TEXT DEFAULT \(defaultName)")
-    ///     }
-    ///
-    /// A false result is turned into a fatal error when the user uses
-    /// SQL arguments at unsupported locations:
-    ///
-    ///     // Fatal error:
-    ///     // Not implemented: turning an SQL parameter into an SQL literal value
-    ///     let defaultName = "Anonymous"
-    ///     let literal = SQL(sql: "name TEXT DEFAULT ?", arguments: [defaultName])
-    ///     try db.create(table: "player") { t in
-    ///         t.column(literal: literal)
-    ///     }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     func append(arguments: StatementArguments) -> Bool {
         argumentsSink.append(arguments: arguments)
     }
     
-    /// May be nil, when a qualifier is not needed:
-    ///
-    /// WHERE <qualifier>.column == 1
-    /// SELECT <qualifier>.*
-    ///
-    /// WHERE column == 1
-    /// SELECT *
+    
+    
+    
+    
+    
+    
+    
     func qualifier(for alias: TableAliasBase) -> String? {
         if alias.hasUserName {
             return alias.identityName
@@ -131,7 +131,7 @@ final class SQLGenerationContext {
         return nil
     }
     
-    /// WHERE <resolvedName> MATCH pattern
+    
     func resolvedName(for alias: TableAliasBase) -> String {
         if let name = resolvedNames[alias] {
             return name
@@ -144,7 +144,7 @@ final class SQLGenerationContext {
         }
     }
     
-    /// FROM tableName <alias>
+    
     func aliasName(for alias: TableAliasBase) -> String? {
         let resolvedName = self.resolvedName(for: alias)
         if resolvedName != alias.tableName {
@@ -153,11 +153,11 @@ final class SQLGenerationContext {
         return nil
     }
     
-    /// Return the number of columns in the table or CTE identified
-    /// by `tableName`.
-    ///
-    /// - parameter tableName: The table name.
-    /// - parameter excludedColumns: The eventual set of excluded columns.
+    
+    
+    
+    
+    
     func columnCount(
         in tableName: String,
         excluding excludedColumns: Set<CaseInsensitiveIdentifier>
@@ -184,10 +184,10 @@ final class SQLGenerationContext {
         }
     }
     
-    /// Return the names of the columns in the table or CTE identified
-    /// by `tableName`.
-    ///
-    /// - parameter tableName: The table name.
+    
+    
+    
+    
     func columnNames(in tableName: String) throws -> [String] {
         if ownCTEs[tableName.lowercased()] != nil {
             fatalError("Not implemented: extracing CTE column names")
@@ -201,19 +201,19 @@ final class SQLGenerationContext {
     }
 }
 
-/// A class that gathers statement arguments, and can be shared between
-/// several SQLGenerationContext.
+
+
 class StatementArgumentsSink {
     private(set) var arguments: StatementArguments
     private let rawSQL: Bool
     
-    // This non-Sendable instance can be used from multiple threads
-    // concurrently, because it never modifies its `arguments`
-    // mutable state.
-    /// A sink which turns all argument values into SQL literals.
-    ///
-    /// The `"WHERE name = \("O'Brien")"` SQL literal is turned into the
-    /// `WHERE name = 'O''Brien'` SQL.
+    
+    
+    
+    
+    
+    
+    
     nonisolated(unsafe) static let literalValues = StatementArgumentsSink(rawSQL: true)
     
     private init(rawSQL: Bool) {
@@ -221,17 +221,17 @@ class StatementArgumentsSink {
         self.rawSQL = rawSQL
     }
     
-    /// A sink which turns all argument values into `?` SQL parameters.
-    ///
-    /// The `"WHERE name = \("O'Brien")"` SQL literal is turned into the
-    /// `WHERE name = ?` SQL.
+    
+    
+    
+    
     convenience init() {
         self.init(rawSQL: false)
     }
     
-    // fileprivate so that SQLGenerationContext.append(arguments:) is the only
-    // available api.
-    /// Returns false for SQLGenerationContext.rawSQLContext
+    
+    
+    
     fileprivate func append(arguments: StatementArguments) -> Bool {
         if arguments.isEmpty {
             return true
@@ -245,16 +245,16 @@ class StatementArgumentsSink {
 }
 
 extension [TableAliasBase] {
-    /// Resolve ambiguities in aliases' names.
+    
     fileprivate var resolvedNames: [TableAliasBase: String] {
-        // It is a programmer error to reuse the same TableAlias for
-        // multiple tables.
-        //
-        //      // Don't do that
-        //      let alias = TableAlias()
-        //      let request = Book
-        //          .including(required: Book.author.aliased(alias)...)
-        //          .including(required: Book.author.aliased(alias)...)
+        
+        
+        
+        
+        
+        
+        
+        
         GRDBPrecondition(count == Set(self).count, "A TableAlias most not be used to refer to multiple tables")
         
         let groups = Dictionary(grouping: self) {
@@ -266,7 +266,7 @@ extension [TableAliasBase] {
         
         for (lowercaseName, group) in groups {
             if group.count > 1 {
-                // It is a programmer error to reuse the same alias for multiple tables
+                
                 GRDBPrecondition(
                     group.countElements(where: \.hasUserName) < 2,
                     "ambiguous alias: \(group[0].identityName)")

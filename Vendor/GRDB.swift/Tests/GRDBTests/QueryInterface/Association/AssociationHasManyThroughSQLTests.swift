@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-/// Test SQL generation
+
 
 class AssociationHasManyThroughSQLTests: GRDBTestCase {
     
@@ -433,7 +433,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Three Steps
+    
     
     func testHasManyHasManyHasMany() throws {
         struct A: TableRecord, EncodableRecord {

@@ -6,16 +6,20 @@ import ZsignSwift
 struct App: SwiftUI.App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var themeManager = ThemeManager.shared
-    @StateObject private var tabBarStyleManager = TabBarStyleManager.shared
-    @StateObject private var languageManager = LanguageManager.shared
+    private var tabBarStyleManager = TabBarStyleManager.shared
+    private var languageManager = LanguageManager.shared
     @Environment(\.scenePhase) private var scenePhase
     @State private var languageToggle = false
     @State private var isAppInitialized = false
 
     init() {
         CrashLogger.install()
+        MetricKitMonitor.shared.install()
         AppFontResolver.registerBundledFonts()
         AppFontResolver.applyUIKitFonts()
+        #if ORDERFILE_COLLECT
+        StartupOrderRecorder.install()
+        #endif
         SoundEffects.prepareDeferred()
         #if DEBUG
         Self.runP12SelfTestIfNeeded()
@@ -39,9 +43,9 @@ struct App: SwiftUI.App {
                 if isAppInitialized {
                     TabbarView()
                         .environmentObject(themeManager)
-                        .environmentObject(tabBarStyleManager)
+                        .environment(tabBarStyleManager)
                         .environmentObject(AppStore.this)
-                        .environmentObject(languageManager)
+                        .environment(languageManager)
                         .id(languageToggle)
                         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("AppLanguageChanged"))) { _ in
                             languageToggle.toggle()
@@ -136,10 +140,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         AppCache.configure()
         AppImagePipeline.install()
-        DispatchQueue.global(qos: .utility).async {
-            Task { @MainActor in
-                AnalyticsManager.shared.addProvider(ConsoleAnalyticsProvider())
-            }
+        Task { @MainActor in
+            AnalyticsManager.shared.addProvider(ConsoleAnalyticsProvider())
         }
         return true
     }

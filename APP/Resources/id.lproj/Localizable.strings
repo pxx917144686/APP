@@ -52,7 +52,7 @@
 "color_customize_hint" = "Ketuk contoh warna untuk membuka pemilih warna sistem. Gunakan pipet untuk mengambil warna apa pun di layar.";
 "graphics" = "Grafis";
 "graphics_acceleration" = "Akselerasi Perangkat Keras";
-"graphics_acceleration_hint" = "Latar dirender langsung dengan Metal, mengurangi beban CPU dan membuat animasi lebih mulus.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "Metal tidak tersedia di perangkat ini.";
 "corner_style" = "Radius Sudut";
 "shape" = "Bentuk";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Warna HDR";
-"hdr_color_hint" = "Cahaya latar lebih terang dari putih biasa di layar HDR (perlu Akselerasi Perangkat Keras)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "Layar atau mode render saat ini tidak mendukung HDR";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

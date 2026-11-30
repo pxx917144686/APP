@@ -2,11 +2,11 @@ struct SQLTableGenerator {
     var name: String
     var options: TableOptions
     var columnGenerators: [SQLColumnGenerator]
-    /// Used for auto-referencing foreign keys: we need to know the columns
-    /// of the primary key before they exist in the database schema, hence
-    /// the name of "forward" primary key columns.
-    ///
-    /// If nil, the primary key is the hidden rowID.
+    
+    
+    
+    
+    
     var forwardPrimaryKeyColumns: [SQLColumnDescriptor]?
     var primaryKeyConstraint: KeyConstraint?
     var uniqueKeyConstraints: [KeyConstraint]
@@ -75,7 +75,7 @@ struct SQLTableGenerator {
                             )
                             """)
                     } else if constraint.destinationTable.lowercased() == name.lowercased() {
-                        // autoreference
+                        
                         let forwardPrimaryKeyColumns = forwardPrimaryKeyColumns ?? [.rowID]
                         chunks.append("""
                             \(constraint.destinationTable.quotedDatabaseIdentifier)(\
@@ -125,7 +125,7 @@ struct SQLTableGenerator {
                 tableOptions.append("STRICT")
             }
 #else
-            if #available(iOS 15.4, macOS 12.4, tvOS 15.4, watchOS 8.5, *) { // SQLite 3.37+
+            if #available(iOS 15.4, macOS 12.4, tvOS 15.4, watchOS 8.5, *) { 
                 if options.contains(.strict) {
                     tableOptions.append("STRICT")
                 }
@@ -272,14 +272,14 @@ extension SQLTableGenerator {
                 let fkGenerator = try makeForeignKeyGenerator(
                     db, foreignKey: foreignKey,
                     originTable: originTable,
-                    forwardPrimaryKey: nil, // not known yet, since we're building it
+                    forwardPrimaryKey: nil, 
                     indexOptions: [])
                 for columnGenerator in fkGenerator.columnGenerators {
                     switch columnGenerator {
                     case let .columnDefinition(column):
                         forwardPrimaryKeyColumns.append(SQLColumnDescriptor(column))
                     case .columnLiteral:
-                        // Unknown column name
+                        
                         return nil
                     }
                 }
@@ -304,7 +304,7 @@ extension SQLTableGenerator {
             if let forwardPrimaryKey,
                originTable.lowercased() == table.lowercased()
             {
-                // autoreference
+                
                 destinationPrimaryKey = forwardPrimaryKey
             } else {
                 destinationPrimaryKey = try foreignKey.primaryKey(db)
@@ -313,7 +313,7 @@ extension SQLTableGenerator {
             if let forwardPrimaryKey,
                originTable.singularized.lowercased() == foreignKey.name.singularized.lowercased()
             {
-                // autoreference
+                
                 destinationPrimaryKey = forwardPrimaryKey
             } else {
                 destinationPrimaryKey = try foreignKey.primaryKey(db)
@@ -321,7 +321,7 @@ extension SQLTableGenerator {
         }
         
         guard let primaryKeyColumns = destinationPrimaryKey.primaryKeyColumns else {
-            // Destination table has an hidden rowID primary key
+            
             let columnName = foreignKey.name + "Id"
             let column = ColumnDefinition(name: columnName, type: .integer).references(
                 destinationPrimaryKey.tableName,
@@ -352,7 +352,7 @@ extension SQLTableGenerator {
         }
         
         if primaryKeyColumns.count == 1 {
-            // Destination table has a single column primary key
+            
             let pkColumn = primaryKeyColumns[0]
             let columnName = columnNames[0]
             let column = ColumnDefinition(name: columnName, type: pkColumn.type).references(
@@ -381,7 +381,7 @@ extension SQLTableGenerator {
                 foreignKeyConstraint: nil,
                 indexGenerator: nil)
         } else {
-            // Destination table has a composite primary key
+            
             let columnGenerators = zip(primaryKeyColumns, columnNames).map { pkColumn, columnName in
                 let column = ColumnDefinition(name: columnName, type: pkColumn.type)
                 if let notNullConflictResolution = foreignKey.notNullConflictResolution {
@@ -456,10 +456,10 @@ struct SQLForeignKeyConstraint {
 }
 
 struct SQLPrimaryKeyDescriptor {
-    /// The name of the forward-declared table
+    
     var tableName: String
     
-    /// If nil, the primary key is the hidden rowID.
+    
     var primaryKeyColumns: [SQLColumnDescriptor]?
 }
 

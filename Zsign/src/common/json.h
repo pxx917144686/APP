@@ -351,7 +351,7 @@ private:
 };
 
 
-//////////////////////////////////////////////////////////////////////////
+
 
 class jpreader
 {
@@ -456,14 +456,14 @@ private:
 	bool		_read_binary_value(const char*& pcur, jvalue& pv);
 	bool		_read_unicode(const char* pcur, size_t size, jvalue& pv);
 
-private: //xml
+private: 
 	const char* m_pbegin;
 	const char* m_pend;
 	const char* m_pcursor;
 	const char* m_perror;
 	string		m_strerr;
 
-private: //binary
+private: 
 	const char* m_ptrailer;
 	uint64_t	m_num_objects;
 	uint64_t	m_top_object_offset;
@@ -527,4 +527,4 @@ private:
 	string			m_strdoc;
 };
 
-#endif // JSON_INCLUDED
+#endif 

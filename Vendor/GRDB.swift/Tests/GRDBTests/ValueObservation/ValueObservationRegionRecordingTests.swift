@@ -61,7 +61,7 @@ class ValueObservationRegionRecordingTests: GRDBTestCase {
             }
             
             do {
-                // Test for rowID optimization
+                
                 struct Player: TableRecord, FetchableRecord, Decodable { }
                 var region = DatabaseRegion()
                 _ = try db.recordingSelection(&region) {
@@ -106,9 +106,9 @@ class ValueObservationRegionRecordingTests: GRDBTestCase {
     }
     
     func testTupleObservation() throws {
-        // Here we just test that user can destructure an observed tuple.
-        // I'm completely paranoid about tuple destructuring - I can't wrap my
-        // head about the rules that allow or disallow it.
+        
+        
+        
         let dbQueue = try makeDatabaseQueue()
         let observation = ValueObservation.trackingConstantRegion { db -> (Int, String) in
             (0, "")
@@ -116,7 +116,7 @@ class ValueObservationRegionRecordingTests: GRDBTestCase {
         _ = observation.start(
             in: dbQueue,
             onError: { _ in },
-            onChange: { (int: Int, string: String) in }) // <- destructure
+            onChange: { (int: Int, string: String) in }) 
     }
     
     func testVaryingRegionTrackingImmediateScheduling() throws {
@@ -155,12 +155,12 @@ class ValueObservationRegionRecordingTests: GRDBTestCase {
         
         try withExtendedLifetime(observer) {
             try dbQueue.inDatabase { db in
-                try db.execute(sql: "INSERT INTO a VALUES (1)") // 1
-                try db.execute(sql: "INSERT INTO b VALUES (1)") // -
-                try db.execute(sql: "INSERT INTO b VALUES (1)") // -
-                try db.execute(sql: "UPDATE source SET name = 'b'") // 2
-                try db.execute(sql: "INSERT INTO a VALUES (1)") // -
-                try db.execute(sql: "INSERT INTO b VALUES (1)") // 3
+                try db.execute(sql: "INSERT INTO a VALUES (1)") 
+                try db.execute(sql: "INSERT INTO b VALUES (1)") 
+                try db.execute(sql: "INSERT INTO b VALUES (1)") 
+                try db.execute(sql: "UPDATE source SET name = 'b'") 
+                try db.execute(sql: "INSERT INTO a VALUES (1)") 
+                try db.execute(sql: "INSERT INTO b VALUES (1)") 
             }
             
             waitForExpectations(timeout: 1, handler: nil)
@@ -209,12 +209,12 @@ class ValueObservationRegionRecordingTests: GRDBTestCase {
         
         try withExtendedLifetime(observer) {
             try dbQueue.inDatabase { db in
-                try db.execute(sql: "INSERT INTO a VALUES (1)") // 1
-                try db.execute(sql: "INSERT INTO b VALUES (1)") // -
-                try db.execute(sql: "INSERT INTO b VALUES (1)") // -
-                try db.execute(sql: "UPDATE source SET name = 'b'") // 2
-                try db.execute(sql: "INSERT INTO a VALUES (1)") // -
-                try db.execute(sql: "INSERT INTO b VALUES (1)") // 3
+                try db.execute(sql: "INSERT INTO a VALUES (1)") 
+                try db.execute(sql: "INSERT INTO b VALUES (1)") 
+                try db.execute(sql: "INSERT INTO b VALUES (1)") 
+                try db.execute(sql: "UPDATE source SET name = 'b'") 
+                try db.execute(sql: "INSERT INTO a VALUES (1)") 
+                try db.execute(sql: "INSERT INTO b VALUES (1)") 
             }
             
             waitForExpectations(timeout: 1, handler: nil)

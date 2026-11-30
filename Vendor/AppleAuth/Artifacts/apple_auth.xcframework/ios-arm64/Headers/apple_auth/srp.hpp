@@ -4,7 +4,7 @@
 
 namespace apple_auth {
 
-// GrandSlam SRP-6a without HTTP, JSON or plist dependencies.
+
 class SrpHandshake {
   public:
     struct Proof {
@@ -14,7 +14,7 @@ class SrpHandshake {
         APPLE_AUTH_EXPORT ~Proof();
     };
 
-    // Empty selects secure randomness; explicit secrets are for protocol tests.
+    
     APPLE_AUTH_EXPORT explicit SrpHandshake(Bytes secret = {});
     APPLE_AUTH_EXPORT ~SrpHandshake();
     SrpHandshake(const SrpHandshake&) = delete;
@@ -31,4 +31,4 @@ class SrpHandshake {
     Bytes secret_;
 };
 
-} // namespace apple_auth
+} 

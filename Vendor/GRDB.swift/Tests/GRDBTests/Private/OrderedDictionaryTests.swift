@@ -60,12 +60,12 @@ class OrderedDictionaryTests: GRDBTestCase {
     
     func testDescription() {
         do {
-            // One key/value pair
+            
             let dict: OrderedDictionary = ["toto": "foo"]
             XCTAssertEqual(dict.description, #"["toto": "foo"]"#)
         }
         do {
-            // Two key/value pairs
+            
             let dict: OrderedDictionary = ["toto": "foo", "titi": "bar"]
             XCTAssertEqual(dict.description, #"["toto": "foo", "titi": "bar"]"#)
         }

@@ -62,7 +62,12 @@ struct GlassSurface<Content: View>: View {
                     .background(themeManager.surfacePrimary, in: shape)
                     .overlay {
                         if showsHighlight {
-                            GlassGlossOverlay(shape: shape, showsRim: true, style: nil)
+                            GlassGlossOverlay(
+                                shape: shape,
+                                showsRim: true,
+                                style: nil,
+                                hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
+                            )
                         }
                     }
             } else if #available(iOS 26.0, *) {
@@ -70,7 +75,12 @@ struct GlassSurface<Content: View>: View {
                     .glassEffect(nativeGlass, in: shape)
                     .overlay {
                         if showsHighlight {
-                            GlassGlossOverlay(shape: shape, showsRim: true, style: style)
+                            GlassGlossOverlay(
+                                shape: shape,
+                                showsRim: true,
+                                style: style,
+                                hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
+                            )
                         }
                     }
             } else {
@@ -86,7 +96,12 @@ struct GlassSurface<Content: View>: View {
                     }
                     .overlay {
                         if showsHighlight {
-                            GlassGlossOverlay(shape: shape, showsRim: true, style: style)
+                            GlassGlossOverlay(
+                                shape: shape,
+                                showsRim: true,
+                                style: style,
+                                hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
+                            )
                         }
                     }
             }
@@ -100,6 +115,7 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
     var showsRim: Bool = true
     var style: GlassStyle? = nil
     var rimOnly: Bool = false
+    var hdrHeadroom: Double? = nil
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -109,6 +125,12 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
 
     private var shadeColor: Color {
         colorScheme == .dark ? Color.black : Color(hex: "#24404F")
+    }
+
+    private func highlightWhite(_ opacity: Double) -> Color {
+        let base = Color.white.opacity(opacity)
+        guard let hdrHeadroom else { return base }
+        return HDRColor.boosted(base, headroom: hdrHeadroom)
     }
 
     var body: some View {
@@ -153,8 +175,8 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
         shape.fill(
             LinearGradient(
                 stops: [
-                    .init(color: Color.white.opacity(skin.sheen * intensity), location: 0),
-                    .init(color: Color.white.opacity(skin.sheen * 0.34 * intensity), location: 0.16),
+                    .init(color: highlightWhite(skin.sheen * intensity), location: 0),
+                    .init(color: highlightWhite(skin.sheen * 0.34 * intensity), location: 0.16),
                     .init(color: Color.clear, location: 0.40),
                     .init(color: Color.clear, location: 0.55),
                     .init(color: shadeColor.opacity(skin.shade * intensity), location: 1)
@@ -169,8 +191,8 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
         shape.fill(
             LinearGradient(
                 stops: [
-                    .init(color: Color.white.opacity(skin.specular * intensity), location: 0),
-                    .init(color: Color.white.opacity(skin.specular * 0.20 * intensity), location: 0.24),
+                    .init(color: highlightWhite(skin.specular * intensity), location: 0),
+                    .init(color: highlightWhite(skin.specular * 0.20 * intensity), location: 0.24),
                     .init(color: Color.clear, location: 0.54)
                 ],
                 startPoint: .topLeading,
@@ -359,7 +381,12 @@ struct ThemedGlassCardModifier: ViewModifier {
         content
             .background(cardBackground)
             .overlay {
-                GlassGlossOverlay(shape: shape, showsRim: true, style: style)
+                GlassGlossOverlay(
+                    shape: shape,
+                    showsRim: true,
+                    style: style,
+                    hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
+                )
             }
             .overlay {
                 if themeManager.useCustomBorder && style == nil {

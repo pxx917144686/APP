@@ -2,16 +2,16 @@ import XCTest
 import GRDB
 
 class SharedValueObservationTests: GRDBTestCase {
-    // Test passes if it compiles.
-    // See <https://github.com/groue/GRDB.swift/issues/1541>
+    
+    
     func testInitFromAnyDatabaseReader(reader: any DatabaseReader) {
         _ = ValueObservation
             .trackingConstantRegion { _ in }
             .shared(in: reader)
     }
     
-    // Test passes if it compiles.
-    // See <https://github.com/groue/GRDB.swift/issues/1541>
+    
+    
     func testInitFromAnyDatabaseWriter(writer: any DatabaseWriter) {
         _ = ValueObservation
             .trackingConstantRegion { _ in }
@@ -36,7 +36,7 @@ class SharedValueObservationTests: GRDBTestCase {
                 extent: .observationLifetime)
         XCTAssertEqual(log.flush(), [])
         
-        // We want to control when the shared observation is deallocated
+        
         withExtendedLifetime(sharedObservation) { sharedObservation in
             do {
                 let valueMutex: Mutex<Int?> = Mutex(nil)
@@ -65,7 +65,7 @@ class SharedValueObservationTests: GRDBTestCase {
             }
         }
         
-        // Deallocate the shared observation
+        
         sharedObservation = nil
         XCTAssertEqual(log.flush(), ["cancel"])
     }
@@ -88,7 +88,7 @@ class SharedValueObservationTests: GRDBTestCase {
                 extent: .observationLifetime)
         XCTAssertEqual(log.flush(), [])
         
-        // We want to control when the shared observation is deallocated
+        
         withExtendedLifetime(sharedObservation) { sharedObservation in
             do {
                 let value1Mutex: Mutex<Int?> = Mutex(nil)
@@ -113,7 +113,7 @@ class SharedValueObservationTests: GRDBTestCase {
             }
         }
         
-        // Deallocate the shared observation
+        
         sharedObservation = nil
         XCTAssertEqual(log.flush(), ["cancel"])
     }
@@ -168,7 +168,7 @@ class SharedValueObservationTests: GRDBTestCase {
                 extent: .whileObserved)
         XCTAssertEqual(log.flush(), [])
         
-        // We want to control when the shared observation is deallocated
+        
         withExtendedLifetime(sharedObservation) { sharedObservation in
             do {
                 let valueMutex: Mutex<Int?> = Mutex(nil)
@@ -197,7 +197,7 @@ class SharedValueObservationTests: GRDBTestCase {
             }
         }
         
-        // Deallocate the shared observation
+        
         sharedObservation = nil
         XCTAssertEqual(log.flush(), [])
     }
@@ -220,7 +220,7 @@ class SharedValueObservationTests: GRDBTestCase {
                 extent: .whileObserved)
         XCTAssertEqual(log.flush(), [])
         
-        // We want to control when the shared observation is deallocated
+        
         withExtendedLifetime(sharedObservation) { sharedObservation in
             let value1Mutex: Mutex<Int?> = Mutex(nil)
             let value2Mutex: Mutex<Int?> = Mutex(nil)
@@ -243,7 +243,7 @@ class SharedValueObservationTests: GRDBTestCase {
             XCTAssertEqual(log.flush(), ["cancel"])
         }
         
-        // Deallocate the shared observation
+        
         sharedObservation = nil
         XCTAssertEqual(log.flush(), [])
     }
@@ -266,9 +266,9 @@ class SharedValueObservationTests: GRDBTestCase {
                 extent: .observationLifetime)
         XCTAssertEqual(log.flush(), [])
         
-        // We want to control when the shared observation is deallocated
+        
         try withExtendedLifetime(sharedObservation) { sharedObservation in
-            // --- Start observation 1
+            
             let values1Mutex: Mutex<[Int]> = Mutex([])
             let exp1 = expectation(description: "")
             exp1.expectedFulfillmentCount = 2
@@ -287,7 +287,7 @@ class SharedValueObservationTests: GRDBTestCase {
                 "start", "fetch", "tracked region: player(*)", "value: 0",
                 "database did change", "fetch", "value: 1"])
             
-            // --- Start observation 2
+            
             let values2Mutex: Mutex<[Int]> = Mutex([])
             let exp2 = expectation(description: "")
             exp2.expectedFulfillmentCount = 2
@@ -305,11 +305,11 @@ class SharedValueObservationTests: GRDBTestCase {
             XCTAssertEqual(values2Mutex.load(), [1, 2])
             XCTAssertEqual(log.flush(), ["database did change", "fetch", "value: 2"])
             
-            // --- Stop observation 1
+            
             cancellable1.cancel()
             XCTAssertEqual(log.flush(), [])
             
-            // --- Start observation 3
+            
             let values3Mutex: Mutex<[Int]> = Mutex([])
             let exp3 = expectation(description: "")
             exp3.expectedFulfillmentCount = 2
@@ -328,16 +328,16 @@ class SharedValueObservationTests: GRDBTestCase {
             XCTAssertEqual(values3Mutex.load(), [2, 3])
             XCTAssertEqual(log.flush(), ["database did change", "fetch", "value: 3"])
             
-            // --- Stop observation 2
+            
             cancellable2.cancel()
             XCTAssertEqual(log.flush(), [])
             
-            // --- Stop observation 3
+            
             cancellable3.cancel()
             XCTAssertEqual(log.flush(), [])
         }
         
-        // --- Release shared observation
+        
         sharedObservation = nil
         XCTAssertEqual(log.flush(), ["cancel"])
     }
@@ -360,13 +360,13 @@ class SharedValueObservationTests: GRDBTestCase {
                 extent: .observationLifetime)
         XCTAssertEqual(log.flush(), [])
         
-        // ---
+        
         let exp = expectation(description: "")
         exp.expectedFulfillmentCount = 3
         let cancellable = sharedObservation!.start(
             onError: { XCTFail("Unexpected error \($0)") },
             onChange: { value in
-                // Early release
+                
                 sharedObservation = nil
                 
                 switch value {
@@ -388,7 +388,7 @@ class SharedValueObservationTests: GRDBTestCase {
         wait(for: [exp], timeout: 1)
         
         cancellable.cancel()
-        XCTAssertTrue(log.flush().contains("cancel")) // Ignore eventual notification of value: 3
+        XCTAssertTrue(log.flush().contains("cancel")) 
     }
     
 #if canImport(Combine)
@@ -402,7 +402,7 @@ class SharedValueObservationTests: GRDBTestCase {
         
         let publisher = ValueObservation
             .tracking(Table("player").fetchCount)
-            .shared(in: dbQueue) // default async
+            .shared(in: dbQueue) 
             .publisher()
         
         do {
@@ -441,9 +441,9 @@ class SharedValueObservationTests: GRDBTestCase {
                 extent: .whileObserved)
         XCTAssertEqual(log.flush(), [])
         
-        // We want to control when the shared observation is deallocated
+        
         try withExtendedLifetime(sharedObservation) { sharedObservation in
-            // --- Start observation 1
+            
             let values1Mutex: Mutex<[Int]> = Mutex([])
             let exp1 = expectation(description: "")
             exp1.expectedFulfillmentCount = 2
@@ -462,7 +462,7 @@ class SharedValueObservationTests: GRDBTestCase {
                 "start", "fetch", "tracked region: player(*)", "value: 0",
                 "database did change", "fetch", "value: 1"])
             
-            // --- Start observation 2
+            
             let values2Mutex: Mutex<[Int]> = Mutex([])
             let exp2 = expectation(description: "")
             exp2.expectedFulfillmentCount = 2
@@ -480,11 +480,11 @@ class SharedValueObservationTests: GRDBTestCase {
             XCTAssertEqual(values2Mutex.load(), [1, 2])
             XCTAssertEqual(log.flush(), ["database did change", "fetch", "value: 2"])
             
-            // --- Stop observation 1
+            
             cancellable1.cancel()
             XCTAssertEqual(log.flush(), [])
             
-            // --- Start observation 3
+            
             let values3Mutex: Mutex<[Int]> = Mutex([])
             let exp3 = expectation(description: "")
             exp3.expectedFulfillmentCount = 2
@@ -503,16 +503,16 @@ class SharedValueObservationTests: GRDBTestCase {
             XCTAssertEqual(values3Mutex.load(), [2, 3])
             XCTAssertEqual(log.flush(), ["database did change", "fetch", "value: 3"])
             
-            // --- Stop observation 2
+            
             cancellable2.cancel()
             XCTAssertEqual(log.flush(), [])
             
-            // --- Stop observation 3
+            
             cancellable3.cancel()
             XCTAssertEqual(log.flush(), ["cancel"])
         }
         
-        // --- Release shared observation
+        
         sharedObservation = nil
         XCTAssertEqual(log.flush(), [])
     }
@@ -535,9 +535,9 @@ class SharedValueObservationTests: GRDBTestCase {
                 extent: .observationLifetime)
         XCTAssertEqual(log.flush(), [])
         
-        // We want to control when the shared observation is deallocated
+        
         try withExtendedLifetime(sharedObservation) { sharedObservation in
-            // --- Start observation 1
+            
             let values1Mutex: Mutex<[Int]> = Mutex([])
             let exp1 = expectation(description: "")
             exp1.expectedFulfillmentCount = 2
@@ -556,7 +556,7 @@ class SharedValueObservationTests: GRDBTestCase {
                 "start", "fetch", "tracked region: player(*)", "value: 0",
                 "database did change", "fetch", "value: 1"])
             
-            // --- Start observation 2
+            
             let values2Mutex: Mutex<[Int]> = Mutex([])
             let exp2 = expectation(description: "")
             exp2.expectedFulfillmentCount = 2
@@ -574,11 +574,11 @@ class SharedValueObservationTests: GRDBTestCase {
             XCTAssertEqual(values2Mutex.load(), [1, 2])
             XCTAssertEqual(log.flush(), ["database did change", "fetch", "value: 2"])
             
-            // --- Stop observation 1
+            
             cancellable1.cancel()
             XCTAssertEqual(log.flush(), [])
             
-            // --- Start observation 3
+            
             let values3Mutex: Mutex<[Int]> = Mutex([])
             let exp3 = expectation(description: "")
             exp3.expectedFulfillmentCount = 2
@@ -597,16 +597,16 @@ class SharedValueObservationTests: GRDBTestCase {
             XCTAssertEqual(values3Mutex.load(), [2, 3])
             XCTAssertEqual(log.flush(), ["database did change", "fetch", "value: 3"])
             
-            // --- Stop observation 2
+            
             cancellable2.cancel()
             XCTAssertEqual(log.flush(), [])
             
-            // --- Stop observation 3
+            
             cancellable3.cancel()
             XCTAssertEqual(log.flush(), [])
         }
         
-        // --- Release shared observation
+        
         sharedObservation = nil
         XCTAssertEqual(log.flush(), ["cancel"])
     }
@@ -661,9 +661,9 @@ class SharedValueObservationTests: GRDBTestCase {
                 extent: .whileObserved)
         XCTAssertEqual(log.flush(), [])
         
-        // We want to control when the shared observation is deallocated
+        
         try withExtendedLifetime(sharedObservation) { sharedObservation in
-            // --- Start observation 1
+            
             let values1Mutex: Mutex<[Int]> = Mutex([])
             let exp1 = expectation(description: "")
             exp1.expectedFulfillmentCount = 2
@@ -682,7 +682,7 @@ class SharedValueObservationTests: GRDBTestCase {
                 "start", "fetch", "tracked region: player(*)", "value: 0",
                 "database did change", "fetch", "value: 1"])
             
-            // --- Start observation 2
+            
             let values2Mutex: Mutex<[Int]> = Mutex([])
             let exp2 = expectation(description: "")
             exp2.expectedFulfillmentCount = 2
@@ -700,11 +700,11 @@ class SharedValueObservationTests: GRDBTestCase {
             XCTAssertEqual(values2Mutex.load(), [1, 2])
             XCTAssertEqual(log.flush(), ["database did change", "fetch", "value: 2"])
             
-            // --- Stop observation 1
+            
             cancellable1.cancel()
             XCTAssertEqual(log.flush(), [])
             
-            // --- Start observation 3
+            
             let values3Mutex: Mutex<[Int]> = Mutex([])
             let exp3 = expectation(description: "")
             exp3.expectedFulfillmentCount = 2
@@ -723,16 +723,16 @@ class SharedValueObservationTests: GRDBTestCase {
             XCTAssertEqual(values3Mutex.load(), [2, 3])
             XCTAssertEqual(log.flush(), ["database did change", "fetch", "value: 3"])
             
-            // --- Stop observation 2
+            
             cancellable2.cancel()
             XCTAssertEqual(log.flush(), [])
             
-            // --- Stop observation 3
+            
             cancellable3.cancel()
             XCTAssertEqual(log.flush(), ["cancel"])
         }
         
-        // --- Release shared observation
+        
         sharedObservation = nil
         XCTAssertEqual(log.flush(), [])
     }
@@ -883,15 +883,15 @@ class SharedValueObservationTests: GRDBTestCase {
         }
     }
 
-    // Regression test: a client can be cancelled from another thread while
-    // the shared observation is notifying a fresh value.
-    //
-    // Notifying clients and cancelling clients must not happen under the
-    // same lock. Otherwise, a notification that waits for a resource held by
-    // the cancelling thread deadlocks. This happens in practice when a client
-    // feeds an AsyncThrowingStream: `yield` waits for the consumer task's
-    // status record lock, while `swift_task_cancel` holds that lock and runs
-    // the stream's `onTermination` handler, which cancels the client.
+    
+    
+    
+    
+    
+    
+    
+    
+    
     func test_cancellation_from_other_thread_during_value_notification() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -925,10 +925,10 @@ class SharedValueObservationTests: GRDBTestCase {
         XCTAssertEqual(cancellationDidCompleteMutex.load(), true)
     }
 
-    // Regression test: a client can be cancelled from another thread while
-    // the shared observation is notifying an error.
-    //
-    // See test_cancellation_from_other_thread_during_value_notification.
+    
+    
+    
+    
     func test_cancellation_from_other_thread_during_error_notification() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -972,8 +972,8 @@ class SharedValueObservationTests: GRDBTestCase {
         XCTAssertEqual(cancellationDidCompleteMutex.load(), true)
     }
 
-    // Regression test: a client cancelled from another thread is not
-    // notified of a value that is being notified to other clients.
+    
+    
     func test_no_value_notification_after_cancellation_from_other_thread() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -995,8 +995,8 @@ class SharedValueObservationTests: GRDBTestCase {
         let notificationDidStartSemaphore = DispatchSemaphore(value: 0)
         let cancellationDidCompleteSemaphore = DispatchSemaphore(value: 0)
         
-        // Client 1 blocks the notification of the second value until
-        // client 2 is cancelled.
+        
+        
         let cancellable1 = sharedObservation.start(
             onError: { XCTFail("Unexpected error \($0)") },
             onChange: { value in
@@ -1029,8 +1029,8 @@ class SharedValueObservationTests: GRDBTestCase {
         withExtendedLifetime(cancellable1) { }
     }
     
-    // Regression test: a client cancelled from another thread is not
-    // notified of an error that is being notified to other clients.
+    
+    
     func test_no_error_notification_after_cancellation_from_other_thread() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -1058,8 +1058,8 @@ class SharedValueObservationTests: GRDBTestCase {
         let notificationDidStartSemaphore = DispatchSemaphore(value: 0)
         let cancellationDidCompleteSemaphore = DispatchSemaphore(value: 0)
         
-        // Client 1 blocks the notification of the error until
-        // client 2 is cancelled.
+        
+        
         let cancellable1 = sharedObservation.start(
             onError: { _ in
                 notificationDidStartSemaphore.signal()
@@ -1090,8 +1090,8 @@ class SharedValueObservationTests: GRDBTestCase {
         withExtendedLifetime(cancellable1) { }
     }
     
-    // Regression test: a client cancelled before the last value is
-    // notified as its initial value is not notified.
+    
+    
     func test_no_initial_value_notification_after_cancellation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -1114,7 +1114,7 @@ class SharedValueObservationTests: GRDBTestCase {
             onChange: { _ in initialValueExp.fulfill() })
         wait(for: [initialValueExp], timeout: 5)
         
-        // Block the queue until client 2 is cancelled.
+        
         let cancellationDidCompleteSemaphore = DispatchSemaphore(value: 0)
         queue.async {
             _ = cancellationDidCompleteSemaphore.wait(timeout: .now() + 5)
@@ -1134,9 +1134,9 @@ class SharedValueObservationTests: GRDBTestCase {
         withExtendedLifetime(cancellable1) { }
     }
     
-    // Regression test: a shared observation that is restarted while the
-    // failed upstream observation is starting keeps on observing
-    // the database.
+    
+    
+    
     func test_restart_during_failed_start_whileObserved() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -1145,7 +1145,7 @@ class SharedValueObservationTests: GRDBTestCase {
             }
         }
         
-        // The first fetch fails
+        
         let fetchCountMutex = Mutex(0)
         let sharedObservation = ValueObservation
             .tracking { db -> Int in
@@ -1164,9 +1164,9 @@ class SharedValueObservationTests: GRDBTestCase {
         let value2Exp = expectation(description: "value")
         let cancellable1 = sharedObservation.start(
             onError: { _ in
-                // Restart the shared observation from the immediate
-                // error notification, before the failed upstream
-                // observation has returned its cancellable.
+                
+                
+                
                 let cancellable2 = sharedObservation.start(
                     onError: { XCTFail("Unexpected error \($0)") },
                     onChange: { value in
@@ -1187,8 +1187,8 @@ class SharedValueObservationTests: GRDBTestCase {
         withExtendedLifetime(cancellable2Mutex) { }
     }
     
-    // Regression test: the last value, notified as the initial value of a
-    // new client, is not notified after a fresher value.
+    
+    
     func test_initial_value_is_not_notified_after_fresher_value() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -1205,7 +1205,7 @@ class SharedValueObservationTests: GRDBTestCase {
                 scheduling: scheduler,
                 extent: .observationLifetime)
         
-        // Client 1 makes 0 the last value.
+        
         let values1Mutex: Mutex<[Int]> = Mutex([])
         let cancellable1 = sharedObservation.start(
             onError: { XCTFail("Unexpected error \($0)") },
@@ -1214,12 +1214,12 @@ class SharedValueObservationTests: GRDBTestCase {
         scheduler.runScheduledActions()
         XCTAssertEqual(values1Mutex.load(), [0])
         
-        // The fresh value 1 is scheduled, but not notified yet.
+        
         try dbQueue.write { try $0.execute(sql: "INSERT INTO player DEFAULT VALUES") }
         XCTAssertTrue(scheduler.waitForScheduledActions(count: 1))
         
-        // Client 2 starts. The last value 0 is scheduled as its initial
-        // value, after the fresh value 1.
+        
+        
         let values2Mutex: Mutex<[Int]> = Mutex([])
         let cancellable2 = sharedObservation.start(
             onError: { XCTFail("Unexpected error \($0)") },
@@ -1232,12 +1232,12 @@ class SharedValueObservationTests: GRDBTestCase {
         withExtendedLifetime((cancellable1, cancellable2)) { }
     }
     
-    /// Cancels `cancellable` from another thread, and returns whether the
-    /// cancellation completed before a timeout.
-    ///
-    /// Waiting for the other thread models a notification callback that
-    /// waits for a resource held by a thread that is cancelling the client.
-    /// A timeout reveals a deadlock, without hanging the test suite.
+    
+    
+    
+    
+    
+    
     private static func cancelFromOtherThreadAndWait(_ cancellable: AnyDatabaseCancellable?) -> Bool {
         let semaphore = DispatchSemaphore(value: 0)
         DispatchQueue.global().async {
@@ -1270,10 +1270,10 @@ private class Log: TextOutputStream {
 
 private struct TestError: Error { }
 
-/// A scheduler that runs scheduled actions on demand.
+
 private final class ManualScheduler: ValueObservationScheduler, @unchecked Sendable {
     private let condition = NSCondition()
-    private var actions: [@Sendable () -> Void] = [] // protected by condition
+    private var actions: [@Sendable () -> Void] = [] 
     
     func immediateInitialValue() -> Bool { false }
     
@@ -1284,8 +1284,8 @@ private final class ManualScheduler: ValueObservationScheduler, @unchecked Senda
         condition.unlock()
     }
     
-    /// Waits until `count` actions are scheduled, and returns whether
-    /// they were scheduled before a timeout.
+    
+    
     func waitForScheduledActions(count: Int) -> Bool {
         let deadline = Date(timeIntervalSinceNow: 5)
         condition.lock()
@@ -1296,7 +1296,7 @@ private final class ManualScheduler: ValueObservationScheduler, @unchecked Senda
         return true
     }
     
-    /// Runs scheduled actions, in order.
+    
     func runScheduledActions() {
         condition.lock()
         let actions = self.actions

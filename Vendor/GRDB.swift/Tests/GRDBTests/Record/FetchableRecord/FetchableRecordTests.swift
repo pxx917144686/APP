@@ -32,7 +32,7 @@ class FetchableRecordTests: GRDBTestCase {
                 record = try cursor.next()!
                 XCTAssertEqual(record.firstName, "Barbara")
                 XCTAssertEqual(record.lastName, "Gourde")
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             do {
                 let sql = "SELECT 'Arthur' AS firstName, 'Martin' AS lastName UNION ALL SELECT 'Barbara', 'Gourde'"
@@ -87,8 +87,8 @@ class FetchableRecordTests: GRDBTestCase {
                     _ = try cursor.next()
                     XCTFail()
                 } catch is DatabaseError {
-                    // Various SQLite and SQLCipher versions don't emit the same
-                    // error. What we care about is that there is an error.
+                    
+                    
                 }
             }
             do {

@@ -1,12 +1,12 @@
-//
-//  Archive+Reading.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 #if canImport(Android)
@@ -14,25 +14,25 @@ import Android
 #endif
 
 extension Archive {
-    /// Read a ZIP `Entry` from the receiver and write it to `url`.
-    ///
-    /// - Important: `url` is used as is. Unlike `FileManager.unzipItem(at:to:)`, this method doesn't check
-    ///              that `url` is located within a destination directory. Entry paths can contain `..` components
-    ///              or start with a path delimiter, and the file system follows symlinks in `url`, including
-    ///              symlinks that were extracted from the archive before. Callers that build `url` from
-    ///              `entry.path` have to validate the resulting location themselves.
-    ///
-    /// - Parameters:
-    ///   - entry: The ZIP `Entry` to read.
-    ///   - url: The destination file URL.
-    ///   - bufferSize: The maximum size of the read buffer and the decompression buffer (if needed).
-    ///   - skipCRC32: Optional flag to skip calculation of the CRC32 checksum to improve performance.
-    ///   - symlinksValidWithin: Any symlink target that resolves outside this URL is rejected for security reasons.
-    ///                          Defaults to the directory that contains the symlink.
-    ///                          Pass `.rootFS` to allow symlinks to point anywhere on the filesystem.
-    ///   - progress: A progress object that can be used to track or cancel the extract operation.
-    /// - Returns: The checksum of the processed content or 0 if the `skipCRC32` flag was set to `true`.
-    /// - Throws: An error if the destination file cannot be written or the entry contains malformed content.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public func extract(_ entry: Entry, to url: URL, bufferSize: Int = defaultReadChunkSize,
                         skipCRC32: Bool = false,
                         symlinksValidWithin: URL? = nil,
@@ -70,8 +70,8 @@ extension Archive {
             (linkPath, checksum) = try self.readSymbolicLinkDestination(of: entry, bufferSize: bufferSize,
                                                                         skipCRC32: skipCRC32, progress: progress)
 
-            // The link destination has to be resolved through the file system to account for
-            // symlinks created by preceding entries. (e.g. `a -> .` followed by `b -> a/..`)
+            
+            
             let parentURL = url.deletingLastPathComponent()
             let isContained = URL.isSymlinkDestination(linkPath, ofSymlinkIn: parentURL,
                                                        containedIn: symlinksValidWithin ?? parentURL)
@@ -84,16 +84,16 @@ extension Archive {
         return checksum
     }
 
-    /// Read a ZIP `Entry` from the receiver and forward its contents to a `Consumer` closure.
-    ///
-    /// - Parameters:
-    ///   - entry: The ZIP `Entry` to read.
-    ///   - bufferSize: The maximum size of the read buffer and the decompression buffer (if needed).
-    ///   - skipCRC32: Optional flag to skip calculation of the CRC32 checksum to improve performance.
-    ///   - progress: A progress object that can be used to track or cancel the extract operation.
-    ///   - consumer: A closure that consumes contents of `Entry` as `Data` chunks.
-    /// - Returns: The checksum of the processed content or 0 if the `skipCRC32` flag was set to `true`..
-    /// - Throws: An error if the destination file cannot be written or the entry contains malformed content.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public func extract(_ entry: Entry, bufferSize: Int = defaultReadChunkSize, skipCRC32: Bool = false,
                         progress: Progress? = nil, consumer: Consumer) throws -> CRC32 {
         guard bufferSize > 0 else {
@@ -127,12 +127,12 @@ extension Archive {
 
     func readSymbolicLinkDestination(of entry: Entry, bufferSize: Int, skipCRC32: Bool,
                                      progress: Progress? = nil) throws -> (String, CRC32) {
-        // The sizes of the entry can't be trusted. Collecting the destination stops at the size limit,
-        // so that a small compressed entry can't allocate an arbitrary amount of memory.
+        
+        
         let size = entry.readSize
         guard size <= maxSymbolicLinkDestinationSize else { throw ArchiveError.invalidEntryPath }
 
-        // The link destination of compressed symlinks can be delivered in multiple chunks.
+        
         var linkData = Data()
         let checksum = try self.extract(entry, bufferSize: bufferSize, skipCRC32: skipCRC32, progress: progress,
                                         consumer: { (data) in
@@ -142,7 +142,7 @@ extension Archive {
             linkData.append(data)
         })
         guard let linkPath = String(data: linkData, encoding: .utf8) else { throw ArchiveError.invalidEntryPath }
-        // A destination with a NUL byte can't be represented as a file system path.
+        
         guard linkPath.utf8.contains(0) == false else { throw ArchiveError.invalidEntryPath }
 
         return (linkPath, checksum)

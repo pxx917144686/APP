@@ -1,12 +1,12 @@
-//
-//  Data+Compression.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 
@@ -14,27 +14,27 @@ import Foundation
 import zlib
 #endif
 
-/// The compression method of an `Entry` in a ZIP `Archive`.
+
 public enum CompressionMethod: UInt16 {
-    /// Indicates that an `Entry` has no compression applied to its contents.
+    
     case none = 0
-    /// Indicates that contents of an `Entry` have been compressed with a zlib compatible Deflate algorithm.
+    
     case deflate = 8
 }
 
-/// An unsigned 32-Bit Integer representing a checksum.
+
 public typealias CRC32 = UInt32
-/// A custom handler that consumes a `Data` object containing partial entry data.
-/// - Parameters:
-///   - data: A chunk of `Data` to consume.
-/// - Throws: Can throw to indicate errors during data consumption.
+
+
+
+
 public typealias Consumer = (_ data: Data) throws -> Void
-/// A custom handler that receives a position and a size that can be used to provide data from an arbitrary source.
-/// - Parameters:
-///   - position: The current read position.
-///   - size: The size of the chunk to provide.
-/// - Returns: A chunk of `Data`.
-/// - Throws: Can throw to indicate errors in the data source.
+
+
+
+
+
+
 public typealias Provider = (_ position: Int64, _ size: Int) throws -> Data
 
 extension Data {
@@ -43,10 +43,10 @@ extension Data {
         case corruptedData
     }
 
-    /// Calculate the `CRC32` checksum of the receiver.
-    ///
-    /// - Parameter checksum: The starting seed.
-    /// - Returns: The checksum calculated from the bytes of the receiver and the starting seed.
+    
+    
+    
+    
     public func crc32(checksum: CRC32) -> CRC32 {
         #if canImport(zlib)
         return withUnsafeBytes { bufferPointer in
@@ -58,13 +58,13 @@ extension Data {
         #endif
     }
 
-    /// Compress the output of `provider` and pass it to `consumer`.
-    /// - Parameters:
-    ///   - size: The uncompressed size of the data to be compressed.
-    ///   - bufferSize: The maximum size of the compression buffer.
-    ///   - provider: A closure that accepts a position and a chunk size. Returns a `Data` chunk.
-    ///   - consumer: A closure that processes the result of the compress operation.
-    /// - Returns: The checksum of the processed content.
+    
+    
+    
+    
+    
+    
+    
     public static func compress(size: Int64, bufferSize: Int, provider: Provider, consumer: Consumer) throws -> CRC32 {
         #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
         return try self.process(operation: COMPRESSION_STREAM_ENCODE, size: size, bufferSize: bufferSize,
@@ -74,14 +74,14 @@ extension Data {
         #endif
     }
 
-    /// Decompress the output of `provider` and pass it to `consumer`.
-    /// - Parameters:
-    ///   - size: The compressed size of the data to be decompressed.
-    ///   - bufferSize: The maximum size of the decompression buffer.
-    ///   - skipCRC32: Optional flag to skip calculation of the CRC32 checksum to improve performance.
-    ///   - provider: A closure that accepts a position and a chunk size. Returns a `Data` chunk.
-    ///   - consumer: A closure that processes the result of the decompress operation.
-    /// - Returns: The checksum of the processed content.
+    
+    
+    
+    
+    
+    
+    
+    
     public static func decompress(size: Int64, bufferSize: Int, skipCRC32: Bool,
                                   provider: Provider, consumer: Consumer) throws -> CRC32 {
         #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
@@ -93,7 +93,7 @@ extension Data {
     }
 }
 
-// MARK: - Apple Platforms
+
 
 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
 import Compression
@@ -157,10 +157,10 @@ private extension compression_stream {
         return sourceData.count
     }
 
-    /// Returns the output that has been written to `buffer` and lets the receiver continue with an empty buffer.
-    ///
-    /// Consumers can keep the data they receive. Non-empty output therefore takes ownership of `buffer`
-    /// and the receiver continues with a newly allocated buffer of the same capacity.
+    
+    
+    
+    
     mutating func takeOutput(of buffer: inout UnsafeMutablePointer<UInt8>, capacity: Int) -> Data {
         let count = capacity - self.dst_size
         var output = Data()
@@ -175,7 +175,7 @@ private extension compression_stream {
     }
 }
 
-// MARK: - Linux
+
 
 #else
 import CZlib
@@ -240,17 +240,17 @@ extension Data {
         repeat {
             var chunk = try provider(position, bufferSize)
             position += Int64(chunk.count)
-            // The provider signalling EOF (empty chunk) before `inflate` reached
-            // `Z_STREAM_END` means the compressed stream is truncated or otherwise
-            // corrupted. Without this guard the outer loop skips the inner
-            // decompression block (which is where `result` is updated) and spins
-            // forever, since the loop exit condition `result != Z_STREAM_END`
-            // can never become false.
+            
+            
+            
+            
+            
+            
             guard chunk.count > 0 else {
                 throw CompressionError.corruptedData
             }
-            // `avail_in` has to describe the chunk we actually received. Setting it
-            // from `bufferSize` makes `inflate` read past a short chunk's contents.
+            
+            
             stream.avail_in = UInt32(chunk.count)
             try chunk.withUnsafeMutableBytes { (rawBufferPointer) in
                 if let baseAddress = rawBufferPointer.baseAddress, rawBufferPointer.count > 0 {
@@ -287,8 +287,8 @@ extension Data {
 
 #endif
 
-/// The lookup table used to calculate `CRC32` checksums when using the built-in
-/// CRC32 implementation.
+
+
 private let crcTable: [CRC32] = [
     0x00000000, 0x77073096, 0xee0e612c, 0x990951ba, 0x076dc419, 0x706af48f, 0xe963a535, 0x9e6495a3, 0x0edb8832,
     0x79dcb8a4, 0xe0d5e91e, 0x97d2d988, 0x09b64c2b, 0x7eb17cbd, 0xe7b82d07, 0x90bf1d91, 0x1db71064, 0x6ab020f2,
@@ -322,13 +322,13 @@ private let crcTable: [CRC32] = [
 
 extension Data {
 
-    /// Lookup table-based CRC32 implenetation that is used
-    /// if `zlib` isn't available.
-    /// - Parameter checksum: Running checksum or `0` for the initial run.
-    /// - Returns: The calculated checksum of the receiver.
+    
+    
+    
+    
     func builtInCRC32(checksum: CRC32) -> CRC32 {
-        // The typecast is necessary on 32-bit platforms because of
-        // https://bugs.swift.org/browse/SR-1774
+        
+        
         let mask = 0xffffffff as CRC32
         var result = checksum ^ mask
 #if swift(>=5.0)
@@ -364,10 +364,10 @@ extension Data {
 
 #if !swift(>=5.0)
 
-// Since Swift 5.0, `Data.withUnsafeBytes()` passes an `UnsafeRawBufferPointer` instead of an `UnsafePointer<UInt8>`
-// into `body`.
-// We provide a compatible method for targets that use Swift 4.x so that we can use the new version
-// across all language versions.
+
+
+
+
 
 extension Data {
     func withUnsafeBytes<T>(_ body: (UnsafeRawBufferPointer) throws -> T) rethrows -> T {

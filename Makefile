@@ -17,6 +17,17 @@ ipa:
 l10n:
 	@python3 Tools/l10n_audit.py
 
+order:
+	@python3 tools/gen_order_file.py --binary build/Build/Products/Release-iphoneos/APP.app/APP --out APP/launch.order
+
+order-verify:
+	@nm -n build/Build/Products/Release-iphoneos/APP.app/APP | grep -E "3APP3AppV|12ThemeManager|12SettingsView" | head -12
+
+orderfile-collect:
+	@tools/orderfile/collect.sh build
+
+orderfile-gen:
+	@tools/orderfile/collect.sh gen
 delta:
 	@test -n "$(OLD)" -a -n "$(NEW)" -a -n "$(FROM)" -a -n "$(TO)" || { echo "usage: make delta OLD=old.ipa NEW=new.ipa FROM=1.0 TO=1.1"; exit 1; }
 	@mkdir -p release

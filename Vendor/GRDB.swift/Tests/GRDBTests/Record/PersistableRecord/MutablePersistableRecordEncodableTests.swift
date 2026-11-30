@@ -4,7 +4,7 @@ import GRDB
 
 class MutablePersistableRecordEncodableTests: GRDBTestCase { }
 
-// MARK: - MutablePersistableRecord conformance derived from Encodable
+
 
 extension MutablePersistableRecordEncodableTests {
     
@@ -84,7 +84,7 @@ extension MutablePersistableRecordEncodableTests {
         }
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1565>
+    
     func testSingleValueContainer() throws {
         struct Struct: Encodable {
             let value: String
@@ -125,9 +125,9 @@ extension MutablePersistableRecordEncodableTests {
         }
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1565>
-    // Here we test that `EncodableRecord` takes precedence over `Encodable`
-    // when a record is encoded with a `SingleValueEncodingContainer`.
+    
+    
+    
     func testSingleValueContainerWithEncodableRecord() throws {
         struct Struct: Encodable, EncodableRecord {
             let value: String
@@ -176,7 +176,7 @@ extension MutablePersistableRecordEncodableTests {
     }
 }
 
-// MARK: - Different kinds of single-value properties
+
 
 extension MutablePersistableRecordEncodableTests {
     
@@ -316,11 +316,11 @@ extension MutablePersistableRecordEncodableTests {
     }
     
     func testEncodableRawRepresentableProperty() throws {
-        // This test is somewhat redundant with testSingleValueEncodableProperty,
-        // since a RawRepresentable enum is a "single-value" Encodable.
-        //
-        // But with an explicit test for enums, we are sure that enums, widely
-        // used, are supported.
+        
+        
+        
+        
+        
         enum Value : String, Encodable {
             case foo, bar
         }
@@ -361,10 +361,10 @@ extension MutablePersistableRecordEncodableTests {
     }
     
     func testDatabaseValueConvertibleProperty() throws {
-        // This test makes sure that Date, for example, can be stored as a String.
-        //
-        // Without this preference for databaseValue over encode(to:),
-        // Date would encode as a double.
+        
+        
+        
+        
         struct Value : Encodable, DatabaseValueConvertible {
             let string: String
             
@@ -377,7 +377,7 @@ extension MutablePersistableRecordEncodableTests {
                 try container.encode(string + " (Encodable)")
             }
             
-            // DatabaseValueConvertible adoption
+            
             
             var databaseValue: DatabaseValue {
                 (string + " (DatabaseValueConvertible)").databaseValue
@@ -424,7 +424,7 @@ extension MutablePersistableRecordEncodableTests {
     }
 }
 
-// MARK: - Foundation Codable Types
+
 
 extension MutablePersistableRecordEncodableTests {
     
@@ -445,9 +445,9 @@ extension MutablePersistableRecordEncodableTests {
             
             let dbValue = try DatabaseValue.fetchOne(db, sql: "SELECT date FROM t1")!
             
-            // Date has a default Encodable implementation which encodes a Double.
-            // We expect here a String, because DatabaseValueConvertible has
-            // precedence over Encodable.
+            
+            
+            
             XCTAssert(dbValue.storage.value is String)
             
             let fetchedDate = Date.fromDatabaseValue(dbValue)!
@@ -656,7 +656,7 @@ extension MutablePersistableRecordEncodableTests {
     }
 }
 
-// MARK: - User Infos & Coding Keys
+
 
 private let testKeyRoot = CodingUserInfoKey(rawValue: "test1")!
 private let testKeyNested = CodingUserInfoKey(rawValue: "test2")!
@@ -772,7 +772,7 @@ extension MutablePersistableRecordEncodableTests {
         }
     }
     
-    // Used as a reference
+    
     func testFoundationBehavior() throws {
         do {
             let record = Record(
@@ -930,7 +930,7 @@ extension MutablePersistableRecordEncodableTests {
                 return
             }
 
-            // Check the nested model contains the expected values of first and last name
+            
             XCTAssertEqual(nestedModel.firstName, "Bob")
             XCTAssertEqual(nestedModel.lastName, "Dylan")
         }

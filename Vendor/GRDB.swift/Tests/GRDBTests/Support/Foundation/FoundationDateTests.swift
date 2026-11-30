@@ -36,7 +36,7 @@ class FoundationDateTests : GRDBTestCase {
             
             do {
                 let date = try Date.fetchOne(db, sql: "SELECT creationDate FROM dates")!
-                // All components must be preserved, but nanosecond since ISO-8601 stores milliseconds.
+                
                 XCTAssertEqual(calendar.component(.year, from: date), dateComponents.year)
                 XCTAssertEqual(calendar.component(.month, from: date), dateComponents.month)
                 XCTAssertEqual(calendar.component(.day, from: date), dateComponents.day)
@@ -85,7 +85,7 @@ class FoundationDateTests : GRDBTestCase {
     }
     
     func testDateFromJulianDayNumber() throws {
-        // 00:30:00.0 UT January 1, 2013 according to https://en.wikipedia.org/wiki/Julian_day
+        
         let jdn = 2_456_293.520833
         guard let date = Date(julianDay: jdn) else {
             XCTFail()
@@ -97,8 +97,8 @@ class FoundationDateTests : GRDBTestCase {
         XCTAssertEqual(calendar.component(.month, from: date), 1)
         XCTAssertEqual(calendar.component(.day, from: date), 1)
         XCTAssertEqual(calendar.component(.hour, from: date), 0)
-        XCTAssertEqual(calendar.component(.minute, from: date), 29) // actual SQLite result
-        XCTAssertEqual(calendar.component(.second, from: date), 59) // actual SQLite result
+        XCTAssertEqual(calendar.component(.minute, from: date), 29) 
+        XCTAssertEqual(calendar.component(.second, from: date), 59) 
     }
     
     func testDateAcceptsFormatYMD() throws {
@@ -211,7 +211,7 @@ class FoundationDateTests : GRDBTestCase {
             XCTAssertEqual(calendar.component(.hour, from: date), 1)
             XCTAssertEqual(calendar.component(.minute, from: date), 2)
             XCTAssertEqual(calendar.component(.second, from: date), 3)
-            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  // We actually get 4_000_008. Some precision is lost during the DateComponents -> Date conversion. Not a big deal.
+            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  
         }
     }
 
@@ -230,7 +230,7 @@ class FoundationDateTests : GRDBTestCase {
             XCTAssertEqual(calendar.component(.hour, from: date), 23)
             XCTAssertEqual(calendar.component(.minute, from: date), 47)
             XCTAssertEqual(calendar.component(.second, from: date), 3)
-            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  // We actually get 4_000_008. Some precision is lost during the DateComponents -> Date conversion. Not a big deal.
+            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  
         }
     }
 
@@ -310,12 +310,12 @@ class FoundationDateTests : GRDBTestCase {
             XCTAssertEqual(calendar.component(.hour, from: date), 1)
             XCTAssertEqual(calendar.component(.minute, from: date), 2)
             XCTAssertEqual(calendar.component(.second, from: date), 3)
-            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  // We actually get 4_000_008. Some precision is lost during the DateComponents -> Date conversion. Not a big deal.
+            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  
         }
     }
     
     func testJulianDaySQLFunction() throws {
-        // 00:30:00.0 UT January 1, 2013 according to https://en.wikipedia.org/wiki/Julian_day
+        
         let jdn = 2_456_293.520833
         guard let date = Date(julianDay: jdn) else {
             XCTFail()
@@ -364,7 +364,7 @@ class FoundationDateTests : GRDBTestCase {
     }
     
     func testDateTimeSQLFunction() throws {
-        // 00:30:00.0 UT January 1, 2013 according to https://en.wikipedia.org/wiki/Julian_day
+        
         let jdn = 2_456_293.520833
         guard let date = Date(julianDay: jdn) else {
             XCTFail()

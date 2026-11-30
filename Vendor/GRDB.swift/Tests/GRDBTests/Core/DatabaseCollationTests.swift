@@ -21,8 +21,8 @@ class DatabaseCollationTests: GRDBTestCase {
                 INSERT INTO strings VALUES (11, x'42FF'); -- Invalid UTF8 "B�"
                 """)
             
-            // Note that "B�" is always last. We can observe that SQLite
-            // does not invoke the collation for invalid UTF8 strings.
+            
+            
             XCTAssertEqual(
                 try Int.fetchAll(db, sql: "SELECT id FROM strings ORDER BY name COLLATE \(DatabaseCollation.unicodeCompare.name), id"),
                 [10,9,1,3,2,6,7,4,8,5,11])

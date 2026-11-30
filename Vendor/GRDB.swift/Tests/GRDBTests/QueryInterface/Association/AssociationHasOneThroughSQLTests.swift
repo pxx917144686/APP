@@ -1,11 +1,11 @@
 import XCTest
 import GRDB
 
-/// Test SQL generation
+
 
 class AssociationHasOneThroughSQLTests: GRDBTestCase {
     
-    // MARK: - Two Steps
+    
     
     func testBelongsToBelongsTo() throws {
         struct A: TableRecord, EncodableRecord {
@@ -408,7 +408,7 @@ class AssociationHasOneThroughSQLTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Three Steps
+    
     
     func testBelongsToBelongsToBelongsTo() throws {
         struct A: TableRecord, EncodableRecord {
@@ -1684,7 +1684,7 @@ class AssociationHasOneThroughSQLTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Four Steps
+    
     
     func testBelongsToBelongsToBelongsToBelongsTo() throws {
         struct A: TableRecord, EncodableRecord {

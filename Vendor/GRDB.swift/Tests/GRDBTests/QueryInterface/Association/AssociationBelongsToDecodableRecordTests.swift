@@ -61,7 +61,7 @@ private extension QueryInterfaceRequest<Player> {
     }
 }
 
-/// Test support for Decodable records
+
 class AssociationBelongsToDecodableRecordTests: GRDBTestCase {
     
     override func setup(_ dbWriter: some DatabaseWriter) throws {

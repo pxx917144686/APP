@@ -1,21 +1,21 @@
-//
-//  Data+Serialization.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 #if canImport(Android)
 import Android
 #endif
 
-// The Swift Android SDK imports `FILE` as opaque; everywhere else
-// (including Windows MSVC, where it's `_iobuf`) it's a typed struct so
-// we can take a typed pointer.
+
+
+
 #if os(Android)
 public typealias FILEPointer = OpaquePointer
 #else
@@ -68,7 +68,7 @@ extension Data {
             let remainingSize = size - bytesRead
             chunkSize = remainingSize < chunkSize ? Int(remainingSize) : chunkSize
             let data = try provider(bytesRead, chunkSize)
-            // `size` can't be trusted. Stop when the provider runs dry before `size` is reached.
+            
             guard data.isEmpty == false else { throw DataError.unreadableFile }
             try consumer(data)
             if !skipCRC32 {

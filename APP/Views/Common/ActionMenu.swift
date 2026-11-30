@@ -51,6 +51,7 @@ struct ActionMenuOverlay: View {
     let onDismiss: () -> Void
 
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.colorScheme) private var colorScheme
     @State private var shown = false
 
     var body: some View {
@@ -115,13 +116,15 @@ struct ActionMenuOverlay: View {
             RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
                 .fill(ThemeMaterial.shapeStyle(themeManager.glassStyle))
         )
-        .overlay(
+        .overlay {
+            let shape = RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
             GlassGlossOverlay(
-                shape: RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous),
+                shape: shape,
                 intensity: 0.8,
-                style: themeManager.glassStyle
+                style: themeManager.glassStyle,
+                hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
             )
-        )
+        }
         .shadow(
             color: Color.black.opacity(themeManager.glassStyle?.shadowOpacity ?? 0.14),
             radius: themeManager.glassStyle?.shadowRadius ?? 18,

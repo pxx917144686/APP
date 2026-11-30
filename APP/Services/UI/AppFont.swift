@@ -53,6 +53,7 @@ enum AppFontFamily: String, CaseIterable, Identifiable {
 
     var displayName: String { titleKey.localized }
 
+    @MainActor
     var hasNativeFont: Bool {
         AppFontResolver.hasNativeFont(self)
     }
@@ -68,6 +69,7 @@ enum AppFontFamily: String, CaseIterable, Identifiable {
     }
 }
 
+@MainActor
 enum AppFontResolver {
     static var activeFamily: AppFontFamily = {
         guard let raw = UserDefaults.standard.string(forKey: "APP.fontFamily"),
@@ -330,6 +332,7 @@ extension Font {
                                     size: metrics.size, weight: metrics.weight)
     }
 
+    @MainActor
     static func appPreview(_ family: AppFontFamily, size: CGFloat, weight: Font.Weight = .regular) -> Font {
         AppFontResolver.font(for: family, size: size, weight: weight)
     }

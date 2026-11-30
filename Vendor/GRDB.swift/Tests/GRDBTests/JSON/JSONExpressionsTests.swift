@@ -2,12 +2,12 @@ import XCTest
 import GRDB
 
 final class JSONExpressionsTests: GRDBTestCase {
-    /// The SQL function used to build JSON expressions
+    
     private let jsonFunction = (Database.sqliteLibVersionNumber >= 3045000) ? "JSONB" : "JSON"
     
     func test_Database_json() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -42,7 +42,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonb() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -75,7 +75,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_asJSON() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -136,7 +136,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonArray() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -167,7 +167,7 @@ final class JSONExpressionsTests: GRDBTestCase {
                 JSON_ARRAY(1, 2, '3', 4)
                 """)
             
-            // Note: this JSON(JSON_EXTRACT(...)) is useful, when the extracted value is a string that contains JSON
+            
             try assertEqualSQL(db, player
                 .select(
                     Database.jsonArray([
@@ -191,7 +191,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonArray_from_SQLJSONExpressible() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -210,7 +210,7 @@ final class JSONExpressionsTests: GRDBTestCase {
             let nameColumn = Column("name")
             let infoColumn = JSONColumn("info")
             
-            // Note: this JSON(JSON_EXTRACT(...)) is useful, when the extracted value is a string that contains JSON
+            
             try assertEqualSQL(db, player
                 .select(
                     Database.jsonArray([
@@ -312,7 +312,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbArray() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -338,7 +338,7 @@ final class JSONExpressionsTests: GRDBTestCase {
                 JSONB_ARRAY(1, 2, '3', 4)
                 """)
             
-            // Note: this JSON(JSON_EXTRACT(...)) is useful, when the extracted value is a string that contains JSON
+            
             try assertEqualSQL(db, player
                 .select(
                     Database.jsonbArray([
@@ -365,7 +365,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbArray_from_SQLJSONExpressible() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -379,7 +379,7 @@ final class JSONExpressionsTests: GRDBTestCase {
             let nameColumn = Column("name")
             let infoColumn = JSONColumn("info")
             
-            // Note: this JSON(JSON_EXTRACT(...)) is useful, when the extracted value is a string that contains JSON
+            
             try assertEqualSQL(db, player
                 .select(
                     Database.jsonbArray([
@@ -484,7 +484,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonArrayLength() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -519,7 +519,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonArrayLength_atPath() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -562,7 +562,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonErrorPosition() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3042000 else {
             throw XCTSkip("JSON_ERROR_JSON is not available")
         }
@@ -595,7 +595,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonExtract_atPath() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -638,7 +638,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonExtract_atPaths() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -673,7 +673,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbExtract_atPath() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -714,7 +714,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbExtract_atPaths() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -747,7 +747,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonInsert() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -802,7 +802,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbInsert() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -863,7 +863,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonReplace() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -918,7 +918,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbReplace() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -979,7 +979,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonSet() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -1034,7 +1034,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbSet() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -1095,7 +1095,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonObject_from_Dictionary() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -1198,7 +1198,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonObject_from_Array() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -1217,7 +1217,7 @@ final class JSONExpressionsTests: GRDBTestCase {
             let nameColumn = Column("name")
             let infoColumn = JSONColumn("info")
             
-            // Ordered Array
+            
             
             try assertEqualSQL(
                 db,
@@ -1281,7 +1281,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonObject_from_KeyValuePairs() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -1300,7 +1300,7 @@ final class JSONExpressionsTests: GRDBTestCase {
             let nameColumn = Column("name")
             let infoColumn = JSONColumn("info")
             
-            // Ordered Array
+            
             
             try assertEqualSQL(
                 db,
@@ -1364,7 +1364,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbObject_from_Dictionary() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -1501,7 +1501,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbObject_from_Array() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -1515,7 +1515,7 @@ final class JSONExpressionsTests: GRDBTestCase {
             let nameColumn = Column("name")
             let infoColumn = JSONColumn("info")
             
-            // Ordered Array
+            
             
             try assertEqualSQL(
                 db,
@@ -1611,7 +1611,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbObject_from_KeyValuePairs() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -1625,7 +1625,7 @@ final class JSONExpressionsTests: GRDBTestCase {
             let nameColumn = Column("name")
             let infoColumn = JSONColumn("info")
             
-            // Ordered Array
+            
             
             try assertEqualSQL(
                 db,
@@ -1721,7 +1721,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonPatch() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -1764,7 +1764,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbPatch() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -1805,7 +1805,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonRemove_atPath() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -1848,7 +1848,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonRemove_atPaths() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -1883,7 +1883,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbRemove_atPath() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -1924,7 +1924,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbRemove_atPaths() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -1957,7 +1957,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonType() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -1992,7 +1992,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonType_atPath() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -2035,7 +2035,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonIsValid() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -2070,7 +2070,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonIsValid_options() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSON_VALID options are not available")
         }
@@ -2104,7 +2104,7 @@ final class JSONExpressionsTests: GRDBTestCase {
 
     func test_Database_jsonQuote() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -2151,7 +2151,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonGroupArray() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -2182,7 +2182,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonGroupArray_from_JSON() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -2210,7 +2210,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonGroupArray_from_JSONB() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -2236,7 +2236,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonGroupArray_filter() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -2267,7 +2267,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonGroupArray_order() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3044000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -2304,7 +2304,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbGroupArray() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -2333,7 +2333,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbGroupArray_filter() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -2362,7 +2362,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbGroupArray_order() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -2399,7 +2399,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonGroupObject() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -2426,7 +2426,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonGroupObject_filter() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -2453,7 +2453,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbGroupObject() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -2478,7 +2478,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_Database_jsonbGroupObject_filter() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -2503,7 +2503,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_JSON_index_and_generated_columns() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3038000 else {
             throw XCTSkip("JSON support is not available")
         }
@@ -2563,7 +2563,7 @@ final class JSONExpressionsTests: GRDBTestCase {
     
     func test_JSONB_index_and_generated_columns() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3045000 else {
             throw XCTSkip("JSONB is not available")
         }
@@ -2618,47 +2618,47 @@ final class JSONExpressionsTests: GRDBTestCase {
 #endif
     }
     
-// TODO: Enable when those apis are ready.
-//     func test_ColumnAssignment() throws {
-// #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-//         // Prevent SQLCipher failures
-//         guard Database.sqliteLibVersionNumber >= 3038000 else {
-//             throw XCTSkip("JSON support is not available")
-//         }
-// #else
-//         guard #available(iOS 16, tvOS 17, watchOS 9, *) else {
-//             throw XCTSkip("JSON support is not available")
-//         }
-// #endif
-//
-//         try makeDatabaseQueue().inDatabase { db in
-//             try db.create(table: "player") { t in
-//                 t.column("name", .text)
-//                 t.column("info", .jsonText)
-//             }
-//
-//             struct Player: TableRecord { }
-//
-//             try Player.updateAll(db, [
-//                 JSONColumn("info").jsonPatch(with: Database.jsonObject(["city": "Paris"]))
-//             ])
-//             XCTAssertEqual(lastSQLQuery, """
-//                 UPDATE "player" SET "info" = JSON_PATCH("info", JSON_OBJECT('city', 'Paris'))
-//                 """)
-//
-//             try Player.updateAll(db, [
-//                 JSONColumn("info").jsonRemove(atPath: "$.country")
-//             ])
-//             XCTAssertEqual(lastSQLQuery, """
-//                 UPDATE "player" SET "info" = JSON_REMOVE("info", '$.country')
-//                 """)
-//
-//             try Player.updateAll(db, [
-//                 JSONColumn("info").jsonRemove(atPaths: ["$.country", "$.city"])
-//             ])
-//             XCTAssertEqual(lastSQLQuery, """
-//                 UPDATE "player" SET "info" = JSON_REMOVE("info", '$.country', '$.city')
-//                 """)
-//         }
-//     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

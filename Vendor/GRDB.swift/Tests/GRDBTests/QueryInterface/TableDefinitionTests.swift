@@ -6,7 +6,7 @@ class TableDefinitionTests: GRDBTestCase {
     func testCreateTable() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Simple table creation
+            
             try db.create(table: "test") { t in
                 t.primaryKey("id", .integer)
                 t.column("name", .text)
@@ -88,7 +88,7 @@ class TableDefinitionTests: GRDBTestCase {
     func testColumnLiteral() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Simple table creation
+            
             try db.create(table: "test") { t in
                 t.column(sql: "a TEXT")
                 t.column(literal: "b TEXT DEFAULT \("O'Brien")")
@@ -103,7 +103,7 @@ class TableDefinitionTests: GRDBTestCase {
     func testUntypedColumn() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Simple table creation
+            
             try db.create(table: "test") { t in
                 t.column("a")
                 t.column("b")
@@ -156,7 +156,7 @@ class TableDefinitionTests: GRDBTestCase {
         }
         try dbQueue.inTransaction { db in
             try db.create(table: "test") { t in
-                // legacy api
+                
                 t.column("id", .integer).primaryKey(autoincrement: true)
             }
             assertEqualSQL(lastSQLQuery!, """
@@ -206,7 +206,7 @@ class TableDefinitionTests: GRDBTestCase {
         }
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/issues/838
+    
     func testColumnIndexedInheritsIfNotExistsFlag() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -263,7 +263,7 @@ class TableDefinitionTests: GRDBTestCase {
                 )
                 """)
 
-            // Sanity check
+            
             try db.execute(sql: "INSERT INTO test (a, b, c) VALUES (1, 0, 1)")
             do {
                 try db.execute(sql: "INSERT INTO test (a, b, c) VALUES (0, 0, 1)")
@@ -293,7 +293,7 @@ class TableDefinitionTests: GRDBTestCase {
                 )
                 """)
 
-            // Sanity check
+            
             try db.execute(sql: "INSERT INTO test DEFAULT VALUES")
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT a FROM test")!, 1)
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT c FROM test")!, "'fooéı👨👨🏿🇫🇷🇨🇮'")
@@ -399,7 +399,7 @@ class TableDefinitionTests: GRDBTestCase {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
             try db.create(table: "test") { t in
-                // Legacy api
+                
                 t.primaryKey(["a", "b"])
                 t.column("a", .text)
                 t.column("b", .text)
@@ -435,7 +435,7 @@ class TableDefinitionTests: GRDBTestCase {
         }
         try dbQueue.inTransaction { db in
             try db.create(table: "test") { t in
-                // Legacy api
+                
                 t.primaryKey(["a", "b"], onConflict: .fail)
                 t.column("a", .text)
                 t.column("b", .text)
@@ -535,7 +535,7 @@ class TableDefinitionTests: GRDBTestCase {
                 )
                 """)
             
-            // Sanity check
+            
             try db.execute(sql: "INSERT INTO test (a, b) VALUES (1, 0)")
             do {
                 try db.execute(sql: "INSERT INTO test (a, b) VALUES (5, 5)")
@@ -550,7 +550,7 @@ class TableDefinitionTests: GRDBTestCase {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "test") { t in
-                // Deprecated because this does not what the user means!
+                
                 t.check("a < b")
                 t.column("a", .integer)
                 t.column("b", .integer)
@@ -563,7 +563,7 @@ class TableDefinitionTests: GRDBTestCase {
                 )
                 """)
             
-            // Sanity check: insert should fail because the 'a < b' string is false for SQLite
+            
             do {
                 try db.execute(sql: "INSERT INTO test (a, b) VALUES (0, 1)")
                 XCTFail()
@@ -575,7 +575,7 @@ class TableDefinitionTests: GRDBTestCase {
     func testConstraintLiteral() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Simple table creation
+            
             try db.create(table: "test") { t in
                 t.constraint(sql: "CHECK (a + b < 10)")
                 t.constraint(sql: "CHECK (a + b < \(20))")
@@ -609,7 +609,7 @@ class TableDefinitionTests: GRDBTestCase {
                 """)
 
             try db.create(table: "test2_legacy") { t in
-                // Legacy api
+                
                 t.column("id", .integer)
                 t.column("id2", .integer).references("test2_legacy")
                 t.primaryKey(["id"])
@@ -957,7 +957,7 @@ class TableDefinitionTests: GRDBTestCase {
             try db.create(index: "test_on_a_nocase", on: "test", expressions: [Column("a").collating(.nocase)], options: [.unique, .ifNotExists])
             assertEqualSQL(lastSQLQuery!, "CREATE UNIQUE INDEX IF NOT EXISTS \"test_on_a_nocase\" ON \"test\"(\"a\" COLLATE NOCASE)")
 
-            // Sanity check
+            
             XCTAssertEqual(try Set(db.indexes(on: "test").map(\.name)), ["test_on_a", "test_on_a_b", "test_on_a_b_2", "test_on_a_nocase"])
         }
     }
@@ -980,7 +980,7 @@ class TableDefinitionTests: GRDBTestCase {
             try db.create(indexOn: "test", columns: ["b"], options: [.unique, .ifNotExists])
             assertEqualSQL(lastSQLQuery!, "CREATE UNIQUE INDEX IF NOT EXISTS \"index_test_on_b\" ON \"test\"(\"b\")")
             
-            // Sanity check
+            
             XCTAssertEqual(try Set(db.indexes(on: "test").map(\.name)), ["index_test_on_a", "index_test_on_a_b", "index_test_on_b"])
         }
     }
@@ -1000,7 +1000,7 @@ class TableDefinitionTests: GRDBTestCase {
             try db.create(index: "test_on_a_plus_b", on: "test", expressions: [Column("a") + Column("b")], options: [.unique, .ifNotExists], condition: Column("a") == 1)
             assertEqualSQL(lastSQLQuery!, "CREATE UNIQUE INDEX IF NOT EXISTS \"test_on_a_plus_b\" ON \"test\"(\"a\" + \"b\") WHERE \"a\" = 1")
             
-            // Sanity check
+            
             XCTAssertEqual(try Set(db.indexes(on: "test").map(\.name)), ["test_on_a_b"])
         }
     }
@@ -1017,7 +1017,7 @@ class TableDefinitionTests: GRDBTestCase {
             try db.drop(index: "test_on_name")
             assertEqualSQL(lastSQLQuery!, "DROP INDEX \"test_on_name\"")
             
-            // Sanity check
+            
             XCTAssertTrue(try db.indexes(on: "test").isEmpty)
         }
     }
@@ -1037,32 +1037,32 @@ class TableDefinitionTests: GRDBTestCase {
             try db.create(indexOn: "test", columns: ["c"])
             try db.create(indexOn: "test", columns: ["c", "d"])
             
-            // Custom name
+            
             try db.drop(indexOn: "test", columns: ["a"])
             assertEqualSQL(lastSQLQuery!, "DROP INDEX \"custom_name_a\"")
             
-            // Custom name, case insensitivity
+            
             try db.drop(indexOn: "TEST", columns: ["A", "B"])
             assertEqualSQL(lastSQLQuery!, "DROP INDEX \"custom_name_b\"")
             
-            // Default name
+            
             try db.drop(indexOn: "test", columns: ["c"])
             assertEqualSQL(lastSQLQuery!, "DROP INDEX \"index_test_on_c\"")
             
-            // Default name, case insensitivity
+            
             try db.drop(indexOn: "TEST", columns: ["C", "D"])
             assertEqualSQL(lastSQLQuery!, "DROP INDEX \"index_test_on_c_d\"")
             
-            // Non existing index: no error
+            
             try db.drop(indexOn: "test", columns: ["a", "b", "c", "d"])
             
-            // Non existing table: error
+            
             do {
                 try db.drop(indexOn: "missing", columns: ["a"])
                 XCTFail("Expected error")
             } catch { }
 
-            // Sanity check
+            
             XCTAssertTrue(try db.indexes(on: "test").isEmpty)
         }
     }

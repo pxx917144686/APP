@@ -2,8 +2,8 @@ import XCTest
 import GRDB
 
 class DatabaseRegionObservationTests: GRDBTestCase {
-    // Test passes if it compiles.
-    // See <https://github.com/groue/GRDB.swift/issues/1541>
+    
+    
     #if canImport(Combine)
     func testAnyDatabaseWriter(writer: any DatabaseWriter) throws {
         let observation = DatabaseRegionObservation(tracking: .fullDatabase)
@@ -192,7 +192,7 @@ class DatabaseRegionObservationTests: GRDBTestCase {
                 }
             }
         }
-        // not notified
+        
         try dbQueue.write { db in
             try db.execute(sql: "INSERT INTO t (id, name) VALUES (3, 'baz')")
         }
@@ -226,7 +226,7 @@ class DatabaseRegionObservationTests: GRDBTestCase {
             try dbQueue.write { db in
                 try db.execute(sql: "INSERT INTO t (id, name) VALUES (1, 'foo')")
             }
-            // not notified
+            
             try dbQueue.write { db in
                 try db.execute(sql: "INSERT INTO t (id, name) VALUES (2, 'bar')")
             }
@@ -257,14 +257,14 @@ class DatabaseRegionObservationTests: GRDBTestCase {
             })
         
         try withExtendedLifetime(cancellable) {
-            // Change performed from external connection is not detected...
+            
             let dbQueue2 = try makeDatabaseQueue(filename: "test.sqlite")
             try dbQueue2.write { db in
                 try db.execute(sql: "INSERT INTO test (a) VALUES (1)")
             }
             wait(for: [undetectedExpectation], timeout: 2)
             
-            // ... until we perform an explicit change notification
+            
             try dbQueue1.write { db in
                 try db.notifyChanges(in: Table("test"))
             }
@@ -272,46 +272,46 @@ class DatabaseRegionObservationTests: GRDBTestCase {
         }
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/issues/514
-    // TODO: uncomment and make this test pass.
-    // Well, actually, selecting only the rowid has SQLite authorizer advertise
-    // that we select the whole table. This creates undesired database
-    // observation notifications.
-//    func testIssue514() throws {
-//        let dbQueue = try makeDatabaseQueue()
-//        try dbQueue.write { db in
-//            try db.create(table: "gallery") { t in
-//                t.primaryKey("id", .integer)
-//                t.column("status", .integer)
-//            }
-//        }
-//
-//        struct Gallery: TableRecord { }
-//        let observation = DatabaseRegionObservation(tracking: Gallery.select(Column("id")))
-//
-//        var notificationCount = 0
-//        let cancellable = observation.start(
-//            in: dbQueue,
-//            onError: { XCTFail("Unexpected error: \($0)") },
-//            onChange: { _ in
-//                notificationCount += 1
-//            })
-//
-//        try withExtendedLifetime(cancellable) {
-//            try dbQueue.write { db in
-//                try db.execute(sql: "INSERT INTO gallery (id, status) VALUES (NULL, 0)")
-//            }
-//            XCTAssertEqual(notificationCount, 1)
-//
-//            try dbQueue.write { db in
-//                try db.execute(sql: "UPDATE gallery SET status = 1")
-//            }
-//            XCTAssertEqual(notificationCount, 1) // status is not observed
-//
-//            try dbQueue.write { db in
-//                try db.execute(sql: "DELETE FROM gallery")
-//            }
-//            XCTAssertEqual(notificationCount, 2)
-//        }
-//    }
+    
+    
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

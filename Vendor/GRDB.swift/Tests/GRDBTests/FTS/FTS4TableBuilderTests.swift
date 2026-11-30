@@ -86,7 +86,7 @@ class FTS4TableBuilderTests: GRDBTestCase {
         }
     }
     
-    // TODO: why only custom SQLite build?
+    
     #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
     func testUnicode61TokenizerDiacriticsRemove() throws {
         guard Database.sqliteLibVersionNumber >= 3027000 else {
@@ -211,21 +211,21 @@ class FTS4TableBuilderTests: GRDBTestCase {
                 t.column("content")
             }
             
-            // Prepopulated
+            
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["foo"])!, 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["bar"])!, 0)
             
-            // Synchronized on update
+            
             try db.execute(sql: "UPDATE documents SET content = ?", arguments: ["bar"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["foo"])!, 0)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["bar"])!, 1)
             
-            // Synchronized on insert
+            
             try db.execute(sql: "INSERT INTO documents (content) VALUES (?)", arguments: ["foo"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["foo"])!, 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["bar"])!, 1)
             
-            // Synchronized on delete
+            
             try db.execute(sql: "DELETE FROM documents WHERE content = ?", arguments: ["foo"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["foo"])!, 0)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["bar"])!, 1)
@@ -265,12 +265,12 @@ class FTS4TableBuilderTests: GRDBTestCase {
             try db.drop(table: "ft_documents")
             try db.dropFTS4SynchronizationTriggers(forTable: "ft_documents")
             
-            // It is possible to modify the content table
+            
             try db.execute(sql: "UPDATE documents SET content = ?", arguments: ["bar"])
             try db.execute(sql: "INSERT INTO documents (content) VALUES (?)", arguments: ["foo"])
             try db.execute(sql: "DELETE FROM documents WHERE content = ?", arguments: ["foo"])
             
-            // It is possible to recreate the FT table
+            
             try db.create(virtualTable: "ft_documents", using: FTS4()) { t in
                 t.synchronize(withTable: "documents")
                 t.column("content")
@@ -292,15 +292,15 @@ class FTS4TableBuilderTests: GRDBTestCase {
             }
             
             try db.drop(table: "ft_documents")
-            try db.dropFTS4SynchronizationTriggers(forTable: "documents") // legacy GRDB <= 2.3.1
+            try db.dropFTS4SynchronizationTriggers(forTable: "documents") 
             try db.dropFTS4SynchronizationTriggers(forTable: "ft_documents")
             
-            // It is possible to modify the content table
+            
             try db.execute(sql: "UPDATE documents SET content = ?", arguments: ["bar"])
             try db.execute(sql: "INSERT INTO documents (content) VALUES (?)", arguments: ["foo"])
             try db.execute(sql: "DELETE FROM documents WHERE content = ?", arguments: ["foo"])
             
-            // It is possible to recreate the FT table
+            
             try db.create(virtualTable: "ft_documents", using: FTS4()) { t in
                 t.synchronize(withTable: "documents")
                 t.column("content")
@@ -309,7 +309,7 @@ class FTS4TableBuilderTests: GRDBTestCase {
     }
     
     func testFTS4Compression() throws {
-        // Based on https://github.com/groue/GRDB.swift/issues/369
+        
         let compressCalledMutex = Mutex(false)
         let uncompressCalledMutex = Mutex(false)
         

@@ -4,18 +4,18 @@ private struct DatabaseValueDecodingContainer: SingleValueDecodingContainer {
     let dbValue: DatabaseValue
     let codingPath: [any CodingKey]
     
-    /// Decodes a null value.
-    ///
-    /// - returns: Whether the encountered value was null.
+    
+    
+    
     func decodeNil() -> Bool { dbValue.isNull }
     
-    /// Decodes a single value of the given type.
-    ///
-    /// - parameter type: The type to decode as.
-    /// - returns: A value of the requested type.
-    /// - throws: `DecodingError.typeMismatch` if the encountered encoded value
-    ///   cannot be converted to the requested type.
-    /// - throws: `DecodingError.valueNotFound` if the encountered encoded value is null.
+    
+    
+    
+    
+    
+    
+    
     func decode(_ type: Bool.Type) throws -> Bool {
         if let result = Bool.fromDatabaseValue(dbValue) {
             return result
@@ -128,18 +128,18 @@ private struct DatabaseValueDecodingContainer: SingleValueDecodingContainer {
         }
     }
     
-    /// Decodes a single value of the given type.
-    ///
-    /// - parameter type: The type to decode as.
-    /// - returns: A value of the requested type.
-    /// - throws: `DecodingError.typeMismatch` if the encountered encoded value
-    ///   cannot be converted to the requested type.
-    /// - throws: `DecodingError.valueNotFound` if the encountered encoded value is null.
+    
+    
+    
+    
+    
+    
+    
     func decode<T>(_ type: T.Type) throws -> T where T: Decodable {
         if let type = T.self as? any DatabaseValueConvertible.Type {
-            // Prefer DatabaseValueConvertible decoding over Decodable.
-            // This allows custom database decoding, such as decoding Date from
-            // String, for example.
+            
+            
+            
             if let result = type.fromDatabaseValue(dbValue) {
                 return result as! T
             } else {
@@ -157,12 +157,12 @@ private struct DatabaseValueDecoder: Decoder {
     var userInfo: [CodingUserInfoKey: Any] { [:] }
     
     func container<Key>(keyedBy type: Key.Type) throws -> KeyedDecodingContainer<Key> {
-        // We need to switch to JSON decoding
+        
         throw JSONRequiredError()
     }
     
     func unkeyedContainer() throws -> UnkeyedDecodingContainer {
-        // We need to switch to JSON decoding
+        
         throw JSONRequiredError()
     }
     
@@ -188,7 +188,7 @@ extension DatabaseValueConvertible where Self: Decodable {
 
 extension DatabaseValueConvertible where Self: Decodable & RawRepresentable, Self.RawValue: DatabaseValueConvertible {
     public static func fromDatabaseValue(_ databaseValue: DatabaseValue) -> Self? {
-        // Preserve custom database decoding
+        
         return RawValue.fromDatabaseValue(databaseValue).flatMap { self.init(rawValue: $0) }
     }
 }

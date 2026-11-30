@@ -15,7 +15,7 @@ class DatabasePoolReadOnlyTests: GRDBTestCase {
     func testConcurrentRead() throws {
         let databaseFileName = "db.sqlite"
         
-        // Create a non-WAL database:
+        
         do {
             let dbQueue = try makeDatabaseQueue(filename: databaseFileName)
             try dbQueue.inDatabase { db in
@@ -26,27 +26,27 @@ class DatabasePoolReadOnlyTests: GRDBTestCase {
             }
         }
         
-        // Open a read-only pool on that database:
+        
         dbConfiguration.readonly = true
         let dbPool = try makeDatabasePool(filename: databaseFileName)
         
-        // Make sure the database is not in WAL mode
+        
         let mode = try dbPool.read { db in
             try String.fetchOne(db, sql: "PRAGMA journal_mode")!
         }
         XCTAssertNotEqual(mode.lowercased(), "wal")
         
-        // Block 1                  Block 2
-        // SELECT * FROM items      SELECT * FROM items
-        // step                     step
-        // >
+        
+        
+        
+        
         let s1 = DispatchSemaphore(value: 0)
-        //                          step
-        //                          <
+        
+        
         let s2 = DispatchSemaphore(value: 0)
-        // step                     step
-        // step                     end
-        // end
+        
+        
+        
         
         let block1 = { () in
             try! dbPool.read { db in

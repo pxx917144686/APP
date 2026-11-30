@@ -113,7 +113,7 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                     }
                     XCTFail("Expected error")
                 } catch let error as DatabaseError {
-                    // Transactions throw the first uncatched error: SQLITE_INTERRUPT
+                    
                     XCTAssertEqual(error.resultCode, .SQLITE_INTERRUPT)
                     XCTAssertEqual(error.message, "interrupted")
                     XCTAssertEqual(error.sql, "INSERT INTO t SELECT wait()")
@@ -191,8 +191,8 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                     }
                     XCTFail("Expected error")
                 } catch let error as DatabaseError {
-                    // SQLITE_INTERRUPT has been caught. So we get SQLITE_ABORT
-                    // from the last commit.
+                    
+                    
                     XCTAssertEqual(error.resultCode, .SQLITE_ABORT)
                     XCTAssertEqual(error.message, "Transaction was aborted")
                 } catch {
@@ -344,11 +344,11 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
     }
     
     func testReadTransactionRestartHack() throws {
-        // Here we test that the "ROLLBACK; BEGIN TRANSACTION;" hack which
-        // "refreshes" a DatabaseSnaphot works.
-        // See https://github.com/groue/GRDB.swift/issues/619
-        // This hack puts temporarily the transaction in the aborded
-        // state. Here we test that we don't throw SQLITE_ABORT.
+        
+        
+        
+        
+        
         
         let dbPool = try makeDatabasePool()
         try dbPool.write { db in

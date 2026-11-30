@@ -9,7 +9,7 @@ struct GRDBDemoApp: App {
     }
 }
 
-// MARK: - Give SwiftUI access to the database
+
 
 extension EnvironmentValues {
     @Entry var appDatabase = AppDatabase.empty()

@@ -25,7 +25,7 @@ private class Person : Record {
             """)
     }
     
-    // Record
+    
     
     override class var databaseTableName: String {
         "persons"
@@ -67,7 +67,7 @@ private class IntegerPropertyOnRealAffinityColumn : Record {
         super.init()
     }
     
-    // Record
+    
     
     required init(row: Row) throws {
         value = row["value"]
@@ -93,7 +93,7 @@ private class PersonWithModifiedCaseColumns: Record {
         super.init()
     }
     
-    // Record
+    
     
     override class var databaseTableName: String {
         "persons"
@@ -138,25 +138,25 @@ class RecordEditedTests: GRDBTestCase {
     }
     
     func testRecordIsEditedAfterInit() {
-        // Create a Record. No fetch has happen, so we don't know if it is
-        // identical to its eventual row in the database. So it is edited.
+        
+        
         let person = Person(name: "Arthur", age: 41)
         XCTAssertTrue(person.hasDatabaseChanges)
     }
     
     func testRecordIsEditedAfterInitFromRow() throws {
-        // Create a Record from a row. The row may not come from the database.
-        // So it is edited.
+        
+        
         let row = Row(["name": "Arthur", "age": 41])
         let person = try Person(row: row)
         XCTAssertTrue(person.hasDatabaseChanges)
     }
     
     func testRecordIsNotEditedAfterFullFetch() throws {
-        // Fetch a record from a row that contains all the columns in
-        // persistence container: An update statement, which only saves the
-        // columns in persistence container would perform no change. So the
-        // record is not edited.
+        
+        
+        
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try Person(name: "Arthur", age: 41).insert(db)
@@ -181,10 +181,10 @@ class RecordEditedTests: GRDBTestCase {
     }
 
     func testRecordIsNotEditedAfterWiderThanFullFetch() throws {
-        // Fetch a record from a row that contains all the columns in
-        // persistence container, plus extra ones: An update statement,
-        // which only saves the columns in persistence container would
-        // perform no change. So the record is not edited.
+        
+        
+        
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try Person(name: "Arthur", age: 41).insert(db)
@@ -199,10 +199,10 @@ class RecordEditedTests: GRDBTestCase {
     }
 
     func testRecordIsEditedAfterPartialFetch() throws {
-        // Fetch a record from a row that does not contain all the columns in
-        // persistence container: An update statement saves the columns in
-        // persistence container, so it may perform unpredictable change.
-        // So the record is edited.
+        
+        
+        
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try Person(name: "Arthur", age: 41).insert(db)
@@ -217,7 +217,7 @@ class RecordEditedTests: GRDBTestCase {
     }
 
     func testRecordIsNotEditedAfterInsert() throws {
-        // After insertion, a record is not edited.
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let person = Person(name: "Arthur", age: 41)
@@ -232,29 +232,29 @@ class RecordEditedTests: GRDBTestCase {
     }
 
     func testRecordIsEditedAfterValueChange() throws {
-        // Any change in a value exposed in persistence container yields a
-        // record that is edited.
+        
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             do {
                 let person = Person(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.name != nil)
-                person.name = "Bobby"           // non-nil vs. non-nil
+                person.name = "Bobby"           
                 XCTAssertTrue(person.hasDatabaseChanges)
             }
             do {
                 let person = Person(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.name != nil)
-                person.name = nil               // non-nil vs. nil
+                person.name = nil               
                 XCTAssertTrue(person.hasDatabaseChanges)
             }
             do {
                 let person = Person(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.age == nil)
-                person.age = 41                 // nil vs. non-nil
+                person.age = 41                 
                 XCTAssertTrue(person.hasDatabaseChanges)
             }
         }
@@ -263,21 +263,21 @@ class RecordEditedTests: GRDBTestCase {
                 let person = PersonWithModifiedCaseColumns(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.name != nil)
-                person.name = "Bobby"           // non-nil vs. non-nil
+                person.name = "Bobby"           
                 XCTAssertTrue(person.hasDatabaseChanges)
             }
             do {
                 let person = PersonWithModifiedCaseColumns(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.name != nil)
-                person.name = nil               // non-nil vs. nil
+                person.name = nil               
                 XCTAssertTrue(person.hasDatabaseChanges)
             }
             do {
                 let person = PersonWithModifiedCaseColumns(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.age == nil)
-                person.age = 41                 // nil vs. non-nil
+                person.age = 41                 
                 XCTAssertTrue(person.hasDatabaseChanges)
             }
         }
@@ -290,14 +290,14 @@ class RecordEditedTests: GRDBTestCase {
                 let person = Person(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.name != nil)
-                person.name = "Arthur"           // non-nil vs. non-nil
+                person.name = "Arthur"           
                 XCTAssertFalse(person.hasDatabaseChanges)
             }
             do {
                 let person = Person(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.age == nil)
-                person.age = nil                 // nil vs. nil
+                person.age = nil                 
                 XCTAssertFalse(person.hasDatabaseChanges)
             }
         }
@@ -306,21 +306,21 @@ class RecordEditedTests: GRDBTestCase {
                 let person = PersonWithModifiedCaseColumns(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.name != nil)
-                person.name = "Arthur"           // non-nil vs. non-nil
+                person.name = "Arthur"           
                 XCTAssertFalse(person.hasDatabaseChanges)
             }
             do {
                 let person = PersonWithModifiedCaseColumns(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.age == nil)
-                person.age = nil                 // nil vs. nil
+                person.age = nil                 
                 XCTAssertFalse(person.hasDatabaseChanges)
             }
         }
     }
 
     func testRecordIsNotEditedAfterUpdate() throws {
-        // After update, a record is not edited.
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let person = Person(name: "Arthur", age: 41)
@@ -339,7 +339,7 @@ class RecordEditedTests: GRDBTestCase {
     }
 
     func testRecordIsNotEditedAfterSave() throws {
-        // After save, a record is not edited.
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let person = Person(name: "Arthur", age: 41)
@@ -362,7 +362,7 @@ class RecordEditedTests: GRDBTestCase {
     }
 
     func testRecordIsEditedAfterPrimaryKeyChange() throws {
-        // After reload, a record is not edited.
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let person = Person(name: "Arthur", age: 41)
@@ -419,10 +419,10 @@ class RecordEditedTests: GRDBTestCase {
     }
     
     func testChangesAfterFullFetch() throws {
-        // Fetch a record from a row that contains all the columns in
-        // persistence container: An update statement, which only saves the
-        // columns in persistence container would perform no change. So the
-        // record is not edited.
+        
+        
+        
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try Person(name: "Arthur", age: 41).insert(db)
@@ -456,10 +456,10 @@ class RecordEditedTests: GRDBTestCase {
     }
 
     func testChangesAfterPartialFetch() throws {
-        // Fetch a record from a row that does not contain all the columns in
-        // persistence container: An update statement saves the columns in
-        // persistence container, so it may perform unpredictable change.
-        // So the record is edited.
+        
+        
+        
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try Person(name: "Arthur", age: 41).insert(db)
@@ -500,7 +500,7 @@ class RecordEditedTests: GRDBTestCase {
     }
 
     func testChangesAfterInsert() throws {
-        // After insertion, a record is not edited.
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let person = Person(name: "Arthur", age: 41)
@@ -517,16 +517,16 @@ class RecordEditedTests: GRDBTestCase {
     }
 
     func testChangesAfterValueChange() throws {
-        // Any change in a value exposed in persistence container yields a
-        // record that is edited.
+        
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let person = Person(name: "Arthur", age: nil)
             try person.insert(db)
             
-            person.name = "Bobby"           // non-nil -> non-nil
-            person.age = 41                 // nil -> non-nil
-            person.creationDate = nil       // non-nil -> nil
+            person.name = "Bobby"           
+            person.age = 41                 
+            person.creationDate = nil       
             let changes = try person.databaseChanges
             XCTAssertEqual(changes.count, 3)
             for (column, old) in changes {
@@ -546,9 +546,9 @@ class RecordEditedTests: GRDBTestCase {
             let person = PersonWithModifiedCaseColumns(name: "Arthur", age: nil)
             try person.insert(db)
             
-            person.name = "Bobby"           // non-nil -> non-nil
-            person.age = 41                 // nil -> non-nil
-            person.creationDate = nil       // non-nil -> nil
+            person.name = "Bobby"           
+            person.age = 41                 
+            person.creationDate = nil       
             let changes = try person.databaseChanges
             XCTAssertEqual(changes.count, 3)
             for (column, old) in changes {
@@ -567,7 +567,7 @@ class RecordEditedTests: GRDBTestCase {
     }
 
     func testChangesAfterUpdate() throws {
-        // After update, a record is not edited.
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let person = Person(name: "Arthur", age: 41)
@@ -588,7 +588,7 @@ class RecordEditedTests: GRDBTestCase {
     }
 
     func testChangesAfterSave() throws {
-        // After save, a record is not edited.
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let person = Person(name: "Arthur", age: 41)
@@ -635,7 +635,7 @@ class RecordEditedTests: GRDBTestCase {
     }
 
     func testChangesAfterPrimaryKeyChange() throws {
-        // After reload, a record is not edited.
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let person = Person(name: "Arthur", age: 41)
@@ -682,26 +682,26 @@ class RecordEditedTests: GRDBTestCase {
             
             try person.insert(db)
 
-            // Nothing to update
+            
             let initialChangesCount = db.totalChangesCount
             XCTAssertFalse(person.hasDatabaseChanges)
             try XCTAssertFalse(person.updateChanges(db))
             XCTAssertEqual(db.totalChangesCount, initialChangesCount)
             
-            // Nothing to update
+            
             person.age = 41
             XCTAssertFalse(person.hasDatabaseChanges)
             try XCTAssertFalse(person.updateChanges(db))
             XCTAssertEqual(db.totalChangesCount, initialChangesCount)
             
-            // Update single column
+            
             person.age = 42
             try XCTAssertEqual(Set(person.databaseChanges.keys), ["age"])
             try XCTAssertTrue(person.updateChanges(db))
             XCTAssertEqual(db.totalChangesCount, initialChangesCount + 1)
             XCTAssertEqual(lastSQLQuery, "UPDATE \"persons\" SET \"age\"=42 WHERE \"id\"=1")
             
-            // Update two columns
+            
             person.name = "Barbara"
             person.age = 43
             try XCTAssertEqual(Set(person.databaseChanges.keys), ["age", "name"])

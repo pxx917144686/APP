@@ -1,9 +1,9 @@
-//
-//  zsign.hpp
-//  feather
-//
-//  Created by HAHALOSAH on 5/22/24.
-//
+
+
+
+
+
+
 
 #ifndef zsign_hpp
 #define zsign_hpp
@@ -47,4 +47,4 @@ int checkCert(
 }
 #endif
 
-#endif /* zsign_hpp */
+#endif 

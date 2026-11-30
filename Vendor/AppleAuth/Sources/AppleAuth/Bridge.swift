@@ -6,7 +6,7 @@ internal final class NativeBridge: @unchecked Sendable {
     let transport: HTTPTransport
     let clock: @Sendable () -> Date
     private let systemHTTP: SystemHTTP?
-    // These fields are used only on the device's native queue.
+    
     var operation: NativeOperation?
     var verification: Verification?
     var failure: Error?

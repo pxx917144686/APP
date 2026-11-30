@@ -56,7 +56,7 @@ class ResultCodeTests: GRDBTestCase {
             } catch DatabaseError.SQLITE_OK {
                 XCTFail()
             } catch {
-                // Success
+                
             }
             
             do {
@@ -64,7 +64,7 @@ class ResultCodeTests: GRDBTestCase {
             } catch DatabaseError.SQLITE_CONSTRAINT_FOREIGNKEY {
                 XCTFail()
             } catch DatabaseError.SQLITE_CONSTRAINT {
-                // Success
+                
             } catch DatabaseError.SQLITE_OK {
                 XCTFail()
             } catch {
@@ -74,7 +74,7 @@ class ResultCodeTests: GRDBTestCase {
             do {
                 throw DatabaseError(resultCode: .SQLITE_CONSTRAINT_FOREIGNKEY)
             } catch DatabaseError.SQLITE_CONSTRAINT_FOREIGNKEY {
-                // Success
+                
             } catch DatabaseError.SQLITE_CONSTRAINT {
                 XCTFail()
             } catch DatabaseError.SQLITE_OK {
@@ -88,7 +88,7 @@ class ResultCodeTests: GRDBTestCase {
             } catch DatabaseError.SQLITE_CONSTRAINT_FOREIGNKEY {
                 XCTFail()
             } catch DatabaseError.SQLITE_CONSTRAINT {
-                // Success
+                
             } catch DatabaseError.SQLITE_OK {
                 XCTFail()
             } catch {
@@ -108,7 +108,7 @@ class ResultCodeTests: GRDBTestCase {
                 case DatabaseError.SQLITE_OK:
                     XCTFail()
                 default:
-                    break // Success
+                    break 
                 }
             }
             
@@ -119,7 +119,7 @@ class ResultCodeTests: GRDBTestCase {
                 case DatabaseError.SQLITE_CONSTRAINT_FOREIGNKEY:
                     XCTFail()
                 case DatabaseError.SQLITE_CONSTRAINT:
-                break // Success
+                break 
                 case DatabaseError.SQLITE_OK:
                     XCTFail()
                 default:
@@ -132,7 +132,7 @@ class ResultCodeTests: GRDBTestCase {
             } catch let error as DatabaseError {
                 switch error {
                 case DatabaseError.SQLITE_CONSTRAINT_FOREIGNKEY:
-                break // Success
+                break 
                 case DatabaseError.SQLITE_CONSTRAINT:
                     XCTFail()
                 case DatabaseError.SQLITE_OK:
@@ -149,7 +149,7 @@ class ResultCodeTests: GRDBTestCase {
                 case DatabaseError.SQLITE_CONSTRAINT_FOREIGNKEY:
                     XCTFail()
                 case DatabaseError.SQLITE_CONSTRAINT:
-                break // Success
+                break 
                 case DatabaseError.SQLITE_OK:
                     XCTFail()
                 default:

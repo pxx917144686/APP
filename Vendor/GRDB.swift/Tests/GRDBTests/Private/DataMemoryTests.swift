@@ -1,12 +1,12 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
@@ -18,9 +18,9 @@ class DataMemoryTests: GRDBTestCase {
     func testMemoryBehavior() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Make sure Data is on the heap (15 bytes is enough)
-            // For more context, see:
-            // https://forums.swift.org/t/swift-5-how-to-test-data-bytesnocopydeallocator/20299/2?u=gwendal.roue
+            
+            
+            
             let data = Data(repeating: 0xaa, count: 15)
             
             do {
@@ -29,7 +29,7 @@ class DataMemoryTests: GRDBTestCase {
                     let blobPointer = sqlite3_column_blob(row.sqliteStatement, 0)
                     
                     do {
-                        // This data should be copied:
+                        
                         let copiedData: Data = row[0]
                         XCTAssertEqual(copiedData, data)
                         copiedData.withUnsafeBytes {
@@ -38,7 +38,7 @@ class DataMemoryTests: GRDBTestCase {
                     }
                     
                     do {
-                        // This data should not be copied
+                        
                         try row.withUnsafeData(atIndex: 0) { nonCopiedData in
                             XCTAssertEqual(nonCopiedData, data)
                             nonCopiedData!.withUnsafeBytes {
@@ -57,7 +57,7 @@ class DataMemoryTests: GRDBTestCase {
                     let nestedRow = row.scopes["nested"]!
                     
                     do {
-                        // This data should be copied:
+                        
                         let copiedData: Data = nestedRow[0]
                         XCTAssertEqual(copiedData, data)
                         copiedData.withUnsafeBytes {
@@ -66,7 +66,7 @@ class DataMemoryTests: GRDBTestCase {
                     }
                     
                     do {
-                        // This data should not be copied
+                        
                         try nestedRow.withUnsafeData(atIndex: 0) { nonCopiedData in
                             XCTAssertEqual(nonCopiedData, data)
                             nonCopiedData!.withUnsafeBytes {
@@ -79,12 +79,12 @@ class DataMemoryTests: GRDBTestCase {
             
             do {
                 let row = try Row.fetchOne(db, sql: "SELECT ?", arguments: [data])!
-                let dbValue = row.first!.1 // TODO: think about exposing a (column:,databaseValue:) tuple
+                let dbValue = row.first!.1 
                 switch dbValue.storage {
                 case .blob(let data):
                     try data.withUnsafeBytes { buffer in
                         do {
-                            // This data should not be copied:
+                            
                             let nonCopiedData: Data = row[0]
                             XCTAssertEqual(nonCopiedData, data)
                             nonCopiedData.withUnsafeBytes { nonCopiedBuffer in
@@ -93,7 +93,7 @@ class DataMemoryTests: GRDBTestCase {
                         }
                         
                         do {
-                            // This data should not be copied:
+                            
                             try row.withUnsafeData(atIndex: 0) { nonCopiedData in
                                 XCTAssertEqual(nonCopiedData, data)
                                 nonCopiedData!.withUnsafeBytes { nonCopiedBuffer in
@@ -113,16 +113,16 @@ class DataMemoryTests: GRDBTestCase {
     func testDeprecatedMemoryBehavior() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            // Make sure Data is on the heap (15 bytes is enough)
-            // For more context, see:
-            // https://forums.swift.org/t/swift-5-how-to-test-data-bytesnocopydeallocator/20299/2?u=gwendal.roue
+            
+            
+            
             let data = Data(repeating: 0xaa, count: 15)
             
             do {
                 let rows = try Row.fetchCursor(db, sql: "SELECT ?", arguments: [data])
                 while let row = try rows.next() {
                     let blobPointer = sqlite3_column_blob(row.sqliteStatement, 0)
-                    // This data should not be copied
+                    
                     let nonCopiedData = row.dataNoCopy(atIndex: 0)!
                     XCTAssertEqual(nonCopiedData, data)
                     nonCopiedData.withUnsafeBytes {
@@ -137,7 +137,7 @@ class DataMemoryTests: GRDBTestCase {
                 while let row = try rows.next() {
                     let blobPointer = sqlite3_column_blob(row.unadapted.sqliteStatement, 0)
                     let nestedRow = row.scopes["nested"]!
-                    // This data should not be copied
+                    
                     let nonCopiedData = nestedRow.dataNoCopy(atIndex: 0)!
                     XCTAssertEqual(nonCopiedData, data)
                     nonCopiedData.withUnsafeBytes {
@@ -148,11 +148,11 @@ class DataMemoryTests: GRDBTestCase {
             
             do {
                 let row = try Row.fetchOne(db, sql: "SELECT ?", arguments: [data])!
-                let dbValue = row.first!.1 // TODO: think about exposing a (column:,databaseValue:) tuple
+                let dbValue = row.first!.1 
                 switch dbValue.storage {
                 case .blob(let data):
                     data.withUnsafeBytes { buffer in
-                        // This data should not be copied:
+                        
                         let nonCopiedData = row.dataNoCopy(atIndex: 0)!
                         XCTAssertEqual(nonCopiedData, data)
                         nonCopiedData.withUnsafeBytes { nonCopiedBuffer in

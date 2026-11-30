@@ -1,9 +1,9 @@
 import GRDB
 
-// This file contains types that subclass GRBD open classes. Test pass if this
-// file compiles without any error.
 
-// MARK: - Record
+
+
+
 
 private class UserRecord : Record {
     override init() { super.init() }

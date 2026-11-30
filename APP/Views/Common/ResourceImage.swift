@@ -25,6 +25,8 @@ struct ResourceImage: View {
                     image
                         .resizable()
                         .aspectRatio(contentMode: contentMode)
+                        .allowedDynamicRange(.high)
+                        .modifier(HDRImageHighlight(headroom: themeManager.hdrColorEnabled ? 1 + themeManager.hdrStrength : 1))
                         .transition(.opacity)
                 } else if state.error != nil {
                     Image(systemName: "photo")
@@ -36,8 +38,7 @@ struct ResourceImage: View {
             .animation(.easeInOut(duration: 0.22), value: state.image != nil)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .clipped()
-        .cornerRadius(cornerRadius)
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
         .overlay(
             showsBorder
                 ? RoundedRectangle(cornerRadius: cornerRadius)

@@ -205,7 +205,7 @@ struct TestFlightDownloadView: View {
                         )
                         .foregroundColor(.white)
                         .cornerRadius(16)
-                        .shadow(color: themeManager.accentColor.opacity(0.3), radius: 8, x: 0, y: 4)
+                        .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.3), radius: 8, x: 0, y: 4)
                     }
                     .padding(.horizontal, 24)
                     .padding(.bottom, 32)

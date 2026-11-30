@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A view that edits a `PlayerForm`.
+
 struct PlayerFormView: View {
     @Binding var form: PlayerForm
     
@@ -39,13 +39,13 @@ struct PlayerFormView: View {
     }
 }
 
-/// The model edited by `PlayerFormView`.
+
 struct PlayerForm {
     var name: String
     var score: Int?
 }
 
-// MARK: - Previews
+
 
 #Preview("Prefilled") {
     @Previewable @State var form = PlayerForm(name: "John", score: 100)

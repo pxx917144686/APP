@@ -52,7 +52,7 @@
 "color_customize_hint" = "แตะตัวอย่างสีเพื่อเปิดตัวเลือกสีของระบบ ใช้หลอดดูดเพื่อเก็บสีใดก็ได้บนหน้าจอ";
 "graphics" = "กราฟิก";
 "graphics_acceleration" = "การเร่งด้วยฮาร์ดแวร์";
-"graphics_acceleration_hint" = "พื้นหลังถูกเรนเดอร์ด้วย Metal โดยตรง ลดภาระ CPU และทำให้แอนิเมชันลื่นขึ้น";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "อุปกรณ์นี้ไม่รองรับ Metal";
 "corner_style" = "รัศมีมุม";
 "shape" = "รูปร่าง";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "สี HDR";
-"hdr_color_hint" = "ให้แสงเรืองสว่างกว่าสีขาวปกติบนจอ HDR (ต้องเปิดการเร่งด้วยฮาร์ดแวร์)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "หน้าจอหรือโหมดการแสดงผลปัจจุบันไม่รองรับ HDR";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

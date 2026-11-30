@@ -190,7 +190,7 @@ struct CertificateDetailSheet: View {
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(LinearGradient(colors: [themeManager.accentColor, themeManager.accentColor.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .fill(LinearGradient(colors: [themeManager.accentColor.hdrAccent, themeManager.accentColor.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing))
                         .frame(width: 44, height: 44)
                     Image(systemName: "checkmark.seal.fill")
                         .font(.system(size: 19, weight: .bold))

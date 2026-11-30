@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-// A <- B
+
 private struct A : TableRecord {
     static let databaseTableName = "a"
     static let b = hasOne(B.self)
@@ -40,7 +40,7 @@ private struct ExtendedB : TableRecord {
     static var databaseSelection: [any SQLSelectable] { [.allColumns, .rowID] }
 }
 
-/// Test SQL generation
+
 class AssociationHasOneSQLDerivationTests: GRDBTestCase {
     
     override func setup(_ dbWriter: some DatabaseWriter) throws {
@@ -272,178 +272,178 @@ class AssociationHasOneSQLDerivationTests: GRDBTestCase {
                 return String(sql.suffix(from: prefixEndIndex))
             }
             XCTAssertEqual(orderClauses, [
-                // a: { (r: QueryInterfaceRequest<A>) in return r },
-                // ab: { (r: BelongsToAssociation<A, B>) in return r }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
+                
                 "",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"aba\".\"id\"",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"aba\".\"id\" DESC",
                 
-                // ab: { (r: BelongsToAssociation<A, B>) in return r.order(Column("name"), Column("id").desc) }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
                 " ORDER BY \"ab\".\"name\", \"ab\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"ab\".\"name\", \"ab\".\"id\" DESC, \"aba\".\"id\"",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"ab\".\"name\", \"ab\".\"id\" DESC, \"aba\".\"id\" DESC",
                 
-                // ab: { (r: BelongsToAssociation<A, B>) in return r.order(Column("name")).order(Column("id").desc) }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
                 " ORDER BY \"ab\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"ab\".\"id\" DESC, \"aba\".\"id\"",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"ab\".\"id\" DESC, \"aba\".\"id\" DESC",
                 
-                // ab: { (r: BelongsToAssociation<A, B>) in return r.order(Column("name")).reversed() }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
                 " ORDER BY \"ab\".\"name\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"ab\".\"name\" DESC, \"aba\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"ab\".\"name\" DESC, \"aba\".\"id\"",
                 
-                // ab: { (r: BelongsToAssociation<A, B>) in return r.reversed() }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
                 "",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"aba\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"aba\".\"id\"",
                 
                 
-                // a: { (r: QueryInterfaceRequest<A>) in return r.order(Column("id")) },
-                // ab: { (r: BelongsToAssociation<A, B>) in return r }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
+                
                 " ORDER BY \"a\".\"id\"",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"a\".\"id\", \"aba\".\"id\"",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"a\".\"id\", \"aba\".\"id\" DESC",
                 
-                // ab: { (r: BelongsToAssociation<A, B>) in return r.order(Column("name"), Column("id").desc) }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
                 " ORDER BY \"a\".\"id\", \"ab\".\"name\", \"ab\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"a\".\"id\", \"ab\".\"name\", \"ab\".\"id\" DESC, \"aba\".\"id\"",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"a\".\"id\", \"ab\".\"name\", \"ab\".\"id\" DESC, \"aba\".\"id\" DESC",
                 
-                // ab: { (r: BelongsToAssociation<A, B>) in return r.order(Column("name")).order(Column("id").desc) }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
                 " ORDER BY \"a\".\"id\", \"ab\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"a\".\"id\", \"ab\".\"id\" DESC, \"aba\".\"id\"",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"a\".\"id\", \"ab\".\"id\" DESC, \"aba\".\"id\" DESC",
                 
-                // ab: { (r: BelongsToAssociation<A, B>) in return r.order(Column("name")).reversed() }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
                 " ORDER BY \"a\".\"id\", \"ab\".\"name\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"a\".\"id\", \"ab\".\"name\" DESC, \"aba\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"a\".\"id\", \"ab\".\"name\" DESC, \"aba\".\"id\"",
                 
-                // ab: { (r: BelongsToAssociation<A, B>) in return r.reversed() }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
                 " ORDER BY \"a\".\"id\"",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"a\".\"id\", \"aba\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"a\".\"id\", \"aba\".\"id\"",
                 
                 
-                // a: { (r: QueryInterfaceRequest<A>) in return r.order(Column("id")).reversed() }
-                // ab: { (r: BelongsToAssociation<A, B>) in return r }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
+                
                 " ORDER BY \"a\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"a\".\"id\" DESC, \"aba\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"a\".\"id\" DESC, \"aba\".\"id\"",
                 
-                // ab: { (r: BelongsToAssociation<A, B>) in return r.order(Column("name"), Column("id").desc) }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"name\" DESC, \"ab\".\"id\" ASC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"name\" DESC, \"ab\".\"id\" ASC, \"aba\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"name\" DESC, \"ab\".\"id\" ASC, \"aba\".\"id\"",
                 
-                // ab: { (r: BelongsToAssociation<A, B>) in return r.order(Column("name")).order(Column("id").desc) }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"id\" ASC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"id\" ASC, \"aba\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"id\" ASC, \"aba\".\"id\"",
                 
-                // ab: { (r: BelongsToAssociation<A, B>) in return r.order(Column("name")).reversed() }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"name\"",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"name\", \"aba\".\"id\"",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"name\", \"aba\".\"id\" DESC",
                 
-                // ab: { (r: BelongsToAssociation<A, B>) in return r.reversed() }
-                // aba: { (r: HasOneAssociation<B, A>) in return r }
+                
+                
                 " ORDER BY \"a\".\"id\" DESC",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) }
+                
                 " ORDER BY \"a\".\"id\" DESC, \"aba\".\"id\"",
-                // aba: { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() }
+                
                 " ORDER BY \"a\".\"id\" DESC, \"aba\".\"id\" DESC",
             ])
         }
     }
     
-    // TODO: Test if and only if we really want to build an association from any request
-//    func testAssociationFromRequest() throws {
-//        let dbQueue = try makeDatabaseQueue()
-//        try dbQueue.inDatabase { db in
-//            do {
-//                let bRequest = B
-//                    .filter(Column("name") != nil)
-//                    .order(Column("id"))
-//                let association = A.hasOne(bRequest)
-//                let request = A.including(required: association)
-//                try assertEqualSQL(db, request, """
-//                    SELECT "a".*, "b".* \
-//                    FROM "a" \
-//                    JOIN "b" ON ("b"."aid" = "a"."id") AND ("b"."name" IS NOT NULL) \
-//                    ORDER BY "b"."id"
-//                    """)
-//            }
-//            do {
-//                let bRequest = RestrictedB
-//                    .filter(Column("name") != nil)
-//                    .order(Column("id"))
-//                let association = A.hasOne(bRequest)
-//                let request = A.including(required: association)
-//                try assertEqualSQL(db, request, """
-//                    SELECT "a".*, "b"."name" \
-//                    FROM "a" \
-//                    JOIN "b" ON ("b"."aid" = "a"."id") AND ("b"."name" IS NOT NULL) \
-//                    ORDER BY "b"."id"
-//                    """)
-//            }
-//            do {
-//                let bRequest = ExtendedB
-//                    .select([Column("name")])
-//                    .filter(Column("name") != nil)
-//                    .order(Column("id"))
-//                let association = A.hasOne(bRequest)
-//                let request = A.including(required: association)
-//                try assertEqualSQL(db, request, """
-//                    SELECT "a".*, "b"."name" \
-//                    FROM "a" \
-//                    JOIN "b" ON ("b"."aid" = "a"."id") AND ("b"."name" IS NOT NULL) \
-//                    ORDER BY "b"."id"
-//                    """)
-//            }
-//        }
-//    }
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

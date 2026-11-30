@@ -52,7 +52,7 @@
 "color_customize_hint" = "Dodirnite uzorak da biste otvorili sistemski birač boja. Kapaljkom možete uzeti bilo koju boju sa zaslona.";
 "graphics" = "Grafika";
 "graphics_acceleration" = "Hardversko ubrzanje";
-"graphics_acceleration_hint" = "Pozadina se izravno renderira pomoću Metala, što smanjuje opterećenje CPU-a i čini animacije glađima.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "Metal nije dostupan na ovom uređaju.";
 "corner_style" = "Radijus kutova";
 "shape" = "Oblik";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR boja";
-"hdr_color_hint" = "Svjetliji sjaj od uobičajene bijele na HDR zaslonima (potrebno hardversko ubrzanje)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "Trenutačni zaslon ili način iscrtavanja ne podržava HDR";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

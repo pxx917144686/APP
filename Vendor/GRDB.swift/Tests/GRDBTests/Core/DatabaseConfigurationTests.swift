@@ -2,10 +2,10 @@ import XCTest
 import GRDB
 
 class DatabaseConfigurationTests: GRDBTestCase {
-    // MARK: - prepareDatabase
+    
     
     func testPrepareDatabase() throws {
-        // prepareDatabase is called when connection opens
+        
         let connectionCountMutex = Mutex(0)
         var configuration = Configuration()
         configuration.prepareDatabase { db in
@@ -22,22 +22,22 @@ class DatabaseConfigurationTests: GRDBTestCase {
         
         connectionCountMutex.store(0)
         let pool = try makeDatabasePool(configuration: configuration)
-        XCTAssertEqual(connectionCountMutex.load(), 1) // writer
+        XCTAssertEqual(connectionCountMutex.load(), 1) 
         
         connectionCountMutex.store(0)
         try pool.read { _ in }
-        XCTAssertEqual(connectionCountMutex.load(), 1) // 1st reader
+        XCTAssertEqual(connectionCountMutex.load(), 1) 
         
         connectionCountMutex.store(0)
         try pool.makeSnapshot().read { _ in }
-        XCTAssertEqual(connectionCountMutex.load(), 1) // snapshot
+        XCTAssertEqual(connectionCountMutex.load(), 1) 
         
 #if SQLITE_ENABLE_SNAPSHOT && !SQLITE_DISABLE_SNAPSHOT
         connectionCountMutex.store(0)
         let snapshotPool = try pool.makeSnapshotPool()
-        XCTAssertEqual(connectionCountMutex.load(), 1) // snapshot
+        XCTAssertEqual(connectionCountMutex.load(), 1) 
         try snapshotPool.read { _ in }
-        XCTAssertEqual(connectionCountMutex.load(), 2) // 1st reader
+        XCTAssertEqual(connectionCountMutex.load(), 2) 
 #endif
     }
     
@@ -52,7 +52,7 @@ class DatabaseConfigurationTests: GRDBTestCase {
             }
         }
         
-        // TODO: what about in-memory DatabaseQueue???
+        
         
         do {
             errorMutex.store(TestError())
@@ -92,7 +92,7 @@ class DatabaseConfigurationTests: GRDBTestCase {
         }
     }
     
-    // MARK: - acceptsDoubleQuotedStringLiterals
+    
     
     func testAcceptsDoubleQuotedStringLiteralsDefault() throws {
         let configuration = Configuration()
@@ -110,13 +110,13 @@ class DatabaseConfigurationTests: GRDBTestCase {
                 """)
         }
         
-        // Test SQLITE_DBCONFIG_DQS_DML
+        
         let foo = try dbQueue.inDatabase { db in
             try String.fetchOne(db, sql: "SELECT \"foo\" FROM player")
         }
         XCTAssertEqual(foo, "foo")
         
-        // Test SQLITE_DBCONFIG_DQS_DDL
+        
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE INDEX i ON player(\"foo\")")
         }
@@ -133,7 +133,7 @@ class DatabaseConfigurationTests: GRDBTestCase {
                 """)
         }
         
-        // Test SQLITE_DBCONFIG_DQS_DML
+        
         do {
             let foo = try dbQueue.inDatabase { db in
                 try String.fetchOne(db, sql: "SELECT \"foo\" FROM player")
@@ -148,7 +148,7 @@ class DatabaseConfigurationTests: GRDBTestCase {
             XCTAssertEqual(error.sql, "SELECT \"foo\" FROM player")
         }
         
-        // Test SQLITE_DBCONFIG_DQS_DDL
+        
         do {
             try dbQueue.inDatabase { db in
                 try db.execute(sql: "CREATE INDEX i ON player(\"foo\")")
@@ -162,14 +162,14 @@ class DatabaseConfigurationTests: GRDBTestCase {
         }
     }
     
-    // MARK: - busyMode
+    
     
     func testBusyModeImmediate() throws {
         let dbQueue1 = try makeDatabaseQueue(filename: "test.sqlite")
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Work around SQLCipher bug when two connections are open to the
-        // same empty database: make sure the database is not empty before
-        // running this test
+        
+        
+        
         try dbQueue1.inDatabase { db in
             try db.execute(sql: "CREATE TABLE SQLCipherWorkAround (foo INTEGER)")
         }
@@ -216,9 +216,9 @@ class DatabaseConfigurationTests: GRDBTestCase {
     func testBusyModeTimeoutTooShort() throws {
         let dbQueue1 = try makeDatabaseQueue(filename: "test.sqlite")
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Work around SQLCipher bug when two connections are open to the
-        // same empty database: make sure the database is not empty before
-        // running this test
+        
+        
+        
         try dbQueue1.inDatabase { db in
             try db.execute(sql: "CREATE TABLE SQLCipherWorkAround (foo INTEGER)")
         }
@@ -236,9 +236,9 @@ class DatabaseConfigurationTests: GRDBTestCase {
         queue.async(group: group) {
             do {
                 try dbQueue1.inTransaction(.exclusive) { db in
-                    // Let dbQueue2 attempt at opening an exclusive transaction
+                    
                     s2.signal()
-                    // Wait for dbQueue2 to fail 😈
+                    
                     _ = s1.wait(timeout: .distantFuture)
                     return .commit
                 }
@@ -249,7 +249,7 @@ class DatabaseConfigurationTests: GRDBTestCase {
 
         queue.async(group: group) {
             do {
-                // Wait for dbQueue1 to start an exclusive transaction
+                
                 _ = s2.wait(timeout: .distantFuture)
                 try dbQueue2.inTransaction(.exclusive) { db in return .commit }
                 XCTFail("Expected error")
@@ -257,7 +257,7 @@ class DatabaseConfigurationTests: GRDBTestCase {
             } catch {
                 XCTFail("\(error)")
             }
-            // Let dbQueue1 end its transaction
+            
             s1.signal()
         }
 
@@ -267,9 +267,9 @@ class DatabaseConfigurationTests: GRDBTestCase {
     func testBusyModeTimeoutTooLong() throws {
         let dbQueue1 = try makeDatabaseQueue(filename: "test.sqlite")
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Work around SQLCipher bug when two connections are open to the
-        // same empty database: make sure the database is not empty before
-        // running this test
+        
+        
+        
         try dbQueue1.inDatabase { db in
             try db.execute(sql: "CREATE TABLE SQLCipherWorkAround (foo INTEGER)")
         }
@@ -287,9 +287,9 @@ class DatabaseConfigurationTests: GRDBTestCase {
         queue.async(group: group) {
             do {
                 try dbQueue1.inTransaction(.exclusive) { db in
-                    // Let dbQueue2 attempt at opening an exclusive transaction
+                    
                     s2.signal()
-                    // Wait for a delay and end dbQueue1 transaction
+                    
                     queue.asyncAfter(deadline: .now() + 0.1) {
                         s1.signal()
                     }
@@ -303,7 +303,7 @@ class DatabaseConfigurationTests: GRDBTestCase {
         
         queue.async(group: group) {
             do {
-                // Wait for dbQueue1 to start an exclusive transaction
+                
                 _ = s2.wait(timeout: .distantFuture)
                 try dbQueue2.inTransaction(.exclusive) { db in return .commit }
             } catch {

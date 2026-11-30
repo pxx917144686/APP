@@ -52,7 +52,7 @@
 "color_customize_hint" = "सिस्टम रंग चयनकर्ता खोलने के लिए स्वैच पर टैप करें। स्क्रीन पर किसी भी रंग को लेने के लिए आईड्रॉपर का उपयोग करें।";
 "graphics" = "ग्राफ़िक्स";
 "graphics_acceleration" = "हार्डवेयर त्वरण";
-"graphics_acceleration_hint" = "पृष्ठभूमि सीधे Metal से रेंडर होती है, जिससे CPU लोड घटता है और एनिमेशन सहज होते हैं।";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "इस डिवाइस पर Metal उपलब्ध नहीं है।";
 "corner_style" = "कोना त्रिज्या";
 "shape" = "आकार";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR रंग";
-"hdr_color_hint" = "HDR डिस्प्ले पर सामान्य सफ़ेद से अधिक चमक (हार्डवेयर त्वरण आवश्यक)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "मौजूदा डिस्प्ले या रेंडर मोड HDR का समर्थन नहीं करता";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

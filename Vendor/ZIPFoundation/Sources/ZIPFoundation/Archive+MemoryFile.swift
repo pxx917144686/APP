@@ -1,12 +1,12 @@
-//
-//  Archive+MemoryFile.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import Foundation
 
@@ -14,9 +14,9 @@ extension Archive {
     var isMemoryArchive: Bool { return self.url.scheme == memoryURLScheme }
 }
 
-// In-memory archives rely on a `FILE*`-shaped userspace stream API:
-// `funopen` on Apple, `fopencookie` on Linux glibc. File-backed archives
-// continue to work on platforms without a compatible userspace stream API.
+
+
+
 #if swift(>=5.0) && (os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS) || os(Linux))
 
 extension Archive {
@@ -46,7 +46,7 @@ extension Archive {
         }
     }
 
-    /// Returns a `Data` object containing a representation of the receiver.
+    
     public var data: Data? { return self.memoryFile?.data }
 }
 
@@ -75,7 +75,7 @@ private extension Archive.MemoryFile {
         if self.offset == self.data.count {
             self.data.append(buffer.bindMemory(to: UInt8.self))
         } else {
-            let start = self.data.startIndex // May have changed in earlier mutation
+            let start = self.data.startIndex 
             self.data.replaceSubrange(
                 start+self.offset..<start+self.offset+buffer.count,
                 with: buffer.bindMemory(to: UInt8.self)

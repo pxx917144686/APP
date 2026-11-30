@@ -2,21 +2,21 @@
 import Combine
 import Foundation
 
-/// A publisher that eventually produces one value and then finishes or fails.
-///
-/// Like a Combine.Future wrapped in Combine.Deferred, OnDemandFuture starts
-/// producing its value on demand.
-///
-/// Unlike Combine.Future wrapped in Combine.Deferred, OnDemandFuture guarantees
-/// that it starts producing its value on demand, **synchronously**, and that
-/// it produces its value on promise completion, **synchronously**.
-///
-/// Both two extra scheduling guarantees are used by GRDB in order to be
-/// able to spawn concurrent database reads right from the database writer
-/// queue, and fulfill GRDB preconditions.
-///
-/// OnDemandFuture also adds Sendable requirements that avoid
-/// compiler warnings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct OnDemandFuture<Output, Failure: Error>: Publisher {
     typealias Promise = @Sendable (Result<Output, Failure>) -> Void
     typealias Output = Output
@@ -38,7 +38,7 @@ struct OnDemandFuture<Output, Failure: Error>: Publisher {
 private class OnDemandFutureSubscription<Downstream>: Subscription, @unchecked Sendable
 where Downstream: Subscriber & GRDBSendableMetatype
 {
-    // @unchecked because `state` is protected with `lock`.
+    
     typealias Promise = @Sendable (Result<Downstream.Input, Downstream.Failure>) -> Void
     
     private enum State {
@@ -48,7 +48,7 @@ where Downstream: Subscriber & GRDBSendableMetatype
     }
     
     private var state: State
-    private let lock = NSRecursiveLock() // Allow re-entrancy
+    private let lock = NSRecursiveLock() 
     
     init(
         attemptToFulfill: @escaping @Sendable (@escaping Promise) -> Void,

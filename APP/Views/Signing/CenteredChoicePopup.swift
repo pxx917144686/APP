@@ -62,13 +62,15 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
                 ThemeMaterial.shapeStyle(themeManager.glassStyle),
                 in: RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous)
             )
-            .overlay(
+            .overlay {
+                let shape = RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous)
                 GlassGlossOverlay(
-                    shape: RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous),
+                    shape: shape,
                     intensity: 0.8,
-                    style: themeManager.glassStyle
+                    style: themeManager.glassStyle,
+                    hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
                 )
-            )
+            }
             .shadow(
                 color: Color.black.opacity(themeManager.glassStyle?.shadowOpacity ?? (colorScheme == .dark ? 0.45 : 0.18)),
                 radius: themeManager.glassStyle?.shadowRadius ?? 28,

@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationErrorConditionTests.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 import XCTest
 @testable import ZIPFoundation
 
@@ -53,10 +53,10 @@ extension ZIPFoundationTests {
 
     func testArchiveIteratorErrorConditions() throws {
         var didFailToMakeIteratorAsExpected = true
-        // Construct an archive that only contains an EndOfCentralDirectoryRecord
-        // with a number of entries > 0.
-        // While the initializer is expected to work for such archives, iterator creation
-        // should fail.
+        
+        
+        
+        
         let invalidCentralDirECDS: [UInt8] = [0x50, 0x4B, 0x05, 0x06, 0x00, 0x00, 0x00, 0x00,
                                               0x01, 0x00, 0x01, 0x00, 0x5A, 0x00, 0x00, 0x00,
                                               0x2A, 0x00, 0x00, 0x00, 0x00, 0x00]
@@ -80,9 +80,9 @@ extension ZIPFoundationTests {
             var invalidLocalFHArchiveURL = ZIPFoundationTests.tempZipDirectoryURL
             invalidLocalFHArchiveURL.appendPathComponent(processInfo.globallyUniqueString)
             var invalidLocalFHArchiveData = try Data(contentsOf: archive.url)
-            // Construct an archive with a corrupt LocalFileHeader.
-            // While the initializer is expected to work for such archives, iterator creation
-            // should fail.
+            
+            
+            
             invalidLocalFHArchiveData[26] = 0xFF
             try invalidLocalFHArchiveData.write(to: invalidLocalFHArchiveURL)
             let invalidLocalFHArchive = try Archive(url: invalidLocalFHArchiveURL,

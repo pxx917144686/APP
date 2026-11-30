@@ -1,51 +1,51 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
 import Foundation
 
-/// A format that prints one line per database row. All blob values
-/// are interpreted as strings.
-///
-/// On each line, database values are separated by a separator (`|`
-/// by default). Blob values are interpreted as UTF8 strings.
-///
-/// For example:
-///
-/// ```swift
-/// // Arthur|500
-/// // Barbara|1000
-/// // Craig|200
-/// try db.dumpRequest(Player.all(), format: .list())
-/// ```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public struct ListDumpFormat: Sendable {
-    /// A boolean value indicating if column labels are printed as the first
-    /// line of output.
+    
+    
     public var header: Bool
     
-    /// The separator between values.
+    
     public var separator: String
     
-    /// The string to print for NULL values.
+    
     public var nullValue: String
     
     private var firstRow = true
     
-    /// Creates a `ListDumpFormat`.
-    ///
-    /// - Parameters:
-    ///   - header: A boolean value indicating if column labels are printed
-    ///     as the first line of output.
-    ///   - separator: The separator between values.
-    ///   - nullValue: The string to print for NULL values.
+    
+    
+    
+    
+    
+    
+    
     public init(
         header: Bool = false,
         separator: String = "|",
@@ -73,7 +73,7 @@ extension ListDumpFormat: DumpFormat {
         let sqliteStatement = statement.sqliteStatement
         var first = true
         for index in 0..<sqlite3_column_count(sqliteStatement) {
-            // Don't log GRDB columns
+            
             let column = String(cString: sqlite3_column_name(sqliteStatement, index))
             if column.starts(with: "grdb_") { continue }
             
@@ -122,26 +122,26 @@ extension ListDumpFormat: DumpFormat {
 }
 
 extension DumpFormat where Self == ListDumpFormat {
-    /// A format that prints one line per database row. All blob values
-    /// are interpreted as strings.
-    ///
-    /// On each line, database values are separated by a separator (`|`
-    /// by default). Blob values are interpreted as UTF8 strings.
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// // Arthur|500
-    /// // Barbara|1000
-    /// // Craig|200
-    /// try db.dumpRequest(Player.all(), format: .list())
-    /// ```
-    ///
-    /// - Parameters:
-    ///   - header: A boolean value indicating if column labels are printed
-    ///     as the first line of output.
-    ///   - separator: The separator between values.
-    ///   - nullValue: The string to print for NULL values.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static func list(
         header: Bool = false,
         separator: String = "|",

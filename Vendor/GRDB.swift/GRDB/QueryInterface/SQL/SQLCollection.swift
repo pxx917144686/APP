@@ -1,26 +1,26 @@
-/// The right-hand side of the `IN` or `NOT IN` SQL operators
-///
-/// See <https://sqlite.org/lang_expr.html#the_in_and_not_in_operators>
+
+
+
 struct SQLCollection {
     private var impl: Impl
     
     private enum Impl {
-        /// An array collection
-        ///
-        ///     id IN (1, 2, 3)
-        ///           ~~~~~~~~~
+        
+        
+        
+        
         case array([SQLExpression])
         
-        /// A subquery
-        ///
-        ///     score IN (SELECT ...)
-        ///              ~~~~~~~~~~~~
+        
+        
+        
+        
         case subquery(SQLSubquery)
         
-        /// A table
-        ///
-        ///     score IN table
-        ///              ~~~~~
+        
+        
+        
+        
         case table(String)
     }
     
@@ -38,7 +38,7 @@ struct SQLCollection {
 }
 
 extension SQLCollection {
-    /// Returns a qualified collection.
+    
     func qualified(with alias: TableAliasBase) -> SQLCollection {
         switch impl {
         case .subquery,
@@ -50,15 +50,15 @@ extension SQLCollection {
         }
     }
     
-    /// The expressions in the collection, if known.
-    ///
-    /// This property makes it possible to track individual rows identified by
-    /// their row ids, and ignore modifications to other rows:
-    ///
-    ///     // Track rows 1, 2, 3 only
-    ///     let request = Player.filter(keys: [1, 2, 3])
-    ///     let regionObservation = DatabaseRegionObservation(tracking: request)
-    ///     let valueObservation = ValueObservation.tracking(request.fetchAll)
+    
+    
+    
+    
+    
+    
+    
+    
+    
     var collectionExpressions: [SQLExpression]? {
         switch impl {
         case .subquery,
@@ -70,10 +70,10 @@ extension SQLCollection {
         }
     }
     
-    /// Returns an SQL string that represents the collection.
-    ///
-    /// - parameter context: An SQL generation context which accepts
-    ///   statement arguments.
+    
+    
+    
+    
     func sql(_ context: SQLGenerationContext) throws -> String {
         switch impl {
         case let .array(expressions):
@@ -91,8 +91,8 @@ extension SQLCollection {
         }
     }
     
-    /// Returns an expression that check whether the collection contains
-    /// the expression.
+    
+    
     func contains(_ value: SQLExpression) -> SQLExpression {
         switch impl {
         case .subquery,
@@ -101,15 +101,15 @@ extension SQLCollection {
             
         case let .array(expressions):
             guard let expression = expressions.first else {
-                // [].contains(...) -> false
+                
                 return false.sqlExpression
             }
                         
             if expressions.count == 1 {
-                // Output `value = expression` instead of `value IN (expression)`,
-                // because it looks nicer. Force the equal `=` operator, so that
-                // the result evaluates just as `value IN (expression)`, even
-                // if expression is NULL.
+                
+                
+                
+                
                 return .compare(.equal, value, expression)
             }
             

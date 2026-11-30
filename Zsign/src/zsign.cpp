@@ -204,7 +204,7 @@ int main(int argc, char* argv[])
 	}
 
 	bool bZipFile = ZFile::IsZipFile(strPath.c_str());
-	if (!bZipFile && !ZFile::IsFolder(strPath.c_str())) { // macho file
+	if (!bZipFile && !ZFile::IsFolder(strPath.c_str())) { 
 		ZMachO* macho = new ZMachO();
 		if (!macho->Init(strPath.c_str())) {
 			ZLog::ErrorV(">>> Invalid mach-o file! %s\n", strPath.c_str());
@@ -254,13 +254,13 @@ int main(int argc, char* argv[])
 		}
 	}
 
-	//init
+	
 	ZSignAsset zsa;
 	if (!zsa.Init(strCertFile, strPKeyFile, strProvFile, strEntitleFile, strPassword, bAdhoc, bSHA256Only, false)) {
 		return -1;
 	}
 
-	//extract
+	
 	bool bTempFolder = false;
 	bool bEnableCache = true;
 	string strFolder = strPath;
@@ -277,13 +277,13 @@ int main(int argc, char* argv[])
 		atimer.PrintResult(true, ">>> Unzip OK!");
 	}
 
-	//sign
+	
 	atimer.Reset();
 	ZBundle bundle;
 	bool bRet = bundle.SignFolder(&zsa, strFolder, strBundleId, strBundleVersion, strDisplayName, arrDylibFiles, bForce, bWeakInject, bEnableCache);
 	atimer.PrintResult(bRet, ">>> Signed %s!", bRet ? "OK" : "Failed");
 
-	//archive
+	
 	if (bRet && !strOutputFile.empty()) {
 		size_t pos = bundle.m_strAppFolder.rfind("Payload");
 		if (string::npos != pos && pos > 0) {
@@ -302,7 +302,7 @@ int main(int argc, char* argv[])
 		}
 	}
 
-	//install
+	
 	
 	if (bRet && bInstall) {
 #if !TARGET_OS_IOS
@@ -310,7 +310,7 @@ int main(int argc, char* argv[])
 #endif
 	}
 
-	//clean
+	
 	if (bTempFolder) {
 		ZFile::RemoveFolder(strFolder.c_str());
 	}

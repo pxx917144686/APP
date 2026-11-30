@@ -1,7 +1,7 @@
 import Foundation
 import apple_auth
 
-/// Optional session storage encryption. Key ownership and storage belong to the application.
+
 public enum SessionCrypto {
     private static let maximumSize = 16 * 1024 * 1024
     public static func generateKey() throws -> Data {

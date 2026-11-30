@@ -18,7 +18,7 @@ class DatabasePoolCollationTests: GRDBTestCase {
         let dbPool = try makeDatabasePool()
         
         try dbPool.write { db in
-            // Both collations are available in writer
+            
             try db.execute(sql: """
                 CREATE TABLE items (text TEXT COLLATE collation2);
                 INSERT INTO items (text) VALUES ('a');
@@ -30,7 +30,7 @@ class DatabasePoolCollationTests: GRDBTestCase {
         }
         
         try dbPool.read { db in
-            // Both collations are available in reader
+            
             XCTAssertEqual(try String.fetchAll(db, sql: "SELECT text FROM items ORDER BY text"), ["c", "b", "a"])
             XCTAssertEqual(try String.fetchAll(db, sql: "SELECT text FROM items ORDER BY text COLLATE collation1"), ["a", "b", "c"])
             XCTAssertEqual(try String.fetchAll(db, sql: "SELECT text FROM items ORDER BY text COLLATE collation2"), ["c", "b", "a"])

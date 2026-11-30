@@ -1,15 +1,21 @@
 import Foundation
 import OrderedCollections
+import os
 
-final class LRUCache<Key: Hashable, Value> {
+private let lruSwapGate = OSAllocatedUnfairLock<UInt8>(initialState: 0)
+
+final class LRUCache<Key: Hashable, Value>: @unchecked Sendable {
     static var noAutoEvict: Int? { nil }
 
-    private let lock = NSLock()
-    private var storage: OrderedDictionary<Key, Value> = [:]
-    private var limit: Int?
+    private struct State {
+        var storage: OrderedDictionary<Key, Value> = [:]
+        var limit: Int?
+    }
+
+    private let state: OSAllocatedUnfairLock<State>
 
     init(maxSize: Int?) {
-        limit = maxSize
+        state = OSAllocatedUnfairLock(initialState: State(limit: maxSize))
     }
 
     convenience init(capacity: Int = 100) {
@@ -17,100 +23,80 @@ final class LRUCache<Key: Hashable, Value> {
     }
 
     var maxSize: Int? {
-        lock.lock()
-        defer { lock.unlock() }
-        return limit
+        state.withLock { $0.limit }
     }
 
     var count: Int {
-        lock.lock()
-        defer { lock.unlock() }
-        return storage.count
+        state.withLock { $0.storage.count }
     }
 
     var isEmpty: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return storage.isEmpty
+        state.withLock { $0.storage.isEmpty }
     }
 
     func updateMaxSize(_ newMaxSize: Int?) {
-        lock.lock()
-        defer { lock.unlock() }
-        limit = newMaxSize
-        shrinkLocked(to: newMaxSize ?? 0)
+        state.withLock { s in
+            s.limit = newMaxSize
+            shrink(&s.storage, to: newMaxSize ?? 0)
+        }
     }
 
     @discardableResult
     func put(_ value: Value, forKey key: Key) -> Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        storage.removeValue(forKey: key)
-        if let limit {
-            guard limit > 0 else { return false }
-            shrinkLocked(to: limit - 1)
+        state.withLock { s in
+            s.storage.removeValue(forKey: key)
+            if let limit = s.limit {
+                guard limit > 0 else { return false }
+                shrink(&s.storage, to: limit - 1)
+            }
+            s.storage[key] = value
+            return true
         }
-        storage[key] = value
-        return true
     }
 
     func get(_ key: Key) -> Value? {
-        lock.lock()
-        defer { lock.unlock() }
-        guard let value = storage.removeValue(forKey: key) else { return nil }
-        storage[key] = value
-        return value
+        state.withLock { s in
+            guard let value = s.storage.removeValue(forKey: key) else { return nil }
+            s.storage[key] = value
+            return value
+        }
     }
 
     func peek(_ key: Key) -> Value? {
-        lock.lock()
-        defer { lock.unlock() }
-        return storage[key]
+        state.withLock { $0.storage[key] }
     }
 
     @discardableResult
     func erase(_ key: Key) -> Value? {
-        lock.lock()
-        defer { lock.unlock() }
-        return storage.removeValue(forKey: key)
+        state.withLock { $0.storage.removeValue(forKey: key) }
     }
 
     func shrinkToSize(_ newSize: Int) {
-        lock.lock()
-        defer { lock.unlock() }
-        shrinkLocked(to: newSize)
+        state.withLock { s in
+            shrink(&s.storage, to: newSize)
+        }
     }
 
     func clear() {
-        lock.lock()
-        defer { lock.unlock() }
-        storage.removeAll()
+        state.withLock { $0.storage.removeAll() }
     }
 
     func swap(with other: LRUCache<Key, Value>) {
         guard other !== self else { return }
-        lock.lock()
-        other.lock.lock()
-        let carriedStorage = storage
-        storage = other.storage
-        other.storage = carriedStorage
-        let carriedLimit = limit
-        limit = other.limit
-        other.limit = carriedLimit
-        other.lock.unlock()
-        lock.unlock()
+        lruSwapGate.withLock { _ in
+            let mine = state.withLock { $0 }
+            let theirs = other.state.withLock { $0 }
+            state.withLock { $0 = theirs }
+            other.state.withLock { $0 = mine }
+        }
     }
 
     var entriesMostRecentFirst: [(key: Key, value: Value)] {
-        lock.lock()
-        defer { lock.unlock() }
-        return storage.elements.reversed().map { ($0.key, $0.value) }
+        state.withLock { $0.storage.elements.reversed().map { ($0.key, $0.value) } }
     }
 
     var entriesLeastRecentFirst: [(key: Key, value: Value)] {
-        lock.lock()
-        defer { lock.unlock() }
-        return storage.elements.map { ($0.key, $0.value) }
+        state.withLock { $0.storage.elements.map { ($0.key, $0.value) } }
     }
 
     var keysMostRecentFirst: [Key] {
@@ -146,7 +132,7 @@ final class LRUCache<Key: Hashable, Value> {
         clear()
     }
 
-    private func shrinkLocked(to newSize: Int) {
+    private func shrink(_ storage: inout OrderedDictionary<Key, Value>, to newSize: Int) {
         let target = Swift.max(newSize, 0)
         while storage.count > target, !storage.isEmpty {
             storage.removeFirst()

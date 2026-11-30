@@ -1,17 +1,17 @@
-/// DAO takes care of MutablePersistableRecord CRUD
+
 final class DAO<Record: MutablePersistableRecord> {
-    /// The database
+    
     let db: Database
     
-    /// DAO keeps a copy the record's persistenceContainer, so that this
-    /// dictionary is built once whatever the database operation. It is
-    /// guaranteed to have at least one (key, value) pair.
+    
+    
+    
     let persistenceContainer: PersistenceContainer
     
-    /// The table name
+    
     let databaseTableName: String
     
-    /// The table primary key info
+    
     let primaryKey: PrimaryKeyInfo
     
     init(_ db: Database, _ record: Record) throws {
@@ -51,7 +51,7 @@ final class DAO<Record: MutablePersistableRecord> {
         returning selection: [any SQLSelectable])
     throws -> Statement
     {
-        // INSERT
+        
         let insertedColumns = persistenceContainer.columns
         let columnsSQL = insertedColumns.map(\.quotedDatabaseIdentifier).joined(separator: ", ")
         let valuesSQL = databaseQuestionMarks(count: insertedColumns.count)
@@ -61,7 +61,7 @@ final class DAO<Record: MutablePersistableRecord> {
             """
         var arguments = StatementArguments(persistenceContainer.values)
         
-        // ON CONFLICT
+        
         if conflictTargetColumns.isEmpty {
             sql += " ON CONFLICT"
         } else {
@@ -71,11 +71,11 @@ final class DAO<Record: MutablePersistableRecord> {
             sql += " ON CONFLICT(\(targetSQL))"
         }
         
-        // DO UPDATE SET
-        // We update explicit assignments from the `assignments` parameter.
-        // Other columns are overwritten by inserted values. This makes sure
-        // that no information stored in the record is lost, unless explicitly
-        // requested by the user.
+        
+        
+        
+        
+        
         sql += " DO UPDATE SET "
         let excluded = TableAlias<Record>(name: "excluded")
         var assignments = assignments?(excluded) ?? []
@@ -85,14 +85,14 @@ final class DAO<Record: MutablePersistableRecord> {
             for column in persistenceContainer.columns {
                 let lowercasedColumn = column.lowercased()
                 if lowercaseExcludedColumns.contains(lowercasedColumn) {
-                    // excluded (primary key or conflict target)
+                    
                     continue
                 }
                 if assignments.contains(where: { $0.columnName.lowercased() == lowercasedColumn }) {
-                    // already updated from the `assignments` argument
+                    
                     continue
                 }
-                // overwrite
+                
                 assignments.append(Column(column).set(to: excluded[column]))
             }
         }
@@ -102,20 +102,20 @@ final class DAO<Record: MutablePersistableRecord> {
             .joined(separator: ", ")
         if updateSQL.isEmpty {
             if !selection.isEmpty {
-                // User has asked that no column was overwritten or updated.
-                // In case of conflict, the upsert would do nothing, and return
-                // nothing: <https://sqlite.org/forum/forumpost/1ead75e2c45de9a5>.
-                //
-                // But we have a RETURNING clause, so we WANT values to be
-                // returned, and we MUST prevent the upsert statement from
-                // return nothing. The RETURNING clause is how, for example, we
-                // fetch the rowid of the upserted record, and feed record
-                // callbacks such as `didInsert`. Not returning any value would
-                // be a GRDB bug.
-                //
-                // So let's make SURE something is returned, and to do so, let's
-                // update one column. The first column of the primary key should
-                // be ok.
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
                 let column = primaryKey.columns[0].quotedDatabaseIdentifier
                 sql += "\(column) = \(column)"
             }
@@ -124,7 +124,7 @@ final class DAO<Record: MutablePersistableRecord> {
             arguments += context.arguments
         }
         
-        // WHERE
+        
         let existing = TableAlias<Record>(name: databaseTableName)
         if let condition = updateCondition?(existing, excluded) {
             let context = SQLGenerationContext(db)
@@ -138,14 +138,14 @@ final class DAO<Record: MutablePersistableRecord> {
             returning: selection)
     }
     
-    /// Returns nil if and only if primary key is nil
+    
     func updateStatement(
         columns: Set<String>,
         onConflict: Database.ConflictResolution,
         returning selection: [any SQLSelectable])
     throws -> Statement?
     {
-        // Fail early if primary key does not resolve to a database row.
+        
         let primaryKeyColumns = primaryKey.columns
         let primaryKeyValues = primaryKeyColumns.map {
             persistenceContainer.databaseValue(at: $0)
@@ -154,9 +154,9 @@ final class DAO<Record: MutablePersistableRecord> {
             return nil
         }
         
-        // Don't update columns not present in columns
-        // Don't update columns not present in the persistenceContainer
-        // Don't update primary key columns
+        
+        
+        
         let lowercaseUpdatedColumns = Set(columns.map { $0.lowercased() })
             .intersection(persistenceContainer.columns.map { $0.lowercased() })
             .subtracting(primaryKeyColumns.map { $0.lowercased() })
@@ -167,14 +167,14 @@ final class DAO<Record: MutablePersistableRecord> {
             .filter { lowercaseUpdatedColumns.contains($0.lowercased()) }
         
         if updatedColumns.isEmpty {
-            // IMPLEMENTATION NOTE
-            //
-            // It is important to update something, so that
-            // TransactionObserver can observe a change even though this
-            // change is useless.
-            //
-            // The goal is to be able to write tests with minimal tables,
-            // including tables made of a single primary key column.
+            
+            
+            
+            
+            
+            
+            
+            
             updatedColumns = primaryKeyColumns
         }
         
@@ -194,9 +194,9 @@ final class DAO<Record: MutablePersistableRecord> {
             returning: selection)
     }
     
-    /// Returns nil if and only if primary key is nil
+    
     func deleteStatement() throws -> Statement? {
-        // Fail early if primary key does not resolve to a database row.
+        
         let primaryKeyColumns = primaryKey.columns
         let primaryKeyValues = primaryKeyColumns.map {
             persistenceContainer.databaseValue(at: $0)
@@ -213,9 +213,9 @@ final class DAO<Record: MutablePersistableRecord> {
         return statement
     }
     
-    /// Returns nil if and only if primary key is nil
+    
     func existsStatement() throws -> Statement? {
-        // Fail early if primary key does not resolve to a database row.
+        
         let primaryKeyColumns = primaryKey.columns
         let primaryKeyValues = primaryKeyColumns.map {
             persistenceContainer.databaseValue(at: $0)
@@ -232,7 +232,7 @@ final class DAO<Record: MutablePersistableRecord> {
         return statement
     }
     
-    /// Throws a RecordError.recordNotFound error
+    
     func recordNotFound() throws -> Never {
         let key = Dictionary(uniqueKeysWithValues: primaryKey.columns.map {
             ($0, persistenceContainer.databaseValue(at: $0))
@@ -242,7 +242,7 @@ final class DAO<Record: MutablePersistableRecord> {
             key: key)
     }
     
-    // Support for the RETURNING clause
+    
     private func makeStatement(
         sql: String,
         checkedArguments arguments: StatementArguments,
@@ -251,14 +251,14 @@ final class DAO<Record: MutablePersistableRecord> {
     {
         if selection.isEmpty {
             let statement = try db.internalCachedStatement(sql: sql)
-            // We have built valid arguments: don't check
+            
             statement.setUncheckedArguments(arguments)
             return statement
         } else {
-            // Generate the RETURNING clause by turning selection into SQL.
-            // Make sure the selection is qualified with a table alias, so
-            // that selectables such as `.allColumns(excluding:)` can query
-            // the database about the database table.
+            
+            
+            
+            
             let alias = TableAliasBase(tableName: databaseTableName)
             let context = SQLGenerationContext(db, aliases: [alias])
             var sql = sql
@@ -275,7 +275,7 @@ final class DAO<Record: MutablePersistableRecord> {
     }
 }
 
-// MARK: - InsertQuery
+
 
 private struct InsertQuery: Hashable {
     let onConflict: Database.ConflictResolution
@@ -314,7 +314,7 @@ extension InsertQuery {
     }
 }
 
-// MARK: - UpdateQuery
+
 
 private struct UpdateQuery: Hashable {
     let onConflict: Database.ConflictResolution
@@ -355,7 +355,7 @@ extension UpdateQuery {
     }
 }
 
-// MARK: - DeleteQuery
+
 
 private struct DeleteQuery {
     let tableName: String
@@ -369,7 +369,7 @@ extension DeleteQuery {
     }
 }
 
-// MARK: - ExistsQuery
+
 
 private struct ExistsQuery {
     let tableName: String

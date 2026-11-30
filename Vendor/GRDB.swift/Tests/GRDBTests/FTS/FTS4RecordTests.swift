@@ -44,7 +44,7 @@ class FTS4RecordTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Full Text
+    
     
     func testRowIdIsSelectedByDefault() throws {
         let dbQueue = try makeDatabaseQueue()

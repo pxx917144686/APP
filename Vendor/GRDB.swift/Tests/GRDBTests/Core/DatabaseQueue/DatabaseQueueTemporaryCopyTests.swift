@@ -34,7 +34,7 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
             fromPath: source.path,
             configuration: dbConfiguration)
         
-        // Test that content was faithfully copied
+        
         let stream = TestStream()
         try dbQueue.dumpContent(format: .quote(), to: stream)
         XCTAssertEqual(stream.output, """
@@ -54,7 +54,7 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
             fromPath: source.path,
             configuration: dbConfiguration)
         
-        // The in-memory copy is writable (necessary for testing migrations)
+        
         try dbQueue.write { db in
             try db.execute(sql: "INSERT INTO player VALUES (NULL, 'Craig', 200)")
         }
@@ -78,7 +78,7 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
         config.readonly = true
         let dbQueue = try DatabaseQueue.temporaryCopy(fromPath: source.path, configuration: config)
         
-        // Test that the copy is read-only
+        
         XCTAssertThrowsError(try dbQueue.write { try $0.execute(sql: "DROP TABLE player") }) { error in
             guard let dbError = error as? DatabaseError else {
                 XCTFail("Expected DatabaseError")
@@ -87,7 +87,7 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
             XCTAssertEqual(dbError.message, "attempt to write a readonly database")
         }
         
-        // Test that the copy is still read-only after a read
+        
         try dbQueue.read { _ in }
         XCTAssertThrowsError(try dbQueue.write { try $0.execute(sql: "DROP TABLE player") }) { error in
             guard let dbError = error as? DatabaseError else {
@@ -97,7 +97,7 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
             XCTAssertEqual(dbError.message, "attempt to write a readonly database")
         }
         
-        // Test that content was faithfully copied
+        
         let stream = TestStream()
         try dbQueue.dumpContent(format: .quote(), to: stream)
         XCTAssertEqual(stream.output, """
@@ -112,13 +112,13 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
     }
     
     func test_migrations_are_testable() throws {
-        // Given a migrator…
+        
         var migrator = DatabaseMigrator()
         migrator.registerMigration("v1") { try $0.create(table: "team") { $0.autoIncrementedPrimaryKey("id") } }
         migrator.registerMigration("v2") { try $0.create(table: "match") { $0.autoIncrementedPrimaryKey("id") } }
         migrator.registerMigration("v3") { try $0.drop(table: "match") }
         
-        // …GRDB users can test the migrator on fixtures
+        
         let source = try makeSourceDatabase()
         let dbQueue = try DatabaseQueue.temporaryCopy(
             fromPath: source.path,

@@ -102,7 +102,7 @@ class IndexInfoTests: GRDBTestCase {
         }
     }
 
-    // Regression test for https://github.com/groue/GRDB.swift/issues/840
+    
     func testIndexOnExpressionIsExcluded() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -155,8 +155,8 @@ class IndexInfoTests: GRDBTestCase {
     
     func testSpecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         
@@ -184,13 +184,13 @@ class IndexInfoTests: GRDBTestCase {
         }
     }
     
-    // The `player` table in the attached database should never
-    // be found unless explicitly specified as it is after
-    // `main.player` in resolution order.
+    
+    
+    
     func testUnspecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         
@@ -216,8 +216,8 @@ class IndexInfoTests: GRDBTestCase {
     
     func testUnspecifiedSchemaFindsAttachedDatabase() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        // Avoid error due to key not being provided:
-        // file is not a database - while executing `ATTACH DATABASE...`
+        
+        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
         

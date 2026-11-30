@@ -52,7 +52,7 @@
 "color_customize_hint" = "Sistem renk seçicisini açmak için bir renk örneğine dokunun. Ekrandaki herhangi bir rengi damlalıkla alabilirsiniz.";
 "graphics" = "Grafik";
 "graphics_acceleration" = "Donanım Hızlandırma";
-"graphics_acceleration_hint" = "Arka plan doğrudan Metal ile işlenir; CPU yükü azalır ve animasyonlar akıcılaşır.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "Metal bu cihazda kullanılamıyor.";
 "corner_style" = "Köşe yarıçapı";
 "shape" = "Şekil";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR Rengi";
-"hdr_color_hint" = "HDR ekranlarda arka plan parıltısını normal beyazdan parlak gösterir (Donanım Hızlandırma gerekir)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "Mevcut ekran veya oluşturma yolu HDR desteklemiyor";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

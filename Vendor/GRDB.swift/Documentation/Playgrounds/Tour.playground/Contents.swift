@@ -1,23 +1,23 @@
-//: To run this playground:
-//:
-//: - Open GRDB.xcworkspace
-//: - Select the GRDB scheme: menu Product > Scheme > GRDB
-//: - Build: menu Product > Build
-//: - Select the playground in the Playgrounds Group
-//: - Run the playground
-//:
-//: Tour
-//: ======
-//:
-//: This playground is a quick tour of GRDB.
+
+
+
+
+
+
+
+
+
+
+
+
 
 import GRDB
 import CoreLocation
 
 
-//: Open a connection to the database
 
-// Open an in-memory database that logs all SQL statements
+
+
 var configuration = Configuration()
 configuration.prepareDatabase { db in
     db.trace { print("SQL> \($0)") }
@@ -25,7 +25,7 @@ configuration.prepareDatabase { db in
 let dbQueue = try DatabaseQueue(configuration: configuration)
 
 
-//: Execute SQL queries
+
 
 try dbQueue.inDatabase { db in
     try db.execute(sql: """
@@ -46,7 +46,7 @@ try dbQueue.inDatabase { db in
 }
 
 
-//: Fetch database rows and values
+
 
 try! dbQueue.inDatabase { db in
     let rows = try Row.fetchCursor(db, sql: "SELECT * FROM place")
@@ -59,12 +59,12 @@ try! dbQueue.inDatabase { db in
         print("Fetched", title, isFavorite, coordinate)
     }
     
-    let placeCount = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM place")! // Int
-    let placeTitles = try String.fetchAll(db, sql: "SELECT title FROM place") // [String]
+    let placeCount = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM place")! 
+    let placeTitles = try String.fetchAll(db, sql: "SELECT title FROM place") 
 }
 
 
-//: Insert and fetch records
+
 
 struct Place {
     var id: Int64?
@@ -73,7 +73,7 @@ struct Place {
     var coordinate: CLLocationCoordinate2D
 }
 
-// Adopt FetchableRecord
+
 extension Place : FetchableRecord {
     init(row: Row) {
         id = row[Columns.id]
@@ -85,7 +85,7 @@ extension Place : FetchableRecord {
     }
 }
 
-// Adopt TableRecord
+
 extension Place : TableRecord {
     static let databaseTableName = "place"
     
@@ -98,7 +98,7 @@ extension Place : TableRecord {
     }
 }
 
-// Adopt MutablePersistableRecord
+
 extension Place : MutablePersistableRecord {
     func encode(to container: inout PersistenceContainer) throws {
         container[Columns.id] = id
@@ -121,20 +121,20 @@ try dbQueue.inDatabase { db in
         coordinate: CLLocationCoordinate2DMake(52.52437, 13.41053))
     
     try berlin.insert(db)
-    berlin.id // some value
+    berlin.id 
     
     berlin.isFavorite = true
     try berlin.update(db)
     
-    // Fetch from SQL
-    let places = try Place.fetchAll(db, sql: "SELECT * FROM place") // [Place]
+    
+    let places = try Place.fetchAll(db, sql: "SELECT * FROM place") 
     
     
-    //: Avoid SQL with the query interface:
     
-    berlin = try Place.filter { $0.title == "Berlin" }.fetchOne(db)! // Place
-    let paris = try Place.fetchOne(db, key: 1)                   // Place?
-    let favoritePlaces = try Place                               // [Place]
+    
+    berlin = try Place.filter { $0.title == "Berlin" }.fetchOne(db)! 
+    let paris = try Place.fetchOne(db, key: 1)                   
+    let favoritePlaces = try Place                               
         .filter { $0.isFavorite == true }
         .order { $0.title }
         .fetchAll(db)

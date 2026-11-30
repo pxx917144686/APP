@@ -47,12 +47,12 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     }
     
     
-    // MARK: - Boolean expressions
+    
     
     func testContains() throws {
         let dbQueue = try makeDatabaseQueue()
         
-        // emptyArray.contains(): 0
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter([Int]().contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE 0")
@@ -60,7 +60,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { [Int]().contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE 0")
 
-        // !emptyArray.contains(): 0
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(![Int]().contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE 1")
@@ -68,7 +68,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { ![Int]().contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE 1")
 
-        // Array.contains(): = operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter([1].contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE \"id\" = 1")
@@ -76,7 +76,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { [1].contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE \"id\" = 1")
 
-        // Array.contains(): IN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter([1,2,3].contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE \"id\" IN (1, 2, 3)")
@@ -84,7 +84,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { [1,2,3].contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE \"id\" IN (1, 2, 3)")
 
-        // Array.contains(): IN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter([Columns.id].contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE \"id\" = \"id\"")
@@ -92,7 +92,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { [$0.id].contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE \"id\" = \"id\"")
 
-        // EmptyCollection.contains(): 0
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(EmptyCollection<Int>().contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE 0")
@@ -100,7 +100,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { EmptyCollection<Int>().contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE 0")
 
-        // !EmptyCollection.contains(): 1
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(!EmptyCollection<Int>().contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE 1")
@@ -108,7 +108,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { !EmptyCollection<Int>().contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE 1")
 
-        // Sequence.contains(): = operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(AnySequence([1]).contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE \"id\" = 1")
@@ -116,7 +116,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { AnySequence([1]).contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE \"id\" = 1")
 
-        // Sequence.contains(): IN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(AnySequence([1,2,3]).contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE \"id\" IN (1, 2, 3)")
@@ -124,7 +124,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { AnySequence([1,2,3]).contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE \"id\" IN (1, 2, 3)")
 
-        // Sequence.contains(): IN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(AnySequence([Columns.id]).contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE \"id\" = \"id\"")
@@ -132,7 +132,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { AnySequence([$0.id]).contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE \"id\" = \"id\"")
 
-        // !Sequence.contains(): <> operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(![1].contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE \"id\" <> 1")
@@ -140,7 +140,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { ![1].contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE \"id\" <> 1")
 
-        // !Sequence.contains(): NOT IN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(![1,2,3].contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE \"id\" NOT IN (1, 2, 3)")
@@ -148,7 +148,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { ![1,2,3].contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE \"id\" NOT IN (1, 2, 3)")
 
-        // !!Sequence.contains(): = operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(!(![1].contains(Columns.id)))),
             "SELECT * FROM \"readers\" WHERE \"id\" = 1")
@@ -156,7 +156,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { !(![1].contains($0.id)) }),
             "SELECT * FROM \"readers\" WHERE \"id\" = 1")
 
-        // !!Sequence.contains(): IN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(!(![1,2,3].contains(Columns.id)))),
             "SELECT * FROM \"readers\" WHERE \"id\" IN (1, 2, 3)")
@@ -164,7 +164,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { !(![1,2,3].contains($0.id)) }),
             "SELECT * FROM \"readers\" WHERE \"id\" IN (1, 2, 3)")
 
-        // CountableRange.contains(): min <= x < max
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter((1..<10).contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE (\"id\" >= 1) AND (\"id\" < 10)")
@@ -172,7 +172,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { (1..<10).contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE (\"id\" >= 1) AND (\"id\" < 10)")
 
-        // CountableClosedRange.contains(): BETWEEN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter((1...10).contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE \"id\" BETWEEN 1 AND 10")
@@ -180,7 +180,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { (1...10).contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE \"id\" BETWEEN 1 AND 10")
 
-        // !CountableClosedRange.contains(): BETWEEN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(!(1...10).contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE \"id\" NOT BETWEEN 1 AND 10")
@@ -188,7 +188,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { !(1...10).contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE \"id\" NOT BETWEEN 1 AND 10")
 
-        // Range.contains(): min <= x < max
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter((1.1..<10.9).contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE (\"id\" >= 1.1) AND (\"id\" < 10.9)")
@@ -196,7 +196,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { (1.1..<10.9).contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE (\"id\" >= 1.1) AND (\"id\" < 10.9)")
 
-        // Range.contains(): min <= x < max
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(("A"..<"z").contains(Columns.name))),
             "SELECT * FROM \"readers\" WHERE (\"name\" >= 'A') AND (\"name\" < 'z')")
@@ -204,7 +204,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { ("A"..<"z").contains($0.name) }),
             "SELECT * FROM \"readers\" WHERE (\"name\" >= 'A') AND (\"name\" < 'z')")
 
-        // ClosedRange.contains(): BETWEEN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter((1.1...10.9).contains(Columns.id))),
             "SELECT * FROM \"readers\" WHERE \"id\" BETWEEN 1.1 AND 10.9")
@@ -212,7 +212,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { (1.1...10.9).contains($0.id) }),
             "SELECT * FROM \"readers\" WHERE \"id\" BETWEEN 1.1 AND 10.9")
 
-        // ClosedRange.contains(): BETWEEN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(("A"..."z").contains(Columns.name))),
             "SELECT * FROM \"readers\" WHERE \"name\" BETWEEN 'A' AND 'z'")
@@ -220,7 +220,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { ("A"..."z").contains($0.name) }),
             "SELECT * FROM \"readers\" WHERE \"name\" BETWEEN 'A' AND 'z'")
 
-        // !ClosedRange.contains(): NOT BETWEEN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(!("A"..."z").contains(Columns.name))),
             "SELECT * FROM \"readers\" WHERE \"name\" NOT BETWEEN 'A' AND 'z'")
@@ -233,16 +233,16 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
         let dbQueue = try makeDatabaseQueue()
         
         try dbQueue.read { db in
-            // Reminder of the SQLite behavior
-            // https://sqlite.org/datatype3.html#assigning_collating_sequences_from_sql
-            // > If an explicit collating sequence is required on an IN operator
-            // > it should be applied to the left operand, like this:
-            // > "x COLLATE nocase IN (y,z, ...)".
+            
+            
+            
+            
+            
             try XCTAssertFalse(Bool.fetchOne(db, sql: "SELECT 'arthur' IN ('ARTHUR') COLLATE NOCASE")!)
             try XCTAssertTrue(Bool.fetchOne(db, sql: "SELECT 'arthur' COLLATE NOCASE IN ('ARTHUR')")!)
         }
         
-        // Array.contains(): IN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(["arthur", "barbara"].contains(Columns.name.collating(.nocase)))),
             "SELECT * FROM \"readers\" WHERE (\"name\" COLLATE NOCASE) IN ('arthur', 'barbara')")
@@ -264,7 +264,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { (["arthur", "barbara"] as [any SQLExpressible]).contains($0.name.collating(.nocase)) }),
             "SELECT * FROM \"readers\" WHERE (\"name\" COLLATE NOCASE) IN ('arthur', 'barbara')")
 
-        // Sequence.contains(): IN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(AnySequence(["arthur", "barbara"]).contains(Columns.name.collating(.nocase)))),
             "SELECT * FROM \"readers\" WHERE (\"name\" COLLATE NOCASE) IN ('arthur', 'barbara')")
@@ -272,7 +272,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { AnySequence(["arthur", "barbara"]).contains($0.name.collating(.nocase)) }),
             "SELECT * FROM \"readers\" WHERE (\"name\" COLLATE NOCASE) IN ('arthur', 'barbara')")
 
-        // Sequence.contains(): = operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(AnySequence([Columns.name]).contains(Columns.name.collating(.nocase)))),
             "SELECT * FROM \"readers\" WHERE \"name\" = \"name\" COLLATE NOCASE")
@@ -280,7 +280,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { AnySequence([$0.name]).contains($0.name.collating(.nocase)) }),
             "SELECT * FROM \"readers\" WHERE \"name\" = \"name\" COLLATE NOCASE")
 
-        // Sequence.contains(): false
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(EmptyCollection<Int>().contains(Columns.name.collating(.nocase)))),
             "SELECT * FROM \"readers\" WHERE 0")
@@ -288,7 +288,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { EmptyCollection<Int>().contains($0.name.collating(.nocase)) }),
             "SELECT * FROM \"readers\" WHERE 0")
 
-        // ClosedInterval: BETWEEN operator
+        
         let closedInterval = "A"..."z"
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(closedInterval.contains(Columns.name.collating(.nocase)))),
@@ -297,7 +297,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { closedInterval.contains($0.name.collating(.nocase)) }),
             "SELECT * FROM \"readers\" WHERE \"name\" BETWEEN 'A' AND 'z' COLLATE NOCASE")
 
-        // HalfOpenInterval:  min <= x < max
+        
         let halfOpenInterval = "A"..<"z"
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(halfOpenInterval.contains(Columns.name.collating(.nocase)))),
@@ -311,16 +311,16 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
         let dbQueue = try makeDatabaseQueue()
         
         try dbQueue.read { db in
-            // Reminder of the SQLite behavior
-            // https://sqlite.org/datatype3.html#assigning_collating_sequences_from_sql
-            // > If an explicit collating sequence is required on an IN operator
-            // > it should be applied to the left operand, like this:
-            // > "x COLLATE nocase IN (y,z, ...)".
+            
+            
+            
+            
+            
             try XCTAssertFalse(Bool.fetchOne(db, sql: "SELECT 'arthur' IN ('ARTHUR') COLLATE NOCASE")!)
             try XCTAssertTrue(Bool.fetchOne(db, sql: "SELECT 'arthur' COLLATE NOCASE IN ('ARTHUR')")!)
         }
         
-        // Array.contains(): IN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(["arthur", "barbara"].contains(Columns.name).collating(.nocase))),
             "SELECT * FROM \"readers\" WHERE (\"name\" COLLATE NOCASE) IN ('arthur', 'barbara')")
@@ -342,7 +342,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { (["arthur", "barbara"] as [any SQLExpressible]).contains($0.name).collating(.nocase) }),
             "SELECT * FROM \"readers\" WHERE (\"name\" COLLATE NOCASE) IN ('arthur', 'barbara')")
 
-        // Sequence.contains(): IN operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(AnySequence(["arthur", "barbara"]).contains(Columns.name).collating(.nocase))),
             "SELECT * FROM \"readers\" WHERE (\"name\" COLLATE NOCASE) IN ('arthur', 'barbara')")
@@ -350,7 +350,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { AnySequence(["arthur", "barbara"]).contains($0.name).collating(.nocase) }),
             "SELECT * FROM \"readers\" WHERE (\"name\" COLLATE NOCASE) IN ('arthur', 'barbara')")
 
-        // Sequence.contains(): = operator
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(AnySequence([Columns.name]).contains(Columns.name).collating(.nocase))),
             "SELECT * FROM \"readers\" WHERE \"name\" = \"name\" COLLATE NOCASE")
@@ -358,7 +358,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { AnySequence([$0.name]).contains($0.name).collating(.nocase) }),
             "SELECT * FROM \"readers\" WHERE \"name\" = \"name\" COLLATE NOCASE")
 
-        // Sequence.contains(): false
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(EmptyCollection<Int>().contains(Columns.name).collating(.nocase))),
             "SELECT * FROM \"readers\" WHERE 0 COLLATE NOCASE")
@@ -366,7 +366,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { EmptyCollection<Int>().contains($0.name).collating(.nocase) }),
             "SELECT * FROM \"readers\" WHERE 0 COLLATE NOCASE")
 
-        // ClosedInterval: BETWEEN operator
+        
         let closedInterval = "A"..."z"
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(closedInterval.contains(Columns.name).collating(.nocase))),
@@ -375,7 +375,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.filter { closedInterval.contains($0.name).collating(.nocase) }),
             "SELECT * FROM \"readers\" WHERE \"name\" BETWEEN 'A' AND 'z' COLLATE NOCASE")
 
-        // HalfOpenInterval:  min <= x < max
+        
         let halfOpenInterval = "A"..<"z"
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(halfOpenInterval.contains(Columns.name).collating(.nocase))),
@@ -1051,8 +1051,8 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
         
         do {
             let parentAlias = TableAlias()
-            // Some ugly subquery whose only purpose is to use a table alias
-            // which requires disambiguation in the parent query.
+            
+            
             let subquery = Child.select(sql: "COUNT(*)").filter(Column("childParentId") == parentAlias[Column("id")])
             let request = Parent
                 .joining(optional: Parent.parent.aliased(parentAlias))
@@ -1612,7 +1612,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter { !$0.age }),
             "SELECT * FROM \"readers\" WHERE NOT \"age\"")
-        // Make sure NOT NOT "hack" is available in order to produce 0 or 1
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(!(!Columns.age))),
             "SELECT * FROM \"readers\" WHERE NOT (NOT \"age\")")
@@ -1788,7 +1788,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     }
 
     
-    // MARK: - String functions
+    
     
     func testStringFunctions() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -1833,7 +1833,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     }
     
     
-    // MARK: - Arithmetic expressions
+    
     
     func testPrefixMinusOperator() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -1955,7 +1955,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.select { [$0.age, 2.databaseValue, $0.age].joined(operator: .add) }),
             "SELECT \"age\" + 2 + \"age\" FROM \"readers\"")
 
-        // Not flattened
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.select([
                 [Columns.age, 1.databaseValue].joined(operator: .add),
@@ -2024,7 +2024,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.select { [$0.age, 2.databaseValue, $0.age].joined(operator: .multiply) }),
             "SELECT \"age\" * 2 * \"age\" FROM \"readers\"")
 
-        // Not flattened
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.select([
                 [Columns.age, 1.databaseValue].joined(operator: .multiply),
@@ -2075,14 +2075,14 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     func testCompoundArithmeticExpression() throws {
         let dbQueue = try makeDatabaseQueue()
         
-        // Int / Double
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(Columns.age / 2.0)),
             "SELECT * FROM \"readers\" WHERE \"age\" / 2.0")
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter { $0.age / 2.0 }),
             "SELECT * FROM \"readers\" WHERE \"age\" / 2.0")
-        // Double / Int
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.filter(2.0 / Columns.age)),
             "SELECT * FROM \"readers\" WHERE 2.0 / \"age\"")
@@ -2104,7 +2104,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     }
     
     
-    // MARK: - Bitwise expressions
+    
     
     func testPrefixBitwiseNotOperator() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -2258,7 +2258,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.select { [$0.age, 2.databaseValue, $0.age].joined(operator: .bitwiseAnd) }),
             "SELECT \"age\" & 2 & \"age\" FROM \"readers\"")
 
-        // Flattened
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.select([
                 [Columns.age, 1.databaseValue].joined(operator: .bitwiseAnd),
@@ -2327,7 +2327,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             sql(dbQueue, tableRequest.select { [$0.age, 2.databaseValue, $0.age].joined(operator: .bitwiseOr) }),
             "SELECT \"age\" | 2 | \"age\" FROM \"readers\"")
 
-        // Flattened
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.select([
                 [Columns.age, 1.databaseValue].joined(operator: .bitwiseOr),
@@ -2343,7 +2343,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             "SELECT \"age\" | 1 | 2 | \"age\" FROM \"readers\"")
     }
 
-    // MARK: - IFNULL expression
+    
     
     func testIfNull() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -2363,7 +2363,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     }
     
     
-    // MARK: - Aggregated expressions
+    
     
     func testCountExpression() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -2413,7 +2413,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     
     func testAvgExpression_filter() throws {
         #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3030000 else {
             throw XCTSkip("FILTER clause on aggregate functions is not available")
         }
@@ -2519,7 +2519,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     
     func testAggregateMinExpression_filter() throws {
         #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3030000 else {
             throw XCTSkip("FILTER clause on aggregate functions is not available")
         }
@@ -2581,7 +2581,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     
     func testAggregateMaxExpression_filter() throws {
         #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3030000 else {
             throw XCTSkip("FILTER clause on aggregate functions is not available")
         }
@@ -2626,7 +2626,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     
     func testSumExpression_filter() throws {
         #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3030000 else {
             throw XCTSkip("FILTER clause on aggregate functions is not available")
         }
@@ -2654,7 +2654,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
     func testSumExpression_order() throws {
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3044000 else {
             throw XCTSkip("ORDER BY clause on aggregate functions is not available")
         }
@@ -2707,7 +2707,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     
     func testTotalExpression_filter() throws {
         #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3030000 else {
             throw XCTSkip("FILTER clause on aggregate functions is not available")
         }
@@ -2735,7 +2735,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
     func testTotalExpression_order() throws {
-        // Prevent SQLCipher failures
+        
         guard Database.sqliteLibVersionNumber >= 3044000 else {
             throw XCTSkip("ORDER BY clause on aggregate functions is not available")
         }
@@ -2769,7 +2769,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     }
 #endif
     
-    // MARK: - LIKE operator
+    
     
     func testLikeOperator() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -2832,7 +2832,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     }
     
     
-    // MARK: - || concat operator
+    
     
     func testConcatOperator() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -2870,7 +2870,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             SELECT "name" || ' ' || "name" FROM "readers"
             """)
 
-        // Flattened
+        
         XCTAssertEqual(
             sql(dbQueue, tableRequest.select([
                 [Columns.name, "a".databaseValue].joined(operator: .concat),
@@ -2891,7 +2891,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
     }
 
     
-    // MARK: - Function
+    
     
     func testCustomFunction() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -2904,7 +2904,7 @@ class QueryInterfaceExpressionsTests: GRDBTestCase {
             "SELECT avgOf(\"age\", 1, 2) FROM \"readers\"")
     }
     
-    // MARK: - SQLExpressionFastPrimaryKey
+    
     
     func testFastPrimaryKeyExpression() throws {
         struct IntegerPrimaryKeyRecord: TableRecord { }

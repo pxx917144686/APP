@@ -75,7 +75,7 @@ class DatabaseDataEncodingStrategyTests: GRDBTestCase {
     }
 }
 
-// MARK: - deferredToData
+
 
 extension DatabaseDataEncodingStrategyTests {
     func testDeferredToData() throws {
@@ -88,7 +88,7 @@ extension DatabaseDataEncodingStrategyTests {
     }
 }
 
-// MARK: - text(UTF8)
+
 
 extension DatabaseDataEncodingStrategyTests {
     func testTextUTF8() throws {
@@ -101,7 +101,7 @@ extension DatabaseDataEncodingStrategyTests {
     }
 }
 
-// MARK: - custom((Data) -> DatabaseValueConvertible?)
+
 
 extension DatabaseDataEncodingStrategyTests {
     func testCustom() throws {
@@ -114,7 +114,7 @@ extension DatabaseDataEncodingStrategyTests {
     }
 }
 
-// MARK: - Filter
+
 
 extension DatabaseDataEncodingStrategyTests {
     func testFilterKey() throws {
@@ -262,7 +262,7 @@ extension DatabaseDataEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalData<StrategyDeferredToData>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery) 
             }
             
             do {
@@ -282,7 +282,7 @@ extension DatabaseDataEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalData<StrategyTextUTF8>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery) 
             }
             
             do {

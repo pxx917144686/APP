@@ -2,12 +2,13 @@ import Foundation
 import SwiftUI
 
 @MainActor
-final class TabOrderStore: ObservableObject {
+@Observable
+final class TabOrderStore {
     static let shared = TabOrderStore()
 
     static let reorderable: [TabEnum] = [.settings, .downloads, .testflight, .sign, .search]
 
-    @Published private(set) var order: [TabEnum]
+    private(set) var order: [TabEnum]
 
     private let storageKey = "tab_order_v5"
 

@@ -1,9 +1,9 @@
 import Foundation
 
-/// NSURL stores its absoluteString in the database.
+
 extension NSURL: DatabaseValueConvertible {
     
-    /// Returns a TEXT database value containing the absolute URL.
+    
     public var databaseValue: DatabaseValue {
         #if !canImport(Darwin)
             absoluteString.databaseValue
@@ -20,5 +20,5 @@ extension NSURL: DatabaseValueConvertible {
     }
 }
 
-/// URL stores its absoluteString in the database.
+
 extension URL: DatabaseValueConvertible { }

@@ -57,7 +57,7 @@ struct DecryptConsoleView: SwiftUI.View {
         .background {
             cardBackground
                 .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
-                .shadow(color: accentColor.opacity(outcome == .running ? 0.22 : 0.12), radius: 18, x: 0, y: 8)
+                .shadow(color: accentColor.hdrGlow.opacity(outcome == .running ? 0.22 : 0.12), radius: 18, x: 0, y: 8)
         }
         .overlay(
             RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
@@ -93,11 +93,12 @@ struct DecryptConsoleView: SwiftUI.View {
         HStack(alignment: .center, spacing: 10) {
             ZStack {
                 RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(LinearGradient(colors: [accentColor, accentColor.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .fill(LinearGradient(colors: [accentColor.hdrAccent, accentColor.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: 36, height: 36)
-                    .shadow(color: accentColor.opacity(0.45), radius: 6, x: 0, y: 2)
+                    .shadow(color: accentColor.hdrGlow.opacity(0.45), radius: 6, x: 0, y: 2)
                 Image(systemName: outcome == .completed ? "checkmark.shield.fill" : "lock.open.fill")
                     .font(.system(size: 16, weight: .bold))
+                    .symbolSwapTransition()
                     .foregroundStyle(.white)
                     .symbolEffect(.pulse, options: .repeating, isActive: outcome == .running)
             }
@@ -120,6 +121,7 @@ struct DecryptConsoleView: SwiftUI.View {
 
             VStack(alignment: .trailing, spacing: 1) {
                 Text(percentText)
+                    .numericTextTransition(progress)
                     .font(.system(size: 20, weight: .heavy, design: .monospaced))
                     .foregroundStyle(LinearGradient(colors: [accentColor, .cyan], startPoint: .top, endPoint: .bottom))
                     .contentTransition(.numericText())
@@ -158,14 +160,14 @@ struct DecryptConsoleView: SwiftUI.View {
                         Capsule()
                             .fill(LinearGradient(colors: [accentColor, accentColor.opacity(0.65), .cyan], startPoint: .leading, endPoint: .trailing))
                             .frame(width: max(6, geometry.size.width * progress))
-                            .shadow(color: accentColor.opacity(0.55), radius: 5)
+                            .shadow(color: accentColor.hdrGlow.opacity(0.55), radius: 5)
                             .animation(.easeOut(duration: 0.35), value: progress)
                     } else if outcome == .running {
                         Capsule()
                             .fill(LinearGradient(colors: [.clear, accentColor, .clear], startPoint: .leading, endPoint: .trailing))
                             .frame(width: geometry.size.width * 0.3)
                             .offset(x: geometry.size.width * sweep - geometry.size.width * 0.3)
-                            .shadow(color: accentColor.opacity(0.6), radius: 6)
+                            .shadow(color: accentColor.hdrGlow.opacity(0.6), radius: 6)
                     }
                 }
             }
@@ -270,7 +272,7 @@ struct DecryptConsoleView: SwiftUI.View {
                 Circle()
                     .fill(accentColor)
                     .frame(width: 15, height: 15)
-                    .shadow(color: accentColor.opacity(0.6), radius: 4)
+                    .shadow(color: accentColor.hdrGlow.opacity(0.6), radius: 4)
                 Circle()
                     .fill(.white)
                     .frame(width: 5, height: 5)
@@ -352,6 +354,7 @@ struct DecryptConsoleView: SwiftUI.View {
                             .padding(.vertical, 8)
                         }
                         .frame(height: 170)
+                        .textSelection(.enabled)
                         .onChange(of: log.lines.count) { _, _ in
                             withAnimation(.easeOut(duration: 0.12)) {
                                 proxy.scrollTo(bottomAnchor, anchor: .bottom)
@@ -596,28 +599,27 @@ struct DecryptConsoleView: SwiftUI.View {
     }
 
     private var cardBackground: some SwiftUI.View {
-        ZStack {
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: colorScheme == .dark
-                            ? [Color(red: 0.085, green: 0.095, blue: 0.12), Color(red: 0.045, green: 0.05, blue: 0.07)]
-                            : [Color.white, Color(red: 0.965, green: 0.975, blue: 0.99)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+        AsyncGlowBackground(
+            baseTop: colorScheme == .dark
+                ? Color(red: 0.085, green: 0.095, blue: 0.12)
+                : Color.white,
+            baseBottom: colorScheme == .dark
+                ? Color(red: 0.045, green: 0.05, blue: 0.07)
+                : Color(red: 0.965, green: 0.975, blue: 0.99),
+            blobs: [
+                GlowBlob(
+                    color: RGBAColor(UIColor(accentColor)).withAlpha(colorScheme == .dark ? 0.16 : 0.10),
+                    centerOffset: CGPoint(x: 130, y: -80),
+                    radius: 85,
+                    blurRadius: 55
+                ),
+                GlowBlob(
+                    color: RGBAColor(UIColor(Color.cyan)).withAlpha(colorScheme == .dark ? 0.08 : 0.05),
+                    centerOffset: CGPoint(x: -120, y: 120),
+                    radius: 70,
+                    blurRadius: 50
                 )
-            Circle()
-                .fill(accentColor.opacity(colorScheme == .dark ? 0.16 : 0.10))
-                .frame(width: 170, height: 170)
-                .blur(radius: 55)
-                .offset(x: 130, y: -80)
-            Circle()
-                .fill(Color.cyan.opacity(colorScheme == .dark ? 0.08 : 0.05))
-                .frame(width: 140, height: 140)
-                .blur(radius: 50)
-                .offset(x: -120, y: 120)
-        }
-        .drawingGroup()
+            ]
+        )
     }
 }

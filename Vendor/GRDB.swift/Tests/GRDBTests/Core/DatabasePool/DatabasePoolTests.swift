@@ -1,12 +1,12 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
@@ -16,7 +16,7 @@ import GRDB
 class DatabasePoolTests: GRDBTestCase {
     func testJournalModeConfiguration() throws {
         do {
-            // Factory default
+            
             let config = Configuration()
             let dbPool = try makeDatabasePool(filename: "factory", configuration: config)
             let journalMode = try dbPool.read { db in
@@ -25,7 +25,7 @@ class DatabasePoolTests: GRDBTestCase {
             XCTAssertEqual(journalMode, "wal")
         }
         do {
-            // Explicit default
+            
             var config = Configuration()
             config.journalMode = .default
             let dbPool = try makeDatabasePool(filename: "default", configuration: config)
@@ -35,7 +35,7 @@ class DatabasePoolTests: GRDBTestCase {
             XCTAssertEqual(journalMode, "wal")
         }
         do {
-            // Explicit wal
+            
             var config = Configuration()
             config.journalMode = .wal
             let dbPool = try makeDatabasePool(filename: "wal", configuration: config)
@@ -54,8 +54,8 @@ class DatabasePoolTests: GRDBTestCase {
             XCTAssertTrue(fm.fileExists(atPath: dbPool.path + "-shm"))
 
 #if SQLITE_ENABLE_SNAPSHOT && !SQLITE_DISABLE_SNAPSHOT
-            // A non-empty wal file makes sure ValueObservation can use wal snapshots.
-            // See <https://github.com/groue/GRDB.swift/issues/1383>
+            
+            
             let walURL = URL(fileURLWithPath: dbPool.path + "-wal")
             let walSize = try walURL.resourceValues(forKeys: [.fileSizeKey]).fileSize!
             XCTAssertGreaterThan(walSize, 0)
@@ -78,8 +78,8 @@ class DatabasePoolTests: GRDBTestCase {
                 XCTAssertTrue(fm.fileExists(atPath: dbPool.path + "-shm"))
                 
 #if SQLITE_ENABLE_SNAPSHOT && !SQLITE_DISABLE_SNAPSHOT
-                // A non-empty wal file makes sure ValueObservation can use wal snapshots.
-                // See <https://github.com/groue/GRDB.swift/issues/1383>
+                
+                
                 let walURL = URL(fileURLWithPath: dbPool.path + "-wal")
                 let walSize = try walURL.resourceValues(forKeys: [.fileSizeKey]).fileSize!
                 XCTAssertGreaterThan(walSize, 0)
@@ -104,8 +104,8 @@ class DatabasePoolTests: GRDBTestCase {
                 XCTAssertTrue(fm.fileExists(atPath: dbPool.path + "-shm"))
                 
 #if SQLITE_ENABLE_SNAPSHOT && !SQLITE_DISABLE_SNAPSHOT
-                // A non-empty wal file makes sure ValueObservation can use wal snapshots.
-                // See <https://github.com/groue/GRDB.swift/issues/1383>
+                
+                
                 let walURL = URL(fileURLWithPath: dbPool.path + "-wal")
                 let walSize = try walURL.resourceValues(forKeys: [.fileSizeKey]).fileSize!
                 XCTAssertGreaterThan(walSize, 0)
@@ -116,7 +116,7 @@ class DatabasePoolTests: GRDBTestCase {
 
     func testDatabasePoolCreatesWalShmFromIssue1383() throws {
         let url = testBundle.url(forResource: "Issue1383", withExtension: "sqlite")!
-        // Delete files created by previous test runs
+        
         try? FileManager.default.removeItem(at: url.deletingLastPathComponent().appendingPathComponent("Issue1383.sqlite-wal"))
         try? FileManager.default.removeItem(at: url.deletingLastPathComponent().appendingPathComponent("Issue1383.sqlite-shm"))
 
@@ -127,8 +127,8 @@ class DatabasePoolTests: GRDBTestCase {
             XCTAssertTrue(fm.fileExists(atPath: dbPool.path + "-shm"))
             
 #if SQLITE_ENABLE_SNAPSHOT && !SQLITE_DISABLE_SNAPSHOT
-            // A non-empty wal file makes sure ValueObservation can use wal snapshots.
-            // See <https://github.com/groue/GRDB.swift/issues/1383>
+            
+            
             let walURL = URL(fileURLWithPath: dbPool.path + "-wal")
             let walSize = try walURL.resourceValues(forKeys: [.fileSizeKey]).fileSize!
             XCTAssertGreaterThan(walSize, 0)
@@ -198,7 +198,7 @@ class DatabasePoolTests: GRDBTestCase {
         XCTAssertFalse(fm.fileExists(atPath: path + "-shm"))
     }
     
-    // Regression test
+    
     func testIssue931() throws {
         dbConfiguration.prepareDatabase { db in
             var flag: CInt = 0
@@ -216,14 +216,14 @@ class DatabasePoolTests: GRDBTestCase {
         migrator.eraseDatabaseOnSchemaChange = true
         try migrator.migrate(dbQueue)
         
-        // Trigger #931: the migrator creates a temporary database and
-        // calls `sqlite3_file_control` as part of the preparation function.
+        
+        
         try migrator.migrate(dbQueue)
     }
     
     func testNumberOfThreads_asyncUnsafeRead() throws {
 #if SWIFT_PACKAGE
-        // Can't access getThreadsCount() C function
+        
         throw XCTSkip("Thread count is not available")
 #else
         if getThreadsCount() < 0 {
@@ -232,14 +232,14 @@ class DatabasePoolTests: GRDBTestCase {
         
         let pool = try makeDatabasePool()
         
-        // Keep this number big, so that we have a good chance to detect
-        // thread explosion.
+        
+        
         let numberOfConcurrentReads = 10000
         
-        // Wait for all concurrent reads to end
+        
         let group = DispatchGroup()
         
-        // The maximum number of threads we could witness
+        
         let maxThreadCountMutex: Mutex<CInt> = Mutex(0)
         for _ in (0..<numberOfConcurrentReads) {
             group.enter()
@@ -263,7 +263,7 @@ class DatabasePoolTests: GRDBTestCase {
     
     func testNumberOfThreads_asyncRead() throws {
 #if SWIFT_PACKAGE
-        // Can't access getThreadsCount() C function
+        
         throw XCTSkip("Thread count is not available")
 #else
         if getThreadsCount() < 0 {
@@ -272,14 +272,14 @@ class DatabasePoolTests: GRDBTestCase {
         
         let pool = try makeDatabasePool()
         
-        // Keep this number big, so that we have a good chance to detect
-        // thread explosion.
+        
+        
         let numberOfConcurrentReads = 10000
         
-        // Wait for all concurrent reads to end
+        
         let group = DispatchGroup()
         
-        // The maximum number of threads we could witness
+        
         let maxThreadCountMutex: Mutex<CInt> = Mutex(0)
         for _ in (0..<numberOfConcurrentReads) {
             group.enter()
@@ -301,13 +301,13 @@ class DatabasePoolTests: GRDBTestCase {
 #endif
     }
     
-    // MARK: - Closing
+    
     
     func testClose() throws {
         let dbPool = try makeDatabasePool()
         try dbPool.close()
         
-        // After close, access throws SQLITE_MISUSE
+        
         do {
             try dbPool.write { db in
                 try db.execute(sql: "SELECT * FROM sqlite_master")
@@ -322,7 +322,7 @@ class DatabasePoolTests: GRDBTestCase {
             XCTFail("Expected Error")
         } catch DatabaseError.SQLITE_MISUSE { }
         
-        // After close, closing is a noop
+        
         try dbPool.close()
     }
     
@@ -336,7 +336,7 @@ class DatabasePoolTests: GRDBTestCase {
         }
         try dbPool.close()
         
-        // After close, access throws SQLITE_MISUSE
+        
         do {
             try dbPool.write { db in
                 try db.execute(sql: "SELECT * FROM sqlite_master")
@@ -351,7 +351,7 @@ class DatabasePoolTests: GRDBTestCase {
             XCTFail("Expected Error")
         } catch DatabaseError.SQLITE_MISUSE { }
         
-        // After close, closing is a noop
+        
         try dbPool.close()
     }
     
@@ -365,7 +365,7 @@ class DatabasePoolTests: GRDBTestCase {
         }
         try dbPool.close()
         
-        // After close, access throws SQLITE_MISUSE
+        
         do {
             try dbPool.write { db in
                 try db.execute(sql: "SELECT * FROM sqlite_master")
@@ -380,7 +380,7 @@ class DatabasePoolTests: GRDBTestCase {
             XCTFail("Expected Error")
         } catch DatabaseError.SQLITE_MISUSE { }
         
-        // After close, closing is a noop
+        
         try dbPool.close()
     }
     
@@ -398,7 +398,7 @@ class DatabasePoolTests: GRDBTestCase {
         }
         XCTAssert(lastSQLiteDiagnostic!.message.contains("unfinalized statement: SELECT * FROM sqlite_master"))
         
-        // Database is not closed: no error
+        
         try dbPool.write { db in
             try db.execute(sql: "SELECT * FROM sqlite_master")
         }
@@ -420,16 +420,16 @@ class DatabasePoolTests: GRDBTestCase {
             } catch DatabaseError.SQLITE_BUSY { }
         }
         
-        // The error message can be:
-        // - unfinalized statement: SELECT * FROM sqlite_master
-        // - close deferred due to unfinalized statement: "SELECT * FROM sqlite_master"
-        //
-        // The first comes from GRDB, and the second, depending on the SQLite
-        // version, from `sqlite3_close_v2()`. Write the test so that it always pass:
+        
+        
+        
+        
+        
+        
         XCTAssert(lastSQLiteDiagnostic!.message.contains("unfinalized statement"))
         
-        // Database is in a zombie state.
-        // In the zombie state, access throws SQLITE_MISUSE
+        
+        
         do {
             try dbPool.write { db in
                 try db.execute(sql: "SELECT * FROM sqlite_master")
@@ -444,14 +444,14 @@ class DatabasePoolTests: GRDBTestCase {
             XCTFail("Expected Error")
         } catch DatabaseError.SQLITE_MISUSE { }
         
-        // In the zombie state, closing is a noop
+        
         try dbPool.close()
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1612>
+    
     func test_releaseMemory_after_close() throws {
         let dbPool = try makeDatabasePool()
-        try dbPool.read { _ in } // Create a reader
+        try dbPool.read { _ in } 
         try dbPool.close()
         dbPool.releaseMemory()
     }

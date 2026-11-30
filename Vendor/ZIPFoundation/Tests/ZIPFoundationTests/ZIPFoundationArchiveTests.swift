@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationErrorConditionTests.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import XCTest
 @testable import ZIPFoundation
@@ -30,8 +30,8 @@ extension ZIPFoundationTests {
         try archive.addEntry(with: "a", type: .file, uncompressedSize: Int64(1), provider: { _, _ in Data([0]) })
         let archiveData = try Data(contentsOf: archive.url)
         let trailingDataURL = ZIPFoundationTests.tempZipDirectoryURL.appendingPathComponent("trailingData.zip")
-        // The end of central directory record is followed by more data than a ZIP file comment can hold.
-        // Different sizes move the signature of the record across the boundaries of the scanned chunks.
+        
+        
         let scannedSize = Int(maxDirectoryEndOffset)
         for trailingDataSize in [scannedSize, 70000] + (0...4).map({ scannedSize + 3 * defaultReadChunkSize + $0 }) {
             try (archiveData + Data(count: trailingDataSize)).write(to: trailingDataURL)
@@ -45,7 +45,7 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryBeforeStoredSymlinkWithWrongSize() throws {
-        // The stored symlink "link" states an uncompressed size of 4 bytes, but stores a 13 byte destination.
+        
         let archive = self.archive(for: #function, mode: .update)
         try archive.remove(XCTUnwrap(archive["first"]))
         let reopenedArchive = try Archive(url: archive.url, accessMode: .read)
@@ -57,7 +57,7 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryBeforeStoredSymlinkWithDataDescriptor() throws {
-        // The 13-byte target is followed by a descriptor reporting an uncompressed size of 4.
+        
         let archive = self.archive(for: #function, mode: .update)
         try archive.remove(XCTUnwrap(archive["first"]))
         let reopenedArchive = try Archive(url: archive.url, accessMode: .read)
@@ -76,8 +76,8 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryBeforeWrongDataDescriptorSize() throws {
-        // The data descriptor of the deflated entry "data" states a compressed size of 4 bytes.
-        // The central directory states the actual size.
+        
+        
         let archive = self.archive(for: #function, mode: .update)
         let entry = try XCTUnwrap(archive["data"])
         XCTAssertEqual(entry.dataDescriptor?.compressedSize, 4)
@@ -92,8 +92,8 @@ extension ZIPFoundationTests {
     }
 
     func testExtractStoredFileWithWrongUncompressedSize() throws {
-        // The central directory of the stored entry "data" states an uncompressed size of 5 bytes,
-        // but its file data is 3 bytes long.
+        
+        
         let archive = self.archive(for: #function, mode: .read)
         let entry = try XCTUnwrap(archive["data"])
         XCTAssertEqual(entry.uncompressedSize, 5)
@@ -107,8 +107,8 @@ extension ZIPFoundationTests {
     }
 
     func testReadEntryWithWrongDataDescriptorSizes() throws {
-        // The data descriptor of the deflated entry "data" states a compressed size of 4 bytes
-        // and an uncompressed size of 8 bytes. The central directory states the actual sizes.
+        
+        
         let archive = self.archive(for: #function, mode: .read)
         let entry = try XCTUnwrap(archive["data"])
         XCTAssertEqual(entry.dataDescriptor?.compressedSize, 4)
@@ -125,8 +125,8 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipEntryWithWrongDataDescriptor() throws {
-        // The data descriptor of the deflated entry "data" states wrong sizes and a wrong checksum.
-        // The central directory states the actual values.
+        
+        
         let archive = self.archive(for: #function, mode: .read)
         let entry = try XCTUnwrap(archive["data"])
         let content = Data(String(repeating: "compressible ", count: 8).utf8)
@@ -139,9 +139,9 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryBeforeUnsignedDataDescriptor() throws {
-        // All entries of the archive end in data descriptors without signatures. The removal has to
-        // copy the remaining entries including their 12 byte descriptors. A wrong descriptor length
-        // also shifts the start of the written central directory.
+        
+        
+        
         let archive = self.archive(for: #function, mode: .update)
         let entry = try XCTUnwrap(archive["data"])
         XCTAssertEqual(entry.dataDescriptor?.hasSignature, false)
@@ -150,7 +150,7 @@ extension ZIPFoundationTests {
         let reopenedArchive = try Archive(url: archive.url, accessMode: .read)
         XCTAssertEqual(reopenedArchive.map { $0.path }, ["data", "file"])
         XCTAssert(reopenedArchive.checkIntegrity())
-        // The following entry starts right after the descriptor.
+        
         let dataEntry = try XCTUnwrap(reopenedArchive["data"])
         let fileEntry = try XCTUnwrap(reopenedArchive["file"])
         XCTAssertEqual(fileEntry.centralDirectoryStructure.effectiveRelativeOffsetOfLocalHeader,
@@ -158,7 +158,7 @@ extension ZIPFoundationTests {
         var data = Data()
         _ = try reopenedArchive.extract(dataEntry) { data.append($0) }
         XCTAssertEqual(data, Data(String(repeating: "compressible ", count: 8).utf8))
-        // The last entry ends in a 12 byte descriptor without a signature too.
+        
         try archive.remove(try XCTUnwrap(archive["data"]))
         XCTAssertEqual(archive.map { $0.path }, ["file"])
         XCTAssert(archive.checkIntegrity())
@@ -182,7 +182,7 @@ extension ZIPFoundationTests {
         let archive = self.archive(for: #function, mode: .create)
         var tempURLs = Set<URL>()
         defer { for url in tempURLs { try? FileManager.default.removeItem(at: url) } }
-        // We choose 2000 temp directories to test workaround for http://openradar.appspot.com/50553219
+        
         for _ in 1...2000 {
             let tempDir = URL.temporaryReplacementDirectoryURL(for: archive)
             XCTAssertFalse(tempURLs.contains(tempDir), "Temp directory URL should be unique. \(tempDir)")
@@ -190,9 +190,9 @@ extension ZIPFoundationTests {
         }
 
 #if swift(>=5.0) && (os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS) || os(Linux))
-        // Also cover the fallback codepath in the helper method to generate a unique temp URL.
-        // In-memory archives have no filesystem representation and therefore don't need a per-volume
-        // temp URL.
+        
+        
+        
         let memoryArchive = try Archive(data: Data(), accessMode: .create)
         let memoryTempURL = URL.temporaryReplacementDirectoryURL(for: memoryArchive)
         XCTAssertNotNil(memoryTempURL, "Temporary URL creation for in-memory archive failed.")
@@ -231,8 +231,8 @@ extension XCTestCase {
         XCTAssertThrowsError(try expression(), file: file, line: line) { thrownError = $0 as? CocoaError}
         #else
         XCTAssertThrowsError(try expression(), file: file, line: line) {
-            // For unknown reasons, some errors in the `NSCocoaErrorDomain` can't be cast to `CocoaError` on Linux.
-            // We manually re-create them here as `CocoaError` to work around this.
+            
+            
             thrownError = CocoaError(.init(rawValue: ($0 as NSError).code))
         }
         #endif

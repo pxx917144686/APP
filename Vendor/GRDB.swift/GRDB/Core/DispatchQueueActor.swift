@@ -4,13 +4,13 @@
 import Dispatch
 #endif
 
-/// An actor that runs in a DispatchQueue.
-///
-/// Inspired by <https://forums.swift.org/t/using-dispatchqueue-as-actors-serial-executor-under-linux/75260/3>
+
+
+
 actor DispatchQueueActor {
     private let executor: DispatchQueueExecutor
     
-    /// - precondition: the queue is serial, or flags contains `.barrier`.
+    
     init(queue: DispatchQueue, flags: DispatchWorkItemFlags = []) {
         self.executor = DispatchQueueExecutor(queue: queue, flags: flags)
     }

@@ -13,7 +13,7 @@ private struct CustomValueType : DatabaseValueConvertible {
 
 class DatabaseAggregateTests: GRDBTestCase {
     
-    // MARK: - Return values
+    
 
     func testAggregateReturningNull() throws {
         struct Aggregate : DatabaseAggregate {
@@ -95,7 +95,7 @@ class DatabaseAggregateTests: GRDBTestCase {
         }
     }
 
-    // MARK: - Argument values
+    
     
     func testAggregateArgumentNil() throws {
         struct Aggregate : DatabaseAggregate {
@@ -206,7 +206,7 @@ class DatabaseAggregateTests: GRDBTestCase {
         }
     }
 
-    // MARK: - Argument count
+    
     
     func testAggregateWithoutArgument() throws {
         struct Aggregate : DatabaseAggregate {
@@ -301,7 +301,7 @@ class DatabaseAggregateTests: GRDBTestCase {
         }
     }
 
-    // MARK: - Step Errors
+    
 
     func testAggregateStepThrowingDatabaseErrorWithMessage() throws {
         struct Aggregate : DatabaseAggregate {
@@ -389,7 +389,7 @@ class DatabaseAggregateTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Result Errors
+    
     
     func testAggregateResultThrowingDatabaseErrorWithMessage() throws {
         struct Aggregate : DatabaseAggregate {
@@ -477,7 +477,7 @@ class DatabaseAggregateTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Aggregation
+    
     
     func testAggregation() throws {
         struct Aggregate : DatabaseAggregate {
@@ -517,7 +517,7 @@ class DatabaseAggregateTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Deallocation
+    
     
     func testDeallocationAfterSuccess() throws {
         final class Aggregate : DatabaseAggregate {

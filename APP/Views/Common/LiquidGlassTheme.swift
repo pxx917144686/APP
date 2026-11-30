@@ -4,6 +4,7 @@ import UIKit
 struct LiquidGlassBackdrop: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var animated: Bool = true
 
@@ -12,9 +13,7 @@ struct LiquidGlassBackdrop: View {
             Rectangle()
                 .fill(baseColor)
 
-            if usesMetalBackdrop {
-                metalBackdrop
-            } else if let style = themeManager.glassStyle {
+            if let style = themeManager.glassStyle {
                 GlassBackdropLayer(style: style, animated: animated)
                     .environmentObject(themeManager)
             } else {
@@ -26,38 +25,8 @@ struct LiquidGlassBackdrop: View {
         .accessibilityHidden(true)
     }
 
-    private var usesMetalBackdrop: Bool {
-        themeManager.graphicsAcceleration && MetalBackdropSupport.isBackdropAccelerationAvailable
-    }
-
     private var isDark: Bool { colorScheme == .dark }
     private var hasGlassStyle: Bool { themeManager.glassStyle != nil }
-
-    private var metalBackdrop: some View {
-        ZStack {
-            MetalBackdropView(
-                baseColor: baseColor,
-                accentColor: themeManager.accentColor,
-                cloudColor: isDark ? Color(hex: "#1E5E86") : Color(hex: "#A8CBE2"),
-                depthTop: depthTopColor,
-                depthBottom: depthBottomColor,
-                shadeColor: shadeColor,
-                strength: themeManager.glassStyle?.backdropOpacity(dark: isDark) ?? 0,
-                sheen: themeManager.glassStyle?.backdropSheen(dark: isDark) ?? 0,
-                depthMid: hasGlassStyle ? 0.38 : (isDark ? 0.30 : 0.34),
-                topEnd: hasGlassStyle ? 0.42 : 1,
-                shadeStart: hasGlassStyle ? 0.58 : 1,
-                hdrEnabled: themeManager.hdrColorEnabled
-            )
-
-            if let style = themeManager.glassStyle,
-               style.usesWater,
-               themeManager.waterEffectEnabled {
-                LiquidWaterLayer(paused: !animated)
-                    .environmentObject(themeManager)
-            }
-        }
-    }
 
     private var depthTopColor: Color {
         guard hasGlassStyle else { return Color.white.opacity(isDark ? 0.045 : 0.18) }
@@ -111,7 +80,7 @@ struct GlassBackdropLayer: View {
             let strength = style.backdropOpacity(dark: dark)
 
             ZStack {
-                depth(dark: dark)
+                depthWithLight(dark: dark)
 
                 cloud(themeManager.accentColor, diameter: size.width * 1.05, opacity: strength)
                     .offset(x: -size.width * 0.34, y: -size.height * 0.20)
@@ -123,8 +92,6 @@ struct GlassBackdropLayer: View {
                       diameter: size.width * 0.78,
                       opacity: strength * 0.48)
                     .offset(x: size.width * 0.02, y: size.height * 0.55)
-
-                topLight(dark: dark)
 
                 bottomShade(dark: dark)
 
@@ -139,30 +106,21 @@ struct GlassBackdropLayer: View {
         .accessibilityHidden(true)
     }
 
-    private func depth(dark: Bool) -> some View {
-        LinearGradient(
+    private func depthWithLight(dark: Bool) -> some View {
+        let baseAlpha = dark ? 0.05 : 0.22
+        let sheen = style.backdropSheen(dark: dark)
+        let topAlpha = 1 - (1 - baseAlpha) * (1 - sheen)
+        let midAlpha = sheen * (1 - 0.38 / 0.42)
+        return LinearGradient(
             stops: [
-                .init(color: Color.white.opacity(dark ? 0.05 : 0.22), location: 0),
-                .init(color: Color.clear, location: 0.38),
+                .init(color: Color.white.opacity(topAlpha), location: 0),
+                .init(color: Color.white.opacity(midAlpha), location: 0.38),
+                .init(color: Color.clear, location: 0.42),
                 .init(color: (dark ? Color.black : Color(hex: "#7E9AAB")).opacity(dark ? 0.34 : 0.30), location: 1)
             ],
             startPoint: .top,
             endPoint: .bottom
         )
-    }
-
-    private func topLight(dark: Bool) -> some View {
-        Rectangle()
-            .fill(
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(style.backdropSheen(dark: dark)),
-                        Color.clear
-                    ],
-                    startPoint: .top,
-                    endPoint: UnitPoint(x: 0.5, y: 0.42)
-                )
-            )
     }
 
     private func bottomShade(dark: Bool) -> some View {
@@ -179,16 +137,24 @@ struct GlassBackdropLayer: View {
             )
     }
 
+    private var hdrCloudColor: (Color) -> Color {
+        { base in
+            guard themeManager.hdrColorEnabled else { return base }
+            return HDRColor.boosted(base, headroom: 1.5)
+        }
+    }
+
     private func cloud(_ color: Color, diameter: CGFloat, opacity: Double) -> some View {
-        Circle()
+        let tint = hdrCloudColor(color)
+        return Circle()
             .fill(
                 RadialGradient(
                     stops: [
-                        .init(color: color.opacity(opacity), location: 0),
-                        .init(color: color.opacity(opacity * 0.82), location: 0.36),
-                        .init(color: color.opacity(opacity * 0.42), location: 0.66),
-                        .init(color: color.opacity(opacity * 0.12), location: 0.88),
-                        .init(color: color.opacity(0), location: 1)
+                        .init(color: tint.opacity(opacity), location: 0),
+                        .init(color: tint.opacity(opacity * 0.82), location: 0.36),
+                        .init(color: tint.opacity(opacity * 0.42), location: 0.66),
+                        .init(color: tint.opacity(opacity * 0.12), location: 0.88),
+                        .init(color: tint.opacity(0), location: 1)
                     ],
                     center: .center,
                     startRadius: 0,
@@ -219,6 +185,10 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
     private var glassStyle: GlassStyle? { reduceTransparency ? nil : themeManager.glassStyle }
 
     private var isGlassPreset: Bool { glassStyle != nil }
+
+    private var hdrHeadroom: Double? {
+        themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
+    }
 
     private var skin: GlassSkin {
         glassStyle?.skin(dark: colorScheme == .dark) ?? .neutral(dark: colorScheme == .dark)
@@ -254,10 +224,6 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
         LinearGradient(colors: [fillColors.top, fillColors.bottom], startPoint: .top, endPoint: .bottom)
     }
 
-    private var usesMetalSurface: Bool {
-        !flat && themeManager.graphicsAcceleration && MetalBackdropSupport.isCardAccelerationAvailable
-    }
-
     private var shadeColor: Color {
         colorScheme == .dark ? Color.black : Color(hex: "#24404F")
     }
@@ -280,53 +246,26 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
     }
 
     private func solidSurface(_ content: Content) -> some View {
-        Group {
-            if usesMetalSurface {
-                content
-                    .background {
-                        MetalCardSurface(
-                            fillTop: fillColors.top,
-                            fillBottom: fillColors.bottom,
-                            sheen: skin.sheen,
-                            specular: (glassStyle == .glossy || glassStyle == nil) ? skin.specular : 0,
-                            shade: skin.shade,
-                            shadeColor: shadeColor,
-                            hdrEnabled: themeManager.hdrColorEnabled
-                        )
-                    }
-                    .clipShape(shape)
-                    .background {
-                        shape
-                            .fill(staticFill)
-                            .shadow(
-                                color: shadowColor.opacity(skin.shadowOpacity * 0.8),
-                                radius: skin.shadowRadius,
-                                x: 0,
-                                y: skin.shadowY
-                            )
-                    }
-                    .overlay {
-                        GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle, rimOnly: true)
-                    }
-                    .overlay(themedBorder)
-            } else {
-                content
-                    .background {
-                        shape
-                            .fill(staticFill)
-                            .shadow(
-                                color: shadowColor.opacity(skin.shadowOpacity * 0.8),
-                                radius: skin.shadowRadius,
-                                x: 0,
-                                y: skin.shadowY
-                            )
-                    }
-                    .overlay {
-                        GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle)
-                    }
-                    .overlay(themedBorder)
+        content
+            .background {
+                shape
+                    .fill(staticFill)
+                    .shadow(
+                        color: shadowColor.opacity(skin.shadowOpacity * 0.8),
+                        radius: skin.shadowRadius,
+                        x: 0,
+                        y: skin.shadowY
+                    )
             }
-        }
+            .overlay {
+                GlassGlossOverlay(
+                    shape: shape,
+                    showsRim: showsRim,
+                    style: glassStyle,
+                    hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
+                )
+            }
+            .overlay(themedBorder)
     }
 
     func body(content: Content) -> some View {
@@ -352,7 +291,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                     .glassEffect(resolvedGlass(), in: shape)
                     .overlay {
                         if !flat {
-                            GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle)
+                            GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
                         }
                     }
                     .overlay(themedBorder)
@@ -375,7 +314,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                     }
                     .overlay {
                         if !flat {
-                            GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle)
+                            GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
                         }
                     }
                     .overlay(themedBorder)
@@ -420,6 +359,10 @@ struct LiquidGlassCircleModifier: ViewModifier {
 
     private var useClearGlass: Bool { glassStyle?.isClear == true || (glassStyle == nil && clear) }
 
+    private var hdrHeadroom: Double? {
+        themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
+    }
+
     private var shadowColor: Color {
         colorScheme == .dark ? Color.black : Color(hex: "#0E2839")
     }
@@ -446,7 +389,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                 content
                     .glassEffect(resolvedGlass(), in: Circle())
                     .overlay {
-                        GlassGlossOverlay(shape: Circle(), showsRim: showsRim, style: glassStyle)
+                        GlassGlossOverlay(shape: Circle(), showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
                     }
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity),
@@ -466,7 +409,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                         .clipShape(Circle())
                     }
                     .overlay {
-                        GlassGlossOverlay(shape: Circle(), showsRim: showsRim, style: glassStyle)
+                        GlassGlossOverlay(shape: Circle(), showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
                     }
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity),
@@ -478,7 +421,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                 content
                     .background { Circle().fill(fillGradient) }
                     .overlay {
-                        GlassGlossOverlay(shape: Circle(), showsRim: showsRim, style: glassStyle)
+                        GlassGlossOverlay(shape: Circle(), showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
                     }
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity * 0.8),
@@ -498,76 +441,10 @@ struct LiquidWaterLayer: View {
     var paused: Bool = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15.0, paused: reduceMotion || paused)) { timeline in
-            Canvas { context, size in
-                guard size.width > 1, size.height > 1 else { return }
-                let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
-                drawCaustics(context: context, size: size, time: time)
-                drawRipples(context: context, size: size, time: time)
-            }
+        WaterEffectView(accentColor: themeManager.accentColor, paused: reduceMotion || paused)
             .blendMode(.plusLighter)
             .opacity(0.55)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
-    private func drawCaustics(context: GraphicsContext, size: CGSize, time: TimeInterval) {
-        var blurred = context
-        blurred.addFilter(.blur(radius: 9))
-
-        for index in 0..<5 {
-            let base = size.height * (0.14 + CGFloat(index) * 0.17)
-            let amplitude = 10 + CGFloat(index) * 4
-            let speed = 0.30 + Double(index) * 0.045
-            var path = Path()
-            var started = false
-            var x = -24.0
-            while x <= Double(size.width) + 24 {
-                let u = x / Double(max(size.width, 1))
-                let y = Double(base)
-                    + sin(u * 6.1 + time * speed + Double(index) * 1.7) * Double(amplitude)
-                    + sin(u * 2.2 - time * speed * 0.7 + Double(index) * 0.9) * Double(amplitude) * 0.55
-                let point = CGPoint(x: x, y: y)
-                if started { path.addLine(to: point) } else { path.move(to: point); started = true }
-                x += 9
-            }
-
-            let gradient = Gradient(colors: [
-                themeManager.accentColor.opacity(0.0),
-                themeManager.accentColor.opacity(0.24),
-                Color.white.opacity(0.20),
-                Color.cyan.opacity(0.14),
-                themeManager.accentColor.opacity(0.0)
-            ])
-            blurred.stroke(
-                path,
-                with: .linearGradient(
-                    gradient,
-                    startPoint: CGPoint(x: 0, y: base),
-                    endPoint: CGPoint(x: size.width, y: base)
-                ),
-                lineWidth: 1.4 + CGFloat(index) * 0.45
-            )
-        }
-    }
-
-    private func drawRipples(context: GraphicsContext, size: CGSize, time: TimeInterval) {
-        let center = CGPoint(x: size.width * 0.52, y: size.height * 0.36)
-        for index in 0..<3 {
-            let progress = (time * 0.10 + Double(index) / 3.0).truncatingRemainder(dividingBy: 1.0)
-            let radius = size.width * (0.10 + progress * 0.46)
-            let rect = CGRect(
-                x: center.x - radius,
-                y: center.y - radius * 0.62,
-                width: radius * 2,
-                height: radius * 1.24
-            )
-            context.stroke(
-                Path(ellipseIn: rect),
-                with: .color(Color.white.opacity(0.10 * (1.0 - progress))),
-                lineWidth: 0.8
-            )
-        }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

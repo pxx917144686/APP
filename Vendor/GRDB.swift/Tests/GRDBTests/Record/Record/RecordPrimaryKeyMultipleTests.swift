@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-// Citizenship has a multiple-column primary key.
+
 private class Citizenship : Record, Hashable {
     var personName: String!
     var countryName: String!
@@ -24,7 +24,7 @@ private class Citizenship : Record, Hashable {
             """)
     }
     
-    // Record
+    
     
     override class var databaseTableName: String {
         "citizenships"
@@ -68,7 +68,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Insert
+    
     
     func testInsertWithNilPrimaryKeyThrowsDatabaseError() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -79,7 +79,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
                 try record.insert(db)
                 XCTFail("Expected DatabaseError")
             } catch is DatabaseError {
-                // Expected DatabaseError
+                
             }
         }
     }
@@ -104,7 +104,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
                 try record.insert(db)
                 XCTFail("Expected DatabaseError")
             } catch is DatabaseError {
-                // Expected DatabaseError
+                
             }
         }
     }
@@ -123,7 +123,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Update
+    
     
     func testUpdateWithNilPrimaryKeyThrowsRecordNotFound() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -133,7 +133,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
                 try record.update(db)
                 XCTFail("Expected RecordError.recordNotFound")
             } catch let RecordError.recordNotFound(databaseTableName: databaseTableName, key: key) {
-                // Expected RecordError.recordNotFound
+                
                 XCTAssertEqual(databaseTableName, "citizenships")
                 XCTAssertEqual(key, ["countryName": .null, "personName": .null])
             }
@@ -148,7 +148,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
                 try record.update(db)
                 XCTFail("Expected RecordError.recordNotFound")
             } catch let RecordError.recordNotFound(databaseTableName: databaseTableName, key: key) {
-                // Expected RecordError.recordNotFound
+                
                 XCTAssertEqual(databaseTableName, "citizenships")
                 XCTAssertEqual(key, ["countryName": "France".databaseValue, "personName": "Arthur".databaseValue])
             }
@@ -178,7 +178,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
                 try record.update(db)
                 XCTFail("Expected RecordError.recordNotFound")
             } catch let RecordError.recordNotFound(databaseTableName: databaseTableName, key: key) {
-                // Expected RecordError.recordNotFound
+                
                 XCTAssertEqual(databaseTableName, "citizenships")
                 XCTAssertEqual(key, ["countryName": "France".databaseValue, "personName": "Arthur".databaseValue])
             }
@@ -186,7 +186,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Save
+    
     
     func testSaveWithNilPrimaryKeyThrowsDatabaseError() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -197,7 +197,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
                 try record.save(db)
                 XCTFail("Expected DatabaseError")
             } catch is DatabaseError {
-                // Expected DatabaseError
+                
             }
         }
     }
@@ -218,9 +218,9 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             let record = Citizenship(personName: "Arthur", countryName: "France", native: true)
             try record.insert(db)
-            try record.save(db)   // Test that useless update succeeds. It is a proof that save() has performed an UPDATE statement, and not an INSERT statement: INSERT would have throw a database error for duplicated key.
+            try record.save(db)   
             record.native = false
-            try record.save(db)   // Actual update
+            try record.save(db)   
             
             let row = try Row.fetchOne(db, sql: "SELECT * FROM citizenships WHERE personName = ? AND countryName = ?", arguments: [record.personName, record.countryName])!
             try assert(record, isEncodedIn: row)
@@ -241,7 +241,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Delete
+    
     
     func testDeleteWithNilPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -287,7 +287,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Fetch With Key
+    
     
     func testFetchCursorWithKeys() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -306,14 +306,14 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
                 let cursor = try Citizenship.fetchCursor(db, keys: [["personName": record1.personName, "countryName": record1.countryName], ["personName": record2.personName, "countryName": record2.countryName]])
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map(\.personName)), Set([record1.personName, record2.personName]))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             
             do {
                 let cursor = try Citizenship.fetchCursor(db, keys: [["personName": record1.personName, "countryName": record1.countryName], ["personName": nil, "countryName": nil]])
                 let fetchedRecord = try cursor.next()!
                 XCTAssertEqual(fetchedRecord.personName, record1.personName)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -401,7 +401,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
     }
 
     
-    // MARK: - Fetch With Key Request
+    
     
     func testFetchCursorWithKeysRequest() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -420,14 +420,14 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
                 let cursor = try Citizenship.filter(keys: [["personName": record1.personName, "countryName": record1.countryName], ["personName": record2.personName, "countryName": record2.countryName]]).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map(\.personName)), Set([record1.personName, record2.personName]))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
             
             do {
                 let cursor = try Citizenship.filter(keys: [["personName": record1.personName, "countryName": record1.countryName], ["personName": nil, "countryName": nil]]).fetchCursor(db)
                 let fetchedRecord = try cursor.next()!
                 XCTAssertEqual(fetchedRecord.personName, record1.personName)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil) 
             }
         }
     }
@@ -501,7 +501,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Order By Primary Key
+    
     
     func testOrderByPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -512,7 +512,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Stable order
+    
     
     func testStableOrder() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -523,7 +523,7 @@ class RecordPrimaryKeyMultipleTests: GRDBTestCase {
     }
     
     
-    // MARK: - Exists
+    
     
     func testExistsWithNilPrimaryKeyReturnsFalse() throws {
         let dbQueue = try makeDatabaseQueue()

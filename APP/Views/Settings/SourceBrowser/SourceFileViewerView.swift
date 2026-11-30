@@ -9,6 +9,7 @@ struct SourceFileViewerView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var phase: SourceLoadPhase<SourceFile> = .loading
     @State private var copied = false
+    @State private var lineHeights: [CGFloat] = []
 
     private static let maxDisplayedLines = 4000
 
@@ -150,7 +151,7 @@ struct SourceFileViewerView: View {
             return all
         } ?? []
 
-        let displayLines = lines.prefix(Self.maxDisplayedLines)
+        let displayLines = Array(lines.prefix(Self.maxDisplayedLines))
         let gutterWidth = CGFloat(max(2, String(lines.count).count)) * 7.5 + 10
         let highlighted = SourceSyntaxHighlighter.lines(
             text: displayLines.joined(separator: "\n"),
@@ -158,48 +159,73 @@ struct SourceFileViewerView: View {
             isDark: colorScheme == .dark
         )
 
-        return ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    if lines.count > Self.maxDisplayedLines {
-                        Text("source_browser_truncated".localized(Self.maxDisplayedLines))
-                            .font(.app(size: 12, weight: .medium))
-                            .foregroundStyle(.orange)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.orange.opacity(0.08))
-                            .id("source-file-truncation-banner")
-                    }
-
-                    ForEach(Array(highlighted.enumerated()), id: \.offset) { index, line in
-                        HStack(alignment: .top, spacing: 8) {
-                            Text("\(index + 1)")
-                                .font(.system(size: 10, design: .monospaced))
-                                .foregroundStyle(.tertiary)
-                                .frame(width: gutterWidth, alignment: .trailing)
-                                .frame(maxHeight: .infinity)
-                                .background(themeManager.subtleFill(0.04))
-
-                            Text(line)
-                                .font(.system(size: 12, design: .monospaced))
-                                .fixedSize(horizontal: false, vertical: true)
-                                .textSelection(.enabled)
-                                .padding(.vertical, 1)
-
-                            Spacer(minLength: 0)
+        return GeometryReader { geometry in
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        if lines.count > Self.maxDisplayedLines {
+                            Text("source_browser_truncated".localized(Self.maxDisplayedLines))
+                                .font(.app(size: 12, weight: .medium))
+                                .foregroundStyle(.orange)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 8)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(Color.orange.opacity(0.08))
+                                .id("source-file-truncation-banner")
                         }
-                        .padding(.horizontal, 8)
+
+                        ForEach(Array(highlighted.enumerated()), id: \.offset) { index, line in
+                            HStack(alignment: .top, spacing: 8) {
+                                Text("\(index + 1)")
+                                    .font(.system(size: 10, design: .monospaced))
+                                    .foregroundStyle(.tertiary)
+                                    .frame(width: gutterWidth, alignment: .trailing)
+                                    .frame(maxHeight: .infinity)
+                                    .background(themeManager.subtleFill(0.04))
+
+                                Text(line)
+                                    .font(.system(size: 12, design: .monospaced))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .textSelection(.enabled)
+                                    .frame(height: Self.height(at: index, in: lineHeights))
+
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, 8)
+                        }
+                    }
+                    .padding(.vertical, 10)
+                }
+                .onAppear {
+                    if lines.count > Self.maxDisplayedLines {
+                        proxy.scrollTo("source-file-truncation-banner", anchor: .top)
                     }
                 }
-                .padding(.vertical, 10)
-            }
-            .onAppear {
-                if lines.count > Self.maxDisplayedLines {
-                    proxy.scrollTo("source-file-truncation-banner", anchor: .top)
+                .task(id: "\(ref)#\(path)#\(Int(geometry.size.width))") {
+                    let key = SourceLineLayoutCache.key(
+                        "\(ref)#\(path)#\(file.shortSha)",
+                        width: geometry.size.width,
+                        isDark: colorScheme == .dark
+                    )
+                    if let cached = SourceLineLayoutCache.cachedHeights(for: key, count: displayLines.count) {
+                        await MainActor.run { lineHeights = cached }
+                        return
+                    }
+                    let heights = await SourceLineLayoutCache.precompute(
+                        displayLines,
+                        font: .monospacedSystemFont(ofSize: 12, weight: .regular),
+                        width: max(80, geometry.size.width - gutterWidth - 30),
+                        key: key
+                    )
+                    await MainActor.run { lineHeights = heights }
                 }
             }
         }
+    }
+
+    private static func height(at index: Int, in heights: [CGFloat]) -> CGFloat? {
+        guard !heights.isEmpty, index < heights.count else { return nil }
+        return heights[index]
     }
 
     private func imageBody(_ file: SourceFile) -> some View {

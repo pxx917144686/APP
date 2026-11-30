@@ -1,12 +1,12 @@
-//
-//  ZIPFoundationWritingTests+ZIP64.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import XCTest
 #if canImport(Android)
@@ -16,7 +16,7 @@ import Android
 
 extension ZIPFoundationTests {
 
-    /// Target fields: Uncompressed Size, Compressed Size, Offset of Central Directory and other ZIP64 format fields
+    
     func testCreateZIP64ArchiveWithLargeSize() {
         self.mockIntMaxValues()
         defer { self.resetIntMaxValues() }
@@ -39,27 +39,27 @@ extension ZIPFoundationTests {
             XCTFail("Failed to read data of archive file."); return
         }
         do {
-            // Local File Header and Extra Field
+            
             fseeko(archiveFile, 0, SEEK_SET)
             let lfhSize = checkLocalFileHeaderAndExtraField(entry: entry, dataSize: size,
                                                             entryNameLength: entryName.count) { size in
                 try Data.readChunk(of: size, from: archiveFile)
             }
-            // Central Directory and Extra Field
+            
             let cdOffset: UInt64 = lfhSize + size
             fseeko(archiveFile, zip_off_t(cdOffset), SEEK_SET)
             let cdSize = checkCentralDirectoryAndExtraField(entry: entry, dataSize: size,
                                                             entryNameLength: entryName.count) { size in
                 try Data.readChunk(of: size, from: archiveFile)
             }
-            // ZIP64 End of Central Directory
+            
             let zip64EOCDOffset: UInt64 = cdOffset + cdSize
             fseeko(archiveFile, zip_off_t(zip64EOCDOffset), SEEK_SET)
             let zip64EOCDSize = checkZIP64EndOfCentralDirectory(archive: archive, cdSize: cdSize, cdOffset: cdOffset,
                                                                 zip64EOCDOffset: zip64EOCDOffset) { size in
                 try Data.readChunk(of: size, from: archiveFile)
             }
-            // End of Central Directory
+            
             let eocdOffset = zip64EOCDOffset + zip64EOCDSize
             let eocdSize = 22
             fseeko(archiveFile, zip_off_t(eocdOffset), SEEK_SET)
@@ -146,7 +146,7 @@ extension ZIPFoundationTests {
         return 0
     }
 
-    /// Target fields: Relative Offset of Local Header
+    
     func testAddEntryToArchiveWithZIP64LFHOffset() {
         self.mockIntMaxValues()
         defer { self.resetIntMaxValues() }
@@ -190,14 +190,14 @@ extension ZIPFoundationTests {
         XCTAssertEqual(entry.centralDirectoryStructure.extraFieldData.scanValue(start: 4), currentLFHOffset)
     }
 
-    /// Target fields: Total Number of Entries in Central Directory
+    
     func testCreateZIP64ArchiveWithTooManyEntries() {
         let factor = 16
         self.mockIntMaxValues(int16Factor: factor)
         defer { self.resetIntMaxValues() }
         let archive = self.archive(for: #function, mode: .create)
         let size = factor
-        // Case 1: The total number of entries is less than maximum value
+        
         do {
             for _ in 0..<factor - 1 {
                 let data = Data.makeRandomData(size: size)
@@ -210,7 +210,7 @@ extension ZIPFoundationTests {
         XCTAssert(archive.checkIntegrity())
         XCTAssertEqual(archive.endOfCentralDirectoryRecord.totalNumberOfEntriesInCentralDirectory, UInt16(factor - 1))
         XCTAssertNil(archive.zip64EndOfCentralDirectory?.record.totalNumberOfEntriesInCentralDirectory)
-        // Case 2: The total number os entries is equal to maximum value
+        
         do {
             try archive.addEntry(with: "Test", type: .directory,
                                  uncompressedSize: Int64(0), provider: { _, _ in return Data() })
@@ -223,14 +223,14 @@ extension ZIPFoundationTests {
                        UInt64(factor))
     }
 
-    /// Target fields: Size of Central Directory
+    
     func testCreateZIP64ArchiveWithLargeSizeOfCD() {
         let factor = 10
         self.mockIntMaxValues(int32Factor: factor)
         defer { self.resetIntMaxValues() }
         let archive = self.archive(for: #function, mode: .create)
         let size = 64
-        // Case 1: The size of central directory is less than maximum value
+        
         do {
             try archive.addEntry(with: "link", type: .symlink, uncompressedSize: Int64(size),
                                  provider: { (_, count) -> Data in
@@ -242,7 +242,7 @@ extension ZIPFoundationTests {
         XCTAssert(archive.checkIntegrity())
         XCTAssertLessThan(archive.endOfCentralDirectoryRecord.sizeOfCentralDirectory, UInt32.max)
         XCTAssertNil(archive.zip64EndOfCentralDirectory?.record.sizeOfCentralDirectory)
-        // Case 2: The size of central directory is greater than maximum value
+        
         do {
             let data = Data.makeRandomData(size: size)
             let entryName = ProcessInfo.processInfo.globallyUniqueString
@@ -256,16 +256,16 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryFromArchiveWithZIP64EOCD() {
-        // testRemoveEntryFromArchiveWithZIP64EOCD.zip/
-        //   ├─ data1.random (size: 64)
-        //   ├─ data2.random (size: 64 * 64)
+        
+        
+        
         self.mockIntMaxValues()
         defer { self.resetIntMaxValues() }
         let archive = self.archive(for: #function, mode: .update)
         guard let entry = archive["data1.random"] else {
             XCTFail("Failed to retrieve ZIP64 format entry from archive"); return
         }
-        // Should keep ZIP64 ecod
+        
         do {
             try archive.remove(entry)
         } catch {
@@ -276,16 +276,16 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveZIP64EntryFromArchiveWithZIP64EOCD() {
-        // testRemoveEntryFromArchiveWithZIP64EOCD.zip/
-        //   ├─ data1.random (size: 64)
-        //   ├─ data2.random (size: 64 * 64)
+        
+        
+        
         self.mockIntMaxValues()
         defer { self.resetIntMaxValues() }
         let archive = self.archive(for: #function, mode: .update)
         guard let entry = archive["data2.random"] else {
             XCTFail("Failed to retrieve ZIP64 format entry from archive"); return
         }
-        // Should remove ZIP64 eocd at the same time
+        
         do {
             try archive.remove(entry)
         } catch {
@@ -296,11 +296,11 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryWithZIP64ExtendedInformation() {
-        // testRemoveEntryFromArchiveWithZIP64EOCD.zip/
-        //   ├─ data1.random (size: 64 * 32)
-        //   ├─ data2.random (size: 64 * 32)
-        //   ├─ data3.random (size: 64 * 32) [headerID: 1, dataSize: 8, ..0..0, relativeOffsetOfLocalHeader: 4180, ..0]
-        //   ├─ data4.random (size: 64 * 32) [headerID: 1, dataSize: 8, ..0..0, relativeOffsetOfLocalHeader: 6270, ..0]
+        
+        
+        
+        
+        
         self.mockIntMaxValues()
         defer { self.resetIntMaxValues() }
         let archive = self.archive(for: #function, mode: .update)
@@ -314,12 +314,12 @@ extension ZIPFoundationTests {
             XCTFail("Failed to remove entry from archive with error : \(error)")
         }
         XCTAssert(archive.checkIntegrity())
-        // Should delete ZIP64 extended information of data3.random as offset changed
+        
         guard let entry3 = archive["data3.random"] else {
             XCTFail("Failed to retrieve ZIP64 format entry from archive"); return
         }
         XCTAssertNil(entry3.zip64ExtendedInformation)
-        // Should update ZIP64 extended information of data4.random as offset changed
+        
         guard let entry4 = archive["data4.random"] else {
             XCTFail("Failed to retrieve ZIP64 format entry from archive"); return
         }
@@ -327,13 +327,13 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveZIP64EntryPreservesExtraFields() throws {
-        // The second entry has ZIP64 extended information and an Info-ZIP Unicode Path extra field in both headers.
+        
         let archive = self.archive(for: #function, mode: .update)
         let paths = archive.map { $0.path }
         XCTAssertEqual(paths.count, 2)
         let extraFieldData = try XCTUnwrap(archive[paths[1]]).centralDirectoryStructure.extraFieldData
         try archive.remove(XCTUnwrap(archive[paths[0]]))
-        // Rewriting the central directory keeps all extra fields of entries with ZIP64 extended information.
+        
         XCTAssertEqual(archive.map { $0.path }, [paths[1]])
         let entry = try XCTUnwrap(archive[paths[1]])
         XCTAssertEqual(entry.centralDirectoryStructure.extraFieldData, extraFieldData)
@@ -351,15 +351,15 @@ extension ZIPFoundationTests {
         let data = Data.makeRandomData(size: size)
         try archive.addFileEntry(with: "first", size: size, data: data)
         try archive.addFileEntry(with: "second", size: size, data: data)
-        // The second entry needs ZIP64 extended information for its sizes and its offset.
+        
         let extraFieldLength = archive["second"]?.centralDirectoryStructure.extraFieldLength
         XCTAssertEqual(extraFieldLength, 28)
         try archive.remove(XCTUnwrap(archive["first"]))
-        // The offset no longer needs ZIP64 extended information. The central directory structure gets smaller.
+        
         XCTAssertEqual(archive["second"]?.centralDirectoryStructure.extraFieldLength, 20)
         let sizeOfCentralDirectory = archive.reduce(0, { $0 + $1.centralDirectoryStructure.data.count })
         XCTAssertEqual(archive.sizeOfCentralDirectory, UInt64(sizeOfCentralDirectory))
-        // Adding an entry relies on the size of the central directory.
+        
         try archive.addFileEntry(with: "third", size: size, data: data)
         XCTAssertEqual(archive.map { $0.path }, ["second", "third"])
         XCTAssert(archive.checkIntegrity())

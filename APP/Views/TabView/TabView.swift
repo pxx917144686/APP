@@ -34,12 +34,12 @@ enum TabEnum: String, CaseIterable, Hashable {
         case .settings:
             SettingsView()
                 .environmentObject(themeManager)
-                .environmentObject(tabBarStyleManager)
+                .environment(tabBarStyleManager)
         case .downloads:
             NavigationStack {
                 DownloadView()
                     .environmentObject(themeManager)
-                    .environmentObject(tabBarStyleManager)
+                    .environment(tabBarStyleManager)
             }
         case .testflight:
             NavigationStack {
@@ -50,12 +50,36 @@ enum TabEnum: String, CaseIterable, Hashable {
             NavigationStack {
                 SignView()
                     .environmentObject(themeManager)
-                    .environmentObject(tabBarStyleManager)
+                    .environment(tabBarStyleManager)
             }
         case .search:
             SearchView()
                 .environmentObject(themeManager)
-                .environmentObject(tabBarStyleManager)
+                .environment(tabBarStyleManager)
+        }
+    }
+}
+
+struct TabIconBounce: ViewModifier {
+    let isActive: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.symbolEffect(.bounce, value: isActive)
+        } else {
+            content
+        }
+    }
+}
+
+struct SelectionFeedback<Value: Equatable>: ViewModifier {
+    let trigger: Value
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.sensoryFeedback(.selection, trigger: trigger)
+        } else {
+            content
         }
     }
 }
@@ -68,10 +92,11 @@ struct TabbarView: View {
         }
         return .settings
     }()
-    @ObservedObject private var tabOrder = TabOrderStore.shared
-    @ObservedObject private var router = TabRouter.shared
+    private var tabOrder = TabOrderStore.shared
+    private var router = TabRouter.shared
+    @Environment(\.colorScheme) private var systemColorScheme
     @EnvironmentObject var themeManager: ThemeManager
-    @EnvironmentObject var tabBarStyleManager: TabBarStyleManager
+    @Environment(TabBarStyleManager.self) var tabBarStyleManager
 
     private static let floatingTabMinWidth: CGFloat = 44
 
@@ -96,10 +121,12 @@ struct TabbarView: View {
         .navigationViewStyle(.stack)
         .tint(themeManager.accentColor)
         .background(themeManager.backgroundColor)
+        .onChange(of: systemColorScheme) { _, _ in
+            themeManager.systemColorSchemeDidChange()
+        }
         .onAppear {
             AnalyticsManager.shared.trackScreen(selectedTab.rawValue)
             updateTabBarAppearance()
-            themeManager.ensureInterfaceObserverInstalled()
             if let requested = router.requested {
                 router.requested = nil
                 selectedTab = requested
@@ -238,6 +265,7 @@ struct TabbarView: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 10)
             .frame(height: tabHeight)
+            .modifier(SelectionFeedback(trigger: selectedTab))
             .liquidGlassSurface(cornerRadius: config.cornerRadius, live: true, interactive: true, showsRim: !themeManager.isDarkMode, flat: true)
 
             Button(action: {
@@ -245,13 +273,14 @@ struct TabbarView: View {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .search
                 }
-                let impactMed = UIImpactFeedbackGenerator(style: .light)
-                impactMed.impactOccurred()
+                if #unavailable(iOS 17.0) {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                }
             }) {
                 ZStack {
                     if selectedTab == .search {
                         Circle()
-                            .fill(themeManager.accentColor)
+                            .fill(themeManager.accentColor.hdrAccent)
                             .shadow(
                                 color: Color.black.opacity(glassShadowOpacity),
                                 radius: glassShadowRadius,
@@ -278,12 +307,14 @@ struct TabbarView: View {
             withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                 selectedTab = tab
             }
-            let impactMed = UIImpactFeedbackGenerator(style: .light)
-            impactMed.impactOccurred()
+            if #unavailable(iOS 17.0) {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            }
         }) {
             VStack(spacing: 4) {
                 Image(systemName: tab.icon)
                     .font(.system(size: min(22, height * 0.42), weight: selectedTab == tab ? .semibold : .regular))
+                    .modifier(TabIconBounce(isActive: selectedTab == tab))
                     .foregroundStyle(selectedTab == tab ? themeManager.accentColor : .secondary.opacity(0.7))
 
                 Text(tab.title)

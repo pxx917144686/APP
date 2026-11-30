@@ -147,7 +147,7 @@ final class BackoffEntry {
 final class BackoffEntryRegistry {
     private let policy: BackoffPolicy
     private let clock: (() -> TimeInterval)?
-    private let lock = NSLock()
+    private let lock = UnfairLock()
     private var entries: [String: BackoffEntry] = [:]
 
     init(policy: BackoffPolicy, clock: (() -> TimeInterval)? = nil) {

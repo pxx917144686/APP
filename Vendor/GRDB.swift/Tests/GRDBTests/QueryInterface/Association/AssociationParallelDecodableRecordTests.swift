@@ -1,8 +1,8 @@
 import XCTest
 import GRDB
 
-// A -> B
-// A -> D
+
+
 private struct A: Codable, FetchableRecord, PersistableRecord {
     static let databaseTableName = "a"
     static let b = belongsTo(B.self)
@@ -43,7 +43,7 @@ private struct AWithOptionalBD: Decodable, FetchableRecord {
     static let d = A.d.forKey(CodingKeys.d)
 }
 
-/// Test support for Decodable records
+
 class AssociationParallelDecodableRecordTests: GRDBTestCase {
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in

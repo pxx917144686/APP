@@ -52,7 +52,7 @@
 "color_customize_hint" = "اضغط على عينة لفتح منتقي الألوان في النظام. استخدم القطارة لالتقاط أي لون من الشاشة.";
 "graphics" = "الرسومات";
 "graphics_acceleration" = "تسريع الأجهزة";
-"graphics_acceleration_hint" = "يتم رسم الخلفية مباشرة باستخدام Metal، مما يقلل حمل المعالج ويحسن سلاسة الحركة.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "Metal غير متوفر على هذا الجهاز.";
 "corner_style" = "نصف قطر الزوايا";
 "shape" = "الشكل";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "ألوان HDR";
-"hdr_color_hint" = "توهج أكثر سطوعًا من الأبيض العادي على شاشات HDR (يتطلب تسريع الأجهزة)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "الشاشة أو طريقة العرض الحالية لا تدعم HDR";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

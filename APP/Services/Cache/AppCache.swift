@@ -42,7 +42,7 @@ final class DiskCache {
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
               let modified = attributes[.modificationDate] as? Date,
               Date().timeIntervalSince(modified) <= maxAge,
-              let data = try? Data(contentsOf: url) else { return nil }
+              let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return nil }
         return try? JSONDecoder().decode(T.self, from: data)
     }
 

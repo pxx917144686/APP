@@ -1,24 +1,24 @@
 import SwiftUI
 
-/// The main navigation view.
+
 struct PlayersNavigationView: View {
     @Environment(\.appDatabase) var appDatabase
     
     var body: some View {
-        // This technique makes it possible to create an observable object
-        // (PlayerListModel) from the SwiftUI environment.
+        
+        
         ContentView(appDatabase: appDatabase)
     }
 }
 
 private struct ContentView: View {
-    /// The model for the player list.
+    
     @State var model: PlayerListModel
     
-    /// Tracks the edit mode of the player list.
+    
     @State var editMode = EditMode.inactive
     
-    /// Tracks the presentation of the player creation sheet.
+    
     @State var presentsCreationSheet = false
     
     init(appDatabase: AppDatabase) {
@@ -35,11 +35,11 @@ private struct ContentView: View {
             model.observePlayers()
         }
         .onChange(of: model.ordering) {
-            // Stop editing when ordering is modified
+            
             stopEditing()
         }
         .onChange(of: model.players.isEmpty) {
-            // Stop editing when the last player is deleted.
+            
             if model.players.isEmpty {
                 stopEditing()
             }
@@ -76,9 +76,9 @@ private struct ContentView: View {
             }
             .buttonStyle(.borderedProminent)
         }
-        // Hide the title, but set a string anyway in order to avoid
-        // an odd relayout when player list becomes empty during
-        // the tornado.
+        
+        
+        
         .navigationTitle("")
     }
     
@@ -168,7 +168,7 @@ private struct ToggleOrderingButton: View {
     }
 }
 
-// MARK: - Previews
+
 
 #Preview("Populated") {
     PlayersNavigationView()

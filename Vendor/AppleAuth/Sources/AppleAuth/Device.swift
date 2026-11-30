@@ -187,8 +187,8 @@ public final class Device: @unchecked Sendable {
         }
     }
 
-    /// Snapshot identity, ADI, Store provisioning and automatically saved account bytes.
-    /// Uses this device's optional encryption key; callbacks and HTTP caches are not saved.
+    
+    
     public func serializeState() async throws -> Data {
         try await perform {
             let data = try clientData { aauth_client_state(self.handle, $0) }

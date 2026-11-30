@@ -9,8 +9,8 @@ class FlattenCursorTests: GRDBTestCase {
         XCTAssertEqual(try cursor.next()!, 2)
         XCTAssertEqual(try cursor.next()!, 2)
         XCTAssertEqual(try cursor.next()!, 3)
-        XCTAssertTrue(try cursor.next() == nil) // end
-        XCTAssertTrue(try cursor.next() == nil) // past the end
+        XCTAssertTrue(try cursor.next() == nil) 
+        XCTAssertTrue(try cursor.next() == nil) 
     }
     
     func testFlatMapOfCursor() {
@@ -19,8 +19,8 @@ class FlattenCursorTests: GRDBTestCase {
         XCTAssertEqual(try cursor.next()!, 2)
         XCTAssertEqual(try cursor.next()!, 2)
         XCTAssertEqual(try cursor.next()!, 3)
-        XCTAssertTrue(try cursor.next() == nil) // end
-        XCTAssertTrue(try cursor.next() == nil) // past the end
+        XCTAssertTrue(try cursor.next() == nil) 
+        XCTAssertTrue(try cursor.next() == nil) 
     }
     
     func testSequenceFlatMapOfCursor() {
@@ -29,8 +29,8 @@ class FlattenCursorTests: GRDBTestCase {
         XCTAssertEqual(try cursor.next()!, 2)
         XCTAssertEqual(try cursor.next()!, 2)
         XCTAssertEqual(try cursor.next()!, 3)
-        XCTAssertTrue(try cursor.next() == nil) // end
-        XCTAssertTrue(try cursor.next() == nil) // past the end
+        XCTAssertTrue(try cursor.next() == nil) 
+        XCTAssertTrue(try cursor.next() == nil) 
     }
     
     func testJoinedSequences() {
@@ -39,8 +39,8 @@ class FlattenCursorTests: GRDBTestCase {
         XCTAssertEqual(try cursor.next()!, 2)
         XCTAssertEqual(try cursor.next()!, 2)
         XCTAssertEqual(try cursor.next()!, 3)
-        XCTAssertTrue(try cursor.next() == nil) // end
-        XCTAssertTrue(try cursor.next() == nil) // past the end
+        XCTAssertTrue(try cursor.next() == nil) 
+        XCTAssertTrue(try cursor.next() == nil) 
     }
     
     func testJoinedCursors() {
@@ -49,8 +49,8 @@ class FlattenCursorTests: GRDBTestCase {
         XCTAssertEqual(try cursor.next()!, 2)
         XCTAssertEqual(try cursor.next()!, 2)
         XCTAssertEqual(try cursor.next()!, 3)
-        XCTAssertTrue(try cursor.next() == nil) // end
-        XCTAssertTrue(try cursor.next() == nil) // past the end
+        XCTAssertTrue(try cursor.next() == nil) 
+        XCTAssertTrue(try cursor.next() == nil) 
     }
     
 }

@@ -2,36 +2,36 @@
 import XCTest
 
 extension PublisherExpectations {
-    /// A publisher expectation which waits for the recorded publisher to emit
-    /// `maxLength` elements, or to complete.
-    ///
-    /// When waiting for this expectation, the publisher error is thrown if the
-    /// publisher fails before `maxLength` elements are published.
-    ///
-    /// Otherwise, an array of received elements is returned, containing at
-    /// most `maxLength` elements, or less if the publisher completes early.
-    ///
-    /// For example:
-    ///
-    ///     // SUCCESS: no timeout, no error
-    ///     func testArrayOfThreeElementsPublishesTwoFirstElementsWithoutError() throws {
-    ///         let publisher = ["foo", "bar", "baz"].publisher
-    ///         let recorder = publisher.record()
-    ///         let elements = try wait(for: recorder.prefix(2), timeout: 1)
-    ///         XCTAssertEqual(elements, ["foo", "bar"])
-    ///     }
-    ///
-    /// This publisher expectation can be inverted:
-    ///
-    ///     // SUCCESS: no timeout, no error
-    ///     func testPassthroughSubjectPublishesNoMoreThanSentValues() throws {
-    ///         let publisher = PassthroughSubject<String, Never>()
-    ///         let recorder = publisher.record()
-    ///         publisher.send("foo")
-    ///         publisher.send("bar")
-    ///         let elements = try wait(for: recorder.prefix(3).inverted, timeout: 1)
-    ///         XCTAssertEqual(elements, ["foo", "bar"])
-    ///     }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public struct Prefix<Input, Failure: Error>: PublisherExpectation {
         let recorder: Recorder<Input, Failure>
         let maxLength: Int
@@ -44,7 +44,7 @@ extension PublisherExpectations {
         
         public func _setup(_ expectation: XCTestExpectation) {
             if maxLength == 0 {
-                // Such an expectation is immediately fulfilled, by essence.
+                
                 expectation.expectedFulfillmentCount = 1
                 expectation.fulfill()
             } else {
@@ -53,18 +53,18 @@ extension PublisherExpectations {
             }
         }
         
-        /// Returns the expected output, or throws an error if the
-        /// expectation fails.
-        ///
-        /// For example:
-        ///
-        ///     // SUCCESS: no error
-        ///     func testArrayOfThreeElementsSynchronouslyPublishesTwoFirstElementsWithoutError() throws {
-        ///         let publisher = ["foo", "bar", "baz"].publisher
-        ///         let recorder = publisher.record()
-        ///         let elements = try recorder.prefix(2).get()
-        ///         XCTAssertEqual(elements, ["foo", "bar"])
-        ///     }
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         public func get() throws -> [Input] {
             try recorder.value { (elements, completion, remainingElements, consume) in
                 if elements.count >= maxLength {
@@ -80,26 +80,26 @@ extension PublisherExpectations {
             }
         }
         
-        /// Returns an inverted publisher expectation which waits for a
-        /// publisher to emit `maxLength` elements, or to complete.
-        ///
-        /// When waiting for this expectation, the publisher error is thrown
-        /// if the publisher fails before `maxLength` elements are published.
-        ///
-        /// Otherwise, an array of received elements is returned, containing at
-        /// most `maxLength` elements, or less if the publisher completes early.
-        ///
-        /// For example:
-        ///
-        ///     // SUCCESS: no timeout, no error
-        ///     func testPassthroughSubjectPublishesNoMoreThanSentValues() throws {
-        ///         let publisher = PassthroughSubject<String, Never>()
-        ///         let recorder = publisher.record()
-        ///         publisher.send("foo")
-        ///         publisher.send("bar")
-        ///         let elements = try wait(for: recorder.prefix(3).inverted, timeout: 1)
-        ///         XCTAssertEqual(elements, ["foo", "bar"])
-        ///     }
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         public var inverted: Inverted<Self> {
             return Inverted(base: self)
         }

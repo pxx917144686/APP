@@ -1,40 +1,40 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
-/// A key that is used to decode a value in a row
+
 @usableFromInline
 enum RowKey: Hashable, Sendable {
-    /// A column name
+    
     case columnName(String)
     
-    /// A column index
+    
     case columnIndex(Int)
     
-    /// A scope
+    
     case scope(String)
     
-    /// A key of prefetched rows
+    
     case prefetchKey(String)
 }
 
-/// A decoding error thrown when decoding a database row.
-///
-/// For example:
-///
-/// ```swift
-/// let row = try Row.fetchOne(db, sql: "SELECT NULL AS name")!
-/// // RowDecodingError: could not decode String from database value NULL.
-/// let name = try row.decode(String.self, forColumn: "name")
-/// ```
+
+
+
+
+
+
+
+
+
 public struct RowDecodingError: Error {
     enum Impl {
         case keyNotFound(RowKey, Context)
@@ -43,22 +43,22 @@ public struct RowDecodingError: Error {
     
     @usableFromInline
     struct Context: CustomDebugStringConvertible, Sendable {
-        /// A description of what went wrong, for debugging purposes.
+        
         @usableFromInline
         let debugDescription: String
         
-        let rowImpl: ArrayRowImpl // Sendable
+        let rowImpl: ArrayRowImpl 
         
-        /// The row that could not be decoded
+        
         var row: Row { Row(impl: rowImpl) }
         
-        /// Nil for RowDecodingError.keyNotFound, in order to avoid redundancy
+        
         let key: RowKey?
         
-        /// The SQL query
+        
         let sql: String?
         
-        /// The SQL query arguments
+        
         let statementArguments: StatementArguments?
         
         init(decodingContext: RowDecodingContext, debugDescription: String) {
@@ -83,8 +83,8 @@ public struct RowDecodingError: Error {
         self.init(impl: .valueMismatch(type, context))
     }
     
-    /// Convenience method that builds the
-    /// `could not decode <Type> from database value <value>` error message.
+    
+    
     static func valueMismatch(
         _ type: Any.Type,
         context: RowDecodingContext,
@@ -97,8 +97,8 @@ public struct RowDecodingError: Error {
         return self.init(impl: .valueMismatch(type, context))
     }
     
-    /// Convenience method that builds the
-    /// `could not decode <Type> from database value <value>` error message.
+    
+    
     @usableFromInline
     static func valueMismatch(
         _ type: Any.Type,
@@ -113,8 +113,8 @@ public struct RowDecodingError: Error {
             databaseValue: DatabaseValue(sqliteStatement: sqliteStatement, index: index))
     }
     
-    /// Convenience method that builds the
-    /// `could not decode <Type> from database value <value>` error message.
+    
+    
     static func valueMismatch(
         _ type: Any.Type,
         statement: Statement,
@@ -127,8 +127,8 @@ public struct RowDecodingError: Error {
             databaseValue: DatabaseValue(sqliteStatement: statement.sqliteStatement, index: CInt(index)))
     }
     
-    /// Convenience method that builds the `column not found: <column>`
-    /// error message.
+    
+    
     @usableFromInline
     static func columnNotFound(_ columnName: String, context: RowDecodingContext) -> Self {
         self.init(impl: .keyNotFound(
@@ -145,15 +145,15 @@ public struct RowDecodingError: Error {
 
 @usableFromInline
 struct RowDecodingContext {
-    /// The row that is decoded
+    
     let row: Row
     
     let key: RowKey?
     
-    /// The SQL query
+    
     let sql: String?
     
-    /// The SQL query arguments
+    
     let statementArguments: StatementArguments?
     
     @usableFromInline
@@ -167,7 +167,7 @@ struct RowDecodingContext {
             self.key = key
             self.row = row.copy()
             self.sql = String(cString: sqlite3_sql(sqliteStatement)).trimmedSQLStatement
-            self.statementArguments = nil // Can't rebuild them
+            self.statementArguments = nil 
         } else {
             self.key = key
             self.row = row.copy()
@@ -176,7 +176,7 @@ struct RowDecodingContext {
         }
     }
     
-    /// Convenience initializer
+    
     @usableFromInline
     init(statement: Statement, index: Int) {
         self.key = .columnIndex(index)
@@ -205,15 +205,15 @@ extension RowDecodingError: CustomStringConvertible {
                     chunks.append("column: \(String(reflecting: columnName))")
                     chunks.append("column index: \(columnIndex)")
                 } else {
-                    // column name is already mentioned in context.debugDescription
+                    
                 }
                 
             case .prefetchKey:
-                // key is already mentioned in context.debugDescription
+                
                 break
                 
             case .scope:
-                // scope is already mentioned in context.debugDescription
+                
                 break
             }
         }

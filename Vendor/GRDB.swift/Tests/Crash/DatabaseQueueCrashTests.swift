@@ -4,8 +4,8 @@ import GRDB
 class DatabaseQueueCrashTests: GRDBCrashTestCase {
     
     
-    // =========================================================================
-    // MARK: - Reentrancy
+    
+    
     
     func testInDatabaseIsNotReentrant() {
         assertCrash("Database methods are not reentrant.") {
@@ -38,8 +38,8 @@ class DatabaseQueueCrashTests: GRDBCrashTestCase {
     }
     
     
-    // =========================================================================
-    // MARK: - Sequence iteration in wrong queue
+    
+    
     
     func testRowSequenceCanNotBeGeneratedOutsideOfDatabaseQueue() {
         assertCrash("Database was not used on the correct thread: execute your statements inside DatabaseQueue.inDatabase() or DatabaseQueue.inTransaction(). If you get this error while iterating the result of a fetch() method, consider using the array returned by fetchAll() instead.") {
@@ -64,8 +64,8 @@ class DatabaseQueueCrashTests: GRDBCrashTestCase {
     }
     
 
-    // =========================================================================
-    // MARK: - Concurrency
+    
+    
     
     func testReaderCrashDuringExclusiveTransaction() {
         assertCrash("SQLite error 5 with statement `SELECT * FROM stuffs`: database is locked") {
@@ -81,7 +81,7 @@ class DatabaseQueueCrashTests: GRDBCrashTestCase {
             queue.addOperation(NSBlockOperation {
                 do {
                     try dbQueue1.inTransaction(.exclusive) { db in
-                        sleep(2)    // let other queue try to read.
+                        sleep(2)    
                         return .commit
                     }
                 }
@@ -94,8 +94,8 @@ class DatabaseQueueCrashTests: GRDBCrashTestCase {
             
             queue.addOperation(NSBlockOperation {
                 dbQueue2.inDatabase { db in
-                    sleep(1)    // let other queue open transaction
-                    _ = try Row.fetch(db, "SELECT * FROM stuffs")   // Crash expected
+                    sleep(1)    
+                    _ = try Row.fetch(db, "SELECT * FROM stuffs")   
                 }
                 })
             

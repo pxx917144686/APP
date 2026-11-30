@@ -16,7 +16,7 @@ private struct Player: Codable, FetchableRecord, PersistableRecord {
     var name: String
 }
 
-/// Test row scopes
+
 class AssociationBelongsToRowScopeTests: GRDBTestCase {
     
     override func setup(_ dbWriter: some DatabaseWriter) throws {
@@ -255,7 +255,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
     }
     
     func testCustomPluralScopeIncludingRequired() throws {
-        // Make sure explicit plural keys are preserved
+        
         let dbQueue = try makeDatabaseQueue()
         do {
             let request = Player.including(required: Player.belongsTo(Team.self, key: "teams"))
@@ -276,7 +276,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
     }
     
     func testCustomPluralScopeIncludingOptional() throws {
-        // Make sure explicit plural keys are preserved
+        
         let dbQueue = try makeDatabaseQueue()
         do {
             let request = Player.including(optional: Player.belongsTo(Team.self, key: "teams"))

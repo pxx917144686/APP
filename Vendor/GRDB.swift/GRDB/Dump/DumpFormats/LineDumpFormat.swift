@@ -1,40 +1,40 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
 import Foundation
 
-/// A format that prints one line per database value. All blob values
-/// are interpreted as strings.
-///
-/// For example:
-///
-/// ```swift
-/// //  name = Arthur
-/// // score = 500
-/// //
-/// //  name = Barbara
-/// // score = 1000
-/// try db.dumpRequest(Player.all(), format: .line())
-/// ```
+
+
+
+
+
+
+
+
+
+
+
+
+
 public struct LineDumpFormat: Sendable {
-    /// The string to print for NULL values.
+    
     public var nullValue: String
     
     var firstRow = true
     
-    /// Creates a `LineDumpFormat`.
-    ///
-    /// - Parameters:
-    ///   - nullValue: The string to print for NULL values.
+    
+    
+    
+    
     public init(
         nullValue: String = "")
     {
@@ -51,7 +51,7 @@ extension LineDumpFormat: DumpFormat {
         var lines: [(column: String, value: String)] = []
         let sqliteStatement = statement.sqliteStatement
         for index in 0..<sqlite3_column_count(sqliteStatement) {
-            // Don't log GRDB columns
+            
             let column = String(cString: sqlite3_column_name(sqliteStatement, index))
             if column.starts(with: "grdb_") { continue }
             
@@ -113,25 +113,25 @@ extension LineDumpFormat: DumpFormat {
 }
 
 extension DumpFormat where Self == LineDumpFormat {
-    /// A format that prints one line per database value. All blob values
-    /// are interpreted as strings.
-    ///
-    /// On each line, database values are separated by a separator (`|`
-    /// by default). Blob values are interpreted as UTF8 strings.
-    ///
-    /// For example:
-    ///
-    /// ```swift
-    /// //  name = Arthur
-    /// // score = 500
-    /// //
-    /// //  name = Barbara
-    /// // score = 1000
-    /// try db.dumpRequest(Player.all(), format: .line())
-    /// ```
-    ///
-    /// - Parameters:
-    ///   - nullValue: The string to print for NULL values.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static func line(
         nullValue: String = "")
     -> Self

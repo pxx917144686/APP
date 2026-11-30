@@ -7,7 +7,7 @@ import RealmSwift
 
 private let insertedRowCount = 50_000
 
-// Here we insert record classes.
+
 class InsertRecordClassTests: XCTestCase {
     
     func testGRDB() {

@@ -8,12 +8,12 @@ private struct D: TableRecord { }
 
 class AssociationPrefetchingSQLTests: GRDBTestCase {
     override func setup(_ dbWriter: some DatabaseWriter) throws {
-        // A.hasMany(B)
-        // A.hasMany(C)
-        // B.belongsTo(A)
-        // C.belongsTo(A)
-        // C.hasMany(D)
-        // D.belongsTo(C)
+        
+        
+        
+        
+        
+        
         try dbWriter.write { db in
             try db.create(table: "a") { t in
                 t.autoIncrementedPrimaryKey("cola1")
@@ -72,7 +72,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -96,7 +96,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with avoided prefetch
+            
             do {
                 let request = A
                     .none()
@@ -115,7 +115,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -160,7 +160,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingAllHasManyScalar() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -189,7 +189,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     }
     
     func testIncludingAllHasManyWithCompoundForeignKey() throws {
-        // We can use the CTE technique
+        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "parent") { t in
@@ -214,7 +214,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             struct Parent: TableRecord { }
             struct Child: TableRecord { }
             
-            // Plain request
+            
             do {
                 let request = Parent
                     .including(all: Parent
@@ -236,7 +236,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with avoided prefetch
+            
             do {
                 let request = Parent
                     .none()
@@ -254,7 +254,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with filters
+            
             do {
                 let request = Parent
                     .including(all: Parent
@@ -279,7 +279,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
 
-            // Limited ordered request (preserve both ordering and limit in the CTE)
+            
             do {
                 let request = Parent
                     .including(all: Parent.hasMany(Child.self))
@@ -307,7 +307,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingAllHasManyIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -340,7 +340,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with avoided prefetch
+            
             do {
                 let request = A
                     .including(all: A
@@ -368,7 +368,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -495,7 +495,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             struct Child: TableRecord { }
             struct GrandChild: TableRecord { }
             
-            // Plain request
+            
             do {
                 let request = Parent
                     .including(all: Parent.hasMany(Child.self)
@@ -526,7 +526,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with avoided prefetch
+            
             do {
                 let request = Parent
                     .none()
@@ -566,7 +566,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
 
-            // Request with filters
+            
             do {
                 let request = Parent
                     .including(all: Parent.hasMany(Child.self)
@@ -606,7 +606,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingAllHasManyIncludingRequiredOrOptionalHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -634,7 +634,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with avoided prefetch
+            
             do {
                 let request = A
                     .including(all: A
@@ -663,7 +663,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -733,7 +733,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingAllHasManyThroughHasManyUsingHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -757,7 +757,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -814,7 +814,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingAllHasManyThroughBelongsToUsingHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = B
                     .including(all: B.hasMany(C.self, through: B.belongsTo(A.self), using: A.hasMany(C.self))
@@ -836,11 +836,11 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with filters
+            
             do {
-                // This request is an example of what users are unlikely to
-                // want, because of the shared key between the two different
-                // pivot associations.
+                
+                
+                
                 let request = B
                     .including(all: B
                         .hasMany(
@@ -872,11 +872,11 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with filters
+            
             do {
-                // Another example of what users are unlikely to want, still
-                // because of the shared key between the two different pivot
-                // associations, and despite the distinct hasMany keys.
+                
+                
+                
                 let request = B
                     .including(all: B
                         .hasMany(
@@ -916,11 +916,11 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
 
-            // Request with filters
+            
             do {
-                // This request is a "fixed" version of the previous request,
-                // where the two different pivot associations do not share the
-                // same key.
+                
+                
+                
                 let request = B
                     .including(all: B
                         .hasMany(
@@ -963,7 +963,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingAllHasManyThroughHasOneUsingHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A.hasMany(D.self, through: A.hasOne(C.self), using: C.hasMany(D.self))
@@ -986,14 +986,14 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with filters
+            
             do {
-                // This request is an example of what users are unlikely to
-                // want, because of the shared key between the two different
-                // pivot associations.
-                // However, A.hasMany(C.self) does not conflict. This is an
-                // indirect proof that it feeds an association key, "as", which
-                // is distinc from "a" (A.hasOne(C.self)).
+                
+                
+                
+                
+                
+                
                 let request = A
                     .including(all: A
                         .hasMany(
@@ -1029,11 +1029,11 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with filters
+            
             do {
-                // Another example of what users are unlikely to want, still
-                // because of the shared key between the two different pivot
-                // associations, and despite the distinct hasMany keys.
+                
+                
+                
                 let request = A
                     .including(all: A
                         .hasMany(
@@ -1077,11 +1077,11 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
 
-            // Request with filters
+            
             do {
-                // This request is a "fixed" version of the previous request,
-                // where the two different pivot associations do not share the
-                // same key.
+                
+                
+                
                 let request = A
                     .including(all: A
                         .hasMany(
@@ -1128,7 +1128,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingOptionalBelongsToIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = B
                     .including(optional: B
@@ -1158,7 +1158,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with filters
+            
             do {
                 let request = B
                     .including(optional: B
@@ -1238,7 +1238,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingOptionalHasOneIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(optional: A
@@ -1268,7 +1268,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
 
-            // Request with filters
+            
             do {
                 let request = A
                     .including(optional: A
@@ -1348,7 +1348,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingOptionalBelongsToIncludingOptionalBelongsToIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = D
                     .including(optional: D
@@ -1388,7 +1388,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingOptionalHasOneThroughIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = D
                     .including(optional: D
@@ -1426,7 +1426,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testJoiningOptionalBelongsToIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = B
                     .joining(optional: B
@@ -1441,9 +1441,9 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                 _ = try Row.fetchAll(db, request)
                 
                 let selectQueries = sqlQueries.filter(isSelectQuery)
-                // LEFT JOIN in the first query are useless but harmless.
-                // And SQLite may well optimize them out.
-                // So don't bother removing them.
+                
+                
+                
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT "b".* \
@@ -1459,7 +1459,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with filters
+            
             do {
                 let request = B
                     .joining(optional: B
@@ -1496,9 +1496,9 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                 _ = try Row.fetchAll(db, request)
                 
                 let selectQueries = sqlQueries.filter(isSelectQuery)
-                // LEFT JOIN in the first query are useless but harmless.
-                // And SQLite may well optimize them out.
-                // So don't bother removing them.
+                
+                
+                
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT "b".* \
@@ -1542,7 +1542,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testJoiningOptionalHasOneIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = A
                     .joining(optional: A
@@ -1557,9 +1557,9 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                 _ = try Row.fetchAll(db, request)
                 
                 let selectQueries = sqlQueries.filter(isSelectQuery)
-                // LEFT JOIN in the first query are useless but harmless.
-                // And SQLite may well optimize them out.
-                // So don't bother removing them.
+                
+                
+                
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT "a".* \
@@ -1575,7 +1575,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
             
-            // Request with filters
+            
             do {
                 let request = A
                     .joining(optional: A
@@ -1612,9 +1612,9 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                 _ = try Row.fetchAll(db, request)
                 
                 let selectQueries = sqlQueries.filter(isSelectQuery)
-                // LEFT JOIN in the first query are useless but harmless.
-                // And SQLite may well optimize them out.
-                // So don't bother removing them.
+                
+                
+                
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT "a".* \
@@ -1658,7 +1658,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testJoiningOptionalBelongsToJoiningOptionalBelongsToIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = D
                     .joining(optional: D
@@ -1675,9 +1675,9 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                 _ = try Row.fetchAll(db, request)
                 
                 let selectQueries = sqlQueries.filter(isSelectQuery)
-                // LEFT JOIN in the first query are useless but harmless.
-                // And SQLite may well optimize them out.
-                // So don't bother removing them.
+                
+                
+                
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT "d".* \
@@ -1701,7 +1701,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testJoiningOptionalHasOneThroughIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = D
                     .joining(optional: D
@@ -1716,9 +1716,9 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                 _ = try Row.fetchAll(db, request)
                 
                 let selectQueries = sqlQueries.filter(isSelectQuery)
-                // LEFT JOIN in the first query are useless but harmless.
-                // And SQLite may well optimize them out.
-                // So don't bother removing them.
+                
+                
+                
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT "d".* \
@@ -1742,7 +1742,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testAssociationFilteredByOtherAssociation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            // Plain request
+            
             do {
                 let request = A
                     .including(all: A
@@ -1801,7 +1801,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             try db.execute(sql: "INSERT INTO team DEFAULT VALUES")
             
             do {
-                // Group an association
+                
                 clearSQLQueries()
                 let association = Team.players.select(max(Column("score"))).group(Column("category"))
                 let request = Team.including(all: association)
@@ -1820,7 +1820,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
             
             do {
-                // Filter an association with an association aggregate
+                
                 clearSQLQueries()
                 let association = Team.players.having(Player.awards.isEmpty)
                 let request = Team.including(all: association)
@@ -1841,7 +1841,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
             
             do {
-                // Annotate an association with an association aggregate
+                
                 clearSQLQueries()
                 let association = Team.players.annotated(with: Player.awards.count)
                 let request = Team.including(all: association)
@@ -1936,7 +1936,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
         }
     }
 
-    // Return SELECT queries, but omit schema queries.
+    
     private func isSelectQuery(_ query: String) -> Bool {
         return query.contains("SELECT") && !query.contains("sqlite_") && !query.contains("pragma_table_xinfo")
     }

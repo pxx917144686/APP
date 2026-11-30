@@ -1,12 +1,12 @@
-// Import C SQLite functions
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+
+#if GRDBCIPHER 
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK 
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE 
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else 
 import GRDBSQLite
 #endif
 
@@ -67,18 +67,18 @@ extension Optional: DatabaseValueConvertible where Wrapped: DatabaseValueConvert
     }
     
     public static func fromMissingColumn() -> Self? {
-        .some(.none) // success
+        .some(.none) 
     }
     
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Self? {
         if let value = Wrapped.fromDatabaseValue(dbValue) {
-            // Valid value
+            
             return value
         } else if dbValue.isNull {
-            // NULL
+            
             return .some(.none)
         } else {
-            // Invalid value
+            
             return .none
         }
     }
@@ -89,13 +89,13 @@ extension Optional: StatementColumnConvertible where Wrapped: StatementColumnCon
     @inlinable
     public static func fromStatement(_ sqliteStatement: SQLiteStatement, atUncheckedIndex index: CInt) -> Self? {
         if let value = Wrapped.fromStatement(sqliteStatement, atUncheckedIndex: index) {
-            // Valid value
+            
             return value
         } else if sqlite3_column_type(sqliteStatement, index) == SQLITE_NULL {
-            // NULL
+            
             return .some(.none)
         } else {
-            // Invalid value
+            
             return .none
         }
     }

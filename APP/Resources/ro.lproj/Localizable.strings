@@ -52,7 +52,7 @@
 "color_customize_hint" = "Atingeți un eșantion pentru a deschide selectorul de culori al sistemului. Folosiți pipeta pentru a prelua orice culoare de pe ecran.";
 "graphics" = "Grafică";
 "graphics_acceleration" = "Accelerare hardware";
-"graphics_acceleration_hint" = "Fundalul este randat direct cu Metal, reducând încărcarea CPU și fluidizând animațiile.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "Metal nu este disponibil pe acest dispozitiv.";
 "corner_style" = "Raza colțurilor";
 "shape" = "Formă";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Culoare HDR";
-"hdr_color_hint" = "Strălucire mai puternică decât albul normal pe ecrane HDR (necesită accelerare hardware)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "Ecranul sau modul de randare actual nu acceptă HDR";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

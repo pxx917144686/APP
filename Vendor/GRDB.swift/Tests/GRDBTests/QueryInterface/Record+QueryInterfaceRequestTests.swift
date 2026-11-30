@@ -53,7 +53,7 @@ class RecordQueryInterfaceRequestTests: GRDBTestCase {
     }
     
     
-    // MARK: - Fetch Record
+    
     
     func testFetch() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -92,7 +92,7 @@ class RecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(try names.next()!, barbara.name)
                 XCTAssertTrue(try names.next() == nil)
                 
-                // validate query *after* cursor has retrieved a record
+                
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
             }
         }

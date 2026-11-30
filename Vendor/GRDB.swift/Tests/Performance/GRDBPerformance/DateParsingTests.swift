@@ -3,7 +3,7 @@ import GRDB
 
 class DateParsingTests: XCTestCase {
     
-    /// Selects many dates
+    
     let request = """
         WITH RECURSIVE
             cnt(x) AS (

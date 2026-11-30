@@ -14,17 +14,17 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
                 preconditionFailure("not tested")
             }
             
-            // Inferred, tested
-            // static func fromDatabaseValue(_ databaseValue: DatabaseValue) -> Value? { ... }
+            
+            
         }
         
         do {
-            // Success from DatabaseValue
+            
             let value = Value.fromDatabaseValue("foo".databaseValue)!
             XCTAssertEqual(value.string, "foo")
         }
         do {
-            // Success from database
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.inDatabase { db in
                 let value = try Value.fetchOne(db, sql: "SELECT 'foo'")!
@@ -32,7 +32,7 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
             }
         }
         do {
-            // Failure from DatabaseValue
+            
             let value = Value.fromDatabaseValue(1.databaseValue)
             XCTAssertNil(value)
         }
@@ -62,17 +62,17 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
                 preconditionFailure("not tested")
             }
             
-            // Inferred, tested
-            // static func fromDatabaseValue(_ databaseValue: DatabaseValue) -> Value? { ... }
+            
+            
         }
         
         do {
-            // Success from DatabaseValue
+            
             let wrapper = ValueWrapper.fromDatabaseValue("foo".databaseValue)!
             XCTAssertEqual(wrapper.value.string, "foo")
         }
         do {
-            // Success from database
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.inDatabase { db in
                 let wrapper = try ValueWrapper.fetchOne(db, sql: "SELECT 'foo'")!
@@ -80,7 +80,7 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
             }
         }
         do {
-            // Failure from DatabaseValue
+            
             let wrapper = ValueWrapper.fromDatabaseValue(1.databaseValue)
             XCTAssertNil(wrapper)
         }
@@ -105,17 +105,17 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
                 preconditionFailure("not tested")
             }
             
-            // Inferred, tested
-            // static func fromDatabaseValue(_ databaseValue: DatabaseValue) -> Value? { ... }
+            
+            
         }
         
         do {
-            // Success from DatabaseValue
+            
             let wrapper = ValueWrapper.fromDatabaseValue("foo".databaseValue)!
             XCTAssertEqual(wrapper.nested.string, "foo")
         }
         do {
-            // Success from database
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.inDatabase { db in
                 let wrapper = try ValueWrapper.fetchOne(db, sql: "SELECT 'foo'")!
@@ -123,7 +123,7 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
             }
         }
         do {
-            // Failure from DatabaseValue
+            
             let wrapper = ValueWrapper.fromDatabaseValue(1.databaseValue)
             XCTAssertNil(wrapper)
         }
@@ -139,12 +139,12 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
         }
         
         do {
-            // Success from DatabaseValue
+            
             let value = Value.fromDatabaseValue(#"{ "strings": ["foo", "bar"] }"#.databaseValue)!
             XCTAssertEqual(value.strings, ["foo", "bar"])
         }
         do {
-            // Success from database
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.inDatabase { db in
                 let value = try Value.fetchOne(db, sql: #"SELECT '{ "strings": ["foo", "bar"] }'"#)!
@@ -152,7 +152,7 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
             }
         }
         do {
-            // Failure from DatabaseValue
+            
             let value = Value.fromDatabaseValue(1.databaseValue)
             XCTAssertNil(value)
         }
@@ -172,12 +172,12 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
         }
         
         do {
-            // Success from DatabaseValue
+            
             let value = Value.fromDatabaseValue(#"{"foo": 1}"#.databaseValue)!
             XCTAssertEqual(value.dictionary, ["foo": 1])
         }
         do {
-            // Success from database
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.inDatabase { db in
                 let value = try Value.fetchOne(db, sql: #"SELECT '{"foo": 1}'"#)!
@@ -185,7 +185,7 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
             }
         }
         do {
-            // Failure from DatabaseValue
+            
             let value = Value.fromDatabaseValue(1.databaseValue)
             XCTAssertNil(value)
         }
@@ -205,12 +205,12 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
         }
         
         do {
-            // Success from DatabaseValue
+            
             let value = Value.fromDatabaseValue(#"["foo", "bar"]"#.databaseValue)!
             XCTAssertEqual(value.strings, ["foo", "bar"])
         }
         do {
-            // Success from database
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.inDatabase { db in
                 let value = try Value.fetchOne(db, sql: #"SELECT '["foo", "bar"]'"#)!
@@ -218,7 +218,7 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
             }
         }
         do {
-            // Failure from DatabaseValue
+            
             let value = Value.fromDatabaseValue(1.databaseValue)
             XCTAssertNil(value)
         }
@@ -239,12 +239,12 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
         }
         
         do {
-            // Success from DatabaseValue
+            
             let value = Value.fromDatabaseValue(#"{"foo": 1}"#.databaseValue)!
             XCTAssertEqual(value.dictionary, ["foo": 1])
         }
         do {
-            // Success from database
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.inDatabase { db in
                 let value = try Value.fetchOne(db, sql: #"SELECT '{"foo": 1}'"#)!
@@ -252,7 +252,7 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
             }
         }
         do {
-            // Failure from DatabaseValue
+            
             let value = Value.fromDatabaseValue(1.databaseValue)
             XCTAssertNil(value)
         }
@@ -273,12 +273,12 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
         }
         
         do {
-            // Success from DatabaseValue
+            
             let value = Value.fromDatabaseValue(#"["foo", "bar"]"#.databaseValue)!
             XCTAssertEqual(value.strings, ["foo", "bar"])
         }
         do {
-            // Success from database
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.inDatabase { db in
                 let value = try Value.fetchOne(db, sql: #"SELECT '["foo", "bar"]'"#)!
@@ -286,7 +286,7 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
             }
         }
         do {
-            // Failure from DatabaseValue
+            
             let value = Value.fromDatabaseValue(1.databaseValue)
             XCTAssertNil(value)
         }
@@ -349,7 +349,7 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
         }
         
         do {
-            // Success from DatabaseValue
+            
             let value = Value.fromDatabaseValue(#"{ "duration": "+InF" }"#.databaseValue)!
             XCTAssertEqual(value.duration, Double.infinity)
             
@@ -360,7 +360,7 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
             XCTAssertTrue(value3.duration.isNaN)
         }
         do {
-            // Success from database
+            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.inDatabase { db in
                 let value = try Value.fetchOne(db, sql: #"SELECT '{ "duration": "+InF" }'"#)!
@@ -374,7 +374,7 @@ class DatabaseValueConvertibleDecodableTests: GRDBTestCase {
             }
         }
         do {
-            // Failure from DatabaseValue
+            
             let value = Value.fromDatabaseValue("infinity".databaseValue)
             XCTAssertNil(value)
         }

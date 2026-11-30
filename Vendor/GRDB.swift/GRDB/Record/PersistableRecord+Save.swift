@@ -1,20 +1,20 @@
-// MARK: - Save
+
 
 extension PersistableRecord {
-    /// Executes an `INSERT` or `UPDATE` statement.
-    ///
-    /// If the receiver has a non-nil primary key and a matching row in the
-    /// database, this method performs an update.
-    ///
-    /// Otherwise, performs an insert.
-    ///
-    /// - parameter db: A database connection.
-    /// - parameter conflictResolution: A policy for conflict resolution. If
-    ///   nil, <doc:/MutablePersistableRecord/persistenceConflictPolicy-1isyv>
-    ///   is used.
-    /// - throws: A ``DatabaseError`` whenever an SQLite error occurs, or any
-    ///   error thrown by the persistence callbacks defined by the record type.
-    @inlinable // allow specialization so that empty callbacks are removed
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    @inlinable 
     public func save(
         _ db: Database,
         onConflict conflictResolution: Database.ConflictResolution? = nil)
@@ -35,28 +35,28 @@ extension PersistableRecord {
     }
 }
 
-// MARK: - Save and Fetch
+
 
 extension PersistableRecord {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-    /// Executes an `INSERT RETURNING` or `UPDATE RETURNING` statement, and
-    /// returns a new record built from the saved row.
-    ///
-    /// If the receiver has a non-nil primary key and a matching row in the
-    /// database, this method performs an update. Otherwise, it performs
-    /// an insert.
-    ///
-    /// - parameter db: A database connection.
-    /// - parameter conflictResolution: A policy for conflict resolution. If
-    ///   nil, <doc:/MutablePersistableRecord/persistenceConflictPolicy-1isyv>
-    ///   is used.
-    /// - parameter returnedType: The type of the returned record.
-    /// - returns: A record of type `returnedType`.
-    /// - throws: A ``DatabaseError`` whenever an SQLite error occurs, or any
-    ///   error thrown by the persistence callbacks defined by the record type.
-    ///   ``RecordError/recordNotFound(databaseTableName:key:)`` can be
-    ///   thrown if the database changes fail due to the IGNORE conflict policy.
-    @inlinable // allow specialization so that empty callbacks are removed
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    @inlinable 
     public func saveAndFetch<T: FetchableRecord & TableRecord>(
         _ db: Database,
         onConflict conflictResolution: Database.ConflictResolution? = nil,
@@ -86,24 +86,24 @@ extension PersistableRecord {
         return success.returned
     }
     
-    /// Executes an `INSERT RETURNING` or `UPDATE RETURNING` statement, and
-    /// returns the selected columns from the saved row.
-    ///
-    /// If the receiver has a non-nil primary key and a matching row in the
-    /// database, this method performs an update. Otherwise, it performs
-    /// an insert.
-    ///
-    /// - parameter db: A database connection.
-    /// - parameter conflictResolution: A policy for conflict resolution. If
-    ///   nil, <doc:/MutablePersistableRecord/persistenceConflictPolicy-1isyv>
-    ///   is used.
-    /// - parameter selection: The returned columns (must not be empty).
-    /// - parameter fetch: A function that executes it ``Statement`` argument.
-    /// - returns: The result of the `fetch` function.
-    /// - throws: A ``DatabaseError`` whenever an SQLite error occurs, or any
-    ///   error thrown by the persistence callbacks defined by the record type.
-    /// - precondition: `selection` is not empty.
-    @inlinable // allow specialization so that empty callbacks are removed
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    @inlinable 
     public func saveAndFetch<T>(
         _ db: Database,
         onConflict conflictResolution: Database.ConflictResolution? = nil,
@@ -131,25 +131,25 @@ extension PersistableRecord {
         return success.returned
     }
 #else
-    /// Executes an `INSERT RETURNING` or `UPDATE RETURNING` statement, and
-    /// returns a new record built from the saved row.
-    ///
-    /// If the receiver has a non-nil primary key and a matching row in the
-    /// database, this method performs an update. Otherwise, it performs
-    /// an insert.
-    ///
-    /// - parameter db: A database connection.
-    /// - parameter conflictResolution: A policy for conflict resolution. If
-    ///   nil, <doc:/MutablePersistableRecord/persistenceConflictPolicy-1isyv>
-    ///   is used.
-    /// - parameter returnedType: The type of the returned record.
-    /// - returns: A record of type `returnedType`.
-    /// - throws: A ``DatabaseError`` whenever an SQLite error occurs, or any
-    ///   error thrown by the persistence callbacks defined by the record type.
-    ///   ``RecordError/recordNotFound(databaseTableName:key:)`` can be
-    ///   thrown if the database changes fail due to the IGNORE conflict policy.
-    @inlinable // allow specialization so that empty callbacks are removed
-    @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) // SQLite 3.35.0+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    @inlinable 
+    @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public func saveAndFetch<T: FetchableRecord & TableRecord>(
         _ db: Database,
         onConflict conflictResolution: Database.ConflictResolution? = nil,
@@ -179,25 +179,25 @@ extension PersistableRecord {
         return success.returned
     }
     
-    /// Executes an `INSERT RETURNING` or `UPDATE RETURNING` statement, and
-    /// returns the selected columns from the saved row.
-    ///
-    /// If the receiver has a non-nil primary key and a matching row in the
-    /// database, this method performs an update. Otherwise, it performs
-    /// an insert.
-    ///
-    /// - parameter db: A database connection.
-    /// - parameter conflictResolution: A policy for conflict resolution. If
-    ///   nil, <doc:/MutablePersistableRecord/persistenceConflictPolicy-1isyv>
-    ///   is used.
-    /// - parameter selection: The returned columns (must not be empty).
-    /// - parameter fetch: A function that executes it ``Statement`` argument.
-    /// - returns: The result of the `fetch` function.
-    /// - throws: A ``DatabaseError`` whenever an SQLite error occurs, or any
-    ///   error thrown by the persistence callbacks defined by the record type.
-    /// - precondition: `selection` is not empty.
-    @inlinable // allow specialization so that empty callbacks are removed
-    @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) // SQLite 3.35.0+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    @inlinable 
+    @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public func saveAndFetch<T>(
         _ db: Database,
         onConflict conflictResolution: Database.ConflictResolution? = nil,
@@ -227,12 +227,12 @@ extension PersistableRecord {
 #endif
 }
 
-// MARK: - Internal
+
 
 extension PersistableRecord {
-    /// Executes an `UPDATE` or `INSERT` statement, and runs insertion or
-    /// update callbacks.
-    @inlinable // allow specialization so that empty callbacks are removed
+    
+    
+    @inlinable 
     func updateOrInsertWithCallbacks(
         _ db: Database,
         onConflict conflictResolution: Database.ConflictResolution?)
@@ -242,15 +242,15 @@ extension PersistableRecord {
             db, onConflict: conflictResolution,
             selection: [],
             fetch: {
-                // Nothing to fetch
+                
                 try $0.execute()
             })
         return saved
     }
     
-    /// Executes an `UPDATE` or `INSERT` statement, with `RETURNING` clause
-    /// if `selection` is not empty, and runs insertion or update callbacks.
-    @inlinable // allow specialization so that empty callbacks are removed
+    
+    
+    @inlinable 
     func updateOrInsertAndFetchWithCallbacks<T>(
         _ db: Database,
         onConflict conflictResolution: Database.ConflictResolution?,
@@ -258,7 +258,7 @@ extension PersistableRecord {
         fetch: (Statement) throws -> T)
     throws -> (PersistenceSuccess, T)
     {
-        // Attempt at updating if the record has a primary key
+        
         if let key = try primaryKey(db) {
             do {
                 let databaseTableName = type(of: self).databaseTableName
@@ -269,11 +269,11 @@ extension PersistableRecord {
                     selection: selection,
                     fetch: fetch)
             } catch RecordError.recordNotFound(databaseTableName: type(of: self).databaseTableName, key: key) {
-                // No row was updated: fallback on insert.
+                
             }
         }
         
-        // Insert
+        
         let (inserted, returned) = try insertAndFetchWithCallbacks(
             db, onConflict: conflictResolution,
             selection: selection,

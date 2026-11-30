@@ -1,8 +1,8 @@
 import XCTest
 import GRDB
 
-// A -> B <- C
-// A -> D
+
+
 private struct A: Codable, FetchableRecord, PersistableRecord {
     static let databaseTableName = "a"
     static let defaultB = belongsTo(B.self)
@@ -40,7 +40,7 @@ private struct D: Codable, FetchableRecord, PersistableRecord {
     var name: String
 }
 
-/// Test row scopes
+
 class AssociationParallelRowScopesTests: GRDBTestCase {
 
     override func setup(_ dbWriter: some DatabaseWriter) throws {

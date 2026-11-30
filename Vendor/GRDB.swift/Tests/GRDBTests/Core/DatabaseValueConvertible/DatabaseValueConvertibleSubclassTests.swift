@@ -15,7 +15,7 @@ private class FetchableParent : DatabaseValueConvertible, CustomStringConvertibl
 }
 
 private class FetchableChild : FetchableParent {
-    /// Returns a value that can be stored in the database.
+    
     override var databaseValue: DatabaseValue {
         "Child".databaseValue
     }

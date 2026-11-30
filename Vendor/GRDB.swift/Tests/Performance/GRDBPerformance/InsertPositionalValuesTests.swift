@@ -7,7 +7,7 @@ import SQLite
 
 private let insertedRowCount = 50_000
 
-// Here we insert rows, referencing statement arguments by index.
+
 class InsertPositionalValuesTests: XCTestCase {
     
     func testSQLite() {
@@ -29,7 +29,7 @@ class InsertPositionalValuesTests: XCTestCase {
             _ = try? FileManager.default.removeItem(atPath: databasePath)
             
             var connection: OpaquePointer? = nil
-            sqlite3_open_v2(databasePath, &connection, 0x00000004 /*SQLITE_OPEN_CREATE*/ | 0x00000002 /*SQLITE_OPEN_READWRITE*/, nil)
+            sqlite3_open_v2(databasePath, &connection, 0x00000004  | 0x00000002 , nil)
             sqlite3_exec(connection, "CREATE TABLE item (i0 INT, i1 INT, i2 INT, i3 INT, i4 INT, i5 INT, i6 INT, i7 INT, i8 INT, i9 INT)", nil, nil, nil)
             
             sqlite3_exec(connection, "BEGIN TRANSACTION", nil, nil, nil)

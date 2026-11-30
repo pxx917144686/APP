@@ -5,7 +5,6 @@ import UIKit
 enum AppImagePipeline {
     static let diskSizeLimit = 128 * 1024 * 1024
     static let memoryCostLimit = 96 * 1024 * 1024
-    static let previewDimension: CGFloat = 100
 
     private final class RequestBox {
         let request: ImageRequest
@@ -13,12 +12,6 @@ enum AppImagePipeline {
     }
 
     private static let requestCache: NSCache<NSString, RequestBox> = {
-        let cache = NSCache<NSString, RequestBox>()
-        cache.countLimit = 1024
-        return cache
-    }()
-
-    private static let previewCache: NSCache<NSString, RequestBox> = {
         let cache = NSCache<NSString, RequestBox>()
         cache.countLimit = 1024
         return cache
@@ -42,7 +35,6 @@ enum AppImagePipeline {
         ) { _ in
             ImagePipeline.shared.cache.removeAll(caches: [.memory])
             requestCache.removeAllObjects()
-            previewCache.removeAllObjects()
         }
     }
 
@@ -53,20 +45,9 @@ enum AppImagePipeline {
     ) -> ImageRequest {
         let key = "\(url.absoluteString)|\(Int(pointSize.width.rounded()))x\(Int(pointSize.height.rounded()))|\(contentMode == .fit ? "fit" : "fill")" as NSString
         if let box = requestCache.object(forKey: key) { return box.request }
-        let request = ImageRequest(url: url, processors: [resize(pointSize, contentMode)])
+        let options: ImageRequest.Options = url.isFileURL ? [.disableDiskCache] : []
+        let request = ImageRequest(url: url, processors: [resize(pointSize, contentMode)], options: options)
         requestCache.setObject(RequestBox(request), forKey: key)
-        return request
-    }
-
-    static func previewRequest(url: URL) -> ImageRequest {
-        let key = url.absoluteString as NSString
-        if let box = previewCache.object(forKey: key) { return box.request }
-        let request = ImageRequest(
-            url: url,
-            processors: [resize(CGSize(width: previewDimension, height: previewDimension), .fit)],
-            priority: .low
-        )
-        previewCache.setObject(RequestBox(request), forKey: key)
         return request
     }
 
@@ -76,6 +57,22 @@ enum AppImagePipeline {
 
     static func loadImage(for request: ImageRequest) async -> UIImage? {
         try? await ImagePipeline.shared.image(for: request)
+    }
+
+    private static let prefetcher = ImagePrefetcher(
+        pipeline: .shared,
+        destination: .memoryCache,
+        maxConcurrentRequestCount: 3
+    )
+
+    static func prefetch(_ requests: [ImageRequest]) {
+        guard !requests.isEmpty else { return }
+        prefetcher.startPrefetching(with: requests)
+    }
+
+    static func cancelPrefetch(_ requests: [ImageRequest]) {
+        guard !requests.isEmpty else { return }
+        prefetcher.stopPrefetching(with: requests)
     }
 
     private static func resize(_ pointSize: CGSize, _ contentMode: ContentMode) -> ImageProcessors.Resize {

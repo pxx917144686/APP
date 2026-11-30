@@ -1,18 +1,18 @@
-//
-//  ZIPFoundationTests+AllTests.swift
-//  ZIPFoundation
-//
-//  Copyright © 2017-2026 Thomas Zoechling, https://www.peakstep.com and the ZIP Foundation project authors.
-//  Released under the MIT License.
-//
-//  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
-//
+
+
+
+
+
+
+
+
+
 
 import XCTest
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-    // From https://oleb.net/blog/2017/03/keeping-xctest-in-sync/
+    
     func testLinuxTestSuiteIncludesAllTests() {
         #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
             let thisClass = type(of: self)
@@ -220,9 +220,9 @@ extension ZIPFoundationTests {
             ("testArchiveAddUncompressedEntryProgress", testArchiveAddUncompressedEntryProgress),
             ("testArchiveAddCompressedEntryProgress", testArchiveAddCompressedEntryProgress),
             ("testZIP64ArchiveAddEntryProgress", testZIP64ArchiveAddEntryProgress),
-            // Relies on Darwin file system behavior and on not running as root
+            
             ("testZipItemErrorConditions", testZipItemErrorConditions),
-            // Applying permissions on symlinks is only relevant on Darwin platforms
+            
             ("testSymlinkPermissionsTransferErrorConditions", testSymlinkPermissionsTransferErrorConditions)
         ]
         #else

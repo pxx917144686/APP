@@ -1,7 +1,7 @@
 import XCTest
 import GRDB
 
-/// Test SQL generation
+
 
 class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
     
@@ -264,7 +264,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
         }
     }
     
-    // https://github.com/groue/GRDB.swift/discussions/1274
+    
     func testDiscussion1274() throws {
         struct MuscleGroup: Codable, Equatable, FetchableRecord, TableRecord {
             var id: String
@@ -280,11 +280,11 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
         struct Exercise: Codable, Equatable, FetchableRecord, TableRecord {
             var id: String
           
-            // Primary Muscle Groups
+            
             static let primaryMuscleGroups = hasMany(
                 MuscleGroup.self,
-                // Tested: this has the "primaryMuscleGroups" key, just
-                // as Exercise.primaryMuscleGroups
+                
+                
                 through: Exercise.hasMany(PrimaryMuscleGroup.self),
                 using: PrimaryMuscleGroup.muscleGroup
             )
@@ -330,7 +330,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
             let request = Exercise.including(all: Exercise.primaryMuscleGroups)
             
             do {
-                // Test records
+                
                 let results = try request
                     .asRequest(of: CompleteExercise.self)
                     .fetchAll(db)

@@ -14,8 +14,8 @@ class DropFirstCursorTests: GRDBTestCase {
             try XCTAssertEqual(cursor.next()!, 3)
             try XCTAssertEqual(cursor.next()!, 4)
             try XCTAssertEqual(cursor.next()!, 5)
-            XCTAssertTrue(try cursor.next() == nil) // end
-            XCTAssertTrue(try cursor.next() == nil) // past the end
+            XCTAssertTrue(try cursor.next() == nil) 
+            XCTAssertTrue(try cursor.next() == nil) 
         }
         do {
             let base = AnyCursor([1, 2, 3, 4, 5])
@@ -23,14 +23,14 @@ class DropFirstCursorTests: GRDBTestCase {
             try XCTAssertEqual(cursor.next()!, 3)
             try XCTAssertEqual(cursor.next()!, 4)
             try XCTAssertEqual(cursor.next()!, 5)
-            XCTAssertTrue(try cursor.next() == nil) // end
-            XCTAssertTrue(try cursor.next() == nil) // past the end
+            XCTAssertTrue(try cursor.next() == nil) 
+            XCTAssertTrue(try cursor.next() == nil) 
         }
         do {
             let base = AnyCursor([1, 2, 3, 4, 5])
             let cursor = base.dropFirst(10)
-            XCTAssertTrue(try cursor.next() == nil) // end
-            XCTAssertTrue(try cursor.next() == nil) // past the end
+            XCTAssertTrue(try cursor.next() == nil) 
+            XCTAssertTrue(try cursor.next() == nil) 
         }
         do {
             let base = AnyCursor([1, 2, 3, 4, 5])
@@ -39,8 +39,8 @@ class DropFirstCursorTests: GRDBTestCase {
             try XCTAssertEqual(cursor.next()!, 3)
             try XCTAssertEqual(cursor.next()!, 4)
             try XCTAssertEqual(cursor.next()!, 5)
-            XCTAssertTrue(try cursor.next() == nil) // end
-            XCTAssertTrue(try cursor.next() == nil) // past the end
+            XCTAssertTrue(try cursor.next() == nil) 
+            XCTAssertTrue(try cursor.next() == nil) 
         }
     }
     
@@ -69,8 +69,8 @@ class DropFirstCursorTests: GRDBTestCase {
         try XCTAssertEqual(cursor.next()!, 3)
         try XCTAssertEqual(cursor.next()!, 4)
         try XCTAssertEqual(cursor.next()!, 5)
-        XCTAssertTrue(try cursor.next() == nil) // end
-        XCTAssertTrue(try cursor.next() == nil) // past the end
+        XCTAssertTrue(try cursor.next() == nil) 
+        XCTAssertTrue(try cursor.next() == nil) 
     }
     
 }

@@ -14,9 +14,9 @@ class MapCursorTests: GRDBTestCase {
     }
     
     func testMapCursorForEach() throws {
-        // Test that map().forEach() calls base.forEach().
-        // This is important in order to prevent
-        // <https://github.com/groue/GRDB.swift/issues/1124>
+        
+        
+        
         class TestCursor: Cursor {
             func next() -> Int? {
                 fatalError("Must not be called during forEach")

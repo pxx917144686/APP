@@ -510,7 +510,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
                                 XCTAssertEqual(relation.children[0].value.relation.children[0].value.kind, .all)
                             }
                             
-                            // TODO: here we see the problem: it should be possible to merge association1 when it is singular.
+                            
                             if !cardinality1.isSingular && key1.name(singular: true) != key1.name(singular: false) {
                                 let relation = relation._joining(optional: association1)
                                 XCTAssertEqual(relation.children.count, 2)
@@ -665,7 +665,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
                                             XCTAssertEqual(relation.children[0].value.relation.children[0].value.relation.children[0].key, key3.name(singular: false))
                                             XCTAssertEqual(relation.children[0].value.relation.children[0].value.relation.children[0].value.kind, .all)
                                         }
-                                        // TODO: here we see the problem: it should be possible to merge association1 when it is singular.
+                                        
                                         if !cardinality1.isSingular && key1.name(singular: true) != key1.name(singular: false) {
                                             let relation = relation._joining(optional: association1)
                                             XCTAssertEqual(relation.children.count, 2)
@@ -691,7 +691,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
         }
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1315>
+    
     func testIssue1315() throws {
         struct A: TableRecord {
             static let b = belongsTo(B.self)

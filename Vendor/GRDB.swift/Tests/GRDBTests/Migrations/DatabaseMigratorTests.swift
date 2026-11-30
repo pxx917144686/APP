@@ -2,8 +2,8 @@ import XCTest
 import GRDB
 
 class DatabaseMigratorTests : GRDBTestCase {
-    // Test passes if it compiles.
-    // See <https://github.com/groue/GRDB.swift/issues/1541>
+    
+    
     func testMigrateAnyDatabaseWriter(writer: any DatabaseWriter) throws {
         let migrator = DatabaseMigrator()
         try migrator.migrate(writer)
@@ -32,10 +32,10 @@ class DatabaseMigratorTests : GRDBTestCase {
             let expectation = self.expectation(description: "")
             let migrator = DatabaseMigrator()
             migrator.asyncMigrate(writer, completion: { dbResult in
-                // No migration error
+                
                 let db = try! dbResult.get()
                 
-                // Write access
+                
                 try! db.execute(sql: "CREATE TABLE t(a)")
                 expectation.fulfill()
             })
@@ -144,14 +144,14 @@ class DatabaseMigratorTests : GRDBTestCase {
             
             let expectation = self.expectation(description: "")
             migrator.asyncMigrate(writer, completion: { [migrator2] dbResult in
-                // No migration error
+                
                 let db = try! dbResult.get()
                 
                 XCTAssertTrue(try! db.tableExists("persons"))
                 XCTAssertTrue(try! db.tableExists("pets"))
                 
                 migrator2.asyncMigrate(writer, completion: { dbResult in
-                    // No migration error
+                    
                     let db = try! dbResult.get()
                     
                     XCTAssertTrue(try! db.tableExists("persons"))
@@ -285,7 +285,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             var migrator = DatabaseMigrator()
             migrator.registerMigration("first", migrate: { _ in })
             let expectation = self.expectation(description: "")
-            expectation.expectedFulfillmentCount = 2 // value + completion
+            expectation.expectedFulfillmentCount = 2 
             let cancellable = migrator.migratePublisher(writer).sink(
                 receiveCompletion: { completion in
                     dispatchPrecondition(condition: .onQueue(.main))
@@ -315,7 +315,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             migrator.registerMigration("first", migrate: { _ in })
             let queue = DispatchQueue(label: "test")
             let expectation = self.expectation(description: "")
-            expectation.expectedFulfillmentCount = 2 // value + completion
+            expectation.expectedFulfillmentCount = 2 
             let cancellable = migrator.migratePublisher(writer, receiveOn: queue).sink(
                 receiveCompletion: { completion in
                     dispatchPrecondition(condition: .onQueue(queue))
@@ -352,21 +352,21 @@ class DatabaseMigratorTests : GRDBTestCase {
                 try db.execute(sql: "CREATE TABLE c (id INTEGER PRIMARY KEY)")
             }
             
-            // one step
+            
             try migrator.migrate(writer, upTo: "a")
             try writer.read { db in
                 XCTAssertTrue(try db.tableExists("a"))
                 XCTAssertFalse(try db.tableExists("b"))
             }
             
-            // zero step
+            
             try migrator.migrate(writer, upTo: "a")
             try writer.read { db in
                 XCTAssertTrue(try db.tableExists("a"))
                 XCTAssertFalse(try db.tableExists("b"))
             }
             
-            // two steps
+            
             try migrator.migrate(writer, upTo: "c")
             try writer.read { db in
                 XCTAssertTrue(try db.tableExists("a"))
@@ -374,15 +374,15 @@ class DatabaseMigratorTests : GRDBTestCase {
                 XCTAssertTrue(try db.tableExists("c"))
             }
             
-            // zero step
+            
             try migrator.migrate(writer, upTo: "c")
             try migrator.migrate(writer)
             
-            // fatal error: undefined migration: "missing"
-            // try migrator.migrate(writer, upTo: "missing")
             
-            // fatal error: database is already migrated beyond migration "b"
-            // try migrator.migrate(writer, upTo: "b")
+            
+            
+            
+            
         }
         
         try Test(test).run { try DatabaseQueue() }
@@ -400,19 +400,19 @@ class DatabaseMigratorTests : GRDBTestCase {
         }
         migrator.registerMigration("foreignKeyError") { db in
             try db.execute(sql: "INSERT INTO persons (name) VALUES ('Barbara')")
-            // triggers foreign key error:
+            
             try db.execute(sql: "INSERT INTO pets (masterId, name) VALUES (?, ?)", arguments: [123, "Bobby"])
         }
         
-        // Sync
+        
         do {
             let dbQueue = try makeDatabaseQueue()
             do {
                 try migrator.migrate(dbQueue)
                 XCTFail("Expected error")
             } catch let error as DatabaseError {
-                // The first migration should be committed.
-                // The second migration should be rollbacked.
+                
+                
                 
                 XCTAssertEqual(error.extendedResultCode, .SQLITE_CONSTRAINT_FOREIGNKEY)
                 XCTAssertEqual(error.resultCode, .SQLITE_CONSTRAINT)
@@ -425,13 +425,13 @@ class DatabaseMigratorTests : GRDBTestCase {
             }
         }
         
-        // Async
+        
         do {
             let expectation = self.expectation(description: "")
             let dbQueue = try makeDatabaseQueue()
             migrator.asyncMigrate(dbQueue, completion: { dbResult in
-                // The first migration should be committed.
-                // The second migration should be rollbacked.
+                
+                
                 
                 guard case let .failure(error as DatabaseError) = dbResult else {
                     XCTFail("Expected DatabaseError")
@@ -464,7 +464,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try db.execute(sql: "INSERT INTO pets (masterId, name) VALUES (?, 'Bobby')", arguments:[personId])
         }
         migrator.registerMigration("removePersonTmpColumn") { db in
-            // Test the technique described at https://www.sqlite.org/lang_altertable.html#otheralter
+            
             try db.execute(sql: "CREATE TABLE new_persons (id INTEGER PRIMARY KEY, name TEXT)")
             try db.execute(sql: "INSERT INTO new_persons SELECT id, name FROM persons")
             try db.execute(sql: "DROP TABLE persons")
@@ -472,7 +472,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         }
         migrator.registerMigration("foreignKeyError") { db in
             try db.execute(sql: "INSERT INTO persons (name) VALUES ('Barbara')")
-            // triggers foreign key error:
+            
             try db.execute(sql: "INSERT INTO pets (masterId, name) VALUES (?, ?)", arguments: [123, "Bobby"])
         }
         
@@ -481,24 +481,24 @@ class DatabaseMigratorTests : GRDBTestCase {
             try migrator.migrate(dbQueue)
             XCTFail("Expected error")
         } catch let error as DatabaseError {
-            // Migration 1 and 2 should be committed.
-            // Migration 3 should not be committed.
+            
+            
             
             XCTAssertEqual(error.extendedResultCode, .SQLITE_CONSTRAINT_FOREIGNKEY)
             XCTAssertEqual(error.resultCode, .SQLITE_CONSTRAINT)
             XCTAssertEqual(error.message, #"FOREIGN KEY constraint violation - from pets(masterId) to persons(id), in [masterId:123 name:"Bobby"]"#)
             
             try dbQueue.inDatabase { db in
-                // Arthur inserted (migration 1), Barbara (migration 3) not inserted.
+                
                 var rows = try Row.fetchAll(db, sql: "SELECT * FROM persons")
                 XCTAssertEqual(rows.count, 1)
                 var row = rows.first!
                 XCTAssertEqual(row["name"] as String, "Arthur")
                 
-                // persons table has no "tmp" column (migration 2)
+                
                 XCTAssertEqual(Array(row.columnNames), ["id", "name"])
                 
-                // Bobby inserted (migration 1), not deleted by migration 2.
+                
                 rows = try Row.fetchAll(db, sql: "SELECT * FROM pets")
                 XCTAssertEqual(rows.count, 1)
                 row = rows.first!
@@ -510,13 +510,13 @@ class DatabaseMigratorTests : GRDBTestCase {
     func testAppliedMigrations() throws {
         var migrator = DatabaseMigrator()
         
-        // No migration
+        
         do {
             let dbQueue = try makeDatabaseQueue()
             try XCTAssertEqual(dbQueue.read(migrator.appliedMigrations), [])
         }
         
-        // One migration
+        
         
         migrator.registerMigration("1", migrate: { _ in })
         
@@ -527,7 +527,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try XCTAssertEqual(dbQueue.read(migrator.appliedMigrations), ["1"])
         }
         
-        // Two migrations
+        
         
         migrator.registerMigration("2", migrate: { _ in })
         
@@ -544,14 +544,14 @@ class DatabaseMigratorTests : GRDBTestCase {
     func testCompletedMigrations() throws {
         var migrator = DatabaseMigrator()
         
-        // No migration
+        
         do {
             let dbQueue = try makeDatabaseQueue()
             try XCTAssertEqual(dbQueue.read(migrator.completedMigrations), [])
             try XCTAssertTrue(dbQueue.read(migrator.hasCompletedMigrations))
         }
         
-        // One migration
+        
         
         migrator.registerMigration("1", migrate: { _ in })
         
@@ -564,7 +564,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try XCTAssertTrue(dbQueue.read(migrator.hasCompletedMigrations))
         }
         
-        // Two migrations
+        
         
         migrator.registerMigration("2", migrate: { _ in })
         
@@ -584,13 +584,13 @@ class DatabaseMigratorTests : GRDBTestCase {
     func testSuperseded() throws {
         var migrator = DatabaseMigrator()
         
-        // No migration
+        
         do {
             let dbQueue = try makeDatabaseQueue()
             try XCTAssertFalse(dbQueue.read(migrator.hasBeenSuperseded))
         }
         
-        // One migration
+        
         
         migrator.registerMigration("1", migrate: { _ in })
         
@@ -601,7 +601,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try XCTAssertFalse(dbQueue.read(migrator.hasBeenSuperseded))
         }
         
-        // Two migrations
+        
         
         migrator.registerMigration("2", migrate: { _ in })
         
@@ -616,7 +616,7 @@ class DatabaseMigratorTests : GRDBTestCase {
     }
     
     func testMergedMigrators() throws {
-        // Migrate a database
+        
         var migrator1 = DatabaseMigrator()
         migrator1.registerMigration("1", migrate: { _ in })
         migrator1.registerMigration("3", migrate: { _ in })
@@ -630,8 +630,8 @@ class DatabaseMigratorTests : GRDBTestCase {
         try XCTAssertTrue(dbQueue.read(migrator1.hasCompletedMigrations))
         try XCTAssertFalse(dbQueue.read(migrator1.hasBeenSuperseded))
         
-        // ---
-        // A source code merge inserts a migration between "1" and "3"
+        
+        
         var migrator2 = DatabaseMigrator()
         migrator2.registerMigration("1", migrate: { _ in })
         migrator2.registerMigration("2", migrate: { _ in })
@@ -643,7 +643,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         try XCTAssertFalse(dbQueue.read(migrator2.hasCompletedMigrations))
         try XCTAssertFalse(dbQueue.read(migrator2.hasBeenSuperseded))
         
-        // The new source code migrates the database
+        
         try migrator2.migrate(dbQueue)
         
         try XCTAssertEqual(dbQueue.read(migrator1.appliedMigrations), ["1", "3"])
@@ -658,8 +658,8 @@ class DatabaseMigratorTests : GRDBTestCase {
         try XCTAssertTrue(dbQueue.read(migrator2.hasCompletedMigrations))
         try XCTAssertFalse(dbQueue.read(migrator2.hasBeenSuperseded))
         
-        // ---
-        // A source code merge appends a migration
+        
+        
         var migrator3 = migrator2
         migrator3.registerMigration("4", migrate: { _ in })
         
@@ -669,7 +669,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         try XCTAssertFalse(dbQueue.read(migrator3.hasCompletedMigrations))
         try XCTAssertFalse(dbQueue.read(migrator3.hasBeenSuperseded))
         
-        // The new source code migrates the database
+        
         try migrator3.migrate(dbQueue)
         
         try XCTAssertEqual(dbQueue.read(migrator1.appliedMigrations), ["1", "3"])
@@ -691,7 +691,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         try XCTAssertFalse(dbQueue.read(migrator3.hasBeenSuperseded))
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/issues/741
+    
     func testEraseDatabaseOnSchemaChangeDoesNotDeadLockOnTargetQueue() throws {
         dbConfiguration.targetQueue = DispatchQueue(label: "target")
         let dbQueue = try makeDatabaseQueue()
@@ -707,7 +707,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         try migrator.migrate(dbQueue)
     }
     
-    // Regression test for https://github.com/groue/GRDB.swift/issues/741
+    
     func testEraseDatabaseOnSchemaChangeDoesNotDeadLockOnWriteTargetQueue() throws {
         dbConfiguration.writeTargetQueue = DispatchQueue(label: "writerTarget")
         let dbQueue = try makeDatabaseQueue()
@@ -724,7 +724,7 @@ class DatabaseMigratorTests : GRDBTestCase {
     }
     
     func testHasSchemaChangesWorksWithReadonlyConfig() throws {
-        // 1st version of the migrator
+        
         var migrator1 = DatabaseMigrator()
         migrator1.registerMigration("1") { db in
             try db.create(table: "player") { t in
@@ -733,13 +733,13 @@ class DatabaseMigratorTests : GRDBTestCase {
             }
         }
         
-        // 2nd version of the migrator
+        
         var migrator2 = DatabaseMigrator()
         migrator2.registerMigration("1") { db in
             try db.create(table: "player") { t in
                 t.autoIncrementedPrimaryKey("id")
                 t.column("name", .text)
-                t.column("score", .integer) // <- schema change, because reasons (development)
+                t.column("score", .integer) 
             }
         }
         
@@ -751,7 +751,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         try XCTAssertFalse(dbQueue.read(migrator1.hasSchemaChanges))
         try dbQueue.close()
         
-        // check that the migrator doesn't fail for a readonly connection
+        
         dbConfiguration.readonly = true
         let readonlyQueue = try makeDatabaseQueue(filename: dbName)
         
@@ -760,7 +760,7 @@ class DatabaseMigratorTests : GRDBTestCase {
     }
     
     func testEraseDatabaseOnSchemaChange() throws {
-        // 1st version of the migrator
+        
         var migrator1 = DatabaseMigrator()
         migrator1.registerMigration("1") { db in
             try db.create(table: "player") { t in
@@ -769,24 +769,24 @@ class DatabaseMigratorTests : GRDBTestCase {
             }
         }
         
-        // 2nd version of the migrator
+        
         var migrator2 = DatabaseMigrator()
         migrator2.registerMigration("1") { db in
             try db.create(table: "player") { t in
                 t.autoIncrementedPrimaryKey("id")
                 t.column("name", .text)
-                t.column("score", .integer) // <- schema change, because reasons (development)
+                t.column("score", .integer) 
             }
         }
         migrator2.registerMigration("2") { db in
             try db.execute(sql: "INSERT INTO player (id, name, score) VALUES (NULL, 'Arthur', 1000)")
         }
         
-        // Apply 1st migrator
+        
         let dbQueue = try makeDatabaseQueue()
         try migrator1.migrate(dbQueue)
         
-        // Test than 2nd migrator can't run...
+        
         do {
             try migrator2.migrate(dbQueue)
             XCTFail("Expected DatabaseError")
@@ -796,7 +796,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         }
         try XCTAssertEqual(dbQueue.read(migrator2.appliedMigrations), ["1"])
         
-        // ... unless database gets erased
+        
         migrator2.eraseDatabaseOnSchemaChange = true
         try XCTAssertTrue(dbQueue.read(migrator2.hasSchemaChanges))
         try migrator2.migrate(dbQueue)
@@ -805,7 +805,7 @@ class DatabaseMigratorTests : GRDBTestCase {
     }
     
     func testManualEraseDatabaseOnSchemaChange() throws {
-        // 1st version of the migrator
+        
         var migrator1 = DatabaseMigrator()
         migrator1.registerMigration("1") { db in
             try db.create(table: "player") { t in
@@ -814,24 +814,24 @@ class DatabaseMigratorTests : GRDBTestCase {
             }
         }
         
-        // 2nd version of the migrator
+        
         var migrator2 = DatabaseMigrator()
         migrator2.registerMigration("1") { db in
             try db.create(table: "player") { t in
                 t.autoIncrementedPrimaryKey("id")
                 t.column("name", .text)
-                t.column("score", .integer) // <- schema change, because reasons (development)
+                t.column("score", .integer) 
             }
         }
         migrator2.registerMigration("2") { db in
             try db.execute(sql: "INSERT INTO player (id, name, score) VALUES (NULL, 'Arthur', 1000)")
         }
         
-        // Apply 1st migrator
+        
         let dbQueue = try makeDatabaseQueue()
         try migrator1.migrate(dbQueue)
         
-        // Test than 2nd migrator can't run...
+        
         do {
             try migrator2.migrate(dbQueue)
             XCTFail("Expected DatabaseError")
@@ -841,7 +841,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         }
         try XCTAssertEqual(dbQueue.read(migrator2.appliedMigrations), ["1"])
         
-        // ... unless database gets erased
+        
         if try dbQueue.read(migrator2.hasSchemaChanges) {
             try dbQueue.erase()
         }
@@ -851,7 +851,7 @@ class DatabaseMigratorTests : GRDBTestCase {
     }
 
     func testEraseDatabaseOnSchemaChangeWithConfiguration() throws {
-        // 1st version of the migrator
+        
         var migrator1 = DatabaseMigrator()
         migrator1.registerMigration("1") { db in
             try db.create(table: "player") { t in
@@ -861,13 +861,13 @@ class DatabaseMigratorTests : GRDBTestCase {
             try db.execute(sql: "INSERT INTO player (id, name) VALUES (NULL, testFunction())")
         }
         
-        // 2nd version of the migrator
+        
         var migrator2 = DatabaseMigrator()
         migrator2.registerMigration("1") { db in
             try db.create(table: "player") { t in
                 t.autoIncrementedPrimaryKey("id")
                 t.column("name", .text)
-                t.column("score", .integer) // <- schema change
+                t.column("score", .integer) 
             }
             try db.execute(sql: "INSERT INTO player (id, name, score) VALUES (NULL, testFunction(), 1000)")
         }
@@ -875,7 +875,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try db.execute(sql: "INSERT INTO player (id, name, score) VALUES (NULL, testFunction(), 2000)")
         }
         
-        // Apply 1st migrator
+        
         dbConfiguration.prepareDatabase { db in
             let function = DatabaseFunction("testFunction", argumentCount: 0, pure: true) { _ in "Arthur" }
             db.add(function: function)
@@ -883,7 +883,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         let dbQueue = try makeDatabaseQueue()
         try migrator1.migrate(dbQueue)
         
-        // Test than 2nd migrator can't run...
+        
         do {
             try migrator2.migrate(dbQueue)
             XCTFail("Expected DatabaseError")
@@ -893,7 +893,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         }
         try XCTAssertEqual(dbQueue.read(migrator2.appliedMigrations), ["1"])
         
-        // ... unless database gets erased
+        
         migrator2.eraseDatabaseOnSchemaChange = true
         try XCTAssertTrue(dbQueue.read(migrator2.hasSchemaChanges))
         try migrator2.migrate(dbQueue)
@@ -916,11 +916,11 @@ class DatabaseMigratorTests : GRDBTestCase {
         
         let dbQueue = try makeDatabaseQueue()
         
-        // 1st migration
+        
         try migrator.migrate(dbQueue)
         try XCTAssertEqual(dbQueue.read { try Int.fetchOne($0, sql: "SELECT id FROM t1") }, 1)
         
-        // 2nd migration does not erase database
+        
         migrator.registerMigration("2") { db in
             try db.execute(sql: """
                 CREATE TABLE t2(id INTEGER PRIMARY KEY);
@@ -932,9 +932,9 @@ class DatabaseMigratorTests : GRDBTestCase {
         try XCTAssertTrue(dbQueue.read { try $0.tableExists("t2") })
     }
     
-    // Regression test for <https://github.com/groue/GRDB.swift/issues/1360>
+    
     func testEraseDatabaseOnSchemaChangeIgnoresInternalSchemaObjects() throws {
-        // Given a migrator with eraseDatabaseOnSchemaChange
+        
         var migrator = DatabaseMigrator()
         migrator.eraseDatabaseOnSchemaChange = true
         migrator.registerMigration("1") { db in
@@ -943,7 +943,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         let dbQueue = try makeDatabaseQueue()
         try migrator.migrate(dbQueue)
         
-        // When we add an internal schema object (sqlite_stat1)
+        
         try dbQueue.write { db in
             try db.execute(sql: """
                 INSERT INTO t DEFAULT VALUES;
@@ -952,7 +952,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try XCTAssertTrue(db.tableExists("sqlite_stat1"))
         }
         
-        // Then 2nd migration does not erase database
+        
         try XCTAssertFalse(dbQueue.read(migrator.hasSchemaChanges))
         try migrator.migrate(dbQueue)
         try XCTAssertEqual(dbQueue.read { try Int.fetchOne($0, sql: "SELECT id FROM t") }, 1)
@@ -961,7 +961,7 @@ class DatabaseMigratorTests : GRDBTestCase {
     func testEraseDatabaseOnSchemaChangeWithRenamedMigration() throws {
         let dbQueue = try makeDatabaseQueue()
         
-        // 1st migration
+        
         var migrator1 = DatabaseMigrator()
         migrator1.registerMigration("1") { db in
             try db.execute(sql: """
@@ -972,7 +972,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         try migrator1.migrate(dbQueue)
         try XCTAssertEqual(dbQueue.read { try Int.fetchOne($0, sql: "SELECT id FROM t1") }, 1)
         
-        // 2nd migration does not erase database
+        
         var migrator2 = DatabaseMigrator()
         migrator2.eraseDatabaseOnSchemaChange = true
         migrator2.registerMigration("2") { db in
@@ -1018,7 +1018,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             DELETE FROM child;
             """
         
-        // Foreign key violation
+        
         do {
             var migrator = DatabaseMigrator()
             migrator.registerMigration("A") { db in
@@ -1044,7 +1044,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try dbQueue.read { try $0.checkForeignKeys() }
         }
         
-        // Transient foreign key violation
+        
         do {
             var migrator = DatabaseMigrator()
             migrator.registerMigration("A") { db in
@@ -1081,7 +1081,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             DELETE FROM child;
             """
         
-        // Foreign key violation
+        
         do {
             var migrator = DatabaseMigrator().disablingDeferredForeignKeyChecks()
             migrator.registerMigration("A") { db in
@@ -1090,7 +1090,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             let dbQueue = try makeDatabaseQueue()
             try migrator.migrate(dbQueue)
             do {
-                // The unique opportunity for corrupt data!
+                
                 try dbQueue.read { try $0.checkForeignKeys() }
                 XCTFail("Expected foreign key violation")
             } catch DatabaseError.SQLITE_CONSTRAINT_FOREIGNKEY { }
@@ -1108,7 +1108,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try dbQueue.read { try $0.checkForeignKeys() }
         }
         
-        // Transient foreign key violation
+        
         do {
             var migrator = DatabaseMigrator().disablingDeferredForeignKeyChecks()
             migrator.registerMigration("A") { db in
@@ -1168,7 +1168,7 @@ class DatabaseMigratorTests : GRDBTestCase {
         do {
             migrator.registerMigration("A") { db in
                 try db.execute(sql: "CREATE VIEW myView as SELECT 1 AS id")
-                // Cache is empty, and schemaSource is disabled.
+                
                 XCTAssertNil(db.schemaSource)
                 XCTAssertThrowsError(try db.primaryKey("myView"))
             }
@@ -1176,14 +1176,14 @@ class DatabaseMigratorTests : GRDBTestCase {
         }
         
         try dbQueue.inDatabase { db in
-            // Cache was cleared, and schemaSource is active.
+            
             XCTAssertNotNil(db.schemaSource)
             XCTAssertNoThrow(try db.primaryKey("myView"))
         }
         
         do {
             migrator.registerMigration("B") { db in
-                // Cache was cleared again, and schemaSource is disabled.
+                
                 XCTAssertNil(db.schemaSource)
                 XCTAssertThrowsError(try db.primaryKey("myView"))
             }
@@ -1212,7 +1212,7 @@ class DatabaseMigratorTests : GRDBTestCase {
     }
     
     func test_merged_migrations_named_like_the_last() throws {
-        // Original migrator
+        
         var oldMigrator = DatabaseMigrator()
         oldMigrator.registerMigration("v1") { db in
             try db.execute(sql: "CREATE TABLE t1(a)")
@@ -1230,7 +1230,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t5(a)")
         }
         
-        // New migrator merges v2, v3, and v4 into v4
+        
         var newMigrator = DatabaseMigrator()
         newMigrator.registerMigration("v1") { db in
             try db.execute(sql: "CREATE TABLE t1(a)")
@@ -1327,7 +1327,7 @@ class DatabaseMigratorTests : GRDBTestCase {
     }
     
     func test_merged_migrations_named_like_the_last_that_includes_itself_in_the_list_of_merged_migrations() throws {
-        // Original migrator
+        
         var oldMigrator = DatabaseMigrator()
         oldMigrator.registerMigration("v1") { db in
             try db.execute(sql: "CREATE TABLE t1(a)")
@@ -1345,12 +1345,12 @@ class DatabaseMigratorTests : GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t5(a)")
         }
         
-        // New migrator merges v2, v3, and v4 into v4
+        
         var newMigrator = DatabaseMigrator()
         newMigrator.registerMigration("v1") { db in
             try db.execute(sql: "CREATE TABLE t1(a)")
         }
-        // SUT: the migration identifier is included in the list of merged identifiers.
+        
         newMigrator.registerMigration("v4", merging: ["v2", "v3", "v4"]) { db, appliedIDs in
             if !appliedIDs.contains("v2") {
                 try db.execute(sql: "CREATE TABLE t2(a)")
@@ -1443,7 +1443,7 @@ class DatabaseMigratorTests : GRDBTestCase {
     }
     
     func test_merged_migrations_with_a_new_name() throws {
-        // Original migrator
+        
         var oldMigrator = DatabaseMigrator()
         oldMigrator.registerMigration("v1") { db in
             try db.execute(sql: "CREATE TABLE t1(a)")
@@ -1461,7 +1461,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try db.execute(sql: "CREATE TABLE t5(a)")
         }
         
-        // New migrator merges v2, v3, and v4 into v4bis
+        
         var newMigrator = DatabaseMigrator()
         newMigrator.registerMigration("v1") { db in
             try db.execute(sql: "CREATE TABLE t1(a)")

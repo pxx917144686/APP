@@ -32,7 +32,7 @@ private struct Team: Codable, PersistableRecord {
 final class DatabaseReaderDumpTests: GRDBTestCase {
     func test_dumpSQL() throws {
         do {
-            // Default format
+            
             let stream = TestStream()
             try makeDatabaseQueue().dumpSQL(
                 """
@@ -53,7 +53,7 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 """)
         }
         do {
-            // Custom format
+            
             let stream = TestStream()
             try makeDatabaseQueue().dumpSQL(
                 """
@@ -79,7 +79,7 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
     
     func test_dumpRequest() throws {
         do {
-            // Default format
+            
             let stream = TestStream()
             try makeRugbyDatabase().dumpRequest(Player.orderByPrimaryKey(), to: stream)
             XCTAssertEqual(stream.output, """
@@ -90,7 +90,7 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 """)
         }
         do {
-            // Custom format
+            
             let stream = TestStream()
             try makeRugbyDatabase().dumpRequest(Player.orderByPrimaryKey(), format: .json(), to: stream)
             XCTAssertEqual(stream.output, """
@@ -104,7 +104,7 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
     
     func test_dumpTables() throws {
         do {
-            // Default format
+            
             let stream = TestStream()
             try makeRugbyDatabase().dumpTables(["player", "team"], to: stream)
             XCTAssertEqual(stream.output, """
@@ -120,7 +120,7 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 """)
         }
         do {
-            // Custom format
+            
             let stream = TestStream()
             try makeRugbyDatabase().dumpTables(["team", "player"], format: .json(), to: stream)
             XCTAssertEqual(stream.output, """
@@ -139,7 +139,7 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
     
     func test_dumpContent() throws {
         do {
-            // Default format
+            
             let stream = TestStream()
             try makeRugbyDatabase().dumpContent(to: stream)
             XCTAssertEqual(stream.output, """
@@ -160,7 +160,7 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 """)
         }
         do {
-            // Custom format
+            
             let stream = TestStream()
             try makeRugbyDatabase().dumpContent(format: .json(), to: stream)
             XCTAssertEqual(stream.output, """

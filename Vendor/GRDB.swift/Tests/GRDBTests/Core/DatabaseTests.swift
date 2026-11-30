@@ -50,7 +50,7 @@ class DatabaseTests : GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE persons (name TEXT, age INT)")
             
-            // The tested function:
+            
             let statement = try db.makeStatement(sql: "INSERT INTO persons (name, age) VALUES ('Arthur', 41)")
             try statement.execute()
             
@@ -93,7 +93,7 @@ class DatabaseTests : GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE persons (name TEXT, age INT)")
             
-            // The tested function:
+            
             let statement = try db.makeStatement(literal: "INSERT INTO persons (name, age) VALUES ('Arthur', 41)")
             try statement.execute()
             
@@ -108,7 +108,7 @@ class DatabaseTests : GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE persons (name TEXT, age INT)")
             
-            // The tested function:
+            
             let statement = try db.makeStatement(literal: "INSERT INTO persons (name, age) VALUES (\("Arthur"), \(41))")
             try statement.execute()
             
@@ -151,7 +151,7 @@ class DatabaseTests : GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE persons (name TEXT, age INT)")
             
-            // The tested function:
+            
             let statement = try db.cachedStatement(literal: "INSERT INTO persons (name, age) VALUES ('Arthur', 41)")
             try statement.execute()
             
@@ -166,7 +166,7 @@ class DatabaseTests : GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE persons (name TEXT, age INT)")
             
-            // The tested function:
+            
             let statement = try db.cachedStatement(literal: "INSERT INTO persons (name, age) VALUES (\("Arthur"), \(41))")
             try statement.execute()
             
@@ -209,7 +209,7 @@ class DatabaseTests : GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE persons (name TEXT, age INT)")
             
-            // The tested function:
+            
             try db.execute(sql: "INSERT INTO persons (name, age) VALUES ('Arthur', 41)")
             
             let row = try Row.fetchOne(db, sql: "SELECT * FROM persons")!
@@ -249,7 +249,7 @@ class DatabaseTests : GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE persons (name TEXT, age INT)")
             
-            // The tested function:
+            
             try db.execute(sql: "INSERT INTO persons (name, age) VALUES (?, ?)", arguments: ["Arthur", 41])
             
             let row = try Row.fetchOne(db, sql: "SELECT * FROM persons")!
@@ -263,7 +263,7 @@ class DatabaseTests : GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE persons (name TEXT, age INT)")
             
-            // The tested function:
+            
             try db.execute(sql: "INSERT INTO persons (name, age) VALUES (:name, :age)", arguments: ["name": "Arthur", "age": 41])
             
             let row = try Row.fetchOne(db, sql: "SELECT * FROM persons")!
@@ -426,7 +426,7 @@ class DatabaseTests : GRDBTestCase {
             var ages: [Int?] = []
             let rows = try Row.fetchCursor(db, sql: "SELECT * FROM persons ORDER BY name")
             while let row = try rows.next() {
-                // The tested function:
+                
                 let name: String? = row[0]
                 let age: Int? = row[1]
                 names.append(name)
@@ -451,7 +451,7 @@ class DatabaseTests : GRDBTestCase {
             var ages: [Int?] = []
             let rows = try Row.fetchCursor(db, sql: "SELECT * FROM persons ORDER BY name")
             while let row = try rows.next() {
-                // The tested function:
+                
                 let name: String? = row["name"]
                 let age: Int? = row["age"]
                 names.append(name)
@@ -501,7 +501,7 @@ class DatabaseTests : GRDBTestCase {
             XCTAssertEqual(error.description, "SQLite error 19: FOREIGN KEY constraint failed - while executing `COMMIT TRANSACTION`")
         }
         
-        // Make sure we can open another transaction
+        
         try dbQueue.inTransaction { db in .commit }
     }
     
@@ -563,7 +563,7 @@ class DatabaseTests : GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE t (id INTEGER PRIMARY KEY)")
             
-            // Write access OK
+            
             try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
             
             try db.readOnly {
@@ -574,7 +574,7 @@ class DatabaseTests : GRDBTestCase {
                     XCTAssertEqual(error.resultCode, .SQLITE_READONLY)
                 }
                 
-                // Reentrancy
+                
                 try db.readOnly {
                     do {
                         try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
@@ -584,7 +584,7 @@ class DatabaseTests : GRDBTestCase {
                     }
                 }
                 
-                // Still read-only
+                
                 do {
                     try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
                     XCTFail()
@@ -593,7 +593,7 @@ class DatabaseTests : GRDBTestCase {
                 }
             }
             
-            // Write access OK
+            
             try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         }
     }
@@ -624,7 +624,7 @@ class DatabaseTests : GRDBTestCase {
     
     func testCheckpoint() throws {
         do {
-            // Not a WAL database
+            
             let dbQueue = try makeDatabaseQueue()
             let result = try dbQueue.inDatabase {
                 try $0.checkpoint()
@@ -633,7 +633,7 @@ class DatabaseTests : GRDBTestCase {
             XCTAssertEqual(result.checkpointedFrameCount, -1)
         }
         do {
-            // WAL database
+            
             let dbPool = try makeDatabasePool()
             let result = try dbPool.writeWithoutTransaction {
                 try $0.checkpoint()
@@ -642,7 +642,7 @@ class DatabaseTests : GRDBTestCase {
             XCTAssertGreaterThanOrEqual(result.checkpointedFrameCount, 0)
         }
         do {
-            // WAL database + TRUNCATE
+            
             let dbPool = try makeDatabasePool()
             let result = try dbPool.writeWithoutTransaction {
                 try $0.checkpoint(.truncate)
@@ -655,7 +655,7 @@ class DatabaseTests : GRDBTestCase {
     func testMaximumStatementArgumentCount() throws {
         let dbQueue = try makeDatabaseQueue()
         let count = try dbQueue.read { $0.maximumStatementArgumentCount }
-        // 999 should be safe: https://www.sqlite.org/limits.html
+        
         XCTAssertGreaterThanOrEqual(count, 999)
     }
 }

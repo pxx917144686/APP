@@ -1,4 +1,15 @@
 import SwiftUI
+import UIKit
+import simd
+
+private func helixComponents(_ color: Color) -> SIMD4<Float> {
+    var r: CGFloat = 0
+    var g: CGFloat = 0
+    var b: CGFloat = 0
+    var a: CGFloat = 1
+    UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+    return SIMD4<Float>(Float(r), Float(g), Float(b), Float(a))
+}
 
 struct DoubleHelixIndicator: View {
     var color: Color = .primary
@@ -10,7 +21,41 @@ struct DoubleHelixIndicator: View {
 
     @State private var animating = false
 
+    private var viewSize: CGSize {
+        CGSize(
+            width: CGFloat(count) * dotSize + CGFloat(max(0, count - 1)) * spacing,
+            height: amplitude * 2 + dotSize
+        )
+    }
+
     var body: some View {
+        if #available(iOS 17.0, *) {
+            TimelineView(.animation) { timeline in
+                let time = timeline.date.timeIntervalSinceReferenceDate
+                let main = helixComponents(color)
+                let dim = helixComponents(color.opacity(0.8))
+                Rectangle()
+                    .fill(Color.clear)
+                    .colorEffect(
+                        ShaderLibrary.helixDots(
+                            .float(time),
+                            .float(Float(count)),
+                            .float(Float(amplitude)),
+                            .float(Float(dotSize)),
+                            .float4(main.x, main.y, main.z, main.w),
+                            .float4(dim.x, dim.y, dim.z, dim.w)
+                        )
+                    )
+            }
+            .frame(width: viewSize.width, height: viewSize.height)
+            .accessibilityLabel("loading")
+        } else {
+            legacyBody
+        }
+    }
+
+    @ViewBuilder
+    private var legacyBody: some View {
         HStack(alignment: .center, spacing: spacing) {
             ForEach(0..<count, id: \.self) { index in
                 ZStack {

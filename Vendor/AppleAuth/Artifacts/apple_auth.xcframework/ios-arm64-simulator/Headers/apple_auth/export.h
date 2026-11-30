@@ -8,10 +8,10 @@
 #else
 #  ifndef APPLE_AUTH_EXPORT
 #    ifdef apple_auth_EXPORTS
-        /* We are building this library */
+        
 #      define APPLE_AUTH_EXPORT 
 #    else
-        /* We are using this library */
+        
 #      define APPLE_AUTH_EXPORT 
 #    endif
 #  endif
@@ -33,11 +33,11 @@
 #  define APPLE_AUTH_DEPRECATED_NO_EXPORT APPLE_AUTH_NO_EXPORT APPLE_AUTH_DEPRECATED
 #endif
 
-/* NOLINTNEXTLINE(readability-avoid-unconditional-preprocessor-if) */
-#if 0 /* DEFINE_NO_DEPRECATED */
+
+#if 0 
 #  ifndef APPLE_AUTH_NO_DEPRECATED
 #    define APPLE_AUTH_NO_DEPRECATED
 #  endif
 #endif
 
-#endif /* APPLE_AUTH_EXPORT_H */
+#endif 

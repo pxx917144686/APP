@@ -1,15 +1,15 @@
-/// A thread-unsafe database schema cache
+
 struct DatabaseSchemaCache {
-    /// A cached value
-    ///
-    /// We cache both hits and misses, because we often query both the temp
-    /// schema and the main schema: not remembering misses would have us
-    /// perform too many database queries.
+    
+    
+    
+    
+    
     enum Presence<T> {
-        /// Value does not exist in the schema.
+        
         case missing
         
-        /// Value exists in the schema.
+        
         case value(T)
         
         var value: T? {

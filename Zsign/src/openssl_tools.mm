@@ -1,9 +1,9 @@
-//
-//  p12_password_check.cpp
-//  feather
-//
-//  Created by HAHALOSAH on 8/6/24.
-//
+
+
+
+
+
+
 
 #include "openssl_tools.hpp"
 #include "common.h"
@@ -163,14 +163,14 @@ bool p12_password_check(NSString *file, NSString *pass) {
 	return false;
 }
 
-// This is fucking bullshit IMO.
-//
-// In total, I probably wasted a total of 1.5 hours on this
-// Feel free to increment the counter until someone finds a proper fix
-//
-// hours_wasted = 1.5
-//
-// TODO: FIX
+
+
+
+
+
+
+
+
 void password_check_fix_WHAT_THE_FUCK(NSString *path) {
 	string strProvisionFile = [path cStringUsingEncoding:NSUTF8StringEncoding];
 	string strProvisionData;
@@ -196,6 +196,6 @@ void password_check_fix_WHAT_THE_FUCK_free(NSString *path) {
 	
 	CMS_ContentInfo *cms = d2i_CMS_bio(in, NULL);
 	if (cms) CMS_ContentInfo_free(cms);
-	// free my boy
+	
 	BIO_free(in);
 }

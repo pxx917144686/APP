@@ -52,7 +52,7 @@
 "color_customize_hint" = "Нажмите на образец, чтобы открыть системный выбор цвета. Пипеткой можно взять любой цвет с экрана.";
 "graphics" = "Графика";
 "graphics_acceleration" = "Аппаратное ускорение";
-"graphics_acceleration_hint" = "Фон отрисовывается напрямую через Metal: ниже нагрузка на CPU и плавнее анимация.";
+"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
 "graphics_acceleration_unavailable" = "Metal недоступен на этом устройстве.";
 "corner_style" = "Радиус углов";
 "shape" = "Форма";
@@ -1370,5 +1370,6 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Цвет HDR";
-"hdr_color_hint" = "Свечение ярче обычного белого на HDR-экранах (требуется аппаратное ускорение)";
+"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "Текущий экран или режим отрисовки не поддерживает HDR";
+"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

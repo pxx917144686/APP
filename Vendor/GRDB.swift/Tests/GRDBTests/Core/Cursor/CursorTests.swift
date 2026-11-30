@@ -83,7 +83,7 @@ class CursorTests: GRDBTestCase {
         let cursor = AnyCursor(["1", "foo", "2"]).compactMap { Int($0) }
         XCTAssertEqual(try cursor.next()!, 1)
         XCTAssertEqual(try cursor.next()!, 2)
-        XCTAssertTrue(try cursor.next() == nil) // end
+        XCTAssertTrue(try cursor.next() == nil) 
     }
     
     func testForEach() throws {
@@ -288,9 +288,9 @@ class CursorTests: GRDBTestCase {
     }
     
     func testArrayInitializer() throws {
-        // Test that Array initializer calls `forEach`.
-        // This is important in order to prevent
-        // <https://github.com/groue/GRDB.swift/issues/1124>
+        
+        
+        
         class TestCursor: Cursor {
             func next() -> Int? {
                 fatalError("Must not be called during Array creation")

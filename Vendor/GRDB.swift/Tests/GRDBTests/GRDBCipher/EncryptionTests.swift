@@ -643,9 +643,9 @@ let testBundle = Bundle(for: GRDBTestCase.self)
         }
     }
     
-    // Test for the use case described in <https://github.com/groue/GRDB.swift/discussions/1517>
+    
     func testEncryptedDatabaseCanBeAttached() throws {
-        // Create encrypted db
+        
         var config = Configuration()
         config.prepareDatabase { db in
             try db.usePassphrase("secret")
@@ -664,7 +664,7 @@ let testBundle = Bundle(for: GRDBTestCase.self)
     }
     
     func testExportPlainTextDatabaseToEncryptedDatabase() throws {
-        // See https://discuss.zetetic.net/t/how-to-encrypt-a-plaintext-sqlite-database-to-use-sqlcipher-and-avoid-file-is-encrypted-or-is-not-a-database-errors/868?source_topic_id=939
+        
         do {
             let plainTextDBQueue = try makeDatabaseQueue(filename: "plaintext.sqlite", configuration: Configuration())
             try plainTextDBQueue.inDatabase { db in

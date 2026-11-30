@@ -2,10 +2,65 @@ import SwiftUI
 import UIKit
 import MetalKit
 
+
+
 enum MetalBackdropSupport {
     static let device: MTLDevice? = MTLCreateSystemDefaultDevice()
+    static let pipeline: MTLRenderPipelineState? = makePipeline()
 
-    static var isAvailable: Bool { device != nil }
+    static var isAvailable: Bool { device != nil && pipeline != nil }
+
+    private static func makePipeline() -> MTLRenderPipelineState? {
+        guard let device,
+              let library = try? device.makeLibrary(source: shaderSource, options: nil),
+              let vertexFunction = library.makeFunction(name: "trace_vertex"),
+              let fragmentFunction = library.makeFunction(name: "trace_fragment") else {
+            return nil
+        }
+        let descriptor = MTLRenderPipelineDescriptor()
+        descriptor.vertexFunction = vertexFunction
+        descriptor.fragmentFunction = fragmentFunction
+        let attachment = descriptor.colorAttachments[0]
+        attachment?.pixelFormat = .bgra8Unorm
+        attachment?.isBlendingEnabled = true
+        attachment?.rgbBlendOperation = .add
+        attachment?.alphaBlendOperation = .add
+        attachment?.sourceRGBBlendFactor = .sourceAlpha
+        attachment?.destinationRGBBlendFactor = .oneMinusSourceAlpha
+        attachment?.sourceAlphaBlendFactor = .one
+        attachment?.destinationAlphaBlendFactor = .oneMinusSourceAlpha
+        return try? device.makeRenderPipelineState(descriptor: descriptor)
+    }
+
+    private static let shaderSource = """
+    #include <metal_stdlib>
+    using namespace metal;
+
+    struct VertexIn {
+        float2 position;
+        float4 color;
+    };
+
+    struct VertexOut {
+        float4 position [[position]];
+        float4 color;
+    };
+
+    vertex VertexOut trace_vertex(const device VertexIn *vertices [[buffer(0)]],
+                                  uint vid [[vertex_id]],
+                                  constant float2 &viewport [[buffer(1)]]) {
+        VertexOut out;
+        float2 p = vertices[vid].position;
+        float2 ndc = float2(p.x / viewport.x * 2.0 - 1.0, 1.0 - p.y / viewport.y * 2.0);
+        out.position = float4(ndc, 0.0, 1.0);
+        out.color = vertices[vid].color;
+        return out;
+    }
+
+    fragment float4 trace_fragment(VertexOut in [[stage_in]]) {
+        return in.color;
+    }
+    """
 }
 
 struct MetalTraceView: UIViewRepresentable {
@@ -74,7 +129,7 @@ struct MetalTraceView: UIViewRepresentable {
 
         override init() {
             commandQueue = MetalBackdropSupport.device?.makeCommandQueue()
-            pipeline = Coordinator.makePipeline()
+            pipeline = MetalBackdropSupport.pipeline
             super.init()
         }
 
@@ -211,58 +266,6 @@ struct MetalTraceView: UIViewRepresentable {
             }
             return SIMD4(Float(r), Float(g), Float(b), Float(a))
         }
-
-        private static func makePipeline() -> MTLRenderPipelineState? {
-            guard let device = MetalBackdropSupport.device,
-                  let library = try? device.makeLibrary(source: shaderSource, options: nil),
-                  let vertexFunction = library.makeFunction(name: "trace_vertex"),
-                  let fragmentFunction = library.makeFunction(name: "trace_fragment") else {
-                return nil
-            }
-            let descriptor = MTLRenderPipelineDescriptor()
-            descriptor.vertexFunction = vertexFunction
-            descriptor.fragmentFunction = fragmentFunction
-            let attachment = descriptor.colorAttachments[0]
-            attachment?.pixelFormat = .bgra8Unorm
-            attachment?.isBlendingEnabled = true
-            attachment?.rgbBlendOperation = .add
-            attachment?.alphaBlendOperation = .add
-            attachment?.sourceRGBBlendFactor = .sourceAlpha
-            attachment?.destinationRGBBlendFactor = .oneMinusSourceAlpha
-            attachment?.sourceAlphaBlendFactor = .one
-            attachment?.destinationAlphaBlendFactor = .oneMinusSourceAlpha
-            return try? device.makeRenderPipelineState(descriptor: descriptor)
-        }
-
-        private static let shaderSource = """
-        #include <metal_stdlib>
-        using namespace metal;
-
-        struct VertexIn {
-            float2 position;
-            float4 color;
-        };
-
-        struct VertexOut {
-            float4 position [[position]];
-            float4 color;
-        };
-
-        vertex VertexOut trace_vertex(const device VertexIn *vertices [[buffer(0)]],
-                                      uint vid [[vertex_id]],
-                                      constant float2 &viewport [[buffer(1)]]) {
-            VertexOut out;
-            float2 p = vertices[vid].position;
-            float2 ndc = float2(p.x / viewport.x * 2.0 - 1.0, 1.0 - p.y / viewport.y * 2.0);
-            out.position = float4(ndc, 0.0, 1.0);
-            out.color = vertices[vid].color;
-            return out;
-        }
-
-        fragment float4 trace_fragment(VertexOut in [[stage_in]]) {
-            return in.color;
-        }
-        """
     }
 }
 

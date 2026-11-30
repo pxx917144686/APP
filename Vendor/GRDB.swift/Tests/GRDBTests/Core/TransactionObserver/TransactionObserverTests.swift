@@ -175,13 +175,13 @@ class TransactionObserverTests: GRDBTestCase {
     
     #endif
     
-    // MARK: - Transaction completion
+    
     
     func testTransactionCompletions() throws {
-        // implicit transaction
+        
         try assertTransaction(start: "", end: "CREATE TABLE t(a)", isNotifiedAs: .commit)
         
-        // explicit commit
+        
         try assertTransaction(start: "BEGIN DEFERRED TRANSACTION", end: "COMMIT", isNotifiedAs: .commit)
         try assertTransaction(start: "BEGIN DEFERRED TRANSACTION; CREATE TABLE t(a)", end: "COMMIT", isNotifiedAs: .commit)
         try assertTransaction(start: "BEGIN IMMEDIATE TRANSACTION", end: "COMMIT", isNotifiedAs: .commit)
@@ -193,12 +193,12 @@ class TransactionObserverTests: GRDBTestCase {
         try assertTransaction(start: "SAVEPOINT test; ROLLBACK TRANSACTION TO SAVEPOINT test", end: "RELEASE SAVEPOINT test", isNotifiedAs: .commit)
         try assertTransaction(start: "SAVEPOINT test", end: "RELEASE SAVEPOINT test", isNotifiedAs: .commit)
         
-        // These tests fail with SQLCipher 4, and Xcode 12 beta (both debug and release configuration)
-        // TODO: is it GRDB or SQLCipher/SQLite?
-        // try assertTransaction(start: "SAVEPOINT test; CREATE TABLE t(a); ROLLBACK TRANSACTION TO SAVEPOINT test", end: "RELEASE SAVEPOINT test", isNotifiedAs: .commit)
-        // try assertTransaction(start: "SAVEPOINT test; CREATE TABLE t(a)", end: "RELEASE SAVEPOINT test", isNotifiedAs: .commit)
         
-        // explicit rollback
+        
+        
+        
+        
+        
         try assertTransaction(start: "BEGIN DEFERRED TRANSACTION", end: "ROLLBACK", isNotifiedAs: .rollback)
         try assertTransaction(start: "BEGIN DEFERRED TRANSACTION; CREATE TABLE t(a)", end: "ROLLBACK", isNotifiedAs: .rollback)
         try assertTransaction(start: "BEGIN IMMEDIATE TRANSACTION", end: "ROLLBACK", isNotifiedAs: .rollback)
@@ -465,14 +465,14 @@ class TransactionObserverTests: GRDBTestCase {
     }
     
     func assertTransaction_extentDatabaseLifeTime(start startSQL: String, end endSQL: String, isNotifiedAs expectedCompletion: Database.TransactionCompletion) throws {
-        // Observer deallocation happens concurrently with database deallocation:
-        //
-        // 1. DatabaseQueue.deinit (main queue)
-        // 2. SerializedDatabase.deinit (main queue)
-        // 3. DispatchQueue.deinit (main queue)
-        // 4. SchedulingWatchDog.deinit (database queue)
-        // 5. Database.deinit (database queue)
-        // 6. Observer.deinit (database queue)
+        
+        
+        
+        
+        
+        
+        
+        
         let deinitSemaphore = DispatchSemaphore(value: 0)
         
         do {
@@ -523,9 +523,9 @@ class TransactionObserverTests: GRDBTestCase {
             } else {
                 XCTFail("observer should not be deallocated until database is closed")
             }
-        } // <- DatabaseQueue.deinit ... Observer.deinit
+        } 
         
-        // Wait for observer deallocation
+        
         switch deinitSemaphore.wait(timeout: .now() + .seconds(60)) {
         case .success:
             break
@@ -590,7 +590,7 @@ class TransactionObserverTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Events
+    
     
     func testInsertEvent() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -601,7 +601,7 @@ class TransactionObserverTests: GRDBTestCase {
         try dbQueue.writeWithoutTransaction { db in
             let artist = Artist(id: nil, name: "Gerhard Richter")
             
-            //
+            
             try artist.save(db)
             XCTAssertEqual(observer.lastCommittedEvents.count, 1)
             let event = observer.lastCommittedEvents.filter { event in
@@ -666,7 +666,7 @@ class TransactionObserverTests: GRDBTestCase {
             try artist.save(db)
             artist.name = "Vincent Fournier"
             
-            //
+            
             try artist.save(db)
             XCTAssertEqual(observer.lastCommittedEvents.count, 1)
             let event = observer.lastCommittedEvents.filter {
@@ -701,7 +701,7 @@ class TransactionObserverTests: GRDBTestCase {
             let artist = Artist(id: nil, name: "Gerhard Richter")
             try artist.save(db)
             
-            //
+            
             try artist.delete(db)
             XCTAssertEqual(observer.lastCommittedEvents.count, 1)
             let event = observer.lastCommittedEvents.filter {
@@ -737,7 +737,7 @@ class TransactionObserverTests: GRDBTestCase {
             let artwork2 = Artwork(id: nil, artistId: artist.id, title: "Ema (Nude on a Staircase)")
             try artwork2.save(db)
             
-            //
+            
             try artist.delete(db)
             XCTAssertEqual(observer.lastCommittedEvents.count, 3)
             let artistEvent = observer.lastCommittedEvents.filter {
@@ -786,7 +786,7 @@ class TransactionObserverTests: GRDBTestCase {
     }
 
 
-    // MARK: - Commits & Rollback
+    
 
     func testImplicitTransactionCommit() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -827,14 +827,14 @@ class TransactionObserverTests: GRDBTestCase {
             try artwork1.save(db)
             try artwork2.save(db)
             
-            //
+            
             observer.resetCounts()
             try artist.delete(db)
             #if SQLITE_ENABLE_PREUPDATE_HOOK
-                XCTAssertEqual(observer.willChangeCount, 3) // 3 deletes
+                XCTAssertEqual(observer.willChangeCount, 3) 
             #endif
             XCTAssertEqual(observer.didChangeCount, 0)
-            XCTAssertEqual(observer.didChangeWithEventCount, 3) // 3 deletes
+            XCTAssertEqual(observer.didChangeWithEventCount, 3) 
             XCTAssertEqual(observer.willCommitCount, 1)
             XCTAssertEqual(observer.didCommitCount, 1)
             XCTAssertEqual(observer.didRollbackCount, 0)
@@ -1009,14 +1009,14 @@ class TransactionObserverTests: GRDBTestCase {
             try artwork1.save(db)
             try artwork2.save(db)
             
-            //
+            
             observer.resetCounts()
             try artist.delete(db)
             #if SQLITE_ENABLE_PREUPDATE_HOOK
-                XCTAssertEqual(observer.willChangeCount, 3) // 3 deletes
+                XCTAssertEqual(observer.willChangeCount, 3) 
             #endif
             XCTAssertEqual(observer.didChangeCount, 0)
-            XCTAssertEqual(observer.didChangeWithEventCount, 3) // 3 deletes
+            XCTAssertEqual(observer.didChangeWithEventCount, 3) 
             XCTAssertEqual(observer.willCommitCount, 0)
             XCTAssertEqual(observer.didCommitCount, 0)
             XCTAssertEqual(observer.didRollbackCount, 0)
@@ -1032,7 +1032,7 @@ class TransactionObserverTests: GRDBTestCase {
         XCTAssertEqual(observer.willCommitCount, 1)
         XCTAssertEqual(observer.didCommitCount, 1)
         XCTAssertEqual(observer.didRollbackCount, 0)
-        XCTAssertEqual(observer.lastCommittedEvents.count, 6)  // 3 inserts, and 3 deletes
+        XCTAssertEqual(observer.lastCommittedEvents.count, 6)  
         
         let artistInsertEvent = observer.lastCommittedEvents.filter {
             self.match(event: $0, kind: .insert, tableName: "artists", rowId: artist.id!)
@@ -1066,7 +1066,7 @@ class TransactionObserverTests: GRDBTestCase {
         
         
         #if SQLITE_ENABLE_PREUPDATE_HOOK
-            XCTAssertEqual(observer.lastCommittedPreUpdateEvents.count, 6)  // 3 inserts, and 3 deletes
+            XCTAssertEqual(observer.lastCommittedPreUpdateEvents.count, 6)  
             let artistInsertPreUpdateEvent = observer.lastCommittedPreUpdateEvents.filter { event in
                 self.match(preUpdateEvent: event, kind: .insert, tableName: "artists", initialRowID: nil, finalRowID: artist.id!,
                            initialValues: nil, finalValues: [
@@ -1203,7 +1203,7 @@ class TransactionObserverTests: GRDBTestCase {
                     try Artwork(id: nil, artistId: nil, title: "meh").save(db)
                     XCTFail("Expected Error")
                 } catch let error as DatabaseError {
-                    // Immediate constraint check has failed.
+                    
                     XCTAssertEqual(error.resultCode, .SQLITE_CONSTRAINT)
                     #if SQLITE_ENABLE_PREUPDATE_HOOK
                         XCTAssertEqual(observer.willChangeCount, 0)
@@ -1340,7 +1340,7 @@ class TransactionObserverTests: GRDBTestCase {
                     try Artwork(id: nil, artistId: nil, title: "meh").save(db)
                     XCTFail("Expected Error")
                 } catch let error as DatabaseError {
-                    // Immediate constraint check has failed.
+                    
                     XCTAssertEqual(error.resultCode, .SQLITE_CONSTRAINT)
                     #if SQLITE_ENABLE_PREUPDATE_HOOK
                         XCTAssertEqual(observer.willChangeCount, 0)
@@ -1369,16 +1369,16 @@ class TransactionObserverTests: GRDBTestCase {
     }
 
     func testMinimalRowIDUpdateObservation() throws {
-        // Here we test that updating a Record made of a single primary key
-        // column performs an actual UPDATE statement, even though it is
-        // totally useless (UPDATE id = 1 FROM records WHERE id = 1).
-        //
-        // It is important to update something, so that TransactionObserver
-        // can observe a change.
-        //
-        // The goal is to be able to write tests with minimal tables,
-        // including tables made of a single primary key column. The less we
-        // have exceptions, the better it is.
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         let dbQueue = try makeDatabaseQueue()
         let observer = Observer()
         dbQueue.add(transactionObserver: observer)
@@ -1402,7 +1402,7 @@ class TransactionObserverTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Multiple observers
+    
 
     func testInsertEventIsNotifiedToAllObservers() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -1415,7 +1415,7 @@ class TransactionObserverTests: GRDBTestCase {
         try dbQueue.writeWithoutTransaction { db in
             let artist = Artist(id: nil, name: "Gerhard Richter")
             
-            //
+            
             try artist.save(db)
             
             do {
@@ -1468,7 +1468,7 @@ class TransactionObserverTests: GRDBTestCase {
         try dbQueue.writeWithoutTransaction { db in
             let artist = Artist(id: nil, name: "Gerhard Richter")
             
-            //
+            
             try artist.save(db)
             XCTAssertEqual(observer.lastCommittedEvents.count, 1)
             let event = observer.lastCommittedEvents.filter { event in
@@ -1512,7 +1512,7 @@ class TransactionObserverTests: GRDBTestCase {
     }
 
     
-    // MARK: - Filtered database events
+    
 
     func testFilterDatabaseEvents() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -1618,12 +1618,12 @@ class TransactionObserverTests: GRDBTestCase {
     }
     
     func testComplexFilteredDatabaseEvents() throws {
-        // When a statement impact several tables, only filtered events are
-        // notified
+        
+        
         do {
             let dbQueue = try makeDatabaseQueue()
             
-            // Observe deletions in table b
+            
             let observer = Observer(observes: { eventKind in
                 if case .delete(tableName: let tableName) = eventKind {
                     return tableName == "b"
@@ -1632,7 +1632,7 @@ class TransactionObserverTests: GRDBTestCase {
             })
             dbQueue.add(transactionObserver: observer)
             
-            // Delete from a and trigger b deletion
+            
             try dbQueue.inTransaction { db in
                 try db.execute(sql: """
                 CREATE TABLE a(id INTEGER PRIMARY KEY);
@@ -1656,7 +1656,7 @@ class TransactionObserverTests: GRDBTestCase {
         do {
             let dbQueue = try makeDatabaseQueue()
             
-            // Observe deletions in table b
+            
             let observer = Observer(observes: { eventKind in
                 if case .delete(tableName: let tableName) = eventKind {
                     return tableName == "b"
@@ -1665,7 +1665,7 @@ class TransactionObserverTests: GRDBTestCase {
             })
             dbQueue.add(transactionObserver: observer)
             
-            // Insert into c and trigger b deletion
+            
             try dbQueue.inTransaction { db in
                 try db.execute(sql: """
                 CREATE TABLE a(id INTEGER PRIMARY KEY);
@@ -1737,8 +1737,8 @@ class TransactionObserverTests: GRDBTestCase {
         
         try dbQueue.inDatabase { db in
             try db.create(table: "ignore") { t in
-                // `INSERT INTO ignore DEFAULT VALUES` triggers an
-                // "ignore event" for Observer.
+                
+                
                 t.column("c").defaults(to: 1)
             }
             try db.create(table: "persons") { t in
@@ -1747,7 +1747,7 @@ class TransactionObserverTests: GRDBTestCase {
         }
         
         try dbQueue.writeWithoutTransaction { db in
-            // Don't ignore anything
+            
             do {
                 observer.resetCounts()
                 try db.inTransaction {
@@ -1766,7 +1766,7 @@ class TransactionObserverTests: GRDBTestCase {
                 XCTAssertEqual(observer.didRollbackCount, 0)
             }
             
-            // Ignore 1
+            
             do {
                 observer.resetCounts()
                 try db.inTransaction {
@@ -1786,7 +1786,7 @@ class TransactionObserverTests: GRDBTestCase {
                 XCTAssertEqual(observer.didRollbackCount, 0)
             }
             
-            // Ignore 2
+            
             do {
                 observer.resetCounts()
                 try db.inTransaction {
@@ -1806,7 +1806,7 @@ class TransactionObserverTests: GRDBTestCase {
                 XCTAssertEqual(observer.didRollbackCount, 0)
             }
             
-            // Ignore 3
+            
             do {
                 observer.resetCounts()
                 try db.inTransaction {
@@ -1828,7 +1828,7 @@ class TransactionObserverTests: GRDBTestCase {
         }
     }
     
-    // MARK: - Unspecified changes
+    
     
     func testUnspecifiedChangeInFullDatabase() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -1989,7 +1989,7 @@ class TransactionObserverTests: GRDBTestCase {
             try db.notifyChanges(in: DatabaseRegion())
         }
         
-        // No change detected because changed region is empty
+        
         XCTAssertEqual(observer.didChangeCount, 0)
         XCTAssertEqual(observer.didChangeWithEventCount, 0)
         XCTAssertEqual(observer.willCommitCount, 1)
@@ -2008,7 +2008,7 @@ class TransactionObserverTests: GRDBTestCase {
             try db.notifyChanges(in: .fullDatabase)
         }
         
-        // No change detected because there is no table
+        
         XCTAssertEqual(observer.didChangeCount, 0)
         XCTAssertEqual(observer.didChangeWithEventCount, 0)
         XCTAssertEqual(observer.willCommitCount, 1)
@@ -2029,7 +2029,7 @@ class TransactionObserverTests: GRDBTestCase {
                 try db.notifyChanges(in: .fullDatabase)
             }
             
-            // Undetected because the full database region does not include sqlite_master
+            
             XCTAssertEqual(observer.didChangeCount, 0)
             XCTAssertEqual(observer.didChangeWithEventCount, 0)
             XCTAssertEqual(observer.willCommitCount, 1)
@@ -2049,7 +2049,7 @@ class TransactionObserverTests: GRDBTestCase {
                 try db.notifyChanges(in: Table("sqlite_master"))
             }
             
-            // Detected because explicit sqlite_master region
+            
             XCTAssertEqual(observer.didChangeCount, 1)
             XCTAssertEqual(observer.didChangeWithEventCount, 0)
             XCTAssertEqual(observer.willCommitCount, 1)
@@ -2071,7 +2071,7 @@ class TransactionObserverTests: GRDBTestCase {
                 try db.notifyChanges(in: Table("sqlite_temp_master"))
             }
             
-            // Undetected because there is no temp schema
+            
             XCTAssertEqual(observer.didChangeCount, 0)
             XCTAssertEqual(observer.didChangeWithEventCount, 0)
             XCTAssertEqual(observer.willCommitCount, 1)
@@ -2088,14 +2088,14 @@ class TransactionObserverTests: GRDBTestCase {
             dbQueue.add(transactionObserver: observer)
             
             try dbQueue.write { db in
-                // Create temp schema
+                
                 try db.execute(sql: "CREATE TEMPORARY TABLE t(a)")
                 
-                // Explicit sqlite_temp_master
+                
                 try db.notifyChanges(in: Table("sqlite_temp_master"))
             }
             
-            // Detected because the temp schema exists.
+            
             XCTAssertEqual(observer.didChangeCount, 1)
             XCTAssertEqual(observer.didChangeWithEventCount, 0)
             XCTAssertEqual(observer.willCommitCount, 1)
@@ -2241,7 +2241,7 @@ class TransactionObserverTests: GRDBTestCase {
             dbQueue.add(transactionObserver: observer)
             
             try dbQueue.write { db in
-                // Case insensitivity (observer has to use the canonical name).
+                
                 try db.notifyChanges(in: Table("ARTISTS"))
             }
             
@@ -2355,7 +2355,7 @@ class TransactionObserverTests: GRDBTestCase {
             dbQueue.add(transactionObserver: observer)
             
             try dbQueue.write { db in
-                // Case insensitivity
+                
                 try db.notifyChanges(in: Table("TEST").select(Column("A")))
             }
             
@@ -2445,7 +2445,7 @@ class TransactionObserverTests: GRDBTestCase {
             try db.notifyChanges(in: .fullDatabase)
         }
         
-        // No change detected from read-only access
+        
         XCTAssertEqual(observer.didChangeCount, 0)
         XCTAssertEqual(observer.didChangeWithEventCount, 0)
         XCTAssertEqual(observer.willCommitCount, 0)
@@ -2492,10 +2492,10 @@ class TransactionObserverTests: GRDBTestCase {
         dbQueue.add(transactionObserver: observer, extent: .databaseLifetime)
         
         try dbQueue.write { db in
-            // detected
+            
             try db.execute(sql: "INSERT INTO test (a) VALUES (1)")
             try db.notifyChanges(in: .fullDatabase)
-            // ignored
+            
             try db.execute(sql: "INSERT INTO test (a) VALUES (2)")
         }
         
@@ -2509,7 +2509,7 @@ class TransactionObserverTests: GRDBTestCase {
         XCTAssertEqual(observer.didRollbackCount, 0)
     }
     
-    // MARK: - Read-Only Connection
+    
     
     func testReadOnlyConnection() throws {
         let dbQueue = try makeDatabaseQueue(filename: "database.sqlite")

@@ -10,7 +10,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         return dbQueue
     }
     
-    // MARK: - BEGIN TRANSACTION
+    
     
     func testSuspensionPreventsNewTransactionInDeleteJournalMode() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "delete")
@@ -98,7 +98,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         }
     }
     
-    // MARK: - COMMIT, ROLLBACK, RELEASE SAVEPOINT, ROLLBACK TRANSACTION TO SAVEPOINT
+    
     
     func testSuspensionDoesNotPreventCommit() throws {
         func test(_ dbQueue: DatabaseQueue) throws {
@@ -149,7 +149,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         try test(makeDatabaseQueue(journalMode: "wal"))
     }
     
-    // MARK: - SELECT
+    
     
     func testSuspensionPreventsReadInDeleteJournalMode() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "delete")
@@ -182,7 +182,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         }
     }
     
-    // MARK: - INSERT
+    
     
     func testSuspensionPreventsWriteInDeleteJournalMode() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "delete")
@@ -229,7 +229,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         }
     }
     
-    // MARK: - Automatic ROLLBACK
+    
     
     func testSuspensionRollbacksOnPreventedWrite() throws {
         func test(_ dbQueue: DatabaseQueue) throws {
@@ -246,7 +246,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
                         XCTAssertEqual(error.message, "Database is suspended")
                         XCTAssertEqual(error.sql, "INSERT INTO t DEFAULT VALUES")
                     }
-                    // Aborded transaction
+                    
                     XCTAssertFalse(db.isInsideTransaction)
                 }
                 XCTFail("Expected error")
@@ -259,7 +259,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         try test(makeDatabaseQueue(journalMode: "wal"))
     }
     
-    // MARK: - Concurrent Lock Prevention
+    
     
     func testSuspensionAbortsDatabaseQueueAccess() throws {
         func test(_ dbQueue: DatabaseQueue) throws {
@@ -366,7 +366,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
                     }
                     XCTFail("Expected error")
                 } catch let error as DatabaseError {
-                    // Transactions throw the first uncatched error: SQLITE_INTERRUPT
+                    
                     XCTAssertEqual(error.resultCode, .SQLITE_INTERRUPT)
                     XCTAssertEqual(error.message, "interrupted")
                     XCTAssertEqual(error.sql, "INSERT INTO t SELECT wait()")
@@ -427,8 +427,8 @@ class DatabaseSuspensionTests : GRDBTestCase {
                     }
                     XCTFail("Expected error")
                 } catch let error as DatabaseError {
-                    // SQLITE_INTERRUPT has been caught. So we get SQLITE_ABORT
-                    // from the last commit.
+                    
+                    
                     XCTAssertEqual(error.resultCode, .SQLITE_ABORT)
                     XCTAssertEqual(error.message, "Transaction was aborted")
                 } catch {
@@ -449,7 +449,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         try test(makeDatabaseQueue(journalMode: "wal"))
     }
     
-    // MARK: - resume
+    
     
     func testResume() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "delete")
@@ -461,10 +461,10 @@ class DatabaseSuspensionTests : GRDBTestCase {
         }
     }
     
-    // MARK: - journalModeCache
     
-    // Test for internals. Make sure the journalModeCache is not set too early,
-    // especially not before user can choose the journal mode
+    
+    
+    
     func testJournalModeCache() throws {
         do {
             let dbQueue = try makeDatabaseQueue()

@@ -8,14 +8,14 @@ class TableTests: GRDBTestCase {
     }
     
     func test_Table_defaults_to_Row() {
-        // This test passes if it compiles
+        
         func f(_: Table<Row>) { }
         let table = Table("Player")
         f(table)
     }
     
     func test_Table_accepts_any_type() {
-        // This test passes if it compiles
+        
         struct S { }
         class C { }
         _ = Table<S>("ignored")
@@ -516,7 +516,7 @@ class TableTests: GRDBTestCase {
                 FROM "team" \
                 JOIN "player" ON "player"."teamID" = "team"."id"
                 """)
-            _ = team.including(all: association) // TODO: test
+            _ = team.including(all: association) 
         }
     }
     
@@ -553,7 +553,7 @@ class TableTests: GRDBTestCase {
                 FROM "team" \
                 JOIN "player" ON "player"."teamID" = "team"."id"
                 """)
-            _ = team.including(all: association) // TODO: test
+            _ = team.including(all: association) 
         }
     }
     
@@ -690,7 +690,7 @@ class TableTests: GRDBTestCase {
                 JOIN "player" ON "player"."teamID" = "team"."id" \
                 JOIN "award" ON "award"."playerID" = "player"."id"
                 """)
-            _ = team.including(all: association) // TODO: test
+            _ = team.including(all: association) 
         }
     }
     
@@ -744,7 +744,7 @@ class TableTests: GRDBTestCase {
                 t.column("a")
             }
 
-            // Use Table<Void> when we want to make sure the generic type is not used.
+            
             
             do {
                 try Table<Void>("player").deleteAll(db)
@@ -817,7 +817,7 @@ class TableTests: GRDBTestCase {
             }
             
             do {
-                // Non-optional ID
+                
                 struct Country: Identifiable { var id: String }
                 
                 try Table<Country>("country").deleteOne(db, id: "FR")
@@ -832,7 +832,7 @@ class TableTests: GRDBTestCase {
             }
             
             do {
-                // Optional ID
+                
                 struct Country: Identifiable { var id: String? }
                 
                 try Table<Country>("country").deleteOne(db, id: "FR")
@@ -842,7 +842,7 @@ class TableTests: GRDBTestCase {
                 
                 clearSQLQueries()
                 try Table<Country>("country").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery) 
                 
                 try Table<Country>("country").deleteAll(db, ids: ["FR", "DE"])
                 XCTAssertEqual(lastSQLQuery, """
@@ -860,7 +860,7 @@ class TableTests: GRDBTestCase {
             }
             let assignment = Column("score").set(to: 0)
             
-            // Use Table<Void> when we want to make sure the generic type is not used.
+            
             
             do {
                 try Table<Void>("player").updateAll(db, assignment)
@@ -939,7 +939,7 @@ class TableTests: GRDBTestCase {
                 t.column("a")
             }
 
-            // Use Table<Void> when we want to make sure the generic type is not used.
+            
             
             do {
                 try XCTAssertFalse(Table<Void>("player").exists(db, key: 1))
@@ -971,7 +971,7 @@ class TableTests: GRDBTestCase {
             }
 
             do {
-                // Non-optional ID
+                
                 struct Country: Identifiable { var id: String }
                 
                 try XCTAssertFalse(Table<Country>("country").exists(db, id: "FR"))
@@ -981,7 +981,7 @@ class TableTests: GRDBTestCase {
             }
             
             do {
-                // Optional ID
+                
                 struct Country: Identifiable { var id: String? }
                 
                 try XCTAssertFalse(Table<Country>("country").exists(db, id: "FR"))
@@ -991,7 +991,7 @@ class TableTests: GRDBTestCase {
                 
                 clearSQLQueries()
                 try XCTAssertFalse(Table<Country>("country").exists(db, id: nil))
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery) 
             }
         }
     }

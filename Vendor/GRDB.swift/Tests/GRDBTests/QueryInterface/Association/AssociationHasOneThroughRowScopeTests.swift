@@ -24,7 +24,7 @@ private struct C: Codable, FetchableRecord, PersistableRecord {
     var name: String
 }
 
-/// Test row scopes
+
 class AssociationHasOneThroughRowscopeTests: GRDBTestCase {
     
     override func setup(_ dbWriter: some DatabaseWriter) throws {

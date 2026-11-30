@@ -197,7 +197,7 @@ private struct CodableNestedModel: FetchableRecord, Codable {
                 T3.numberOfSelectedColumns(db)])
             return ScopeAdapter([
                 CodingKeys.t1.stringValue: adapters[0],
-                CodingKeys.optionalT2Pair.stringValue: ScopeAdapter(base: EmptyRowAdapter(), scopes: [ // EmptyRowAdapter base so that optionalT2Pair only instantiates when its scopes contain non-null values
+                CodingKeys.optionalT2Pair.stringValue: ScopeAdapter(base: EmptyRowAdapter(), scopes: [ 
                     "left": adapters[1],
                     "right": adapters[2]]),
                 CodingKeys.t2Pair.stringValue: ScopeAdapter([
@@ -239,7 +239,7 @@ class JoinSupportTests: GRDBTestCase {
                 t.check(sql: "(t3id IS NOT NULL) + (t4id IS NOT NULL) = 1")
             }
             
-            // Sample data
+            
             
             try db.execute(sql: """
                 INSERT INTO t1 (id, name) VALUES (1, 'A1');
@@ -306,37 +306,37 @@ class JoinSupportTests: GRDBTestCase {
             let rows = try SQLRequest<Row>(literal: testedLiteral).fetchAll(db)
             XCTAssertEqual(rows.count, 3)
             XCTAssertEqual(rows[0], [
-                // t1.*
+                
                 "id": 1, "name": "A1",
-                // t2Left.*
+                
                 "id": 1, "t1id": 1, "name": "left",
-                // t2Right.*
+                
                 "id": 2, "t1id": 1, "name": "right",
-                // t3.*
+                
                 "t1id": 1, "name": "A3",
-                // t5count
+                
                 "t5count": 5])
             XCTAssertEqual(rows[1], [
-                // t1.*
+                
                 "id": 2, "name": "A2",
-                // t2Left.*
+                
                 "id": 3, "t1id": 2, "name": "left",
-                // t2Right.*
+                
                 "id": nil, "t1id": nil, "name": nil,
-                // t3.*
+                
                 "t1id": nil, "name": nil,
-                // t5count
+                
                 "t5count": 2])
             XCTAssertEqual(rows[2], [
-                // t1.*
+                
                 "id": 3, "name": "A3",
-                // t2Left.*
+                
                 "id": nil, "t1id": nil, "name": nil,
-                // t2Right.*
+                
                 "id": nil, "t1id": nil, "name": nil,
-                // t3.*
+                
                 "t1id": nil, "name": nil,
-                // t5count
+                
                 "t5count": 0])
         }
     }
@@ -370,15 +370,15 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(rows.count, 3)
             
             XCTAssertEqual(rows[0].unscoped, [
-                // t1.*
+                
                 "id": 1, "name": "A1",
-                // t2Left.*
+                
                 "id": 1, "t1id": 1, "name": "left",
-                // t2Right.*
+                
                 "id": 2, "t1id": 1, "name": "right",
-                // t3.*
+                
                 "t1id": 1, "name": "A3",
-                // t5count
+                
                 "t5count": 5])
             XCTAssertEqual(rows[0].scopes["t1"]!, ["id": 1, "name": "A1"])
             XCTAssertEqual(rows[0].scopes["t2Left"]!, ["id": 1, "t1id": 1, "name": "left"])
@@ -387,15 +387,15 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(rows[0].scopes["suffix"]!, ["t5count": 5])
             
             XCTAssertEqual(rows[1].unscoped, [
-                // t1.*
+                
                 "id": 2, "name": "A2",
-                // t2Left.*
+                
                 "id": 3, "t1id": 2, "name": "left",
-                // t2Right.*
+                
                 "id": nil, "t1id": nil, "name": nil,
-                // t3.*
+                
                 "t1id": nil, "name": nil,
-                // t5count
+                
                 "t5count": 2])
             XCTAssertEqual(rows[1].scopes["t1"]!, ["id": 2, "name": "A2"])
             XCTAssertEqual(rows[1].scopes["t2Left"]!, ["id": 3, "t1id": 2, "name": "left"])
@@ -404,15 +404,15 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(rows[1].scopes["suffix"]!, ["t5count": 2])
             
             XCTAssertEqual(rows[2].unscoped, [
-                // t1.*
+                
                 "id": 3, "name": "A3",
-                // t2Left.*
+                
                 "id": nil, "t1id": nil, "name": nil,
-                // t2Right.*
+                
                 "id": nil, "t1id": nil, "name": nil,
-                // t3.*
+                
                 "t1id": nil, "name": nil,
-                // t5count
+                
                 "t5count": 0])
             XCTAssertEqual(rows[2].scopes["t1"]!, ["id": 3, "name": "A3"])
             XCTAssertEqual(rows[2].scopes["t2Left"]!, ["id": nil, "t1id": nil, "name": nil])
