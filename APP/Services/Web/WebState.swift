@@ -39,7 +39,7 @@ extension WebStateDelegate {
 }
 
 private final class WeakWebStateObserver {
-    weak let value: WebStateObserver?
+    weak var value: WebStateObserver?
     init(_ value: WebStateObserver) {
         self.value = value
     }

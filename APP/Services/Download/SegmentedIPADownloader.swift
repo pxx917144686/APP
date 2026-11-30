@@ -976,7 +976,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
 
 private final class DownloadHandler: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     let downloadId: String
-    private weak let owner: SegmentedIPADownloader?
+    private weak var owner: SegmentedIPADownloader?
 
     init(downloadId: String, owner: SegmentedIPADownloader) {
         self.downloadId = downloadId

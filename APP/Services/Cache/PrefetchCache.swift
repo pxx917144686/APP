@@ -1168,7 +1168,7 @@ enum PrefetchURLInterceptor {
 
 @MainActor
 struct PrefetchServingHandle {
-    weak let container: PrefetchContainer?
+    weak var container: PrefetchContainer?
 
     init(_ container: PrefetchContainer) {
         self.container = container
