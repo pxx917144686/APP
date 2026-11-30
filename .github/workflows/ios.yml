@@ -10,9 +10,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  download-regression:
-    runs-on: macos-latest
-    timeout-minutes: 15
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
 
@@ -33,15 +35,6 @@ jobs:
           path: tools/download-harness/.harness_tmp/
           if-no-files-found: ignore
           retention-days: 7
-
-  build:
-    needs: download-regression
-    runs-on: macos-latest
-    timeout-minutes: 45
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
 
       - name: Select latest Xcode
         run: |
