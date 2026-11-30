@@ -69,6 +69,11 @@ final class AsyncDisplayView: UIView {
         layer.magnificationFilter = .linear
         layer.minificationFilter = .linear
         layer.allowsGroupOpacity = false
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitDisplayScale.self]) { (view: AsyncDisplayView, _) in
+                MainActor.assumeIsolated { view.setNeedsAsyncDisplay() }
+            }
+        }
     }
 
     required init?(coder: NSCoder) {
@@ -101,13 +106,6 @@ final class AsyncDisplayView: UIView {
         if window == nil {
             AsyncDisplayClock.shared.unregister(self)
         } else {
-            setNeedsAsyncDisplay()
-        }
-    }
-
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.displayScale != traitCollection.displayScale {
             setNeedsAsyncDisplay()
         }
     }

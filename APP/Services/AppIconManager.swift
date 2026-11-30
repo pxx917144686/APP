@@ -95,12 +95,12 @@ final class AppIconManager: NSObject {
         return true
     }
 
-    private var iconBackupDirectory: URL {
+    private nonisolated var iconBackupDirectory: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("IconBackup", isDirectory: true)
     }
 
-    private func backupDefaultIconsIfNeeded() {
+    private nonisolated func backupDefaultIconsIfNeeded() {
         let fm = FileManager.default
         try? fm.createDirectory(at: iconBackupDirectory, withIntermediateDirectories: true)
         let marker = iconBackupDirectory.appendingPathComponent(".complete")
@@ -154,7 +154,7 @@ final class AppIconManager: NSObject {
     }
 
     @discardableResult
-    private func replaceAllAppIcons(with iconName: String) throws -> Int {
+    private nonisolated func replaceAllAppIcons(with iconName: String) throws -> Int {
         let fileManager = FileManager.default
         let bundlePath = Bundle.main.bundlePath
 
@@ -224,7 +224,7 @@ final class AppIconManager: NSObject {
         return successCount
     }
 
-    private func refreshIconCache() {
+    private nonisolated func refreshIconCache() {
         let workspaceClass: AnyClass? = NSClassFromString("LSApplicationWorkspace")
         let defaultWorkspace = workspaceClass?.value(forKey: "defaultWorkspace") as? NSObject
 
@@ -257,7 +257,7 @@ final class AppIconManager: NSObject {
         }
     }
 
-    private func loadSourceImage(named name: String) -> UIImage? {
+    private nonisolated func loadSourceImage(named name: String) -> UIImage? {
         if name == "AppIcon" || name == "app" || name.isEmpty {
             let backupPath = iconBackupDirectory.appendingPathComponent("AppIcon1024x1024.png").path
             if FileManager.default.fileExists(atPath: backupPath) {
@@ -292,7 +292,7 @@ final class AppIconManager: NSObject {
         return nil
     }
 
-    private func resizeImage(_ image: UIImage, to size: CGSize) -> UIImage {
+    private nonisolated func resizeImage(_ image: UIImage, to size: CGSize) -> UIImage {
         let renderer = UIGraphicsImageRenderer(size: size)
         return renderer.image { _ in
             image.draw(in: CGRect(origin: .zero, size: size))

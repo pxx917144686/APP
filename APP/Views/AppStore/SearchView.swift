@@ -2136,7 +2136,6 @@ struct SearchView: SwiftUI.View {
 
         Task {
             await MainActor.run { purchasingTrackId = app.trackId }
-            defer { await MainActor.run { purchasingTrackId = nil } }
 
             if (app.price ?? 0) == 0 {
                 do {
@@ -2158,17 +2157,18 @@ struct SearchView: SwiftUI.View {
                     }
                 } catch {
                 }
-                return
+            } else {
+                let check = await PurchaseManager.shared.checkAppOwnership(
+                    appIdentifier: String(app.trackId),
+                    account: account,
+                    countryCode: account.countryCode
+                )
+                if case .success(true) = check {
+                    await MainActor.run { _ = purchasedTrackIds.insert(app.trackId) }
+                }
             }
 
-            let check = await PurchaseManager.shared.checkAppOwnership(
-                appIdentifier: String(app.trackId),
-                account: account,
-                countryCode: account.countryCode
-            )
-            if case .success(true) = check {
-                await MainActor.run { _ = purchasedTrackIds.insert(app.trackId) }
-            }
+            await MainActor.run { purchasingTrackId = nil }
         }
     }
 

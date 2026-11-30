@@ -455,7 +455,7 @@ extension SettingsView {
 
                         Slider(value: $soundVolume, in: 0...1)
                             .tint(themeManager.accentColor)
-                            .onChange(of: soundVolume) { newValue in
+                            .onChange(of: soundVolume) { _, newValue in
                                 SoundEffects.setVolume(newValue)
                             }
 

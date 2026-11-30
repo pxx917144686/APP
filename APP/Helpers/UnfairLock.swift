@@ -26,7 +26,7 @@ final class UnfairLockedBox<Value> {
         storage = OSAllocatedUnfairLock(initialState: value)
     }
 
-    func withLock<R>(_ body: (inout Value) throws -> R) rethrows -> R {
+    func withLock<R>(_ body: @Sendable (inout Value) throws -> R) rethrows -> R {
         try storage.withLock(body)
     }
 
