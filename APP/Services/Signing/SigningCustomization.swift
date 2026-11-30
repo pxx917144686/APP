@@ -19,6 +19,8 @@ enum SigningAppAppearance: String, CaseIterable, Identifiable, Sendable {
 }
 
 struct SigningCustomization: Sendable {
+    static let minimumOSOptions = ["12.0", "13.0", "14.0", "15.0", "16.0", "17.0", "18.0", "26.0", "27.0"]
+
     var iconData: Data?
     var appearance: SigningAppAppearance = .system
     var minimumOS: String = ""

@@ -14,7 +14,9 @@ struct App: SwiftUI.App {
 
     init() {
         CrashLogger.install()
-        SoundEffects.prepare()
+        AppFontResolver.registerBundledFonts()
+        AppFontResolver.applyUIKitFonts()
+        SoundEffects.prepareDeferred()
         #if DEBUG
         Self.runP12SelfTestIfNeeded()
         #endif
@@ -51,6 +53,8 @@ struct App: SwiftUI.App {
                         .environmentObject(themeManager)
                 }
             }
+            .environmentObject(themeManager)
+            .environment(\.font, themeManager.fontFamily.hasNativeFont ? .app(size: 17) : nil)
             .preferredColorScheme(colorScheme)
             .onOpenURL { url in
                 AppDeepLink.handle(url)

@@ -37,6 +37,19 @@ struct AppRelease: Decodable, Identifiable, Sendable {
     var version: String {
         tagName.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
     }
+
+    func withAssets(_ assets: [AppReleaseAsset]) -> AppRelease {
+        AppRelease(
+            id: id,
+            tagName: tagName,
+            name: name,
+            body: body,
+            prerelease: prerelease,
+            draft: draft,
+            htmlURL: htmlURL,
+            assets: assets
+        )
+    }
 }
 
 @MainActor
@@ -120,7 +133,14 @@ final class UpdateChecker: ObservableObject {
             }
 
             let list = try JSONDecoder().decode([AppRelease].self, from: data)
-            let visible = list.filter { !$0.draft && !$0.prerelease }
+            var visible = list.filter { !$0.draft && !$0.prerelease }
+            if let first = visible.first,
+               !first.assets.contains(where: { $0.name.lowercased().hasSuffix(".ipa") }) {
+                let assets = await fetchAssetsFromHTML(tag: first.tagName)
+                if !assets.isEmpty {
+                    visible[0] = first.withAssets(assets)
+                }
+            }
             releases = visible
             lastCheckedAt = Date()
             UserDefaults.standard.set(Date(), forKey: lastCheckKey)
@@ -194,6 +214,12 @@ final class UpdateChecker: ObservableObject {
         }
 
         guard !list.isEmpty else { return false }
+        if let latest = list.first, latest.assets.isEmpty {
+            let assets = await fetchAssetsFromHTML(tag: latest.tagName)
+            if !assets.isEmpty {
+                list[0] = latest.withAssets(assets)
+            }
+        }
         releases = list.sorted { Self.isNewer($0.version, than: $1.version) }
         lastCheckedAt = Date()
         UserDefaults.standard.set(Date(), forKey: lastCheckKey)
@@ -252,6 +278,107 @@ final class UpdateChecker: ObservableObject {
         if case .failed = state {
             state = .idle
         }
+    }
+
+    func refreshAssetsIfNeeded() async {
+        guard let latest = releases.first,
+              !latest.assets.contains(where: { $0.name.lowercased().hasSuffix(".ipa") }) else {
+            return
+        }
+        let assets = await fetchAssetsFromHTML(tag: latest.tagName)
+        guard !assets.isEmpty else { return }
+        if let index = releases.firstIndex(where: { $0.id == latest.id }) {
+            releases[index] = latest.withAssets(assets)
+        }
+    }
+
+    private func fetchAssetsFromHTML(tag: String) async -> [AppReleaseAsset] {
+        guard let url = URL(string: "https://github.com/pxx917144686/APP/releases/expanded_assets/\(tag)") else {
+            return []
+        }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 20
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", forHTTPHeaderField: "User-Agent")
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              let http = response as? HTTPURLResponse,
+              http.statusCode == 200,
+              let html = String(data: data, encoding: .utf8) else {
+            return []
+        }
+
+        var assets: [AppReleaseAsset] = []
+        for block in html.components(separatedBy: "<li") {
+            guard let hrefRange = block.range(
+                of: #"href="([^"]+/releases/download/[^"]+)""#,
+                options: .regularExpression
+            ) else {
+                continue
+            }
+            let href = String(block[hrefRange])
+                .replacingOccurrences(of: "href=\"", with: "")
+                .replacingOccurrences(of: "\"", with: "")
+            guard let name = href.split(separator: "/").last.map(String.init), !name.isEmpty else { continue }
+            guard !assets.contains(where: { $0.name == name }) else { continue }
+            let absolute = href.hasPrefix("http") ? href : "https://github.com" + href
+            guard let assetURL = URL(string: absolute) else { continue }
+            var size: Int64 = 0
+            if let sizeRange = block.range(
+                of: #">\s*([0-9.]+)\s*(B|KB|MB|GB)\s*<"#,
+                options: .regularExpression
+            ) {
+                size = Self.humanSize(String(block[sizeRange]))
+            }
+            if name.lowercased().hasSuffix(".ipa") || name.hasPrefix("delta-") {
+                let exact = await probeSize(assetURL)
+                if exact > 0 { size = exact }
+            }
+            assets.append(AppReleaseAsset(name: name, size: size, browserDownloadURL: assetURL))
+        }
+
+        if assets.isEmpty {
+            let version = tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
+            for name in ["APP_\(version).ipa", "APP.ipa"] {
+                guard let fallbackURL = URL(
+                    string: "https://github.com/pxx917144686/APP/releases/download/\(tag)/\(name)"
+                ) else { continue }
+                let size = await probeSize(fallbackURL)
+                if size > 0 {
+                    assets.append(AppReleaseAsset(name: name, size: size, browserDownloadURL: fallbackURL))
+                    break
+                }
+            }
+        }
+        return assets
+    }
+
+    private func probeSize(_ url: URL) async -> Int64 {
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 20
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+        guard let (bytes, response) = try? await URLSession.shared.bytes(for: request) else {
+            return 0
+        }
+        bytes.task.cancel()
+        return response.expectedContentLength
+    }
+
+    private static func humanSize(_ raw: String) -> Int64 {
+        let cleaned = raw
+            .replacingOccurrences(of: ">", with: "")
+            .replacingOccurrences(of: "<", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let parts = cleaned.split(separator: " ")
+        guard parts.count == 2, let value = Double(parts[0]) else { return 0 }
+        let multiplier: Double
+        switch parts[1].uppercased() {
+        case "GB": multiplier = 1_000_000_000
+        case "MB": multiplier = 1_000_000
+        case "KB": multiplier = 1_000
+        default: multiplier = 1
+        }
+        return Int64(value * multiplier)
     }
 
     func deltaAssets(from: String, to: String) -> (manifest: AppReleaseAsset, blob: AppReleaseAsset)? {

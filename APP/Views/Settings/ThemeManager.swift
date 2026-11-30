@@ -12,6 +12,174 @@ struct Spacing {
     static let xxxl: CGFloat = 64
 }
 
+struct GlassSkin {
+    let blur: CGFloat
+    let saturation: CGFloat
+    let material: UIBlurEffect.Style
+    let fillTop: Color
+    let fillBottom: Color
+    let tintAlpha: Double
+    let sheen: Double
+    let specular: Double
+    let shade: Double
+    let rimTop: Double
+    let rimMid: Double
+    let rimBottom: Double
+    let rimWidth: CGFloat
+    let shadowOpacity: Double
+    let shadowRadius: CGFloat
+    let shadowY: CGFloat
+    let innerGlow: Double
+
+    static func neutral(dark: Bool) -> GlassSkin {
+        dark
+            ? GlassSkin(blur: 22, saturation: 1.35, material: .systemThinMaterial,
+                        fillTop: .white.opacity(0.075), fillBottom: .white.opacity(0.038),
+                        tintAlpha: 0.08, sheen: 0.14, specular: 0.08, shade: 0.24,
+                        rimTop: 0.34, rimMid: 0.05, rimBottom: 0.17, rimWidth: 0.8,
+                        shadowOpacity: 0.50, shadowRadius: 24, shadowY: 10, innerGlow: 0)
+            : GlassSkin(blur: 22, saturation: 1.35, material: .systemThinMaterial,
+                        fillTop: .white.opacity(0.56), fillBottom: .white.opacity(0.38),
+                        tintAlpha: 0.22, sheen: 0.30, specular: 0.18, shade: 0.05,
+                        rimTop: 0.80, rimMid: 0.10, rimBottom: 0.40, rimWidth: 0.8,
+                        shadowOpacity: 0.08, shadowRadius: 20, shadowY: 8, innerGlow: 0)
+    }
+}
+
+enum GlassStyle: String, CaseIterable, Identifiable {
+    case frosted
+    case glossy
+    case water
+    case clear
+
+    var id: String { rawValue }
+
+    var usesWater: Bool { self == .water }
+    var isClear: Bool { self == .clear }
+
+    var rimIntensity: Double {
+        switch self {
+        case .frosted: return 0.30
+        case .glossy: return 0.85
+        case .water: return 0.55
+        case .clear: return 0.60
+        }
+    }
+
+    var rimWidth: CGFloat {
+        switch self {
+        case .frosted: return 0.7
+        case .glossy: return 0.9
+        case .water: return 0.8
+        case .clear: return 0.7
+        }
+    }
+
+    var shadowOpacity: Double {
+        switch self {
+        case .frosted: return 0.10
+        case .glossy: return 0.18
+        case .water: return 0.14
+        case .clear: return 0.08
+        }
+    }
+
+    var shadowRadius: CGFloat {
+        switch self {
+        case .frosted: return 22
+        case .glossy: return 24
+        case .water: return 22
+        case .clear: return 18
+        }
+    }
+
+    var shadowOffsetY: CGFloat {
+        switch self {
+        case .frosted: return 8
+        case .glossy: return 10
+        case .water: return 9
+        case .clear: return 7
+        }
+    }
+
+    func skin(dark: Bool) -> GlassSkin {
+        switch self {
+        case .frosted:
+            return dark
+                ? GlassSkin(blur: 34, saturation: 1.15, material: .systemThickMaterial,
+                            fillTop: .white.opacity(0.105), fillBottom: .white.opacity(0.058),
+                            tintAlpha: 0.16, sheen: 0.14, specular: 0.08, shade: 0.22,
+                            rimTop: 0.30, rimMid: 0.05, rimBottom: 0.14, rimWidth: 0.7,
+                            shadowOpacity: 0.48, shadowRadius: 24, shadowY: 10, innerGlow: 0)
+                : GlassSkin(blur: 34, saturation: 1.20, material: .systemThickMaterial,
+                            fillTop: .white.opacity(0.80), fillBottom: .white.opacity(0.62),
+                            tintAlpha: 0.42, sheen: 0.30, specular: 0.16, shade: 0.05,
+                            rimTop: 0.72, rimMid: 0.10, rimBottom: 0.34, rimWidth: 0.7,
+                            shadowOpacity: 0.07, shadowRadius: 20, shadowY: 8, innerGlow: 0)
+        case .glossy:
+            return dark
+                ? GlassSkin(blur: 20, saturation: 1.60, material: .systemMaterial,
+                            fillTop: .white.opacity(0.078), fillBottom: .white.opacity(0.034),
+                            tintAlpha: 0.10, sheen: 0.22, specular: 0.26, shade: 0.26,
+                            rimTop: 0.42, rimMid: 0.06, rimBottom: 0.20, rimWidth: 0.9,
+                            shadowOpacity: 0.55, shadowRadius: 26, shadowY: 12, innerGlow: 0)
+                : GlassSkin(blur: 20, saturation: 1.70, material: .systemMaterial,
+                            fillTop: .white.opacity(0.50), fillBottom: .white.opacity(0.30),
+                            tintAlpha: 0.26, sheen: 0.46, specular: 0.60, shade: 0.04,
+                            rimTop: 0.92, rimMid: 0.14, rimBottom: 0.46, rimWidth: 0.9,
+                            shadowOpacity: 0.12, shadowRadius: 24, shadowY: 10, innerGlow: 0)
+        case .water:
+            return dark
+                ? GlassSkin(blur: 24, saturation: 1.50, material: .systemThinMaterial,
+                            fillTop: .white.opacity(0.070), fillBottom: .white.opacity(0.034),
+                            tintAlpha: 0.10, sheen: 0.16, specular: 0.10, shade: 0.26,
+                            rimTop: 0.34, rimMid: 0.05, rimBottom: 0.18, rimWidth: 0.8,
+                            shadowOpacity: 0.50, shadowRadius: 24, shadowY: 10, innerGlow: 0.45)
+                : GlassSkin(blur: 24, saturation: 1.50, material: .systemThinMaterial,
+                            fillTop: .white.opacity(0.46), fillBottom: .white.opacity(0.28),
+                            tintAlpha: 0.24, sheen: 0.30, specular: 0.12, shade: 0.05,
+                            rimTop: 0.78, rimMid: 0.10, rimBottom: 0.36, rimWidth: 0.8,
+                            shadowOpacity: 0.09, shadowRadius: 22, shadowY: 9, innerGlow: 0.50)
+        case .clear:
+            return dark
+                ? GlassSkin(blur: 18, saturation: 1.40, material: .systemUltraThinMaterial,
+                            fillTop: .white.opacity(0.062), fillBottom: Color(hex: "#0E2433").opacity(0.50),
+                            tintAlpha: 0.03, sheen: 0.10, specular: 0.07, shade: 0.28,
+                            rimTop: 0.44, rimMid: 0.05, rimBottom: 0.22, rimWidth: 0.9,
+                            shadowOpacity: 0.55, shadowRadius: 24, shadowY: 10, innerGlow: 0)
+                : GlassSkin(blur: 16, saturation: 1.35, material: .systemUltraThinMaterial,
+                            fillTop: .white.opacity(0.28), fillBottom: Color(hex: "#B7D0E0").opacity(0.26),
+                            tintAlpha: 0.03, sheen: 0.12, specular: 0.16, shade: 0.10,
+                            rimTop: 0.95, rimMid: 0.12, rimBottom: 0.55, rimWidth: 0.9,
+                            shadowOpacity: 0.10, shadowRadius: 20, shadowY: 8, innerGlow: 0)
+        }
+    }
+
+    func backdropOpacity(dark: Bool) -> Double {
+        switch self {
+        case .frosted: return dark ? 0.22 : 0.14
+        case .glossy: return dark ? 0.42 : 0.26
+        case .water: return dark ? 0.36 : 0.22
+        case .clear: return dark ? 0.38 : 0.26
+        }
+    }
+
+    func backdropSheen(dark: Bool) -> Double {
+        switch self {
+        case .glossy: return dark ? 0.10 : 0.28
+        case .clear: return dark ? 0.06 : 0.14
+        case .frosted: return dark ? 0.04 : 0.14
+        case .water: return dark ? 0.06 : 0.18
+        }
+    }
+
+    @available(iOS 26.0, *)
+    func nativeGlass(tint: Color?, interactive: Bool) -> Glass {
+        let base = isClear ? Glass.clear : .regular
+        return base.tint(tint).interactive(interactive)
+    }
+}
+
 struct ColorPreset: Identifiable {
     struct Palette {
         let background: String
@@ -20,52 +188,292 @@ struct ColorPreset: Identifiable {
         let accent: String
     }
 
+    enum Group: String {
+        case glass
+        case classic
+        case colorful
+    }
+
     let id: String
     let name: String
+    var titleKey: String? = nil
+    var subtitleKey: String? = nil
+    var glass: GlassStyle? = nil
+    var number: Int? = nil
     let light: Palette
     let dark: Palette
+
+    var displayName: String {
+        if let number {
+            return "theme_preset_numbered".localized(number)
+        }
+        return titleKey.map { $0.localized } ?? name
+    }
+
+    var subtitle: String {
+        guard let subtitleKey else { return "" }
+        return subtitleKey.localized
+    }
+
+    var group: Group {
+        glass == nil ? (Self.classicIDs.contains(id) ? .classic : .colorful) : .glass
+    }
+
+    private static let classicIDs: Set<String> = [
+        "catppuccin-macchiato", "catppuccin-mocha", "nord", "dracula", "solarized",
+        "github", "material", "shaded-purple", "amoled", "chrome"
+    ]
 
     func palette(isDark: Bool) -> Palette {
         isDark ? dark : light
     }
 
     static let all: [ColorPreset] = [
+        ColorPreset(id: "glass-frosted",
+                    name: "Frosted Glass",
+                    titleKey: "theme_glass_frosted",
+                    subtitleKey: "theme_preset_glass_frosted_sub",
+                    glass: .frosted,
+                    light: Palette(background: "#DCE4EF", surface: "#F5F8FC", fill: "#BFCADD", accent: "#3C6FD9"),
+                    dark: Palette(background: "#111822", surface: "#1D2836", fill: "#2B3A4C", accent: "#8FB8FF")),
+        ColorPreset(id: "glass-glossy",
+                    name: "Glossy Glass",
+                    titleKey: "theme_glass_glossy",
+                    subtitleKey: "theme_preset_glass_glossy_sub",
+                    glass: .glossy,
+                    light: Palette(background: "#DEEAFF", surface: "#F5F9FF", fill: "#BBD4FB", accent: "#0066FF"),
+                    dark: Palette(background: "#0B1018", surface: "#17202E", fill: "#243146", accent: "#7FD4FF")),
+        ColorPreset(id: "glass-water",
+                    name: "Water Glass",
+                    titleKey: "theme_glass_water",
+                    subtitleKey: "theme_preset_glass_water_sub",
+                    glass: .water,
+                    light: Palette(background: "#D4F0F4", surface: "#F2FCFD", fill: "#A9DCE6", accent: "#008A9E"),
+                    dark: Palette(background: "#05222B", surface: "#0C3A47", fill: "#135361", accent: "#66E5F0")),
+        ColorPreset(id: "glass-clear",
+                    name: "Clear Glass",
+                    titleKey: "theme_glass_clear",
+                    subtitleKey: "theme_preset_glass_clear_sub",
+                    glass: .clear,
+                    light: Palette(background: "#DDE9F2", surface: "#F3F8FC", fill: "#C9DAE6", accent: "#2D6E9C"),
+                    dark: Palette(background: "#07131F", surface: "#102130", fill: "#1A3143", accent: "#8FD3F0")),
         ColorPreset(id: "catppuccin-macchiato",
                     name: "Macchiato",
-                    light: Palette(background: "#F1F2F6", surface: "#FFFFFF", fill: "#E1E3EA", accent: "#1E66F5"),
-                    dark: Palette(background: "#24273A", surface: "#35384D", fill: "#42465C", accent: "#8AADF4")),
+                    titleKey: "theme_preset_macchiato",
+                    subtitleKey: "theme_preset_catppuccin_macchiato_sub",
+                    number: 1,
+                    light: Palette(background: "#EDE9F6", surface: "#FAF7FF", fill: "#D9CFEE", accent: "#6C4BD8"),
+                    dark: Palette(background: "#1B1626", surface: "#2A2240", fill: "#3B3055", accent: "#B39DFF")),
         ColorPreset(id: "catppuccin-mocha",
                     name: "Mocha",
-                    light: Palette(background: "#EFF1F5", surface: "#FFFFFF", fill: "#CCD0DA", accent: "#1E66F5"),
-                    dark: Palette(background: "#1E1E2E", surface: "#313244", fill: "#45475A", accent: "#89B4FA")),
+                    titleKey: "theme_preset_mocha",
+                    subtitleKey: "theme_preset_catppuccin_mocha_sub",
+                    number: 2,
+                    light: Palette(background: "#E8E4F2", surface: "#F7F4FC", fill: "#D2C9E8", accent: "#7B4FD1"),
+                    dark: Palette(background: "#181426", surface: "#27213A", fill: "#38304E", accent: "#C6A8FF")),
         ColorPreset(id: "nord",
                     name: "Nord",
-                    light: Palette(background: "#ECEFF4", surface: "#FFFFFF", fill: "#D8DEE9", accent: "#5E81AC"),
-                    dark: Palette(background: "#2E3440", surface: "#3B4252", fill: "#434C5E", accent: "#88C0D0")),
+                    titleKey: "theme_preset_nord",
+                    subtitleKey: "theme_preset_nord_sub",
+                    number: 3,
+                    light: Palette(background: "#DDE7F0", surface: "#F4F8FC", fill: "#C2D3E4", accent: "#3B6EA8"),
+                    dark: Palette(background: "#222C3B", surface: "#334156", fill: "#465873", accent: "#7FC8DE")),
         ColorPreset(id: "dracula",
                     name: "Dracula",
-                    light: Palette(background: "#FFFBEB", surface: "#FFFFFF", fill: "#CFCFDE", accent: "#7C3AED"),
-                    dark: Palette(background: "#282A36", surface: "#44475A", fill: "#52566E", accent: "#BD93F9")),
+                    titleKey: "theme_preset_dracula",
+                    subtitleKey: "theme_preset_dracula_sub",
+                    number: 4,
+                    light: Palette(background: "#F6E8F7", surface: "#FDF6FD", fill: "#E8C9EA", accent: "#A426A8"),
+                    dark: Palette(background: "#241A2B", surface: "#3A2A45", fill: "#4E395C", accent: "#FF79E6")),
         ColorPreset(id: "solarized",
                     name: "Solarized",
-                    light: Palette(background: "#FDF6E3", surface: "#FFFBF0", fill: "#EEE8D5", accent: "#268BD2"),
-                    dark: Palette(background: "#002B36", surface: "#073642", fill: "#0D4553", accent: "#2AA198")),
+                    titleKey: "theme_preset_solarized",
+                    subtitleKey: "theme_preset_solarized_sub",
+                    number: 5,
+                    light: Palette(background: "#F7EBCC", surface: "#FFF8E4", fill: "#EDE0BC", accent: "#B8860B"),
+                    dark: Palette(background: "#042C33", surface: "#0B404A", fill: "#145762", accent: "#2AD4C4")),
         ColorPreset(id: "github",
                     name: "GitHub",
-                    light: Palette(background: "#FFFFFF", surface: "#F6F8FA", fill: "#EAEEF2", accent: "#0969DA"),
-                    dark: Palette(background: "#0D1117", surface: "#161B22", fill: "#21262D", accent: "#2F81F7")),
+                    titleKey: "theme_preset_github",
+                    subtitleKey: "theme_preset_github_sub",
+                    number: 6,
+                    light: Palette(background: "#F0F3F8", surface: "#FFFFFF", fill: "#DDE4EE", accent: "#0B57D0"),
+                    dark: Palette(background: "#0B1220", surface: "#172338", fill: "#223451", accent: "#79B8FF")),
         ColorPreset(id: "material",
                     name: "Material Dark",
-                    light: Palette(background: "#F4F4F3", surface: "#FFFFFF", fill: "#E7E8E3", accent: "#6750A4"),
-                    dark: Palette(background: "#272822", surface: "#3D3E38", fill: "#4E4F4A", accent: "#D0BCFF")),
+                    titleKey: "theme_preset_material",
+                    subtitleKey: "theme_preset_material_sub",
+                    number: 7,
+                    light: Palette(background: "#EDE8F7", surface: "#FBF8FE", fill: "#D8CBEF", accent: "#5B3FA8"),
+                    dark: Palette(background: "#201B2E", surface: "#332C47", fill: "#47405F", accent: "#D0B4FF")),
         ColorPreset(id: "shaded-purple",
                     name: "Shaded Purple",
-                    light: Palette(background: "#F4F1F6", surface: "#FFFFFF", fill: "#E6E1EA", accent: "#7B2FBF"),
-                    dark: Palette(background: "#6D4F8B", surface: "#7C6197", fill: "#876FA0", accent: "#9F30FF")),
+                    titleKey: "theme_preset_shaded_purple",
+                    subtitleKey: "theme_preset_shaded_purple_sub",
+                    number: 8,
+                    light: Palette(background: "#EADCF5", surface: "#F9F2FD", fill: "#D4BCEA", accent: "#8B2FC0"),
+                    dark: Palette(background: "#3B2352", surface: "#51316D", fill: "#68418A", accent: "#D46BFF")),
         ColorPreset(id: "amoled",
                     name: "Black Hole",
-                    light: Palette(background: "#F4F4F4", surface: "#FFFFFF", fill: "#E6E6E6", accent: "#FF9500"),
-                    dark: Palette(background: "#000000", surface: "#1A1A1A", fill: "#2E2E2E", accent: "#FF9F0A"))
+                    titleKey: "theme_preset_black_hole",
+                    subtitleKey: "theme_preset_amoled_sub",
+                    number: 9,
+                    light: Palette(background: "#F0F0F0", surface: "#FFFFFF", fill: "#DADADA", accent: "#E07B00"),
+                    dark: Palette(background: "#000000", surface: "#141414", fill: "#242424", accent: "#FFB020")),
+        ColorPreset(id: "chrome",
+                    name: "Chrome",
+                    titleKey: "theme_preset_chrome",
+                    subtitleKey: "theme_preset_chrome_sub",
+                    number: 10,
+                    light: Palette(background: "#E8F0FE", surface: "#FFFFFF", fill: "#CFE0FA", accent: "#1060C9"),
+                    dark: Palette(background: "#131A24", surface: "#1F2A38", fill: "#2D3B4D", accent: "#8CC4FF")),
+        ColorPreset(id: "ocean",
+                    name: "Ocean",
+                    titleKey: "theme_preset_ocean",
+                    subtitleKey: "theme_preset_ocean_sub",
+                    number: 11,
+                    light: Palette(background: "#D6ECFA", surface: "#F1F9FF", fill: "#B4D9F2", accent: "#0066B8"),
+                    dark: Palette(background: "#062338", surface: "#0E3A58", fill: "#175176", accent: "#4DD8FF")),
+        ColorPreset(id: "sunset",
+                    name: "Sunset",
+                    titleKey: "theme_preset_sunset",
+                    subtitleKey: "theme_preset_sunset_sub",
+                    number: 12,
+                    light: Palette(background: "#FFE3D0", surface: "#FFF6ED", fill: "#FFC9A8", accent: "#D9480F"),
+                    dark: Palette(background: "#2B120A", surface: "#452014", fill: "#5E2E1D", accent: "#FF9E5E")),
+        ColorPreset(id: "forest",
+                    name: "Forest",
+                    titleKey: "theme_preset_forest",
+                    subtitleKey: "theme_preset_forest_sub",
+                    number: 13,
+                    light: Palette(background: "#DAF0DF", surface: "#F2FBF4", fill: "#B6DEBF", accent: "#1B7A3D"),
+                    dark: Palette(background: "#0A2415", surface: "#133A22", fill: "#1D5230", accent: "#5DEB8C")),
+        ColorPreset(id: "sakura",
+                    name: "Sakura",
+                    titleKey: "theme_preset_sakura",
+                    subtitleKey: "theme_preset_sakura_sub",
+                    number: 14,
+                    light: Palette(background: "#FCDDE8", surface: "#FFF4F8", fill: "#F5BED1", accent: "#C8326B"),
+                    dark: Palette(background: "#2A0E1A", surface: "#45182A", fill: "#5E2238", accent: "#FF8FC0")),
+        ColorPreset(id: "cyber",
+                    name: "Cyber",
+                    titleKey: "theme_preset_cyber",
+                    subtitleKey: "theme_preset_cyber_sub",
+                    number: 15,
+                    light: Palette(background: "#E9DCFA", surface: "#F8F2FF", fill: "#D2B9F3", accent: "#6D28D9"),
+                    dark: Palette(background: "#160A2B", surface: "#271245", fill: "#381C61", accent: "#C08CFF")),
+        ColorPreset(id: "coffee",
+                    name: "Coffee",
+                    titleKey: "theme_preset_coffee",
+                    subtitleKey: "theme_preset_coffee_sub",
+                    number: 16,
+                    light: Palette(background: "#EFE0CF", surface: "#FBF3E9", fill: "#DCC4A8", accent: "#7A4A22"),
+                    dark: Palette(background: "#241811", surface: "#3A271B", fill: "#503626", accent: "#E0A96D")),
+        ColorPreset(id: "mint",
+                    name: "Mint",
+                    titleKey: "theme_preset_mint",
+                    subtitleKey: "theme_preset_mint_sub",
+                    number: 17,
+                    light: Palette(background: "#D3F5EA", surface: "#F1FDF8", fill: "#AEE6D5", accent: "#008573"),
+                    dark: Palette(background: "#06241E", surface: "#0D3C32", fill: "#155548", accent: "#5FE8CE")),
+        ColorPreset(id: "aurora",
+                    name: "Aurora",
+                    titleKey: "theme_preset_aurora",
+                    subtitleKey: "theme_preset_aurora_sub",
+                    number: 18,
+                    light: Palette(background: "#D8EDF5", surface: "#F2FBFE", fill: "#B4DBEA", accent: "#0B7C99"),
+                    dark: Palette(background: "#06212D", surface: "#0D3949", fill: "#155165", accent: "#5FE0F5")),
+        ColorPreset(id: "graphite",
+                    name: "Graphite",
+                    titleKey: "theme_preset_graphite",
+                    subtitleKey: "theme_preset_graphite_sub",
+                    number: 19,
+                    light: Palette(background: "#E4E6EA", surface: "#F7F8FA", fill: "#CBD0D6", accent: "#3F4752"),
+                    dark: Palette(background: "#131417", surface: "#1F2126", fill: "#2C2F36", accent: "#B8C0CC")),
+        ColorPreset(id: "neon",
+                    name: "Neon",
+                    titleKey: "theme_preset_neon",
+                    subtitleKey: "theme_preset_neon_sub",
+                    number: 20,
+                    light: Palette(background: "#F0DAFB", surface: "#FBF3FF", fill: "#DEB9F5", accent: "#A21CAF"),
+                    dark: Palette(background: "#1E052B", surface: "#330C47", fill: "#471362", accent: "#FF7BFF")),
+        ColorPreset(id: "vaporwave",
+                    name: "Vaporwave",
+                    titleKey: "theme_preset_vaporwave",
+                    subtitleKey: "theme_preset_vaporwave_sub",
+                    number: 21,
+                    light: Palette(background: "#FBDDF3", surface: "#FFF2FB", fill: "#F2B8E3", accent: "#B5179E"),
+                    dark: Palette(background: "#1D0A2E", surface: "#30124A", fill: "#441B66", accent: "#7BE8FF")),
+        ColorPreset(id: "retro",
+                    name: "Retro",
+                    titleKey: "theme_preset_retro",
+                    subtitleKey: "theme_preset_retro_sub",
+                    number: 22,
+                    light: Palette(background: "#FFE8C7", surface: "#FFF7E9", fill: "#F5CE96", accent: "#C26A00"),
+                    dark: Palette(background: "#2A0F22", surface: "#431736", fill: "#5C204B", accent: "#FFC857")),
+        ColorPreset(id: "matrix",
+                    name: "Matrix",
+                    titleKey: "theme_preset_matrix",
+                    subtitleKey: "theme_preset_matrix_sub",
+                    number: 23,
+                    light: Palette(background: "#D9F2D9", surface: "#F3FDF3", fill: "#B6E0B6", accent: "#167C36"),
+                    dark: Palette(background: "#041C0D", surface: "#0A3318", fill: "#124A23", accent: "#5CF58A")),
+        ColorPreset(id: "lava",
+                    name: "Lava",
+                    titleKey: "theme_preset_lava",
+                    subtitleKey: "theme_preset_lava_sub",
+                    number: 24,
+                    light: Palette(background: "#FFDCD8", surface: "#FFF2F0", fill: "#F5B5AE", accent: "#C92A1A"),
+                    dark: Palette(background: "#2A0B08", surface: "#45130E", fill: "#5E1C15", accent: "#FF8A75")),
+        ColorPreset(id: "ice",
+                    name: "Ice",
+                    titleKey: "theme_preset_ice",
+                    subtitleKey: "theme_preset_ice_sub",
+                    number: 25,
+                    light: Palette(background: "#D8EEFF", surface: "#F2FAFF", fill: "#B4D8F5", accent: "#0B74C4"),
+                    dark: Palette(background: "#071E33", surface: "#0E3455", fill: "#164A73", accent: "#70CFFF")),
+        ColorPreset(id: "lavender",
+                    name: "Lavender",
+                    titleKey: "theme_preset_lavender",
+                    subtitleKey: "theme_preset_lavender_sub",
+                    number: 26,
+                    light: Palette(background: "#EAE3FA", surface: "#F8F5FE", fill: "#D2C6F0", accent: "#5B3CB5"),
+                    dark: Palette(background: "#1B1530", surface: "#2C2249", fill: "#3D3163", accent: "#B9A5FF")),
+        ColorPreset(id: "rosegold",
+                    name: "Rose Gold",
+                    titleKey: "theme_preset_rose_gold",
+                    subtitleKey: "theme_preset_rosegold_sub",
+                    number: 27,
+                    light: Palette(background: "#F9E2DA", surface: "#FFF5F1", fill: "#EFC4B5", accent: "#A85C43"),
+                    dark: Palette(background: "#2A1713", surface: "#43251F", fill: "#5C332A", accent: "#F3BA9E")),
+        ColorPreset(id: "emerald",
+                    name: "Emerald",
+                    titleKey: "theme_preset_emerald",
+                    subtitleKey: "theme_preset_emerald_sub",
+                    number: 28,
+                    light: Palette(background: "#D6F2E5", surface: "#F3FCF7", fill: "#ADE2C8", accent: "#0B7A5A"),
+                    dark: Palette(background: "#06231B", surface: "#0C3B2D", fill: "#135440", accent: "#5EEBB0")),
+        ColorPreset(id: "midnight",
+                    name: "Midnight",
+                    titleKey: "theme_preset_midnight",
+                    subtitleKey: "theme_preset_midnight_sub",
+                    number: 29,
+                    light: Palette(background: "#DBE3F7", surface: "#F4F7FE", fill: "#BAC9EC", accent: "#1E3FA8"),
+                    dark: Palette(background: "#080D1E", surface: "#111B36", fill: "#1C2A4D", accent: "#7CA8FF")),
+        ColorPreset(id: "candy",
+                    name: "Candy",
+                    titleKey: "theme_preset_candy",
+                    subtitleKey: "theme_preset_candy_sub",
+                    number: 30,
+                    light: Palette(background: "#FFDDEC", surface: "#FFF4F9", fill: "#F7BBD6", accent: "#D62E70"),
+                    dark: Palette(background: "#2A0A18", surface: "#451226", fill: "#5E1A34", accent: "#FF8FBE")),
+        ColorPreset(id: "paper",
+                    name: "Paper",
+                    titleKey: "theme_preset_paper",
+                    subtitleKey: "theme_preset_paper_sub",
+                    number: 31,
+                    light: Palette(background: "#F2EAD8", surface: "#FDF9EF", fill: "#E2D5B8", accent: "#8A6A2F"),
+                    dark: Palette(background: "#1E1B14", surface: "#312C20", fill: "#463F2D", accent: "#E8CE95"))
     ]
 
     static func preset(id: String?) -> ColorPreset? {
@@ -76,12 +484,22 @@ struct ColorPreset: Identifiable {
 
 private final class InterfaceStyleObserverView: UIView {
     var onChange: (() -> Void)?
+    private var registration: (any UITraitChangeRegistration)?
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        guard previousTraitCollection?.userInterfaceStyle != traitCollection.userInterfaceStyle else { return }
-        onChange?()
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        registration = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: Self, _) in
+            self?.onChange?()
+        }
     }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        registration = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: Self, _) in
+            self?.onChange?()
+        }
+    }
+
 }
 
 enum AppTheme: Int, CaseIterable {
@@ -165,8 +583,21 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    @Published var graphicsAcceleration: Bool = {
-        if UserDefaults.standard.object(forKey: "APP.graphicsAcceleration") == nil { return true }
+    @Published var glassStyle: GlassStyle? = {
+        guard let raw = UserDefaults.standard.string(forKey: "APP.glassStyle") else { return nil }
+        return GlassStyle(rawValue: raw)
+    }() {
+        didSet {
+            if let glassStyle {
+                UserDefaults.standard.set(glassStyle.rawValue, forKey: "APP.glassStyle")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "APP.glassStyle")
+            }
+            objectWillChange.send()
+        }
+    }
+
+    @Published var graphicsAcceleration: Bool = {        if UserDefaults.standard.object(forKey: "APP.graphicsAcceleration") == nil { return true }
         return UserDefaults.standard.bool(forKey: "APP.graphicsAcceleration")
     }() {
         didSet {
@@ -178,6 +609,22 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         didSet {
             let clamped = min(max(cornerScale, AppCorner.minScale), AppCorner.maxScale)
             UserDefaults.standard.set(Double(clamped), forKey: "APP.cornerScaleCustom")
+            AppCorner.updateCachedScale(clamped)
+        }
+    }
+
+    @Published var fontFamily: AppFontFamily = {
+        guard let raw = UserDefaults.standard.string(forKey: "APP.fontFamily"),
+              let family = AppFontFamily(rawValue: raw) else { return .yahei }
+        return family
+    }() {
+        didSet {
+            guard oldValue != fontFamily else { return }
+            AppFontResolver.activeFamily = fontFamily
+            UserDefaults.standard.set(fontFamily.rawValue, forKey: "APP.fontFamily")
+            DispatchQueue.main.async {
+                AppFontResolver.applyUIKitFonts()
+            }
         }
     }
 
@@ -248,8 +695,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    @Published var activePresetID: String? = UserDefaults.standard.string(forKey: "APP.activePreset") {
-        didSet {
+    @Published var activePresetID: String? = UserDefaults.standard.string(forKey: "APP.activePreset") {        didSet {
             if let activePresetID {
                 UserDefaults.standard.set(activePresetID, forKey: "APP.activePreset")
             } else {
@@ -263,24 +709,52 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     }
 
     func applyPreset(_ preset: ColorPreset) {
+        let leavingGlassPreset = glassStyle != nil
         activePresetID = preset.id
+        if let glass = preset.glass {
+            glassStyle = glass
+            waterEffectEnabled = glass.usesWater
+            liquidGlassEnabled = !glass.isClear
+        } else if leavingGlassPreset {
+            glassStyle = nil
+            waterEffectEnabled = true
+            liquidGlassEnabled = true
+        }
         applyActivePresetColors()
     }
 
     func clearPreset() {
         guard activePresetID != nil else { return }
         activePresetID = nil
+        if glassStyle != nil {
+            glassStyle = nil
+            waterEffectEnabled = true
+            liquidGlassEnabled = true
+        }
+        useCustomText = false
+        useCustomBorder = false
     }
 
     func applyActivePresetColors() {
         guard let preset = activePreset else { return }
         let palette = preset.palette(isDark: isDarkMode)
-        customBackgroundColor = Color(hex: palette.background)
-        customSurfaceColor = Color(hex: palette.surface)
-        customFillColor = Color(hex: palette.fill)
-        useCustomBackground = true
-        useCustomSurface = true
-        useCustomFill = true
+        let background = Color(hex: palette.background)
+        let darkText = background.isLight
+
+        if customBackgroundColor.toHex() != palette.background { customBackgroundColor = background }
+        if customSurfaceColor.toHex() != palette.surface { customSurfaceColor = Color(hex: palette.surface) }
+        if customFillColor.toHex() != palette.fill { customFillColor = Color(hex: palette.fill) }
+        if !useCustomBackground { useCustomBackground = true }
+        if !useCustomSurface { useCustomSurface = true }
+        if !useCustomFill { useCustomFill = true }
+
+        let textHex = darkText ? "#1C1C1E" : "#F5F5F7"
+        let borderHex = darkText ? "#8A8A8E" : "#5A5A5E"
+        if customTextColor.toHex() != textHex { customTextColor = Color(hex: textHex) }
+        if customBorderColor.toHex() != borderHex { customBorderColor = Color(hex: borderHex) }
+        if !useCustomText { useCustomText = true }
+        if !useCustomBorder { useCustomBorder = true }
+
         let accent = Color(hex: palette.accent)
         if accent.toHex() != accentColor.toHex() {
             accentColor = accent
@@ -290,11 +764,11 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     func color(for slot: ThemeColorSlot) -> Color {
         switch slot {
         case .accent: return accentColor
-        case .background: return customBackgroundColor
-        case .surface: return customSurfaceColor
-        case .fill: return customFillColor
-        case .border: return customBorderColor
-        case .text: return customTextColor
+        case .background: return backgroundPrimary
+        case .surface: return surfacePrimary
+        case .fill: return fillPrimary
+        case .border: return borderPrimary
+        case .text: return textPrimary
         }
     }
 
@@ -451,6 +925,10 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
+    var onAccent: Color {
+        accentColor.isLight ? Color(hex: "#0B1220") : Color.white
+    }
+
     static func currentInterfaceStyle() -> UIUserInterfaceStyle {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         if let style = scenes
@@ -566,16 +1044,21 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
 
     var textPrimary: Color {
         if useCustomText { return customTextColor }
+        if useCustomBackground {
+            return customBackgroundColor.isLight ? Color(hex: "#1C1C1E") : Color(hex: "#F5F5F7")
+        }
         return adaptiveColor(light: Color(.label), dark: ModernDarkColors.textPrimary)
     }
 
     var textSecondary: Color {
         if useCustomText { return blended(customTextColor, with: backgroundPrimary, 0.32) }
+        if useCustomBackground { return blended(textPrimary, with: backgroundPrimary, 0.34) }
         return adaptiveColor(light: Color(.secondaryLabel), dark: ModernDarkColors.textSecondary)
     }
 
     var textTertiary: Color {
         if useCustomText { return blended(customTextColor, with: backgroundPrimary, 0.52) }
+        if useCustomBackground { return blended(textPrimary, with: backgroundPrimary, 0.52) }
         return adaptiveColor(light: Color(.tertiaryLabel), dark: ModernDarkColors.textTertiary)
     }
 
@@ -600,17 +1083,17 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
 
     func updateUserInterfaceStyle() {
 
+        let target: UIUserInterfaceStyle
+        switch selectedTheme {
+        case .light: target = .light
+        case .dark: target = .dark
+        case .system: target = .unspecified
+        }
+
         let windowScenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         for scene in windowScenes {
-            for window in scene.windows {
-                switch selectedTheme {
-                case .light:
-                    window.overrideUserInterfaceStyle = .light
-                case .dark:
-                    window.overrideUserInterfaceStyle = .dark
-                case .system:
-                    window.overrideUserInterfaceStyle = .unspecified
-                }
+            for window in scene.windows where window.overrideUserInterfaceStyle != target {
+                window.overrideUserInterfaceStyle = target
             }
         }
 
@@ -720,7 +1203,7 @@ struct ThemePreviewCard: View {
                 }
 
                 Text(mode.displayName)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.app(size: 15, weight: .medium))
                     .foregroundColor(themeManager.textPrimary)
 
                 ZStack {
@@ -749,7 +1232,7 @@ struct ThemePreviewCard: View {
     private var statusBar: some View {
         HStack {
             Text("9:41")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundColor(themeTextColor)
             Spacer()
             HStack(spacing: 4) {
@@ -808,14 +1291,14 @@ struct ThemePreviewCard: View {
             .overlay(
                 VStack(alignment: .leading, spacing: 3) {
                     Text("widget_weather".localized)
-                        .font(.system(size: 7, weight: .medium))
+                        .font(.app(size: 7, weight: .medium))
                         .foregroundColor(.white.opacity(0.9))
                     Spacer()
                     Text("24°")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.app(size: 14, weight: .bold))
                         .foregroundColor(.white)
                     Text("weather_sunny".localized)
-                        .font(.system(size: 6))
+                        .font(.app(size: 6))
                         .foregroundColor(.white.opacity(0.8))
                 }
                 .padding(8)
@@ -1017,7 +1500,7 @@ struct FloatingThemeOption: View {
 
                         HStack {
                             Text("9:41")
-                                .font(.system(size: fontSize - 2, weight: .medium))
+                                .font(.app(size: fontSize - 2, weight: .medium))
                                 .foregroundColor(themeTextColor)
                             Spacer()
                             HStack(spacing: 3) {
@@ -1041,7 +1524,7 @@ struct FloatingThemeOption: View {
                                         .font(.system(size: fontSize - 3))
                                         .foregroundColor(themeSecondaryColor)
                                     Text("search".localized)
-                                        .font(.system(size: fontSize - 3))
+                                        .font(.app(size: fontSize - 3))
                                         .foregroundColor(themeSecondaryColor)
                                     Spacer()
                                 }
@@ -1083,7 +1566,7 @@ struct FloatingThemeOption: View {
                 }
 
                 Text(mode.displayName)
-                    .font(.system(size: fontSize + 2, weight: isSelected ? .bold : .medium))
+                    .font(.app(size: fontSize + 2, weight: isSelected ? .bold : .medium))
                     .foregroundColor(isSelected ? ThemeManager.shared.accentColor : .primary)
 
                 if isSelected {
@@ -1140,7 +1623,20 @@ enum AppCorner {
     static let minScale: CGFloat = 0.5
     static let maxScale: CGFloat = 2.0
 
+    private static var cachedScale: CGFloat?
+
     static func storedScale() -> CGFloat {
+        if let cachedScale { return cachedScale }
+        let value = loadScale()
+        cachedScale = value
+        return value
+    }
+
+    static func updateCachedScale(_ scale: CGFloat) {
+        cachedScale = min(max(scale, minScale), maxScale)
+    }
+
+    private static func loadScale() -> CGFloat {
         let defaults = UserDefaults.standard
 
         if let stored = defaults.object(forKey: "APP.cornerScaleCustom") as? NSNumber,

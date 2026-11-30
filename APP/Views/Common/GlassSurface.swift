@@ -2,6 +2,10 @@ import SwiftUI
 import UIKit
 
 struct GlassSurface<Content: View>: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     var cornerRadius: CGFloat = 16
     var blur: CGFloat = 24
     var saturation: CGFloat = 1.8
@@ -26,45 +30,66 @@ struct GlassSurface<Content: View>: View {
         self.content = content()
     }
 
-    var body: some View {
-        if #available(iOS 26.0, *) {
-            content
-                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                .overlay { tint }
-                .overlay { gloss }
-        } else {
-            content
-                .background {
-                    GlassBackdropViewRepresentable(blur: blur, saturation: saturation)
-                        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                }
-                .overlay { tint }
-                .overlay { gloss }
-        }
-    }
-
-    private var tint: some View {
+    private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(tintOpacity),
-                        Color.white.opacity(tintOpacity * 0.3),
-                        Color.clear
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
-            .allowsHitTesting(false)
     }
 
-    @ViewBuilder
-    private var gloss: some View {
-        if showsHighlight {
-            GlassGlossOverlay(
-                shape: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            )
+    private var style: GlassStyle? { reduceTransparency ? nil : themeManager.glassStyle }
+
+    private var skin: GlassSkin {
+        style?.skin(dark: colorScheme == .dark) ?? .neutral(dark: colorScheme == .dark)
+    }
+
+    private var fillGradient: LinearGradient {
+        LinearGradient(colors: [skin.fillTop, skin.fillBottom], startPoint: .top, endPoint: .bottom)
+    }
+
+    private var nativeTint: Color? {
+        guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return nil }
+        return themeManager.surfacePrimary.opacity(skin.tintAlpha)
+    }
+
+    @available(iOS 26.0, *)
+    private var nativeGlass: Glass {
+        let base = style?.isClear == true ? Glass.clear : Glass.regular
+        return base.tint(nativeTint)
+    }
+
+    var body: some View {
+        Group {
+            if reduceTransparency {
+                content
+                    .background(themeManager.surfacePrimary, in: shape)
+                    .overlay {
+                        if showsHighlight {
+                            GlassGlossOverlay(shape: shape, showsRim: true, style: nil)
+                        }
+                    }
+            } else if #available(iOS 26.0, *) {
+                content
+                    .glassEffect(nativeGlass, in: shape)
+                    .overlay {
+                        if showsHighlight {
+                            GlassGlossOverlay(shape: shape, showsRim: true, style: style)
+                        }
+                    }
+            } else {
+                content
+                    .background { shape.fill(fillGradient) }
+                    .background {
+                        GlassBackdropViewRepresentable(
+                            blur: skin.blur,
+                            saturation: skin.saturation,
+                            style: skin.material
+                        )
+                        .clipShape(shape)
+                    }
+                    .overlay {
+                        if showsHighlight {
+                            GlassGlossOverlay(shape: shape, showsRim: true, style: style)
+                        }
+                    }
+            }
         }
     }
 }
@@ -73,74 +98,166 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
     var shape: Shape
     var intensity: Double = 1
     var showsRim: Bool = true
+    var style: GlassStyle? = nil
 
     @Environment(\.colorScheme) private var colorScheme
 
+    private var skin: GlassSkin {
+        style?.skin(dark: colorScheme == .dark) ?? .neutral(dark: colorScheme == .dark)
+    }
+
+    private var shadeColor: Color {
+        colorScheme == .dark ? Color.black : Color(hex: "#24404F")
+    }
+
     var body: some View {
-        let dark = colorScheme == .dark
         ZStack {
-            shape.fill(
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity((dark ? 0.30 : 0.50) * intensity),
-                        Color.white.opacity((dark ? 0.10 : 0.16) * intensity),
-                        .clear
-                    ],
-                    startPoint: .top,
-                    endPoint: UnitPoint(x: 0.5, y: 0.36)
-                )
-            )
-            shape.fill(
-                LinearGradient(
-                    colors: [
-                        .clear,
-                        Color.black.opacity((dark ? 0.22 : 0.07) * intensity)
-                    ],
-                    startPoint: UnitPoint(x: 0.5, y: 0.64),
-                    endPoint: .bottom
-                )
-            )
+            veil
+            sheen
+            if style == .glossy || style == nil {
+                specular
+            }
+            if style == .water {
+                innerGlow
+            }
+            shade
             if showsRim {
-                shape.strokeBorder(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity((dark ? 0.42 : 0.55) * intensity),
-                            Color.white.opacity((dark ? 0.08 : 0.14) * intensity),
-                            Color.white.opacity((dark ? 0.20 : 0.30) * intensity)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 0.6
-                )
+                innerRim
+                rim
             }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
+
+    @ViewBuilder
+    private var veil: some View {
+        if style == .clear {
+            shape.fill(
+                LinearGradient(
+                    stops: [
+                        .init(color: Color.clear, location: 0.18),
+                        .init(color: (colorScheme == .dark ? Color(hex: "#06131C") : Color(hex: "#4E7488"))
+                            .opacity((colorScheme == .dark ? 0.30 : 0.16) * intensity), location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+        }
+    }
+
+    private var sheen: some View {
+        shape.fill(
+            LinearGradient(
+                stops: [
+                    .init(color: Color.white.opacity(skin.sheen * intensity), location: 0),
+                    .init(color: Color.white.opacity(skin.sheen * 0.34 * intensity), location: 0.16),
+                    .init(color: Color.clear, location: 0.40)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
+    }
+
+    private var specular: some View {
+        shape.fill(
+            LinearGradient(
+                stops: [
+                    .init(color: Color.white.opacity(skin.specular * intensity), location: 0),
+                    .init(color: Color.white.opacity(skin.specular * 0.20 * intensity), location: 0.24),
+                    .init(color: Color.clear, location: 0.54)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        )
+    }
+
+    private var shade: some View {
+        shape.fill(
+            LinearGradient(
+                stops: [
+                    .init(color: Color.clear, location: 0.55),
+                    .init(color: shadeColor.opacity(skin.shade * intensity), location: 1)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
+    }
+
+    private var innerRim: some View {
+        shape.inset(by: 1.1).strokeBorder(
+            LinearGradient(
+                stops: [
+                    .init(color: Color.white.opacity(min(0.92, skin.rimTop * 0.9) * intensity), location: 0),
+                    .init(color: Color.white.opacity(skin.rimMid * 0.7 * intensity), location: 0.38),
+                    .init(color: Color.clear, location: 0.64)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            lineWidth: 1.2
+        )
+    }
+
+    private var innerGlow: some View {
+        shape.strokeBorder(
+            LinearGradient(
+                colors: [
+                    Color.cyan.opacity(0.42 * intensity * skin.innerGlow),
+                    Color.white.opacity(0.04),
+                    Color.cyan.opacity(0.26 * intensity * skin.innerGlow)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            lineWidth: 1.2
+        )
+    }
+
+    private var rim: some View {
+        shape.strokeBorder(
+            LinearGradient(
+                stops: [
+                    .init(color: Color.white.opacity(skin.rimTop * intensity), location: 0),
+                    .init(color: Color.white.opacity(skin.rimMid * intensity), location: 0.48),
+                    .init(color: Color.white.opacity(skin.rimBottom * intensity), location: 1)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            lineWidth: skin.rimWidth
+        )
+    }
 }
 
-private struct GlassBackdropViewRepresentable: UIViewRepresentable {
+struct GlassBackdropViewRepresentable: UIViewRepresentable {
     var blur: CGFloat
     var saturation: CGFloat
+    var style: UIBlurEffect.Style = .systemUltraThinMaterial
 
     func makeUIView(context: Context) -> GlassBackdropUIView {
-        GlassBackdropUIView(blur: blur, saturation: saturation)
+        GlassBackdropUIView(blur: blur, saturation: saturation, style: style)
     }
 
     func updateUIView(_ uiView: GlassBackdropUIView, context: Context) {
-        uiView.apply(blur: blur, saturation: saturation)
+        uiView.apply(blur: blur, saturation: saturation, style: style)
     }
 }
 
 final class GlassBackdropUIView: UIVisualEffectView {
     private var blur: CGFloat
     private var saturation: CGFloat
+    private var effectStyle: UIBlurEffect.Style
 
-    init(blur: CGFloat, saturation: CGFloat) {
+    init(blur: CGFloat, saturation: CGFloat, style: UIBlurEffect.Style = .systemUltraThinMaterial) {
         self.blur = blur
         self.saturation = saturation
-        super.init(effect: UIBlurEffect(style: .systemUltraThinMaterial))
+        self.effectStyle = style
+        super.init(effect: UIBlurEffect(style: style))
         isUserInteractionEnabled = false
         backgroundColor = .clear
     }
@@ -149,7 +266,11 @@ final class GlassBackdropUIView: UIVisualEffectView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func apply(blur: CGFloat, saturation: CGFloat) {
+    func apply(blur: CGFloat, saturation: CGFloat, style: UIBlurEffect.Style) {
+        if effectStyle != style {
+            effectStyle = style
+            effect = UIBlurEffect(style: style)
+        }
         guard self.blur != blur || self.saturation != saturation else { return }
         self.blur = blur
         self.saturation = saturation
@@ -173,5 +294,98 @@ final class GlassBackdropUIView: UIVisualEffectView {
                 filter.setValue(saturation, forKey: "inputAmount")
             }
         }
+    }
+}
+
+enum ThemeMaterial {
+    static func shapeStyle(_ style: GlassStyle?) -> AnyShapeStyle {
+        switch style {
+        case .frosted: return AnyShapeStyle(.regularMaterial)
+        case .glossy: return AnyShapeStyle(.thinMaterial)
+        case .water, .clear: return AnyShapeStyle(.ultraThinMaterial)
+        case nil: return AnyShapeStyle(.ultraThinMaterial)
+        }
+    }
+
+    static func blurStyle(_ style: GlassStyle?) -> UIBlurEffect.Style {
+        style?.skin(dark: false).material ?? .systemUltraThinMaterial
+    }
+}
+
+struct ThemedGlassCardModifier: ViewModifier {
+    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    let cornerRadius: CGFloat
+    var shadow: Bool = true
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+    }
+
+    private var style: GlassStyle? { reduceTransparency ? nil : themeManager.glassStyle }
+
+    private var skin: GlassSkin {
+        style?.skin(dark: colorScheme == .dark) ?? .neutral(dark: colorScheme == .dark)
+    }
+
+    private var fillGradient: LinearGradient {
+        LinearGradient(colors: [skin.fillTop, skin.fillBottom], startPoint: .top, endPoint: .bottom)
+    }
+
+    private var shadowColor: Color {
+        colorScheme == .dark ? Color.black : Color(hex: "#0E2839")
+    }
+
+    private var nativeTint: Color? {
+        guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return nil }
+        return themeManager.surfacePrimary.opacity(skin.tintAlpha)
+    }
+
+    @ViewBuilder
+    private var cardBackground: some View {
+        if reduceTransparency {
+            shape.fill(themeManager.surfacePrimary)
+        } else if #available(iOS 26.0, *) {
+            shape
+                .fill(Color.clear)
+                .glassEffect((style?.isClear == true ? Glass.clear : Glass.regular).tint(nativeTint), in: shape)
+        } else {
+            ZStack {
+                GlassBackdropViewRepresentable(
+                    blur: skin.blur,
+                    saturation: skin.saturation,
+                    style: skin.material
+                )
+                shape.fill(fillGradient)
+            }
+            .clipShape(shape)
+        }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .background(cardBackground)
+            .overlay {
+                GlassGlossOverlay(shape: shape, showsRim: true, style: style)
+            }
+            .overlay {
+                if themeManager.useCustomBorder && style == nil {
+                    shape.strokeBorder(themeManager.borderPrimary.opacity(0.55), lineWidth: 0.6)
+                }
+            }
+            .shadow(
+                color: shadowColor.opacity(shadow ? skin.shadowOpacity : 0),
+                radius: shadow ? skin.shadowRadius : 0,
+                x: 0,
+                y: shadow ? skin.shadowY : 0
+            )
+    }
+}
+
+extension View {
+    func themedGlassCard(cornerRadius: CGFloat, shadow: Bool = true) -> some View {
+        modifier(ThemedGlassCardModifier(cornerRadius: cornerRadius, shadow: shadow))
     }
 }

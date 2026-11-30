@@ -21,7 +21,7 @@ struct SigningIPACard: SwiftUI.View {
                 HStack(spacing: 10) {
                     DoubleHelixIndicator(color: accent, amplitude: 6)
                     Text("sign_loading_ipa".localized)
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -31,7 +31,7 @@ struct SigningIPACard: SwiftUI.View {
                     HStack(spacing: 8) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(selectedIPA.displayName)
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.app(size: 14, weight: .semibold))
                                 .lineLimit(1)
                             Text(selectedIPA.bundleIdentifier)
                                 .font(.system(size: 10, design: .monospaced))
@@ -43,7 +43,7 @@ struct SigningIPACard: SwiftUI.View {
                                 SigningMetaText(title: "sign_ipa_size".localized, value: selectedIPA.sizeText)
                                 if selectedIPA.isEncrypted {
                                     Label("sign_ipa_encrypted_tag".localized, systemImage: "lock.fill")
-                                        .font(.system(size: 8, weight: .bold))
+                                        .font(.app(size: 8, weight: .bold))
                                         .foregroundStyle(.red)
                                 }
                             }

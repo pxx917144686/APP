@@ -21,14 +21,14 @@ struct ExtensionCredentialsSheet: View {
             List {
                 Section {
                     Text("sign_extension_credentials_hint".localized)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(themeManager.textSecondary)
                 }
 
                 if targets.isEmpty {
                     Section {
                         Text("sign_extension_credentials_empty".localized)
-                            .font(.system(size: 13))
+                            .font(.app(size: 13))
                             .foregroundStyle(themeManager.textSecondary)
                     }
                 } else {
@@ -58,11 +58,11 @@ struct ExtensionCredentialsSheet: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(themeManager.accentColor)
                     Text(target.displayName.isEmpty ? target.kind.title : target.displayName)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                     Spacer()
                     if choice(for: target).certificateID != nil || choice(for: target).profileID != nil {
                         Text("sign_extension_custom_badge".localized)
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.app(size: 9, weight: .bold))
                             .foregroundStyle(themeManager.accentColor)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -85,7 +85,7 @@ struct ExtensionCredentialsSheet: View {
                     }
                 } label: {
                     Text("sign_extension_certificate".localized)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                 }
                 .pickerStyle(.menu)
                 .tint(themeManager.accentColor)
@@ -99,14 +99,14 @@ struct ExtensionCredentialsSheet: View {
                     }
                 } label: {
                     Text("sign_extension_profile".localized)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                 }
                 .pickerStyle(.menu)
                 .tint(themeManager.accentColor)
 
                 HStack(spacing: 4) {
                     Text("sign_extension_id".localized)
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.app(size: 10, weight: .medium))
                         .foregroundStyle(themeManager.textSecondary)
                     Text(effectiveID(for: target))
                         .font(.system(size: 10, design: .monospaced))
@@ -120,12 +120,12 @@ struct ExtensionCredentialsSheet: View {
                     if !profile.covers(bundleID: target.bundleIdentifier),
                        !profile.covers(bundleID: derivedID(for: target)) {
                         Label("sign_extension_profile_missing".localized, systemImage: "exclamationmark.triangle.fill")
-                            .font(.system(size: 10))
+                            .font(.app(size: 10))
                             .foregroundStyle(.orange)
                     }
                 } else {
                     Label("sign_extension_profile_missing".localized, systemImage: "exclamationmark.triangle.fill")
-                        .font(.system(size: 10))
+                        .font(.app(size: 10))
                         .foregroundStyle(.orange)
                 }
 
@@ -133,13 +133,13 @@ struct ExtensionCredentialsSheet: View {
                    let profile = resolvedProfile(for: target),
                    !profileCovers(profile, certificate: cert) {
                     Label("sign_extension_cert_mismatch".localized, systemImage: "xmark.seal.fill")
-                        .font(.system(size: 10))
+                        .font(.app(size: 10))
                         .foregroundStyle(.orange)
                 }
 
                 if let cert = selectedCertificate(for: target), !hasPassword(cert) {
                     Label("sign_extension_password_missing".localized, systemImage: "key.slash.fill")
-                        .font(.system(size: 10))
+                        .font(.app(size: 10))
                         .foregroundStyle(.orange)
                 }
 
@@ -148,7 +148,7 @@ struct ExtensionCredentialsSheet: View {
                         choices.removeValue(forKey: target.bundlePath)
                     } label: {
                         Text("sign_extension_reset".localized)
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.app(size: 11, weight: .medium))
                             .foregroundStyle(.red)
                     }
                     .buttonStyle(.plain)

@@ -63,7 +63,7 @@ struct SigningDeviceUDIDSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("done".localized) { dismiss() }
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                 }
             }
         }
@@ -78,7 +78,7 @@ struct SigningDeviceUDIDSheet: View {
                 .foregroundStyle(status.color)
             VStack(alignment: .leading, spacing: 3) {
                 Text(status.text)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.app(size: 13, weight: .semibold))
                     .foregroundStyle(status.color)
                 if let profile {
                     Text(profile.displayName)
@@ -107,7 +107,7 @@ struct SigningDeviceUDIDSheet: View {
     private var deviceListCard: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 8) {
             Text("sign_device_profile_list".localized)
-                .font(.system(size: 11, weight: .bold))
+                .font(.app(size: 11, weight: .bold))
                 .foregroundStyle(themeManager.textSecondary)
 
             ForEach(profileDevices, id: \.self) { udid in
@@ -140,21 +140,18 @@ struct SigningDeviceUDIDSheet: View {
             }
 
             Text("sign_device_profile_list_hint".localized)
-                .font(.system(size: 8.5))
+                .font(.app(size: 8.5))
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: 13)
     }
 
     private var udidCard: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 8) {
             Text("sign_device_udid".localized)
-                .font(.system(size: 11, weight: .bold))
+                .font(.app(size: 11, weight: .bold))
                 .foregroundStyle(themeManager.textSecondary)
 
             TextField("sign_device_udid_placeholder".localized, text: $deviceUDID)
@@ -168,7 +165,7 @@ struct SigningDeviceUDIDSheet: View {
                 )
 
             Text("sign_device_manual_hint".localized)
-                .font(.system(size: 8.5))
+                .font(.app(size: 8.5))
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -180,7 +177,7 @@ struct SigningDeviceUDIDSheet: View {
                     }
                 } label: {
                     Label("sign_device_paste".localized, systemImage: "doc.on.clipboard")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.app(size: 10, weight: .semibold))
                         .foregroundStyle(themeManager.accentColor)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
@@ -192,7 +189,7 @@ struct SigningDeviceUDIDSheet: View {
                     openService()
                 } label: {
                     Label("sign_device_get".localized, systemImage: "safari")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.app(size: 10, weight: .semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
@@ -205,7 +202,7 @@ struct SigningDeviceUDIDSheet: View {
                         deviceUDID = ""
                     } label: {
                         Label("sign_device_clear".localized, systemImage: "xmark.circle")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.app(size: 10, weight: .semibold))
                             .foregroundStyle(themeManager.textSecondary)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 6)
@@ -218,16 +215,13 @@ struct SigningDeviceUDIDSheet: View {
             }
         }
         .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: 13)
     }
 
     private var serviceCard: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 6) {
             Text("sign_device_service".localized)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.app(size: 10, weight: .semibold))
                 .foregroundStyle(themeManager.textSecondary)
             TextField("https://udid.my/", text: $serviceURL)
                 .font(.system(size: 9.5, design: .monospaced))
@@ -240,35 +234,29 @@ struct SigningDeviceUDIDSheet: View {
                         .fill(themeManager.subtleFill(0.04))
                 )
             Text("sign_device_service_hint".localized)
-                .font(.system(size: 8.5))
+                .font(.app(size: 8.5))
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: 13)
     }
 
     private var helpCard: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 6) {
             Text("sign_device_help_title".localized)
-                .font(.system(size: 11, weight: .bold))
+                .font(.app(size: 11, weight: .bold))
             Text("sign_device_help".localized)
-                .font(.system(size: 9.5))
+                .font(.app(size: 9.5))
                 .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text("sign_device_privacy".localized)
-                .font(.system(size: 8.5))
+                .font(.app(size: 8.5))
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: 13)
     }
 
     private func openService() {

@@ -57,7 +57,7 @@ struct KLineDownloadProgressView: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(color)
                 Text(statusText)
-                    .font(.system(size: 11.5, weight: .medium))
+                    .font(.app(size: 11.5, weight: .medium))
                     .foregroundStyle(themeManager.textSecondary)
                 Spacer(minLength: 4)
                 Text(progressText)
@@ -100,7 +100,7 @@ struct KLineDownloadProgressView: View {
                         .font(.system(size: 10))
                         .foregroundStyle(.red)
                     Text(error)
-                        .font(.system(size: 10))
+                        .font(.app(size: 10))
                         .foregroundStyle(.red)
                         .lineLimit(3)
                         .fixedSize(horizontal: false, vertical: true)
@@ -330,7 +330,7 @@ private struct HeartbeatTracePanel: View {
                 .foregroundColor(.secondary.opacity(0.75))
         } else {
             detail = Text(" ")
-                .font(.system(size: 6.5))
+                .font(.app(size: 6.5))
         }
         context.draw(detail, at: CGPoint(x: plot.minX, y: 12), anchor: .topLeading)
 
@@ -350,7 +350,7 @@ private struct HeartbeatTracePanel: View {
             arrowColor = Color.secondary
         }
         let arrowText = Text(arrow)
-            .font(.system(size: 9, weight: .bold))
+            .font(.app(size: 9, weight: .bold))
             .foregroundColor(arrowColor)
         context.draw(arrowText, at: CGPoint(x: plot.maxX, y: 1), anchor: .topTrailing)
     }

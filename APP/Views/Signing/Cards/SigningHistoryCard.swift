@@ -40,7 +40,7 @@ struct SigningHistoryCard: SwiftUI.View {
                                     )
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(record.displayName)
-                                        .font(.system(size: 10.5, weight: .semibold))
+                                        .font(.app(size: 10.5, weight: .semibold))
                                         .lineLimit(1)
                                     Text(record.bundleId.isEmpty ? record.outputName : record.bundleId)
                                         .font(.system(size: 8, design: .monospaced))
@@ -64,7 +64,7 @@ struct SigningHistoryCard: SwiftUI.View {
                     if records.count > 3 {
                         Button(action: onOpen) {
                             Text("sign_history_view_all".localized)
-                                .font(.system(size: 9.5, weight: .semibold))
+                                .font(.app(size: 9.5, weight: .semibold))
                                 .foregroundStyle(accent)
                         }
                         .buttonStyle(.plain)

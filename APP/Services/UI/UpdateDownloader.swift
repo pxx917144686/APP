@@ -117,6 +117,7 @@ final class UpdateDownloader: ObservableObject {
     private var task: URLSessionDownloadTask?
     private var delegate: UpdateDownloadDelegate?
     private var incrementalTask: Task<Void, Never>?
+    private var progressThrottler: AsyncThrottler<Double>?
 
     var isDownloading: Bool {
         switch phase {
@@ -136,13 +137,15 @@ final class UpdateDownloader: ObservableObject {
         let directory = updatesDirectory()
         let target = directory.appendingPathComponent("APP_\(version).ipa")
 
+        progressThrottler?.cancel()
+        progressThrottler = AsyncThrottler<Double> { [weak self] fraction in
+            guard let self, case .downloading = self.phase else { return }
+            self.phase = .downloading(fraction)
+        }
         let delegate = UpdateDownloadDelegate(
             targetURL: target,
             onProgress: { [weak self] fraction in
-                Task { @MainActor in
-                    guard let self, case .downloading = self.phase else { return }
-                    self.phase = .downloading(fraction)
-                }
+                Task { @MainActor in self?.progressThrottler?.send(fraction) }
             },
             onFinish: { [weak self] result in
                 Task { @MainActor in
@@ -362,7 +365,14 @@ final class UpdateDownloader: ObservableObject {
         }
     }
 
+    func fail(_ message: String) {
+        cancel()
+        phase = .failed(message)
+    }
+
     func cancel() {
+        progressThrottler?.cancel()
+        progressThrottler = nil
         incrementalTask?.cancel()
         incrementalTask = nil
         task?.cancel()

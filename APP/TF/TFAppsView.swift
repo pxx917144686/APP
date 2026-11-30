@@ -246,6 +246,13 @@ class WebCacheManager: ObservableObject, @unchecked Sendable {
         return result
     }
 
+    func reloadHTML(for url: URL) async -> String? {
+        let key = cacheKey(for: url)
+        doomedKeys.remove(key)
+        noVarySearchCache.erase(key)
+        return await fetch(url, revalidating: nil)
+    }
+
     private func fetch(_ url: URL, revalidating record: CacheRecord?) async -> String? {
         let host = url.host ?? url.absoluteString
         if hostBackoff.shouldRejectRequest(for: host) {
@@ -342,6 +349,7 @@ func isAdUrl(_ urlString: String) -> Bool {
 @MainActor
 struct TFAppsView: View {
     @Binding var webState: WebState?
+    var reloadToken: Int = 0
     @StateObject private var viewModel = WebStateViewModel()
     @State private var hasCachedContent = false
     @EnvironmentObject private var themeManager: ThemeManager
@@ -356,10 +364,10 @@ struct TFAppsView: View {
                         .font(.system(size: 50))
                         .foregroundColor(.orange)
                     Text("加载失败")
-                        .font(.title2)
+                        .font(.app(.title2))
                         .fontWeight(.semibold)
                     Text(errorMessage)
-                        .font(.body)
+                        .font(.app(.body))
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
@@ -380,7 +388,7 @@ struct TFAppsView: View {
                                     ProgressView()
                                         .scaleEffect(1.5)
                                     Text("正在加载...")
-                                        .font(.headline)
+                                        .font(.app(.headline))
                                         .padding(.top, 16)
                                 }
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -404,12 +412,34 @@ struct TFAppsView: View {
             webState = state
             loadInitialContent(into: state)
         }
+        .onChange(of: reloadToken) { _, _ in
+            hardReload()
+        }
         .onDisappear {
             guard let webState else { return }
             viewModel.detach()
             webState.removeObserver(WebCacheCoordinator.shared)
             BrowserState.shared.releaseWebState(webState, cacheForReuse: true)
             self.webState = nil
+        }
+    }
+
+    private func hardReload() {
+        guard let webState else { return }
+        Task { @MainActor in
+            if let html = await BrowserState.shared.cache.reloadHTML(for: url) {
+                hasCachedContent = true
+                webState.loadHTML(html, baseURL: url)
+            } else {
+                var request = URLRequest(url: url)
+                request.setValue(
+                    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+                    forHTTPHeaderField: "User-Agent"
+                )
+                request.timeoutInterval = 30
+                request.cachePolicy = .reloadIgnoringCacheData
+                webState.load(request)
+            }
         }
     }
 
@@ -469,17 +499,25 @@ final class WebCacheCoordinator: WebStateDelegate, WebStateObserver {
 struct WebStateView: UIViewRepresentable {
     let webState: WebState?
 
-    func makeUIView(context: Context) -> WKWebView {
-        guard let webState else {
-            let placeholder = WKWebView(frame: .zero)
-            placeholder.isOpaque = false
-            placeholder.backgroundColor = UIColor.systemBackground
-            return placeholder
-        }
-        return webState.webView
+    func makeUIView(context: Context) -> UIView {
+        let container = UIView()
+        container.backgroundColor = UIColor.systemBackground
+        attach(in: container)
+        return container
     }
 
-    func updateUIView(_ webView: WKWebView, context: Context) {}
+    func updateUIView(_ container: UIView, context: Context) {
+        attach(in: container)
+    }
+
+    private func attach(in container: UIView) {
+        guard let webView = webState?.webView else { return }
+        guard webView.superview !== container else { return }
+        webView.removeFromSuperview()
+        webView.frame = container.bounds
+        webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        container.addSubview(webView)
+    }
 }
 
 @MainActor
@@ -487,17 +525,18 @@ struct TFAppsWebSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var themeManager: ThemeManager
     @State private var webState: WebState?
+    @State private var reloadToken = 0
 
     var body: some View {
         NavigationStack {
-            TFAppsView(webState: $webState)
+            TFAppsView(webState: $webState, reloadToken: reloadToken)
                 .navigationTitle("TestFlight Apps")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button {
                             SoundEffects.play(.tap)
-                            webState?.reload()
+                            reloadToken += 1
                         } label: {
                             Image(systemName: "arrow.clockwise")
                                 .font(.system(size: 16, weight: .semibold))

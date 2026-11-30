@@ -24,6 +24,7 @@ struct SourceBrowserView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @State private var entriesPhase: SourceLoadPhase<[SourceEntry]> = .loading
     @State private var filter = ""
+    @Namespace private var zoomNamespace
 
     private var isRoot: Bool { path.isEmpty }
 
@@ -49,6 +50,7 @@ struct SourceBrowserView: View {
         }
         .refreshable {
             await refresh()
+            SoundEffects.play(.refresh)
         }
         .task(id: "\(ref)#\(path)") {
             await loadEntries()
@@ -93,7 +95,7 @@ struct SourceBrowserView: View {
                         .foregroundStyle(themeManager.textSecondary)
 
                     Text(message)
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(themeManager.textSecondary)
                         .multilineTextAlignment(.center)
 
@@ -101,7 +103,7 @@ struct SourceBrowserView: View {
                         Task { await loadEntries() }
                     } label: {
                         Text("source_browser_retry".localized)
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                             .foregroundStyle(themeAccent)
                             .padding(.horizontal, 18)
                             .padding(.vertical, 8)
@@ -115,7 +117,7 @@ struct SourceBrowserView: View {
             case .loaded(let entries):
                 if entries.isEmpty {
                     Text("source_browser_empty_dir".localized)
-                        .font(.system(size: 14))
+                        .font(.app(size: 14))
                         .foregroundStyle(themeManager.textSecondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
@@ -126,7 +128,7 @@ struct SourceBrowserView: View {
                                 .font(.system(size: 13))
                                 .foregroundStyle(themeManager.textSecondary)
                             TextField("source_browser_filter".localized, text: $filter)
-                                .font(.system(size: 14))
+                                .font(.app(size: 14))
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                         }
@@ -155,12 +157,12 @@ struct SourceBrowserView: View {
     @ViewBuilder
     private func entryRow(_ entry: SourceEntry) -> some View {
         if entry.isDirectory {
-            NavigationLink(destination: SourceBrowserView(path: entry.path, ref: ref)) {
-                entryLabel(entry)
+            NavigationLink(destination: SourceBrowserView(path: entry.path, ref: ref).materialZoomDestination(id: entry.path, in: zoomNamespace)) {
+                entryLabel(entry).materialZoomSource(id: entry.path, in: zoomNamespace)
             }
         } else {
-            NavigationLink(destination: SourceFileViewerView(path: entry.path, ref: ref)) {
-                entryLabel(entry)
+            NavigationLink(destination: SourceFileViewerView(path: entry.path, ref: ref).materialZoomDestination(id: entry.path, in: zoomNamespace)) {
+                entryLabel(entry).materialZoomSource(id: entry.path, in: zoomNamespace)
             }
         }
     }
@@ -173,7 +175,7 @@ struct SourceBrowserView: View {
                 .frame(width: 24)
 
             Text(entry.name)
-                .font(.system(size: 15))
+                .font(.app(size: 15))
                 .foregroundColor(themeManager.textPrimary)
                 .lineLimit(1)
                 .truncationMode(.middle)

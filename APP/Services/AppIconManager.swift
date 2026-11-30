@@ -1,5 +1,9 @@
 import UIKit
 
+extension Notification.Name {
+    static let appIconDidChange = Notification.Name("APP.appIconDidChange")
+}
+
 final class AppIconManager: NSObject {
     static let shared = AppIconManager()
 
@@ -17,6 +21,14 @@ final class AppIconManager: NSObject {
 
     var supportsAlternateIcons: Bool {
         UIApplication.shared.supportsAlternateIcons
+    }
+
+    private func postIconChangeNotice(_ iconName: String?) {
+        NotificationCenter.default.post(
+            name: .appIconDidChange,
+            object: nil,
+            userInfo: ["iconName": iconName ?? ""]
+        )
     }
 
     var isTrollStore: Bool {
@@ -62,12 +74,13 @@ final class AppIconManager: NSObject {
         let selector = NSSelectorFromString("_setAlternateIconName:completionHandler:")
         guard UIApplication.shared.responds(to: selector) else { return false }
 
-        let handler: @convention(block) (NSError?) -> Void = { error in
+        let handler: @convention(block) (NSError?) -> Void = { [weak self] error in
             DispatchQueue.main.async {
                 if let error = error {
                     completion?(false, error)
                 } else {
                     UserDefaults.standard.set(iconName, forKey: "APP.currentAlternateIconName")
+                    self?.postIconChangeNotice(iconName)
                     completion?(true, nil)
                 }
             }
@@ -127,6 +140,7 @@ final class AppIconManager: NSObject {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                     self.refreshIconCache()
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        self.postIconChangeNotice(iconName)
                         completion?(true, nil)
                     }
                 }

@@ -81,8 +81,6 @@ struct TabbarView: View {
 
     var body: some View {
         ZStack {
-            LiquidGlassBackdrop()
-                .environmentObject(themeManager)
             Group {
                 if #available(iOS 18.0, *) {
                     if usesFloatingTabBar {
@@ -108,7 +106,7 @@ struct TabbarView: View {
         }
         .onChange(of: selectedTab) { _, newValue in
             AnalyticsManager.shared.trackScreen(newValue.rawValue)
-            SoundEffects.play(.tick)
+            SoundEffects.play(.tab)
             updateTabBarAppearance()
         }
         .onChange(of: router.requested) { _, newValue in
@@ -186,10 +184,6 @@ struct TabbarView: View {
     private var floatingCardTabView: some View {
         GeometryReader { geo in
             ZStack(alignment: .bottom) {
-                LiquidGlassBackdrop()
-                    .environmentObject(themeManager)
-                    .ignoresSafeArea()
-
                 tabContent(for: selectedTab)
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         Color.clear
@@ -223,6 +217,12 @@ struct TabbarView: View {
         return min(config.horizontalPadding, roomForPadding / 2)
     }
 
+    private var glassShadowOpacity: Double { themeManager.glassStyle?.shadowOpacity ?? 0.18 }
+
+    private var glassShadowRadius: CGFloat { themeManager.glassStyle?.shadowRadius ?? 20 }
+
+    private var glassShadowOffsetY: CGFloat { themeManager.glassStyle?.shadowOffsetY ?? 8 }
+
     private var floatingTabBarContent: some View {
         let config = tabBarStyleManager.floatingConfig
         let tabHeight = config.height
@@ -237,15 +237,10 @@ struct TabbarView: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 10)
             .frame(height: tabHeight)
-            .liquidGlassSurface(cornerRadius: config.cornerRadius, clear: true)
-            .shadow(color: Color.black.opacity(0.18), radius: 20, x: 0, y: 8)
-            .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 3)
-            .overlay(
-                RoundedRectangle(cornerRadius: config.cornerRadius, style: .continuous)
-                    .stroke(Color.white.opacity(0.15), lineWidth: 0.5)
-            )
+            .liquidGlassSurface(cornerRadius: config.cornerRadius, live: true, interactive: true, showsRim: !themeManager.isDarkMode, flat: true)
 
             Button(action: {
+                if selectedTab == .search { SoundEffects.play(.tab) }
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .search
                 }
@@ -256,18 +251,21 @@ struct TabbarView: View {
                     if selectedTab == .search {
                         Circle()
                             .fill(themeManager.accentColor)
+                            .shadow(
+                                color: Color.black.opacity(glassShadowOpacity),
+                                radius: glassShadowRadius,
+                                y: glassShadowOffsetY
+                            )
                     } else {
                         Color.clear
-                            .liquidGlassCircle(clear: true)
+                            .liquidGlassCircle(live: true, interactive: true, showsRim: !themeManager.isDarkMode)
                     }
 
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: tabHeight * 0.42, weight: .semibold))
-                        .foregroundStyle(selectedTab == .search ? Color.white : Color.primary.opacity(0.7))
+                        .foregroundStyle(selectedTab == .search ? themeManager.onAccent : Color.primary.opacity(0.7))
                 }
                 .frame(width: tabHeight, height: tabHeight)
-                .shadow(color: Color.black.opacity(0.18), radius: 20, x: 0, y: 8)
-                .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 3)
             }
             .buttonStyle(PlainButtonStyle())
         }
@@ -275,6 +273,7 @@ struct TabbarView: View {
 
     private func tabButton(for tab: TabEnum, height: CGFloat) -> some View {
         Button(action: {
+            if selectedTab == tab { SoundEffects.play(.tab) }
             withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                 selectedTab = tab
             }
@@ -287,7 +286,7 @@ struct TabbarView: View {
                     .foregroundStyle(selectedTab == tab ? themeManager.accentColor : .secondary.opacity(0.7))
 
                 Text(tab.title)
-                    .font(.system(size: min(11, height * 0.2), weight: selectedTab == tab ? .semibold : .regular))
+                    .font(.app(size: min(11, height * 0.2), weight: selectedTab == tab ? .semibold : .regular))
                     .foregroundStyle(selectedTab == tab ? themeManager.accentColor : .secondary.opacity(0.7))
                     .offset(x: 1)
             }
@@ -307,7 +306,7 @@ struct TabbarView: View {
             appearance.backgroundImage = UIImage()
             UITabBar.appearance().isHidden = true
         } else {
-            if themeManager.liquidGlassEnabled || themeManager.useCustomBackground {
+            if themeManager.liquidGlassEnabled || themeManager.useCustomBackground || themeManager.glassStyle != nil {
                 appearance.configureWithTransparentBackground()
                 appearance.backgroundColor = .clear
                 appearance.shadowImage = UIImage()

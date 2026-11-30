@@ -323,11 +323,12 @@ struct SignView: SwiftUI.View {
             signActionView
             signingSessionStack
         }
+        .id(SigningPane.actions)
     }
 
     private var signedSection: some SwiftUI.View {
         historyCardView
-            .id(SigningPane.signed)
+            .id(SigningPane.history)
     }
 
     private var signingSetupStack: some SwiftUI.View {
@@ -355,8 +356,7 @@ struct SignView: SwiftUI.View {
             if selectedIPA != nil, profile != nil {
                 provisioningAuditCard
             }
-            optionsCardView
-            customizeCardView
+            configCardView
         }
     }
 
@@ -412,7 +412,7 @@ struct SignView: SwiftUI.View {
                     SigningPaneBar(
                         selection: $activePane,
                         counts: [
-                            .signed: historyStore.records.count,
+                            .history: historyStore.records.count,
                             .plugins: injections.count
                         ],
                         onSelect: { pane in
@@ -420,10 +420,11 @@ struct SignView: SwiftUI.View {
                                 switch pane {
                                 case .unsigned:
                                     proxy.scrollTo(Self.scrollTopAnchor, anchor: .top)
-                                case .plugins:
+                                case .plugins, .actions:
                                     proxy.scrollTo(pane, anchor: .top)
-                                case .signed:
+                                case .history:
                                     proxy.scrollTo(Self.scrollBottomAnchor, anchor: .bottom)
+                                    showHistory = true
                                 }
                             }
                         },
@@ -694,10 +695,10 @@ struct SignView: SwiftUI.View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text("sign_title".localized)
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.app(size: 18, weight: .bold))
                     .foregroundStyle(themeManager.textPrimary)
                 Text("sign_subtitle".localized)
-                    .font(.system(size: 10))
+                    .font(.app(size: 10))
                     .foregroundStyle(themeManager.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -725,7 +726,7 @@ struct SignView: SwiftUI.View {
             Text("\(value)")
                 .font(.system(size: 11, weight: .bold, design: .monospaced))
             Text(title)
-                .font(.system(size: 8.5))
+                .font(.app(size: 8.5))
         }
         .foregroundStyle(themeManager.textSecondary)
         .padding(.horizontal, 7)
@@ -768,19 +769,44 @@ struct SignView: SwiftUI.View {
             accent: accent,
             colorScheme: colorScheme,
             isCheckingRevocation: ocspChecking,
-            onAdd: { showIdentityImportMenu = true },
-            onShowDetail: { showCertificateDetail = true },
-            onShowEntitlements: { showEntitlements = true },
+            onAdd: {
+                SoundEffects.play(.pop)
+                showIdentityImportMenu = true
+            },
+            onShowDetail: {
+                SoundEffects.play(.tap)
+                showCertificateDetail = true
+            },
+            onShowEntitlements: {
+                SoundEffects.play(.tap)
+                showEntitlements = true
+            },
             onCheckRevocation: { checkRevocation() },
             onSelectCertificate: { item in
+                SoundEffects.play(.tick)
                 store.selectCertificate(item.id)
                 autoSelectProfileForCurrentIPA(preferredCertificate: item)
             },
-            onSelectProfile: { id in store.selectProfile(id) },
-            onImportCertificate: { showCertificateImporter = true },
-            onImportProfile: { showProfileImporter = true },
-            onDeleteCertificate: { if let certificate { store.deleteCertificate(certificate) } },
-            onDeleteProfile: { if let profile { store.deleteProfile(profile) } }
+            onSelectProfile: { id in
+                SoundEffects.play(.tick)
+                store.selectProfile(id)
+            },
+            onImportCertificate: {
+                SoundEffects.play(.pop)
+                showCertificateImporter = true
+            },
+            onImportProfile: {
+                SoundEffects.play(.pop)
+                showProfileImporter = true
+            },
+            onDeleteCertificate: {
+                SoundEffects.play(.swipe)
+                if let certificate { store.deleteCertificate(certificate) }
+            },
+            onDeleteProfile: {
+                SoundEffects.play(.swipe)
+                if let profile { store.deleteProfile(profile) }
+            }
         )
     }
 
@@ -794,6 +820,7 @@ struct SignView: SwiftUI.View {
         }
         let certificateURL = store.certificateURL(for: certificate)
         let profileURL = store.profileURL(for: profile)
+        SoundEffects.play(.scan)
         ocspChecking = true
         tasks.replace(key: "ocsp") { token in
             let result: (Int32, Date?, String?) = await withCheckedContinuation { continuation in
@@ -1199,14 +1226,14 @@ struct SignView: SwiftUI.View {
                     Spacer()
                     if provisioningAuditGapCount == 0 {
                         Label("sign_audit_all_good".localized, systemImage: "checkmark.circle.fill")
-                            .font(.system(size: 9, weight: .semibold))
+                            .font(.app(size: 9, weight: .semibold))
                             .foregroundStyle(.green)
                     } else {
                         Label(
                             String(format: "sign_audit_gaps".localized, provisioningAuditGapCount),
                             systemImage: "exclamationmark.triangle.fill"
                         )
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.app(size: 9, weight: .semibold))
                         .foregroundStyle(.orange)
                     }
                 }
@@ -1216,7 +1243,7 @@ struct SignView: SwiftUI.View {
                    (profile.provisionsAllDevices != true && !profile.isEnterprise),
                    !(profile.provisionedDevices ?? []).isEmpty {
                     Text("sign_audit_device_unknown".localized)
-                        .font(.system(size: 8.5))
+                        .font(.app(size: 8.5))
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1226,12 +1253,12 @@ struct SignView: SwiftUI.View {
                 }
 
                 Text("sign_audit_note".localized)
-                    .font(.system(size: 8.5))
+                    .font(.app(size: 8.5))
                     .foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text("sign_audit_engine_note".localized)
-                    .font(.system(size: 8.5))
+                    .font(.app(size: 8.5))
                     .foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1253,11 +1280,11 @@ struct SignView: SwiftUI.View {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 4) {
                         Text(entry.target.displayName)
-                            .font(.system(size: 10.5, weight: .semibold))
+                            .font(.app(size: 10.5, weight: .semibold))
                             .lineLimit(1)
                         if entry.usesIndependent {
                             Text("sign_audit_per_target".localized)
-                                .font(.system(size: 6.5, weight: .bold))
+                                .font(.app(size: 6.5, weight: .bold))
                                 .foregroundStyle(.cyan)
                                 .padding(.horizontal, 4)
                                 .padding(.vertical, 1)
@@ -1278,7 +1305,7 @@ struct SignView: SwiftUI.View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                     }
-                    .font(.system(size: 7.5))
+                    .font(.app(size: 7.5))
                     .foregroundStyle(entry.usesIndependent ? Color.cyan : Color.secondary)
                 }
 
@@ -1286,31 +1313,31 @@ struct SignView: SwiftUI.View {
 
                 if entry.teamMismatch {
                     Text("sign_audit_team_mismatch".localized)
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(.app(size: 8, weight: .semibold))
                         .foregroundStyle(.red)
                 } else if entry.profileExpired {
                     Text("sign_audit_profile_expired".localized)
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(.app(size: 8, weight: .semibold))
                         .foregroundStyle(.red)
                 } else if entry.deviceMismatch {
                     Text("sign_audit_device_mismatch".localized)
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(.app(size: 8, weight: .semibold))
                         .foregroundStyle(.red)
                 } else if entry.unknown {
                     Text("sign_audit_unknown".localized)
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(.app(size: 8, weight: .semibold))
                         .foregroundStyle(themeManager.textSecondary)
                 } else if !entry.covered {
                     Text("sign_audit_profile_not_covering".localized)
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(.app(size: 8, weight: .semibold))
                         .foregroundStyle(.red)
                 } else if entry.hasGap {
                     Text(String(format: "sign_audit_missing_count".localized, entry.gapCount))
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(.app(size: 8, weight: .semibold))
                         .foregroundStyle(.orange)
                 } else {
                     Text("sign_audit_no_gap".localized)
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(.app(size: 8, weight: .semibold))
                         .foregroundStyle(.green)
                 }
             }
@@ -1337,7 +1364,7 @@ struct SignView: SwiftUI.View {
     private func auditGapLine(_ title: String, _ values: [String]) -> some SwiftUI.View {
         HStack(alignment: .top, spacing: 4) {
             Text(title)
-                .font(.system(size: 7.5, weight: .bold))
+                .font(.app(size: 7.5, weight: .bold))
                 .foregroundStyle(.orange)
                 .frame(width: 70, alignment: .leading)
             Text(values.joined(separator: ", "))
@@ -1374,7 +1401,7 @@ struct SignView: SwiftUI.View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.orange)
                             Text(String(format: "sign_preflight_extensions_missing".localized, uncoveredExtensionTargets.count))
-                                .font(.system(size: 9))
+                                .font(.app(size: 9))
                                 .foregroundStyle(.orange)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -1394,7 +1421,7 @@ struct SignView: SwiftUI.View {
                                 Image(systemName: "wand.and.stars")
                                     .font(.system(size: 9))
                                 Text(String(format: "sign_use_profile_id".localized, profile.bundleIDPattern))
-                                    .font(.system(size: 9, weight: .semibold))
+                                    .font(.app(size: 9, weight: .semibold))
                                     .multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 0)
@@ -1436,7 +1463,7 @@ struct SignView: SwiftUI.View {
     private func preflightChip(_ title: String, _ value: String, color: Color) -> some SwiftUI.View {
         HStack(spacing: 3) {
             Text(title)
-                .font(.system(size: 8))
+                .font(.app(size: 8))
                 .foregroundStyle(themeManager.textSecondary)
             Text(value)
                 .font(.system(size: 8.5, weight: .semibold, design: .monospaced))
@@ -1468,6 +1495,7 @@ struct SignView: SwiftUI.View {
             isRunning: session.isRunning,
             hint: hintText,
             accent: accent,
+            autoInstall: $autoInstallAfterSign,
             onTap: {
                 if canSign {
                     startSigning()
@@ -1483,7 +1511,10 @@ struct SignView: SwiftUI.View {
             records: historyStore.records,
             accent: accent,
             colorScheme: colorScheme,
-            onOpen: { showHistory = true }
+            onOpen: {
+                SoundEffects.play(.pop)
+                showHistory = true
+            }
         )
     }
 
@@ -1507,21 +1538,24 @@ struct SignView: SwiftUI.View {
         )
     }
 
-    private var optionsCardView: some SwiftUI.View {
-        SigningOptionsCard(
+    private var configCardView: some SwiftUI.View {
+        SigningConfigCard(
             bundleID: $bundleID,
             displayName: $displayName,
             version: $version,
+            customization: $customization,
             removeProvision: $removeProvision,
             removeWatchApp: $removeWatchApp,
             removeUncoveredExtensions: $removeUncoveredExtensions,
             useTargetProfiles: $useTargetProfiles,
-            autoInstallAfterSign: $autoInstallAfterSign,
             isolateKeychain: $isolateKeychain,
             dropUnsignableEntitlements: $dropUnsignableEntitlements,
             removeICloudEntitlements: $removeICloudEntitlements,
             keepGetTaskAllow: $keepGetTaskAllow,
             increasedMemoryLimit: $increasedMemoryLimit,
+            originalBundleID: selectedIPA?.bundleIdentifier ?? "",
+            originalDisplayName: selectedIPA?.displayName ?? "",
+            originalVersion: selectedIPA?.version ?? "",
             targets: targets,
             hasProfile: profile != nil,
             extensionIDOverrideActive: extensionIDOverrideActive,
@@ -1537,15 +1571,7 @@ struct SignView: SwiftUI.View {
             onShowExtensionCredentials: { showExtensionCredentials = true },
             onShowDeviceSheet: { showDeviceSheet = true },
             onShowEntitlements: { showEntitlements = true },
-            onFillCertificateID: { fillCertificateIDFromProfile() }
-        )
-    }
-
-    private var customizeCardView: some SwiftUI.View {
-        SigningCustomizeCard(
-            customization: $customization,
-            accent: accent,
-            colorScheme: colorScheme,
+            onFillCertificateID: { fillCertificateIDFromProfile() },
             onPickIconFromFiles: { showIconImporter = true }
         )
     }
@@ -1557,7 +1583,7 @@ struct SignView: SwiftUI.View {
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(.orange)
                 Text("sign_preflight_title".localized)
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.app(size: 12, weight: .bold))
                 Spacer()
                 Text("\(preflightOKCount)/5")
                     .font(.system(size: 9, weight: .bold, design: .monospaced))
@@ -1576,7 +1602,7 @@ struct SignView: SwiftUI.View {
                         Image(systemName: "wand.and.stars")
                             .font(.system(size: 9, weight: .bold))
                         Text(fix.title)
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.app(size: 10, weight: .semibold))
                     }
                     .foregroundStyle(accent)
                     .padding(.horizontal, 9)
@@ -1614,7 +1640,7 @@ struct SignView: SwiftUI.View {
                 .font(.system(size: 9))
                 .foregroundStyle(ok ? .green : .red)
             Text(text)
-                .font(.system(size: 10))
+                .font(.app(size: 10))
                 .foregroundStyle(ok ? .secondary : .primary)
             Spacer(minLength: 0)
         }
@@ -1671,7 +1697,7 @@ struct SignView: SwiftUI.View {
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(themeManager.textSecondary)
                 Text(title)
-                    .font(.system(size: 10.5, weight: .bold))
+                    .font(.app(size: 10.5, weight: .bold))
                     .tracking(0.55)
                     .textCase(.uppercase)
                     .foregroundStyle(themeManager.textSecondary)
@@ -1726,17 +1752,17 @@ struct SignView: SwiftUI.View {
                     )
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                         .foregroundStyle(themeManager.textPrimary)
                     Text(hint)
-                        .font(.system(size: 9))
+                        .font(.app(size: 9))
                         .foregroundStyle(themeManager.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
                 Text(actionTitle)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.app(size: 10, weight: .semibold))
                     .foregroundStyle(accent)
             }
             .padding(10)

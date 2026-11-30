@@ -731,6 +731,7 @@ final class SigningSession: ObservableObject {
     @Published private(set) var phase: SigningPhase = .idle
     @Published private(set) var outcome: SigningOutcome = .idle
     @Published private(set) var progress: Double = 0
+    @Published private(set) var progressSamples: [Double] = []
     @Published private(set) var lines: [DecryptLogLine] = []
     @Published private(set) var elapsed: TimeInterval = 0
     @Published private(set) var isRunning = false
@@ -747,13 +748,14 @@ final class SigningSession: ObservableObject {
     private var islandTitle = ""
     private var islandPercent = -1
     private var islandPhase = ""
+    private var lastRecordedProgress: Double = -1
 
     var isActive: Bool {
         phase != .idle || !lines.isEmpty
     }
 
     func start(_ taskRequest: SigningIPTask) {
-        SoundEffects.play(.press)
+        SoundEffects.play(.charge)
         reset()
         isRunning = true
         isExpanded = true
@@ -803,6 +805,14 @@ final class SigningSession: ObservableObject {
         if let phase = update.phase { self.phase = phase }
         if let progress = update.progress {
             self.progress = max(self.progress, min(1, progress))
+            if self.progress - lastRecordedProgress >= 0.01
+                || (self.progress >= 0.999 && lastRecordedProgress < 0.999) {
+                progressSamples.append(self.progress)
+                if progressSamples.count > 180 {
+                    progressSamples.removeFirst(progressSamples.count - 180)
+                }
+                lastRecordedProgress = self.progress
+            }
         }
         if let text = update.text {
             append(text, level: update.level)
@@ -835,7 +845,7 @@ final class SigningSession: ObservableObject {
         }
         let key = islandKey
         if let output, !cancelled {
-            SoundEffects.play(.success)
+            SoundEffects.play(.chime)
             phase = .completed
             progress = 1
             outcome = .completed
@@ -854,7 +864,7 @@ final class SigningSession: ObservableObject {
             } else {
                 outcome = .failed
             }
-            SoundEffects.play(cancelled ? .fall : .error)
+            SoundEffects.play(cancelled ? .fall : .alert)
             append("failed  \(message)", level: .failure)
             if let key {
                 IslandActivityManager.shared.fail(
@@ -889,6 +899,8 @@ final class SigningSession: ObservableObject {
         phase = .idle
         outcome = .idle
         progress = 0
+        progressSamples.removeAll()
+        lastRecordedProgress = -1
         lines.removeAll()
         elapsed = 0
         isRunning = false

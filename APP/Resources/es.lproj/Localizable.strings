@@ -597,6 +597,13 @@
 "sign_profile_section" = "Perfil";
 "sign_ipa_section" = "IPA a firmar";
 "sign_options_section" = "Opciones de firma";
+
+"sign_config_section" = "Configuración de firma";
+"sign_config_group_signing" = "Firma";
+"sign_config_group_entitlements" = "Permisos";
+"sign_config_group_advanced" = "Opciones avanzadas";
+"sign_ent_tuning" = "Ajuste de permisos";
+"sign_config_advanced_hint" = "Estas acciones eliminan archivos del paquete. Déjalas desactivadas salvo que sea necesario.";
 "sign_select" = "Seleccionar";
 "sign_import_cert" = "Importar el .p12";
 "sign_import_profile" = "Importar perfil";
@@ -1214,9 +1221,10 @@
 "zip_err_zip32_overflow" = "El IPA supera el límite de 4 GB de ZIP32";
 
 /* Signing panes */
-"sign_pane_unsigned" = "Sin firmar";
-"sign_pane_signed" = "Firmado";
+"sign_pane_unsigned" = "Pendiente";
 "sign_pane_plugins" = "Plugins";
+"sign_pane_actions" = "Firmar";
+"sign_pane_history" = "Historial";
 
 /* Signing app customization */
 "sign_customize_section" = "Personalización";
@@ -1248,3 +1256,115 @@
 
 /* Signing device UDID */
 "sign_device_invalid" = "Formato de UDID no válido. Usa 8 + 16 dígitos hexadecimales, p. ej. 00008110-001A2B3C4D5E6F70.";
+
+/* Update asset fallback */
+"update_asset_unavailable" = "No se pudo obtener la URL de descarga. Comprueba la red o la VPN e inténtalo de nuevo.";
+
+"theme_glass_frosted" = "Vidrio esmerilado";
+"theme_glass_glossy" = "Vidrio brillante";
+"theme_glass_water" = "Vidrio de agua";
+"theme_glass_clear" = "Vidrio transparente";
+
+"theme_preset_macchiato" = "Macchiato caramelo";
+"theme_preset_mocha" = "Mocha";
+"theme_preset_nord" = "Nord";
+"theme_preset_dracula" = "Drácula";
+"theme_preset_solarized" = "Solarized";
+"theme_preset_github" = "GitHub";
+"theme_preset_material" = "Material oscuro";
+"theme_preset_shaded_purple" = "Morado sombreado";
+"theme_preset_black_hole" = "Agujero negro";
+"theme_preset_chrome" = "Chrome";
+"theme_preset_ocean" = "Océano";
+"theme_preset_sunset" = "Atardecer";
+"theme_preset_forest" = "Bosque";
+"theme_preset_sakura" = "Sakura";
+"theme_preset_cyber" = "Cyber";
+"theme_preset_coffee" = "Café";
+"theme_preset_mint" = "Menta";
+"theme_preset_aurora" = "Aurora";
+"theme_preset_graphite" = "Grafito";
+"theme_preset_neon" = "Neón";
+"theme_preset_vaporwave" = "Vaporwave";
+"theme_preset_retro" = "Retro";
+"theme_preset_matrix" = "Matrix";
+"theme_preset_lava" = "Lava";
+"theme_preset_ice" = "Hielo";
+"theme_preset_lavender" = "Lavanda";
+"theme_preset_rose_gold" = "Oro rosa";
+"theme_preset_emerald" = "Esmeralda";
+"theme_preset_midnight" = "Medianoche";
+"theme_preset_candy" = "Candy";
+"theme_preset_paper" = "Papel";
+
+"theme_group_glass" = "Vidrios";
+"theme_group_classic" = "Paletas clásicas";
+"theme_group_colorful" = "Temas de color";
+"theme_expand_more" = "Mostrar %d más";
+"theme_collapse_all" = "Contraer";
+"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
+"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
+"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_clear_sub" = "Pure clear · no tint";
+"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
+"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
+"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
+"theme_preset_dracula_sub" = "Dark purple · classic";
+"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
+"theme_preset_github_sub" = "Minimal mono · developer";
+"theme_preset_material_sub" = "Deep purple · layered";
+"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
+"theme_preset_amoled_sub" = "Pure black · power saving";
+"theme_preset_chrome_sub" = "Google blue · clean";
+"theme_preset_ocean_sub" = "Deep ocean · fresh";
+"theme_preset_sunset_sub" = "Warm sunset · cozy";
+"theme_preset_forest_sub" = "Forest green · natural";
+"theme_preset_sakura_sub" = "Pink blossom · gentle";
+"theme_preset_cyber_sub" = "Cyber purple · futuristic";
+"theme_preset_coffee_sub" = "Coffee brown · mellow";
+"theme_preset_mint_sub" = "Mint green · fresh";
+"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
+"theme_preset_graphite_sub" = "Graphite grey · neutral";
+"theme_preset_neon_sub" = "Neon purple · vivid";
+"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
+"theme_preset_retro_sub" = "Retro orange · nostalgic";
+"theme_preset_matrix_sub" = "Matrix green · hacker";
+"theme_preset_lava_sub" = "Lava red · intense";
+"theme_preset_ice_sub" = "Ice blue · crisp";
+"theme_preset_lavender_sub" = "Lavender · delicate";
+"theme_preset_rosegold_sub" = "Rose gold · elegant";
+"theme_preset_emerald_sub" = "Emerald · noble";
+"theme_preset_midnight_sub" = "Midnight blue · deep";
+"theme_preset_candy_sub" = "Candy pink · sweet";
+"theme_preset_paper_sub" = "Paper beige · reading";
+
+"sound_settings" = "Opciones de sonido";
+
+"sound_tab_switch" = "Sonido al cambiar de pestaña";
+
+"font" = "Fuente";
+"font_settings" = "Fuentes";
+"font_global_title" = "Fuente global";
+"font_sample_short" = "Aa Bb Cc 0123";
+"font_sample_long" = "Tipografía, ritmo y claridad.";
+"font_sample_secondary" = "El veloz murciélago hindú comía feliz cardillo y kiwi.";
+"font_hint" = "La fuente global se aplica al texto de la app. Los iconos y el código no cambian. Algunas fuentes están incluidas; las fuentes del sistema ausentes se sustituyen por una equivalente incluida.";
+"font_system" = "Fuente del sistema";
+"font_yahei" = "Microsoft YaHei";
+"font_kaiti" = "Kaiti";
+"font_youyuan" = "YouYuan";
+"font_fallback" = "Sustituta";
+
+"font_songti" = "Songti";
+"font_weibei" = "Weibei";
+"font_wawati" = "Wawati";
+"font_libian" = "Libian";
+
+"sound_mode" = "Modo de sonido";
+
+"sound_mode_crisp" = "Nítido";
+
+"sound_mode_soft" = "Suave";
+
+"sound_mode_mechanical" = "Mecánico";
+"font_heiti" = "Heiti";

@@ -48,7 +48,7 @@ struct PurchasedView: View {
                 .foregroundColor(themeManager.textSecondary)
 
             TextField("purchased_search_placeholder".localized, text: $query)
-                .font(.body)
+                .font(.app(.body))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
@@ -67,10 +67,7 @@ struct PurchasedView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: 12)
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 6)
@@ -105,7 +102,10 @@ struct PurchasedView: View {
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
                     .scrollDismissesKeyboard(.immediately)
-                    .refreshable { await load(account, force: true) }
+                    .refreshable {
+                        await load(account, force: true)
+                        SoundEffects.play(.refresh)
+                    }
                 }
             }
         }
@@ -122,10 +122,10 @@ struct PurchasedView: View {
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(app.name).font(.body).lineLimit(1)
-                Text(app.bundleID).font(.caption).foregroundColor(themeManager.textSecondary).lineLimit(1)
+                Text(app.name).font(.app(.body)).lineLimit(1)
+                Text(app.bundleID).font(.app(.caption)).foregroundColor(themeManager.textSecondary).lineLimit(1)
                 if !app.version.isEmpty {
-                    Text("v\(app.version)").font(.caption2).foregroundColor(themeManager.textSecondary)
+                    Text("v\(app.version)").font(.app(.caption2)).foregroundColor(themeManager.textSecondary)
                 }
             }
 
@@ -140,7 +140,7 @@ struct PurchasedView: View {
                     download(app)
                 } label: {
                     Text("download".localized)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 6)
@@ -257,6 +257,7 @@ struct PurchasedView: View {
             versionId: nil
         )
         if let request = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == downloadId }) {
+            SoundEffects.play(.charge)
             UnifiedDownloadManager.shared.startDownload(for: request)
         }
     }

@@ -47,17 +47,17 @@ struct LanguageSettingsView: View {
         }) {
             HStack(spacing: 12) {
                 Text(language.flag)
-                    .font(.system(size: 20))
+                    .font(.app(size: 20))
                     .frame(width: 32, height: 32)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(language.nativeName)
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.app(size: 16, weight: .medium))
                         .foregroundColor(themeManager.textPrimary)
 
                     if language != .system {
                         Text(language.displayName)
-                            .font(.system(size: 13))
+                            .font(.app(size: 13))
                             .foregroundColor(themeManager.textSecondary)
                     }
                 }

@@ -134,6 +134,9 @@ final class WebState: NSObject {
         webView.isHidden = false
         webView.configuration.userContentController.removeScriptMessageHandler(forName: AdBlockController.messageHandlerName)
         webView.configuration.userContentController.add(self, name: AdBlockController.messageHandlerName)
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: TFIconFallback.handlerName)
+        webView.configuration.userContentController.add(TFIconFallback.shared, name: TFIconFallback.handlerName)
+        TFIconFallback.shared.attach(to: webView)
         url = webView.url
         title = webView.title
         startObserving()
@@ -207,6 +210,7 @@ final class WebState: NSObject {
         webView.navigationDelegate = nil
         webView.stopLoading()
         webView.configuration.userContentController.removeScriptMessageHandler(forName: AdBlockController.messageHandlerName)
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: TFIconFallback.handlerName)
     }
 
     private func startObserving() {

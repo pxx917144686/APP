@@ -6,7 +6,7 @@ struct AppStoreButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 13, weight: .semibold))
+            .font(.app(size: 13, weight: .semibold))
             .foregroundColor(themeManager.accentColor)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
@@ -23,7 +23,7 @@ struct AppStoreButtonStyle: ButtonStyle {
 struct AppStoreOrangeButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 13, weight: .semibold))
+            .font(.app(size: 13, weight: .semibold))
             .foregroundColor(.orange)
             .lineLimit(1)
             .frame(width: 78, height: 32)
@@ -48,7 +48,7 @@ struct AppStoreProgressButtonStyle: View {
                 .frame(width: 13, height: 13)
 
             Text("purchasing".localized)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundColor(themeManager.accentColor)
                 .lineLimit(1)
         }
@@ -69,7 +69,7 @@ struct AppStoreOwnedButtonStyle: View {
             Image(systemName: "checkmark")
                 .font(.system(size: 10, weight: .bold))
             Text("purchased".localized)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .lineLimit(1)
         }
         .foregroundColor(themeManager.textSecondary)

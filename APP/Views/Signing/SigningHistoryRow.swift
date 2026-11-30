@@ -33,7 +33,7 @@ struct SigningHistoryRow: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(options.record.displayName)
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.app(size: 12, weight: .semibold))
                                 .lineLimit(1)
                             Text(options.record.bundleId.isEmpty ? options.record.outputName : options.record.bundleId)
                                 .font(.system(size: 9, design: .monospaced))
@@ -46,7 +46,7 @@ struct SigningHistoryRow: View {
 
                         if options.hasRetainedSource {
                             Text("sign_history_source_ready".localized)
-                                .font(.system(size: 7.5, weight: .semibold))
+                                .font(.app(size: 7.5, weight: .semibold))
                                 .foregroundStyle(.green)
                         }
                         if options.isAvailable {
@@ -55,7 +55,7 @@ struct SigningHistoryRow: View {
                                 .foregroundStyle(.tertiary)
                         } else {
                             Text("sign_history_file_missing".localized)
-                                .font(.system(size: 8, weight: .semibold))
+                                .font(.app(size: 8, weight: .semibold))
                                 .foregroundStyle(.red)
                         }
                     }
@@ -79,10 +79,13 @@ struct SigningHistoryRow: View {
                 }
             }
             .padding(10)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(options.isMultiSelecting && options.isSelected ? AnyShapeStyle(options.accentColor.opacity(0.12)) : AnyShapeStyle(.ultraThinMaterial))
-            )
+            .themedGlassCard(cornerRadius: 12, shadow: false)
+            .overlay {
+                if options.isMultiSelecting && options.isSelected {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(options.accentColor.opacity(0.12))
+                }
+            }
             .overlay(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(

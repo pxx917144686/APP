@@ -26,17 +26,12 @@ final class SigningHistoryStore: ObservableObject {
 
     private let signedDirectory: URL
     private let sourcesDirectory: URL
-    private let store: VersionedStore<[SigningHistoryRecord]>
 
     private init() {
         let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let signingDirectory = documents.appendingPathComponent("Signing", isDirectory: true)
         signedDirectory = SigningStore.shared.signedOutputDirectory
         sourcesDirectory = signingDirectory.appendingPathComponent("RefreshSources", isDirectory: true)
-        store = VersionedStore(
-            fileURL: signingDirectory.appendingPathComponent("history.json"),
-            currentVersion: 1
-        )
         try? FileManager.default.createDirectory(at: sourcesDirectory, withIntermediateDirectories: true)
         load()
     }
@@ -159,9 +154,37 @@ final class SigningHistoryStore: ObservableObject {
         }
     }
 
+    private struct LegacyEnvelope: Decodable {
+        let schemaVersion: Int?
+        let payload: [SigningHistoryRecord]
+    }
+
+    private static func decodeLegacy(_ data: Data) -> [SigningHistoryRecord]? {
+        let decoder = JSONDecoder()
+        if let envelope = try? decoder.decode(LegacyEnvelope.self, from: data) {
+            return envelope.payload
+        }
+        return try? decoder.decode([SigningHistoryRecord].self, from: data)
+    }
+
     private func load() {
         var loaded: [SigningHistoryRecord] = []
-        if let decoded = store.load() {
+        if SigningDatabase.isEmpty(collection: "history"),
+           let legacy = SigningDatabase.legacyJSON(
+               named: "history.json",
+               in: signedDirectory.deletingLastPathComponent()
+           ),
+           let decoded = Self.decodeLegacy(legacy) {
+            loaded = decoded
+            save()
+            SigningDatabase.markMigrated(
+                filename: "history.json",
+                in: signedDirectory.deletingLastPathComponent()
+            )
+        } else if let decoded = SigningDatabase.load(
+            SigningHistoryRecord.self,
+            collection: "history"
+        ) {
             loaded = decoded
         }
 
@@ -200,6 +223,11 @@ final class SigningHistoryStore: ObservableObject {
     }
 
     private func save() {
-        store.save(records)
+        SigningDatabase.save(
+            records,
+            collection: "history",
+            key: { $0.id.uuidString },
+            sort: { $0.date.timeIntervalSinceReferenceDate }
+        )
     }
 }

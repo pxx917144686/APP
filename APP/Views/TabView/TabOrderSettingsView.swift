@@ -16,11 +16,11 @@ struct TabOrderSettingsView: View {
 
                         VStack(alignment: .leading, spacing: 1) {
                             Text(tab.title)
-                                .font(.system(size: 16))
+                                .font(.app(size: 16))
 
                             if tab == .search {
                                 Text("tab_order_search_hint".localized)
-                                    .font(.system(size: 11))
+                                    .font(.app(size: 11))
                                     .foregroundStyle(themeManager.textSecondary)
                             }
                         }

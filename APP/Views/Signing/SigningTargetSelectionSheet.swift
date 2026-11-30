@@ -32,7 +32,7 @@ struct SigningTargetSelectionSheet: View {
                             .foregroundStyle(themeManager.accentColor)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("sign_target_title".localized)
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.app(size: 13, weight: .semibold))
                             Text(String(format: "sign_target_selected_count".localized, selected.count, targets.count))
                                 .font(.system(size: 10, design: .monospaced))
                                 .foregroundStyle(themeManager.textSecondary)
@@ -46,7 +46,7 @@ struct SigningTargetSelectionSheet: View {
                             selected = Set(targets.map(\.id)).union(["."])
                         } label: {
                             Label("sign_target_select_all".localized, systemImage: "checkmark.circle")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.app(size: 12, weight: .semibold))
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(themeManager.accentColor)
@@ -55,7 +55,7 @@ struct SigningTargetSelectionSheet: View {
                             selected = ["."]
                         } label: {
                             Label("sign_target_main_only".localized, systemImage: "app")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.app(size: 12, weight: .semibold))
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(themeManager.textSecondary)
@@ -64,7 +64,7 @@ struct SigningTargetSelectionSheet: View {
 
                 if targets.isEmpty {
                     Text("sign_target_empty".localized)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(themeManager.textSecondary)
                         .padding(.vertical, 8)
                 } else {
@@ -78,7 +78,7 @@ struct SigningTargetSelectionSheet: View {
                                 Image(systemName: group.kind.icon)
                                     .font(.system(size: 10))
                                 Text(group.kind.title)
-                                    .font(.system(size: 11, weight: .semibold))
+                                    .font(.app(size: 11, weight: .semibold))
                             }
                             .foregroundStyle(themeManager.textSecondary)
                         }
@@ -87,15 +87,15 @@ struct SigningTargetSelectionSheet: View {
 
                 Section {
                     Text("sign_target_hint".localized)
-                        .font(.system(size: 10))
+                        .font(.app(size: 10))
                         .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("sign_target_profile_note".localized)
-                        .font(.system(size: 9))
+                        .font(.app(size: 9))
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("sign_target_appgroup_note".localized)
-                        .font(.system(size: 9))
+                        .font(.app(size: 9))
                         .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -106,7 +106,7 @@ struct SigningTargetSelectionSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("done".localized) { dismiss() }
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                 }
             }
         }
@@ -134,7 +134,7 @@ struct SigningTargetSelectionSheet: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(target.displayName)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                         .foregroundStyle(themeManager.textPrimary)
                         .lineLimit(1)
                     Text(target.bundleIdentifier.isEmpty ? target.bundlePath : target.bundleIdentifier)
@@ -212,7 +212,7 @@ struct SigningTargetSelectionSheet: View {
                     .foregroundStyle(.red)
             }
         }
-        .font(.system(size: 7.5, weight: .semibold))
+        .font(.app(size: 7.5, weight: .semibold))
     }
 
     private func appGroups(for target: SigningTarget) -> [String] {

@@ -1,14 +1,39 @@
 import SwiftUI
 import UIKit
 
+private final class HexColorCache: @unchecked Sendable {
+    private var storage: [String: Color] = [:]
+    private let lock = NSLock()
+
+    func color(for key: String) -> Color? {
+        lock.lock()
+        defer { lock.unlock() }
+        return storage[key]
+    }
+
+    func store(_ color: Color, for key: String) {
+        lock.lock()
+        storage[key] = color
+        lock.unlock()
+    }
+}
+
 extension Color {
+    private static let hexCache = HexColorCache()
+
     @MainActor
     static func adaptive(light: Color, dark: Color) -> Color {
         ThemeManager.shared.isDarkMode ? dark : light
     }
 
     init(hex: String) {
-        let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        let key = hex.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        if let cached = Color.hexCache.color(for: key) {
+            self = cached
+            return
+        }
+
+        let hex = key.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
         var int: UInt64 = 0
         Scanner(string: hex).scanHexInt64(&int)
         let a, r, g, b: UInt64
@@ -22,14 +47,32 @@ extension Color {
         default:
             (a, r, g, b) = (255, 0, 0, 255)
         }
-        self.init(
+        let color = Color(
             .sRGB,
             red: Double(r) / 255,
             green: Double(g) / 255,
             blue: Double(b) / 255,
             opacity: Double(a) / 255
         )
+        Color.hexCache.store(color, for: key)
+        self = color
     }
+
+    var relativeLuminance: Double {
+        let uic = UIColor(self)
+        var r: CGFloat = 0
+        var g: CGFloat = 0
+        var b: CGFloat = 0
+        var a: CGFloat = 0
+        guard uic.getRed(&r, green: &g, blue: &b, alpha: &a) else { return 0.5 }
+
+        func linear(_ c: CGFloat) -> Double {
+            c <= 0.04045 ? Double(c / 12.92) : pow((Double(c) + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+    }
+
+    var isLight: Bool { relativeLuminance > 0.45 }
 
     func toHex() -> String {
         let uic = UIColor(self)

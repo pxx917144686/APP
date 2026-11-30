@@ -597,6 +597,13 @@
 "sign_profile_section" = "Profil";
 "sign_ipa_section" = "IPA k podepsání";
 "sign_options_section" = "Možnosti podepisování";
+
+"sign_config_section" = "Nastavení podpisu";
+"sign_config_group_signing" = "Podpis";
+"sign_config_group_entitlements" = "Oprávnění";
+"sign_config_group_advanced" = "Pokročilé";
+"sign_ent_tuning" = "Ladění oprávnění";
+"sign_config_advanced_hint" = "Tyto akce odstraňují soubory z balíčku. Nechte vypnuté, pokud to není nutné.";
 "sign_select" = "Vybrat";
 "sign_import_cert" = "Importovat .p12";
 "sign_import_profile" = "Importovat profil";
@@ -1214,9 +1221,10 @@
 "zip_err_zip32_overflow" = "IPA překračuje limit ZIP32 (4 GB)";
 
 /* Signing panes */
-"sign_pane_unsigned" = "Nepodepsané";
-"sign_pane_signed" = "Podepsané";
+"sign_pane_unsigned" = "Čeká na podpis";
 "sign_pane_plugins" = "Pluginy";
+"sign_pane_actions" = "Podepsat";
+"sign_pane_history" = "Historie";
 
 /* Signing app customization */
 "sign_customize_section" = "Přizpůsobení aplikace";
@@ -1248,3 +1256,115 @@
 
 /* Signing device UDID */
 "sign_device_invalid" = "Neplatný formát UDID. Použijte 8 + 16 hexadecimálních znaků, např. 00008110-001A2B3C4D5E6F70.";
+
+/* Update asset fallback */
+"update_asset_unavailable" = "Adresu ke stažení nelze získat. Zkontrolujte síť nebo VPN a zkuste to znovu.";
+
+"theme_glass_frosted" = "Matové sklo";
+"theme_glass_glossy" = "Lesklé sklo";
+"theme_glass_water" = "Vodní sklo";
+"theme_glass_clear" = "Čiré sklo";
+
+"theme_preset_macchiato" = "Macchiato";
+"theme_preset_mocha" = "Mocha";
+"theme_preset_nord" = "Nord";
+"theme_preset_dracula" = "Dracula";
+"theme_preset_solarized" = "Solarized";
+"theme_preset_github" = "GitHub";
+"theme_preset_material" = "Material Dark";
+"theme_preset_shaded_purple" = "Shaded Purple";
+"theme_preset_black_hole" = "Black Hole";
+"theme_preset_chrome" = "Chrome";
+"theme_preset_ocean" = "Ocean";
+"theme_preset_sunset" = "Sunset";
+"theme_preset_forest" = "Forest";
+"theme_preset_sakura" = "Sakura";
+"theme_preset_cyber" = "Cyber";
+"theme_preset_coffee" = "Coffee";
+"theme_preset_mint" = "Mint";
+"theme_preset_aurora" = "Aurora";
+"theme_preset_graphite" = "Graphite";
+"theme_preset_neon" = "Neon";
+"theme_preset_vaporwave" = "Vaporwave";
+"theme_preset_retro" = "Retro";
+"theme_preset_matrix" = "Matrix";
+"theme_preset_lava" = "Lava";
+"theme_preset_ice" = "Ice";
+"theme_preset_lavender" = "Lavender";
+"theme_preset_rose_gold" = "Rose Gold";
+"theme_preset_emerald" = "Emerald";
+"theme_preset_midnight" = "Midnight";
+"theme_preset_candy" = "Candy";
+"theme_preset_paper" = "Paper";
+
+"theme_group_glass" = "Glass finishes";
+"theme_group_classic" = "Classic palettes";
+"theme_group_colorful" = "Color themes";
+"theme_expand_more" = "Show %d more";
+"theme_collapse_all" = "Show less";
+"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
+"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
+"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_clear_sub" = "Pure clear · no tint";
+"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
+"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
+"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
+"theme_preset_dracula_sub" = "Dark purple · classic";
+"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
+"theme_preset_github_sub" = "Minimal mono · developer";
+"theme_preset_material_sub" = "Deep purple · layered";
+"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
+"theme_preset_amoled_sub" = "Pure black · power saving";
+"theme_preset_chrome_sub" = "Google blue · clean";
+"theme_preset_ocean_sub" = "Deep ocean · fresh";
+"theme_preset_sunset_sub" = "Warm sunset · cozy";
+"theme_preset_forest_sub" = "Forest green · natural";
+"theme_preset_sakura_sub" = "Pink blossom · gentle";
+"theme_preset_cyber_sub" = "Cyber purple · futuristic";
+"theme_preset_coffee_sub" = "Coffee brown · mellow";
+"theme_preset_mint_sub" = "Mint green · fresh";
+"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
+"theme_preset_graphite_sub" = "Graphite grey · neutral";
+"theme_preset_neon_sub" = "Neon purple · vivid";
+"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
+"theme_preset_retro_sub" = "Retro orange · nostalgic";
+"theme_preset_matrix_sub" = "Matrix green · hacker";
+"theme_preset_lava_sub" = "Lava red · intense";
+"theme_preset_ice_sub" = "Ice blue · crisp";
+"theme_preset_lavender_sub" = "Lavender · delicate";
+"theme_preset_rosegold_sub" = "Rose gold · elegant";
+"theme_preset_emerald_sub" = "Emerald · noble";
+"theme_preset_midnight_sub" = "Midnight blue · deep";
+"theme_preset_candy_sub" = "Candy pink · sweet";
+"theme_preset_paper_sub" = "Paper beige · reading";
+
+"sound_settings" = "Možnosti zvuku";
+
+"sound_tab_switch" = "Zvuk přepnutí karty";
+
+"font" = "Font";
+"font_settings" = "Fonts";
+"font_global_title" = "Global Font";
+"font_sample_short" = "Aa Bb Cc 0123";
+"font_sample_long" = "Typeface, rhythm and clarity.";
+"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
+"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
+"font_system" = "System Default";
+"font_yahei" = "Microsoft YaHei";
+"font_kaiti" = "Kaiti";
+"font_youyuan" = "YouYuan";
+"font_fallback" = "Substitute";
+
+"font_songti" = "Songti";
+"font_weibei" = "Weibei";
+"font_wawati" = "Wawati";
+"font_libian" = "Libian";
+
+"sound_mode" = "Režim zvuku";
+
+"sound_mode_crisp" = "Jasný";
+
+"sound_mode_soft" = "Jemný";
+
+"sound_mode_mechanical" = "Mechanický";
+"font_heiti" = "Heiti";

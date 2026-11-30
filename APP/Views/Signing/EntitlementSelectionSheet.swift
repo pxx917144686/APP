@@ -277,12 +277,12 @@ struct EntitlementSelectionSheet: View {
                     }
                     .pickerStyle(.segmented)
                     Text(mode.hint)
-                        .font(.system(size: 9))
+                        .font(.app(size: 9))
                         .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if mode != .custom {
                         Text("sign_ent_mode_custom_note".localized)
-                            .font(.system(size: 8.5))
+                            .font(.app(size: 8.5))
                             .foregroundStyle(.orange)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -292,7 +292,7 @@ struct EntitlementSelectionSheet: View {
                             showImporter = true
                         } label: {
                             Label("sign_ent_import".localized, systemImage: "square.and.arrow.down")
-                                .font(.system(size: 10.5, weight: .semibold))
+                                .font(.app(size: 10.5, weight: .semibold))
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(themeManager.accentColor)
@@ -301,7 +301,7 @@ struct EntitlementSelectionSheet: View {
                             exportEntitlements()
                         } label: {
                             Label("sign_ent_export".localized, systemImage: "square.and.arrow.up")
-                                .font(.system(size: 10.5, weight: .semibold))
+                                .font(.app(size: 10.5, weight: .semibold))
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(themeManager.textSecondary)
@@ -311,7 +311,7 @@ struct EntitlementSelectionSheet: View {
 
                     if importedMissingCount > 0 {
                         Text(String(format: "sign_ent_import_missing".localized, importedMissingCount))
-                            .font(.system(size: 8.5))
+                            .font(.app(size: 8.5))
                             .foregroundStyle(.orange)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -319,11 +319,11 @@ struct EntitlementSelectionSheet: View {
 
                 if keys.isEmpty {
                     Text("sign_entitlements_empty".localized)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(themeManager.textSecondary)
                 } else if filteredItems.isEmpty {
                     Text("sign_entitlements_no_search".localized)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(themeManager.textSecondary)
                 } else {
                     ForEach(groupedItems, id: \.category) { group in
@@ -336,7 +336,7 @@ struct EntitlementSelectionSheet: View {
                                 Image(systemName: group.category.icon)
                                     .font(.system(size: 10, weight: .semibold))
                                 Text(group.category.title)
-                                    .font(.system(size: 11, weight: .bold))
+                                    .font(.app(size: 11, weight: .bold))
                                 Spacer()
                                 Text("\(group.items.count)")
                                     .font(.system(size: 9, weight: .bold, design: .monospaced))
@@ -348,11 +348,11 @@ struct EntitlementSelectionSheet: View {
 
                 Section {
                     Text("sign_entitlements_warning".localized)
-                        .font(.system(size: 10))
+                        .font(.app(size: 10))
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("sign_entitlements_app_group_hint".localized)
-                        .font(.system(size: 9.5))
+                        .font(.app(size: 9.5))
                         .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -364,7 +364,7 @@ struct EntitlementSelectionSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("done".localized) { dismiss() }
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                 }
             }
         }
@@ -404,7 +404,7 @@ struct EntitlementSelectionSheet: View {
                     )
                 VStack(alignment: .leading, spacing: 2) {
                     Text(profile.displayName)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                         .lineLimit(1)
                     Text(profile.applicationIdentifier.isEmpty ? profile.bundleIDPattern : profile.applicationIdentifier)
                         .font(.system(size: 9, design: .monospaced))
@@ -423,7 +423,7 @@ struct EntitlementSelectionSheet: View {
                     selectedKeys = Set(keys)
                 } label: {
                     Label("sign_entitlements_select_all".localized, systemImage: "checkmark.circle")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.app(size: 11, weight: .semibold))
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(themeManager.accentColor)
@@ -432,7 +432,7 @@ struct EntitlementSelectionSheet: View {
                     selectedKeys.removeAll()
                 } label: {
                     Label("sign_entitlements_clear".localized, systemImage: "circle")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.app(size: 11, weight: .semibold))
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(themeManager.textSecondary)
@@ -443,7 +443,7 @@ struct EntitlementSelectionSheet: View {
                     selectedKeys = Set(items.filter { $0.info.isCritical }.map(\.key))
                 } label: {
                     Text("sign_entitlements_critical_only".localized)
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.app(size: 10, weight: .semibold))
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.orange)
@@ -455,14 +455,14 @@ struct EntitlementSelectionSheet: View {
                     .foregroundStyle(.cyan)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("sign_entitlements_source_title".localized)
-                        .font(.system(size: 9.5, weight: .semibold))
+                        .font(.app(size: 9.5, weight: .semibold))
                     Text("sign_entitlements_source_note".localized)
-                        .font(.system(size: 9))
+                        .font(.app(size: 9))
                         .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if !requiredKeysKnown {
                         Text("sign_entitlements_unknown_required".localized)
-                            .font(.system(size: 8.5))
+                            .font(.app(size: 8.5))
                             .foregroundStyle(.orange)
                     }
                 }
@@ -474,7 +474,7 @@ struct EntitlementSelectionSheet: View {
             )
 
             Text("sign_entitlements_detail_hint".localized)
-                .font(.system(size: 9.5))
+                .font(.app(size: 9.5))
                 .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -486,11 +486,11 @@ struct EntitlementSelectionSheet: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 5) {
                     Text(item.info.title)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                         .foregroundStyle(themeManager.textPrimary)
                     if item.info.isCritical {
                         Text("sign_entitlements_critical".localized)
-                            .font(.system(size: 7, weight: .bold))
+                            .font(.app(size: 7, weight: .bold))
                             .foregroundStyle(.orange)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 1)
@@ -499,14 +499,14 @@ struct EntitlementSelectionSheet: View {
                     if requiredKeysKnown {
                         if requiredKeys.contains(item.key) {
                             Text("sign_entitlements_app_required".localized)
-                                .font(.system(size: 7, weight: .bold))
+                                .font(.app(size: 7, weight: .bold))
                                 .foregroundStyle(.green)
                                 .padding(.horizontal, 4)
                                 .padding(.vertical, 1)
                                 .background(Capsule().fill(Color.green.opacity(0.12)))
                         } else {
                             Text("sign_entitlements_profile_only".localized)
-                                .font(.system(size: 7, weight: .bold))
+                                .font(.app(size: 7, weight: .bold))
                                 .foregroundStyle(themeManager.textSecondary)
                                 .padding(.horizontal, 4)
                                 .padding(.vertical, 1)
@@ -523,7 +523,7 @@ struct EntitlementSelectionSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(item.info.description)
-                    .font(.system(size: 9.5))
+                    .font(.app(size: 9.5))
                     .foregroundStyle(themeManager.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 

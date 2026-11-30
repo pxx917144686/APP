@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct SigningConsoleView: SwiftUI.View {
+    @AppStorage("APP.fontFamily") private var fontFamilyRaw = AppFontFamily.yahei.rawValue
+
     @ObservedObject var session: SigningSession
     let certificateName: String
     let profileName: String
@@ -20,6 +22,16 @@ struct SigningConsoleView: SwiftUI.View {
 
     private let bottomAnchor = "signing-console-bottom"
 
+    private var consolePrimary: Color {
+        colorScheme == .dark ? .white : Color(red: 0.10, green: 0.12, blue: 0.16)
+    }
+
+    private var consoleBackground: Color {
+        colorScheme == .dark
+            ? Color(red: 0.035, green: 0.045, blue: 0.06)
+            : Color(red: 0.955, green: 0.963, blue: 0.976)
+    }
+
     var body: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 10) {
             header
@@ -35,7 +47,7 @@ struct SigningConsoleView: SwiftUI.View {
             RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .strokeBorder(
                     LinearGradient(
-                        colors: [accent.opacity(0.45), accent.opacity(0.10), Color.white.opacity(0.04)],
+                        colors: [accent.opacity(0.45), accent.opacity(0.10), colorScheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.04)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     ),
@@ -87,7 +99,7 @@ struct SigningConsoleView: SwiftUI.View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text("sign_console_title".localized)
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.app(size: 13, weight: .bold))
                         .foregroundStyle(.primary)
                     statusPill
                 }
@@ -121,7 +133,7 @@ struct SigningConsoleView: SwiftUI.View {
                 .shadow(color: statusColor.opacity(0.8), radius: 3)
                 .scaleEffect(pulse && session.outcome == .running ? 1.35 : 1)
             Text(statusText)
-                .font(.system(size: 8, weight: .semibold))
+                .font(.app(size: 8, weight: .semibold))
                 .foregroundStyle(statusColor)
         }
         .padding(.horizontal, 6)
@@ -161,6 +173,55 @@ struct SigningConsoleView: SwiftUI.View {
                     .font(.system(size: 8.5, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
+
+            if session.progressSamples.count >= 2 {
+                GeometryReader { geometry in
+                    let points = tracePoints(size: geometry.size)
+                    if usesMetal {
+                        MetalTraceView(
+                            points: points,
+                            baseline: geometry.size.height,
+                            lineColor: accent,
+                            fillColor: accent.opacity(0.16),
+                            lineWidth: 1.1,
+                            glowWidth: 2.2,
+                            glowColor: accent.opacity(0.22),
+                            fillEnabled: true
+                        )
+                    } else {
+                        Canvas { context, _ in
+                            var path = Path()
+                            if let first = points.first {
+                                path.move(to: first)
+                                for point in points.dropFirst() {
+                                    path.addLine(to: point)
+                                }
+                            }
+                            context.stroke(path, with: .color(accent), lineWidth: 1.1)
+                        }
+                    }
+                }
+                .frame(height: 24)
+                .allowsHitTesting(false)
+            }
+        }
+    }
+
+    private var usesMetal: Bool {
+        guard MetalBackdropSupport.isAvailable else { return false }
+        if UserDefaults.standard.object(forKey: "APP.graphicsAcceleration") == nil { return true }
+        return UserDefaults.standard.bool(forKey: "APP.graphicsAcceleration")
+    }
+
+    private func tracePoints(size: CGSize) -> [CGPoint] {
+        let values = session.progressSamples
+        guard values.count >= 2, size.width > 1, size.height > 1 else { return [] }
+        let step = size.width / CGFloat(values.count - 1)
+        return values.enumerated().map { index, value in
+            CGPoint(
+                x: CGFloat(index) * step,
+                y: size.height * (1 - CGFloat(max(0, min(1, value))))
+            )
         }
     }
 
@@ -248,11 +309,11 @@ struct SigningConsoleView: SwiftUI.View {
                 Text("sign_console_log".localized.uppercased())
                     .font(.system(size: 7.5, weight: .bold, design: .monospaced))
                     .tracking(1.1)
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(consolePrimary.opacity(0.45))
                 Spacer()
                 Text("\(session.lines.count)")
                     .font(.system(size: 7.5, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.3))
+                    .foregroundStyle(consolePrimary.opacity(0.35))
                 Button {
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
                         session.isExpanded.toggle()
@@ -260,20 +321,20 @@ struct SigningConsoleView: SwiftUI.View {
                 } label: {
                     Image(systemName: session.isExpanded ? "chevron.up" : "chevron.down")
                         .font(.system(size: 8, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.5))
+                        .foregroundStyle(consolePrimary.opacity(0.55))
                         .frame(width: 18, height: 18)
-                        .background(Circle().fill(.white.opacity(0.06)))
+                        .background(Circle().fill(consolePrimary.opacity(0.06)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(session.isExpanded ? "sign_collapse_log".localized : "sign_expand_log".localized)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(Color.white.opacity(0.035))
+            .background(consolePrimary.opacity(0.04))
 
             if session.isExpanded {
                 Rectangle()
-                    .fill(Color.white.opacity(0.06))
+                    .fill(consolePrimary.opacity(0.08))
                     .frame(height: 0.5)
                 ScrollViewReader { proxy in
                     ScrollView(.vertical, showsIndicators: false) {
@@ -281,7 +342,7 @@ struct SigningConsoleView: SwiftUI.View {
                             if session.lines.isEmpty {
                                 Text("sign_console_waiting".localized)
                                     .font(.system(size: 9, design: .monospaced))
-                                    .foregroundStyle(.white.opacity(0.35))
+                                    .foregroundStyle(consolePrimary.opacity(0.4))
                             } else {
                                 ForEach(Array(session.lines.suffix(400))) { line in
                                     logRow(line)
@@ -307,11 +368,11 @@ struct SigningConsoleView: SwiftUI.View {
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
-        .background(Color(red: 0.035, green: 0.045, blue: 0.06))
+        .background(consoleBackground)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.07), lineWidth: 0.5)
+                .strokeBorder(consolePrimary.opacity(0.08), lineWidth: 0.5)
         )
     }
 
@@ -319,7 +380,7 @@ struct SigningConsoleView: SwiftUI.View {
         HStack(alignment: .top, spacing: 5) {
             Text(Self.logTimeFormatter.string(from: line.time))
                 .font(.system(size: 7.5, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.25))
+                .foregroundStyle(consolePrimary.opacity(0.3))
                 .frame(width: 52, alignment: .leading)
             Text(logSymbol(for: line.level))
                 .font(.system(size: 8, weight: .bold, design: .monospaced))
@@ -341,7 +402,7 @@ struct SigningConsoleView: SwiftUI.View {
                         Image(systemName: "stop.circle.fill")
                             .font(.system(size: 9, weight: .bold))
                         Text("sign_cancel".localized)
-                            .font(.system(size: 9.5, weight: .semibold))
+                            .font(.app(size: 9.5, weight: .semibold))
                     }
                     .foregroundStyle(.red)
                     .padding(.horizontal, 8)
@@ -460,12 +521,24 @@ struct SigningConsoleView: SwiftUI.View {
 
     private func logColor(for level: DecryptLogLevel) -> Color {
         switch level {
-        case .phase: return .cyan
-        case .info: return .white.opacity(0.82)
-        case .detail: return .white.opacity(0.52)
-        case .success: return Color(red: 0.35, green: 0.85, blue: 0.55)
-        case .warning: return Color(red: 1.0, green: 0.72, blue: 0.28)
-        case .failure: return Color(red: 1.0, green: 0.38, blue: 0.38)
+        case .phase:
+            return colorScheme == .dark ? .cyan : Color(red: 0.0, green: 0.42, blue: 0.52)
+        case .info:
+            return consolePrimary.opacity(0.82)
+        case .detail:
+            return consolePrimary.opacity(0.52)
+        case .success:
+            return colorScheme == .dark
+                ? Color(red: 0.35, green: 0.85, blue: 0.55)
+                : Color(red: 0.08, green: 0.52, blue: 0.28)
+        case .warning:
+            return colorScheme == .dark
+                ? Color(red: 1.0, green: 0.72, blue: 0.28)
+                : Color(red: 0.72, green: 0.42, blue: 0.0)
+        case .failure:
+            return colorScheme == .dark
+                ? Color(red: 1.0, green: 0.38, blue: 0.38)
+                : Color(red: 0.78, green: 0.13, blue: 0.13)
         }
     }
 

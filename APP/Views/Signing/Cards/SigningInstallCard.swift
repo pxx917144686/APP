@@ -12,7 +12,7 @@ struct SigningInstallCard: SwiftUI.View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(color)
                 Text("sign_install_phase_title".localized)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.app(size: 13, weight: .bold))
                 Spacer()
                 Text(percent)
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
@@ -37,7 +37,7 @@ struct SigningInstallCard: SwiftUI.View {
                             }
                         }
                         Text(title)
-                            .font(.system(size: 7.5, weight: .semibold))
+                            .font(.app(size: 7.5, weight: .semibold))
                             .foregroundStyle(index <= step ? color : .secondary)
                             .lineLimit(1)
                     }
@@ -56,7 +56,7 @@ struct SigningInstallCard: SwiftUI.View {
                 .scaleEffect(y: 0.75)
 
             Text(message)
-                .font(.system(size: 9.5))
+                .font(.app(size: 9.5))
                 .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

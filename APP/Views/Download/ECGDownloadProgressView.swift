@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ECGDownloadProgressView: View {
+    @AppStorage("APP.fontFamily") private var fontFamilyRaw = AppFontFamily.yahei.rawValue
+
     let progress: Double
     let status: DownloadStatus
     let error: String?
@@ -58,7 +60,7 @@ struct ECGDownloadProgressView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(waveformColor)
                     Text(progressLabel)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.app(size: 13, weight: .medium))
                         .foregroundColor(.secondary)
                 }
 
@@ -67,12 +69,12 @@ struct ECGDownloadProgressView: View {
                 if showsProgress {
                     VStack(alignment: .trailing, spacing: 1) {
                         Text("\(Int(progress * 100))%")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.app(size: 14, weight: .bold))
                             .foregroundColor(waveformColor)
                             .monospacedDigit()
                         if let speed, !speed.isEmpty {
                             Text(speed)
-                                .font(.system(size: 10))
+                                .font(.app(size: 10))
                                 .foregroundColor(.secondary)
                                 .monospacedDigit()
                                 .lineLimit(1)
@@ -95,7 +97,7 @@ struct ECGDownloadProgressView: View {
                         .font(.system(size: 12))
                         .foregroundColor(.red)
                     Text(error)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundColor(.red)
                         .lineLimit(2)
 

@@ -597,6 +597,13 @@
 "sign_profile_section" = "Профиль";
 "sign_ipa_section" = "IPA для подписания";
 "sign_options_section" = "Параметры подписания";
+
+"sign_config_section" = "Настройки подписи";
+"sign_config_group_signing" = "Подпись";
+"sign_config_group_entitlements" = "Разрешения";
+"sign_config_group_advanced" = "Дополнительно";
+"sign_ent_tuning" = "Настройка разрешений";
+"sign_config_advanced_hint" = "Эти действия удаляют файлы из пакета. Оставьте выключенным, если не требуется.";
 "sign_select" = "Выбрать";
 "sign_import_cert" = "Импортировать .p12";
 "sign_import_profile" = "Импортировать профиль";
@@ -1214,9 +1221,10 @@
 "zip_err_zip32_overflow" = "IPA превышает лимит ZIP32 в 4 ГБ";
 
 /* Signing panes */
-"sign_pane_unsigned" = "Не подписано";
-"sign_pane_signed" = "Подписано";
+"sign_pane_unsigned" = "Ожидает";
 "sign_pane_plugins" = "Плагины";
+"sign_pane_actions" = "Подписать";
+"sign_pane_history" = "История";
 
 /* Signing app customization */
 "sign_customize_section" = "Настройка приложения";
@@ -1248,3 +1256,115 @@
 
 /* Signing device UDID */
 "sign_device_invalid" = "Неверный формат UDID. Нужно 8 + 16 шестнадцатеричных знаков, например 00008110-001A2B3C4D5E6F70.";
+
+/* Update asset fallback */
+"update_asset_unavailable" = "Не удалось получить ссылку для скачивания. Проверьте сеть или VPN и повторите попытку.";
+
+"theme_glass_frosted" = "Матовое стекло";
+"theme_glass_glossy" = "Глянцевое стекло";
+"theme_glass_water" = "Водяное стекло";
+"theme_glass_clear" = "Прозрачное стекло";
+
+"theme_preset_macchiato" = "Карамельный макиато";
+"theme_preset_mocha" = "Мока";
+"theme_preset_nord" = "Норд";
+"theme_preset_dracula" = "Дракула";
+"theme_preset_solarized" = "Солнечный";
+"theme_preset_github" = "GitHub";
+"theme_preset_material" = "Тёмный материал";
+"theme_preset_shaded_purple" = "Тёмно-фиолетовый";
+"theme_preset_black_hole" = "Чёрная дыра";
+"theme_preset_chrome" = "Chrome";
+"theme_preset_ocean" = "Океан";
+"theme_preset_sunset" = "Закат";
+"theme_preset_forest" = "Лес";
+"theme_preset_sakura" = "Сакура";
+"theme_preset_cyber" = "Кибер";
+"theme_preset_coffee" = "Кофе";
+"theme_preset_mint" = "Мята";
+"theme_preset_aurora" = "Аврора";
+"theme_preset_graphite" = "Графит";
+"theme_preset_neon" = "Неон";
+"theme_preset_vaporwave" = "Вейпорвейв";
+"theme_preset_retro" = "Ретро";
+"theme_preset_matrix" = "Матрица";
+"theme_preset_lava" = "Лава";
+"theme_preset_ice" = "Лёд";
+"theme_preset_lavender" = "Лаванда";
+"theme_preset_rose_gold" = "Розовое золото";
+"theme_preset_emerald" = "Изумруд";
+"theme_preset_midnight" = "Полночь";
+"theme_preset_candy" = "Кенди";
+"theme_preset_paper" = "Бумага";
+
+"theme_group_glass" = "Glass finishes";
+"theme_group_classic" = "Classic palettes";
+"theme_group_colorful" = "Color themes";
+"theme_expand_more" = "Show %d more";
+"theme_collapse_all" = "Show less";
+"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
+"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
+"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_clear_sub" = "Pure clear · no tint";
+"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
+"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
+"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
+"theme_preset_dracula_sub" = "Dark purple · classic";
+"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
+"theme_preset_github_sub" = "Minimal mono · developer";
+"theme_preset_material_sub" = "Deep purple · layered";
+"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
+"theme_preset_amoled_sub" = "Pure black · power saving";
+"theme_preset_chrome_sub" = "Google blue · clean";
+"theme_preset_ocean_sub" = "Deep ocean · fresh";
+"theme_preset_sunset_sub" = "Warm sunset · cozy";
+"theme_preset_forest_sub" = "Forest green · natural";
+"theme_preset_sakura_sub" = "Pink blossom · gentle";
+"theme_preset_cyber_sub" = "Cyber purple · futuristic";
+"theme_preset_coffee_sub" = "Coffee brown · mellow";
+"theme_preset_mint_sub" = "Mint green · fresh";
+"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
+"theme_preset_graphite_sub" = "Graphite grey · neutral";
+"theme_preset_neon_sub" = "Neon purple · vivid";
+"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
+"theme_preset_retro_sub" = "Retro orange · nostalgic";
+"theme_preset_matrix_sub" = "Matrix green · hacker";
+"theme_preset_lava_sub" = "Lava red · intense";
+"theme_preset_ice_sub" = "Ice blue · crisp";
+"theme_preset_lavender_sub" = "Lavender · delicate";
+"theme_preset_rosegold_sub" = "Rose gold · elegant";
+"theme_preset_emerald_sub" = "Emerald · noble";
+"theme_preset_midnight_sub" = "Midnight blue · deep";
+"theme_preset_candy_sub" = "Candy pink · sweet";
+"theme_preset_paper_sub" = "Paper beige · reading";
+
+"sound_settings" = "Параметры звука";
+
+"sound_tab_switch" = "Звук переключения вкладок";
+
+"font" = "Шрифт";
+"font_settings" = "Шрифты";
+"font_global_title" = "Глобальный шрифт";
+"font_sample_short" = "Aa Бб Вв 0123";
+"font_sample_long" = "Типографика, ритм и ясность.";
+"font_sample_secondary" = "Съешь ещё этих мягких французских булок.";
+"font_hint" = "Глобальный шрифт применяется к тексту приложения. Значки и код не меняются. Некоторые шрифты встроены; отсутствующие системные шрифты заменяются встроенным аналогом.";
+"font_system" = "Системный шрифт";
+"font_yahei" = "Microsoft YaHei";
+"font_kaiti" = "Kaiti";
+"font_youyuan" = "YouYuan";
+"font_fallback" = "Замена";
+
+"font_songti" = "Songti";
+"font_weibei" = "Weibei";
+"font_wawati" = "Wawati";
+"font_libian" = "Libian";
+
+"sound_mode" = "Режим звука";
+
+"sound_mode_crisp" = "Чёткий";
+
+"sound_mode_soft" = "Мягкий";
+
+"sound_mode_mechanical" = "Механический";
+"font_heiti" = "Heiti";

@@ -19,7 +19,7 @@ struct TestFlightDownloadView: View {
     @State private var metadata: [String: iTunesSearchResult] = [:]
     @State private var showAccounts = false
     @State private var showRegions = false
-    @State private var showTFAppsWeb = false
+    @State private var showTFAppsWeb = ProcessInfo.processInfo.arguments.contains("-showTFApps")
 
     var body: some View {
         Group {
@@ -83,7 +83,7 @@ struct TestFlightDownloadView: View {
                             .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
 
                         Text("TestFlight")
-                            .font(.system(size: 34, weight: .bold))
+                            .font(.app(size: 34, weight: .bold))
                             .foregroundColor(themeManager.textPrimary)
                     }
                     .padding(.top, 24)
@@ -91,7 +91,7 @@ struct TestFlightDownloadView: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("testflight_email".localized)
-                            .font(.headline)
+                            .font(.app(.headline))
                             .foregroundColor(themeManager.textPrimary)
                         AppleLoginTextField(
                             text: $appleID,
@@ -112,7 +112,7 @@ struct TestFlightDownloadView: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("testflight_password".localized)
-                            .font(.headline)
+                            .font(.app(.headline))
                             .foregroundColor(themeManager.textPrimary)
                         ZStack(alignment: .trailing) {
                             AppleLoginTextField(
@@ -155,7 +155,7 @@ struct TestFlightDownloadView: View {
                     if manager.requiresCode {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("two_factor_code".localized)
-                                .font(.headline)
+                                .font(.app(.headline))
                                 .foregroundColor(themeManager.textPrimary)
                             AppleLoginTextField(
                                 text: $code,
@@ -176,7 +176,7 @@ struct TestFlightDownloadView: View {
                             )
                             .frame(height: 52)
                             Text("check_trusted_device".localized)
-                                .font(.caption)
+                                .font(.app(.caption))
                                 .foregroundColor(themeManager.textSecondary)
                         }
                         .padding(.horizontal, 24)
@@ -192,7 +192,7 @@ struct TestFlightDownloadView: View {
                                     .scaleEffect(0.8)
                             }
                             Text(manager.isLoggingIn ? "testflight_logging_in".localized : "testflight_login".localized)
-                                .font(.system(size: 17, weight: .semibold))
+                                .font(.app(size: 17, weight: .semibold))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
@@ -213,14 +213,14 @@ struct TestFlightDownloadView: View {
 
                     if manager.isLoggingIn {
                         Text("testflight_logging_in".localized)
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.app(size: 12, weight: .medium))
                             .foregroundStyle(themeManager.textSecondary)
                             .padding(.top, -20)
                             .padding(.bottom, 20)
                     } else if let error = manager.error,
                               !error.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Text(error)
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(.red)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
@@ -241,7 +241,7 @@ struct TestFlightDownloadView: View {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 13, weight: .semibold))
                     Text("back".localized)
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.app(size: 14, weight: .medium))
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
@@ -329,6 +329,7 @@ struct TestFlightDownloadView: View {
             }
             .refreshable {
                 await manager.refreshCatalog()
+                SoundEffects.play(.refresh)
             }
         }
         .navigationTitle("TestFlight")
@@ -375,7 +376,7 @@ struct TestFlightDownloadView: View {
             } label: {
                 HStack(spacing: 4) {
                     Text(manager.accountEmail ?? "TestFlight")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                         .foregroundStyle(themeManager.textSecondary)
                         .lineLimit(1)
                     Image(systemName: "chevron.down")
@@ -392,13 +393,13 @@ struct TestFlightDownloadView: View {
                         Image(systemName: "globe")
                             .font(.system(size: 10, weight: .semibold))
                         Text("testflight_region_auto".localized)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                             .lineLimit(1)
                     } else {
                         Text(CountryHelpers.flag(country: manager.preferredRegion))
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                         Text(RegionNames.localizedName(for: manager.preferredRegion))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                             .lineLimit(1)
                     }
                     Image(systemName: "chevron.down")
@@ -414,7 +415,7 @@ struct TestFlightDownloadView: View {
             .buttonStyle(.plain)
             Spacer(minLength: 8)
             Text(String(format: "testflight_catalog_count".localized, manager.apps.count))
-                .font(.system(size: 11, weight: .medium))
+                .font(.app(size: 11, weight: .medium))
                 .foregroundStyle(themeManager.textSecondary)
         }
         .padding(.horizontal, 16)
@@ -430,11 +431,23 @@ struct TestFlightDownloadView: View {
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 Text("\(Int(manager.downloadProgress * 100))%")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.app(size: 11, weight: .semibold))
             }
-            ProgressView(value: manager.downloadProgress)
+            if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: {
+                $0.bundleIdentifier == bundle && $0.isTestFlight
+            }) {
+                KLineDownloadProgressView(
+                    metrics: task.runtime.metrics,
+                    status: task.runtime.status,
+                    error: task.runtime.error,
+                    accentColor: themeManager.accentColor,
+                    samples: task.runtime.speedSamples
+                )
+            } else {
+                ProgressView(value: manager.downloadProgress)
+            }
             Text("testflight_downloading".localized)
-                .font(.system(size: 10))
+                .font(.app(size: 10))
                 .foregroundStyle(themeManager.textSecondary)
         }
         .padding(14)
@@ -452,7 +465,7 @@ struct TestFlightDownloadView: View {
                 .font(.system(size: 34, weight: .light))
                 .foregroundStyle(themeManager.textSecondary)
             Text("testflight_no_apps".localized)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(themeManager.textSecondary)
                 .multilineTextAlignment(.center)
         }
@@ -475,7 +488,7 @@ struct TestFlightDownloadView: View {
                         Image(systemName: "square.and.arrow.up")
                     }
                     .simultaneousGesture(TapGesture().onEnded {
-                        SoundEffects.play(.tap)
+                        SoundEffects.play(.swoosh)
                     })
                 }
                 .padding(14)
@@ -604,6 +617,7 @@ private struct TestFlightBuildsSheet: View {
                 }
                 .refreshable {
                     await manager.loadBuilds(for: app)
+                    SoundEffects.play(.refresh)
                 }
             }
             .navigationTitle("testflight_history_builds".localized)
@@ -639,7 +653,7 @@ private struct TestFlightBuildsSheet: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(app.name)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.app(size: 18, weight: .semibold))
                     .lineLimit(1)
                 Text(app.bundle.isEmpty ? (app.appID ?? "") : app.bundle)
                     .font(.system(size: 10, design: .monospaced))
@@ -655,7 +669,7 @@ private struct TestFlightBuildsSheet: View {
                     .font(.system(size: 22, weight: .bold, design: .rounded))
                     .foregroundStyle(themeManager.accentColor)
                 Text("testflight_builds_unit".localized)
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.app(size: 10, weight: .medium))
                     .foregroundStyle(themeManager.textSecondary)
             }
         }
@@ -674,7 +688,7 @@ private struct TestFlightBuildsSheet: View {
                 .padding(.top, 1)
 
             Text("testflight_history_limit".localized)
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -693,7 +707,7 @@ private struct TestFlightBuildsSheet: View {
             HStack(spacing: 10) {
                 ProgressView()
                 Text("testflight_history_loading".localized)
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(themeManager.textSecondary)
             }
             .frame(maxWidth: .infinity)
@@ -704,7 +718,7 @@ private struct TestFlightBuildsSheet: View {
                     .font(.system(size: 40, weight: .light))
                     .foregroundStyle(themeManager.textSecondary)
                 Text(manager.buildError ?? "testflight_no_builds".localized)
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(themeManager.textSecondary)
                     .multilineTextAlignment(.center)
             }
@@ -723,12 +737,12 @@ private struct TestFlightBuildsSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(build.versionSummary)
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.app(size: 18, weight: .bold))
                     .lineLimit(1)
 
                 if build.isExpired {
                     Text("testflight_expired".localized)
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.app(size: 9, weight: .semibold))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(Color.secondary.opacity(0.14)))
@@ -747,7 +761,7 @@ private struct TestFlightBuildsSheet: View {
                         onDownloadStarted?()
                     } label: {
                         Label("testflight_download".localized, systemImage: "arrow.down.circle.fill")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(themeManager.accentColor)
@@ -774,7 +788,7 @@ private struct TestFlightBuildsSheet: View {
             if let notes = build.whatsNew, !notes.isEmpty {
                 Divider().overlay(themeManager.borderSecondary)
                 Text(notes)
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(themeManager.textSecondary)
                     .lineLimit(5)
                     .fixedSize(horizontal: false, vertical: true)

@@ -75,7 +75,7 @@ struct ConnectionLimitControl: View {
 
             if showsHint {
                 Text(hint)
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(themeManager.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

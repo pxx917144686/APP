@@ -225,16 +225,7 @@ struct ModernCard<Content: SwiftUI.View>: SwiftUI.View {
     var body: some SwiftUI.View {
         content
             .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(.ultraThinMaterial)
-                    .shadow(
-                        color: shadowColor,
-                        radius: shadowRadius,
-                        x: 0,
-                        y: 4
-                    )
-            )
+            .themedGlassCard(cornerRadius: 12)
     }
 }
 
@@ -931,7 +922,7 @@ struct DownloadView: SwiftUI.View {
                 Button(action: {
                     let impactMed = UIImpactFeedbackGenerator(style: .light)
                     impactMed.impactOccurred()
-                    SoundEffects.play(.tick)
+                    SoundEffects.play(.sparkle)
                     withAnimation(.easeInOut(duration: 0.3)) {
                         showThemeSelector.toggle()
                     }
@@ -1058,6 +1049,7 @@ struct DownloadView: SwiftUI.View {
 
     private func openDetails(for request: DownloadRequest) {
         guard request.localFilePath != nil else { return }
+        SoundEffects.play(.knock)
         activeSheet = .details(request)
     }
 
@@ -1065,6 +1057,7 @@ struct DownloadView: SwiftUI.View {
         if Self.decryptedOutputURLs(for: request).isEmpty {
             deleteDownload(request)
         } else {
+            SoundEffects.play(.warning)
             pendingDelete = request
         }
     }
@@ -1072,7 +1065,7 @@ struct DownloadView: SwiftUI.View {
     private static func presentShareSheet(for url: URL) {
         #if canImport(UIKit)
         guard let presenter = topMostViewController() else { return }
-        SoundEffects.play(.tap)
+        SoundEffects.play(.swoosh)
 
         let controller = UIActivityViewController(
             activityItems: [url],
@@ -1186,7 +1179,7 @@ struct DownloadView: SwiftUI.View {
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
                     Text(title)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                         .foregroundStyle(themeManager.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
@@ -1307,7 +1300,7 @@ struct DownloadView: SwiftUI.View {
 
     private var decryptedFilesButton: some SwiftUI.View {
         Button {
-            SoundEffects.play(.tap)
+            SoundEffects.play(.pop)
             withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
                 showFloatingDecryptMenu.toggle()
             }
@@ -1425,6 +1418,7 @@ struct DownloadView: SwiftUI.View {
         .coordinateSpace(name: "downloadScroll")
         .refreshable {
             vm.syncDownloadStatus()
+            SoundEffects.play(.refresh)
         }
     }
 
@@ -1437,7 +1431,7 @@ struct DownloadView: SwiftUI.View {
                 .cornerRadius(24)
 
             Text("no_downloads".localized)
-                .font(.system(size: 20, weight: .semibold))
+                .font(.app(size: 20, weight: .semibold))
                 .foregroundColor(themeManager.textPrimary)
 
             Button {
@@ -1450,7 +1444,7 @@ struct DownloadView: SwiftUI.View {
                 UIApplication.shared.open(url)
             } label: {
                 Text("view_source_code".localized)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.app(size: 13, weight: .medium))
                     .foregroundColor(themeManager.textSecondary)
             }
             .buttonStyle(.plain)
@@ -1471,7 +1465,7 @@ struct DownloadView: SwiftUI.View {
     }
 
     private func deleteDownload(_ request: DownloadRequest) {
-        SoundEffects.play(.dismiss)
+        SoundEffects.play(.swipe)
         expandedRequestIDs.remove(request.id)
 
         if case .details(let current)? = activeSheet, current.id == request.id {
@@ -1581,6 +1575,7 @@ struct DownloadCardView: SwiftUI.View {
                                 }
                             },
                             onCollapse: {
+                                SoundEffects.play(.bloom)
                                 withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
                                     isConsoleCollapsed = true
                                 }
@@ -1596,7 +1591,7 @@ struct DownloadCardView: SwiftUI.View {
                 } else if let decryptMessage {
                     HStack(alignment: .top, spacing: 6) {
                         Text(decryptMessage)
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundColor(themeManager.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -1666,6 +1661,7 @@ struct DownloadCardView: SwiftUI.View {
 
     private var collapsedConsoleBar: some SwiftUI.View {
         Button {
+            SoundEffects.play(.bloom)
             withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
                 isConsoleCollapsed = false
             }
@@ -1676,11 +1672,11 @@ struct DownloadCardView: SwiftUI.View {
                     .foregroundStyle(decryptOutcome == .completed ? Color.green : themeManager.accentColor)
 
                 Text("dc_console_title".localized)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.app(size: 11, weight: .semibold))
                     .foregroundStyle(themeManager.textPrimary)
 
                 Text(collapsedConsoleStatus)
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.app(size: 10, weight: .medium))
                     .foregroundStyle(themeManager.textSecondary)
 
                 Spacer(minLength: 4)
@@ -1749,7 +1745,7 @@ struct DownloadCardView: SwiftUI.View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(themeManager.accentColor.opacity(0.85))
                 Text("download_connections".localized)
-                    .font(.system(size: 10.5))
+                    .font(.app(size: 10.5))
                     .foregroundStyle(themeManager.textSecondary)
                 Spacer(minLength: 4)
                 if connectionEditable {
@@ -1797,7 +1793,7 @@ struct DownloadCardView: SwiftUI.View {
                         .background(Circle().fill(themeManager.accentColor))
 
                     Text("download_connections".localized)
-                        .font(.system(size: 16))
+                        .font(.app(size: 16))
                         .foregroundColor(themeManager.textPrimary)
 
                     Spacer()
@@ -1887,23 +1883,23 @@ struct DownloadCardView: SwiftUI.View {
     private var appInfoView: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 2) {
             Text(request.package.name)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.app(size: 16, weight: .semibold))
                 .foregroundColor(themeManager.textPrimary)
                 .lineLimit(1)
 
             Text(request.package.bundleIdentifier)
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundColor(themeManager.textSecondary)
                 .lineLimit(1)
 
             Text(String(format: "version_x".localized, request.version))
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundColor(themeManager.textSecondary)
                 .lineLimit(1)
 
             if let fileSizeText {
                 Text(String(format: "file_size_x".localized, fileSizeText))
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundColor(themeManager.textSecondary)
                     .lineLimit(1)
             }
@@ -1943,7 +1939,7 @@ struct DownloadCardView: SwiftUI.View {
                     .font(.system(size: 12, weight: .bold))
 
                 Text(isDecrypting ? "dc_cancel".localized : "dc_action".localized)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.app(size: 13, weight: .bold))
                     .lineLimit(1)
             }
             .foregroundColor(.white)
@@ -2091,7 +2087,7 @@ struct DownloadCardView: SwiftUI.View {
                     Image(systemName: "pause.fill")
                         .font(.system(size: 12, weight: .bold))
                     Text("download_pause".localized)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                 }
                 .foregroundColor(themeManager.accentColor)
                 .frame(width: 76, height: 32)
@@ -2112,7 +2108,7 @@ struct DownloadCardView: SwiftUI.View {
                     Image(systemName: "play.fill")
                         .font(.system(size: 12, weight: .bold))
                     Text("download_resume".localized)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                 }
                 .foregroundColor(themeManager.accentColor)
                 .frame(width: 76, height: 32)
@@ -2136,7 +2132,7 @@ struct DownloadCardView: SwiftUI.View {
                     Image(systemName: "arrow.clockwise")
                         .font(.system(size: 12, weight: .bold))
                     Text("retry".localized)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                 }
                 .foregroundColor(.orange)
                 .frame(width: 76, height: 32)
@@ -2167,7 +2163,7 @@ struct DownloadCardView: SwiftUI.View {
                                 .font(.system(size: 14, weight: .semibold))
                         }
                         Text(isInstalling ? "installing".localized : "install".localized)
-                            .font(.system(size: 13, weight: .bold))
+                            .font(.app(size: 13, weight: .bold))
                     }
                     .foregroundColor(.white)
                     .frame(width: 84, height: 34)
@@ -2202,13 +2198,13 @@ struct DownloadCardView: SwiftUI.View {
                     .foregroundStyle(.green)
 
                 Text("file_saved_to".localized)
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundColor(themeManager.textSecondary)
             }
 
             HStack(alignment: .top, spacing: 6) {
                 Text(request.localFilePath ?? "unknown_path".localized)
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundColor(themeManager.textSecondary)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
@@ -2244,7 +2240,7 @@ struct DownloadCardView: SwiftUI.View {
             }
 
             Text(installationMessage)
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundColor(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -2282,7 +2278,7 @@ struct DownloadCardView: SwiftUI.View {
             return
         }
 
-        SoundEffects.play(.press)
+        SoundEffects.play(.charge)
         isInstalling = true
         installationProgress = 0.0
         installationMessage = "preparing_install".localized
@@ -2485,7 +2481,7 @@ struct DownloadCardView: SwiftUI.View {
                     UIApplication.shared.open(itmsURL, options: [:]) { success in
                         DispatchQueue.main.async {
                             if success {
-                                SoundEffects.play(.attention)
+                                SoundEffects.play(.unlock)
                                 installationMessage = "install_handed_off".localized
                                 isInstalling = false
                                 cleanupInstallation(request.id, keepServer: true)

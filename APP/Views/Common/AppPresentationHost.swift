@@ -6,6 +6,7 @@ private struct AppPresentationHost: ViewModifier {
     func body(content: Content) -> some View {
         content
             .topBannerHost()
+            .iconChangeNoticeHost()
             .sheet(item: presenter.sheetItem) { sheet in
                 sheet.content()
             }

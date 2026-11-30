@@ -600,6 +600,13 @@
 "sign_profile_section" = "描述檔";
 "sign_ipa_section" = "待簽名 IPA";
 "sign_options_section" = "簽名選項";
+
+"sign_config_section" = "簽名配置";
+"sign_config_group_signing" = "簽名設定";
+"sign_config_group_entitlements" = "權限";
+"sign_config_group_advanced" = "進階選項";
+"sign_ent_tuning" = "權限微調";
+"sign_config_advanced_hint" = "以下操作會從安裝包裡刪除檔案，非必要不要開啟。";
 "sign_select" = "選擇";
 "sign_import_cert" = "匯入 .p12";
 "sign_import_profile" = "匯入描述檔";
@@ -1224,9 +1231,10 @@
 "zip_err_zip32_overflow" = "IPA 超出 4GB ZIP32 上限";
 
 /* Signing panes */
-"sign_pane_unsigned" = "未簽名";
-"sign_pane_signed" = "已簽名";
+"sign_pane_unsigned" = "待簽名";
 "sign_pane_plugins" = "外掛庫";
+"sign_pane_actions" = "簽名操作";
+"sign_pane_history" = "簽名歷史";
 
 /* Signing app customization */
 "sign_customize_section" = "應用客製";
@@ -1258,3 +1266,122 @@
 
 /* Signing device UDID */
 "sign_device_invalid" = "UDID 格式不正確，應為 8 位 + 16 位十六進位，例如 00008110-001A2B3C4D5E6F70。";
+
+/* Update asset fallback */
+"update_asset_unavailable" = "無法取得下載位址，請檢查網路或 VPN 後重試。";
+
+"theme_glass_frosted" = "毛玻璃";
+"theme_glass_glossy" = "亮面玻璃";
+"theme_glass_water" = "水玻璃";
+"theme_glass_clear" = "透明玻璃";
+
+"theme_preset_macchiato" = "焦糖瑪奇朵";
+"theme_preset_mocha" = "摩卡";
+"theme_preset_nord" = "北歐藍";
+"theme_preset_dracula" = "德古拉";
+"theme_preset_solarized" = "日光";
+"theme_preset_github" = "GitHub";
+"theme_preset_material" = "深色材料";
+"theme_preset_shaded_purple" = "暗影紫";
+"theme_preset_black_hole" = "黑洞";
+"theme_preset_chrome" = "Chrome";
+"theme_preset_ocean" = "海洋";
+"theme_preset_sunset" = "落日";
+"theme_preset_forest" = "森林";
+"theme_preset_sakura" = "櫻花";
+"theme_preset_cyber" = "賽博朋克";
+"theme_preset_coffee" = "咖啡";
+"theme_preset_mint" = "薄荷";
+"theme_preset_aurora" = "極光";
+"theme_preset_graphite" = "石墨";
+"theme_preset_neon" = "霓虹";
+"theme_preset_vaporwave" = "蒸汽波";
+"theme_preset_retro" = "復古";
+"theme_preset_matrix" = "矩陣";
+"theme_preset_lava" = "熔岩";
+"theme_preset_ice" = "冰晶";
+"theme_preset_lavender" = "薰衣草";
+"theme_preset_rose_gold" = "玫瑰金";
+"theme_preset_emerald" = "祖母綠";
+"theme_preset_midnight" = "午夜";
+"theme_preset_candy" = "糖果";
+"theme_preset_paper" = "紙張";
+
+"theme_group_glass" = "玻璃質感";
+"theme_group_classic" = "經典配色";
+"theme_group_colorful" = "彩色主題";
+"theme_expand_more" = "展開其餘 %d 款";
+"theme_collapse_all" = "收起全部";
+"theme_preset_glass_frosted_sub" = "磨砂霧面 · 低高光";
+"theme_preset_glass_glossy_sub" = "鏡面反光 · 水晶亮邊";
+"theme_preset_glass_water_sub" = "流動水波 · 焦散漣漪";
+"theme_preset_glass_clear_sub" = "極致清透 · 無底色";
+"theme_preset_catppuccin_macchiato_sub" = "柔和暖色 · 低對比";
+"theme_preset_catppuccin_mocha_sub" = "濃郁咖啡 · 沉穩";
+"theme_preset_nord_sub" = "冷藍灰 · 北歐風格";
+"theme_preset_dracula_sub" = "暗紫紅 · 經典暗色";
+"theme_preset_solarized_sub" = "復古紙黃 · 護眼";
+"theme_preset_github_sub" = "極簡黑白 · 開發者";
+"theme_preset_material_sub" = "深紫材質 · 層次";
+"theme_preset_shaded_purple_sub" = "紫霧漸變 · 夢幻";
+"theme_preset_amoled_sub" = "純黑背景 · 省電";
+"theme_preset_chrome_sub" = "Google 藍 · 簡潔";
+"theme_preset_ocean_sub" = "深海藍 · 清爽";
+"theme_preset_sunset_sub" = "暖橙落日 · 溫暖";
+"theme_preset_forest_sub" = "森林綠 · 自然";
+"theme_preset_sakura_sub" = "粉色櫻花 · 柔和";
+"theme_preset_cyber_sub" = "賽博紫 · 未來感";
+"theme_preset_coffee_sub" = "咖啡棕 · 醇厚";
+"theme_preset_mint_sub" = "薄荷綠 · 清新";
+"theme_preset_aurora_sub" = "極光青 · 夢幻";
+"theme_preset_graphite_sub" = "石墨灰 · 中性";
+"theme_preset_neon_sub" = "螢光紫 · 吸睛";
+"theme_preset_vaporwave_sub" = "蒸汽波 · 復古未來";
+"theme_preset_retro_sub" = "復古橙 · 懷舊";
+"theme_preset_matrix_sub" = "矩陣綠 · 黑客";
+"theme_preset_lava_sub" = "熔岩紅 · 熱烈";
+"theme_preset_ice_sub" = "冰晶藍 · 冷冽";
+"theme_preset_lavender_sub" = "薰衣草紫 · 淡雅";
+"theme_preset_rosegold_sub" = "玫瑰金 · 優雅";
+"theme_preset_emerald_sub" = "祖母綠 · 高貴";
+"theme_preset_midnight_sub" = "午夜藍 · 深邃";
+"theme_preset_candy_sub" = "糖果粉 · 甜美";
+"theme_preset_paper_sub" = "紙張米 · 閱讀";
+
+"sound_settings" = "聲音選項";
+
+"sound_tab_switch" = "底部欄切換音";
+
+"font" = "字體";
+"font_settings" = "字體";
+"font_global_title" = "全域字體";
+"font_sample_short" = "永字八法 Aa 123";
+"font_sample_long" = "永字八法，天地玄黃。";
+"font_sample_secondary" = "山水之間，自有風骨。Aa Bb Cc 0123";
+"font_hint" = "全域字體套用於 App 內的文字，圖示與程式碼維持原樣。部分字體隨 App 內建，系統字體缺失時自動使用內建近似字體。";
+"font_system" = "系統預設";
+"font_yahei" = "微軟雅黑";
+"font_kaiti" = "楷體";
+"font_youyuan" = "幼圓";
+"font_fallback" = "替代";
+"settings_tagline" = "個人化你的應用";
+"section_tabbar" = "標籤欄";
+"section_sound" = "聲音";
+"about" = "關於";
+"sound_preview" = "試聽";
+"theme_preset_numbered" = "%02d";
+
+"font_songti" = "宋體";
+"font_weibei" = "魏碑";
+"font_wawati" = "娃娃體";
+"font_libian" = "隸變";
+"theme_group_palette" = "配色方案";
+
+"sound_mode" = "聲音模式";
+
+"sound_mode_crisp" = "清脆";
+
+"sound_mode_soft" = "柔和";
+
+"sound_mode_mechanical" = "機械";
+"font_heiti" = "黑體";

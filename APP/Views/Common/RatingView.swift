@@ -14,7 +14,7 @@ struct RatingBarView: View {
             VStack(alignment: .leading, spacing: 4) {
                 ratingBarsView
                 Text("rating_count_format".localized(formatCount(ratingCount)))
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundColor(themeManager.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -29,7 +29,7 @@ struct RatingBarView: View {
     private var averageRatingView: some View {
         VStack(spacing: 4) {
             Text(String(format: "%.1f", averageRating))
-                .font(.system(size: 48, weight: .bold))
+                .font(.app(size: 48, weight: .bold))
                 .foregroundColor(themeManager.textPrimary)
 
             StarRatingView(rating: averageRating, size: 12)

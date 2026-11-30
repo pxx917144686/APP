@@ -28,7 +28,7 @@ struct IPADetailsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("done".localized) { dismiss() }
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                 }
             }
         }
@@ -42,7 +42,7 @@ struct IPADetailsView: View {
                 .scaleEffect(1.1)
                 .tint(themeManager.accentColor)
             Text("analyzing".localized)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundColor(themeManager.textSecondary)
             Text(ipaURL.lastPathComponent)
                 .font(.system(size: 11, design: .monospaced))
@@ -59,7 +59,7 @@ struct IPADetailsView: View {
                 .font(.system(size: 30))
                 .foregroundColor(.orange)
             Text(message)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundColor(themeManager.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
@@ -110,7 +110,7 @@ struct IPADetailsView: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(details.name)
-                        .font(.system(size: 17, weight: .bold))
+                        .font(.app(size: 17, weight: .bold))
                         .lineLimit(1)
                     Text(details.bundleIdentifier)
                         .font(.system(size: 11, design: .monospaced))
@@ -118,7 +118,7 @@ struct IPADetailsView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Text("\(details.version) (\(details.buildNumber))")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.app(size: 11, weight: .medium))
                         .foregroundColor(themeManager.textSecondary)
                 }
                 Spacer(minLength: 0)
@@ -149,7 +149,7 @@ struct IPADetailsView: View {
                     .font(.system(size: 13))
                     .foregroundColor(details.isEncrypted ? .orange : .green)
                 Text(details.isEncrypted ? "detail_encrypted".localized : "detail_plain".localized)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.app(size: 13, weight: .medium))
                 Spacer()
                 Text("\(details.encryptedCount)/\(details.binaryCount)")
                     .font(.system(size: 12, weight: .semibold, design: .monospaced))
@@ -174,10 +174,10 @@ struct IPADetailsView: View {
             if let expiry = details.profileExpiry {
                 HStack {
                     Text("detail_expiry".localized)
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                     Spacer()
                     Text(expiry.formatted(date: .abbreviated, time: .omitted))
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.app(size: 12, weight: .medium))
                         .foregroundColor(expiry < Date() ? .red : .secondary)
                 }
             }
@@ -216,10 +216,10 @@ struct IPADetailsView: View {
 
                     VStack(alignment: .leading, spacing: 1) {
                         Text(shortName(component.path))
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.app(size: 12, weight: .medium))
                             .lineLimit(1)
                         Text(component.kind.rawValue)
-                            .font(.system(size: 9, weight: .medium))
+                            .font(.app(size: 9, weight: .medium))
                             .foregroundColor(themeManager.textSecondary)
                     }
 
@@ -259,10 +259,10 @@ struct IPADetailsView: View {
     private func infoRow(_ label: String, _ value: String, mono: Bool = false) -> some View {
         HStack {
             Text(label)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
             Spacer()
             Text(value)
-                .font(.system(size: 12, weight: .medium, design: mono ? .monospaced : .default))
+                .font(.app(size: 12, weight: .medium, design: mono ? .monospaced : .default))
                 .foregroundColor(themeManager.textSecondary)
                 .lineLimit(1)
                 .truncationMode(.middle)

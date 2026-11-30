@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ShelfView<Item: Identifiable, Content: View>: View {
+    @AppStorage("APP.fontFamily") private var fontFamilyRaw = AppFontFamily.yahei.rawValue
+
     let items: [Item]
     let title: String?
     let showAllTitle: String?
@@ -48,7 +50,7 @@ struct ShelfView<Item: Identifiable, Content: View>: View {
         HStack {
             if let title = title {
                 Text(title)
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.app(size: 20, weight: .bold))
                     .foregroundColor(.primary)
             }
 
@@ -58,7 +60,7 @@ struct ShelfView<Item: Identifiable, Content: View>: View {
                 Button(action: onShowAll) {
                     HStack(spacing: 4) {
                         Text(showAllTitle)
-                            .font(.system(size: 15, weight: .medium))
+                            .font(.app(size: 15, weight: .medium))
                         Image(systemName: "chevron.right")
                             .font(.system(size: 13, weight: .medium))
                     }

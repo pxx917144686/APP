@@ -237,7 +237,7 @@ final class DecryptInboxStore: ObservableObject {
             do {
                 let job = try await importIPA(from: source)
                 jobs.insert(job, at: 0)
-                SoundEffects.play(.rise)
+                SoundEffects.play(.bubble)
                 pump()
             } catch {
                 failures.append("\(source.lastPathComponent)：\(error.localizedDescription)")
@@ -362,12 +362,12 @@ final class DecryptInboxStore: ObservableObject {
             }
             job.log.finish()
             failureAlert = job.displayName + "\n\n" + report.headline
-            SoundEffects.play(.error)
+            SoundEffects.play(.alert)
             pump()
             return
         }
 
-        SoundEffects.play(.press)
+        SoundEffects.play(.charge)
         let token = DecryptCoordinator.shared.begin(requestID: job.id)
         job.state = .running
         job.message = nil
@@ -412,7 +412,7 @@ final class DecryptInboxStore: ObservableObject {
                 job.message = "dc_err_cancelled".localized
                 SoundEffects.play(.fall)
             } else if record.status == .completed {
-                SoundEffects.play(.success)
+                SoundEffects.play(.chime)
                 job.state = .completed
                 if let path = record.outputPath {
                     job.outputURL = URL(fileURLWithPath: path)

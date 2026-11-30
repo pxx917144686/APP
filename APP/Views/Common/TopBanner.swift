@@ -51,6 +51,8 @@ final class TopBannerPresenter: ObservableObject {
 }
 
 private struct TopBannerHost: ViewModifier {
+    @AppStorage("APP.fontFamily") private var fontFamilyRaw = AppFontFamily.yahei.rawValue
+
     @ObservedObject private var presenter = TopBannerPresenter.shared
 
     func body(content: Content) -> some View {
@@ -63,7 +65,7 @@ private struct TopBannerHost: ViewModifier {
                                 .font(.system(size: 13, weight: .semibold))
                         }
                         Text(banner.message)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.app(size: 13, weight: .semibold))
                             .multilineTextAlignment(.center)
                     }
                     .foregroundStyle(.white)

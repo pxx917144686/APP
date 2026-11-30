@@ -165,7 +165,7 @@ struct CertificateDetailSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("done".localized) { dismiss() }
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                 }
             }
         }
@@ -195,7 +195,7 @@ struct CertificateDetailSheet: View {
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(certificate.displayName)
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.app(size: 16, weight: .bold))
                         .lineLimit(1)
                     Text(commonName)
                         .font(.system(size: 10, design: .monospaced))
@@ -225,11 +225,11 @@ struct CertificateDetailSheet: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(themeManager.accentColor)
                 Text("sign_cert_detail_overview".localized)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.app(size: 13, weight: .bold))
             }
 
             Text("sign_cert_detail_overview_hint".localized)
-                .font(.system(size: 10))
+                .font(.app(size: 10))
                 .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -242,10 +242,7 @@ struct CertificateDetailSheet: View {
             detailRow("sign_cert_detail_source".localized, sourceText, mono: false)
         }
         .padding(13)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: AppCorner.r(16))
     }
 
     private var certificateFieldsCard: some SwiftUI.View {
@@ -275,10 +272,7 @@ struct CertificateDetailSheet: View {
             fieldRow("sign_cert_detail_fingerprint".localized, fingerprint, caption: "sign_cert_detail_caption_fingerprint".localized, mono: true, multiline: true)
         }
         .padding(13)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: AppCorner.r(16))
     }
 
     private var profileCard: some SwiftUI.View {
@@ -308,10 +302,7 @@ struct CertificateDetailSheet: View {
             }
         }
         .padding(13)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: AppCorner.r(16))
     }
 
     private var appGroupCard: some SwiftUI.View {
@@ -320,7 +311,7 @@ struct CertificateDetailSheet: View {
 
             if appGroups.isEmpty {
                 Text("sign_cert_detail_app_groups_empty".localized)
-                    .font(.system(size: 10))
+                    .font(.app(size: 10))
                     .foregroundStyle(themeManager.textSecondary)
             } else {
                 VStack(alignment: .leading, spacing: 5) {
@@ -344,13 +335,13 @@ struct CertificateDetailSheet: View {
             }
 
             Text("sign_cert_detail_app_groups_hint".localized)
-                .font(.system(size: 9.5))
+                .font(.app(size: 9.5))
                 .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             if !keychainGroups.isEmpty {
                 Text("sign_cert_detail_keychain_groups".localized)
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.app(size: 9, weight: .semibold))
                     .foregroundStyle(themeManager.textSecondary)
                     .padding(.top, 2)
                 VStack(alignment: .leading, spacing: 4) {
@@ -371,10 +362,7 @@ struct CertificateDetailSheet: View {
             .padding(.top, 2)
         }
         .padding(13)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: AppCorner.r(16))
     }
 
     private var entitlementCard: some SwiftUI.View {
@@ -384,7 +372,7 @@ struct CertificateDetailSheet: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(themeManager.accentColor)
                 Text("sign_cert_detail_entitlements".localized)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.app(size: 13, weight: .bold))
                 Spacer()
                 Text("\(entitlementCount)")
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
@@ -392,21 +380,21 @@ struct CertificateDetailSheet: View {
             }
 
             Text("sign_cert_detail_entitlements_source".localized)
-                .font(.system(size: 9))
+                .font(.app(size: 9))
                 .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             if profile == nil {
                 Text("sign_cert_detail_no_profile".localized)
-                    .font(.system(size: 10))
+                    .font(.app(size: 10))
                     .foregroundStyle(themeManager.textSecondary)
             } else if entitlementCount == 0 {
                 Text("sign_entitlements_empty".localized)
-                    .font(.system(size: 10))
+                    .font(.app(size: 10))
                     .foregroundStyle(themeManager.textSecondary)
             } else {
                 Text("sign_cert_detail_entitlements_hint".localized)
-                    .font(.system(size: 10))
+                    .font(.app(size: 10))
                     .foregroundStyle(themeManager.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(action: onShowEntitlements) {
@@ -414,7 +402,7 @@ struct CertificateDetailSheet: View {
                         Image(systemName: "slider.horizontal.3")
                             .font(.system(size: 10, weight: .bold))
                         Text("sign_entitlements_open".localized)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                     }
                     .foregroundStyle(themeManager.accentColor)
                     .padding(.horizontal, 10)
@@ -425,10 +413,7 @@ struct CertificateDetailSheet: View {
             }
         }
         .padding(13)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: AppCorner.r(16))
     }
 
     private func sectionHeader(_ title: String, icon: String) -> some SwiftUI.View {
@@ -437,7 +422,7 @@ struct CertificateDetailSheet: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(themeManager.accentColor)
             Text(title)
-                .font(.system(size: 12.5, weight: .bold))
+                .font(.app(size: 12.5, weight: .bold))
             Spacer()
         }
         .padding(.bottom, 6)
@@ -448,7 +433,7 @@ struct CertificateDetailSheet: View {
             Image(systemName: "info.circle.fill")
                 .font(.system(size: 9))
             Text(text)
-                .font(.system(size: 9))
+                .font(.app(size: 9))
         }
         .foregroundStyle(color)
         .padding(.bottom, 6)
@@ -457,10 +442,10 @@ struct CertificateDetailSheet: View {
     private func fieldRow(_ title: String, _ value: String, caption: String?, mono: Bool, multiline: Bool = false, highlight: Bool = false) -> some SwiftUI.View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
-                .font(.system(size: 9, weight: .semibold))
+                .font(.app(size: 9, weight: .semibold))
                 .foregroundStyle(themeManager.textSecondary)
             Text(value)
-                .font(.system(size: mono ? 10 : 11, weight: .medium, design: mono ? .monospaced : .default))
+                .font(.app(size: mono ? 10 : 11, weight: .medium, design: mono ? .monospaced : .default))
                 .foregroundStyle(highlight ? .red : .primary)
                 .lineLimit(multiline ? nil : 2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -468,7 +453,7 @@ struct CertificateDetailSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let caption, !caption.isEmpty {
                 Text(caption)
-                    .font(.system(size: 8.5))
+                    .font(.app(size: 8.5))
                     .foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -479,11 +464,11 @@ struct CertificateDetailSheet: View {
     private func detailRow(_ title: String, _ value: String, mono: Bool, color: Color = .primary) -> some SwiftUI.View {
         HStack(alignment: .top, spacing: 8) {
             Text(title)
-                .font(.system(size: 9.5, weight: .semibold))
+                .font(.app(size: 9.5, weight: .semibold))
                 .foregroundStyle(themeManager.textSecondary)
                 .frame(width: 60, alignment: .leading)
             Text(value)
-                .font(.system(size: mono ? 9.5 : 10, weight: .medium, design: mono ? .monospaced : .default))
+                .font(.app(size: mono ? 9.5 : 10, weight: .medium, design: mono ? .monospaced : .default))
                 .foregroundStyle(color)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -493,7 +478,7 @@ struct CertificateDetailSheet: View {
     private func miniMeta(_ title: String, _ value: String) -> some SwiftUI.View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title)
-                .font(.system(size: 7.5))
+                .font(.app(size: 7.5))
                 .foregroundStyle(themeManager.textSecondary)
             Text(value)
                 .font(.system(size: 8, weight: .medium, design: .monospaced))

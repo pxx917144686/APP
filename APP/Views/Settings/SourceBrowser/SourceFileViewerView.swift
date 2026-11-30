@@ -23,7 +23,7 @@ struct SourceFileViewerView: View {
                 VStack(spacing: 10) {
                     ProgressView()
                     Text("source_browser_loading".localized)
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(themeManager.textSecondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -34,14 +34,14 @@ struct SourceFileViewerView: View {
                         .font(.system(size: 22, weight: .medium))
                         .foregroundStyle(themeManager.textSecondary)
                     Text(message)
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(themeManager.textSecondary)
                         .multilineTextAlignment(.center)
                     Button {
                         Task { await load() }
                     } label: {
                         Text("source_browser_retry".localized)
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                             .foregroundStyle(themeManager.accentColor)
                             .padding(.horizontal, 18)
                             .padding(.vertical, 8)
@@ -160,7 +160,7 @@ struct SourceFileViewerView: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if lines.count > Self.maxDisplayedLines {
                         Text("source_browser_truncated".localized(Self.maxDisplayedLines))
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.app(size: 12, weight: .medium))
                             .foregroundStyle(.orange)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
@@ -210,7 +210,7 @@ struct SourceFileViewerView: View {
                         .padding(.horizontal, 14)
                 } else {
                     Text("source_browser_binary_file".localized)
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(themeManager.textSecondary)
                         .padding(.top, 60)
                 }
@@ -225,7 +225,7 @@ struct SourceFileViewerView: View {
                 .font(.system(size: 28, weight: .light))
                 .foregroundStyle(themeManager.textSecondary)
             Text("source_browser_binary_file".localized)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(themeManager.textSecondary)
                 .multilineTextAlignment(.center)
         }

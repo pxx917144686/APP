@@ -49,7 +49,7 @@ struct DecryptLogSheet: SwiftUI.View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("done".localized) { dismiss() }
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

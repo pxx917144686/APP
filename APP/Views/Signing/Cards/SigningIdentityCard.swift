@@ -57,7 +57,7 @@ struct SigningIdentityCard: SwiftUI.View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(certificateName)
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(.app(size: 12.5, weight: .semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -176,7 +176,7 @@ struct SigningIdentityCard: SwiftUI.View {
             Image(systemName: icon)
                 .font(.system(size: 9, weight: .bold))
             Text(text)
-                .font(.system(size: 9, weight: .semibold))
+                .font(.app(size: 9, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }

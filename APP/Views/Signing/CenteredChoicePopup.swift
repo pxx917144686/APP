@@ -19,11 +19,11 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
                 HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(title)
-                            .font(.system(size: 16, weight: .bold))
+                            .font(.app(size: 16, weight: .bold))
                             .foregroundStyle(.primary)
                         if let subtitle, !subtitle.isEmpty {
                             Text(subtitle)
-                                .font(.system(size: 10))
+                                .font(.app(size: 10))
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -45,7 +45,7 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
 
                 Button(action: onDismiss) {
                     Text("cancel".localized)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)
@@ -58,14 +58,22 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
             }
             .padding(16)
             .frame(maxWidth: 330)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous))
+            .background(
+                ThemeMaterial.shapeStyle(themeManager.glassStyle),
+                in: RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous)
+            )
             .overlay(
                 GlassGlossOverlay(
                     shape: RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous),
-                    intensity: 0.8
+                    intensity: 0.8,
+                    style: themeManager.glassStyle
                 )
             )
-            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.45 : 0.18), radius: 28, x: 0, y: 14)
+            .shadow(
+                color: Color.black.opacity(themeManager.glassStyle?.shadowOpacity ?? (colorScheme == .dark ? 0.45 : 0.18)),
+                radius: themeManager.glassStyle?.shadowRadius ?? 28,
+                y: themeManager.glassStyle?.shadowOffsetY ?? 14
+            )
             .padding(.horizontal, 22)
         }
         .transition(.opacity)
@@ -96,10 +104,10 @@ struct CenteredChoiceRow: SwiftUI.View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(.app(size: 12.5, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(subtitle)
-                        .font(.system(size: 9))
+                        .font(.app(size: 9))
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)

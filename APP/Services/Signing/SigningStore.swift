@@ -417,13 +417,41 @@ final class SigningStore: ObservableObject {
     private func load() {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        if let data = try? Data(contentsOf: rootURL.appendingPathComponent("certificates.json")),
-           let decoded = try? decoder.decode([SigningCertificate].self, from: data) {
-            certificates = decoded.filter { FileManager.default.fileExists(atPath: certificatesDirectory.appendingPathComponent($0.fileName).path) }
+
+        if SigningDatabase.isEmpty(collection: "certificates"),
+           let legacy = SigningDatabase.legacyJSON(named: "certificates.json", in: rootURL),
+           let decoded = try? decoder.decode([SigningCertificate].self, from: legacy) {
+            certificates = decoded
+            SigningDatabase.save(
+                decoded,
+                collection: "certificates",
+                key: { $0.id.uuidString },
+                sort: { $0.importedAt.timeIntervalSinceReferenceDate }
+            )
+            SigningDatabase.markMigrated(filename: "certificates.json", in: rootURL)
+        } else if let decoded = SigningDatabase.load(SigningCertificate.self, collection: "certificates") {
+            certificates = decoded
         }
-        if let data = try? Data(contentsOf: rootURL.appendingPathComponent("profiles.json")),
-           let decoded = try? decoder.decode([SigningProfile].self, from: data) {
-            profiles = decoded.filter { FileManager.default.fileExists(atPath: profilesDirectory.appendingPathComponent($0.fileName).path) }
+        certificates = certificates.filter {
+            FileManager.default.fileExists(atPath: certificatesDirectory.appendingPathComponent($0.fileName).path)
+        }
+
+        if SigningDatabase.isEmpty(collection: "profiles"),
+           let legacy = SigningDatabase.legacyJSON(named: "profiles.json", in: rootURL),
+           let decoded = try? decoder.decode([SigningProfile].self, from: legacy) {
+            profiles = decoded
+            SigningDatabase.save(
+                decoded,
+                collection: "profiles",
+                key: { $0.id.uuidString },
+                sort: { $0.importedAt.timeIntervalSinceReferenceDate }
+            )
+            SigningDatabase.markMigrated(filename: "profiles.json", in: rootURL)
+        } else if let decoded = SigningDatabase.load(SigningProfile.self, collection: "profiles") {
+            profiles = decoded
+        }
+        profiles = profiles.filter {
+            FileManager.default.fileExists(atPath: profilesDirectory.appendingPathComponent($0.fileName).path)
         }
 
         var enriched = false
@@ -457,15 +485,18 @@ final class SigningStore: ObservableObject {
     }
 
     private func save() {
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        if let data = try? encoder.encode(certificates) {
-            try? data.write(to: rootURL.appendingPathComponent("certificates.json"), options: .atomic)
-        }
-        if let data = try? encoder.encode(profiles) {
-            try? data.write(to: rootURL.appendingPathComponent("profiles.json"), options: .atomic)
-        }
+        SigningDatabase.save(
+            certificates,
+            collection: "certificates",
+            key: { $0.id.uuidString },
+            sort: { $0.importedAt.timeIntervalSinceReferenceDate }
+        )
+        SigningDatabase.save(
+            profiles,
+            collection: "profiles",
+            key: { $0.id.uuidString },
+            sort: { $0.importedAt.timeIntervalSinceReferenceDate }
+        )
         UserDefaults.standard.set(selectedCertificateID?.uuidString, forKey: selectedCertificateKey)
         UserDefaults.standard.set(selectedProfileID?.uuidString, forKey: selectedProfileKey)
     }

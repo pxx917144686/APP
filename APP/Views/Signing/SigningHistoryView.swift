@@ -45,6 +45,7 @@ final class SigningHistoryViewModel: StateStoreViewModel<SigningHistoryViewState
     override func process(viewAction: SigningHistoryViewAction) {
         switch viewAction {
         case .select(let record):
+            SoundEffects.play(.knock)
             state.activeRecord = record
         case .clearSelection:
             state.activeRecord = nil
@@ -58,6 +59,7 @@ final class SigningHistoryViewModel: StateStoreViewModel<SigningHistoryViewState
             state.isConfirmingBatchDelete = false
         case .toggleSelection(let record):
             guard state.isMultiSelecting else { return }
+            SoundEffects.play(.tick)
             if state.selectedRecordIDs.contains(record.id) {
                 state.selectedRecordIDs.remove(record.id)
             } else {
@@ -68,6 +70,7 @@ final class SigningHistoryViewModel: StateStoreViewModel<SigningHistoryViewState
             state.selectedRecordIDs = ids
         case .requestBatchDelete:
             guard state.isMultiSelecting, !state.selectedRecordIDs.isEmpty else { return }
+            SoundEffects.play(.warning)
             state.isConfirmingBatchDelete = true
         case .cancelBatchDelete:
             state.isConfirmingBatchDelete = false
@@ -75,6 +78,7 @@ final class SigningHistoryViewModel: StateStoreViewModel<SigningHistoryViewState
             state.isConfirmingBatchDelete = false
             deleteSelected()
         case .share(let record):
+            SoundEffects.play(.swoosh)
             state.shareFile = ShareFile(url: store.outputURL(for: record))
         case .clearShare:
             state.shareFile = nil
@@ -83,6 +87,7 @@ final class SigningHistoryViewModel: StateStoreViewModel<SigningHistoryViewState
         case .delete(let record):
             delete(record)
         case .toggleHidden(let record):
+            SoundEffects.play(.tick)
             store.setHidden(record, hidden: record.isHidden != true)
         case .toggleVault:
             toggleVault()
@@ -104,6 +109,7 @@ final class SigningHistoryViewModel: StateStoreViewModel<SigningHistoryViewState
             do {
                 try await SigningInstaller.install(ipaURL: url)
                 state.isInstalling = false
+                SoundEffects.play(.unlock)
                 TopBannerPresenter.shared.show(TopBanner(
                     message: "sign_install_handed_off".localized,
                     systemImage: "checkmark.seal.fill"
@@ -120,6 +126,7 @@ final class SigningHistoryViewModel: StateStoreViewModel<SigningHistoryViewState
             presentError("sign_history_delete_failed".localized)
             return
         }
+        SoundEffects.play(.swipe)
     }
 
     private func deleteSelected() {
@@ -131,6 +138,7 @@ final class SigningHistoryViewModel: StateStoreViewModel<SigningHistoryViewState
         }
         state.isMultiSelecting = false
         state.selectedRecordIDs.removeAll()
+        SoundEffects.play(.swipe)
         if failed > 0 {
             presentError("sign_history_delete_failed".localized)
         }
@@ -205,7 +213,7 @@ struct SigningHistoryView: View {
                             }
                             if model.state.hiddenUnlocked, !hiddenRecords.isEmpty {
                                 Text("sign_history_hidden_title".localized)
-                                    .font(.system(size: 9, weight: .bold))
+                                    .font(.app(size: 9, weight: .bold))
                                     .foregroundStyle(themeManager.textSecondary)
                                     .tracking(0.5)
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -227,10 +235,10 @@ struct SigningHistoryView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     if model.state.isMultiSelecting {
                         Button("cancel".localized) { model.send(viewAction: .stopMultiSelect) }
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                     } else if !store.records.isEmpty {
                         Button("sign_history_select".localized) { model.send(viewAction: .startMultiSelect) }
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -243,11 +251,11 @@ struct SigningHistoryView: View {
                             }
                             .disabled(model.state.selectedRecordIDs.isEmpty)
                             Button("done".localized) { model.send(viewAction: .stopMultiSelect) }
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.app(size: 14, weight: .semibold))
                         }
                     } else {
                         Button("done".localized) { dismiss() }
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                     }
                 }
             }
@@ -331,16 +339,13 @@ struct SigningHistoryView: View {
             }
             Spacer()
             Text(String(format: "selected_count".localized, String(model.state.selectedRecordIDs.count)))
-                .font(.system(size: 10, weight: .semibold))
+                .font(.app(size: 10, weight: .semibold))
                 .foregroundStyle(themeManager.textSecondary)
         }
-        .font(.system(size: 11, weight: .semibold))
+        .font(.app(size: 11, weight: .semibold))
         .padding(.horizontal, 11)
         .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: 10)
     }
 
     private var notchVault: some SwiftUI.View {
@@ -353,7 +358,7 @@ struct SigningHistoryView: View {
                     .frame(width: 10, height: 10)
                     .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5))
                 Text(model.state.hiddenUnlocked ? "sign_history_hidden_unlocked".localized : "sign_history_hidden_vault".localized)
-                    .font(.system(size: 9.5, weight: .semibold))
+                    .font(.app(size: 9.5, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.9))
                 Spacer()
                 Text(strictHiding && !model.state.hiddenUnlocked ? "•••" : String(format: "sign_history_hidden_count".localized, hiddenRecords.count))
@@ -382,7 +387,7 @@ struct SigningHistoryView: View {
                 .foregroundStyle(themeManager.accentColor)
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(format: "sign_history_records".localized, store.records.count))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                 Text(String(format: "sign_history_size".localized, byteText(store.totalBytes)))
                     .font(.system(size: 9, design: .monospaced))
                     .foregroundStyle(themeManager.textSecondary)
@@ -395,10 +400,7 @@ struct SigningHistoryView: View {
             }
         }
         .padding(11)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: 12)
     }
 
     private func recordRow(_ record: SigningHistoryRecord) -> some SwiftUI.View {
@@ -422,9 +424,9 @@ struct SigningHistoryView: View {
                 .font(.system(size: 30, weight: .light))
                 .foregroundStyle(themeManager.textSecondary)
             Text("sign_history_empty".localized)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.app(size: 13, weight: .semibold))
             Text("sign_history_empty_hint".localized)
-                .font(.system(size: 10))
+                .font(.app(size: 10))
                 .foregroundStyle(themeManager.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

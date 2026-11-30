@@ -30,6 +30,13 @@ final class BrowserState {
                 forMainFrameOnly: false
             )
         )
+        configuration.userContentController.addUserScript(
+            WKUserScript(
+                source: TFIconFallback.script,
+                injectionTime: .atDocumentEnd,
+                forMainFrameOnly: true
+            )
+        )
         return configuration
     }
 

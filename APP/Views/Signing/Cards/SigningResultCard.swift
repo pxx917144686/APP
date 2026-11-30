@@ -25,7 +25,7 @@ struct SigningResultCard: SwiftUI.View {
                     lineWidth: 2.2
                 )
                 Text("sign_result_title".localized)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.app(size: 13, weight: .bold))
                 Spacer()
                 Text(info?.sizeText ?? "")
                     .font(.system(size: 8.5, design: .monospaced))
@@ -45,7 +45,7 @@ struct SigningResultCard: SwiftUI.View {
                         .font(.system(size: 9))
                         .foregroundStyle(.red)
                     Text("sign_result_same_warning".localized)
-                        .font(.system(size: 9.5))
+                        .font(.app(size: 9.5))
                         .foregroundStyle(.red)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -54,7 +54,7 @@ struct SigningResultCard: SwiftUI.View {
             HStack(spacing: 8) {
                 Button(action: onShare) {
                     Label("sign_share".localized, systemImage: "square.and.arrow.up")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.app(size: 10, weight: .semibold))
                         .foregroundStyle(.cyan)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
@@ -64,7 +64,7 @@ struct SigningResultCard: SwiftUI.View {
 
                 Button(action: onInstall) {
                     Label("sign_install".localized, systemImage: "arrow.down.app.fill")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.app(size: 10, weight: .semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
@@ -89,7 +89,7 @@ struct SigningResultCard: SwiftUI.View {
     private func chip(_ title: String, _ value: String, color: Color) -> some SwiftUI.View {
         HStack(spacing: 3) {
             Text(title)
-                .font(.system(size: 7.5))
+                .font(.app(size: 7.5))
                 .foregroundStyle(themeManager.textSecondary)
             Text(value)
                 .font(.system(size: 8.5, weight: .semibold, design: .monospaced))

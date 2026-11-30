@@ -34,11 +34,11 @@ struct AccountDetailView: View {
             Section {
                 HStack {
                     Text("country_region".localized)
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                         .foregroundColor(themeManager.textPrimary)
                     Spacer()
                     Text("\(flag(country: account.countryCode)) \(countryName(account.countryCode))")
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                         .foregroundColor(themeManager.textSecondary)
                 }
             } header: {
@@ -48,7 +48,7 @@ struct AccountDetailView: View {
             Section {
                 HStack {
                     Text("password_token".localized)
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                         .foregroundColor(themeManager.textPrimary)
                     Spacer()
 
@@ -88,7 +88,7 @@ struct AccountDetailView: View {
                     HStack {
                         Spacer()
                         Text("delete_this_account".localized)
-                            .font(.system(size: 16, weight: .medium))
+                            .font(.app(size: 16, weight: .medium))
                         Spacer()
                     }
                 }
@@ -102,7 +102,7 @@ struct AccountDetailView: View {
                 Button("back".localized) {
                     dismiss()
                 }
-                .font(.system(size: 17, weight: .semibold))
+                .font(.app(size: 17, weight: .semibold))
                 .foregroundColor(themeManager.accentColor)
             }
         }
@@ -124,20 +124,20 @@ struct AccountDetailView: View {
 
             VStack(spacing: 4) {
                 Text(account.fullName.isEmpty ? account.email : account.fullName)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.app(size: 22, weight: .bold))
                     .foregroundColor(themeManager.textPrimary)
 
                 if !account.fullName.isEmpty {
                     Text(account.email)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundColor(themeManager.textSecondary)
                 }
 
                 HStack(spacing: 6) {
                     Text(flag(country: account.countryCode))
-                        .font(.caption)
+                        .font(.app(.caption))
                     Text(countryName(account.countryCode))
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundColor(themeManager.textSecondary)
                 }
                 .padding(.top, 2)
@@ -145,22 +145,19 @@ struct AccountDetailView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 24)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: AppCorner.r(16))
         .padding(.horizontal, 16)
     }
 
     private func infoRow(title: String, value: String, isEmail: Bool = false, isMonospaced: Bool = false) -> some View {
         HStack {
             Text(title)
-                .font(.system(size: 15))
+                .font(.app(size: 15))
                 .foregroundColor(themeManager.textPrimary)
             Spacer()
             if value.isEmpty {
                 Text("no_value".localized)
-                    .font(.system(size: 15))
+                    .font(.app(size: 15))
                     .foregroundColor(.secondary.opacity(0.5))
             } else {
                 Text(value)

@@ -113,7 +113,7 @@ extension AppIconView {
 				DispatchQueue.main.async {
 					if success {
 						currentIcon = icon.key
-						SoundEffects.play(.success)
+						SoundEffects.play(.sparkle)
 						UINotificationFeedbackGenerator().notificationOccurred(.success)
 					} else {
 						SoundEffects.play(.error)

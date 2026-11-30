@@ -7,6 +7,23 @@ enum AppImagePipeline {
     static let memoryCostLimit = 96 * 1024 * 1024
     static let previewDimension: CGFloat = 100
 
+    private final class RequestBox {
+        let request: ImageRequest
+        init(_ request: ImageRequest) { self.request = request }
+    }
+
+    private static let requestCache: NSCache<NSString, RequestBox> = {
+        let cache = NSCache<NSString, RequestBox>()
+        cache.countLimit = 1024
+        return cache
+    }()
+
+    private static let previewCache: NSCache<NSString, RequestBox> = {
+        let cache = NSCache<NSString, RequestBox>()
+        cache.countLimit = 1024
+        return cache
+    }()
+
     static func install() {
         var configuration = ImagePipeline.Configuration.withDataCache(
             name: "AppImageCache",
@@ -24,6 +41,8 @@ enum AppImagePipeline {
             queue: .main
         ) { _ in
             ImagePipeline.shared.cache.removeAll(caches: [.memory])
+            requestCache.removeAllObjects()
+            previewCache.removeAllObjects()
         }
     }
 
@@ -32,15 +51,23 @@ enum AppImagePipeline {
         pointSize: CGSize,
         contentMode: ContentMode
     ) -> ImageRequest {
-        ImageRequest(url: url, processors: [resize(pointSize, contentMode)])
+        let key = "\(url.absoluteString)|\(Int(pointSize.width.rounded()))x\(Int(pointSize.height.rounded()))|\(contentMode == .fit ? "fit" : "fill")" as NSString
+        if let box = requestCache.object(forKey: key) { return box.request }
+        let request = ImageRequest(url: url, processors: [resize(pointSize, contentMode)])
+        requestCache.setObject(RequestBox(request), forKey: key)
+        return request
     }
 
     static func previewRequest(url: URL) -> ImageRequest {
-        ImageRequest(
+        let key = url.absoluteString as NSString
+        if let box = previewCache.object(forKey: key) { return box.request }
+        let request = ImageRequest(
             url: url,
             processors: [resize(CGSize(width: previewDimension, height: previewDimension), .fit)],
             priority: .low
         )
+        previewCache.setObject(RequestBox(request), forKey: key)
+        return request
     }
 
     static func cachedImage(for request: ImageRequest) -> UIImage? {

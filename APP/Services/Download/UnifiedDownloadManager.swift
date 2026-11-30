@@ -382,7 +382,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     }
 
     func startDownload(for request: DownloadRequest) {
-        SoundEffects.play(.press)
         guard request.runtime.status != .completed else {
             return
         }
@@ -726,7 +725,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     }
 
     func pauseDownload(request: DownloadRequest) {
-        SoundEffects.play(.tap)
+        SoundEffects.play(.fall)
         if waitingDownloads.contains(request.id) {
             if let index = downloadQueue.firstIndex(where: { $0.id == request.id }) {
                 downloadQueue.remove(at: index)
@@ -767,7 +766,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     }
 
     func resumeDownload(request: DownloadRequest) {
-        SoundEffects.play(.tap)
+        SoundEffects.play(.rise)
         guard request.runtime.status == DownloadStatus.paused ||
               request.runtime.status == DownloadStatus.failed ||
               request.runtime.status == DownloadStatus.cancelled else { return }

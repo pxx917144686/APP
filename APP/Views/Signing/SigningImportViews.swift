@@ -48,9 +48,9 @@ struct SigningIPAPickerSheet: View {
                                 .font(.system(size: 30, weight: .light))
                                 .foregroundStyle(themeManager.textSecondary)
                             Text("sign_ipa_decrypted_empty".localized)
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.app(size: 12, weight: .semibold))
                             Text("sign_ipa_decrypted_hint".localized)
-                                .font(.system(size: 9.5))
+                                .font(.app(size: 9.5))
                                 .foregroundStyle(themeManager.textSecondary)
                                 .multilineTextAlignment(.center)
                             HStack(spacing: 8) {
@@ -58,7 +58,7 @@ struct SigningIPAPickerSheet: View {
                                     source = .downloads
                                 } label: {
                                     Label(String(format: "sign_ipa_source_downloads".localized, items.count), systemImage: "arrow.down.circle")
-                                        .font(.system(size: 11, weight: .semibold))
+                                        .font(.app(size: 11, weight: .semibold))
                                 }
                                 .buttonStyle(.borderedProminent)
                                 .tint(themeManager.accentColor)
@@ -67,7 +67,7 @@ struct SigningIPAPickerSheet: View {
                                     dismiss()
                                 } label: {
                                     Label("sign_from_files".localized, systemImage: "doc.badge.plus")
-                                        .font(.system(size: 11, weight: .semibold))
+                                        .font(.app(size: 11, weight: .semibold))
                                 }
                                 .buttonStyle(.bordered)
                             }
@@ -93,14 +93,14 @@ struct SigningIPAPickerSheet: View {
                             .font(.system(size: 34, weight: .light))
                             .foregroundStyle(themeManager.textSecondary)
                         Text("sign_ipa_empty".localized)
-                            .font(.system(size: 13))
+                            .font(.app(size: 13))
                             .foregroundStyle(themeManager.textSecondary)
                         Button {
                             onImportFile()
                             dismiss()
                         } label: {
                             Label("sign_from_files".localized, systemImage: "doc.badge.plus")
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.app(size: 13, weight: .semibold))
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(themeManager.accentColor)
@@ -160,12 +160,12 @@ struct SigningIPAPickerSheet: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
                     Text(item.displayName)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .lineLimit(1)
                         .truncationMode(.middle)
                     if item.isPartial {
                         Text("sign_ipa_partial".localized)
-                            .font(.system(size: 7, weight: .bold))
+                            .font(.app(size: 7, weight: .bold))
                             .foregroundStyle(.orange)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 1)
@@ -231,7 +231,7 @@ struct SigningIPAPickerSheet: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(request.package.name)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                     .foregroundStyle(themeManager.textPrimary)
                     .lineLimit(1)
                 Text("\(request.version) · \(request.bundleIdentifier)")
@@ -239,7 +239,7 @@ struct SigningIPAPickerSheet: View {
                     .foregroundStyle(themeManager.textSecondary)
                     .lineLimit(1)
                 Text(fileSize(path))
-                    .font(.system(size: 10))
+                    .font(.app(size: 10))
                     .foregroundStyle(themeManager.textSecondary)
             }
 
@@ -289,11 +289,11 @@ struct CertificateImportSheet: View {
                             )
                         VStack(alignment: .leading, spacing: 2) {
                             Text(fileName)
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.app(size: 13, weight: .semibold))
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                             Text("sign_import_cert_hint".localized)
-                                .font(.system(size: 10))
+                                .font(.app(size: 10))
                                 .foregroundStyle(themeManager.textSecondary)
                         }
                     }
@@ -313,7 +313,7 @@ struct CertificateImportSheet: View {
 
                     if let errorMessage {
                         Text(errorMessage)
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(.red)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -332,7 +332,7 @@ struct CertificateImportSheet: View {
                             }
                             Text("sign_import_action".localized)
                         }
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.app(size: 14, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
@@ -362,16 +362,13 @@ struct CertificateImportSheet: View {
     private func field<Content: View>(title: String, placeholder: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.app(size: 10, weight: .semibold))
                 .foregroundStyle(themeManager.textSecondary)
             content()
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(.ultraThinMaterial)
-                )
+                .themedGlassCard(cornerRadius: 10)
         }
     }
 

@@ -38,7 +38,7 @@ struct SigningExtensionCard: SwiftUI.View {
                         Image(systemName: "info.circle")
                             .font(.system(size: 8))
                         Text("sign_injection_weak_hint".localized)
-                            .font(.system(size: 8.5))
+                            .font(.app(size: 8.5))
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
@@ -63,12 +63,12 @@ struct SigningExtensionCard: SwiftUI.View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
                     Text(injection.name)
-                        .font(.system(size: 11.5, weight: .semibold))
+                        .font(.app(size: 11.5, weight: .semibold))
                         .lineLimit(1)
                         .truncationMode(.middle)
                     if injection.name == "内购破解.dylib" {
                         Text("sign_injection_builtin".localized)
-                            .font(.system(size: 6.5, weight: .bold))
+                            .font(.app(size: 6.5, weight: .bold))
                             .foregroundStyle(.cyan)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 1)
@@ -86,7 +86,7 @@ struct SigningExtensionCard: SwiftUI.View {
                             Image(systemName: "scope")
                                 .font(.system(size: 7, weight: .bold))
                             Text(targetSummary(injection))
-                                .font(.system(size: 8, weight: .semibold))
+                                .font(.app(size: 8, weight: .semibold))
                                 .lineLimit(1)
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 6, weight: .bold))
@@ -111,7 +111,7 @@ struct SigningExtensionCard: SwiftUI.View {
                 .scaleEffect(0.75)
                 .tint(accent)
                 Text("sign_injection_weak".localized)
-                    .font(.system(size: 7.5))
+                    .font(.app(size: 7.5))
                     .foregroundStyle(.secondary)
             }
 

@@ -45,11 +45,11 @@ struct AddAccountView: View {
 
                                 VStack(spacing: 8) {
                                     Text("apple_id".localized)
-                                        .font(.system(size: 34, weight: .bold))
+                                        .font(.app(size: 34, weight: .bold))
                                         .foregroundColor(themeManager.textPrimary)
 
                                     Text("login_your_account".localized)
-                                        .font(.subheadline)
+                                        .font(.app(.subheadline))
                                         .foregroundColor(themeManager.textSecondary)
                                 }
                             }
@@ -58,7 +58,7 @@ struct AddAccountView: View {
 
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("apple_id".localized)
-                                    .font(.headline)
+                                    .font(.app(.headline))
                                     .foregroundColor(themeManager.textPrimary)
                                 AppleLoginTextField(
                                     text: $email,
@@ -79,7 +79,7 @@ struct AddAccountView: View {
 
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("password".localized)
-                                    .font(.headline)
+                                    .font(.app(.headline))
                                     .foregroundColor(themeManager.textPrimary)
                                 ZStack(alignment: .trailing) {
                                     AppleLoginTextField(
@@ -122,7 +122,7 @@ struct AddAccountView: View {
                             if showTwoFactorField {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text("two_factor_code".localized)
-                                        .font(.headline)
+                                        .font(.app(.headline))
                                         .foregroundColor(themeManager.textPrimary)
                                     AppleLoginTextField(
                                         text: $code,
@@ -150,7 +150,7 @@ struct AddAccountView: View {
                                     .frame(height: 52)
                                     .id(codeTag)
                                     Text("check_trusted_device".localized)
-                                        .font(.caption)
+                                        .font(.app(.caption))
                                         .foregroundColor(themeManager.textSecondary)
                                 }
                                 .padding(.horizontal, 24)
@@ -170,7 +170,7 @@ struct AddAccountView: View {
                                                 .scaleEffect(0.8)
                                         }
                                         Text(isLoading ? "verifying".localized : "add_account".localized)
-                                            .font(.system(size: 17, weight: .semibold))
+                                            .font(.app(size: 17, weight: .semibold))
                                     }
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 16)
@@ -193,7 +193,7 @@ struct AddAccountView: View {
                                             .foregroundColor(themeManager.accentColor)
                                             .font(.system(size: 15))
                                         Text(infoMessage)
-                                            .font(.subheadline)
+                                            .font(.app(.subheadline))
                                             .foregroundColor(themeManager.textPrimary)
                                             .multilineTextAlignment(.leading)
                                             .fixedSize(horizontal: false, vertical: true)
@@ -210,7 +210,7 @@ struct AddAccountView: View {
                                         Image(systemName: "exclamationmark.triangle.fill")
                                             .foregroundColor(.red)
                                         Text(errorMessage)
-                                            .font(.caption)
+                                            .font(.app(.caption))
                                             .foregroundColor(.red)
                                             .multilineTextAlignment(.center)
                                     }

@@ -42,7 +42,7 @@ struct AccountSheetView: View {
                     Button("back".localized) {
                         dismiss()
                     }
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.app(size: 17, weight: .semibold))
                     .foregroundColor(themeManager.accentColor)
                 }
             }
@@ -64,15 +64,15 @@ struct AccountSheetView: View {
     private var emptyAccountSection: some View {
         VStack(spacing: 20) {
             Text("👤")
-                .font(.system(size: 64))
+                .font(.app(size: 64))
 
             VStack(spacing: 8) {
                 Text("sign_in_apple_id".localized)
-                    .font(.system(size: 22, weight: .semibold))
+                    .font(.app(size: 22, weight: .semibold))
                     .foregroundColor(themeManager.textPrimary)
 
                 Text("sign_in_apple_id_desc".localized)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundColor(themeManager.textSecondary)
                     .multilineTextAlignment(.center)
             }
@@ -81,7 +81,7 @@ struct AccountSheetView: View {
                 showAddAccount = true
             }) {
                 Text("login_apple_id_btn".localized)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.app(size: 16, weight: .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
@@ -107,13 +107,13 @@ struct AccountSheetView: View {
 
             VStack(spacing: 4) {
                 Text(account.fullName.isEmpty ? account.email : account.fullName)
-                    .font(.system(size: 24, weight: .bold))
+                    .font(.app(size: 24, weight: .bold))
                     .foregroundColor(themeManager.textPrimary)
                     .lineLimit(1)
 
                 if !account.fullName.isEmpty {
                     Text(account.email)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundColor(themeManager.textSecondary)
                         .lineLimit(1)
                 }
@@ -128,11 +128,11 @@ struct AccountSheetView: View {
             VStack(spacing: 0) {
                 HStack {
                     Text("name".localized)
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                         .foregroundColor(themeManager.textPrimary)
                     Spacer()
                     Text(account.fullName.isEmpty ? "-" : account.fullName)
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                         .foregroundColor(themeManager.textSecondary)
                         .lineLimit(1)
                 }
@@ -143,11 +143,11 @@ struct AccountSheetView: View {
 
                 HStack {
                     Text("apple_id_email".localized)
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                         .foregroundColor(themeManager.textPrimary)
                     Spacer()
                     Text(account.email)
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                         .foregroundColor(themeManager.textSecondary)
                         .lineLimit(1)
                 }
@@ -163,7 +163,7 @@ struct AccountSheetView: View {
             VStack(spacing: 0) {
                 HStack {
                     Text("DSID")
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                         .foregroundColor(themeManager.textPrimary)
                     Spacer()
                     Text(account.dsPersonId.isEmpty ? "-" : account.dsPersonId)
@@ -183,14 +183,14 @@ struct AccountSheetView: View {
         Section {
             HStack {
                 Text("country_region".localized)
-                    .font(.system(size: 15))
+                    .font(.app(size: 15))
                     .foregroundColor(themeManager.textPrimary)
                 Spacer()
                 HStack(spacing: 6) {
                     Text(flag(country: account.countryCode))
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                     Text(countryName(account.countryCode))
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                         .foregroundColor(themeManager.textSecondary)
                 }
             }
@@ -204,6 +204,7 @@ struct AccountSheetView: View {
         Section {
             ForEach(Array(appStore.savedAccounts.enumerated()), id: \.element.id) { index, account in
                 Button(action: {
+                    SoundEffects.play(.page)
                     appStore.switchToAccount(at: index)
                 }) {
                     HStack(spacing: 12) {
@@ -212,18 +213,18 @@ struct AccountSheetView: View {
                             .frame(width: 36, height: 36)
                             .overlay(
                                 Text(String(account.email.prefix(1)).uppercased())
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .font(.app(size: 14, weight: .semibold))
                                     .foregroundColor(themeManager.accentColor)
                             )
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(account.email)
-                                .font(.system(size: 15))
+                                .font(.app(size: 15))
                                 .foregroundColor(themeManager.textPrimary)
                                 .lineLimit(1)
 
                             Text(flag(country: account.countryCode) + " " + countryName(account.countryCode))
-                                .font(.caption2)
+                                .font(.app(.caption2))
                                 .foregroundColor(themeManager.textSecondary)
                         }
 
@@ -254,7 +255,7 @@ struct AccountSheetView: View {
                         .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(themeManager.accentColor)
                     Text("add_account".localized)
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                         .foregroundColor(themeManager.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -272,7 +273,7 @@ struct AccountSheetView: View {
                             .font(.system(size: 22, weight: .semibold))
                             .foregroundStyle(.red)
                         Text("sign_out".localized)
-                            .font(.system(size: 15))
+                            .font(.app(size: 15))
                             .foregroundColor(.red)
                         Spacer()
                     }

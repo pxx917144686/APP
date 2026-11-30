@@ -18,6 +18,7 @@ struct AccountView: View {
                 Section {
                     if let account = appStore.selectedAccount {
                         Button {
+                            SoundEffects.play(.knock)
                             selectedAccountForDetail = account
                         } label: {
                             accountHeaderCard(account: account)
@@ -37,12 +38,14 @@ struct AccountView: View {
                     Section {
                         ForEach(Array(appStore.savedAccounts.enumerated()), id: \.element.id) { index, account in
                             Button(action: {
+                                SoundEffects.play(.page)
                                 appStore.switchToAccount(at: index)
                             }) {
                                 accountRow(account: account, isSelected: index == appStore.selectedAccountIndex)
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) {
+                                    SoundEffects.play(.warning)
                                     accountToDelete = account
                                     showDeleteAlert = true
                                 } label: {
@@ -57,6 +60,7 @@ struct AccountView: View {
 
                 Section {
                     Button(action: {
+                        SoundEffects.play(.pop)
                         addSheet.toggle()
                     }) {
                         HStack(spacing: 12) {
@@ -64,7 +68,7 @@ struct AccountView: View {
                                 .font(.system(size: 22))
                                 .foregroundColor(.green)
                             Text("add_account".localized)
-                                .font(.system(size: 15))
+                                .font(.app(size: 15))
                                 .foregroundColor(themeManager.textPrimary)
                             Spacer()
                             Image(systemName: "chevron.right")
@@ -75,6 +79,7 @@ struct AccountView: View {
 
                     if appStore.selectedAccount != nil {
                         Button(role: .destructive, action: {
+                            SoundEffects.play(.warning)
                             if let account = appStore.selectedAccount {
                                 accountToDelete = account
                                 showDeleteAlert = true
@@ -85,7 +90,7 @@ struct AccountView: View {
                                     .font(.system(size: 22))
                                     .foregroundColor(.red)
                                 Text("logout".localized)
-                                    .font(.system(size: 15))
+                                    .font(.app(size: 15))
                                     .foregroundColor(.red)
                                 Spacer()
                             }
@@ -98,18 +103,18 @@ struct AccountView: View {
                         NavigationLink(destination: AccountDetailView(account: account)) {
                             HStack {
                                 Text("region".localized)
-                                    .font(.system(size: 15))
+                                    .font(.app(size: 15))
                                     .foregroundColor(themeManager.textPrimary)
                                 Spacer()
                                 Text("\(flag(country: account.countryCode)) \(countryName(account.countryCode))")
-                                    .font(.system(size: 15))
+                                    .font(.app(size: 15))
                                     .foregroundColor(themeManager.textSecondary)
                             }
                         }
 
                         HStack {
                             Text("dsid".localized)
-                                .font(.system(size: 15))
+                                .font(.app(size: 15))
                                 .foregroundColor(themeManager.textPrimary)
                             Spacer()
                             Text(account.directoryServicesIdentifier)
@@ -155,7 +160,7 @@ struct AccountView: View {
                 }
                 Button("delete".localized, role: .destructive) {
                     if let account = accountToDelete {
-                        SoundEffects.play(.dismiss)
+                        SoundEffects.play(.swipe)
                         if appStore.savedAccounts.count == 1 {
                             appStore.logoutAccount()
                         } else if appStore.savedAccounts.contains(where: { $0.id == account.id }) {
@@ -181,11 +186,11 @@ struct AccountView: View {
 
             VStack(spacing: 6) {
                 Text("login_apple_id".localized)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.app(size: 22, weight: .bold))
                     .foregroundColor(themeManager.textPrimary)
 
                 Text("login_apple_id_desc".localized)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundColor(themeManager.textSecondary)
             }
 
@@ -193,7 +198,7 @@ struct AccountView: View {
                 addSheet.toggle()
             }) {
                 Text("login_apple_id_btn".localized)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.app(size: 16, weight: .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
@@ -205,10 +210,7 @@ struct AccountView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 40)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: AppCorner.r(18))
         .padding(.horizontal, 16)
     }
 
@@ -218,13 +220,13 @@ struct AccountView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(account.name.isEmpty ? account.email : account.name)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.app(size: 22, weight: .bold))
                     .foregroundColor(themeManager.textPrimary)
                     .lineLimit(1)
 
                 if !account.name.isEmpty {
                     Text(account.email)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundColor(themeManager.textSecondary)
                         .lineLimit(1)
                 }
@@ -232,15 +234,15 @@ struct AccountView: View {
                 HStack(spacing: 8) {
                     HStack(spacing: 4) {
                         Text(flag(country: account.countryCode))
-                            .font(.caption)
+                            .font(.app(.caption))
                         Text(countryName(account.countryCode))
-                            .font(.caption)
+                            .font(.app(.caption))
                             .foregroundColor(themeManager.textSecondary)
                     }
 
                     if !account.dsPersonId.isEmpty {
                         Text("DS: \(account.dsPersonId)")
-                            .font(.caption2)
+                            .font(.app(.caption2))
                             .foregroundColor(themeManager.textSecondary)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -261,10 +263,7 @@ struct AccountView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 24)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
-                .fill(.ultraThinMaterial)
-        )
+        .themedGlassCard(cornerRadius: AppCorner.r(18))
         .padding(.horizontal, 16)
         .contentShape(Rectangle())
     }
@@ -276,18 +275,18 @@ struct AccountView: View {
                 .frame(width: 36, height: 36)
                 .overlay(
                     Text(String(account.email.prefix(1)).uppercased())
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundColor(themeManager.accentColor)
                 )
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(account.email)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.app(size: 15, weight: .medium))
                     .foregroundColor(themeManager.textPrimary)
                     .lineLimit(1)
 
                 Text(flag(country: account.countryCode) + " " + countryName(account.countryCode))
-                    .font(.caption2)
+                    .font(.app(.caption2))
                     .foregroundColor(themeManager.textSecondary)
             }
 

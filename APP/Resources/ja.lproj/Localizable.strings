@@ -596,6 +596,13 @@
 "sign_profile_section" = "プロファイル";
 "sign_ipa_section" = "署名する IPA";
 "sign_options_section" = "署名オプション";
+
+"sign_config_section" = "署名の設定";
+"sign_config_group_signing" = "署名";
+"sign_config_group_entitlements" = "権限";
+"sign_config_group_advanced" = "詳細オプション";
+"sign_ent_tuning" = "権限の調整";
+"sign_config_advanced_hint" = "これらの操作はパッケージからファイルを削除します。必要な場合以外はオフにしてください。";
 "sign_select" = "選択";
 "sign_import_cert" = ".p12 をインポート";
 "sign_import_profile" = "プロファイルをインポート";
@@ -1213,9 +1220,10 @@
 "zip_err_zip32_overflow" = "IPA が 4GB の ZIP32 上限を超えています";
 
 /* Signing panes */
-"sign_pane_unsigned" = "未署名";
-"sign_pane_signed" = "署名済み";
+"sign_pane_unsigned" = "署名待ち";
 "sign_pane_plugins" = "プラグイン";
+"sign_pane_actions" = "署名操作";
+"sign_pane_history" = "署名履歴";
 
 /* Signing app customization */
 "sign_customize_section" = "アプリのカスタマイズ";
@@ -1247,3 +1255,122 @@
 
 /* Signing device UDID */
 "sign_device_invalid" = "UDID の形式が正しくありません。8 桁 + 16 桁の16進数（例: 00008110-001A2B3C4D5E6F70）を使用してください。";
+
+/* Update asset fallback */
+"update_asset_unavailable" = "ダウンロード URL を取得できません。ネットワークまたは VPN を確認して再試行してください。";
+
+"theme_glass_frosted" = "フロストガラス";
+"theme_glass_glossy" = "光沢ガラス";
+"theme_glass_water" = "ウォーターガラス";
+"theme_glass_clear" = "クリアガラス";
+
+"theme_preset_macchiato" = "キャラメルマキアート";
+"theme_preset_mocha" = "モカ";
+"theme_preset_nord" = "ノルド";
+"theme_preset_dracula" = "ドラキュラ";
+"theme_preset_solarized" = "ソーラライズ";
+"theme_preset_github" = "GitHub";
+"theme_preset_material" = "マテリアルダーク";
+"theme_preset_shaded_purple" = "シェイディッドパープル";
+"theme_preset_black_hole" = "ブラックホール";
+"theme_preset_chrome" = "Chrome";
+"theme_preset_ocean" = "オーシャン";
+"theme_preset_sunset" = "サンセット";
+"theme_preset_forest" = "フォレスト";
+"theme_preset_sakura" = "サクラ";
+"theme_preset_cyber" = "サイバー";
+"theme_preset_coffee" = "コーヒー";
+"theme_preset_mint" = "ミント";
+"theme_preset_aurora" = "オーロラ";
+"theme_preset_graphite" = "グラファイト";
+"theme_preset_neon" = "ネオン";
+"theme_preset_vaporwave" = "ヴェイパーウェイヴ";
+"theme_preset_retro" = "レトロ";
+"theme_preset_matrix" = "マトリックス";
+"theme_preset_lava" = "ラヴァ";
+"theme_preset_ice" = "アイス";
+"theme_preset_lavender" = "ラベンダー";
+"theme_preset_rose_gold" = "ローズゴールド";
+"theme_preset_emerald" = "エメラルド";
+"theme_preset_midnight" = "ミッドナイト";
+"theme_preset_candy" = "キャンディ";
+"theme_preset_paper" = "ペーパー";
+
+"theme_group_glass" = "Glass finishes";
+"theme_group_classic" = "Classic palettes";
+"theme_group_colorful" = "Color themes";
+"theme_expand_more" = "Show %d more";
+"theme_collapse_all" = "Show less";
+"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
+"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
+"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_clear_sub" = "Pure clear · no tint";
+"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
+"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
+"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
+"theme_preset_dracula_sub" = "Dark purple · classic";
+"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
+"theme_preset_github_sub" = "Minimal mono · developer";
+"theme_preset_material_sub" = "Deep purple · layered";
+"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
+"theme_preset_amoled_sub" = "Pure black · power saving";
+"theme_preset_chrome_sub" = "Google blue · clean";
+"theme_preset_ocean_sub" = "Deep ocean · fresh";
+"theme_preset_sunset_sub" = "Warm sunset · cozy";
+"theme_preset_forest_sub" = "Forest green · natural";
+"theme_preset_sakura_sub" = "Pink blossom · gentle";
+"theme_preset_cyber_sub" = "Cyber purple · futuristic";
+"theme_preset_coffee_sub" = "Coffee brown · mellow";
+"theme_preset_mint_sub" = "Mint green · fresh";
+"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
+"theme_preset_graphite_sub" = "Graphite grey · neutral";
+"theme_preset_neon_sub" = "Neon purple · vivid";
+"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
+"theme_preset_retro_sub" = "Retro orange · nostalgic";
+"theme_preset_matrix_sub" = "Matrix green · hacker";
+"theme_preset_lava_sub" = "Lava red · intense";
+"theme_preset_ice_sub" = "Ice blue · crisp";
+"theme_preset_lavender_sub" = "Lavender · delicate";
+"theme_preset_rosegold_sub" = "Rose gold · elegant";
+"theme_preset_emerald_sub" = "Emerald · noble";
+"theme_preset_midnight_sub" = "Midnight blue · deep";
+"theme_preset_candy_sub" = "Candy pink · sweet";
+"theme_preset_paper_sub" = "Paper beige · reading";
+
+"sound_settings" = "サウンドオプション";
+
+"sound_tab_switch" = "タブ切り替え音";
+
+"font" = "フォント";
+"font_settings" = "フォント";
+"font_global_title" = "グローバルフォント";
+"font_sample_short" = "永字八法 Aa 123";
+"font_sample_long" = "永字八法、天地玄黄。";
+"font_sample_secondary" = "山水の間に、おのずと風骨あり。Aa 0123";
+"font_hint" = "グローバルフォントはアプリ内のテキストに適用されます。アイコンとコードは変わりません。一部のフォントはアプリに同梱され、システムフォントがない場合は同梱の近似書体を使用します。";
+"font_system" = "システム標準";
+"font_yahei" = "Microsoft YaHei";
+"font_kaiti" = "楷書";
+"font_youyuan" = "丸ゴシック";
+"font_fallback" = "代替";
+"settings_tagline" = "アプリをカスタマイズ";
+"section_tabbar" = "タブバー";
+"section_sound" = "サウンド";
+"about" = "情報";
+"sound_preview" = "試聴";
+"theme_preset_numbered" = "%02d";
+
+"font_songti" = "宋体";
+"font_weibei" = "魏碑";
+"font_wawati" = "娃娃体";
+"font_libian" = "隷変";
+"theme_group_palette" = "パレット";
+
+"sound_mode" = "サウンドモード";
+
+"sound_mode_crisp" = "クリスプ";
+
+"sound_mode_soft" = "ソフト";
+
+"sound_mode_mechanical" = "メカニカル";
+"font_heiti" = "黒体";

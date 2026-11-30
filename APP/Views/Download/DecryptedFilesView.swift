@@ -49,7 +49,7 @@ struct DecryptedFilesView: View {
                             .font(.system(size: 34))
                             .foregroundStyle(.tertiary)
                         Text("decrypted_files_empty".localized)
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(themeManager.textSecondary)
                     }
                     .frame(maxWidth: .infinity)
@@ -71,7 +71,7 @@ struct DecryptedFilesView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("done".localized) { dismiss() }
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                 }
             }
             .sheet(item: $shareItem) { item in
@@ -86,6 +86,7 @@ struct DecryptedFilesView: View {
                 titleVisibility: .visible
             ) {
                 Button("delete".localized, role: .destructive) {
+                    SoundEffects.play(.swipe)
                     if let target = pendingDelete {
                         try? FileManager.default.removeItem(at: target.url)
                         reload()
@@ -118,7 +119,7 @@ struct DecryptedFilesView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.displayName)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 HStack(spacing: 6) {
@@ -131,14 +132,14 @@ struct DecryptedFilesView: View {
                             .foregroundStyle(.orange)
                     }
                 }
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(themeManager.textSecondary)
             }
 
             Spacer(minLength: 6)
 
             Button {
-                SoundEffects.play(.tap)
+                SoundEffects.play(.swoosh)
                 shareItem = ShareFile(url: item.url)
             } label: {
                 Image(systemName: "square.and.arrow.up")
@@ -149,7 +150,7 @@ struct DecryptedFilesView: View {
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) {
-                SoundEffects.play(.dismiss)
+                SoundEffects.play(.warning)
                 pendingDelete = item
             } label: {
                 Label("delete".localized, systemImage: "trash")
@@ -158,6 +159,7 @@ struct DecryptedFilesView: View {
     }
 
     private func delete(at offsets: IndexSet) {
+        SoundEffects.play(.swipe)
         let manager = FileManager.default
         for index in offsets {
             try? manager.removeItem(at: items[index].url)

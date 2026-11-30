@@ -150,10 +150,10 @@ struct DecryptView: SwiftUI.View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(store.isImporting ? "decrypt_importing".localized : "decrypt_import".localized)
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.app(size: 15, weight: .semibold))
                             .foregroundStyle(themeManager.textPrimary)
                         Text("decrypt_import_hint".localized)
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(themeManager.textSecondary)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -182,10 +182,10 @@ struct DecryptView: SwiftUI.View {
                     .font(.system(size: 34))
                     .foregroundStyle(.tertiary)
                 Text("decrypt_empty".localized)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.app(size: 14, weight: .medium))
                     .foregroundStyle(themeManager.textSecondary)
                 Text("decrypt_empty_hint".localized)
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
@@ -270,7 +270,7 @@ private struct DecryptJobCard: SwiftUI.View {
                 }
             } else if let message = job.message, !message.isEmpty {
                 Text(message)
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(job.state == .failed ? Color.red : Color.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -283,16 +283,7 @@ private struct DecryptJobCard: SwiftUI.View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(14))
-                .fill(.ultraThinMaterial)
-                .shadow(
-                    color: colorScheme == .dark ? Color.black.opacity(0.4) : Color.black.opacity(0.08),
-                    radius: colorScheme == .dark ? 10 : 6,
-                    x: 0,
-                    y: 2
-                )
-        )
+        .themedGlassCard(cornerRadius: AppCorner.r(14))
     }
 
     private var header: some SwiftUI.View {
@@ -321,7 +312,7 @@ private struct DecryptJobCard: SwiftUI.View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(job.displayName)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.middle)
 
@@ -332,7 +323,7 @@ private struct DecryptJobCard: SwiftUI.View {
                     .truncationMode(.middle)
 
                 Text(outputLine)
-                    .font(.system(size: 10))
+                    .font(.app(size: 10))
                     .foregroundStyle(job.outputURL == nil ? Color.secondary.opacity(0.7) : themeManager.accentColor.opacity(0.9))
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -355,7 +346,7 @@ private struct DecryptJobCard: SwiftUI.View {
     private var failedBlock: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 3) {
             Text("decrypt_failed_binaries".localized(job.failedPaths.count))
-                .font(.system(size: 10.5, weight: .semibold))
+                .font(.app(size: 10.5, weight: .semibold))
                 .foregroundStyle(.red)
 
             ForEach(Array(job.failedPaths.prefix(3)), id: \.self) { path in
@@ -368,7 +359,7 @@ private struct DecryptJobCard: SwiftUI.View {
 
             if job.failedPaths.count > 3 {
                 Text("+\(job.failedPaths.count - 3)")
-                    .font(.system(size: 9.5, weight: .medium))
+                    .font(.app(size: 9.5, weight: .medium))
                     .foregroundStyle(themeManager.textSecondary)
             }
         }
@@ -386,7 +377,7 @@ private struct DecryptJobCard: SwiftUI.View {
                 .fill(statusColor)
                 .frame(width: 5, height: 5)
             Text(job.state.title)
-                .font(.system(size: 9, weight: .semibold))
+                .font(.app(size: 9, weight: .semibold))
                 .foregroundStyle(statusColor)
         }
         .padding(.horizontal, 7)
@@ -417,9 +408,9 @@ private struct DecryptJobCard: SwiftUI.View {
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(themeManager.accentColor)
                 Text("dc_console_title".localized)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.app(size: 11, weight: .semibold))
                 Text(job.state.title)
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.app(size: 10, weight: .medium))
                     .foregroundStyle(themeManager.textSecondary)
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.down")
@@ -446,7 +437,7 @@ private struct DecryptJobCard: SwiftUI.View {
                         .scaleEffect(0.55)
                         .frame(width: 12, height: 12)
                     Text("decrypt_state_importing".localized)
-                        .font(.system(size: 10.5, weight: .medium))
+                        .font(.app(size: 10.5, weight: .medium))
                         .foregroundStyle(themeManager.textSecondary)
                 }
             case .ready:
@@ -498,7 +489,7 @@ private struct DecryptJobCard: SwiftUI.View {
                 Image(systemName: icon)
                     .font(.system(size: 9, weight: .bold))
                 Text(title)
-                    .font(.system(size: 10.5, weight: .semibold))
+                    .font(.app(size: 10.5, weight: .semibold))
             }
             .foregroundStyle(themeManager.textSecondary)
             .padding(.horizontal, 10)
@@ -516,7 +507,7 @@ private struct DecryptJobCard: SwiftUI.View {
                 Image(systemName: icon)
                     .font(.system(size: 9, weight: .bold))
                 Text(title)
-                    .font(.system(size: 10.5, weight: .semibold))
+                    .font(.app(size: 10.5, weight: .semibold))
             }
             .foregroundStyle(color)
             .padding(.horizontal, 10)

@@ -32,7 +32,7 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(themeManager.textSecondary)
                 Text(title)
-                    .font(.system(size: 10.5, weight: .bold))
+                    .font(.app(size: 10.5, weight: .bold))
                     .tracking(0.55)
                     .textCase(.uppercase)
                     .foregroundStyle(themeManager.textSecondary)
@@ -98,17 +98,17 @@ struct SigningEmptyRow: SwiftUI.View {
                     )
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                         .foregroundStyle(themeManager.textPrimary)
                     Text(hint)
-                        .font(.system(size: 9))
+                        .font(.app(size: 9))
                         .foregroundStyle(themeManager.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
                 Text(actionTitle)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.app(size: 10, weight: .semibold))
                     .foregroundStyle(accent)
             }
             .padding(10)
@@ -130,7 +130,7 @@ struct SigningMetaText: SwiftUI.View {
     var body: some SwiftUI.View {
         HStack(spacing: 3) {
             Text(title)
-                .font(.system(size: 8.5))
+                .font(.app(size: 8.5))
                 .foregroundStyle(themeManager.textSecondary)
             Text(value)
                 .font(.system(size: 8.5, weight: .medium, design: .monospaced))
@@ -150,10 +150,10 @@ struct SigningLabeledField: SwiftUI.View {
     var body: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.system(size: 9, weight: .semibold))
+                .font(.app(size: 9, weight: .semibold))
                 .foregroundStyle(themeManager.textSecondary)
             TextField(title, text: $text)
-                .font(.system(size: 12, design: mono ? .monospaced : .default))
+                .font(.app(size: 12, design: mono ? .monospaced : .default))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .padding(.horizontal, 10)

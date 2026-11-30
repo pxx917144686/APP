@@ -47,10 +47,10 @@ final class ActionMenuPresenter: ObservableObject {
 }
 
 struct ActionMenuOverlay: View {
-    @EnvironmentObject private var themeManager: ThemeManager
     let request: ActionMenuRequest
     let onDismiss: () -> Void
 
+    @EnvironmentObject private var themeManager: ThemeManager
     @State private var shown = false
 
     var body: some View {
@@ -65,6 +65,7 @@ struct ActionMenuOverlay: View {
                 .opacity(shown ? 1 : 0)
         }
         .onAppear {
+            SoundEffects.play(.pop)
             withAnimation(.spring(response: 0.34, dampingFraction: 0.9)) {
                 shown = true
             }
@@ -84,7 +85,7 @@ struct ActionMenuOverlay: View {
                             .frame(width: 22)
 
                         Text(item.title)
-                            .font(.system(size: 15))
+                            .font(.app(size: 15))
 
                         Spacer(minLength: 8)
 
@@ -104,7 +105,7 @@ struct ActionMenuOverlay: View {
 
                 if item.id != request.items.last?.id {
                     Rectangle()
-                        .fill(themeManager.subtleFill(0.08))
+                        .fill(Color.primary.opacity(0.08))
                         .frame(height: 0.5)
                         .padding(.leading, 48)
                 }
@@ -112,13 +113,19 @@ struct ActionMenuOverlay: View {
         }
         .background(
             RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
-                .fill(.regularMaterial)
+                .fill(ThemeMaterial.shapeStyle(themeManager.glassStyle))
         )
         .overlay(
             GlassGlossOverlay(
                 shape: RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous),
-                intensity: 0.8
+                intensity: 0.8,
+                style: themeManager.glassStyle
             )
+        )
+        .shadow(
+            color: Color.black.opacity(themeManager.glassStyle?.shadowOpacity ?? 0.14),
+            radius: themeManager.glassStyle?.shadowRadius ?? 18,
+            y: themeManager.glassStyle?.shadowOffsetY ?? 8
         )
         .padding(.horizontal, 16)
         .padding(.bottom, 20)
@@ -131,6 +138,7 @@ struct ActionMenuOverlay: View {
     }
 
     private func close(then action: (() -> Void)? = nil) {
+        if action == nil { SoundEffects.play(.dismiss) }
         withAnimation(.easeOut(duration: 0.18)) {
             shown = false
         }

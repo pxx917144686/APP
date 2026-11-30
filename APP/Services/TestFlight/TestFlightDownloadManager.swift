@@ -680,7 +680,7 @@ final class TestFlightDownloadManager: ObservableObject {
     }
 
     func startDownloadFromUI(app: TestFlightApp, buildID: String? = nil) {
-        SoundEffects.play(.press)
+        SoundEffects.play(.charge)
         let version = buildID.flatMap { id in builds.first(where: { $0.id == id })?.versionSummary } ?? app.version
         transport.logStage("UI download button tapped app=\(app.appID ?? "-") bundled=\(app.bundle) build=\(buildID ?? "latest") version=\(version ?? "-")")
         Task { await download(app: app, buildID: buildID, versionLabel: version) }
@@ -919,7 +919,7 @@ final class TestFlightDownloadManager: ObservableObject {
                     log: log
                 )
                 lastOutput = report.output
-                SoundEffects.play(.success)
+                SoundEffects.play(.chime)
                 if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == unifiedTaskID }) {
                     task.runtime.markCompleted(fileSize: Int64(report.outputBytes))
                     task.runtime.status = .completed

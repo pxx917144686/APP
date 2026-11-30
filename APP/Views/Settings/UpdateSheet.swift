@@ -44,7 +44,7 @@ struct UpdateSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("done".localized) { dismiss() }
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                 }
             }
         }
@@ -83,7 +83,7 @@ struct UpdateSheet: View {
                     Text("v\(latest?.version ?? "-")")
                         .font(.system(size: 22, weight: .bold, design: .rounded))
                     Text("update_current_version".localized(checker.currentVersion))
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .foregroundStyle(themeManager.textSecondary)
                 }
 
@@ -91,7 +91,7 @@ struct UpdateSheet: View {
 
                 VStack(alignment: .trailing, spacing: 5) {
                     Text(EnvironmentDetector.shared.environmentDescription)
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.app(size: 10, weight: .semibold))
                         .foregroundStyle(accent)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -110,7 +110,7 @@ struct UpdateSheet: View {
     private var changelogCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("update_changelog".localized)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundStyle(themeManager.textSecondary)
 
             ForEach(displayedReleases) { release in
@@ -124,7 +124,7 @@ struct UpdateSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text("update_no_notes".localized)
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                             .foregroundStyle(.tertiary)
                     }
                 }
@@ -158,7 +158,7 @@ struct UpdateSheet: View {
                     Image(systemName: primaryIcon)
                         .font(.system(size: 14, weight: .bold))
                     Text(primaryTitle)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
@@ -172,14 +172,14 @@ struct UpdateSheet: View {
 
             if case .failed(let message) = downloader.phase {
                 Text("update_install_failed".localized(message))
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(.red)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(hintText)
-                    .font(.system(size: 10.5))
+                    .font(.app(size: 10.5))
                     .foregroundStyle(themeManager.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -189,13 +189,13 @@ struct UpdateSheet: View {
                 checker.openReleasesPage()
             } label: {
                 Text("update_view_github".localized)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.app(size: 12, weight: .medium))
                     .foregroundStyle(themeManager.textSecondary)
             }
             .buttonStyle(.plain)
         }
         .padding(16)
-        .background(.ultraThinMaterial)
+        .themedGlassCard(cornerRadius: 16)
     }
 
     private var primaryTitle: String {
@@ -253,34 +253,42 @@ struct UpdateSheet: View {
         case .finished(let url):
             shareItem = ShareFile(url: url)
         case .idle, .failed:
-            guard let asset else {
-                checker.openReleasesPage()
-                return
-            }
-            let version = latest?.version ?? "latest"
-            if let base = localBaseIPA,
-               let delta = checker.deltaAssets(from: checker.currentVersion, to: version),
-               delta.blob.size > 0,
-               delta.blob.size < asset.size * 6 / 10 {
-                downloader.startPatch(
-                    baseURL: base,
-                    manifestURL: delta.manifest.browserDownloadURL,
-                    blobURL: delta.blob.browserDownloadURL,
-                    blobSize: delta.blob.size,
-                    newURL: asset.browserDownloadURL,
-                    newSize: asset.size,
-                    version: version
-                )
-            } else if let base = localBaseIPA {
-                downloader.startIncremental(
-                    newURL: asset.browserDownloadURL,
-                    newSize: asset.size,
-                    version: version,
-                    baseURL: base
-                )
-            } else {
-                downloader.start(url: asset.browserDownloadURL, version: version)
-            }
+            Task { await startDownload() }
+        }
+    }
+
+    @MainActor
+    private func startDownload() async {
+        if checker.ipaAsset == nil {
+            await checker.refreshAssetsIfNeeded()
+        }
+        guard let asset = checker.ipaAsset else {
+            downloader.fail("update_asset_unavailable".localized)
+            return
+        }
+        let version = latest?.version ?? "latest"
+        if let base = localBaseIPA,
+           let delta = checker.deltaAssets(from: checker.currentVersion, to: version),
+           delta.blob.size > 0,
+           delta.blob.size < asset.size * 6 / 10 {
+            downloader.startPatch(
+                baseURL: base,
+                manifestURL: delta.manifest.browserDownloadURL,
+                blobURL: delta.blob.browserDownloadURL,
+                blobSize: delta.blob.size,
+                newURL: asset.browserDownloadURL,
+                newSize: asset.size,
+                version: version
+            )
+        } else if let base = localBaseIPA {
+            downloader.startIncremental(
+                newURL: asset.browserDownloadURL,
+                newSize: asset.size,
+                version: version,
+                baseURL: base
+            )
+        } else {
+            downloader.start(url: asset.browserDownloadURL, version: version)
         }
     }
 

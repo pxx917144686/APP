@@ -596,6 +596,13 @@
 "sign_profile_section" = "프로파일";
 "sign_ipa_section" = "서명할 IPA";
 "sign_options_section" = "서명 옵션";
+
+"sign_config_section" = "서명 구성";
+"sign_config_group_signing" = "서명";
+"sign_config_group_entitlements" = "권한";
+"sign_config_group_advanced" = "고급 옵션";
+"sign_ent_tuning" = "권한 조정";
+"sign_config_advanced_hint" = "이러한 작업은 패키지에서 파일을 삭제합니다. 필요한 경우가 아니면 끄십시오.";
 "sign_select" = "선택";
 "sign_import_cert" = ".p12 가져오기";
 "sign_import_profile" = "프로파일 가져오기";
@@ -1213,9 +1220,10 @@
 "zip_err_zip32_overflow" = "IPA가 4GB ZIP32 한도를 초과합니다";
 
 /* Signing panes */
-"sign_pane_unsigned" = "서명 안 됨";
-"sign_pane_signed" = "서명됨";
+"sign_pane_unsigned" = "서명 대기";
 "sign_pane_plugins" = "플러그인";
+"sign_pane_actions" = "서명 작업";
+"sign_pane_history" = "서명 기록";
 
 /* Signing app customization */
 "sign_customize_section" = "앱 사용자화";
@@ -1247,3 +1255,122 @@
 
 /* Signing device UDID */
 "sign_device_invalid" = "UDID 형식이 올바르지 않습니다. 8자리 + 16자리 16진수(예: 00008110-001A2B3C4D5E6F70)를 사용하세요.";
+
+/* Update asset fallback */
+"update_asset_unavailable" = "다운로드 주소를 가져오지 못했습니다. 네트워크 또는 VPN을 확인한 후 다시 시도하세요.";
+
+"theme_glass_frosted" = "서리 유리";
+"theme_glass_glossy" = "광택 유리";
+"theme_glass_water" = "워터 글래스";
+"theme_glass_clear" = "투명 유리";
+
+"theme_preset_macchiato" = "카라멜 마키아토";
+"theme_preset_mocha" = "모카";
+"theme_preset_nord" = "노르드";
+"theme_preset_dracula" = "드라큘라";
+"theme_preset_solarized" = "솔라라이즈";
+"theme_preset_github" = "GitHub";
+"theme_preset_material" = "머티리얼 다크";
+"theme_preset_shaded_purple" = "쉐이디드 퍼플";
+"theme_preset_black_hole" = "블랙홀";
+"theme_preset_chrome" = "Chrome";
+"theme_preset_ocean" = "오션";
+"theme_preset_sunset" = "선셋";
+"theme_preset_forest" = "포레스트";
+"theme_preset_sakura" = "벚꽃";
+"theme_preset_cyber" = "사이버";
+"theme_preset_coffee" = "커피";
+"theme_preset_mint" = "민트";
+"theme_preset_aurora" = "오로라";
+"theme_preset_graphite" = "흑연";
+"theme_preset_neon" = "네온";
+"theme_preset_vaporwave" = "베이퍼웨이브";
+"theme_preset_retro" = "레트로";
+"theme_preset_matrix" = "매트릭스";
+"theme_preset_lava" = "라바";
+"theme_preset_ice" = "아이스";
+"theme_preset_lavender" = "라벤더";
+"theme_preset_rose_gold" = "로즈골드";
+"theme_preset_emerald" = "에메랄드";
+"theme_preset_midnight" = "미드나이트";
+"theme_preset_candy" = "캔디";
+"theme_preset_paper" = "페이퍼";
+
+"theme_group_glass" = "Glass finishes";
+"theme_group_classic" = "Classic palettes";
+"theme_group_colorful" = "Color themes";
+"theme_expand_more" = "Show %d more";
+"theme_collapse_all" = "Show less";
+"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
+"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
+"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_clear_sub" = "Pure clear · no tint";
+"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
+"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
+"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
+"theme_preset_dracula_sub" = "Dark purple · classic";
+"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
+"theme_preset_github_sub" = "Minimal mono · developer";
+"theme_preset_material_sub" = "Deep purple · layered";
+"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
+"theme_preset_amoled_sub" = "Pure black · power saving";
+"theme_preset_chrome_sub" = "Google blue · clean";
+"theme_preset_ocean_sub" = "Deep ocean · fresh";
+"theme_preset_sunset_sub" = "Warm sunset · cozy";
+"theme_preset_forest_sub" = "Forest green · natural";
+"theme_preset_sakura_sub" = "Pink blossom · gentle";
+"theme_preset_cyber_sub" = "Cyber purple · futuristic";
+"theme_preset_coffee_sub" = "Coffee brown · mellow";
+"theme_preset_mint_sub" = "Mint green · fresh";
+"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
+"theme_preset_graphite_sub" = "Graphite grey · neutral";
+"theme_preset_neon_sub" = "Neon purple · vivid";
+"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
+"theme_preset_retro_sub" = "Retro orange · nostalgic";
+"theme_preset_matrix_sub" = "Matrix green · hacker";
+"theme_preset_lava_sub" = "Lava red · intense";
+"theme_preset_ice_sub" = "Ice blue · crisp";
+"theme_preset_lavender_sub" = "Lavender · delicate";
+"theme_preset_rosegold_sub" = "Rose gold · elegant";
+"theme_preset_emerald_sub" = "Emerald · noble";
+"theme_preset_midnight_sub" = "Midnight blue · deep";
+"theme_preset_candy_sub" = "Candy pink · sweet";
+"theme_preset_paper_sub" = "Paper beige · reading";
+
+"sound_settings" = "사운드 옵션";
+
+"sound_tab_switch" = "탭 전환음";
+
+"font" = "글꼴";
+"font_settings" = "글꼴";
+"font_global_title" = "전체 글꼴";
+"font_sample_short" = "영자팔법 Aa 123";
+"font_sample_long" = "영자팔법, 천지현황.";
+"font_sample_secondary" = "산수 사이에 절로 풍골이 있다. Aa 0123";
+"font_hint" = "전체 글꼴은 앱의 텍스트에 적용됩니다. 아이콘과 코드는 그대로 유지됩니다. 일부 글꼴은 앱에 내장되어 있으며, 시스템 글꼴이 없으면 내장된 유사 글꼴을 사용합니다.";
+"font_system" = "시스템 기본";
+"font_yahei" = "Microsoft YaHei";
+"font_kaiti" = "해서체";
+"font_youyuan" = "유원체";
+"font_fallback" = "대체";
+"settings_tagline" = "앱 개인화";
+"section_tabbar" = "탭 바";
+"section_sound" = "사운드";
+"about" = "정보";
+"sound_preview" = "미리 듣기";
+"theme_preset_numbered" = "%02d";
+
+"font_songti" = "송체";
+"font_weibei" = "위비";
+"font_wawati" = "와와체";
+"font_libian" = "예변";
+"theme_group_palette" = "팔레트";
+
+"sound_mode" = "사운드 모드";
+
+"sound_mode_crisp" = "또렷함";
+
+"sound_mode_soft" = "부드러움";
+
+"sound_mode_mechanical" = "기계식";
+"font_heiti" = "흑체";

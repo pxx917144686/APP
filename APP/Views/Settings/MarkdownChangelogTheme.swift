@@ -2,11 +2,17 @@ import MarkdownUI
 import SwiftUI
 
 extension Theme {
+    @MainActor
     static func changelog(accent: Color) -> Theme {
-        Theme()
+        let family = AppFontResolver.familyName(for: ThemeManager.shared.fontFamily)
+            .flatMap { AppFontResolver.postScriptName(family: $0, weight: .regular) }
+            .map { FontProperties.Family.custom($0) }
+
+        return Theme()
             .text {
                 FontSize(13)
                 ForegroundColor(.secondary)
+                if let family { FontFamily(family) }
             }
             .code {
                 FontFamilyVariant(.monospaced)
@@ -23,6 +29,7 @@ extension Theme {
                         FontSize(15)
                         FontWeight(.bold)
                         ForegroundColor(.primary)
+                        if let family { FontFamily(family) }
                     }
                     .markdownMargin(top: .em(0.6), bottom: .em(0.3))
             }
@@ -32,6 +39,7 @@ extension Theme {
                         FontSize(14)
                         FontWeight(.semibold)
                         ForegroundColor(.primary)
+                        if let family { FontFamily(family) }
                     }
                     .markdownMargin(top: .em(0.5), bottom: .em(0.25))
             }
@@ -41,6 +49,7 @@ extension Theme {
                         FontSize(13)
                         FontWeight(.semibold)
                         ForegroundColor(.primary)
+                        if let family { FontFamily(family) }
                     }
                     .markdownMargin(top: .em(0.4), bottom: .em(0.2))
             }

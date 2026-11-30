@@ -84,28 +84,28 @@ struct AppSearchResultCardView: View {
         VStack(alignment: .leading, spacing: 3) {
             if let genre = app.primaryGenreName {
                 Text(genre.uppercased())
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.app(size: 11, weight: .medium))
                     .foregroundColor(themeManager.textSecondary)
                     .lineLimit(1)
             } else {
                 Text(" ")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.app(size: 11, weight: .medium))
                     .foregroundColor(.clear)
             }
 
             Text(app.name)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.app(size: 17, weight: .semibold))
                 .foregroundColor(themeManager.textPrimary)
                 .lineLimit(1)
 
             if let developer = app.artistName {
                 Text(developer)
-                    .font(.system(size: 15))
+                    .font(.app(size: 15))
                     .foregroundColor(themeManager.textSecondary)
                     .lineLimit(1)
             } else {
                 Text(" ")
-                    .font(.system(size: 15))
+                    .font(.app(size: 15))
                     .foregroundColor(.clear)
             }
 
@@ -117,7 +117,7 @@ struct AppSearchResultCardView: View {
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(.clear)
                     Text("0.0")
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundColor(.clear)
                 }
             }
@@ -130,15 +130,15 @@ struct AppSearchResultCardView: View {
             StarRatingView(rating: rating, size: 12)
 
             Text(ratingText)
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundColor(themeManager.textSecondary)
 
             Text("·")
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundColor(.secondary.opacity(0.6))
 
             Text(ratingCountText)
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundColor(themeManager.textSecondary)
         }
     }
@@ -190,7 +190,7 @@ struct AppSearchResultCardView: View {
                 .font(.system(size: 10))
                 .foregroundColor(isOwned ? .green : .secondary)
             Text(isOwned ? "status_owned".localized : "status_not_owned".localized)
-                .font(.system(size: 10, weight: .medium))
+                .font(.app(size: 10, weight: .medium))
                 .foregroundColor(themeManager.textSecondary)
         }
     }

@@ -1,149 +1,410 @@
 import SwiftUI
 import UIKit
 
-struct LiquidGlassBackground: View {
+struct LiquidGlassBackdrop: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
+
+    var animated: Bool = true
+
+    var body: some View {
+        ZStack {
+            Rectangle()
+                .fill(baseColor)
+
+            if let style = themeManager.glassStyle {
+                GlassBackdropLayer(style: style, animated: animated)
+                    .environmentObject(themeManager)
+            } else {
+                depthGradient
+            }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private var baseColor: Color {
+        if themeManager.useCustomBackground { return themeManager.customBackgroundColor }
+        return colorScheme == .dark ? Color(hex: "#06101A") : Color(hex: "#E4EEF5")
+    }
+
+    private var depthGradient: some View {
+        LinearGradient(
+            stops: colorScheme == .dark
+                ? [
+                    .init(color: Color.white.opacity(0.045), location: 0),
+                    .init(color: Color.clear, location: 0.30),
+                    .init(color: Color.black.opacity(0.28), location: 1)
+                ]
+                : [
+                    .init(color: Color.white.opacity(0.18), location: 0),
+                    .init(color: Color.clear, location: 0.34),
+                    .init(color: Color.black.opacity(0.045), location: 1)
+                ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+    }
+}
+
+struct GlassBackdropLayer: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.colorScheme) private var colorScheme
+
+    let style: GlassStyle
+    var animated: Bool = true
 
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
+            let dark = colorScheme == .dark
+            let strength = style.backdropOpacity(dark: dark)
+
             ZStack {
-                LinearGradient(
-                    colors: backgroundColors,
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+                depth(dark: dark)
 
-                Circle()
-                    .fill(themeManager.accentColor.opacity(colorScheme == .dark ? 0.35 : 0.22))
-                    .frame(width: size.width * 0.8, height: size.width * 0.8)
-                    .blur(radius: 90)
-                    .offset(x: -size.width * 0.28, y: -size.height * 0.22)
+                cloud(themeManager.accentColor, diameter: size.width * 1.05, opacity: strength)
+                    .offset(x: -size.width * 0.34, y: -size.height * 0.20)
 
-                Circle()
-                    .fill(Color.cyan.opacity(colorScheme == .dark ? 0.22 : 0.16))
-                    .frame(width: size.width * 0.7, height: size.width * 0.7)
-                    .blur(radius: 80)
-                    .offset(x: size.width * 0.36, y: size.height * 0.10)
+                cloud(Color.cyan, diameter: size.width * 0.86, opacity: strength * 0.55)
+                    .offset(x: size.width * 0.40, y: size.height * 0.02)
 
-                Circle()
-                    .fill(Color.purple.opacity(colorScheme == .dark ? 0.20 : 0.10))
-                    .frame(width: size.width * 0.55, height: size.width * 0.55)
-                    .blur(radius: 70)
-                    .offset(x: size.width * 0.05, y: size.height * 0.42)
+                cloud(dark ? Color(hex: "#1E5E86") : Color(hex: "#A8CBE2"),
+                      diameter: size.width * 0.78,
+                      opacity: strength * 0.48)
+                    .offset(x: size.width * 0.02, y: size.height * 0.55)
 
-                Rectangle()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.white.opacity(colorScheme == .dark ? 0.055 : 0.35), .clear],
-                            startPoint: .top,
-                            endPoint: .center
-                        )
-                    )
+                topLight(dark: dark)
 
-                if themeManager.waterEffectEnabled {
-                    LiquidWaterLayer()
+                bottomShade(dark: dark)
+
+                if style.usesWater && themeManager.waterEffectEnabled {
+                    LiquidWaterLayer(paused: !animated)
                         .environmentObject(themeManager)
                 }
             }
-            .ignoresSafeArea()
+            .frame(width: size.width, height: size.height)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private var backgroundColors: [Color] {
-        if colorScheme == .dark {
-            return [
-                Color(red: 0.035, green: 0.045, blue: 0.075),
-                Color(red: 0.055, green: 0.065, blue: 0.115),
-                Color(red: 0.025, green: 0.035, blue: 0.06)
-            ]
-        }
-        return [
-            Color(red: 0.94, green: 0.96, blue: 1.0),
-            Color(red: 0.90, green: 0.94, blue: 0.99),
-            Color(red: 0.96, green: 0.97, blue: 1.0)
-        ]
+    private func depth(dark: Bool) -> some View {
+        LinearGradient(
+            stops: [
+                .init(color: Color.white.opacity(dark ? 0.05 : 0.22), location: 0),
+                .init(color: Color.clear, location: 0.38),
+                .init(color: (dark ? Color.black : Color(hex: "#7E9AAB")).opacity(dark ? 0.34 : 0.30), location: 1)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
     }
-}
 
-struct LiquidGlassBackdrop: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    private func topLight(dark: Bool) -> some View {
+        Rectangle()
+            .fill(
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(style.backdropSheen(dark: dark)),
+                        Color.clear
+                    ],
+                    startPoint: .top,
+                    endPoint: UnitPoint(x: 0.5, y: 0.42)
+                )
+            )
+    }
 
-    var body: some View {
-        (themeManager.useCustomBackground ? themeManager.customBackgroundColor
-                                          : (themeManager.isDarkMode ? Color.black : Color.white))
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+    private func bottomShade(dark: Bool) -> some View {
+        Rectangle()
+            .fill(
+                LinearGradient(
+                    colors: [
+                        Color.clear,
+                        (dark ? Color.black : Color(hex: "#5F7A8A")).opacity(dark ? 0.42 : 0.14)
+                    ],
+                    startPoint: UnitPoint(x: 0.5, y: 0.58),
+                    endPoint: .bottom
+                )
+            )
+    }
+
+    private func cloud(_ color: Color, diameter: CGFloat, opacity: Double) -> some View {
+        Circle()
+            .fill(
+                RadialGradient(
+                    stops: [
+                        .init(color: color.opacity(opacity), location: 0),
+                        .init(color: color.opacity(opacity * 0.82), location: 0.36),
+                        .init(color: color.opacity(opacity * 0.42), location: 0.66),
+                        .init(color: color.opacity(opacity * 0.12), location: 0.88),
+                        .init(color: color.opacity(0), location: 1)
+                    ],
+                    center: .center,
+                    startRadius: 0,
+                    endRadius: diameter / 2
+                )
+            )
+            .frame(width: diameter, height: diameter)
     }
 }
 
 struct LiquidGlassSurfaceModifier: ViewModifier {
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     let cornerRadius: CGFloat
     let clear: Bool
+    var live: Bool = false
+    var interactive: Bool = false
+    var solid: Bool = false
+    var showsRim: Bool = true
+    var flat: Bool = false
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
     }
 
-    private var usesThemedSurface: Bool {
-        themeManager.useCustomSurface
-            || themeManager.useCustomBackground
+    private var glassStyle: GlassStyle? { reduceTransparency ? nil : themeManager.glassStyle }
+
+    private var isGlassPreset: Bool { glassStyle != nil }
+
+    private var skin: GlassSkin {
+        glassStyle?.skin(dark: colorScheme == .dark) ?? .neutral(dark: colorScheme == .dark)
     }
 
-    private var tint: Color {
-        usesThemedSurface ? themeManager.surfacePrimary.opacity(0.72) : Color.clear
+    private var useClearGlass: Bool { glassStyle?.isClear == true || (glassStyle == nil && clear) }
+
+    private var surfaceTint: Color? {
+        guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return nil }
+        let alpha = isGlassPreset ? skin.tintAlpha : (colorScheme == .dark ? 0.55 : 0.72)
+        return themeManager.surfacePrimary.opacity(alpha)
+    }
+
+    private var shadowColor: Color {
+        colorScheme == .dark ? Color.black : Color(hex: "#0E2839")
+    }
+
+    private var fillGradient: LinearGradient {
+        LinearGradient(colors: [skin.fillTop, skin.fillBottom], startPoint: .top, endPoint: .bottom)
+    }
+
+    private var staticFill: LinearGradient {
+        if themeManager.useCustomSurface || themeManager.useCustomBackground {
+            let base = themeManager.surfacePrimary
+            return LinearGradient(
+                colors: [
+                    base.opacity(isGlassPreset ? 0.92 : 0.98),
+                    base.opacity(isGlassPreset ? 0.86 : 0.94)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+        return LinearGradient(
+            colors: [
+                colorScheme == .dark ? Color.white.opacity(0.075) : Color.white.opacity(0.80),
+                colorScheme == .dark ? Color.white.opacity(0.04) : Color.white.opacity(0.62)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
     }
 
     @ViewBuilder
     private var themedBorder: some View {
-        if themeManager.useCustomBorder {
-            shape.strokeBorder(themeManager.borderPrimary.opacity(0.7), lineWidth: 1)
+        if showsRim && themeManager.useCustomBorder && !isGlassPreset {
+            shape.strokeBorder(themeManager.borderPrimary.opacity(0.55), lineWidth: 0.6)
         }
     }
 
+    @available(iOS 26.0, *)
+    private func resolvedGlass() -> Glass {
+        if let glassStyle {
+            return glassStyle.nativeGlass(tint: surfaceTint, interactive: interactive)
+        }
+        return (useClearGlass ? Glass.clear : .regular)
+            .tint(surfaceTint)
+            .interactive(interactive)
+    }
+
+    private func solidSurface(_ content: Content) -> some View {
+        content
+            .background { shape.fill(staticFill) }
+            .overlay {
+                if !flat {
+                    GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle)
+                }
+            }
+            .overlay(themedBorder)
+            .shadow(
+                color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity * 0.8),
+                radius: flat ? 0 : skin.shadowRadius,
+                x: 0,
+                y: flat ? 0 : skin.shadowY
+            )
+    }
+
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content
-                .background(tint, in: shape)
-                .glassEffect(clear ? Glass.clear : .regular, in: shape)
-                .overlay(
-                    GlassGlossOverlay(shape: shape, intensity: 0.65, showsRim: false)
-                )
-                .overlay(themedBorder)
-        } else {
-            content
-                .background(tint, in: shape)
-                .background(.ultraThinMaterial, in: shape)
-                .overlay(
-                    GlassGlossOverlay(shape: shape)
-                )
-                .overlay(themedBorder)
-                .shadow(color: Color.black.opacity(0.14), radius: 18, x: 0, y: 8)
+        Group {
+            if flat {
+                content
+                    .background(themeManager.surfacePrimary, in: shape)
+                    .overlay(themedBorder)
+            } else if reduceTransparency {
+                content
+                    .background(themeManager.surfacePrimary, in: shape)
+                    .overlay(themedBorder)
+                    .shadow(
+                        color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity * 0.6),
+                        radius: flat ? 0 : skin.shadowRadius,
+                        x: 0,
+                        y: flat ? 0 : skin.shadowY
+                    )
+            } else if solid {
+                solidSurface(content)
+            } else if #available(iOS 26.0, *) {
+                content
+                    .glassEffect(resolvedGlass(), in: shape)
+                    .overlay {
+                        if !flat {
+                            GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle)
+                        }
+                    }
+                    .overlay(themedBorder)
+                    .shadow(
+                        color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity),
+                        radius: flat ? 0 : skin.shadowRadius,
+                        x: 0,
+                        y: flat ? 0 : skin.shadowY
+                    )
+            } else if live {
+                content
+                    .background { shape.fill(fillGradient) }
+                    .background {
+                        GlassBackdropViewRepresentable(
+                            blur: skin.blur,
+                            saturation: skin.saturation,
+                            style: skin.material
+                        )
+                        .clipShape(shape)
+                    }
+                    .overlay {
+                        if !flat {
+                            GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle)
+                        }
+                    }
+                    .overlay(themedBorder)
+                    .shadow(
+                        color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity),
+                        radius: flat ? 0 : skin.shadowRadius,
+                        x: 0,
+                        y: flat ? 0 : skin.shadowY
+                    )
+            } else {
+                solidSurface(content)
+            }
         }
     }
 }
 
 extension View {
-    func liquidGlassSurface(cornerRadius: CGFloat = 16, clear: Bool = false) -> some View {
-        modifier(LiquidGlassSurfaceModifier(cornerRadius: cornerRadius, clear: clear))
+    func liquidGlassSurface(cornerRadius: CGFloat = 16, clear: Bool = false, live: Bool = false, interactive: Bool = false, solid: Bool = false, showsRim: Bool = true, flat: Bool = false) -> some View {
+        modifier(LiquidGlassSurfaceModifier(cornerRadius: cornerRadius, clear: clear, live: live, interactive: interactive, solid: solid, showsRim: showsRim, flat: flat))
     }
 
-    @ViewBuilder
-    func liquidGlassCircle(clear: Bool = false) -> some View {
-        if #available(iOS 26.0, *) {
-            self
-                .glassEffect(clear ? Glass.clear : .regular, in: Circle())
-                .overlay(GlassGlossOverlay(shape: Circle(), intensity: 0.65, showsRim: false))
-        } else {
-            self
-                .background(.ultraThinMaterial, in: Circle())
-                .overlay(GlassGlossOverlay(shape: Circle()))
+    func liquidGlassCircle(clear: Bool = false, live: Bool = false, interactive: Bool = false, showsRim: Bool = true) -> some View {
+        modifier(LiquidGlassCircleModifier(clear: clear, live: live, interactive: interactive, showsRim: showsRim))
+    }
+}
+
+struct LiquidGlassCircleModifier: ViewModifier {
+    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    let clear: Bool
+    var live: Bool = false
+    var interactive: Bool = false
+    var showsRim: Bool = true
+
+    private var glassStyle: GlassStyle? { reduceTransparency ? nil : themeManager.glassStyle }
+
+    private var skin: GlassSkin {
+        glassStyle?.skin(dark: colorScheme == .dark) ?? .neutral(dark: colorScheme == .dark)
+    }
+
+    private var useClearGlass: Bool { glassStyle?.isClear == true || (glassStyle == nil && clear) }
+
+    private var shadowColor: Color {
+        colorScheme == .dark ? Color.black : Color(hex: "#0E2839")
+    }
+
+    private var fillGradient: LinearGradient {
+        LinearGradient(colors: [skin.fillTop, skin.fillBottom], startPoint: .top, endPoint: .bottom)
+    }
+
+    @available(iOS 26.0, *)
+    private func resolvedGlass() -> Glass {
+        if let glassStyle {
+            return glassStyle.nativeGlass(tint: nil, interactive: interactive)
+        }
+        return (useClearGlass ? Glass.clear : .regular).interactive(interactive)
+    }
+
+    func body(content: Content) -> some View {
+        Group {
+            if reduceTransparency {
+                content
+                    .background(themeManager.surfacePrimary, in: Circle())
+                    .shadow(color: shadowColor.opacity(skin.shadowOpacity * 0.6), radius: skin.shadowRadius, x: 0, y: skin.shadowY)
+            } else if #available(iOS 26.0, *) {
+                content
+                    .glassEffect(resolvedGlass(), in: Circle())
+                    .overlay {
+                        GlassGlossOverlay(shape: Circle(), showsRim: showsRim, style: glassStyle)
+                    }
+                    .shadow(
+                        color: shadowColor.opacity(skin.shadowOpacity),
+                        radius: skin.shadowRadius,
+                        x: 0,
+                        y: skin.shadowY
+                    )
+            } else if live {
+                content
+                    .background { Circle().fill(fillGradient) }
+                    .background {
+                        GlassBackdropViewRepresentable(
+                            blur: skin.blur,
+                            saturation: skin.saturation,
+                            style: skin.material
+                        )
+                        .clipShape(Circle())
+                    }
+                    .overlay {
+                        GlassGlossOverlay(shape: Circle(), showsRim: showsRim, style: glassStyle)
+                    }
+                    .shadow(
+                        color: shadowColor.opacity(skin.shadowOpacity),
+                        radius: skin.shadowRadius,
+                        x: 0,
+                        y: skin.shadowY
+                    )
+            } else {
+                content
+                    .background { Circle().fill(fillGradient) }
+                    .overlay {
+                        GlassGlossOverlay(shape: Circle(), showsRim: showsRim, style: glassStyle)
+                    }
+                    .shadow(
+                        color: shadowColor.opacity(skin.shadowOpacity * 0.8),
+                        radius: skin.shadowRadius,
+                        x: 0,
+                        y: skin.shadowY
+                    )
+            }
         }
     }
 }
@@ -152,8 +413,10 @@ struct LiquidWaterLayer: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    var paused: Bool = false
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: reduceMotion)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 15.0, paused: reduceMotion || paused)) { timeline in
             Canvas { context, size in
                 guard size.width > 1, size.height > 1 else { return }
                 let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
@@ -161,7 +424,7 @@ struct LiquidWaterLayer: View {
                 drawRipples(context: context, size: size, time: time)
             }
             .blendMode(.plusLighter)
-            .opacity(0.62)
+            .opacity(0.55)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -169,7 +432,7 @@ struct LiquidWaterLayer: View {
 
     private func drawCaustics(context: GraphicsContext, size: CGSize, time: TimeInterval) {
         var blurred = context
-        blurred.addFilter(.blur(radius: 13))
+        blurred.addFilter(.blur(radius: 9))
 
         for index in 0..<5 {
             let base = size.height * (0.14 + CGFloat(index) * 0.17)
@@ -190,9 +453,9 @@ struct LiquidWaterLayer: View {
 
             let gradient = Gradient(colors: [
                 themeManager.accentColor.opacity(0.0),
-                themeManager.accentColor.opacity(0.28),
-                Color.white.opacity(0.24),
-                Color.cyan.opacity(0.16),
+                themeManager.accentColor.opacity(0.24),
+                Color.white.opacity(0.20),
+                Color.cyan.opacity(0.14),
                 themeManager.accentColor.opacity(0.0)
             ])
             blurred.stroke(

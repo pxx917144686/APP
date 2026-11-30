@@ -597,6 +597,13 @@
 "sign_profile_section" = "Profilo";
 "sign_ipa_section" = "IPA da firmare";
 "sign_options_section" = "Opzioni di firma";
+
+"sign_config_section" = "Configurazione firma";
+"sign_config_group_signing" = "Firma";
+"sign_config_group_entitlements" = "Autorizzazioni";
+"sign_config_group_advanced" = "Opzioni avanzate";
+"sign_ent_tuning" = "Regolazione autorizzazioni";
+"sign_config_advanced_hint" = "Queste azioni eliminano file dal pacchetto. Lascia disattivato se non necessario.";
 "sign_select" = "Seleziona";
 "sign_import_cert" = "Importa il .p12";
 "sign_import_profile" = "Importa profilo";
@@ -1214,9 +1221,10 @@
 "zip_err_zip32_overflow" = "L'IPA supera il limite ZIP32 di 4 GB";
 
 /* Signing panes */
-"sign_pane_unsigned" = "Non firmato";
-"sign_pane_signed" = "Firmato";
+"sign_pane_unsigned" = "In attesa";
 "sign_pane_plugins" = "Plugin";
+"sign_pane_actions" = "Firma";
+"sign_pane_history" = "Cronologia";
 
 /* Signing app customization */
 "sign_customize_section" = "Personalizzazione";
@@ -1248,3 +1256,115 @@
 
 /* Signing device UDID */
 "sign_device_invalid" = "Formato UDID non valido. Usa 8 + 16 cifre esadecimali, es. 00008110-001A2B3C4D5E6F70.";
+
+/* Update asset fallback */
+"update_asset_unavailable" = "Impossibile ottenere l'URL di download. Controlla la rete o la VPN e riprova.";
+
+"theme_glass_frosted" = "Vetro sabbiato";
+"theme_glass_glossy" = "Vetro lucido";
+"theme_glass_water" = "Vetro d'acqua";
+"theme_glass_clear" = "Vetro trasparente";
+
+"theme_preset_macchiato" = "Macchiato caramello";
+"theme_preset_mocha" = "Mocha";
+"theme_preset_nord" = "Nord";
+"theme_preset_dracula" = "Dracula";
+"theme_preset_solarized" = "Solarized";
+"theme_preset_github" = "GitHub";
+"theme_preset_material" = "Material scuro";
+"theme_preset_shaded_purple" = "Viola ombreggiato";
+"theme_preset_black_hole" = "Buco nero";
+"theme_preset_chrome" = "Chrome";
+"theme_preset_ocean" = "Oceano";
+"theme_preset_sunset" = "Tramonto";
+"theme_preset_forest" = "Foresta";
+"theme_preset_sakura" = "Sakura";
+"theme_preset_cyber" = "Cyber";
+"theme_preset_coffee" = "Caffè";
+"theme_preset_mint" = "Menta";
+"theme_preset_aurora" = "Aurora";
+"theme_preset_graphite" = "Grafite";
+"theme_preset_neon" = "Neon";
+"theme_preset_vaporwave" = "Vaporwave";
+"theme_preset_retro" = "Retro";
+"theme_preset_matrix" = "Matrix";
+"theme_preset_lava" = "Lava";
+"theme_preset_ice" = "Ghiaccio";
+"theme_preset_lavender" = "Lavanda";
+"theme_preset_rose_gold" = "Oro rosa";
+"theme_preset_emerald" = "Smeraldo";
+"theme_preset_midnight" = "Mezzanotte";
+"theme_preset_candy" = "Candy";
+"theme_preset_paper" = "Carta";
+
+"theme_group_glass" = "vetri";
+"theme_group_classic" = "palette classiche";
+"theme_group_colorful" = "temi colorati";
+"theme_expand_more" = "Mostra altri %d";
+"theme_collapse_all" = "Riduci";
+"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
+"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
+"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_clear_sub" = "Pure clear · no tint";
+"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
+"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
+"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
+"theme_preset_dracula_sub" = "Dark purple · classic";
+"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
+"theme_preset_github_sub" = "Minimal mono · developer";
+"theme_preset_material_sub" = "Deep purple · layered";
+"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
+"theme_preset_amoled_sub" = "Pure black · power saving";
+"theme_preset_chrome_sub" = "Google blue · clean";
+"theme_preset_ocean_sub" = "Deep ocean · fresh";
+"theme_preset_sunset_sub" = "Warm sunset · cozy";
+"theme_preset_forest_sub" = "Forest green · natural";
+"theme_preset_sakura_sub" = "Pink blossom · gentle";
+"theme_preset_cyber_sub" = "Cyber purple · futuristic";
+"theme_preset_coffee_sub" = "Coffee brown · mellow";
+"theme_preset_mint_sub" = "Mint green · fresh";
+"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
+"theme_preset_graphite_sub" = "Graphite grey · neutral";
+"theme_preset_neon_sub" = "Neon purple · vivid";
+"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
+"theme_preset_retro_sub" = "Retro orange · nostalgic";
+"theme_preset_matrix_sub" = "Matrix green · hacker";
+"theme_preset_lava_sub" = "Lava red · intense";
+"theme_preset_ice_sub" = "Ice blue · crisp";
+"theme_preset_lavender_sub" = "Lavender · delicate";
+"theme_preset_rosegold_sub" = "Rose gold · elegant";
+"theme_preset_emerald_sub" = "Emerald · noble";
+"theme_preset_midnight_sub" = "Midnight blue · deep";
+"theme_preset_candy_sub" = "Candy pink · sweet";
+"theme_preset_paper_sub" = "Paper beige · reading";
+
+"sound_settings" = "Opzioni audio";
+
+"sound_tab_switch" = "Suono cambio scheda";
+
+"font" = "Carattere";
+"font_settings" = "Caratteri";
+"font_global_title" = "Carattere globale";
+"font_sample_short" = "Aa Bb Cc 0123";
+"font_sample_long" = "Tipografia, ritmo e chiarezza.";
+"font_sample_secondary" = "Ma la volpe col suo balzo andò a vedere il re.";
+"font_hint" = "Il carattere globale si applica al testo dell'app. Icone e codice restano invariati. Alcuni caratteri sono inclusi; i caratteri di sistema mancanti vengono sostituiti con un equivalente incluso.";
+"font_system" = "Carattere di sistema";
+"font_yahei" = "Microsoft YaHei";
+"font_kaiti" = "Kaiti";
+"font_youyuan" = "YouYuan";
+"font_fallback" = "Sostituto";
+
+"font_songti" = "Songti";
+"font_weibei" = "Weibei";
+"font_wawati" = "Wawati";
+"font_libian" = "Libian";
+
+"sound_mode" = "Modalità audio";
+
+"sound_mode_crisp" = "Nitido";
+
+"sound_mode_soft" = "Morbido";
+
+"sound_mode_mechanical" = "Meccanico";
+"font_heiti" = "Heiti";

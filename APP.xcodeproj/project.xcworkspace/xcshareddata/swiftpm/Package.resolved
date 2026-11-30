@@ -1,5 +1,5 @@
 {
-  "originHash" : "9ba8ff14adac7e9de62202c0cd0394b562a46313377c99d3d9f10c5eada93879",
+  "originHash" : "d1d94e7d2d3ffac9cab7b7e72ed1aa5c1b4b598e6fa07a87a3c6af44f975bfd6",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -110,6 +110,15 @@
       }
     },
     {
+      "identity" : "splash",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/JohnSundell/Splash.git",
+      "state" : {
+        "revision" : "7f4df436eb78fe64fe2c32c58006e9949fa28ad8",
+        "version" : "0.16.0"
+      }
+    },
+    {
       "identity" : "swift-algorithms",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-algorithms.git",
@@ -130,7 +139,7 @@
     {
       "identity" : "swift-async-algorithms",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-async-algorithms.git",
+      "location" : "https://github.com/swiftlang/swift-async-algorithms.git",
       "state" : {
         "revision" : "3da39bbc4e687d4192af7c9cf4eab805745a0b9c",
         "version" : "1.1.5"
