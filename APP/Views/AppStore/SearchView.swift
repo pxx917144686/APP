@@ -225,51 +225,66 @@ struct FlowLayout: Layout {
 final class ScrollVelocityTracker: ObservableObject {
     private var lastOffset: CGFloat = 0
     private var lastTime: CFTimeInterval = CACurrentMediaTime()
-    private var lastPublish: CFTimeInterval = 0
-    private var settleWork: DispatchWorkItem?
-    @Published var isFast = false
+    private var lastFlip: CFTimeInterval = 0
+    private var lastSettle: CFTimeInterval = 0
+    private var sessionStart: CFTimeInterval = 0
+    private var fastStreak = 0
+    private var slowStreak = 0
+    @Published private(set) var isFast = false
 
-    func update(offset: CGFloat, threshold: CGFloat = 800) {
+    private lazy var settleTimer: DispatchSourceTimer = {
+        let timer = DispatchSource.makeTimerSource(queue: .main)
+        timer.schedule(deadline: .distantFuture)
+        timer.setEventHandler { [weak self] in
+            guard let self else { return }
+            self.fastStreak = 0
+            self.slowStreak = 0
+            if self.isFast { self.isFast = false }
+        }
+        timer.resume()
+        return timer
+    }()
+
+    func update(offset: CGFloat, threshold: CGFloat = 1000) {
         let now = CACurrentMediaTime()
         let timeDiff = now - lastTime
         guard timeDiff > 0.016 else { return }
-        let velocity = abs(offset - lastOffset) / timeDiff
+
+        let newSession = timeDiff > 0.2
+        let velocity: CGFloat = newSession ? 0 : abs(offset - lastOffset) / timeDiff
+        if newSession { sessionStart = now }
         lastOffset = offset
         lastTime = now
 
-        scheduleSettle()
-
-        guard now - lastPublish > 0.08 else { return }
-
-        let enter = threshold
-        let exit = threshold * 0.45
-        let fast: Bool
-        if isFast {
-            fast = velocity > exit
-        } else {
-            fast = velocity > enter
+        if newSession || now - lastSettle > 0.1 {
+            lastSettle = now
+            settleTimer.schedule(deadline: .now() + 0.3)
         }
-        if fast != isFast {
-            lastPublish = now
-            isFast = fast
+
+        if isFast {
+            slowStreak = velocity > threshold * 0.45 ? 0 : slowStreak + 1
+            fastStreak = 0
+        } else {
+            fastStreak = velocity > threshold ? fastStreak + 1 : 0
+            slowStreak = 0
+        }
+
+        if now - lastFlip > 0.2, now - sessionStart > 0.12 {
+            if !isFast, fastStreak >= 4 {
+                lastFlip = now
+                isFast = true
+            } else if isFast, slowStreak >= 5 {
+                lastFlip = now
+                isFast = false
+            }
         }
     }
 
     func reset() {
-        settleWork?.cancel()
-        settleWork = nil
+        settleTimer.schedule(deadline: .now())
+        fastStreak = 0
+        slowStreak = 0
         if isFast { isFast = false }
-    }
-
-    private func scheduleSettle() {
-        settleWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            guard let self else { return }
-            self.settleWork = nil
-            if self.isFast { self.isFast = false }
-        }
-        settleWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
     }
 }
 
@@ -339,7 +354,6 @@ struct SearchView: SwiftUI.View {
                         .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "scroll"))
                     }
                     .modifier(ScrollOffsetObserver(tracker: scrollTracker))
-                    .modifier(FastScrollEnvironment(tracker: scrollTracker))
                     .scrollDismissesKeyboard(.immediately)
                     .scrollBounceBehavior(.basedOnSize)
                     .coordinateSpace(name: "scroll")
@@ -367,6 +381,7 @@ struct SearchView: SwiftUI.View {
                     }
                 }
             }
+            .modifier(FastScrollEnvironment(tracker: scrollTracker))
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)

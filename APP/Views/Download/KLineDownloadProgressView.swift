@@ -168,23 +168,8 @@ private struct HeartbeatTracePanel: View {
             let points = makePoints(plot: plot, range: range)
             let fractions = xFractions(width: plot.width)
             let labels = fractions.map { elapsedLabel(at: $0) }
-            let usesMetal = themeManager.graphicsAcceleration && MetalBackdropSupport.isAvailable
 
             ZStack {
-                if usesMetal, points.count >= 2 {
-                    MetalTraceView(
-                        points: points,
-                        baseline: plot.maxY,
-                        lineColor: color,
-                        fillColor: color.opacity(0.22),
-                        lineWidth: 1.5,
-                        glowWidth: 3,
-                        glowColor: color.opacity(0.30),
-                        fillEnabled: true
-                    )
-                    .allowsHitTesting(false)
-                }
-
                 if points.count >= 2 {
                     Canvas { context, _ in
                         drawAxes(&context, plot: plot, range: range, hasCurve: true, fractions: fractions, labels: labels)
@@ -205,10 +190,8 @@ private struct HeartbeatTracePanel: View {
                             return
                         }
 
-                        if !usesMetal {
-                            drawArea(&context, plot: plot, points: points)
-                            drawTrace(&context, points: points)
-                        }
+                        drawArea(&context, plot: plot, points: points)
+                        drawTrace(&context, points: points)
                         drawNodes(&context, points: points)
                         drawHead(&context, plot: plot, points: points,
                                  pulse: Self.pulsePhase(at: timeline.date),

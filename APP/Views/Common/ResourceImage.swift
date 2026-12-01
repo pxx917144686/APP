@@ -26,7 +26,8 @@ struct ResourceImage: View {
                         .resizable()
                         .aspectRatio(contentMode: contentMode)
                         .allowedDynamicRange(.high)
-                        .modifier(HDRImageHighlight(headroom: themeManager.hdrColorEnabled ? 1 + themeManager.hdrStrength : 1))
+                        .hdrImageHighlight(headroom: themeManager.hdrColorEnabled ? 1 + themeManager.hdrStrength : 1,
+                                           enabled: min(pointSize.width, pointSize.height) >= 96)
                         .transition(.opacity)
                 } else if state.error != nil {
                     Image(systemName: "photo")

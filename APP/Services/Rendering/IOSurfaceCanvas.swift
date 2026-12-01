@@ -1,6 +1,5 @@
 import CoreVideo
 import IOSurface
-import Metal
 import QuartzCore
 import UIKit
 
@@ -82,18 +81,6 @@ final class IOSurfaceCanvas {
 
     func draw(_ body: (CGContext, CGSize) -> Void) {
         withContext(body)
-    }
-
-    func makeTexture(device: MTLDevice) -> MTLTexture? {
-        let descriptor = MTLTextureDescriptor.texture2DDescriptor(
-            pixelFormat: .bgra8Unorm,
-            width: pixelWidth,
-            height: pixelHeight,
-            mipmapped: false
-        )
-        descriptor.usage = [.shaderRead]
-        descriptor.storageMode = .shared
-        return device.makeTexture(descriptor: descriptor, iosurface: surface, plane: 0)
     }
 
     func makeImage() -> CGImage? {

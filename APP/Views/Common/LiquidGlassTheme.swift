@@ -4,9 +4,6 @@ import UIKit
 struct LiquidGlassBackdrop: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var animated: Bool = true
 
     var body: some View {
         ZStack {
@@ -14,7 +11,7 @@ struct LiquidGlassBackdrop: View {
                 .fill(baseColor)
 
             if let style = themeManager.glassStyle {
-                GlassBackdropLayer(style: style, animated: animated)
+                GlassBackdropLayer(style: style)
                     .environmentObject(themeManager)
             } else {
                 depthGradient
@@ -71,7 +68,6 @@ struct GlassBackdropLayer: View {
     @Environment(\.colorScheme) private var colorScheme
 
     let style: GlassStyle
-    var animated: Bool = true
 
     var body: some View {
         GeometryReader { proxy in
@@ -94,11 +90,6 @@ struct GlassBackdropLayer: View {
                     .offset(x: size.width * 0.02, y: size.height * 0.55)
 
                 bottomShade(dark: dark)
-
-                if style.usesWater && themeManager.waterEffectEnabled {
-                    LiquidWaterLayer(paused: !animated)
-                        .environmentObject(themeManager)
-                }
             }
             .frame(width: size.width, height: size.height)
         }
@@ -279,10 +270,10 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                     .background(themeManager.surfacePrimary, in: shape)
                     .overlay(themedBorder)
                     .shadow(
-                        color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity * 0.6),
-                        radius: flat ? 0 : skin.shadowRadius,
+                        color: shadowColor.opacity(skin.shadowOpacity * 0.6),
+                        radius: skin.shadowRadius,
                         x: 0,
-                        y: flat ? 0 : skin.shadowY
+                        y: skin.shadowY
                     )
             } else if solid {
                 solidSurface(content)
@@ -431,20 +422,5 @@ struct LiquidGlassCircleModifier: ViewModifier {
                     )
             }
         }
-    }
-}
-
-struct LiquidWaterLayer: View {
-    @EnvironmentObject private var themeManager: ThemeManager
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var paused: Bool = false
-
-    var body: some View {
-        WaterEffectView(accentColor: themeManager.accentColor, paused: reduceMotion || paused)
-            .blendMode(.plusLighter)
-            .opacity(0.55)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
     }
 }

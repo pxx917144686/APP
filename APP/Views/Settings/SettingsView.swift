@@ -28,7 +28,6 @@ private enum SettingsSection: Int, CaseIterable, Identifiable {
 
 struct SettingsView: View {
     @State private var currentIcon = AppIconManager.shared.currentAlternateIconName
-    @StateObject private var scrollTracker = ScrollVelocityTracker()
     @EnvironmentObject private var themeManager: ThemeManager
     @EnvironmentObject private var appStore: AppStore
     @Environment(TabBarStyleManager.self) private var tabBarStyleManager
@@ -60,12 +59,12 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                LiquidGlassBackdrop(animated: false)
+                LiquidGlassBackdrop()
                     .environmentObject(themeManager)
                     .ignoresSafeArea()
 
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
                         ForEach(SettingsSection.allCases) { section in
                             sectionContent(section)
                                 .padding(.top, section.topSpacing)
@@ -80,8 +79,6 @@ struct SettingsView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollBounceBehavior(.basedOnSize)
-                .modifier(ScrollOffsetObserver(tracker: scrollTracker))
-                .modifier(FastScrollEnvironment(tracker: scrollTracker))
                 .modifier(HideTopScrollEdgeEffect())
                 .background(Color.clear)
             }
@@ -667,10 +664,6 @@ extension SettingsView {
 
             rowDivider(inset: 16)
 
-            accelerationRow
-
-            rowDivider(inset: 16)
-
             hdrColorRow
         }
     }
@@ -812,37 +805,6 @@ extension SettingsView {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 13)
-    }
-
-    private var accelerationRow: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 12) {
-                SettingsSoftBadge(systemName: "bolt.fill", tint: themeManager.accentColor)
-
-                Text("graphics_acceleration".localized)
-                    .font(.app(size: 15))
-                    .foregroundStyle(themeManager.textPrimary)
-
-                Spacer()
-
-                Toggle("", isOn: $themeManager.graphicsAcceleration)
-                    .labelsHidden()
-                    .toggleStyle(SoundingToggleStyle())
-                    .disabled(!MetalBackdropSupport.isAvailable)
-            }
-
-            Text(
-                MetalBackdropSupport.isAvailable
-                    ? "graphics_acceleration_hint".localized
-                    : "graphics_acceleration_unavailable".localized
-            )
-            .font(.app(size: 11))
-            .foregroundColor(MetalBackdropSupport.isAvailable ? themeManager.textSecondary : .orange)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.leading, 38)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
     }
 
     private var cornerCustomControls: some View {
@@ -1369,7 +1331,6 @@ extension SettingsView {
 }
 
 struct SettingsIconBadge: View {
-    @Environment(\.isFastScrolling) private var isFastScrolling
     let systemName: String
     var tint: Color
     var size: CGFloat = 30
@@ -1414,20 +1375,7 @@ struct SettingsIconBadge: View {
                 RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
                     .strokeBorder(.white.opacity(0.20), lineWidth: 0.6)
             }
-            .modifier(BadgeShadowModifier(color: tint.hdrGlow.opacity(0.4), enabled: !isFastScrolling))
-    }
-}
-
-private struct BadgeShadowModifier: ViewModifier {
-    let color: Color
-    let enabled: Bool
-
-    func body(content: Content) -> some View {
-        if enabled {
-            content.shadow(color: color, radius: 5, x: 0, y: 2)
-        } else {
-            content
-        }
+            .shadow(color: tint.hdrGlow.opacity(0.4), radius: 5, x: 0, y: 2)
     }
 }
 

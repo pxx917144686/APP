@@ -72,11 +72,11 @@ struct HDRImageHighlight: ViewModifier {
     @Environment(\.isFastScrolling) private var isFastScrolling
 
     func body(content: Content) -> some View {
-        if headroom > 1.01 && HDRSupport.isAPIAvailable && !isFastScrolling {
+        if headroom > 1.01, HDRSupport.isAPIAvailable {
             content.colorEffect(
                 ShaderLibrary.hdrHighlight(
                     .float(Float(headroom)),
-                    .float(0.7)
+                    .float(isFastScrolling ? 0 : 0.7)
                 )
             )
         } else {
@@ -85,29 +85,13 @@ struct HDRImageHighlight: ViewModifier {
     }
 }
 
-struct WaterEffectView: View {
-    let accentColor: Color
-    let paused: Bool
-    @Environment(\.isFastScrolling) private var isFastScrolling
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused || isFastScrolling)) { timeline in
-            GeometryReader { proxy in
-                let time = paused ? 0 : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600)
-                Rectangle()
-                    .fill(Color.black)
-                    .colorEffect(
-                        ShaderLibrary.liquidWater(
-                            .float2(proxy.size),
-                            .float(time),
-                            .float(1.0),
-                            vec4(accentColor),
-                            vec4(.cyan)
-                        )
-                    )
-            }
+extension View {
+    @ViewBuilder
+    func hdrImageHighlight(headroom: Double, enabled: Bool = true) -> some View {
+        if enabled {
+            modifier(HDRImageHighlight(headroom: headroom))
+        } else {
+            self
         }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }

@@ -51,9 +51,6 @@
 "color_fill" = "塗りつぶしの色";
 "color_customize_hint" = "色をタップするとシステムのカラーピッカーが開きます。スポイトで画面上の任意の色を取得できます。";
 "graphics" = "グラフィック";
-"graphics_acceleration" = "ハードウェアアクセラレーション";
-"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
-"graphics_acceleration_unavailable" = "このデバイスは Metal に対応していません。";
 "corner_style" = "角の丸み";
 "shape" = "形状";
 "apple_color_picker" = "Apple カラーピッカー";
@@ -1303,7 +1300,7 @@
 "theme_collapse_all" = "Show less";
 "theme_preset_glass_frosted_sub" = "Frosted matte · soft";
 "theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
 "theme_preset_glass_clear_sub" = "Pure clear · no tint";
 "theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
 "theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";

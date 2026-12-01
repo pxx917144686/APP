@@ -51,9 +51,6 @@
 "color_fill" = "填充顏色";
 "color_customize_hint" = "點按色塊開啟系統取色器，可用吸管從螢幕任意位置取色";
 "graphics" = "圖形";
-"graphics_acceleration" = "硬體加速";
-"graphics_acceleration_hint" = "下載與簽名進度曲線改用 GPU 算圖，CPU 佔用更低";
-"graphics_acceleration_unavailable" = "目前裝置不支援 Metal";
 "corner_style" = "圓角";
 "shape" = "形狀";
 "apple_color_picker" = "Apple 顏色選擇器";
@@ -1314,7 +1311,7 @@
 "theme_collapse_all" = "收起全部";
 "theme_preset_glass_frosted_sub" = "磨砂霧面 · 低高光";
 "theme_preset_glass_glossy_sub" = "鏡面反光 · 水晶亮邊";
-"theme_preset_glass_water_sub" = "流動水波 · 焦散漣漪";
+"theme_preset_glass_water_sub" = "通透水色 · 柔和描邊";
 "theme_preset_glass_clear_sub" = "極致清透 · 無底色";
 "theme_preset_catppuccin_macchiato_sub" = "柔和暖色 · 低對比";
 "theme_preset_catppuccin_mocha_sub" = "濃郁咖啡 · 沉穩";

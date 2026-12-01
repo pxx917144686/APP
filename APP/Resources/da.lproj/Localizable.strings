@@ -51,9 +51,6 @@
 "color_fill" = "Fyldfarve";
 "color_customize_hint" = "Tryk på en farveprøve for at åbne systemets farvevælger. Brug pipetten til at tage en vilkårlig farve på skærmen.";
 "graphics" = "Grafik";
-"graphics_acceleration" = "Hardwareacceleration";
-"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
-"graphics_acceleration_unavailable" = "Metal er ikke tilgængeligt på denne enhed.";
 "corner_style" = "Hjørneradius";
 "shape" = "Form";
 "apple_color_picker" = "Apple farvvælger";
@@ -1304,7 +1301,7 @@
 "theme_collapse_all" = "Show less";
 "theme_preset_glass_frosted_sub" = "Frosted matte · soft";
 "theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
 "theme_preset_glass_clear_sub" = "Pure clear · no tint";
 "theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
 "theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";

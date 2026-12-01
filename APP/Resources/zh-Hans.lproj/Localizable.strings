@@ -51,9 +51,6 @@
 "color_fill" = "填充颜色";
 "color_customize_hint" = "点按色块打开系统取色器，可用吸管从屏幕任意位置取色";
 "graphics" = "图形";
-"graphics_acceleration" = "硬件加速";
-"graphics_acceleration_hint" = "下载与签名进度曲线改用 GPU 渲染，CPU 占用更低";
-"graphics_acceleration_unavailable" = "当前设备不支持 Metal";
 "corner_style" = "圆角";
 "shape" = "形状";
 "apple_color_picker" = "Apple颜色选择器";
@@ -1315,7 +1312,7 @@
 "theme_collapse_all" = "收起全部";
 "theme_preset_glass_frosted_sub" = "磨砂雾面 · 低高光";
 "theme_preset_glass_glossy_sub" = "镜面反光 · 水晶亮边";
-"theme_preset_glass_water_sub" = "流动水波 · 焦散涟漪";
+"theme_preset_glass_water_sub" = "通透水色 · 柔和描边";
 "theme_preset_glass_clear_sub" = "极致清透 · 无底色";
 "theme_preset_catppuccin_macchiato_sub" = "柔和暖色 · 低对比";
 "theme_preset_catppuccin_mocha_sub" = "浓郁咖啡 · 沉稳";

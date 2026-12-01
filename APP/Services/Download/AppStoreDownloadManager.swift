@@ -274,7 +274,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
     private var downloadStoreItems: [String: DownloadStoreItem] = [:]
     private var startingDownloads: Set<String> = []
     private var segmentedDownloadIds: Set<String> = []
-    private var incrementalTasks: [String: Task<Void, Error>] = [:]
     private var suspendedTaskIds: Set<String> = []
     private lazy var delegateQueue: OperationQueue = {
         let queue = OperationQueue()
@@ -847,18 +846,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         let tempFileURL = URL(fileURLWithPath: tempDir).appendingPathComponent("\(downloadId).tmp")
         locked { directDownloadTempFiles[downloadId] = tempFileURL }
 
-        if let base = localBaseIPA(bundleId: storeItem.metadata.bundleId, near: destinationURL) {
-            let handled = await startIncrementalDownload(
-                downloadId: downloadId,
-                url: downloadURL,
-                baseURL: base,
-                tempFileURL: tempFileURL,
-                maxConnections: maxConnections,
-                expectedMD5: storeItem.md5
-            )
-            if handled { return }
-        }
-
         await SegmentedIPADownloader.shared.start(
             downloadId: downloadId,
             url: downloadURL,
@@ -876,100 +863,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
                 self?.handleSegmentedCompletion(downloadId: downloadId, result: result)
             }
         )
-    }
-
-    private func localBaseIPA(bundleId: String, near destination: URL) -> URL? {
-        guard !bundleId.isEmpty else { return nil }
-        let directory = destination.deletingLastPathComponent()
-        guard let items = try? FileManager.default.contentsOfDirectory(
-            at: directory,
-            includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey],
-            options: [.skipsHiddenFiles]
-        ) else { return nil }
-
-        let prefix = bundleId + "_"
-        let candidates = items.filter {
-            $0.pathExtension.lowercased() == "ipa" && $0.lastPathComponent.hasPrefix(prefix)
-        }
-        return candidates.max { left, right in
-            let leftDate = (try? left.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-            let rightDate = (try? right.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-            return leftDate < rightDate
-        }
-    }
-
-    private func startIncrementalDownload(
-        downloadId: String,
-        url: URL,
-        baseURL: URL,
-        tempFileURL: URL,
-        maxConnections: Int,
-        expectedMD5: String
-    ) async -> Bool {
-        let configuration = URLSessionConfiguration.default
-        configuration.timeoutIntervalForRequest = 60
-        configuration.timeoutIntervalForResource = 3600
-        configuration.httpMaximumConnectionsPerHost = max(1, min(maxConnections, 8))
-        let session = URLSession(configuration: configuration)
-
-        do {
-            let size = try await IncrementalIPAUpdater.remoteSize(url: url, session: session)
-            let plan = try await IncrementalIPAUpdater.makePlan(
-                baseURL: baseURL,
-                newURL: url,
-                newSize: size,
-                session: session
-            )
-            guard plan.savingRatio >= 0.15 else {
-                session.invalidateAndCancel()
-                return false
-            }
-
-            let total = plan.downloadBytes
-            let connections = max(1, min(maxConnections, 6))
-            let manager = self
-            let work = Task.detached(priority: .userInitiated) {
-                try await IncrementalIPAUpdater.apply(
-                    plan: plan,
-                    baseURL: baseURL,
-                    newURL: url,
-                    targetURL: tempFileURL,
-                    session: session,
-                    connections: connections
-                ) { fraction in
-                    manager.handleSegmentedProgress(
-                        downloadId: downloadId,
-                        bytesDownloaded: Int64(Double(total) * fraction),
-                        totalBytes: total,
-                        activeConnections: connections
-                    )
-                }
-            }
-            locked { incrementalTasks[downloadId] = work }
-            defer { _ = locked { incrementalTasks.removeValue(forKey: downloadId) } }
-            try await work.value
-
-            if !expectedMD5.isEmpty,
-               !verifyFileIntegrity(fileURL: tempFileURL, expectedMD5: expectedMD5) {
-                session.finishTasksAndInvalidate()
-                try? FileManager.default.removeItem(at: tempFileURL)
-                return false
-            }
-
-            session.finishTasksAndInvalidate()
-            handleSegmentedCompletion(
-                downloadId: downloadId,
-                result: .success((tempFileURL: tempFileURL, totalBytes: size))
-            )
-            return true
-        } catch {
-            session.invalidateAndCancel()
-            try? FileManager.default.removeItem(at: tempFileURL)
-            if error is CancellationError || (error as? URLError)?.code == .cancelled || Task.isCancelled {
-                return true
-            }
-            return false
-        }
     }
 
     private func handleSegmentedProgress(downloadId: String, bytesDownloaded: Int64, totalBytes: Int64, activeConnections: Int) {        let captured = buildProgressUpdate(
@@ -1076,10 +969,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         if locked({ segmentedDownloadIds.contains(downloadId) }) {
             SegmentedIPADownloader.shared.pause(downloadId: downloadId)
         }
-        if let work = locked({ incrementalTasks.removeValue(forKey: downloadId) }) {
-            work.cancel()
-            _ = locked { segmentedDownloadIds.remove(downloadId) }
-        }
     }
 
     func resumeDownload(downloadId: String) {
@@ -1126,10 +1015,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         if locked({ segmentedDownloadIds.contains(downloadId) }) {
             SegmentedIPADownloader.shared.cancel(downloadId: downloadId)
         }
-        if let work = locked({ incrementalTasks.removeValue(forKey: downloadId) }) {
-            work.cancel()
-            _ = locked { segmentedDownloadIds.remove(downloadId) }
-        }
         _ = locked { startingDownloads.remove(downloadId) }
     }
 
@@ -1169,9 +1054,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
                 return true
             }
             if directDownloadTasks[downloadId] != nil {
-                return true
-            }
-            if incrementalTasks[downloadId] != nil {
                 return true
             }
             return segmentedDownloadIds.contains(downloadId)

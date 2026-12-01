@@ -51,9 +51,6 @@
 "color_fill" = "채우기 색상";
 "color_customize_hint" = "색상을 탭하면 시스템 색상 선택기가 열립니다. 스포이드로 화면의 아무 색이나 추출할 수 있습니다.";
 "graphics" = "그래픽";
-"graphics_acceleration" = "하드웨어 가속";
-"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
-"graphics_acceleration_unavailable" = "이 기기는 Metal을 지원하지 않습니다.";
 "corner_style" = "모서리 반경";
 "shape" = "모양";
 "apple_color_picker" = "Apple 색상 선택기";
@@ -1303,7 +1300,7 @@
 "theme_collapse_all" = "Show less";
 "theme_preset_glass_frosted_sub" = "Frosted matte · soft";
 "theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
 "theme_preset_glass_clear_sub" = "Pure clear · no tint";
 "theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
 "theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";

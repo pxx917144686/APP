@@ -106,7 +106,8 @@ struct ArtworkView: View {
                     .resizable()
                     .aspectRatio(aspectRatio, contentMode: contentMode)
                     .allowedDynamicRange(.high)
-                    .modifier(HDRImageHighlight(headroom: themeManager.hdrColorEnabled ? 1 + themeManager.hdrStrength : 1))
+                    .hdrImageHighlight(headroom: themeManager.hdrColorEnabled ? 1 + themeManager.hdrStrength : 1,
+                                       enabled: min(pointSize.width, pointSize.height) >= 96)
                     .animation(loadingAnimation ? .easeInOut(duration: 0.2) : nil, value: isLoading)
             }
 

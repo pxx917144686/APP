@@ -4,7 +4,6 @@ struct SigningConsoleView: SwiftUI.View {
     @AppStorage("APP.fontFamily") private var fontFamilyRaw = AppFontFamily.yahei.rawValue
 
     @ObservedObject var session: SigningSession
-    @ObservedObject var themeManager = ThemeManager.shared
     let certificateName: String
     let profileName: String
     let onCancel: () -> Void
@@ -191,38 +190,37 @@ struct SigningConsoleView: SwiftUI.View {
             if session.progressSamples.count >= 2 {
                 GeometryReader { geometry in
                     let points = tracePoints(size: geometry.size)
-                    if usesMetal {
-                        MetalTraceView(
-                            points: points,
-                            baseline: geometry.size.height,
-                            lineColor: accent,
-                            fillColor: accent.opacity(0.16),
-                            lineWidth: 1.1,
-                            glowWidth: 2.2,
-                            glowColor: accent.opacity(0.22),
-                            fillEnabled: true
-                        )
-                    } else {
-                        Canvas { context, _ in
-                            var path = Path()
-                            if let first = points.first {
-                                path.move(to: first)
-                                for point in points.dropFirst() {
-                                    path.addLine(to: point)
-                                }
-                            }
-                            context.stroke(path, with: .color(accent), lineWidth: 1.1)
+                    Canvas { context, size in
+                        guard points.count >= 2, let first = points.first, let last = points.last else { return }
+
+                        var path = Path()
+                        path.move(to: first)
+                        for point in points.dropFirst() {
+                            path.addLine(to: point)
                         }
+
+                        var area = path
+                        area.addLine(to: CGPoint(x: last.x, y: size.height))
+                        area.addLine(to: CGPoint(x: first.x, y: size.height))
+                        area.closeSubpath()
+
+                        context.fill(area, with: .color(accent.opacity(0.16)))
+                        context.stroke(
+                            path,
+                            with: .color(accent.opacity(0.22)),
+                            style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round)
+                        )
+                        context.stroke(
+                            path,
+                            with: .color(accent),
+                            style: StrokeStyle(lineWidth: 1.1, lineCap: .round, lineJoin: .round)
+                        )
                     }
                 }
                 .frame(height: 24)
                 .allowsHitTesting(false)
             }
         }
-    }
-
-    private var usesMetal: Bool {
-        themeManager.graphicsAcceleration && MetalBackdropSupport.isAvailable
     }
 
     private func tracePoints(size: CGSize) -> [CGPoint] {

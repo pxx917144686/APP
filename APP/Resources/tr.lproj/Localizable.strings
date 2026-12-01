@@ -51,9 +51,6 @@
 "color_fill" = "Dolgu rengi";
 "color_customize_hint" = "Sistem renk seçicisini açmak için bir renk örneğine dokunun. Ekrandaki herhangi bir rengi damlalıkla alabilirsiniz.";
 "graphics" = "Grafik";
-"graphics_acceleration" = "Donanım Hızlandırma";
-"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
-"graphics_acceleration_unavailable" = "Metal bu cihazda kullanılamıyor.";
 "corner_style" = "Köşe yarıçapı";
 "shape" = "Şekil";
 "apple_color_picker" = "Apple Renk Seçici";
@@ -1304,7 +1301,7 @@
 "theme_collapse_all" = "Show less";
 "theme_preset_glass_frosted_sub" = "Frosted matte · soft";
 "theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
 "theme_preset_glass_clear_sub" = "Pure clear · no tint";
 "theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
 "theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";

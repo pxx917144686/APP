@@ -914,6 +914,7 @@ struct DownloadView: SwiftUI.View {
                 downloadManagementSegmentView
             }
         }
+        .modifier(FastScrollEnvironment(tracker: scrollTracker))
 
         .navigationTitle("download_title".localized)
         .navigationBarTitleDisplayMode(.inline)
@@ -1333,13 +1334,18 @@ struct DownloadView: SwiftUI.View {
     }
 
     private func refreshDecryptedCount() {
-        let urls = (try? FileManager.default.contentsOfDirectory(
-            at: DecryptedFilesView.folderURL,
-            includingPropertiesForKeys: nil
-        )) ?? []
-        let count = urls.filter { $0.pathExtension.lowercased() == "ipa" }.count
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
-            decryptedCount = count
+        let folder = DecryptedFilesView.folderURL
+        Task.detached(priority: .utility) {
+            let urls = (try? FileManager.default.contentsOfDirectory(
+                at: folder,
+                includingPropertiesForKeys: nil
+            )) ?? []
+            let count = urls.filter { $0.pathExtension.lowercased() == "ipa" }.count
+            await MainActor.run {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                    decryptedCount = count
+                }
+            }
         }
     }
 
@@ -1404,7 +1410,6 @@ struct DownloadView: SwiftUI.View {
             .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "downloadScroll"))
         }
         .modifier(ScrollOffsetObserver(tracker: scrollTracker))
-        .modifier(FastScrollEnvironment(tracker: scrollTracker))
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Color.clear)

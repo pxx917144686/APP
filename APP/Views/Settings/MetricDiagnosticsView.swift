@@ -8,7 +8,7 @@ struct MetricDiagnosticsView: View {
 
     var body: some View {
         ZStack {
-            LiquidGlassBackdrop(animated: false)
+            LiquidGlassBackdrop()
                 .environmentObject(themeManager)
                 .ignoresSafeArea()
 

@@ -51,9 +51,6 @@
 "color_fill" = "Màu tô";
 "color_customize_hint" = "Chạm vào mẫu để mở bộ chọn màu hệ thống. Dùng ống hút để lấy bất kỳ màu nào trên màn hình.";
 "graphics" = "Đồ họa";
-"graphics_acceleration" = "Tăng tốc phần cứng";
-"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
-"graphics_acceleration_unavailable" = "Metal không khả dụng trên thiết bị này.";
 "corner_style" = "Bo góc";
 "shape" = "Hình dạng";
 "apple_color_picker" = "Bộ chọn màu Apple";
@@ -1304,7 +1301,7 @@
 "theme_collapse_all" = "Show less";
 "theme_preset_glass_frosted_sub" = "Frosted matte · soft";
 "theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
 "theme_preset_glass_clear_sub" = "Pure clear · no tint";
 "theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
 "theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";

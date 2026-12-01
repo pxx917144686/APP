@@ -5,6 +5,7 @@ struct GlassSurface<Content: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     var cornerRadius: CGFloat = 16
     var blur: CGFloat = 24
@@ -55,6 +56,8 @@ struct GlassSurface<Content: View>: View {
         return base.tint(nativeTint)
     }
 
+    private var glossIntensity: Double { isFastScrolling ? 0 : 1 }
+
     var body: some View {
         Group {
             if reduceTransparency {
@@ -64,6 +67,7 @@ struct GlassSurface<Content: View>: View {
                         if showsHighlight {
                             GlassGlossOverlay(
                                 shape: shape,
+                                intensity: glossIntensity,
                                 showsRim: true,
                                 style: nil,
                                 hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
@@ -77,6 +81,7 @@ struct GlassSurface<Content: View>: View {
                         if showsHighlight {
                             GlassGlossOverlay(
                                 shape: shape,
+                                intensity: glossIntensity,
                                 showsRim: true,
                                 style: style,
                                 hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
@@ -85,12 +90,14 @@ struct GlassSurface<Content: View>: View {
                     }
             } else {
                 content
+                    .background(themeManager.surfacePrimary.opacity(isFastScrolling ? 1 : 0), in: shape)
                     .background { shape.fill(fillGradient) }
                     .background {
                         GlassBackdropViewRepresentable(
                             blur: skin.blur,
                             saturation: skin.saturation,
-                            style: skin.material
+                            style: skin.material,
+                            reduced: isFastScrolling
                         )
                         .clipShape(shape)
                     }
@@ -98,6 +105,7 @@ struct GlassSurface<Content: View>: View {
                         if showsHighlight {
                             GlassGlossOverlay(
                                 shape: shape,
+                                intensity: glossIntensity,
                                 showsRim: true,
                                 style: style,
                                 hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
@@ -251,13 +259,14 @@ struct GlassBackdropViewRepresentable: UIViewRepresentable {
     var blur: CGFloat
     var saturation: CGFloat
     var style: UIBlurEffect.Style = .systemUltraThinMaterial
+    var reduced: Bool = false
 
     func makeUIView(context: Context) -> GlassBackdropUIView {
-        GlassBackdropUIView(blur: blur, saturation: saturation, style: style)
+        GlassBackdropUIView(blur: blur, saturation: saturation, style: style, reduced: reduced)
     }
 
     func updateUIView(_ uiView: GlassBackdropUIView, context: Context) {
-        uiView.apply(blur: blur, saturation: saturation, style: style)
+        uiView.apply(blur: blur, saturation: saturation, style: style, reduced: reduced)
     }
 }
 
@@ -265,12 +274,14 @@ final class GlassBackdropUIView: UIVisualEffectView {
     private var blur: CGFloat
     private var saturation: CGFloat
     private var effectStyle: UIBlurEffect.Style
+    private var reduced: Bool
 
-    init(blur: CGFloat, saturation: CGFloat, style: UIBlurEffect.Style = .systemUltraThinMaterial) {
+    init(blur: CGFloat, saturation: CGFloat, style: UIBlurEffect.Style = .systemUltraThinMaterial, reduced: Bool = false) {
         self.blur = blur
         self.saturation = saturation
         self.effectStyle = style
-        super.init(effect: UIBlurEffect(style: style))
+        self.reduced = reduced
+        super.init(effect: reduced ? nil : UIBlurEffect(style: style))
         isUserInteractionEnabled = false
         backgroundColor = .clear
     }
@@ -279,10 +290,11 @@ final class GlassBackdropUIView: UIVisualEffectView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func apply(blur: CGFloat, saturation: CGFloat, style: UIBlurEffect.Style) {
-        if effectStyle != style {
+    func apply(blur: CGFloat, saturation: CGFloat, style: UIBlurEffect.Style, reduced: Bool) {
+        if effectStyle != style || self.reduced != reduced {
             effectStyle = style
-            effect = UIBlurEffect(style: style)
+            self.reduced = reduced
+            effect = reduced ? nil : UIBlurEffect(style: style)
         }
         guard self.blur != blur || self.saturation != saturation else { return }
         self.blur = blur
@@ -329,6 +341,7 @@ struct ThemedGlassCardModifier: ViewModifier {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     let cornerRadius: CGFloat
     var shadow: Bool = true
@@ -366,10 +379,12 @@ struct ThemedGlassCardModifier: ViewModifier {
                 .glassEffect((style?.isClear == true ? Glass.clear : Glass.regular).tint(nativeTint), in: shape)
         } else {
             ZStack {
+                shape.fill(themeManager.surfacePrimary.opacity(isFastScrolling ? 1 : 0))
                 GlassBackdropViewRepresentable(
                     blur: skin.blur,
                     saturation: skin.saturation,
-                    style: skin.material
+                    style: skin.material,
+                    reduced: isFastScrolling
                 )
                 shape.fill(fillGradient)
             }
@@ -383,6 +398,7 @@ struct ThemedGlassCardModifier: ViewModifier {
             .overlay {
                 GlassGlossOverlay(
                     shape: shape,
+                    intensity: isFastScrolling ? 0 : 1,
                     showsRim: true,
                     style: style,
                     hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
@@ -394,10 +410,10 @@ struct ThemedGlassCardModifier: ViewModifier {
                 }
             }
             .shadow(
-                color: shadowColor.opacity(shadow ? skin.shadowOpacity : 0),
-                radius: shadow ? skin.shadowRadius : 0,
+                color: shadowColor.opacity(shadow && !isFastScrolling ? skin.shadowOpacity : 0),
+                radius: shadow && !isFastScrolling ? skin.shadowRadius : 0,
                 x: 0,
-                y: shadow ? skin.shadowY : 0
+                y: shadow && !isFastScrolling ? skin.shadowY : 0
             )
     }
 }

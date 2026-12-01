@@ -19,6 +19,7 @@ struct SignView: SwiftUI.View {
     @StateObject private var session = SigningSession()
     @StateObject private var downloads = UnifiedDownloadManager.shared
     @ObservedObject private var historyStore = SigningHistoryStore.shared
+    @StateObject private var scrollTracker = ScrollVelocityTracker()
 
     private var handoff = SigningHandoff.shared
     @State private var selectedIPA: SigningIPAInfo?
@@ -409,6 +410,7 @@ struct SignView: SwiftUI.View {
                     }
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .modifier(ScrollOffsetObserver(tracker: scrollTracker))
                 .safeAreaInset(edge: .top, spacing: 0) {
                     SigningPaneBar(
                         selection: $activePane,
@@ -437,6 +439,7 @@ struct SignView: SwiftUI.View {
                 }
             }
         }
+        .modifier(FastScrollEnvironment(tracker: scrollTracker))
         .navigationTitle("tab_sign".localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)

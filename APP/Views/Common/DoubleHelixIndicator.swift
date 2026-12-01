@@ -30,7 +30,7 @@ struct DoubleHelixIndicator: View {
 
     var body: some View {
         if #available(iOS 17.0, *) {
-            TimelineView(.animation) { timeline in
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
                 let time = timeline.date.timeIntervalSinceReferenceDate
                 let main = helixComponents(color)
                 let dim = helixComponents(color.opacity(0.8))
@@ -38,6 +38,7 @@ struct DoubleHelixIndicator: View {
                     .fill(Color.clear)
                     .colorEffect(
                         ShaderLibrary.helixDots(
+                            .float2(Float(viewSize.width), Float(viewSize.height)),
                             .float(time),
                             .float(Float(count)),
                             .float(Float(amplitude)),

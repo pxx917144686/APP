@@ -270,20 +270,7 @@ struct UpdateSheet: View {
             return
         }
         let version = latest?.version ?? "latest"
-        if let base = localBaseIPA,
-           let delta = checker.deltaAssets(from: checker.currentVersion, to: version),
-           delta.blob.size > 0,
-           delta.blob.size < asset.size * 6 / 10 {
-            downloader.startPatch(
-                baseURL: base,
-                manifestURL: delta.manifest.browserDownloadURL,
-                blobURL: delta.blob.browserDownloadURL,
-                blobSize: delta.blob.size,
-                newURL: asset.browserDownloadURL,
-                newSize: asset.size,
-                version: version
-            )
-        } else if let base = localBaseIPA {
+        if let base = localBaseIPA {
             downloader.startIncremental(
                 newURL: asset.browserDownloadURL,
                 newSize: asset.size,

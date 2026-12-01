@@ -329,12 +329,12 @@ struct TestFlightDownloadView: View {
                 .padding(.bottom, 28)
             }
             .modifier(ScrollOffsetObserver(tracker: scrollTracker))
-            .modifier(FastScrollEnvironment(tracker: scrollTracker))
             .refreshable {
                 await manager.refreshCatalog()
                 SoundEffects.play(.refresh)
             }
         }
+        .modifier(FastScrollEnvironment(tracker: scrollTracker))
         .navigationTitle("TestFlight")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

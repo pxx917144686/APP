@@ -51,9 +51,6 @@
 "color_fill" = "Füllfarbe";
 "color_customize_hint" = "Tippe auf ein Farbfeld, um die Systemfarbauswahl zu öffnen. Mit der Pipette kannst du jede Farbe vom Bildschirm aufnehmen.";
 "graphics" = "Grafik";
-"graphics_acceleration" = "Hardwarebeschleunigung";
-"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
-"graphics_acceleration_unavailable" = "Metal ist auf diesem Gerät nicht verfügbar.";
 "corner_style" = "Eckenradius";
 "shape" = "Form";
 "apple_color_picker" = "Apple-Farbauswahl";
@@ -1304,7 +1301,7 @@
 "theme_collapse_all" = "Weniger anzeigen";
 "theme_preset_glass_frosted_sub" = "Frosted matte · soft";
 "theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
 "theme_preset_glass_clear_sub" = "Pure clear · no tint";
 "theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
 "theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";

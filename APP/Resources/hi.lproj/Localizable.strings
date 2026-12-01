@@ -51,9 +51,6 @@
 "color_fill" = "भरण रंग";
 "color_customize_hint" = "सिस्टम रंग चयनकर्ता खोलने के लिए स्वैच पर टैप करें। स्क्रीन पर किसी भी रंग को लेने के लिए आईड्रॉपर का उपयोग करें।";
 "graphics" = "ग्राफ़िक्स";
-"graphics_acceleration" = "हार्डवेयर त्वरण";
-"graphics_acceleration_hint" = "Renders water ripples and progress curves with Metal to cut GPU and CPU cost.";
-"graphics_acceleration_unavailable" = "इस डिवाइस पर Metal उपलब्ध नहीं है।";
 "corner_style" = "कोना त्रिज्या";
 "shape" = "आकार";
 "apple_color_picker" = "Apple रंग चयनकर्ता";
@@ -1304,7 +1301,7 @@
 "theme_collapse_all" = "Show less";
 "theme_preset_glass_frosted_sub" = "Frosted matte · soft";
 "theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
 "theme_preset_glass_clear_sub" = "Pure clear · no tint";
 "theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
 "theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";

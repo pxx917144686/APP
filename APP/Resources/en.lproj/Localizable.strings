@@ -51,9 +51,6 @@
 "color_fill" = "Fill Color";
 "color_customize_hint" = "Tap a swatch to open the system color picker. Use the eyedropper to sample any color on screen.";
 "graphics" = "Graphics";
-"graphics_acceleration" = "Hardware Acceleration";
-"graphics_acceleration_hint" = "Renders the download and signing progress curves on the GPU, cutting CPU load.";
-"graphics_acceleration_unavailable" = "Metal is not available on this device.";
 "corner_style" = "Corner Radius";
 "shape" = "Shape";
 "apple_color_picker" = "Apple Color Picker";
@@ -1314,7 +1311,7 @@
 "theme_collapse_all" = "Show less";
 "theme_preset_glass_frosted_sub" = "Frosted matte · soft";
 "theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Flowing ripple · caustics";
+"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
 "theme_preset_glass_clear_sub" = "Pure clear · no tint";
 "theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
 "theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";

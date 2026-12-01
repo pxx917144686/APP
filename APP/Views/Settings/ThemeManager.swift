@@ -54,7 +54,6 @@ enum GlassStyle: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var usesWater: Bool { self == .water }
     var isClear: Bool { self == .clear }
 
     var rimIntensity: Double {
@@ -544,23 +543,12 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    @Published var waterEffectEnabled: Bool = {
-        if UserDefaults.standard.object(forKey: "APP.waterEffect") == nil { return true }
-        return UserDefaults.standard.bool(forKey: "APP.waterEffect")
-    }() {
-        didSet {
-            UserDefaults.standard.set(waterEffectEnabled, forKey: "APP.waterEffect")
-            objectWillChange.send()
-        }
-    }
-
     @Published var liquidGlassEnabled: Bool = {
         if UserDefaults.standard.object(forKey: "APP.liquidGlass") == nil { return true }
         return UserDefaults.standard.bool(forKey: "APP.liquidGlass")
     }() {
         didSet {
             UserDefaults.standard.set(liquidGlassEnabled, forKey: "APP.liquidGlass")
-            objectWillChange.send()
         }
     }
 
@@ -574,15 +562,6 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             } else {
                 UserDefaults.standard.removeObject(forKey: "APP.glassStyle")
             }
-            objectWillChange.send()
-        }
-    }
-
-    @Published var graphicsAcceleration: Bool = {        if UserDefaults.standard.object(forKey: "APP.graphicsAcceleration") == nil { return true }
-        return UserDefaults.standard.bool(forKey: "APP.graphicsAcceleration")
-    }() {
-        didSet {
-            UserDefaults.standard.set(graphicsAcceleration, forKey: "APP.graphicsAcceleration")
         }
     }
 
@@ -712,11 +691,9 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         activePresetID = preset.id
         if let glass = preset.glass {
             glassStyle = glass
-            waterEffectEnabled = glass.usesWater
             liquidGlassEnabled = !glass.isClear
         } else if leavingGlassPreset {
             glassStyle = nil
-            waterEffectEnabled = true
             liquidGlassEnabled = true
         }
         applyActivePresetColors()
@@ -727,7 +704,6 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         activePresetID = nil
         if glassStyle != nil {
             glassStyle = nil
-            waterEffectEnabled = true
             liquidGlassEnabled = true
         }
         useCustomText = false

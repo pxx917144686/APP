@@ -212,7 +212,7 @@ struct TabbarView: View {
     private var floatingCardTabView: some View {
         GeometryReader { geo in
             ZStack(alignment: .bottom) {
-                tabContent(for: selectedTab)
+                standardTabView
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         Color.clear
                             .frame(height: tabBarStyleManager.floatingConfig.height + tabBarStyleManager.floatingConfig.bottomOffset)
