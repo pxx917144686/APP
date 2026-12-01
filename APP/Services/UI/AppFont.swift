@@ -76,6 +76,18 @@ enum AppFontResolver {
               let family = AppFontFamily(rawValue: raw) else { return .yahei }
         return family
     }()
+
+    static var activeCustomFamily: String? = {
+        guard let name = UserDefaults.standard.string(forKey: "APP.customFontFamily"),
+              !name.isEmpty else { return nil }
+        return name
+    }() {
+        didSet {
+            guard oldValue != activeCustomFamily else { return }
+            clearCaches()
+        }
+    }
+
     private static var nameCache: [String: String] = [:]
     private static var familyCache: [AppFontFamily: String?] = [:]
     private static var nativeCache: [AppFontFamily: Bool] = [:]
@@ -89,6 +101,13 @@ enum AppFontResolver {
         let design: Font.Design
     }
 
+    private static func clearCaches() {
+        nameCache.removeAll()
+        familyCache.removeAll()
+        nativeCache.removeAll()
+        fontCache.removeAll()
+    }
+
     static func registerBundledFonts() {
         guard !registeredBundledFonts else { return }
         registeredBundledFonts = true
@@ -100,6 +119,9 @@ enum AppFontResolver {
     }
 
     static func hasNativeFont(_ family: AppFontFamily) -> Bool {
+        if let custom = activeCustomFamily {
+            return UIFont.familyNames.contains(custom) || UIFont(name: custom, size: 12) != nil
+        }
         if let cached = nativeCache[family] { return cached }
         let available = family.nativeCandidates.contains { candidate in
             UIFont.familyNames.contains(candidate) || UIFont(name: candidate, size: 12) != nil
@@ -186,6 +208,11 @@ enum AppFontResolver {
     }
 
     static func familyName(for family: AppFontFamily) -> String? {
+        if let custom = activeCustomFamily { return custom }
+        return presetFamilyName(for: family)
+    }
+
+    static func presetFamilyName(for family: AppFontFamily) -> String? {
         if let cached = familyCache[family] { return cached }
         var resolved: String?
         for candidate in family.candidates {
@@ -238,6 +265,17 @@ enum AppFontResolver {
         }
         fontCache[key] = resolved
         return resolved
+    }
+
+    static func previewFont(for family: AppFontFamily, size: CGFloat, weight: Font.Weight) -> Font {
+        guard let familyName = presetFamilyName(for: family),
+              let name = postScriptName(family: familyName, weight: weight) else {
+            return .system(size: size, weight: weight)
+        }
+        if familyName.hasPrefix("PingFang") {
+            return .system(size: size, weight: weight)
+        }
+        return .custom(name, size: size)
     }
 
     static func metrics(for style: Font.TextStyle) -> (size: CGFloat, weight: Font.Weight) {
@@ -334,7 +372,7 @@ extension Font {
 
     @MainActor
     static func appPreview(_ family: AppFontFamily, size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        AppFontResolver.font(for: family, size: size, weight: weight)
+        AppFontResolver.previewFont(for: family, size: size, weight: weight)
     }
 }
 

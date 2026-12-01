@@ -575,7 +575,7 @@ struct SigningConsoleView: SwiftUI.View {
     }
 
     private var cardBackground: some SwiftUI.View {
-        AsyncGlowBackground(
+        GlowBackground(
             baseTop: colorScheme == .dark
                 ? Color(red: 0.075, green: 0.095, blue: 0.13)
                 : Color.white,

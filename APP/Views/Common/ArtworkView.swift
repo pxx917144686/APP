@@ -13,7 +13,6 @@ struct ArtworkView: View {
     var onImageLoaded: ((UIImage) -> Void)?
 
     @EnvironmentObject private var themeManager: ThemeManager
-    @Environment(\.displayScale) private var displayScale
     @State private var loadedImage: UIImage?
     @State private var isLoading = false
     @State private var hasFailed = false
@@ -52,54 +51,8 @@ struct ArtworkView: View {
     }
 
     var body: some View {
-        Group {
-            if cornerRadius > 0 && !themeManager.hdrColorEnabled {
-                bakedBody
-            } else {
-                plainBody
-            }
-        }
-        .onAppear {
-            loadImage()
-        }
-        .onDisappear {
-            loadTask?.cancel()
-        }
-        .onChange(of: url) { _, _ in
-            loadedImage = nil
-            hasFailed = false
-            loadTask?.cancel()
-            loadImage()
-        }
-    }
-
-    private var bakedBody: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(placeholderFill)
-
-            if let image = loadedImage {
-                AsyncArtworkImage(source: image, spec: rasterSpec(for: image))
-                    .animation(loadingAnimation ? .easeInOut(duration: 0.2) : nil, value: isLoading)
-            }
-
-            if isLoading && loadingAnimation && loadedImage == nil {
-                LoadingPlaceholderView()
-                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                    .transition(.opacity)
-            }
-
-            if hasFailed {
-                FailedPlaceholderView()
-                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private var plainBody: some View {
-        ZStack {
-            placeholderBackground
+            placeholderFill
 
             if let image = loadedImage {
                 Image(uiImage: image)
@@ -126,42 +79,22 @@ struct ArtworkView: View {
             showsBorder ? RoundedRectangle(cornerRadius: cornerRadius)
                 .stroke(Color(.separator).opacity(0.5), lineWidth: 0.5) : nil
         )
+        .onAppear {
+            loadImage()
+        }
+        .onDisappear {
+            loadTask?.cancel()
+        }
+        .onChange(of: url) { _, _ in
+            loadedImage = nil
+            hasFailed = false
+            loadTask?.cancel()
+            loadImage()
+        }
     }
 
     private var placeholderFill: Color {
         placeholderColor ?? themeManager.fillTertiary
-    }
-
-    private func rasterSpec(for image: UIImage) -> RasterSpec {
-        let borderWidth: CGFloat = showsBorder ? 0.5 : 0
-        let borderColor = showsBorder ? UIColor.separator.withAlphaComponent(0.5).cgColor : nil
-        let identity = String(describing: ObjectIdentifier(image))
-        let key = [
-            identity,
-            "\(Int(pointSize.width.rounded()))x\(Int(pointSize.height.rounded()))",
-            "\(displayScale)",
-            "\(cornerRadius)",
-            "\(borderWidth)",
-            contentMode == .fill ? "fill" : "fit",
-            "\(aspectRatio ?? 0)",
-            themeManager.isDarkMode ? "dark" : "light"
-        ].joined(separator: "|")
-
-        return RasterSpec(
-            key: key,
-            pointSize: pointSize,
-            scale: displayScale,
-            cornerRadius: cornerRadius,
-            borderWidth: borderWidth,
-            borderColor: borderColor,
-            contentMode: contentMode,
-            aspectRatio: aspectRatio
-        )
-    }
-
-    @ViewBuilder
-    private var placeholderBackground: some View {
-        placeholderFill
     }
 
     private func loadImage() {

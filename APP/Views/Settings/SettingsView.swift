@@ -41,6 +41,7 @@ struct SettingsView: View {
     @State private var pendingIconID: String?
     @State private var showAccountSheet = false
     @State private var showUpdateSheet = false
+    @State private var showSystemFontPicker = false
     @State private var cachedIcons: [AltIcon] = []
     @Namespace private var themeSelectionNS
 
@@ -107,6 +108,17 @@ struct SettingsView: View {
             .sheet(isPresented: $showUpdateSheet) {
                 UpdateSheet(checker: updateChecker)
                     .environmentObject(themeManager)
+            }
+            .sheet(isPresented: $showSystemFontPicker) {
+                SystemFontPicker(
+                    onPick: { family in
+                        themeManager.customFontFamily = family
+                        SoundEffects.play(.tick)
+                        showSystemFontPicker = false
+                    },
+                    onCancel: { showSystemFontPicker = false }
+                )
+                .ignoresSafeArea()
             }
             .alert("icon_set_failed".localized, isPresented: $showingIconError) {
                 Button("ok".localized, role: .cancel) { }
@@ -379,7 +391,7 @@ extension SettingsView {
 
                 Spacer(minLength: 8)
 
-                Text(themeManager.fontFamily.displayName)
+                Text(currentFontLabel)
                     .font(.app(size: 12))
                     .foregroundStyle(themeManager.textSecondary)
                     .lineLimit(1)
@@ -395,17 +407,62 @@ extension SettingsView {
                 .padding(.vertical, 1)
             }
             .trailingFade()
+
+            systemFontRow
         }
         .padding(.horizontal, 16)
         .padding(.top, 12)
         .padding(.bottom, 13)
     }
 
+    private var currentFontLabel: String {
+        if let custom = themeManager.customFontFamily { return custom }
+        return themeManager.fontFamily.displayName
+    }
+
+    private var systemFontRow: some View {
+        Button {
+            showSystemFontPicker = true
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "character.cursor.ibeam")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(themeManager.accentColor)
+                    .frame(width: 18)
+
+                Text("system_font".localized)
+                    .font(.app(size: 14))
+                    .foregroundStyle(themeManager.textPrimary)
+
+                Spacer(minLength: 8)
+
+                Text(themeManager.customFontFamily ?? "font_system".localized)
+                    .font(.app(size: 12))
+                    .foregroundStyle(themeManager.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(themeManager.textTertiary)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .background {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(themeManager.fillTertiary)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(SettingsRowPressStyle(cornerRadius: 12, sound: .tick))
+    }
+
     private func fontChip(_ family: AppFontFamily) -> some View {
-        let isSelected = themeManager.fontFamily == family
+        let isSelected = themeManager.fontFamily == family && themeManager.customFontFamily == nil
 
         return Button {
             guard !isSelected else { return }
+            themeManager.customFontFamily = nil
             themeManager.fontFamily = family
             SoundEffects.play(.tick)
         } label: {

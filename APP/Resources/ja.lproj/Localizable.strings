@@ -1376,3 +1376,5 @@
 "hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "現在のディスプレイまたは描画方式は HDR に対応していません";
 "hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+
+"system_font" = "システムフォント";

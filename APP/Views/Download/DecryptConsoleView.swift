@@ -599,7 +599,7 @@ struct DecryptConsoleView: SwiftUI.View {
     }
 
     private var cardBackground: some SwiftUI.View {
-        AsyncGlowBackground(
+        GlowBackground(
             baseTop: colorScheme == .dark
                 ? Color(red: 0.085, green: 0.095, blue: 0.12)
                 : Color.white,

@@ -606,6 +606,25 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
+    @Published var customFontFamily: String? = {
+        guard let name = UserDefaults.standard.string(forKey: "APP.customFontFamily"),
+              !name.isEmpty else { return nil }
+        return name
+    }() {
+        didSet {
+            guard oldValue != customFontFamily else { return }
+            AppFontResolver.activeCustomFamily = customFontFamily
+            if let value = customFontFamily, !value.isEmpty {
+                UserDefaults.standard.set(value, forKey: "APP.customFontFamily")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "APP.customFontFamily")
+            }
+            DispatchQueue.main.async {
+                AppFontResolver.applyUIKitFonts()
+            }
+        }
+    }
+
     @Published var accentColor: Color = Color(hex: "#007AFF") {
         didSet {
             updateWindowTintColor()

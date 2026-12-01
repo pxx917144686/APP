@@ -1387,3 +1387,5 @@
 "hdr_color_hint" = "在 HDR 螢幕上讓背景光暈與高光亮過一般白色，強度可調";
 "hdr_color_unavailable" = "目前螢幕不支援 HDR 顯示";
 "hdr_color_requires_ios26" = "需要 iOS 26 及以上系統才能顯示 HDR 提亮效果";
+
+"system_font" = "系統字體";
