@@ -28,6 +28,7 @@ private enum SettingsSection: Int, CaseIterable, Identifiable {
 
 struct SettingsView: View {
     @State private var currentIcon = AppIconManager.shared.currentAlternateIconName
+    @StateObject private var scrollTracker = ScrollVelocityTracker()
     @EnvironmentObject private var themeManager: ThemeManager
     @EnvironmentObject private var appStore: AppStore
     @Environment(TabBarStyleManager.self) private var tabBarStyleManager
@@ -79,6 +80,8 @@ struct SettingsView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollBounceBehavior(.basedOnSize)
+                .modifier(ScrollOffsetObserver(tracker: scrollTracker))
+                .modifier(FastScrollEnvironment(tracker: scrollTracker))
                 .modifier(HideTopScrollEdgeEffect())
                 .background(Color.clear)
             }
@@ -704,6 +707,8 @@ extension SettingsView {
                 .padding(.leading, 38)
 
             if usable && themeManager.hdrColorEnabled {
+                let strength = themeManager.hdrStrength
+
                 HStack(spacing: 10) {
                     Text("1.0×")
                         .font(.app(size: 11))
@@ -712,44 +717,13 @@ extension SettingsView {
                     Slider(value: $themeManager.hdrStrength, in: 0...1.6, step: 0.1)
                         .tint(themeManager.accentColor)
 
-                    Text(String(format: "%.1f×", 1 + themeManager.hdrStrength))
+                    Text(String(format: "%.1f×", 1 + strength))
                         .font(.app(size: 11, weight: .medium))
                         .foregroundColor(themeManager.textSecondary)
                         .frame(width: 40, alignment: .trailing)
                 }
                 .padding(.leading, 38)
                 .padding(.top, 2)
-
-                Text("hdr_preview".localized)
-                    .font(.app(size: 11))
-                    .foregroundColor(themeManager.textTertiary)
-                    .padding(.leading, 38)
-                    .padding(.top, 4)
-
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(Color(hex: "#0E0E12"))
-                    .frame(height: 14)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white.opacity(0.40),
-                                        HDRColor.boosted(.white, headroom: 1 + themeManager.hdrStrength),
-                                        Color.white.opacity(0.40)
-                                    ],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .padding(2)
-                    }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .strokeBorder(themeManager.borderSecondary.opacity(0.85), lineWidth: 0.5)
-                    }
-                    .padding(.leading, 38)
-                    .padding(.top, 2)
             }
         }
         .padding(.horizontal, 16)
@@ -1395,6 +1369,7 @@ extension SettingsView {
 }
 
 struct SettingsIconBadge: View {
+    @Environment(\.isFastScrolling) private var isFastScrolling
     let systemName: String
     var tint: Color
     var size: CGFloat = 30
@@ -1439,7 +1414,20 @@ struct SettingsIconBadge: View {
                 RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
                     .strokeBorder(.white.opacity(0.20), lineWidth: 0.6)
             }
-            .shadow(color: tint.hdrGlow.opacity(0.4), radius: 5, x: 0, y: 2)
+            .modifier(BadgeShadowModifier(color: tint.hdrGlow.opacity(0.4), enabled: !isFastScrolling))
+    }
+}
+
+private struct BadgeShadowModifier: ViewModifier {
+    let color: Color
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.shadow(color: color, radius: 5, x: 0, y: 2)
+        } else {
+            content
+        }
     }
 }
 

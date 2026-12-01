@@ -6,6 +6,7 @@ struct TestFlightDownloadView: View {
     var showsNavigationStack: Bool = true
 
     @StateObject private var manager = TestFlightDownloadManager.shared
+    @StateObject private var scrollTracker = ScrollVelocityTracker()
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var themeManager: ThemeManager
 
@@ -327,6 +328,8 @@ struct TestFlightDownloadView: View {
                 .padding(.top, 4)
                 .padding(.bottom, 28)
             }
+            .modifier(ScrollOffsetObserver(tracker: scrollTracker))
+            .modifier(FastScrollEnvironment(tracker: scrollTracker))
             .refreshable {
                 await manager.refreshCatalog()
                 SoundEffects.play(.refresh)

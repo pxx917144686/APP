@@ -1,5 +1,16 @@
 import SwiftUI
 
+private struct FastScrollingKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var isFastScrolling: Bool {
+        get { self[FastScrollingKey.self] }
+        set { self[FastScrollingKey.self] = newValue }
+    }
+}
+
 struct ScrollOffsetReporter: ViewModifier {
     let tracker: ScrollVelocityTracker
     let space: String
@@ -37,5 +48,13 @@ struct ScrollOffsetObserver: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+struct FastScrollEnvironment: ViewModifier {
+    @ObservedObject var tracker: ScrollVelocityTracker
+
+    func body(content: Content) -> some View {
+        content.environment(\.isFastScrolling, tracker.isFast)
     }
 }

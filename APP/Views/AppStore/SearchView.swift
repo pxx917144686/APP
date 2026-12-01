@@ -339,6 +339,7 @@ struct SearchView: SwiftUI.View {
                         .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "scroll"))
                     }
                     .modifier(ScrollOffsetObserver(tracker: scrollTracker))
+                    .modifier(FastScrollEnvironment(tracker: scrollTracker))
                     .scrollDismissesKeyboard(.immediately)
                     .scrollBounceBehavior(.basedOnSize)
                     .coordinateSpace(name: "scroll")

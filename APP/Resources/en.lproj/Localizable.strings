@@ -1390,4 +1390,3 @@
 "hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "This display doesn't support HDR";
 "hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
-"hdr_preview" = "Highlight preview";

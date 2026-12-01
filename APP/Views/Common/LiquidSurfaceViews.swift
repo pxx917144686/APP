@@ -69,9 +69,10 @@ extension Color {
 
 struct HDRImageHighlight: ViewModifier {
     let headroom: Double
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     func body(content: Content) -> some View {
-        if headroom > 1.01 && HDRSupport.isAPIAvailable {
+        if headroom > 1.01 && HDRSupport.isAPIAvailable && !isFastScrolling {
             content.colorEffect(
                 ShaderLibrary.hdrHighlight(
                     .float(Float(headroom)),
@@ -87,9 +88,10 @@ struct HDRImageHighlight: ViewModifier {
 struct WaterEffectView: View {
     let accentColor: Color
     let paused: Bool
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused || isFastScrolling)) { timeline in
             GeometryReader { proxy in
                 let time = paused ? 0 : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600)
                 Rectangle()

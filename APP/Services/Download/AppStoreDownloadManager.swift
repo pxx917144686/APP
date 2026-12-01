@@ -853,7 +853,8 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
                 url: downloadURL,
                 baseURL: base,
                 tempFileURL: tempFileURL,
-                maxConnections: maxConnections
+                maxConnections: maxConnections,
+                expectedMD5: storeItem.md5
             )
             if handled { return }
         }
@@ -902,7 +903,8 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         url: URL,
         baseURL: URL,
         tempFileURL: URL,
-        maxConnections: Int
+        maxConnections: Int,
+        expectedMD5: String
     ) async -> Bool {
         let configuration = URLSessionConfiguration.default
         configuration.timeoutIntervalForRequest = 60
@@ -946,6 +948,13 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
             locked { incrementalTasks[downloadId] = work }
             defer { _ = locked { incrementalTasks.removeValue(forKey: downloadId) } }
             try await work.value
+
+            if !expectedMD5.isEmpty,
+               !verifyFileIntegrity(fileURL: tempFileURL, expectedMD5: expectedMD5) {
+                session.finishTasksAndInvalidate()
+                try? FileManager.default.removeItem(at: tempFileURL)
+                return false
+            }
 
             session.finishTasksAndInvalidate()
             handleSegmentedCompletion(

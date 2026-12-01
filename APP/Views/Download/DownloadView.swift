@@ -1404,6 +1404,7 @@ struct DownloadView: SwiftUI.View {
             .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "downloadScroll"))
         }
         .modifier(ScrollOffsetObserver(tracker: scrollTracker))
+        .modifier(FastScrollEnvironment(tracker: scrollTracker))
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Color.clear)

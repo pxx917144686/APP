@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ECGDownloadProgressView: View {
     @AppStorage("APP.fontFamily") private var fontFamilyRaw = AppFontFamily.yahei.rawValue
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     let progress: Double
     let status: DownloadStatus
@@ -111,6 +112,7 @@ struct ECGDownloadProgressView: View {
 }
 
 private struct ECGMonitorPanel: View {
+    @Environment(\.isFastScrolling) private var isFastScrolling
     let progress: Double
     let color: Color
     let isActive: Bool
@@ -121,7 +123,7 @@ private struct ECGMonitorPanel: View {
     private let smallGrid: CGFloat = 10
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !isActive || isPaused)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !isActive || isPaused || isFastScrolling)) { context in
             Canvas { ctx, size in
                 let time = context.date.timeIntervalSinceReferenceDate
                 drawGrid(&ctx, size: size, time: time)

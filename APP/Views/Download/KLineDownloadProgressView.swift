@@ -118,6 +118,7 @@ private struct HeartbeatTracePanel: View {
     let isLive: Bool
 
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     private let maxPoints = 480
     private let leftInset: CGFloat = 30
@@ -193,7 +194,7 @@ private struct HeartbeatTracePanel: View {
                     .allowsHitTesting(false)
                 }
 
-                TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !isLive || isStale)) { timeline in
+                TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !isLive || isStale || isFastScrolling)) { timeline in
                     Canvas { context, _ in
                         let hasData = points.count >= 2
 

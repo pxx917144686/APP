@@ -16,9 +16,10 @@ struct SigningIPAPickerSheet: View {
 
     @State private var source: Source = .decrypted
     @State private var decryptedItems: [DecryptedFileItem] = []
+    @State private var items: [DownloadRequest] = []
 
-    private var items: [DownloadRequest] {
-        downloads.downloadRequests
+    private func reloadItems() {
+        items = downloads.downloadRequests
             .filter { request in
                 guard request.runtime.status == .completed,
                       let path = request.localFilePath else { return false }
@@ -143,6 +144,10 @@ struct SigningIPAPickerSheet: View {
         .navigationViewStyle(.stack)
         .onAppear {
             reloadDecrypted()
+            reloadItems()
+        }
+        .onChange(of: downloads.downloadRequests.count) { _, _ in
+            reloadItems()
         }
     }
 
