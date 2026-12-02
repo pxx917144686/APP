@@ -43,9 +43,9 @@ struct App: SwiftUI.App {
                 if isAppInitialized {
                     TabbarView()
                         .environmentObject(themeManager)
-                        .environment(tabBarStyleManager)
+                        .environmentObject(tabBarStyleManager)
                         .environmentObject(AppStore.this)
-                        .environment(languageManager)
+                        .environmentObject(languageManager)
                         .id(languageToggle)
                         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("AppLanguageChanged"))) { _ in
                             languageToggle.toggle()
@@ -64,7 +64,7 @@ struct App: SwiftUI.App {
                 AppDeepLink.handle(url)
                 IslandDeepLink.handle(url)
             }
-            .onChange(of: scenePhase) { _, phase in
+            .onChange(of: scenePhase) { phase in
                 switch phase {
                 case .active:
                     AppPresenceActivityManager.shared.sceneDidBecomeActive()
@@ -159,6 +159,7 @@ struct App_Previews: SwiftUI.PreviewProvider {
         let themeManager = ThemeManager.shared
         TabbarView()
             .environmentObject(themeManager)
+            .environmentObject(TabBarStyleManager.shared)
             .environmentObject(AppStore.this)
     }
 }

@@ -900,7 +900,7 @@ struct DownloadView: SwiftUI.View {
 
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject private var globalInstallManager: GlobalInstallationManager
-    @SwiftUI.Environment(TabBarStyleManager.self) private var tabBarStyleManager
+    @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
 
     @StateObject private var decryptCoordinator = DecryptCoordinator.shared
 
@@ -1009,7 +1009,7 @@ struct DownloadView: SwiftUI.View {
             NavigationStack {
                 DecryptView()
                     .environmentObject(themeManager)
-                    .environment(tabBarStyleManager)
+                    .environmentObject(tabBarStyleManager)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
                             Button("close".localized) {
@@ -1624,10 +1624,10 @@ struct DownloadCardView: SwiftUI.View {
             fileSizeText = request.localFilePath.flatMap { getFileSize(path: $0) }
             syncExpansionState()
         }
-        .onChange(of: request.localFilePath) { _, _ in
+        .onChange(of: request.localFilePath) { _ in
             fileSizeText = request.localFilePath.flatMap { getFileSize(path: $0) }
         }
-        .onChange(of: isRowExpanded) { _, _ in
+        .onChange(of: isRowExpanded) { _ in
             syncExpansionState()
         }
         .onDisappear {
@@ -1636,7 +1636,7 @@ struct DownloadCardView: SwiftUI.View {
         .sheet(isPresented: $showConnectionsSheet) {
             connectionSheet
         }
-        .onChange(of: showConnectionsSheet) { _, presented in
+        .onChange(of: showConnectionsSheet) { presented in
             if !presented {
                 UnifiedDownloadManager.shared.saveDownloadTasks()
             }

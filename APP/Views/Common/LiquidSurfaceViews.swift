@@ -2,20 +2,6 @@ import SwiftUI
 import UIKit
 import simd
 
-private func shaderColor(_ color: Color) -> SIMD4<Float> {
-    var r: CGFloat = 0
-    var g: CGFloat = 0
-    var b: CGFloat = 0
-    var a: CGFloat = 1
-    UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
-    return SIMD4<Float>(Float(r), Float(g), Float(b), Float(a))
-}
-
-private func vec4(_ color: Color) -> Shader.Argument {
-    let c = shaderColor(color)
-    return .float4(c.x, c.y, c.z, c.w)
-}
-
 enum HDRSupport {
     static var isAPIAvailable: Bool {
         if #available(iOS 26.0, *) { return true }
@@ -72,7 +58,7 @@ struct HDRImageHighlight: ViewModifier {
     @Environment(\.isFastScrolling) private var isFastScrolling
 
     func body(content: Content) -> some View {
-        if headroom > 1.01, HDRSupport.isAPIAvailable {
+        if #available(iOS 17.0, *), headroom > 1.01, HDRSupport.isAPIAvailable {
             content.colorEffect(
                 ShaderLibrary.hdrHighlight(
                     .float(Float(headroom)),

@@ -3,7 +3,7 @@ import UIKit
 
 struct DecryptView: SwiftUI.View {
     @EnvironmentObject var themeManager: ThemeManager
-    @Environment(TabBarStyleManager.self) var tabBarStyleManager
+    @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
     @StateObject private var store = DecryptInboxStore.shared
 
     @State private var showImporter = false

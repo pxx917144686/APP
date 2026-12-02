@@ -25,7 +25,7 @@ struct ResourceImage: View {
                     image
                         .resizable()
                         .aspectRatio(contentMode: contentMode)
-                        .allowedDynamicRange(.high)
+                        .highDynamicRange()
                         .hdrImageHighlight(headroom: themeManager.hdrColorEnabled ? 1 + themeManager.hdrStrength : 1,
                                            enabled: min(pointSize.width, pointSize.height) >= 96)
                         .transition(.opacity)
@@ -46,5 +46,21 @@ struct ResourceImage: View {
                     .stroke(Color(.separator).opacity(0.5), lineWidth: 0.5)
                 : nil
         )
+    }
+}
+
+private struct HighDynamicRangeModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.allowedDynamicRange(.high)
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    func highDynamicRange() -> some View {
+        modifier(HighDynamicRangeModifier())
     }
 }

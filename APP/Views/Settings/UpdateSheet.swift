@@ -55,7 +55,7 @@ struct UpdateSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .onDisappear { downloader.cancel() }
-        .onChange(of: downloader.phase) { _, phase in
+        .onChange(of: downloader.phase) { phase in
             guard case .finished(let url) = phase else { return }
             shareItem = ShareFile(url: url)
         }

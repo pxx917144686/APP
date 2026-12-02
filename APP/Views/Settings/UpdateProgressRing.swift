@@ -25,7 +25,7 @@ struct UpdateProgressRing: View {
                 .font(.system(size: size * 0.21, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(.primary)
-                .contentTransition(.numericText(value: clamped))
+                .numericTextTransition(clamped)
         }
         .frame(width: size, height: size)
         .accessibilityLabel("\(Int(clamped * 100))%")

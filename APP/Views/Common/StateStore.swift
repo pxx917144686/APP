@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 protocol BindableState {
     associatedtype BindStateType = Void
@@ -36,11 +36,10 @@ class StateStoreViewModel<State: BindableState, ViewAction> {
 
     @dynamicMemberLookup
     @MainActor
-    @Observable
-    final class Context {
+    final class Context: ObservableObject {
         fileprivate weak var viewModel: StateStoreViewModel?
 
-        fileprivate(set) var viewState: State
+        @Published fileprivate(set) var viewState: State
 
         subscript<T>(dynamicMember keyPath: WritableKeyPath<State.BindStateType, T>) -> T {
             get { viewState.bindings[keyPath: keyPath] }

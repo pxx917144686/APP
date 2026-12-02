@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct TabOrderSettingsView: View {
-    private var store = TabOrderStore.shared
+    @ObservedObject private var store = TabOrderStore.shared
     @EnvironmentObject private var themeManager: ThemeManager
 
     var body: some View {

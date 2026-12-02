@@ -34,12 +34,12 @@ enum TabEnum: String, CaseIterable, Hashable {
         case .settings:
             SettingsView()
                 .environmentObject(themeManager)
-                .environment(tabBarStyleManager)
+                .environmentObject(tabBarStyleManager)
         case .downloads:
             NavigationStack {
                 DownloadView()
                     .environmentObject(themeManager)
-                    .environment(tabBarStyleManager)
+                    .environmentObject(tabBarStyleManager)
             }
         case .testflight:
             NavigationStack {
@@ -50,12 +50,12 @@ enum TabEnum: String, CaseIterable, Hashable {
             NavigationStack {
                 SignView()
                     .environmentObject(themeManager)
-                    .environment(tabBarStyleManager)
+                    .environmentObject(tabBarStyleManager)
             }
         case .search:
             SearchView()
                 .environmentObject(themeManager)
-                .environment(tabBarStyleManager)
+                .environmentObject(tabBarStyleManager)
         }
     }
 }
@@ -92,11 +92,11 @@ struct TabbarView: View {
         }
         return .settings
     }()
-    private var tabOrder = TabOrderStore.shared
-    private var router = TabRouter.shared
+    @ObservedObject private var tabOrder = TabOrderStore.shared
+    @ObservedObject private var router = TabRouter.shared
     @Environment(\.colorScheme) private var systemColorScheme
     @EnvironmentObject var themeManager: ThemeManager
-    @Environment(TabBarStyleManager.self) var tabBarStyleManager
+    @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
 
     private static let floatingTabMinWidth: CGFloat = 44
 
@@ -121,7 +121,7 @@ struct TabbarView: View {
         .navigationViewStyle(.stack)
         .tint(themeManager.accentColor)
         .background(themeManager.backgroundColor)
-        .onChange(of: systemColorScheme) { _, _ in
+        .onChange(of: systemColorScheme) { _ in
             themeManager.systemColorSchemeDidChange()
         }
         .onAppear {
@@ -132,28 +132,28 @@ struct TabbarView: View {
                 selectedTab = requested
             }
         }
-        .onChange(of: selectedTab) { _, newValue in
+        .onChange(of: selectedTab) { newValue in
             AnalyticsManager.shared.trackScreen(newValue.rawValue)
             SoundEffects.play(.tab)
             updateTabBarAppearance()
         }
-        .onChange(of: router.requested) { _, newValue in
+        .onChange(of: router.requested) { newValue in
             guard let newValue else { return }
             router.requested = nil
             withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                 selectedTab = newValue
             }
         }
-        .onChange(of: themeManager.accentColor) { _, _ in
+        .onChange(of: themeManager.accentColor) { _ in
             updateTabBarAppearance()
         }
-        .onChange(of: tabBarStyleManager.currentStyle) { _, _ in
+        .onChange(of: tabBarStyleManager.currentStyle) { _ in
             updateTabBarAppearance()
         }
-        .onChange(of: themeManager.useCustomBackground) { _, _ in
+        .onChange(of: themeManager.useCustomBackground) { _ in
             updateTabBarAppearance()
         }
-        .onChange(of: themeManager.liquidGlassEnabled) { _, _ in
+        .onChange(of: themeManager.liquidGlassEnabled) { _ in
             updateTabBarAppearance()
         }
     }

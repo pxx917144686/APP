@@ -100,7 +100,7 @@ struct DecryptConsoleView: SwiftUI.View {
                     .font(.system(size: 16, weight: .bold))
                     .symbolSwapTransition()
                     .foregroundStyle(.white)
-                    .symbolEffect(.pulse, options: .repeating, isActive: outcome == .running)
+                    .repeatingPulse(outcome == .running)
             }
 
             VStack(alignment: .leading, spacing: 2) {
@@ -355,7 +355,7 @@ struct DecryptConsoleView: SwiftUI.View {
                         }
                         .frame(height: 170)
                         .textSelection(.enabled)
-                        .onChange(of: log.lines.count) { _, _ in
+                        .onChange(of: log.lines.count) { _ in
                             withAnimation(.easeOut(duration: 0.12)) {
                                 proxy.scrollTo(bottomAnchor, anchor: .bottom)
                             }

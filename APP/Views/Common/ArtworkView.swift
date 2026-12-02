@@ -58,7 +58,7 @@ struct ArtworkView: View {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(aspectRatio, contentMode: contentMode)
-                    .allowedDynamicRange(.high)
+                    .highDynamicRange()
                     .hdrImageHighlight(headroom: themeManager.hdrColorEnabled ? 1 + themeManager.hdrStrength : 1,
                                        enabled: min(pointSize.width, pointSize.height) >= 96)
                     .animation(loadingAnimation ? .easeInOut(duration: 0.2) : nil, value: isLoading)
@@ -85,7 +85,7 @@ struct ArtworkView: View {
         .onDisappear {
             loadTask?.cancel()
         }
-        .onChange(of: url) { _, _ in
+        .onChange(of: url) { _ in
             loadedImage = nil
             hasFailed = false
             loadTask?.cancel()

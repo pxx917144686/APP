@@ -1,11 +1,11 @@
 import Foundation
+import Combine
 
 extension Notification.Name {
     static let islandSettingsChanged = Notification.Name("APP.island.settingsChanged")
 }
 
-@Observable
-final class IslandSettings {
+final class IslandSettings: ObservableObject {
     static let shared = IslandSettings()
 
     private enum Key {
@@ -17,42 +17,42 @@ final class IslandSettings {
         static let app = "APP.island.app"
     }
 
-    var isEnabled: Bool {
+    @Published var isEnabled: Bool {
         didSet {
             persist()
             notify()
         }
     }
 
-    var showsDownload: Bool {
+    @Published var showsDownload: Bool {
         didSet {
             persist()
             notify()
         }
     }
 
-    var showsSign: Bool {
+    @Published var showsSign: Bool {
         didSet {
             persist()
             notify()
         }
     }
 
-    var showsDecrypt: Bool {
+    @Published var showsDecrypt: Bool {
         didSet {
             persist()
             notify()
         }
     }
 
-    var showsInstall: Bool {
+    @Published var showsInstall: Bool {
         didSet {
             persist()
             notify()
         }
     }
 
-    var showsApp: Bool {
+    @Published var showsApp: Bool {
         didSet {
             persist()
             notify()

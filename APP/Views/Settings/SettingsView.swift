@@ -30,12 +30,12 @@ struct SettingsView: View {
     @State private var currentIcon = AppIconManager.shared.currentAlternateIconName
     @EnvironmentObject private var themeManager: ThemeManager
     @EnvironmentObject private var appStore: AppStore
-    @Environment(TabBarStyleManager.self) private var tabBarStyleManager
-    private var tabOrder = TabOrderStore.shared
-    private var languageManager = LanguageManager.shared
+    @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
+    @ObservedObject private var tabOrder = TabOrderStore.shared
+    @ObservedObject private var languageManager = LanguageManager.shared
 
     @AppStorage("APP.userTintColor") private var selectedColorHex: String = "#007AFF"
-    private var updateChecker = UpdateChecker.shared
+    @ObservedObject private var updateChecker = UpdateChecker.shared
     @State private var showingIconError = false
     @State private var iconErrorMessage = ""
     @State private var pendingIconID: String?
@@ -54,7 +54,7 @@ struct SettingsView: View {
     @AppStorage(SoundEffects.enabledKey) private var soundEffects = true
     @AppStorage(SoundEffects.volumeKey) private var soundVolume = 1.0
     @AppStorage(SoundEffects.modeKey) private var soundModeRaw = SoundMode.standard.rawValue
-    @Bindable private var islandSettings = IslandSettings.shared
+    @ObservedObject private var islandSettings = IslandSettings.shared
     @AppStorage(DownloadConnectionSettings.key) private var downloadConnections = DownloadConnectionSettings.fallback
 
     var body: some View {
@@ -93,7 +93,7 @@ struct SettingsView: View {
                     cachedIcons = AppIconView.getAllIconsFromFolder()
                 }
             }
-            .onChange(of: selectedColorHex) { _, newValue in
+            .onChange(of: selectedColorHex) { newValue in
                 if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
                     for window in windowScene.windows {
                         window.tintColor = UIColor(Color(hex: newValue))
@@ -269,7 +269,7 @@ struct SettingsView_Previews: PreviewProvider {
         SettingsView()
             .environmentObject(ThemeManager.shared)
             .environmentObject(AppStore.this)
-            .environment(TabBarStyleManager.shared)
+            .environmentObject(TabBarStyleManager.shared)
     }
 }
 
@@ -512,7 +512,7 @@ extension SettingsView {
 
                         Slider(value: $soundVolume, in: 0...1)
                             .tint(themeManager.accentColor)
-                            .onChange(of: soundVolume) { _, newValue in
+                            .onChange(of: soundVolume) { newValue in
                                 SoundEffects.setVolume(newValue)
                             }
 
@@ -1489,7 +1489,7 @@ struct SettingsRowPressStyle: ButtonStyle {
             }
             .scaleEffect(scales && configuration.isPressed ? 0.988 : 1)
             .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
-            .onChange(of: configuration.isPressed) { _, pressed in
+            .onChange(of: configuration.isPressed) { pressed in
                 if pressed, let sound {
                     SoundEffects.play(sound)
                 }

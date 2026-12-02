@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import Combine
 
 struct AppReleaseAsset: Decodable, Sendable {
     let name: String
@@ -53,8 +54,7 @@ struct AppRelease: Decodable, Identifiable, Sendable {
 }
 
 @MainActor
-@Observable
-final class UpdateChecker {
+final class UpdateChecker: ObservableObject {
     static let shared = UpdateChecker()
 
     enum State: Equatable {
@@ -65,9 +65,9 @@ final class UpdateChecker {
         case failed(String)
     }
 
-    private(set) var state: State = .idle
-    private(set) var releases: [AppRelease] = []
-    private(set) var lastCheckedAt: Date?
+    @Published private(set) var state: State = .idle
+    @Published private(set) var releases: [AppRelease] = []
+    @Published private(set) var lastCheckedAt: Date?
 
     private let releasesAPI = URL(string: "https://api.github.com/repos/pxx917144686/APP/releases?per_page=30")!
     private let releasesFeed = URL(string: "https://github.com/pxx917144686/APP/releases.atom")!

@@ -14,14 +14,14 @@ struct SignView: SwiftUI.View {
     private static let scrollBottomAnchor = "signing.scroll.bottom"
 
     @EnvironmentObject var themeManager: ThemeManager
-    @Environment(TabBarStyleManager.self) var tabBarStyleManager
+    @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
     @StateObject private var store = SigningStore.shared
     @StateObject private var session = SigningSession()
     @StateObject private var downloads = UnifiedDownloadManager.shared
     @ObservedObject private var historyStore = SigningHistoryStore.shared
     @StateObject private var scrollTracker = ScrollVelocityTracker()
 
-    private var handoff = SigningHandoff.shared
+    @ObservedObject private var handoff = SigningHandoff.shared
     @State private var selectedIPA: SigningIPAInfo?
     @State private var bundleID = ""
     @State private var displayName = ""
@@ -464,7 +464,7 @@ struct SignView: SwiftUI.View {
                 }
             }
             .onAppear { consumeSigningHandoff() }
-            .onChange(of: handoff.pendingIPA) { _, _ in consumeSigningHandoff() }
+            .onChange(of: handoff.pendingIPA) { _ in consumeSigningHandoff() }
             .sheet(isPresented: $showIPAImporter) {
                 DocumentPicker(types: [.item]) { urls in
                     showIPAImporter = false
@@ -596,17 +596,17 @@ struct SignView: SwiftUI.View {
             autofillDeviceUDIDIfNeeded()
             seedDefaultInjectionIfNeeded()
         }
-        .onChange(of: removeWatchApp) { _, _ in
+        .onChange(of: removeWatchApp) { _ in
             normalizeInjectionTargets()
         }
-        .onChange(of: session.outcome) { _, newValue in
+        .onChange(of: session.outcome) { newValue in
             guard newValue == .completed else { return }
             recordSigningResult()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 attemptAutoInstall()
             }
         }
-        .onChange(of: profile?.id) { _, _ in
+        .onChange(of: profile?.id) { _ in
             resetEntitlementSelection()
             autofillDeviceUDIDIfNeeded()
         }

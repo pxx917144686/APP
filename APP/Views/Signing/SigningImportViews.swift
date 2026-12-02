@@ -146,7 +146,7 @@ struct SigningIPAPickerSheet: View {
             reloadDecrypted()
             reloadItems()
         }
-        .onChange(of: downloads.downloadRequests.count) { _, _ in
+        .onChange(of: downloads.downloadRequests.count) { _ in
             reloadItems()
         }
     }

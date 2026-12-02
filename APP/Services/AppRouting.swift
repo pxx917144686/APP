@@ -2,11 +2,10 @@ import Foundation
 import SwiftUI
 
 @MainActor
-@Observable
-final class TabRouter {
+final class TabRouter: ObservableObject {
     static let shared = TabRouter()
 
-    var requested: TabEnum?
+    @Published var requested: TabEnum?
 
     func select(_ tab: TabEnum) {
         requested = tab
@@ -14,11 +13,10 @@ final class TabRouter {
 }
 
 @MainActor
-@Observable
-final class SigningHandoff {
+final class SigningHandoff: ObservableObject {
     static let shared = SigningHandoff()
 
-    var pendingIPA: URL?
+    @Published var pendingIPA: URL?
 
     func send(_ url: URL) {
         pendingIPA = url

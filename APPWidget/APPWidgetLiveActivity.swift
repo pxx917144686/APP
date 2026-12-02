@@ -96,7 +96,7 @@ struct APPWidgetLiveActivity: Widget {
                             Text(progressLabel(for: state))
                                 .font(.title3.weight(.semibold))
                                 .monospacedDigit()
-                                .contentTransition(.numericText(value: state.progress))
+                                .numericProgressTransition(state.progress)
                                 .foregroundStyle(tint(for: state.status, kind: kind))
                         }
                         if !state.remaining.isEmpty {
@@ -139,7 +139,7 @@ struct APPWidgetLiveActivity: Widget {
                     Text(progressLabel(for: state))
                         .font(.caption2.weight(.semibold))
                         .monospacedDigit()
-                        .contentTransition(.numericText(value: state.progress))
+                        .numericProgressTransition(state.progress)
                         .foregroundStyle(tint(for: state.status, kind: kind))
                 }
             } minimal: {
@@ -290,7 +290,7 @@ private struct PlayerCard: View {
                     Text(progressLabel(for: state))
                         .font(.title3.weight(.semibold))
                         .monospacedDigit()
-                        .contentTransition(.numericText(value: state.progress))
+                        .numericProgressTransition(state.progress)
                         .foregroundStyle(state.status == "paused" ? .orange : .blue)
                 }
             }
@@ -407,7 +407,7 @@ private struct LockScreenCard: View {
                     Text(progressLabel(for: state))
                         .font(.title3.weight(.semibold))
                         .monospacedDigit()
-                        .contentTransition(.numericText(value: state.progress))
+                        .numericProgressTransition(state.progress)
                 }
             }
             IslandProgressBar(progress: state.progress, tint: tint, height: 8, track: .white.opacity(0.22))
@@ -434,6 +434,17 @@ private struct LockScreenCard: View {
         case "cancelled": return .gray
         case "paused": return .orange
         default: return kind == "sign" ? .purple : .blue
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func numericProgressTransition(_ value: Double) -> some View {
+        if #available(iOS 17.0, *) {
+            self.contentTransition(.numericText(value: value))
+        } else {
+            self.contentTransition(.numericText())
         }
     }
 }

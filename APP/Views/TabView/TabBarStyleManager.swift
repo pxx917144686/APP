@@ -45,17 +45,16 @@ struct FloatingTabBarConfig: Equatable {
     static let maxCornerRadius: CGFloat = 60
 }
 
-@Observable
-final class TabBarStyleManager {
+final class TabBarStyleManager: ObservableObject {
     static let shared = TabBarStyleManager()
 
-    var currentStyle: TabBarStyle {
+    @Published var currentStyle: TabBarStyle {
         didSet {
             UserDefaults.standard.set(currentStyle.rawValue, forKey: "TabBarStyle")
         }
     }
 
-    var floatingConfig: FloatingTabBarConfig {
+    @Published var floatingConfig: FloatingTabBarConfig {
         didSet {
             saveFloatingConfig()
         }

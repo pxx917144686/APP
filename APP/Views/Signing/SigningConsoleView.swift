@@ -70,7 +70,7 @@ struct SigningConsoleView: SwiftUI.View {
         .contentShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
         .onTapGesture { }
         .onAppear { syncAnimations() }
-        .onChange(of: session.outcome) { _, _ in syncAnimations() }
+        .onChange(of: session.outcome) { _ in syncAnimations() }
         .onDisappear { stopAnimations() }
     }
 
@@ -369,7 +369,7 @@ struct SigningConsoleView: SwiftUI.View {
                         }
                         .frame(height: 160)
                         .textSelection(.enabled)
-                        .onChange(of: session.lines.count) { _, _ in
+                        .onChange(of: session.lines.count) { _ in
                             withAnimation(.easeOut(duration: 0.12)) {
                                 proxy.scrollTo(bottomAnchor, anchor: .bottom)
                             }

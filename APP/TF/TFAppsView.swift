@@ -412,7 +412,7 @@ struct TFAppsView: View {
             webState = state
             loadInitialContent(into: state)
         }
-        .onChange(of: reloadToken) { _, _ in
+        .onChange(of: reloadToken) { _ in
             hardReload()
         }
         .onDisappear {

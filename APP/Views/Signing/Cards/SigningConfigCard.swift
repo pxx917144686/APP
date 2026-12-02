@@ -96,10 +96,10 @@ struct SigningConfigCard: SwiftUI.View {
         .onAppear {
             iconPreview = Self.previewImage(from: customization.iconData)
         }
-        .onChange(of: customization.iconData) { _, newValue in
+        .onChange(of: customization.iconData) { newValue in
             iconPreview = Self.previewImage(from: newValue)
         }
-        .onChange(of: photoItem) { _, newValue in
+        .onChange(of: photoItem) { newValue in
             guard let newValue else { return }
             Task {
                 let data = try? await newValue.loadTransferable(type: Data.self)
