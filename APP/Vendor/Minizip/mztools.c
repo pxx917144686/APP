@@ -53,9 +53,9 @@ extern int ZEXPORT unzRepair(const char* file, const char* fileOut, const char* 
         unsigned int method = READ_16(header + 8);
         unsigned int filetime = READ_16(header + 10);
         unsigned int filedate = READ_16(header + 12);
-        unsigned int crc = READ_32(header + 14); 
-        unsigned int cpsize = READ_32(header + 18); 
-        unsigned int uncpsize = READ_32(header + 22); 
+        unsigned int crc = (unsigned int)READ_32(header + 14); 
+        unsigned int cpsize = (unsigned int)READ_32(header + 18); 
+        unsigned int uncpsize = (unsigned int)READ_32(header + 22); 
         unsigned int fnsize = READ_16(header + 26); 
         unsigned int extsize = READ_16(header + 28); 
         filename[0] = extra[0] = '\0';

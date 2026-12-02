@@ -16,7 +16,6 @@ struct TestFlightDownloadView: View {
     @State private var showPassword = false
     @State private var focusTag: Int? = 0
     @State private var buildsApp: TestFlightApp?
-    @State private var didAutoLogin = false
     @State private var metadata: [String: iTunesSearchResult] = [:]
     @State private var showAccounts = false
     @State private var showRegions = false
@@ -565,16 +564,14 @@ struct TestFlightDownloadView: View {
     }
 
     private func prefillFromSettings() {
+        guard !manager.imported, !manager.appleIDLoggedIn, !manager.isLoggingIn else { return }
         guard let account = AppStore.this.selectedAccount else { return }
+        if let loggedIn = manager.accountEmail, !loggedIn.isEmpty, loggedIn != account.email { return }
         if appleID.isEmpty { appleID = account.email }
         if applePassword.isEmpty,
            let saved = StoreRequest.shared.storedPassword(for: account.email),
            !saved.isEmpty {
             applePassword = saved
-        }
-        if !applePassword.isEmpty, !didAutoLogin, !manager.isLoggingIn {
-            didAutoLogin = true
-            submitLogin()
         }
     }
 

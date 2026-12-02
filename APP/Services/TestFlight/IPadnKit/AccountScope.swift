@@ -109,7 +109,7 @@ public enum AccountScope {
     public static func writeBack(dsid: String) {
         guard let safe = safeDsid(dsid) else { return }
         var cookies: [String: String] = [:]
-        for cookie in HTTPCookieStorage.shared.cookies ?? [] where cookie.domain.contains("apple.com") {
+        for cookie in TFCookieJar.storage.cookies ?? [] where cookie.domain.contains("apple.com") {
             let isOurs = cookie.name == "X-Dsid"
                 ? cookie.value == safe
                 : TFLogin.cookieBelongs(cookie.name, dsid: safe)
@@ -127,8 +127,8 @@ public enum AccountScope {
     }
 
     static func clearAppleCookies() {
-        for cookie in HTTPCookieStorage.shared.cookies ?? [] where cookie.domain.contains("apple.com") {
-            HTTPCookieStorage.shared.deleteCookie(cookie)
+        for cookie in TFCookieJar.storage.cookies ?? [] where cookie.domain.contains("apple.com") {
+            TFCookieJar.storage.deleteCookie(cookie)
         }
     }
 
@@ -139,7 +139,7 @@ public enum AccountScope {
                 .secure: "TRUE", .expires: Date().addingTimeInterval(86_400),
             ]
             if let cookie = HTTPCookie(properties: properties) {
-                HTTPCookieStorage.shared.setCookie(cookie)
+                TFCookieJar.storage.setCookie(cookie)
             }
         }
     }

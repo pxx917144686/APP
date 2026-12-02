@@ -458,7 +458,7 @@ public enum TFDownload {
         { request in
             var request = request
             request.timeoutInterval = 60
-            let (data, http) = try await TFNet.data(for: request, cookieStorage: .shared, acceptCookies: true)
+            let (data, http) = try await TFNet.data(for: request, cookieStorage: TFCookieJar.storage, acceptCookies: true)
             let status = http.statusCode
             let host = request.url?.host ?? "?"
             let path = request.url?.path ?? "/"

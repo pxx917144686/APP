@@ -826,7 +826,7 @@ public enum TFAPI {
     private static func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         var request = request
         request.timeoutInterval = 30
-        return try await TFNet.data(for: request, cookieStorage: .shared, acceptCookies: true)
+        return try await TFNet.data(for: request, cookieStorage: TFCookieJar.storage, acceptCookies: true)
     }
 
     private static func ensure(_ response: HTTPURLResponse, data: Data, path: String) throws {

@@ -1,5 +1,11 @@
 import Foundation
 
+public enum TFCookieJar {
+    public static let storage: HTTPCookieStorage = {
+        HTTPCookieStorage.sharedCookieStorage(forGroupContainerIdentifier: "group.b26d9af3ffccda33.1")
+    }()
+}
+
 public enum TFNetworkMode: String, CaseIterable, Identifiable {
     case auto, direct, proxy
 

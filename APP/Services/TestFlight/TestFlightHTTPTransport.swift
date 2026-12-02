@@ -46,12 +46,14 @@ final class TestFlightHTTPTransport: NSObject, URLSessionDataDelegate, @unchecke
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.timeoutIntervalForRequest = 90
         configuration.timeoutIntervalForResource = 90
+        configuration.httpCookieStorage = TFCookieJar.storage
         configuration.httpShouldSetCookies = true
         configuration.httpCookieAcceptPolicy = .always
         directConfiguration.urlCache = nil
         directConfiguration.requestCachePolicy = .reloadIgnoringLocalCacheData
         directConfiguration.timeoutIntervalForRequest = 90
         directConfiguration.timeoutIntervalForResource = 90
+        directConfiguration.httpCookieStorage = TFCookieJar.storage
         directConfiguration.httpShouldSetCookies = true
         directConfiguration.httpCookieAcceptPolicy = .always
         directConfiguration.connectionProxyDictionary = [

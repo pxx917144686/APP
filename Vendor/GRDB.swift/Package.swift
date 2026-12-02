@@ -84,6 +84,7 @@ let package = Package(
             resources: [.copy("PrivacyInfo.xcprivacy")],
             cSettings: cSettings,
             swiftSettings: swiftSettings + [
+                .swiftLanguageMode(.v5),
                 .enableUpcomingFeature("MemberImportVisibility"),
             ]),
         .testTarget(

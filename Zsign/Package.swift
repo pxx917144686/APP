@@ -57,7 +57,7 @@ let package = Package(
 			cxxSettings: [
 				.headerSearchPath("."),
 				.headerSearchPath("common"),
-				.unsafeFlags(["-std=c++17"])
+				.unsafeFlags(["-std=c++17", "-Wno-macro-redefined"])
 			],
 			linkerSettings: [
 				.linkedFramework("OpenSSL"),

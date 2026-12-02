@@ -49,7 +49,7 @@ public enum StoreContextBuilder {
         TFLogin.purgeForeignCookies(dsid: dsid, log: log)
 
         var raw: [String: String] = [:]
-        for cookie in HTTPCookieStorage.shared.cookies ?? [] where cookie.domain.contains("apple.com") {
+        for cookie in TFCookieJar.storage.cookies ?? [] where cookie.domain.contains("apple.com") {
             let isOurs = cookie.name == "X-Dsid"
                 ? cookie.value == dsid
                 : TFLogin.cookieBelongs(cookie.name, dsid: dsid)

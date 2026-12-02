@@ -159,8 +159,8 @@ public enum TFLogin {
         try TFInvariants.check(log: log)
         let root = try supportDirectory()
         log("sign-in: prepare device identities")
-        let stale = HTTPCookieStorage.shared.cookies?.count ?? 0
-        HTTPCookieStorage.shared.removeCookies(since: .distantPast)
+        let stale = TFCookieJar.storage.cookies?.count ?? 0
+        TFCookieJar.storage.removeCookies(since: .distantPast)
         TFStoreCapture.reset()
         log("sign-in: cleared " + String(stale) + " stored cookies")
 
@@ -276,14 +276,14 @@ public enum TFLogin {
     }
 
     static func purgeForeignCookies(dsid: String, log: @escaping @Sendable (String) -> Void) {
-        let all = HTTPCookieStorage.shared.cookies ?? []
+        let all = TFCookieJar.storage.cookies ?? []
         var dropped = 0
         for cookie in all where cookie.domain.contains("apple.com") {
             let isOurs = cookie.name == "X-Dsid"
                 ? cookie.value == dsid
                 : cookieBelongs(cookie.name, dsid: dsid)
             if !isOurs {
-                HTTPCookieStorage.shared.deleteCookie(cookie)
+                TFCookieJar.storage.deleteCookie(cookie)
                 dropped += 1
             }
         }
@@ -375,14 +375,14 @@ public enum TFLogin {
         { request in
             var request = request
             request.timeoutInterval = 30
-            var (data, http) = try await TFNet.data(for: request, cookieStorage: .shared, acceptCookies: true)
+            var (data, http) = try await TFNet.data(for: request, cookieStorage: TFCookieJar.storage, acceptCookies: true)
             let host = request.url?.host ?? "?"
             let path = request.url?.path ?? "/"
             let method = request.httpMethod ?? "GET"
             if path.contains("/grandslam/"), http.statusCode == 503, diagnostics.consumePost2FA503Retry() {
                 log("  request " + method + " " + host + path + " -> 503 right after 2FA, waiting 1.5s and retrying once")
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
-                (data, http) = try await TFNet.data(for: request, cookieStorage: .shared, acceptCookies: true)
+                (data, http) = try await TFNet.data(for: request, cookieStorage: TFCookieJar.storage, acceptCookies: true)
             }
             let status = http.statusCode
             log("  request " + method + " " + host + path
@@ -417,9 +417,9 @@ public enum TFLogin {
                     && (path == "/auth/verify/phone/securitycode" || path.contains("validateCode"))
                 if is2FAConfirm {
                     diagnostics.mark2FAConfirmed()
-                    for cookie in HTTPCookieStorage.shared.cookies ?? []
+                    for cookie in TFCookieJar.storage.cookies ?? []
                     where cookie.domain.contains("gsa.apple.com") {
-                        HTTPCookieStorage.shared.deleteCookie(cookie)
+                        TFCookieJar.storage.deleteCookie(cookie)
                     }
                     try? await Task.sleep(nanoseconds: 800_000_000)
                 }
