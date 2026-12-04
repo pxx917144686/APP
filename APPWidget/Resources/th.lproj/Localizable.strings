@@ -1,0 +1,11 @@
+"tab_downloads" = "ดาวน์โหลด";
+"tab_sign" = "ลงนาม";
+"tab_decrypt" = "ถอดรหัส";
+"tab_search" = "ค้นหา";
+"storage" = "พื้นที่จัดเก็บ";
+"widget_quick_launch_name" = "เปิดด่วน";
+"widget_quick_launch_desc" = "เข้าสู่ดาวน์โหลด ลงนาม ถอดรหัส และค้นหาได้ทันที";
+"widget_storage_desc" = "พื้นที่ว่างและการใช้งานของอุปกรณ์นี้";
+"widget_storage_available" = "ว่าง";
+"widget_storage_used" = "ใช้ไป %d%%";
+"widget_entries_unit" = "รายการ";

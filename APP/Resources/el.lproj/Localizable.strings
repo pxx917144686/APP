@@ -117,6 +117,8 @@
 "download_waiting" = "Αναμονή";
 "download_waiting_sample" = "Συλλογή δειγμάτων ταχύτητας";
 "chart_hud_detail" = "Υπολείπεται %@ · Πέρασαν %@";
+
+"kline_hud_title" = "Μ.Ο. %1$@  Κορυφή %2$@";
 "download_connections" = "Μέγ. συνδέσεις ανά εργασία";
 "download_connections_hint" = "Ρυθμιζόμενο από 1 έως 64. Η πραγματική ταυτόχρονη λειτουργία περιορίζεται από το μέγεθος του αρχείου και την υποστήριξη εύρους του διακομιστή, με τουλάχιστον 2 MB ανά τμήμα.";
 "download_connections_effective" = "%@ · περίπου %d συνδέσεις σε χρήση (ελάχιστο 2 MB ανά τμήμα)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Συνδεθείτε πρώτα για να κατεβάσετε εφαρμογές";
 "loading_versions" = "Φόρτωση ιστορικού εκδόσεων...";
 "load_failed" = "Αποτυχία φόρτωσης";
+
+"web_load_failed" = "Αποτυχία φόρτωσης της σελίδας: %@";
+"web_cannot_connect" = "Αδυναμία σύνδεσης στον διακομιστή: %@";
 "x_versions" = "%@ εκδόσεις";
 
 "current" = "Τρέχων";
@@ -309,7 +314,7 @@
 "hide_password" = "Απόκρυψη κωδικού";
 "show_password" = "Εμφάνιση κωδικού";
 "two_factor_code_intro" = "Ελέγξτε την αξιόπιστη συσκευή Apple ή τα SMS και εισάγετε τον 6ψήφιο κωδικό παρακάτω.";
-"tab_purchased" = "Αγορασμένα";
+"tab_purchased" = "Ιστορικό αγορών";
 "purchased_search_placeholder" = "Αναζήτηση αγορασμένων εφαρμογών";
 "purchased_syncing" = "Συγχρονισμός αγορών…";
 "purchased_empty" = "Δεν υπάρχουν αγορές ακόμη";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "Η αποσυμπίεση απέτυχε· το πακέτο ενδέχεται να είναι ελλιπές";
 "dc_err_no_binary" = "Δεν βρέθηκε εκτελέσιμο αρχείο στο πακέτο";
 "dc_err_copy" = "Αποτυχία εγγραφής: %@";
+
+"dc_err_workdir" = "Δεν ήταν δυνατή η δημιουργία του φακέλου εργασίας για την αποκρυπτογράφηση. Ελέγξτε ότι το κοντέινερ του App Group είναι εγγράψιμο";
 "dc_pending_hint" = "Σάρωση: κρυπτογραφημένο. Πατήστε «Αποκρυπτογράφηση» για να ξεκινήσετε.";
 "dc_done_detail" = "Αποκρυπτογραφήθηκαν %d δυαδικά αρχεία, %d απέτυχαν";
 "dc_err_no_appgroup" = "Αυτή η εφαρμογή δεν έχει entitlement App Group, επομένως η αποκρυπτογράφηση δεν είναι διαθέσιμη. Υπογράψτε την με συμπεριληφμένα application-groups.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Υπογραφή και entitlements";
 "detail_section_components" = "Συστατικά";
 "detail_section_libraries" = "Συνδεδεμένες βιβλιοθήκες";
+"detail_kind_main" = "Κύρια εφαρμογή";
+"detail_kind_appex" = "Επέκταση";
+"detail_kind_framework" = "Framework";
+"detail_kind_watch" = "Εφαρμογή Watch";
+"detail_kind_bundle" = "Πακέτο";
+"detail_main_bundle" = "Κύριο πακέτο";
+"detail_ipa_size" = "Μέγεθος IPA";
+"detail_err_missing" = "Το αρχείο δεν υπάρχει πλέον. Μπορεί να έχει διαγραφεί.";
+"detail_scanning" = "Ανάλυση δυαδικών %d/%d";
 "dc_err_cancelled" = "Η αποκρυπτογράφηση ακυρώθηκε";
 "dc_cancel" = "Ακύρωση";
 "dc_share_decrypted" = "Κοινοποίηση αποκρυπτογραφημένου πακέτου";
@@ -681,7 +697,7 @@
 "sign_cert_detail_title" = "Λεπτομέρειες Πιστοποιητικού";
 "sign_cert_detail_from_profile" = "Οι λεπτομέρειες προέρχονται από τα DeveloperCertificates του προφίλ.";
 "sign_cert_detail_unavailable" = "Παλιού τύπου .p12· το Security δεν μπορεί να το διαβάσει. Επιλέξτε προφίλ για να δείτε τις λεπτομέρειες του πιστοποιητικού του.";
-"sign_cert_detail_common_name" = "Common Name";
+"sign_cert_detail_common_name" = "Κοινό όνομα";
 "sign_cert_detail_team" = "Team ID";
 "sign_cert_detail_serial" = "Σειριακός Αριθμός";
 "sign_cert_detail_not_before" = "Ισχύει Από";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Επιλέξτε φάκελο .framework.";
 "sign_err_inject" = "Η έγχυση απέτυχε: %@";
 "sign_identity_section" = "Πιστοποιητικό & Προφίλ";
-"sign_identity_import" = "Εισαγωγή Πιστοποιητικού ή Προφίλ";
-"sign_identity_import_hint" = "Πιστοποιητικό και προφίλ του ίδιου Team ζευγαρώνουν αυτόματα.";
-"sign_identity_import_cert_hint" = "Εισάγετε πιστοποιητικό .p12 με τον κωδικό του.";
-"sign_identity_import_profile_hint" = "Εισάγετε αρχείο .mobileprovision.";
+"sign_identity_import" = "Εισαγωγή πιστοποιητικού και προφίλ";
+"sign_identity_import_hint" = "Επιλέξτε ταυτόχρονα τα .p12 και .mobileprovision για να τα εισαγάγετε μαζί.";
+"sign_identity_import_cert_hint" = "Επιλέξτε ένα .p12 (μπορείτε να επιλέξετε και το προφίλ) και μετά εισαγάγετε τον κωδικό του.";
+"sign_identity_import_profile_hint" = "Επιλέξτε ένα .mobileprovision (μπορείτε να επιλέξετε και το πιστοποιητικό) — εισάγεται αμέσως.";
 "sign_identity_paired" = "Σε ζεύγος · %@";
 "sign_identity_waiting" = "Αναμονή σύζευξης";
 "sign_identity_mismatch" = "Μη αντιστοιχία Team · %@";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "Πιστοποιητικά";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "App ID με μπαλαντέρ";
 "sign_cert_detail_profile_type_exact" = "Ακριβές App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Χωρίς όριο συσκευών (enterprise)";
 "sign_cert_detail_profile_devices_value" = "Συσκευές: %d";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Το προφίλ ταιριάζει";
 "sign_target_coverage_wildcard" = "Προφίλ Wildcard";
 "sign_target_coverage_missing" = "Χωρίς ταιριαστό προφίλ";
-"sign_target_profile_warning" = "Οι επεκτάσεις %@ δεν έχουν χρήσιμο ανεξάρτητο προφίλ και θα υπογραφούν με το κύριο προφίλ· η εγκατάσταση ενδέχεται να αποτύχει. Εισάγετε ταιριαστό προφίλ επέκτασης ή αφαιρέστε τις επεκτάσεις.";
+"sign_target_profile_warning" = "Οι επεκτάσεις %@ δεν έχουν αντίστοιχο προφίλ παροχής και θα υπογραφούν με το κύριο προφίλ· η εγκατάσταση ενδέχεται να αποτύχει. Ενεργοποιήστε την «Αφαίρεση μη καλυμμένων επεκτάσεων» ή εισαγάγετε ένα αντίστοιχο προφίλ για αυτές.";
 "sign_injection_builtin" = "ΕΝΣΩΜΑΤΩΜΕΝΟ";
 "sign_ipa_encrypted" = "Η κύρια εκτελέσιμη μονάδα αυτού του IPA είναι ακόμη κρυπτογραφημένη (FairPlay). Η επανυπογραφή δεν θα την κάνει να εκκινηθεί. Χρησιμοποιήστε αποκρυπτογραφημένο IPA.";
 "sign_ipa_encrypted_tag" = "Κρυπτογραφημένο";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Ταίριαξε";
 "sign_preflight_partial" = "Μερικό";
 "sign_preflight_extensions_missing" = "%d επεκτάσεις δεν καλύπτονται από το τρέχον προφίλ. Χρησιμοποιήστε προφίλ Wildcard ή αφαιρέστε όλες τις επεκτάσεις.";
-"sign_install_self_title" = "Δεν μπορεί να εγκατασταθεί αυτό το πακέτο";
+"sign_install_self_title" = "Αντικατάσταση αυτής της εφαρμογής";
 "sign_self_bundle_warning" = "Το υπογεγραμμένο Bundle ID είναι ίδιο με αυτή την εφαρμογή. Η εγκατάσταση μπλοκάρεται για προστασία του εργαλείου υπογραφής· κοινοποιήστε το IPA.";
 "sign_result_title" = "Η υπογραφή ολοκληρώθηκε";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Κανένα από τα εισαγμένα entitlements δεν υπάρχει σε αυτό το προφίλ.";
 "sign_ent_export_failed" = "Η εξαγωγή απέτυχε";
 "sign_ent_export_empty" = "Δεν επιλέχθηκαν entitlements για εξαγωγή.";
-"sign_use_target_profiles" = "Χρήση Ταιριαστών Προφίλ Επεκτάσεων";
-"sign_use_target_profiles_hint" = "Υπογράψτε κάθε επέκταση με το δικό της ταιριαστό προφίλ Bundle ID. Ταιριάζουν %d στόχοι αυτή τη στιγμή· οι επεκτάσεις χωρίς ταίρι χρησιμοποιούν το κύριο προφίλ.";
+"sign_use_target_profiles" = "Αυτόματη αντιστοίχιση προφίλ επεκτάσεων";
+"sign_use_target_profiles_hint" = "Αντιστοιχίζει αυτόματα ένα προφίλ Bundle ID σε κάθε επέκταση. Οι χειροκίνητες επιλογές στα «Πιστοποιητικά και προφίλ επεκτάσεων» ισχύουν και όταν αυτό είναι ανενεργό. Προς το παρόν έχουν αντιστοιχιστεί %d στόχοι.";
 "sign_audit_per_target" = "ΑΝΑ ΣΤΟΧΟ";
 "sign_audit_using_independent" = "Ανεξάρτητο προφίλ: %@";
 "sign_audit_using_main" = "Κύριο προφίل: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "Δεν ήταν δυνατό το ξεκλείδωμα της κρυφής κρύπτης.";
 "sign_history_hidden_auth_reason" = "Ξεκλείδωμα κρυφών εγγραφών υπογραφής";
 "dl_transfer_left" = "Υπολείπεται %@";
-"sign_profile_fallback_warning" = "Το App ID του προφίλ είναι %@ και δεν καλύπτει αυτό το IPA. Η υπογραφή θα συνεχιστεί με το επιλεγμένο προφίλ· η εγκατάσταση μπορεί να απορριφθεί αν το προφίλ δεν μπορεί να εφαρμοστεί.";
+"sign_profile_fallback_warning" = "Το προφίλ εξουσιοδοτεί μόνο το App ID %@. Η υπογραφή με το αρχικό Bundle ID κάνει το application-identifier ασυμβίβαστο με την εφαρμογή, οπότε το iOS θα απορρίψει την εγκατάσταση. Μπορείτε ακόμα να υπογράψετε, αλλά συνιστάται να μεταβείτε σε αυτό το App ID ή να εισαγάγετε ένα προφίλ με χαρακτήρα μπαλαντέρ (*).";
 "sign_use_profile_id" = "Χρήση του App ID του προφίλ: %@ (αντικαθιστά κάθε εφαρμογή με το ίδιο ID σε αυτή τη συσκευή και αφαιρεί επεκτάσεις χωρίς αντίστοιχο προφίλ)";
 "sign_team_mismatch_warning" = "Το πιστοποιητικό και το προφίλ ανήκουν σε διαφορετικά Team. Θα γίνει προσπάθεια υπογραφής, αλλά η εγκατάσταση πιθανότατα θα αποτύχει· επιλέξτε πιστοποιητικό και προφίλ από το ίδιο Team.";
 "sign_import_wrong_type" = "Επιλέξτε αρχείο .ipa ή .zip.";
 "sign_target_control_center" = "Κέντρο Ελέγχου";
 "sign_remove_uncovered_extensions" = "Αφαίρεση Μη Καλυμμένων Επεκτάσεων";
-"sign_remove_uncovered_extensions_hint" = "NE, widgets, κέντρο ελέγχου και άλλες επεκτάσεις χωρίς ταιριαστό προφίλ αφαιρούνται αυτόματα ώστε η κύρια εφαρμογή να μπορεί να εγκατασταθεί. Εισάγετε τα προφίλ τους για να τα κρατήσετε.";
+"sign_remove_uncovered_extensions_hint" = "Οι επεκτάσεις χωρίς προφίλ που να τις καλύπτει αφαιρούνται. Αφήστε το ανενεργό για να τις κρατήσετε· ελέγξτε τα προφίλ επεκτάσεων αν αποτύχει η εγκατάσταση.";
 "sign_self_injection_warning" = "Υπογράφετε το ίδιο αυτό εργαλείο υπογραφής. Το ενσωματωμένο 内购破解.dylib δεν θα γίνει έγχυση· η έγχυσή του μπορεί να χαλάσει τους επιλογείς αρχείων και άλλες ενσωματώσεις συστήματος.";
 
 "download_processing" = "Επεξεργασία…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Έλεγχος ενημερώσεων";
 "update_latest" = "Ενημερωμένο";
 "update_failed" = "Ο έλεγχος απέτυχε, πατήστε για επανάληψη";
+
+"update_rate_limited" = "Η πρόσβαση στο GitHub API είναι περιορισμένη (HTTP %d). Δοκιμάστε ξανά αργότερα.";
 "update_title" = "Διαθέσιμη ενημέρωση";
 "update_current_version" = "Τρέχουσα έκδοση %@";
 "update_changelog" = "Τι νέο υπάρχει";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "Ανάγνωση του καταλόγου του πακέτου για τον υπολογισμό των τμημάτων που θα ληφθούν.";
 "update_downloaded" = "Αποθηκεύτηκε %@ (Αρχεία / APP / Updates)";
 "update_install_failed" = "Η ενημέρωση απέτυχε: %@";
+
+"inc_err_base_unavailable" = "Το προηγούμενο τοπικό πακέτο δεν είναι διαθέσιμο";
+"inc_err_archive_invalid" = "Δεν ήταν δυνατή η ανάλυση της δομής του πακέτου";
+"inc_err_range_unsupported" = "Ο διακομιστής δεν υποστηρίζει αιτήματα εύρους";
+"inc_err_data_incomplete" = "Τα αυξητικά δεδομένα είναι ελλιπή";
+"inc_err_verify_failed" = "Η επαλήθευση του συγχωνευμένου πακέτου απέτυχε";
+"inc_err_pack_unsupported" = "Αυτή η δομή πακέτου δεν υποστηρίζει αυξητική συσκευασία";
+"inc_err_pack_empty" = "Το πακέτο είναι κενό";
+"inc_err_pack_io" = "Δεν ήταν δυνατή η εγγραφή του πακέτου";
 "dc_reason_eperm" = "Αυτή η έκδοση δεν έχει άδεια αποκρυπτογράφησης: υπογράψτε ξανά την εφαρμογή με πιστοποιητικό προγραμματιστή που περιέχει dynamic-codesigning";
 "dc_reason_pages" = "Ο πυρήνας απέρριψε κάθε σελίδα (το mremap επέστρεψε 0 αλλά όλες οι σελίδες απέτυχαν) — συνήθως το ίδιο πρόβλημα άδειας υπογραφής";
 "dc_reason_unchanged" = "Το περιεχόμενο δεν άλλαξε μετά την αποκρυπτογράφηση: αυτό το δυαδικό μπορεί να είναι ήδη αποκρυπτογραφημένο ή κατεστραμμένο";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "Η αποκρυπτογράφηση απέτυχε";
 "dc_reason_ticket" = "Αυτή η έκδοση έχει άδεια αποκρυπτογράφησης, αλλά το εισιτήριο FairPlay σε αυτό το IPA δεν ταιριάζει με αυτή τη συσκευή — συνήθως επειδή έγινε λήψη με άλλο Apple ID. Κάντε ξανά λήψη με τον λογαριασμό που είναι συνδεδεμένος σε αυτή τη συσκευή";
 "dc_err_tf_no_sinf" = "Αυτό το πακέτο TestFlight δεν έχει εισιτήριο SC_Info/sinf, οπότε δεν μπορεί να αποκρυπτογραφηθεί. Συνδεθείτε στη σελίδα TestFlight και κάντε ξανά λήψη με το ίδιο Apple ID";
-"dc_reason_enomem" = "Ο πυρήνας αρνήθηκε να δημιουργήσει την αντιστοίχιση αποκρυπτογράφησης (ENOMEM): το εισιτήριο μπορεί να είναι κατεστραμμένο ή το αρχείο συσκευάστηκε ξανά";
+"dc_reason_enomem" = "Ο πυρήνας αρνήθηκε να δημιουργήσει την αντιστοίχιση αποκρυπτογράφησης (ENOMEM): το fairplayd δεν μπορεί να διαβάσει το εισιτήριο FairPlay σε αυτή την τοποθεσία, ή το εισιτήριο δεν αντιστοιχεί σε αυτή τη συσκευή. Βεβαιωθείτε ότι η εφαρμογή είναι υπογεγραμμένη με έγκυρο App Group και ότι το IPA έχει ληφθεί από το App Store με το Apple ID που έχει συνδεθεί σε αυτή τη συσκευή";
 "dc_err_no_entitlement" = "Αυτή η έκδοση δεν έχει την άδεια dynamic-codesigning, οπότε ο πυρήνας δεν θα εκτελέσει αποκρυπτογράφηση FairPlay. Υπογράψτε ξανά την εφαρμογή με πιστοποιητικό προγραμματιστή που την περιέχει (τα δωρεάν πιστοποιητικά και ορισμένες υπηρεσίες υπογραφής δεν την έχουν).";
 "sign_extension_ids" = "Bundle ID επεκτάσεων";
 "sign_extension_credentials" = "Πιστοποιητικά και προφίλ επεκτάσεων";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Απαιτείται υπογραφή";
 "sign_now" = "Μετάβαση στην υπογραφή";
 
+"tf_err_http_rejected" = "Η συνεδρία απορρίφθηκε (η κεφαλίδα υπογραφής ή το αναγνωριστικό συνεδρίας δεν αντιστοιχεί σε αυτό που αναμένει η Apple)";
+"tf_err_http_rate_limited" = "Πάρα πολλές αιτήσεις, συμπληρώθηκε το όριο";
+"tf_err_http_server_error" = "Η υπηρεσία είναι προσωρινά μη διαθέσιμη";
+"tf_err_http_rejected_generic" = "Η αίτηση απορρίφθηκε";
+"tf_err_unparsable" = "Δεν ήταν δυνατή η ανάλυση της απάντησης: %@";
+"tf_err_no_account" = "Συνδεθείτε πρώτα με το Apple ID στο «Λογαριασμός». Το TestFlight επαναχρησιμοποιεί αυτή τη συνεδρία";
+"tf_err_app_unavailable" = "Το %@ έχει λήξει ή δεν είναι διαθέσιμο στο TestFlight και δεν μπορεί να ληφθεί";
+"tf_err_no_build" = "Δεν υπάρχει διαθέσιμη έκδοση για %@";
+"tf_err_network_lost" = "Η σύνδεση διακόπηκε. Δοκιμάστε ξανά αργότερα";
+"tf_err_invariant" = "Αμετάβλητο %1$@: αναμενόταν %2$@, ελήφθη %3$@";
+
 "testflight_history_limit" = "Το TestFlight εμφανίζει στους δοκιμαστές μόνο την ενεργή έκδοση· οι ληγμένες εκδόσεις δεν ανακτώνται. Αυτή η λίστα = ενεργές εκδόσεις κάθε πλατφόρμας + εκδόσεις που λήφθηκαν σε αυτή τη συσκευή, και μεγαλώνει όσο περισσότερα κατεβάζετε.";
 "testflight_region" = "Περιοχή";
 "testflight_region_auto" = "Περιοχή λογαριασμού";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "Εφαρμογή στο παρασκήνιο";
 "island_app_phase" = "Εκτελείται στο παρασκήνιο";
 "island_app_tap_to_open" = "Πατήστε τη Dynamic Island για επιστροφή";
+
+"widget_quick_launch_name" = "Γρήγορη εκκίνηση";
+"widget_quick_launch_desc" = "Μετάβαση απευθείας σε λήψεις, υπογραφή, αποκρυπτογράφηση και αναζήτηση";
+"widget_storage_desc" = "Ελεύθερος χώρος και χρήση σε αυτή τη συσκευή";
+"widget_storage_available" = "Διαθέσιμο";
+"widget_storage_used" = "Σε χρήση %d%%";
+"widget_entries_unit" = "στοιχεία";
 
 // Source Code Browser
 "source_browser" = "Πηγαίος κώδικας";
@@ -1262,100 +1307,109 @@
 "theme_glass_water" = "Γυαλί νερού";
 "theme_glass_clear" = "Διαφανές γυαλί";
 
-"theme_preset_macchiato" = "Macchiato";
-"theme_preset_mocha" = "Mocha";
+"theme_preset_macchiato" = "Μακιάτο";
+"theme_preset_mocha" = "Μόκα";
 "theme_preset_nord" = "Nord";
-"theme_preset_dracula" = "Dracula";
+"theme_preset_dracula" = "Δράκουλας";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Material σκούρο";
+"theme_preset_shaded_purple" = "Σκιερό βιολετί";
+"theme_preset_black_hole" = "Μαύρη τρύπα";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
-"theme_preset_sakura" = "Sakura";
-"theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
-"theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
-"theme_preset_neon" = "Neon";
+"theme_preset_ocean" = "Ωκεανός";
+"theme_preset_sunset" = "Ηλιοβασίλεμα";
+"theme_preset_forest" = "Δάσος";
+"theme_preset_sakura" = "Σάκουρα";
+"theme_preset_cyber" = "Κυβερνο";
+"theme_preset_coffee" = "Καφές";
+"theme_preset_mint" = "Μέντα";
+"theme_preset_aurora" = "Σέλας";
+"theme_preset_graphite" = "Γραφίτης";
+"theme_preset_neon" = "Νεόν";
 "theme_preset_vaporwave" = "Vaporwave";
-"theme_preset_retro" = "Retro";
+"theme_preset_retro" = "Ρετρό";
 "theme_preset_matrix" = "Matrix";
-"theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_lava" = "Λάβα";
+"theme_preset_ice" = "Πάγος";
+"theme_preset_lavender" = "Λεβάντα";
+"theme_preset_rose_gold" = "Ροζ χρυσός";
+"theme_preset_emerald" = "Σμάραγδας";
+"theme_preset_midnight" = "Μεσάνυχτα";
+"theme_preset_candy" = "Καραμέλα";
+"theme_preset_paper" = "Χαρτί";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Επιφάνειες γυαλιού";
+"theme_group_classic" = "Κλασικές παλέτες";
+"theme_group_colorful" = "Χρωματιστά θέματα";
+"theme_expand_more" = "Εμφάνιση %d ακόμη";
+"theme_collapse_all" = "Εμφάνιση λιγότερων";
+"theme_preset_glass_frosted_sub" = "Παγωμένο ματ · απαλό";
+"theme_preset_glass_glossy_sub" = "Λάμψη καθρέφτη · φωτεινή άκρη";
+"theme_preset_glass_water_sub" = "Διαφανές γυαλί νερού · απαλή άκρη";
+"theme_preset_glass_clear_sub" = "Καθαρή διαφάνεια · χωρίς απόχρωση";
+"theme_preset_catppuccin_macchiato_sub" = "Απαλό ζεστό · χαμηλή αντίθεση";
+"theme_preset_catppuccin_mocha_sub" = "Πλούσιος καφές · ήρεμο";
+"theme_preset_nord_sub" = "Δροσερό μπλε-γκρι · σκανδιναβικό";
+"theme_preset_dracula_sub" = "Σκούρο βιολετί · κλασικό";
+"theme_preset_solarized_sub" = "Χαρτί vintage · ξεκούραστο για τα μάτια";
+"theme_preset_github_sub" = "Μινιμαλιστικό μονο · για προγραμματιστές";
+"theme_preset_material_sub" = "Βαθύ βιολετί · πολυεπίπεδο";
+"theme_preset_shaded_purple_sub" = "Βιολετί ομίχλη · ονειρικό";
+"theme_preset_amoled_sub" = "Καθαρό μαύρο · εξοικονόμηση ενέργειας";
+"theme_preset_chrome_sub" = "Μπλε του Google · καθαρό";
+"theme_preset_ocean_sub" = "Βαθύς ωκεανός · φρέσκο";
+"theme_preset_sunset_sub" = "Ζεστό ηλιοβασίλεμα · άνετο";
+"theme_preset_forest_sub" = "Πράσινο δάσους · φυσικό";
+"theme_preset_sakura_sub" = "Ροζ άνθος · απαλό";
+"theme_preset_cyber_sub" = "Κυβερνο-βιολετί · φουτουριστικό";
+"theme_preset_coffee_sub" = "Χρώμα καφέ · βελούδινο";
+"theme_preset_mint_sub" = "Πράσινο μέντας · φρέσκο";
+"theme_preset_aurora_sub" = "Κυανό του σέλαος · ονειρικό";
+"theme_preset_graphite_sub" = "Γκρι γραφίτη · ουδέτερο";
+"theme_preset_neon_sub" = "Νεον βιολετί · φωτεινό";
+"theme_preset_vaporwave_sub" = "Vaporwave · ρετρο-μέλλον";
+"theme_preset_retro_sub" = "Πορτοκαλί ρετρό · νοσταλγικό";
+"theme_preset_matrix_sub" = "Πράσινο Matrix · χάκερ";
+"theme_preset_lava_sub" = "Κόκκινο λάβας · έντονο";
+"theme_preset_ice_sub" = "Παγάμι μπλε · δροσερό";
+"theme_preset_lavender_sub" = "Λεβάντα · λεπτό";
+"theme_preset_rosegold_sub" = "Ροζ χρυσός · κομψό";
+"theme_preset_emerald_sub" = "Σμαράγδι · ευγενές";
+"theme_preset_midnight_sub" = "Μπλε τα μεσάνυχτα · βαθύ";
+"theme_preset_candy_sub" = "Ροζ καραμέλας · γλυκό";
+"theme_preset_paper_sub" = "Μπεζ χαρτιού · ανάγνωση";
 
 "sound_settings" = "Επιλογές ήχου";
 
 "sound_tab_switch" = "Ήχος αλλαγής καρτέλας";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font" = "Γραμματοσειρά";
+"font_settings" = "Γραμματοσειρές";
+"font_global_title" = "Καθολική γραμματοσειρά";
+"font_sample_short" = "Αα Ββ Γγ 0123";
+"font_sample_long" = "Τυπογραφία, ρυθμός και σαφήνεια.";
+"font_sample_secondary" = "Θέλει αρετή και τόλμη η ελευθερία. 0123";
+"font_hint" = "Η καθολική γραμματοσειρά εφαρμόζεται στο κείμενο σε όλη την εφαρμογή. Τα εικονίδια και ο κώδικας παραμένουν αμετάβλητα. Ορισμένες γραμματοσειρές περιλαμβάνονται στο πακέτο· οι γραμματοσειρές συστήματος που λείπουν αντικαθίστανται από μια ισοδύναμη που περιλαμβάνεται.";
+"font_system" = "Προεπιλογή συστήματος";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Αντικατάσταση";
+
+"settings_tagline" = "Εξατομικεύστε την εφαρμογή σας";
+"section_tabbar" = "Γραμμή καρτελών";
+"section_sound" = "Ήχος";
+"about" = "Σχετικά";
+"sound_preview" = "Ακούστε";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Παλέτα";
 
 "sound_mode" = "Λειτουργία ήχου";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Χρώματα HDR";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "Η τρέχουσα οθόνη ή λειτουργία απόδοσης δεν υποστηρίζει HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Επιτρέπει στη λάμψη του φόντου και στις τονισμένες περιοχές να ξεπερνούν το συνηθισμένο λευκό σε οθόνες HDR· η ένταση είναι ρυθμιζόμενη.";
+"hdr_color_unavailable" = "Αυτή η οθόνη δεν υποστηρίζει HDR";
+"hdr_color_requires_ios26" = "Η τονισμένη λάμψη HDR απαιτεί iOS 26 ή νεότερη έκδοση.";
 
 "system_font" = "Γραμματοσειρές συστήματος";
+
+"perf_diagnostics_title" = "Διαγνωστικά απόδοσης";
+"perf_diagnostics_hint" = "Παγώματα, εξαιρέσεις CPU και εξαιρέσεις εγγραφής σε δίσκο που ανέφερε το MetricKit σε αυτή τη συσκευή, μαζί με τις στοίβες κλήσεων που καταγράφηκαν τότε";
+"perf_diagnostics_empty" = "Δεν υπάρχουν ακόμη εγγραφές διαγνωστικών";
+"perf_diagnostics_export" = "Εξαγωγή";
+"perf_diagnostics_clear" = "Εκκαθάριση";
+"perf_diagnostics_duration" = "Διάρκεια";
+"perf_diagnostics_cpu" = "Χρόνος CPU";
+"perf_diagnostics_sampled" = "Χρόνος δειγματοληψίας";

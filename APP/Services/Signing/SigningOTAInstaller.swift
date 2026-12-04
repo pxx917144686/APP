@@ -33,10 +33,11 @@ enum SigningOTAInstaller {
         InstallKeepAlive.shared.start()
         backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "signing.ota.install") {
             DispatchQueue.main.async {
+                // 到期只释放后台断言：静音保活还在，服务器要等系统把 IPA 取完再停，
+                // 否则大安装包在后台传输到一半会被掐断（与 installViaLocalHTTPS 的做法保持一致）
                 guard backgroundTask != .invalid else { return }
                 UIApplication.shared.endBackgroundTask(backgroundTask)
                 backgroundTask = .invalid
-                stop()
             }
         }
 

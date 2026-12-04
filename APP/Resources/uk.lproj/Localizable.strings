@@ -117,6 +117,8 @@
 "download_waiting" = "Очікування";
 "download_waiting_sample" = "Збір даних про швидкість";
 "chart_hud_detail" = "Залишилося %@ · Минуло %@";
+
+"kline_hud_title" = "Сер %1$@  Пік %2$@";
 "download_connections" = "Макс. з'єднань на задачу";
 "download_connections_hint" = "Налаштовується від 1 до 64. Фактичний паралелізм обмежений розміром файлу та підтримкою діапазонів сервером, щонайменше 2 МБ на сегмент.";
 "download_connections_effective" = "%@ · фактично використовується близько %d з'єднань (щонайменше 2 МБ на сегмент)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Увійдіть спочатку, щоб завантажувати програми";
 "loading_versions" = "Завантаження історії версій...";
 "load_failed" = "Не вдалося завантажити";
+
+"web_load_failed" = "Не вдалося завантажити сторінку: %@";
+"web_cannot_connect" = "Не вдається підключитися до сервера: %@";
 "x_versions" = "%@ версій";
 
 "current" = "Поточний";
@@ -309,7 +314,7 @@
 "hide_password" = "Сховати пароль";
 "show_password" = "Показати пароль";
 "two_factor_code_intro" = "Перевірте довірене пристрій Apple або SMS і введіть 6-значний код підтвердження нижче.";
-"tab_purchased" = "Придбано";
+"tab_purchased" = "Історія покупок";
 "purchased_search_placeholder" = "Пошук придбаних програм";
 "purchased_syncing" = "Синхронізація покупок…";
 "purchased_empty" = "Покупок ще немає";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "Не вдалося розпакувати архів; пакет може бути неповним";
 "dc_err_no_binary" = "У пакеті не знайдено виконуваного файлу";
 "dc_err_copy" = "Помилка запису: %@";
+
+"dc_err_workdir" = "Не вдалося створити робочий каталог для розшифрування. Перевірте, чи контейнер App Group доступний для запису";
 "dc_pending_hint" = "Результат сканування: зашифровано. Торкніться «Розшифрувати», щоб почати.";
 "dc_done_detail" = "Розшифровано бінарних файлів: %d, не вдалося: %d";
 "dc_err_no_appgroup" = "Цей застосунок не має entitlement App Group, тому розшифрування недоступне. Підпишіть його з увімкненим application-groups.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Підписання та entitlements";
 "detail_section_components" = "Компоненти";
 "detail_section_libraries" = "Підключені бібліотеки";
+"detail_kind_main" = "Основний додаток";
+"detail_kind_appex" = "Розширення";
+"detail_kind_framework" = "Фреймворк";
+"detail_kind_watch" = "Додаток для Watch";
+"detail_kind_bundle" = "Набір";
+"detail_main_bundle" = "Основний бандл";
+"detail_ipa_size" = "Розмір IPA";
+"detail_err_missing" = "Файл більше не існує. Можливо, його було видалено.";
+"detail_scanning" = "Аналіз двійкових файлів %d/%d";
 "dc_err_cancelled" = "Розшифрування скасовано";
 "dc_cancel" = "Скасувати";
 "dc_share_decrypted" = "Поділитися розшифрованим пакетом";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Виберіть папку .framework.";
 "sign_err_inject" = "Ін’єкція не вдалася: %@";
 "sign_identity_section" = "Сертифікат і профіль";
-"sign_identity_import" = "Імпортувати сертифікат або профіль";
-"sign_identity_import_hint" = "Сертифікат і профіль одного Team автоматично утворюють пару.";
-"sign_identity_import_cert_hint" = "Імпортуйте сертифікат .p12 із паролем.";
-"sign_identity_import_profile_hint" = "Імпортуйте файл .mobileprovision.";
+"sign_identity_import" = "Імпортувати сертифікат і профіль";
+"sign_identity_import_hint" = "Виберіть .p12 і .mobileprovision одночасно, щоб імпортувати їх разом.";
+"sign_identity_import_cert_hint" = "Виберіть .p12 (можна також вибрати профіль), а потім уведіть його пароль.";
+"sign_identity_import_profile_hint" = "Виберіть .mobileprovision (можна також вибрати сертифікат) — його буде імпортовано одразу.";
 "sign_identity_paired" = "У парі · %@";
 "sign_identity_waiting" = "Очікування створення пари";
 "sign_identity_mismatch" = "Team не збігається · %@";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "Сертифікати";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "App ID із підстановним знаком";
 "sign_cert_detail_profile_type_exact" = "Точний App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Без обмеження пристроїв (enterprise)";
 "sign_cert_detail_profile_devices_value" = "Пристроїв: %d";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Профіль збігається";
 "sign_target_coverage_wildcard" = "Wildcard-профіль";
 "sign_target_coverage_missing" = "Немає відповідного профілю";
-"sign_target_profile_warning" = "Розширення %@ не мають придатного окремого профілю та будуть підписані основним профілем; встановлення може завершитися помилкою. Імпортуйте відповідний профіль розширення або видаліть розширення.";
+"sign_target_profile_warning" = "Розширення %@ не мають відповідного профілю підготовки, тому їх буде підписано основним профілем; інсталяція може не вдатися. Увімкніть «Видалити непокриті розширення» або імпортуйте для них відповідний профіль.";
 "sign_injection_builtin" = "ВБУДОВАНО";
 "sign_ipa_encrypted" = "Головний виконуваний файл цього IPA ще зашифровано (FairPlay). Повторне підписання не змусить його запускатися. Використайте розшифрований IPA.";
 "sign_ipa_encrypted_tag" = "Зашифровано";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Збігається";
 "sign_preflight_partial" = "Частково";
 "sign_preflight_extensions_missing" = "%d розширень не покрито поточним профілем. Використайте wildcard-профіль або видаліть усі розширення.";
-"sign_install_self_title" = "Не можна встановити цей пакет";
+"sign_install_self_title" = "Перезаписати цей застосунок";
 "sign_self_bundle_warning" = "Підписаний Bundle ID збігається з цим застосунком. Встановлення заблоковано для захисту інструменту підписання; поділіться IPA.";
 "sign_result_title" = "Підписання завершено";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Жоден з імпортованих entitlements не існує в цьому профілі.";
 "sign_ent_export_failed" = "Не вдалося експортувати";
 "sign_ent_export_empty" = "Не вибрано entitlements для експорту.";
-"sign_use_target_profiles" = "Використовувати відповідні профілі розширень";
-"sign_use_target_profiles_hint" = "Підписуйте кожне розширення його власним відповідним профілем Bundle ID. Нині збігається цілей: %d; непокриті розширення використовують основний профіль.";
+"sign_use_target_profiles" = "Автоматично підбирати профілі розширень";
+"sign_use_target_profiles_hint" = "Автоматично підбирає профіль Bundle ID для кожного розширення. Ручний вибір у «Сертифікатах і профілях розширень» діє й тоді, коли цю опцію вимкнено. Зараз підібрано цілей: %d.";
 "sign_audit_per_target" = "ЗА ЦІЛЯМИ";
 "sign_audit_using_independent" = "Окремий профіль: %@";
 "sign_audit_using_main" = "Основний профіль: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "Не вдалося розблокувати сховище.";
 "sign_history_hidden_auth_reason" = "Розблокувати сховані записи підписань";
 "dl_transfer_left" = "Залишилося %@";
-"sign_profile_fallback_warning" = "App ID профілю — %@, він не покриває цей IPA. Підписання триватиме вибраним профілем; встановлення може бути відхилено, якщо профіль не вдасться застосувати.";
+"sign_profile_fallback_warning" = "Профіль авторизує лише App ID %@. Підписання початковим Bundle ID робить application-identifier несумісним із застосунком, тому iOS відхилить інсталяцію. Підписати все ще можна, але рекомендується перейти на цей App ID або імпортувати профіль із підстановним знаком (*).";
 "sign_use_profile_id" = "Використати App ID профілю: %@ (замінює будь-який застосунок із таким самим ID на цьому пристрої та вилучає розширення без відповідного профілю)";
 "sign_team_mismatch_warning" = "Сертифікат і профіль належать до різних Team. Підписання буде виконано, але встановлення, найімовірніше, завершиться помилкою; виберіть сертифікат і профіль одного Team.";
 "sign_import_wrong_type" = "Виберіть файл .ipa або .zip.";
 "sign_target_control_center" = "Пункт керування";
 "sign_remove_uncovered_extensions" = "Видалити непокриті розширення";
-"sign_remove_uncovered_extensions_hint" = "NE, віджети, пункт керування та інші розширення без відповідного профілю видаляються автоматично, щоб основний застосунок міг встановитися. Імпортуйте їхні профілі, щоб зберегти їх.";
+"sign_remove_uncovered_extensions_hint" = "Розширення без профілю, що їх охоплює, видаляються. Залиште опцію вимкненою, щоб зберегти їх; якщо інсталяція не вдається, перевірте профілі розширень.";
 "sign_self_injection_warning" = "Ви підписуєте сам цей інструмент підписання. Вбудований 内购破解.dylib не буде ін’єктовано; його ін’єкція може зламати вибір файлів та інші системні інтеграції.";
 
 "download_processing" = "Обробка…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Перевірити оновлення";
 "update_latest" = "Оновлено";
 "update_failed" = "Перевірка не вдалася, торкніться для повтору";
+
+"update_rate_limited" = "Доступ до GitHub API обмежено (HTTP %d). Спробуйте пізніше.";
 "update_title" = "Доступне оновлення";
 "update_current_version" = "Поточна версія %@";
 "update_changelog" = "Нове";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "Читається каталог пакунка, щоб визначити, які частини потрібно завантажити.";
 "update_downloaded" = "Збережено %@ (Файли / APP / Updates)";
 "update_install_failed" = "Не вдалося оновити: %@";
+
+"inc_err_base_unavailable" = "Попередній локальний пакунок недоступний";
+"inc_err_archive_invalid" = "Не вдалося розібрати структуру пакунка";
+"inc_err_range_unsupported" = "Сервер не підтримує запити діапазонів";
+"inc_err_data_incomplete" = "Інкрементні дані неповні";
+"inc_err_verify_failed" = "Перевірка об'єднаного пакунка не пройшла";
+"inc_err_pack_unsupported" = "Ця структура пакунка не підтримує інкрементне пакування";
+"inc_err_pack_empty" = "Пакунок порожній";
+"inc_err_pack_io" = "Не вдалося записати пакунок";
 "dc_reason_eperm" = "Ця збірка не має дозволу на розшифрування: підпишіть застосунок заново сертифікатом розробника з dynamic-codesigning";
 "dc_reason_pages" = "Ядро відхилило кожну сторінку (mremap повернув 0, але всі сторінки не вдалися) — зазвичай це та сама проблема з дозволом на підпис";
 "dc_reason_unchanged" = "Вміст не змінився після розшифрування: цей двійковий файл уже розшифровано або пошкоджено";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "Не вдалося розшифрувати";
 "dc_reason_ticket" = "Ця збірка має дозвіл на розшифрування, але квиток FairPlay у цьому IPA не відповідає цьому пристрою — зазвичай його завантажено з іншим Apple ID. Завантажте його знову з обліковим записом, у якому виконано вхід на цьому пристрої";
 "dc_err_tf_no_sinf" = "Цей пакет TestFlight не має квитка SC_Info/sinf, тому його не можна розшифрувати. Увійдіть на сторінці TestFlight і завантажте його знову з тим самим Apple ID";
-"dc_reason_enomem" = "Ядро відмовилося створювати відображення розшифрування (ENOMEM): квиток пошкоджено або файл перепаковано";
+"dc_reason_enomem" = "Ядро відмовилося створити відповідність для розшифрування (ENOMEM): fairplayd не може прочитати квиток FairPlay у цьому місці, або квиток не відповідає цьому пристрою. Переконайтеся, що цей застосунок підписано з дійсною App Group і що IPA завантажено з App Store під Apple ID, що увійшов на цьому пристрої";
 "dc_err_no_entitlement" = "У цій збірці немає дозволу dynamic-codesigning, тому ядро не виконає розшифрування FairPlay. Підпишіть застосунок заново сертифікатом розробника з цим дозволом (у безкоштовних сертифікатів і деяких сервісів підпису його немає).";
 "sign_extension_ids" = "Bundle ID розширень";
 "sign_extension_credentials" = "Сертифікати й профілі розширень";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Потрібен підпис";
 "sign_now" = "Перейти до підпису";
 
+"tf_err_http_rejected" = "Сеанс відхилено (заголовок підпису або ідентифікатор сеансу не збігається з очікуваним Apple)";
+"tf_err_http_rate_limited" = "Забагато запитів, ліміт досягнуто";
+"tf_err_http_server_error" = "Служба тимчасово недоступна";
+"tf_err_http_rejected_generic" = "Запит відхилено";
+"tf_err_unparsable" = "Не вдалося розібрати відповідь: %@";
+"tf_err_no_account" = "Спочатку увійдіть за допомогою Apple ID у розділі „Обліковий запис“. TestFlight повторно використає цей сеанс";
+"tf_err_app_unavailable" = "%@: термін дії минув або застосунок недоступний у TestFlight, тому завантажити його не можна";
+"tf_err_no_build" = "Немає доступної збірки для %@";
+"tf_err_network_lost" = "З'єднання перервано. Спробуйте пізніше";
+"tf_err_invariant" = "Інваріант %1$@: очікувалося %2$@, отримано %3$@";
+
 "testflight_history_limit" = "TestFlight показує тестувальникам лише поточну активну збірку; прострочені збірки відновити неможливо. Цей список = активні збірки для кожної платформи + збірки, завантажені на цьому пристрої, і зростає з кожним завантаженням.";
 "testflight_region" = "Регіон";
 "testflight_region_auto" = "Регіон акаунта";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "Застосунок у фоновому режимі";
 "island_app_phase" = "Працює у фоновому режимі";
 "island_app_tap_to_open" = "Торкніться Dynamic Island, щоб повернутися";
+
+"widget_quick_launch_name" = "Швидкий запуск";
+"widget_quick_launch_desc" = "Одразу переходьте до завантажень, підписання, розшифрування та пошуку";
+"widget_storage_desc" = "Вільне місце й використання на цьому пристрої";
+"widget_storage_available" = "Вільно";
+"widget_storage_used" = "Використано %d%%";
+"widget_entries_unit" = "елементів";
 
 // Source Code Browser
 "source_browser" = "Вихідний код";
@@ -1262,100 +1307,109 @@
 "theme_glass_water" = "Водяне скло";
 "theme_glass_clear" = "Прозоре скло";
 
-"theme_preset_macchiato" = "Macchiato";
-"theme_preset_mocha" = "Mocha";
+"theme_preset_macchiato" = "Макіато";
+"theme_preset_mocha" = "Мока";
 "theme_preset_nord" = "Nord";
-"theme_preset_dracula" = "Dracula";
+"theme_preset_dracula" = "Дракула";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Темний матеріал";
+"theme_preset_shaded_purple" = "Затемнений фіолетовий";
+"theme_preset_black_hole" = "Чорна діра";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
-"theme_preset_sakura" = "Sakura";
-"theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
-"theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
-"theme_preset_neon" = "Neon";
-"theme_preset_vaporwave" = "Vaporwave";
-"theme_preset_retro" = "Retro";
-"theme_preset_matrix" = "Matrix";
-"theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_ocean" = "Океан";
+"theme_preset_sunset" = "Захід сонця";
+"theme_preset_forest" = "Ліс";
+"theme_preset_sakura" = "Сакура";
+"theme_preset_cyber" = "Кібер";
+"theme_preset_coffee" = "Кава";
+"theme_preset_mint" = "М’ята";
+"theme_preset_aurora" = "Аврора";
+"theme_preset_graphite" = "Графіт";
+"theme_preset_neon" = "Неон";
+"theme_preset_vaporwave" = "Вейпорвейв";
+"theme_preset_retro" = "Ретро";
+"theme_preset_matrix" = "Матриця";
+"theme_preset_lava" = "Лава";
+"theme_preset_ice" = "Лід";
+"theme_preset_lavender" = "Лаванда";
+"theme_preset_rose_gold" = "Рожеве золото";
+"theme_preset_emerald" = "Смарагд";
+"theme_preset_midnight" = "Північ";
+"theme_preset_candy" = "Цукерка";
+"theme_preset_paper" = "Папір";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Скляні поверхні";
+"theme_group_classic" = "Класичні палітри";
+"theme_group_colorful" = "Кольорові теми";
+"theme_expand_more" = "Показати ще %d";
+"theme_collapse_all" = "Згорнути";
+"theme_preset_glass_frosted_sub" = "Матовий шліфований · м’який";
+"theme_preset_glass_glossy_sub" = "Дзеркальний блиск · світлий край";
+"theme_preset_glass_water_sub" = "Прозоре водно-блакитне скло · м’який край";
+"theme_preset_glass_clear_sub" = "Чиста прозорість · без відтінку";
+"theme_preset_catppuccin_macchiato_sub" = "М’яке тепло · низький контраст";
+"theme_preset_catppuccin_mocha_sub" = "Насичена кава · спокійний";
+"theme_preset_nord_sub" = "Холодний синьо-сірий · північний";
+"theme_preset_dracula_sub" = "Темно-фіолетовий · класичний";
+"theme_preset_solarized_sub" = "Папір у стилі ретро · приємний для очей";
+"theme_preset_github_sub" = "Мінімалістична монохромність · для розробників";
+"theme_preset_material_sub" = "Глибокий фіолетовий · багатошаровий";
+"theme_preset_shaded_purple_sub" = "Фіолетова імла · мрійливий";
+"theme_preset_amoled_sub" = "Чисте чорне · енергозбереження";
+"theme_preset_chrome_sub" = "Синій Google · чистий";
+"theme_preset_ocean_sub" = "Глибокий океан · свіжий";
+"theme_preset_sunset_sub" = "Теплий захід сонця · затишний";
+"theme_preset_forest_sub" = "Лісовий зелений · природний";
+"theme_preset_sakura_sub" = "Рожевий цвіт · ніжний";
+"theme_preset_cyber_sub" = "Кібер-фіолетовий · футуристичний";
+"theme_preset_coffee_sub" = "Кавовий коричневий · м’який";
+"theme_preset_mint_sub" = "М’ятний зелений · свіжий";
+"theme_preset_aurora_sub" = "Бірюза полярного сяйва · мрійливий";
+"theme_preset_graphite_sub" = "Графітовий сірий · нейтральний";
+"theme_preset_neon_sub" = "Неоновий фіолетовий · яскравий";
+"theme_preset_vaporwave_sub" = "Вейпорвейв · ретромайбутнє";
+"theme_preset_retro_sub" = "Ретро-помаранчевий · ностальгічний";
+"theme_preset_matrix_sub" = "Зелений Матриці · хакер";
+"theme_preset_lava_sub" = "Лавовий червоний · насичений";
+"theme_preset_ice_sub" = "Крижано-блакитний · свіжий";
+"theme_preset_lavender_sub" = "Лавандовий · ніжний";
+"theme_preset_rosegold_sub" = "Рожеве золото · елегантний";
+"theme_preset_emerald_sub" = "Смарагдовий · шляхетний";
+"theme_preset_midnight_sub" = "Синій опівночі · глибокий";
+"theme_preset_candy_sub" = "Цукерково-рожевий · солодкий";
+"theme_preset_paper_sub" = "Паперовий бежевий · для читання";
 
 "sound_settings" = "Параметри звуку";
 
 "sound_tab_switch" = "Звук перемикання вкладок";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font" = "Шрифт";
+"font_settings" = "Шрифти";
+"font_global_title" = "Глобальний шрифт";
+"font_sample_short" = "Аа Бб Вв 0123";
+"font_sample_long" = "Типографіка, ритм і ясність.";
+"font_sample_secondary" = "Тиха вода на ґанку, аж за селом журавлі полетіли. 0123";
+"font_hint" = "Глобальний шрифт застосовується до тексту в усьому застосунку. Піктограми й код лишаються без змін. Деякі шрифти вбудовані; відсутні системні шрифти замінюються вбудованим аналогом.";
+"font_system" = "Типова системна";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Заміна";
+
+"settings_tagline" = "Персоналізуйте свій застосунок";
+"section_tabbar" = "Панель вкладок";
+"section_sound" = "Звук";
+"about" = "Про програму";
+"sound_preview" = "Прослухати";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Палітра";
 
 "sound_mode" = "Режим звуку";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Колір HDR";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "Поточний екран або режим рендерингу не підтримує HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Дозволяє сяйву тла та відблискам на HDR-екранах бути яскравішими за звичайний білий; інтенсивність регулюється.";
+"hdr_color_unavailable" = "Цей екран не підтримує HDR";
+"hdr_color_requires_ios26" = "Для відблиску HDR потрібна iOS 26 або новіша.";
 
 "system_font" = "Системні шрифти";
+
+"perf_diagnostics_title" = "Діагностика продуктивності";
+"perf_diagnostics_hint" = "Зависання, винятки ЦП і винятки запису на диск, про які MetricKit повідомив на цьому пристрої, разом зі стеками викликів, записаними на той момент";
+"perf_diagnostics_empty" = "Записів діагностики ще немає";
+"perf_diagnostics_export" = "Експортувати";
+"perf_diagnostics_clear" = "Очистити";
+"perf_diagnostics_duration" = "Тривалість";
+"perf_diagnostics_cpu" = "Час ЦП";
+"perf_diagnostics_sampled" = "Час вибірки";

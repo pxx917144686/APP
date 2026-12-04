@@ -117,6 +117,8 @@
 "download_waiting" = "รอคิว";
 "download_waiting_sample" = "กำลังเก็บตัวอย่างความเร็ว";
 "chart_hud_detail" = "เหลือ %@ · ใช้ไป %@";
+
+"kline_hud_title" = "เฉลี่ย %1$@  สูงสุด %2$@";
 "download_connections" = "การเชื่อมต่อสูงสุดต่องาน";
 "download_connections_hint" = "ปรับได้ตั้งแต่ 1–64 การทำงานพร้อมกันจริงขึ้นอยู่กับขนาดไฟล์และการรองรับ range ของเซิร์ฟเวอร์ โดยแต่ละส่วนต้องมีอย่างน้อย 2 MB";
 "download_connections_effective" = "%@ · ใช้งานประมาณ %d การเชื่อมต่อ (แต่ละส่วนอย่างน้อย 2 MB)";
@@ -215,6 +217,9 @@
 "please_login_first" = "กรุณาเข้าสู่ระบบก่อนดาวน์โหลดแอป";
 "loading_versions" = "กำลังโหลดประวัติเวอร์ชัน...";
 "load_failed" = "โหลดล้มเหลว";
+
+"web_load_failed" = "โหลดหน้าเว็บไม่สำเร็จ: %@";
+"web_cannot_connect" = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: %@";
 "x_versions" = "%@ เวอร์ชัน";
 
 "current" = "ปัจจุบัน";
@@ -309,7 +314,7 @@
 "hide_password" = "ซ่อนรหัสผ่าน";
 "show_password" = "แสดงรหัสผ่าน";
 "two_factor_code_intro" = "ตรวจสอบอุปกรณ์ Apple ที่เชื่อถือได้หรือ SMS แล้วกรอกรหัสยืนยัน 6 หลักด้านล่าง";
-"tab_purchased" = "ซื้อแล้ว";
+"tab_purchased" = "ประวัติการซื้อ";
 "purchased_search_placeholder" = "ค้นหาแอปที่ซื้อแล้ว";
 "purchased_syncing" = "กำลังซิงค์รายการที่ซื้อ…";
 "purchased_empty" = "ยังไม่มีรายการที่ซื้อ";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "แตกไฟล์ล้มเหลว แพ็กเกจอาจไม่สมบูรณ์";
 "dc_err_no_binary" = "ไม่พบไฟล์ปฏิบัติการในแพ็กเกจ";
 "dc_err_copy" = "การเขียนล้มเหลว: %@";
+
+"dc_err_workdir" = "ไม่สามารถสร้างไดเรกทอรีทำงานสำหรับถอดรหัสได้ โปรดตรวจสอบว่าคอนเทนเนอร์ของ App Group เขียนได้";
 "dc_pending_hint" = "สแกนแล้ว: เข้ารหัส แตะถอดรหัสเพื่อเริ่ม";
 "dc_done_detail" = "ถอดรหัสไบนารีแล้ว %d รายการ ล้มเหลว %d รายการ";
 "dc_err_no_appgroup" = "แอปนี้ไม่มีสิทธิ์ App Group จึงถอดรหัสไม่ได้ กรุณาลงนามโดยรวม application-groups ไว้ด้วย";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "การลงนามและ Entitlements";
 "detail_section_components" = "องค์ประกอบ";
 "detail_section_libraries" = "ไลบรารีที่ลิงก์ไว้";
+"detail_kind_main" = "แอปหลัก";
+"detail_kind_appex" = "ส่วนขยาย";
+"detail_kind_framework" = "เฟรมเวิร์ก";
+"detail_kind_watch" = "แอป Watch";
+"detail_kind_bundle" = "ชุด";
+"detail_main_bundle" = "บันเดิลหลัก";
+"detail_ipa_size" = "ขนาด IPA";
+"detail_err_missing" = "ไฟล์ไม่มีอยู่แล้ว อาจถูกลบไปแล้ว";
+"detail_scanning" = "กำลังวิเคราะห์ไบนารี %d/%d";
 "dc_err_cancelled" = "ยกเลิกการถอดรหัสแล้ว";
 "dc_cancel" = "ยกเลิก";
 "dc_share_decrypted" = "แชร์แพ็กเกจที่ถอดรหัสแล้ว";
@@ -630,7 +646,7 @@
 "sign_profile_expired" = "โปรไฟล์หมดอายุแล้ว";
 "sign_team_mismatch" = "ใบรับรองและโปรไฟล์อยู่คนละทีมกัน";
 "sign_profile_devices" = "อุปกรณ์";
-"sign_profile_enterprise" = "Enterprise";
+"sign_profile_enterprise" = "องค์กร";
 "sign_delete" = "ลบ";
 "sign_elapsed" = "เวลาที่ใช้ไป";
 "sign_cancel" = "ยกเลิกการลงนาม";
@@ -681,7 +697,7 @@
 "sign_cert_detail_title" = "รายละเอียดใบรับรอง";
 "sign_cert_detail_from_profile" = "รายละเอียดมาจาก DeveloperCertificates ในโปรไฟล์";
 "sign_cert_detail_unavailable" = ".p12 รูปแบบเก่า Security อ่านไม่ได้ เลือกโปรไฟล์เพื่อดูรายละเอียดใบรับรองของโปรไฟล์นั้น";
-"sign_cert_detail_common_name" = "Common Name";
+"sign_cert_detail_common_name" = "ชื่อทั่วไป";
 "sign_cert_detail_team" = "Team ID";
 "sign_cert_detail_serial" = "หมายเลขซีเรียล";
 "sign_cert_detail_not_before" = "วันที่เริ่มใช้ได้";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "โปรดเลือกโฟลเดอร์ .framework";
 "sign_err_inject" = "การฉีดล้มเหลว: %@";
 "sign_identity_section" = "ใบรับรองและโปรไฟล์";
-"sign_identity_import" = "นำเข้าใบรับรองหรือโปรไฟล์";
-"sign_identity_import_hint" = "ใบรับรองและโปรไฟล์ที่อยู่ทีมเดียวกันจะจับคู่กันเอง";
-"sign_identity_import_cert_hint" = "นำเข้าใบรับรอง .p12 พร้อมรหัสผ่าน";
-"sign_identity_import_profile_hint" = "นำเข้าไฟล์ .mobileprovision";
+"sign_identity_import" = "นำเข้าใบรับรองและโปรไฟล์";
+"sign_identity_import_hint" = "เลือกไฟล์ .p12 และ .mobileprovision พร้อมกันเพื่อนำเข้าทั้งสองไฟล์ไปด้วยกัน";
+"sign_identity_import_cert_hint" = "เลือกไฟล์ .p12 (คุณสามารถเลือกโปรไฟล์ไปด้วยได้) แล้วป้อนรหัสผ่านของไฟล์";
+"sign_identity_import_profile_hint" = "เลือกไฟล์ .mobileprovision (คุณสามารถเลือกใบรับรองไปด้วยได้) ระบบจะนำเข้าทันที";
 "sign_identity_paired" = "จับคู่แล้ว · %@";
 "sign_identity_waiting" = "กำลังรอจับคู่";
 "sign_identity_mismatch" = "ทีมไม่ตรง · %@";
@@ -788,7 +804,7 @@
 "sign_cert_detail_caption_issuer" = "CA ที่ออกใบรับรอง มักเป็น Apple WWDR";
 "sign_cert_detail_caption_subject" = "distinguished name เต็มของ subject ในใบรับรอง";
 "sign_cert_detail_caption_fingerprint" = "ลายนิ้วมือ SHA-256 ใช้ระบุและเปรียบเทียบใบรับรอง กดค้างเพื่อคัดลอก";
-"sign_cert_detail_profile_title" = "Provisioning Profile";
+"sign_cert_detail_profile_title" = "โปรไฟล์การเตรียมใช้งาน";
 "sign_cert_detail_profile_name" = "ชื่อโปรไฟล์";
 "sign_cert_detail_profile_appid" = "App ID";
 "sign_cert_detail_profile_team" = "ทีม";
@@ -798,7 +814,7 @@
 "sign_cert_detail_profile_platforms" = "แพลตฟอร์ม";
 "sign_cert_detail_profile_certs" = "ใบรับรอง";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
-"sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
+"sign_cert_detail_profile_type_enterprise" = "องค์กร / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID แบบ Wildcard";
 "sign_cert_detail_profile_type_exact" = "App ID แบบเจาะจง";
 "sign_cert_detail_profile_devices_enterprise" = "ไม่จำกัดจำนวนอุปกรณ์ (องค์กร)";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "โปรไฟล์ตรงกัน";
 "sign_target_coverage_wildcard" = "โปรไฟล์แบบ Wildcard";
 "sign_target_coverage_missing" = "ไม่มีโปรไฟล์ที่ตรง";
-"sign_target_profile_warning" = "Extension %@ ไม่มีโปรไฟล์อิสระที่ใช้ได้ จะถูกลงนามด้วยโปรไฟล์หลัก การติดตั้งอาจล้มเหลว นำเข้าโปรไฟล์ Extension ที่ตรงกัน หรือลบ Extension ออก";
+"sign_target_profile_warning" = "Extension %@ ไม่มีโปรไฟล์ที่ตรงกัน และจะถูกลงนามด้วยโปรไฟล์หลัก ซึ่งอาจทำให้ติดตั้งไม่สำเร็จ โปรดเปิด “ลบ Extension ที่ไม่ครอบคลุม” หรือนำเข้าโปรไฟล์ที่ตรงกันสำหรับ Extension เหล่านั้น";
 "sign_injection_builtin" = "ในตัว";
 "sign_ipa_encrypted" = "ไฟล์ปฏิบัติการหลักของ IPA นี้ยังถูกเข้ารหัส (FairPlay) ลงนามใหม่ก็จะเปิดไม่ได้ โปรดใช้ IPA ที่ถอดรหัสแล้ว";
 "sign_ipa_encrypted_tag" = "เข้ารหัสแล้ว";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "ตรงกัน";
 "sign_preflight_partial" = "บางส่วน";
 "sign_preflight_extensions_missing" = "Extension %d รายการไม่ได้รับการครอบคลุมจากโปรไฟล์ปัจจุบัน ใช้โปรไฟล์แบบ Wildcard หรือลบ Extension ทั้งหมด";
-"sign_install_self_title" = "ติดตั้งแพ็กเกจนี้ไม่ได้";
+"sign_install_self_title" = "เขียนทับแอปนี้";
 "sign_self_bundle_warning" = "Bundle ID ที่ลงนามเหมือนกับแอปนี้ ระบบจะบล็อกการติดตั้งเพื่อป้องกันเครื่องมือลงนาม โปรดแชร์ IPA แทน";
 "sign_result_title" = "ลงนามเสร็จสมบูรณ์";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "entitlements ที่นำเข้ามาไม่มีรายการใดอยู่ในโปรไฟล์นี้";
 "sign_ent_export_failed" = "ส่งออกล้มเหลว";
 "sign_ent_export_empty" = "ยังไม่ได้เลือก entitlements ที่จะส่งออก";
-"sign_use_target_profiles" = "ใช้โปรไฟล์ Extension ที่ตรงกัน";
-"sign_use_target_profiles_hint" = "ลงนาม Extension แต่ละตัวด้วยโปรไฟล์ที่ตรงกับ Bundle ID ของตัวเอง ขณะนี้ตรงกัน %d เป้าหมาย Extension ที่ไม่ตรงจะใช้โปรไฟล์หลักแทน";
+"sign_use_target_profiles" = "จับคู่โปรไฟล์ Extension อัตโนมัติ";
+"sign_use_target_profiles_hint" = "จับคู่โปรไฟล์ Bundle ID ให้แต่ละ Extension โดยอัตโนมัติ การเลือกด้วยตนเองใน “ใบรับรองและโปรไฟล์ของ Extension” ยังคงมีผลเมื่อปิดตัวเลือกนี้ ขณะนี้จับคู่แล้ว %d เป้าหมาย";
 "sign_audit_per_target" = "แยกตามเป้าหมาย";
 "sign_audit_using_independent" = "โปรไฟล์อิสระ: %@";
 "sign_audit_using_main" = "โปรไฟล์หลัก: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "ปลดล็อกห้องนิรภัยที่ซ่อนไว้ไม่สำเร็จ";
 "sign_history_hidden_auth_reason" = "ปลดล็อกรายการลงนามที่ซ่อนไว้";
 "dl_transfer_left" = "เหลือ %@";
-"sign_profile_fallback_warning" = "App ID ของโปรไฟล์คือ %@ ซึ่งไม่ครอบคลุม IPA นี้ จะลงนามต่อด้วยโปรไฟล์ที่เลือกไว้ หากโปรไฟล์ใช้กับแอปไม่ได้ การติดตั้งอาจถูกปฏิเสธ";
+"sign_profile_fallback_warning" = "โปรไฟล์นี้อนุญาตเฉพาะ App ID %@ การลงนามด้วย Bundle ID เดิมจะทำให้ application-identifier ไม่ตรงกับแอป และ iOS จะปฏิเสธการติดตั้ง คุณยังลงนามได้ แต่แนะนำให้เปลี่ยนไปใช้ App ID ดังกล่าวหรือนำเข้าโปรไฟล์แบบไวลด์การ์ด (*)";
 "sign_use_profile_id" = "ใช้ App ID ของโปรไฟล์: %@ (จะแทนที่แอปที่มี ID เดียวกันในเครื่องนี้ และลบส่วนเสริมที่ไม่มีโปรไฟล์ตรงกัน)";
 "sign_team_mismatch_warning" = "ใบรับรองและโปรไฟล์อยู่ต่างทีมกัน จะพยายามลงนามต่อ แต่การติดตั้งมักล้มเหลว โปรดเลือกใบรับรองและโปรไฟล์จากทีมเดียวกัน";
 "sign_import_wrong_type" = "เลือกไฟล์ .ipa หรือ .zip";
 "sign_target_control_center" = "ศูนย์ควบคุม";
 "sign_remove_uncovered_extensions" = "ลบ Extension ที่ไม่ครอบคลุม";
-"sign_remove_uncovered_extensions_hint" = "NE, วิดเจ็ต, ศูนย์ควบคุม และ Extension อื่น ๆ ที่ไม่มีโปรไฟล์ตรงกันจะถูกลบอัตโนมัติเพื่อให้แอปหลักติดตั้งได้ หากต้องการเก็บไว้โปรดนำเข้าโปรไฟล์ของแต่ละตัว";
+"sign_remove_uncovered_extensions_hint" = "Extension ที่ไม่มีโปรไฟล์ครอบคลุมจะถูกลบ ปล่อยตัวเลือกนี้ปิดไว้เพื่อเก็บ Extension เหล่านั้นไว้ และตรวจสอบโปรไฟล์ของ Extension หากการติดตั้งไม่สำเร็จ";
 "sign_self_injection_warning" = "คุณกำลังลงนามเครื่องมือลงนามตัวนี้เอง dylib ในตัว 内购破解.dylib จะไม่ถูกฉีด หากฉีดอาจทำให้ตัวเลือกไฟล์และการเชื่อมต่อระบบอื่น ๆ พัง";
 
 "download_processing" = "กำลังประมวลผล…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "ตรวจหาอัปเดต";
 "update_latest" = "เป็นเวอร์ชันล่าสุด";
 "update_failed" = "ตรวจสอบไม่สำเร็จ แตะเพื่อลองใหม่";
+
+"update_rate_limited" = "การเข้าถึง GitHub API ถูกจำกัด (HTTP %d) กรุณาลองอีกครั้งภายหลัง";
 "update_title" = "มีอัปเดตใหม่";
 "update_current_version" = "เวอร์ชันปัจจุบัน %@";
 "update_changelog" = "มีอะไรใหม่";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "กำลังอ่านรายการไฟล์ในแพ็กเกจเพื่อคำนวณส่วนที่ต้องดาวน์โหลด";
 "update_downloaded" = "บันทึก %@ แล้ว (ไฟล์ / APP / Updates)";
 "update_install_failed" = "อัปเดตไม่สำเร็จ: %@";
+
+"inc_err_base_unavailable" = "แพ็กเกจเดิมในเครื่องไม่พร้อมใช้งาน";
+"inc_err_archive_invalid" = "ไม่สามารถแยกโครงสร้างแพ็กเกจได้";
+"inc_err_range_unsupported" = "เซิร์ฟเวอร์ไม่รองรับคำขอแบบช่วงข้อมูล";
+"inc_err_data_incomplete" = "ข้อมูลส่วนเพิ่มไม่ครบถ้วน";
+"inc_err_verify_failed" = "การตรวจสอบแพ็กเกจที่รวมแล้วล้มเหลว";
+"inc_err_pack_unsupported" = "โครงสร้างแพ็กเกจนี้ไม่รองรับการแพ็กแบบเพิ่มเติม";
+"inc_err_pack_empty" = "แพ็กเกจว่างเปล่า";
+"inc_err_pack_io" = "เขียนแพ็กเกจไม่สำเร็จ";
 "dc_reason_eperm" = "บิลด์นี้ไม่มีสิทธิ์ถอดรหัส: ลงนามแอปใหม่ด้วยใบรับรองนักพัฒนาที่มี dynamic-codesigning";
 "dc_reason_pages" = "เคอร์เนลปฏิเสธทุกหน้า (mremap คืนค่า 0 แต่ทุกหน้าล้มเหลว) มักเป็นปัญหาเดียวกันกับสิทธิ์การลงนาม";
 "dc_reason_unchanged" = "เนื้อหาไม่เปลี่ยนแปลงหลังถอดรหัส: ไบนารีนี้อาจถูกถอดรหัสแล้วหรือเสียหาย";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "ถอดรหัสไม่สำเร็จ";
 "dc_reason_ticket" = "บิลด์นี้มีสิทธิ์ถอดรหัส แต่ตั๋ว FairPlay ใน IPA นี้ไม่ตรงกับอุปกรณ์นี้ ซึ่งมักเกิดจากการดาวน์โหลดด้วย Apple ID อื่น โปรดดาวน์โหลดใหม่ด้วยบัญชีที่ลงชื่อเข้าใช้บนอุปกรณ์นี้";
 "dc_err_tf_no_sinf" = "แพ็กเกจ TestFlight นี้ไม่มีตั๋ว SC_Info/sinf จึงถอดรหัสไม่ได้ โปรดลงชื่อเข้าใช้ในหน้า TestFlight แล้วดาวน์โหลดใหม่ด้วย Apple ID เดียวกัน";
-"dc_reason_enomem" = "เคอร์เนลปฏิเสธการสร้างแมปถอดรหัส (ENOMEM): ตั๋วอาจเสียหายหรือไฟล์ถูกแพ็กใหม่";
+"dc_reason_enomem" = "เคอร์เนลปฏิเสธที่จะสร้างการแมปสำหรับถอดรหัส (ENOMEM): fairplayd อ่านตั๋ว FairPlay ในตำแหน่งนี้ไม่ได้ หรือตั๋วไม่ตรงกับอุปกรณ์นี้ โปรดตรวจสอบว่าแอปนี้ลงนามด้วย App Group ที่ถูกต้อง และ IPA ดาวน์โหลดจาก App Store ด้วย Apple ID ที่ลงชื่อเข้าใช้บนอุปกรณ์นี้";
 "dc_err_no_entitlement" = "บิลด์นี้ไม่มีสิทธิ์ dynamic-codesigning เคอร์เนลจะไม่ถอดรหัส FairPlay ลงนามแอปใหม่ด้วยใบรับรองนักพัฒนาที่มีสิทธิ์นี้ (ใบรับรองฟรีและบริการลงนามบางรายไม่มีสิทธิ์นี้)";
 "sign_extension_ids" = "Bundle ID ของส่วนขยาย";
 "sign_extension_credentials" = "ใบรับรองและโปรไฟล์ของส่วนขยาย";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "ต้องลงนาม";
 "sign_now" = "ไปที่ลงนาม";
 
+"tf_err_http_rejected" = "เซสชันถูกปฏิเสธ (ส่วนหัวลายเซ็นหรือรหัสเซสชันไม่ตรงกับที่ Apple คาดหวัง)";
+"tf_err_http_rate_limited" = "คำขอมากเกินไป ถูกจำกัดอัตรา";
+"tf_err_http_server_error" = "บริการไม่พร้อมใช้งานชั่วคราว";
+"tf_err_http_rejected_generic" = "คำขอถูกปฏิเสธ";
+"tf_err_unparsable" = "ไม่สามารถแยกเนื้อหาที่ตอบกลับได้: %@";
+"tf_err_no_account" = "โปรดลงชื่อเข้าใช้ Apple ID ใน «บัญชี» ก่อน TestFlight จะใช้เซสชันนั้นซ้ำ";
+"tf_err_app_unavailable" = "%@ หมดอายุหรือไม่พร้อมใช้งานบน TestFlight จึงดาวน์โหลดไม่ได้";
+"tf_err_no_build" = "ไม่มีบิลด์ %@ ที่ใช้งานได้";
+"tf_err_network_lost" = "การเชื่อมต่อขาดหาย กรุณาลองอีกครั้งภายหลัง";
+"tf_err_invariant" = "ค่าคงที่ %1$@: คาดหวัง %2$@ ได้รับ %3$@";
+
 "testflight_history_limit" = "TestFlight แสดงเฉพาะ build ที่ใช้งานอยู่ให้ผู้ทดสอบเท่านั้น build ที่หมดอายุจะเรียกคืนไม่ได้ รายการนี้ = build ที่ใช้งานอยู่ของแต่ละแพลตฟอร์ม + build ที่ดาวน์โหลดบนอุปกรณ์นี้ และจะยาวขึ้นเมื่อดาวน์โหลดมากขึ้น";
 "testflight_region" = "ภูมิภาค";
 "testflight_region_auto" = "ภูมิภาคของบัญชี";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "แอปในพื้นหลัง";
 "island_app_phase" = "ทำงานอยู่ในพื้นหลัง";
 "island_app_tap_to_open" = "แตะ Dynamic Island เพื่อกลับแอป";
+
+"widget_quick_launch_name" = "เปิดด่วน";
+"widget_quick_launch_desc" = "เข้าสู่ดาวน์โหลด ลงนาม ถอดรหัส และค้นหาได้ทันที";
+"widget_storage_desc" = "พื้นที่ว่างและการใช้งานของอุปกรณ์นี้";
+"widget_storage_available" = "ว่าง";
+"widget_storage_used" = "ใช้ไป %d%%";
+"widget_entries_unit" = "รายการ";
 
 // Source Code Browser
 "source_browser" = "ซอร์สโค้ด";
@@ -1262,100 +1307,109 @@
 "theme_glass_water" = "กระจกน้ำ";
 "theme_glass_clear" = "กระจกใส";
 
-"theme_preset_macchiato" = "Macchiato";
-"theme_preset_mocha" = "Mocha";
-"theme_preset_nord" = "Nord";
-"theme_preset_dracula" = "Dracula";
-"theme_preset_solarized" = "Solarized";
+"theme_preset_macchiato" = "มาเกียโต";
+"theme_preset_mocha" = "โมคา";
+"theme_preset_nord" = "นอร์ด";
+"theme_preset_dracula" = "ดราคูล่า";
+"theme_preset_solarized" = "โซลาร์ไรซ์";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "แมททีเรียลดาร์ก";
+"theme_preset_shaded_purple" = "เชดเดดเพอร์เพิล";
+"theme_preset_black_hole" = "หลุมดำ";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
-"theme_preset_sakura" = "Sakura";
-"theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
-"theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
-"theme_preset_neon" = "Neon";
-"theme_preset_vaporwave" = "Vaporwave";
-"theme_preset_retro" = "Retro";
-"theme_preset_matrix" = "Matrix";
-"theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_ocean" = "มหาสมุทร";
+"theme_preset_sunset" = "พระอาทิตย์ตก";
+"theme_preset_forest" = "ป่า";
+"theme_preset_sakura" = "ซากุระ";
+"theme_preset_cyber" = "ไซเบอร์";
+"theme_preset_coffee" = "กาแฟ";
+"theme_preset_mint" = "มินต์";
+"theme_preset_aurora" = "ออโรรา";
+"theme_preset_graphite" = "แกรไฟต์";
+"theme_preset_neon" = "นีออน";
+"theme_preset_vaporwave" = "เวเพอร์เวฟ";
+"theme_preset_retro" = "เรโทร";
+"theme_preset_matrix" = "เมทริกซ์";
+"theme_preset_lava" = "ลาวา";
+"theme_preset_ice" = "น้ำแข็ง";
+"theme_preset_lavender" = "ลาเวนเดอร์";
+"theme_preset_rose_gold" = "โรสโกลด์";
+"theme_preset_emerald" = "มรกต";
+"theme_preset_midnight" = "เที่ยงคืน";
+"theme_preset_candy" = "ลูกกวาด";
+"theme_preset_paper" = "กระดาษ";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "พื้นผิวกระจก";
+"theme_group_classic" = "จานสีคลาสสิก";
+"theme_group_colorful" = "ธีมสีสัน";
+"theme_expand_more" = "แสดงอีก %d รายการ";
+"theme_collapse_all" = "แสดงน้อยลง";
+"theme_preset_glass_frosted_sub" = "ด้านแบบฟรอสต์ · นุ่มนวล";
+"theme_preset_glass_glossy_sub" = "เงาวาวระยิบ · ขอบสว่าง";
+"theme_preset_glass_water_sub" = "กระจกใสสีน้ำ · ขอบนุ่ม";
+"theme_preset_glass_clear_sub" = "ใสสะอาด · ไม่มีสีพื้น";
+"theme_preset_catppuccin_macchiato_sub" = "อบอุ่นนุ่มนวล · คอนทราสต์ต่ำ";
+"theme_preset_catppuccin_mocha_sub" = "กาแฟเข้มข้น · สงบ";
+"theme_preset_nord_sub" = "น้ำเงินเทาเย็น · นอร์ดิก";
+"theme_preset_dracula_sub" = "ม่วงเข้ม · คลาสสิก";
+"theme_preset_solarized_sub" = "กระดาษวินเทจ · รักษาสายตา";
+"theme_preset_github_sub" = "โมโนมินิมอล · สำหรับนักพัฒนา";
+"theme_preset_material_sub" = "ม่วงเข้ม · หลายชั้น";
+"theme_preset_shaded_purple_sub" = "หมอกม่วง · ฝันลมๆ";
+"theme_preset_amoled_sub" = "ดำสนิท · ประหยัดพลังงาน";
+"theme_preset_chrome_sub" = "น้ำเงิน Google · สะอาดตา";
+"theme_preset_ocean_sub" = "มหาสมุทรลึก · สดชื่น";
+"theme_preset_sunset_sub" = "อาทิตย์อัสดงอบอุ่น · อบอุ่นใจ";
+"theme_preset_forest_sub" = "เขียวป่า · เป็นธรรมชาติ";
+"theme_preset_sakura_sub" = "ชมพูดอกซากุระ · อ่อนโยน";
+"theme_preset_cyber_sub" = "ม่วงไซเบอร์ · อนาคต";
+"theme_preset_coffee_sub" = "น้ำตาลกาแฟ · นุ่มนวล";
+"theme_preset_mint_sub" = "เขียวมินต์ · สดชื่น";
+"theme_preset_aurora_sub" = "เขียวน้ำเงินออโรรา · ฝันลมๆ";
+"theme_preset_graphite_sub" = "เทาแกรไฟต์ · เป็นกลาง";
+"theme_preset_neon_sub" = "ม่วงนีออน · สดใส";
+"theme_preset_vaporwave_sub" = "เวเพอร์เวฟ · อนาคตย้อนยุค";
+"theme_preset_retro_sub" = "ส้มเรโทร · ชวนคิดถึง";
+"theme_preset_matrix_sub" = "เขียวเมทริกซ์ · แฮกเกอร์";
+"theme_preset_lava_sub" = "แดงลาวา · เข้มข้น";
+"theme_preset_ice_sub" = "น้ำเงินน้ำแข็ง · สดชื่น";
+"theme_preset_lavender_sub" = "ลาเวนเดอร์ · อ่อนโยน";
+"theme_preset_rosegold_sub" = "โรสโกลด์ · สง่างาม";
+"theme_preset_emerald_sub" = "มรกต · สูงส่ง";
+"theme_preset_midnight_sub" = "น้ำเงินเที่ยงคืน · ลึก";
+"theme_preset_candy_sub" = "ชมพูลูกกวาด · หวาน";
+"theme_preset_paper_sub" = "ครีมกระดาษ · สำหรับอ่าน";
 
 "sound_settings" = "ตัวเลือกเสียง";
 
 "sound_tab_switch" = "เสียงสลับแท็บ";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font" = "ฟอนต์";
+"font_settings" = "ฟอนต์";
+"font_global_title" = "ฟอนต์ส่วนกลาง";
+"font_sample_short" = "กขค งจ 0123";
+"font_sample_long" = "ตัวอักษร จังหวะ และความชัดเจน";
+"font_sample_secondary" = "การเรียนรู้คือแสงสว่างนำทางชีวิต สู่เป้าหมายอันยิ่งใหญ่ 0123";
+"font_hint" = "ฟอนต์ส่วนกลางจะใช้กับข้อความทั่วทั้งแอป ไอคอนและโค้ดจะไม่เปลี่ยนแปลง ฟอนต์บางแบบถูกรวมไว้ในแอป หากไม่มีฟอนต์ระบบ ระบบจะใช้ฟอนต์ที่ใกล้เคียงที่รวมไว้แทน";
+"font_system" = "ค่าเริ่มต้นของระบบ";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "ฟอนต์สำรอง";
+
+"settings_tagline" = "ปรับแต่งแอปของคุณ";
+"section_tabbar" = "แถบแท็บ";
+"section_sound" = "เสียง";
+"about" = "เกี่ยวกับ";
+"sound_preview" = "ฟังตัวอย่าง";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "จานสี";
 
 "sound_mode" = "โหมดเสียง";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "สี HDR";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "หน้าจอหรือโหมดการแสดงผลปัจจุบันไม่รองรับ HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "ทำให้แสงเรืองด้านหลังและไฮไลต์สว่างเกินสีขาวปกติบนหน้าจอ HDR ได้ และปรับความแรงได้";
+"hdr_color_unavailable" = "หน้าจอนี้ไม่รองรับ HDR";
+"hdr_color_requires_ios26" = "ไฮไลต์ HDR ต้องใช้ iOS 26 ขึ้นไป";
 
 "system_font" = "แบบอักษรของระบบ";
+
+"perf_diagnostics_title" = "การวินิจฉัยประสิทธิภาพ";
+"perf_diagnostics_hint" = "อาการค้าง ข้อยกเว้นของ CPU และข้อยกเว้นการเขียนดิสก์ที่ MetricKit รายงานบนอุปกรณ์นี้ พร้อมกับ call stack ที่บันทึกไว้ในขณะนั้น";
+"perf_diagnostics_empty" = "ยังไม่มีบันทึกการวินิจฉัย";
+"perf_diagnostics_export" = "ส่งออก";
+"perf_diagnostics_clear" = "ล้าง";
+"perf_diagnostics_duration" = "ระยะเวลา";
+"perf_diagnostics_cpu" = "เวลา CPU";
+"perf_diagnostics_sampled" = "เวลาที่สุ่มตัวอย่าง";

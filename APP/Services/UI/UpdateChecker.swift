@@ -120,13 +120,7 @@ final class UpdateChecker: ObservableObject {
                         resolveState()
                         return
                     }
-                    state = .failed(
-                        NSLocalizedString(
-                            "update_rate_limited",
-                            value: "GitHub 接口访问受限（HTTP \(http.statusCode)），请稍后重试",
-                            comment: ""
-                        )
-                    )
+                    state = .failed("update_rate_limited".localized(http.statusCode))
                     return
                 }
                 state = .failed("HTTP \(http.statusCode)")

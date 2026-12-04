@@ -117,6 +117,8 @@
 "download_waiting" = "Esperant";
 "download_waiting_sample" = "Recollint mostres de velocitat";
 "chart_hud_detail" = "Restant %@ · Transcorregut %@";
+
+"kline_hud_title" = "Mitj %1$@  Pic %2$@";
 "download_connections" = "Connexions màx. per tasca";
 "download_connections_hint" = "Ajustable d'1 a 64. La concurrència real està limitada per la mida del fitxer i la compatibilitat de rangs del servidor, amb un mínim de 2 MB per segment.";
 "download_connections_effective" = "%@ · unes %d connexions en ús (mínim 2 MB per segment)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Inicia sessió primer per poder baixar apps";
 "loading_versions" = "S'està carregant l'historial de versions...";
 "load_failed" = "No s'ha pogut carregar";
+
+"web_load_failed" = "No s'ha pogut carregar la pàgina: %@";
+"web_cannot_connect" = "No es pot connectar amb el servidor: %@";
 "x_versions" = "%@ versions";
 
 "current" = "Actual";
@@ -309,7 +314,7 @@
 "hide_password" = "Amaga la contrasenya";
 "show_password" = "Mostra la contrasenya";
 "two_factor_code_intro" = "Consulta el teu dispositiu Apple de confiança o els SMS i introdueix el codi de 6 dígits a continuació.";
-"tab_purchased" = "Compres";
+"tab_purchased" = "Historial de compres";
 "purchased_search_placeholder" = "Cerca apps comprades";
 "purchased_syncing" = "S'estan sincronitzant les compres…";
 "purchased_empty" = "Encara no hi ha compres";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "La descompressió ZIP ha fallat; pot ser que el paquet estigui incomplet";
 "dc_err_no_binary" = "No s'ha trobat cap executable al paquet";
 "dc_err_copy" = "L'escriptura ha fallat: %@";
+
+"dc_err_workdir" = "No s'ha pogut crear el directori de treball per al desxifratge. Comproveu que el contenidor de l'App Group es pugui escriure";
 "dc_pending_hint" = "Escanejat: xifrat. Toca Desxifra per començar.";
 "dc_done_detail" = "%d binaris desxifrats, %d han fallat";
 "dc_err_no_appgroup" = "Aquesta app no té l'entitlement d'App Group, per tant el desxifrat no està disponible. Signa-la amb application-groups inclòs.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Firma i entitlements";
 "detail_section_components" = "Components";
 "detail_section_libraries" = "Biblioteques enllaçades";
+"detail_kind_main" = "App principal";
+"detail_kind_appex" = "Extensió";
+"detail_kind_framework" = "Framework";
+"detail_kind_watch" = "App del Watch";
+"detail_kind_bundle" = "Paquet";
+"detail_main_bundle" = "Paquet principal";
+"detail_ipa_size" = "Mida de l'IPA";
+"detail_err_missing" = "El fitxer ja no existeix. Potser s'ha eliminat.";
+"detail_scanning" = "S'estan analitzant els binaris %d/%d";
 "dc_err_cancelled" = "Desxifrat cancel·lat";
 "dc_cancel" = "Cancel·la";
 "dc_share_decrypted" = "Comparteix el paquet desxifrat";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Trieu una carpeta .framework.";
 "sign_err_inject" = "La injecció ha fallat: %@";
 "sign_identity_section" = "Certificat i perfil";
-"sign_identity_import" = "Importa un certificat o perfil";
-"sign_identity_import_hint" = "Un certificat i un perfil del mateix Team s'emparellen automàticament.";
-"sign_identity_import_cert_hint" = "Importa un certificat .p12 amb la seva contrasenya.";
-"sign_identity_import_profile_hint" = "Importa un fitxer .mobileprovision.";
+"sign_identity_import" = "Importa un certificat i un perfil";
+"sign_identity_import_hint" = "Seleccioneu alhora el .p12 i el .mobileprovision per importar-los junts.";
+"sign_identity_import_cert_hint" = "Trieu un .p12 (també podeu seleccionar el perfil) i després introduïu la contrasenya.";
+"sign_identity_import_profile_hint" = "Trieu un .mobileprovision (també podeu seleccionar el certificat) — s'importa immediatament.";
 "sign_identity_paired" = "Emparellat · %@";
 "sign_identity_waiting" = "Esperant l'emparellament";
 "sign_identity_mismatch" = "Team no coincident · %@";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Perfil coincident";
 "sign_target_coverage_wildcard" = "Perfil comodí";
 "sign_target_coverage_missing" = "Cap perfil coincident";
-"sign_target_profile_warning" = "Les extensions %@ no tenen cap perfil independent utilitzable i se signaran amb el perfil principal; la instal·lació pot fallar. Importeu un perfil d'extensió coincident o elimineu les extensions.";
+"sign_target_profile_warning" = "Les extensions %@ no tenen cap perfil de provisionament coincident i es signaran amb el perfil principal; la instal·lació pot fallar. Activeu «Elimina les extensions no cobertes» o importeu un perfil coincident per a elles.";
 "sign_injection_builtin" = "INTEGRAT";
 "sign_ipa_encrypted" = "L'executable principal d'aquest IPA encara està xifrat (FairPlay). Tornar-lo a signar no farà que s'obri. Useu un IPA desxifrat.";
 "sign_ipa_encrypted_tag" = "Xifrat";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Coincideix";
 "sign_preflight_partial" = "Parcial";
 "sign_preflight_extensions_missing" = "%d extensions no estan cobertes pel perfil actual. Useu un perfil comodí o elimineu totes les extensions.";
-"sign_install_self_title" = "No es pot instal·lar aquest paquet";
+"sign_install_self_title" = "Sobreescriu aquesta app";
 "sign_self_bundle_warning" = "El Bundle ID signat és el mateix que el d'aquesta app. La instal·lació està blocada per protegir l'eina de firma; compartiu l'IPA en lloc d'això.";
 "sign_result_title" = "Firma completada";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Cap dels entitlements importats existeix en aquest perfil.";
 "sign_ent_export_failed" = "L'exportació ha fallat";
 "sign_ent_export_empty" = "Cap entitlement seleccionat per exportar.";
-"sign_use_target_profiles" = "Usa els perfils d'extensió coincidents";
-"sign_use_target_profiles_hint" = "Signa cada extensió amb el seu propi perfil de Bundle ID coincident. Actualment %d destins coincideixen; les extensions sense coincidència usen el perfil principal.";
+"sign_use_target_profiles" = "Vincula automàticament els perfils d'extensió";
+"sign_use_target_profiles_hint" = "Vincula automàticament un perfil de Bundle ID a cada extensió. Les tries manuals de «Certificats i perfils de les extensions» continuen aplicant-se quan aquesta opció està desactivada. Actualment hi ha %d destinació/ns coincident/s.";
 "sign_audit_per_target" = "PER CADA DESTÍ";
 "sign_audit_using_independent" = "Perfil independent: %@";
 "sign_audit_using_main" = "Perfil principal: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "No s'ha pogut desbloquejar el cofre ocult.";
 "sign_history_hidden_auth_reason" = "Desbloqueja els registres de firma ocults";
 "dl_transfer_left" = "Restant %@";
-"sign_profile_fallback_warning" = "L'App ID del perfil és %@, que no cobreix aquest IPA. La firma continuarà amb el perfil seleccionat; la instal·lació pot ser rebutjada si el perfil no es pot aplicar.";
+"sign_profile_fallback_warning" = "El perfil només autoritza l'App ID %@. Signar amb el Bundle ID original fa que l'application-identifier no coincideixi amb l'app, per la qual cosa iOS rebutjarà la instal·lació. Podeu signar igualment, però es recomana canviar a aquest App ID o importar un perfil comodí (*).";
 "sign_use_profile_id" = "Fes servir l'App ID del perfil: %@ (substitueix qualsevol app amb el mateix ID en aquest dispositiu i elimina les extensions sense perfil coincident)";
 "sign_team_mismatch_warning" = "El certificat i el perfil pertanyen a Teams diferents. S'intentarà la firma, però la instal·lació probablement fallarà; trieu un certificat i un perfil del mateix Team.";
 "sign_import_wrong_type" = "Trieu un fitxer .ipa o .zip.";
 "sign_target_control_center" = "Centre de control";
 "sign_remove_uncovered_extensions" = "Elimina les extensions no cobertes";
-"sign_remove_uncovered_extensions_hint" = "Les extensions NE, widgets, centre de control i altres sense perfil coincident s'eliminen automàticament perquè l'app principal es pugui instal·lar. Importeu-ne els perfils per conservar-les.";
+"sign_remove_uncovered_extensions_hint" = "Les extensions sense cap perfil que les cobreixi s'eliminen. Deixeu l'opció desactivada per conservar-les; comproveu els perfils de les extensions si la instal·lació falla.";
 "sign_self_injection_warning" = "Esteu signant aquesta mateixa eina de firma. La dylib integrada 内购破解.dylib no s'injectarà; injectar-la pot trencar el selector de fitxers i altres integracions del sistema.";
 
 "download_processing" = "S'està processant…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Comprova si hi ha actualitzacions";
 "update_latest" = "Actualitzat";
 "update_failed" = "La comprovació ha fallat, toca per tornar-ho a provar";
+
+"update_rate_limited" = "L'accés a l'API de GitHub està restringit (HTTP %d). Torna-ho a provar més tard.";
 "update_title" = "Actualització disponible";
 "update_current_version" = "Versió actual %@";
 "update_changelog" = "Novetats";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "Llegint el directori del paquet per calcular quines parts cal baixar.";
 "update_downloaded" = "Desat %@ (Fitxers / APP / Updates)";
 "update_install_failed" = "L'actualització ha fallat: %@";
+
+"inc_err_base_unavailable" = "El paquet local anterior no està disponible";
+"inc_err_archive_invalid" = "No s'ha pogut analitzar l'estructura del paquet";
+"inc_err_range_unsupported" = "El servidor no admet peticions d'interval";
+"inc_err_data_incomplete" = "Les dades incrementals són incompletes";
+"inc_err_verify_failed" = "La verificació del paquet combinat ha fallat";
+"inc_err_pack_unsupported" = "Aquesta estructura de paquet no admet l'empaquetat incremental";
+"inc_err_pack_empty" = "El paquet és buit";
+"inc_err_pack_io" = "No s'ha pogut escriure el paquet";
 "dc_reason_eperm" = "Aquesta compilació no té permís de desxifrat: torna a signar l'app amb un certificat de desenvolupador que inclogui dynamic-codesigning";
 "dc_reason_pages" = "El nucli ha rebutjat totes les pàgines (mremap ha retornat 0 però totes les pàgines han fallat); normalment és el mateix problema de permís de signatura";
 "dc_reason_unchanged" = "El contingut no ha canviat després del desxifrat: aquest binari ja pot estar desxifrat o malmès";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "El desxifrat ha fallat";
 "dc_reason_ticket" = "Aquesta compilació té permís de desxifrat, però el tiquet FairPlay d'aquest IPA no correspon a aquest dispositiu; normalment perquè s'ha baixat amb un altre Apple ID. Torna a baixar-lo amb el compte iniciat en aquest dispositiu";
 "dc_err_tf_no_sinf" = "Aquest paquet de TestFlight no té tiquet SC_Info/sinf, així que no es pot desxifrar. Inicia sessió a la pàgina de TestFlight i torna a baixar-lo amb el mateix Apple ID";
-"dc_reason_enomem" = "El nucli ha rebutjat crear la mapació de desxifrat (ENOMEM): el tiquet pot estar malmès o el fitxer s'ha reempaquetat";
+"dc_reason_enomem" = "El nucli ha rebutjat crear la mapació de desxifratge (ENOMEM): fairplayd no pot llegir el tiquet FairPlay en aquesta ubicació, o el tiquet no correspon a aquest dispositiu. Assegureu-vos que aquesta app estigui signada amb un App Group vàlid i que l'IPA s'hagi baixat de l'App Store amb l'Apple ID que ha iniciat la sessió en aquest dispositiu";
 "dc_err_no_entitlement" = "Aquesta compilació no té el permís dynamic-codesigning, així que el nucli no farà el desxifrat FairPlay. Torna a signar l'app amb un certificat de desenvolupador que el inclogui (els certificats gratuïts i alguns serveis de signatura no el tenen).";
 "sign_extension_ids" = "Bundle IDs de les extensions";
 "sign_extension_credentials" = "Certificats i perfils de les extensions";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Cal signatura";
 "sign_now" = "Ves a Signatura";
 
+"tf_err_http_rejected" = "Sessió rebutjada (la capçalera de signatura o l'ID de sessió no coincideixen amb el que espera Apple)";
+"tf_err_http_rate_limited" = "Massa peticions, s'ha arribat al límit";
+"tf_err_http_server_error" = "El servei no està disponible temporalment";
+"tf_err_http_rejected_generic" = "Petició rebutjada";
+"tf_err_unparsable" = "No s'ha pogut analitzar la resposta: %@";
+"tf_err_no_account" = "Inicia sessió primer amb el teu Apple ID a «Compte». TestFlight reutilitza aquesta sessió";
+"tf_err_app_unavailable" = "%@ ha caducat o no està disponible a TestFlight i no es pot baixar";
+"tf_err_no_build" = "No hi ha cap compilació %@ disponible";
+"tf_err_network_lost" = "Connexió interrompuda. Torna-ho a provar més tard";
+"tf_err_invariant" = "Invariant %1$@: s'esperava %2$@, s'ha obtingut %3$@";
+
 "testflight_history_limit" = "TestFlight només mostra als provadors la compilació activa; les compilacions caducades no es poden recuperar. Aquesta llista = compilacions actives de cada plataforma + compilacions baixades en aquest dispositiu, i creix com més en baixis.";
 "testflight_region" = "Regió";
 "testflight_region_auto" = "Regió del compte";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "App en segon pla";
 "island_app_phase" = "Executant-se en segon pla";
 "island_app_tap_to_open" = "Toca la Dynamic Island per tornar";
+
+"widget_quick_launch_name" = "Inici ràpid";
+"widget_quick_launch_desc" = "Accedeix directament a baixades, signatura, desxifrat i cerca";
+"widget_storage_desc" = "Espai lliure i ús en aquest dispositiu";
+"widget_storage_available" = "Disponible";
+"widget_storage_used" = "Usat %d%%";
+"widget_entries_unit" = "elements";
 
 // Source Code Browser
 "source_browser" = "Codi font";
@@ -1268,94 +1313,103 @@
 "theme_preset_dracula" = "Dracula";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Material fosc";
+"theme_preset_shaded_purple" = "Violeta ombrejat";
+"theme_preset_black_hole" = "Forat negre";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
+"theme_preset_ocean" = "Oceà";
+"theme_preset_sunset" = "Posta de sol";
+"theme_preset_forest" = "Bosc";
 "theme_preset_sakura" = "Sakura";
 "theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
+"theme_preset_coffee" = "Cafè";
+"theme_preset_mint" = "Menta";
 "theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
+"theme_preset_graphite" = "Grafit";
 "theme_preset_neon" = "Neon";
 "theme_preset_vaporwave" = "Vaporwave";
 "theme_preset_retro" = "Retro";
 "theme_preset_matrix" = "Matrix";
 "theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
+"theme_preset_ice" = "Gel";
+"theme_preset_lavender" = "Lavanda";
+"theme_preset_rose_gold" = "Or rosat";
+"theme_preset_emerald" = "Maragda";
+"theme_preset_midnight" = "Mitjanit";
+"theme_preset_candy" = "Caramelles";
 "theme_preset_paper" = "Paper";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Acabats de vidre";
+"theme_group_classic" = "Paletes clàssiques";
+"theme_group_colorful" = "Temes acolorits";
+"theme_expand_more" = "Mostra'n %d més";
+"theme_collapse_all" = "Mostra'n menys";
+"theme_preset_glass_frosted_sub" = "Mat esmerilat · suau";
+"theme_preset_glass_glossy_sub" = "Brillantor de mirall · vora lluent";
+"theme_preset_glass_water_sub" = "Vidre d'aigua transparent · vora suau";
+"theme_preset_glass_clear_sub" = "Transparent pur · sense tint";
+"theme_preset_catppuccin_macchiato_sub" = "Suau i càlid · baix contrast";
+"theme_preset_catppuccin_mocha_sub" = "Cafè intens · serè";
+"theme_preset_nord_sub" = "Blau grisenc fred · nòrdic";
+"theme_preset_dracula_sub" = "Violeta fosc · clàssic";
+"theme_preset_solarized_sub" = "Paper vintage · descansa la vista";
+"theme_preset_github_sub" = "Mono minimalista · per a desenvolupadors";
+"theme_preset_material_sub" = "Violeta profund · en capes";
+"theme_preset_shaded_purple_sub" = "Boira violeta · somiador";
+"theme_preset_amoled_sub" = "Negre pur · estalvi d'energia";
+"theme_preset_chrome_sub" = "Blau de Google · net";
+"theme_preset_ocean_sub" = "Oceà profund · fresc";
+"theme_preset_sunset_sub" = "Posta de sol càlida · acollidora";
+"theme_preset_forest_sub" = "Verd bosc · natural";
+"theme_preset_sakura_sub" = "Flor rosada · suau";
+"theme_preset_cyber_sub" = "Violeta cyber · futurista";
+"theme_preset_coffee_sub" = "Marró cafè · suau";
+"theme_preset_mint_sub" = "Verd menta · fresc";
+"theme_preset_aurora_sub" = "Cian aurora · somiador";
+"theme_preset_graphite_sub" = "Gris grafit · neutre";
+"theme_preset_neon_sub" = "Violeta neó · viu";
+"theme_preset_vaporwave_sub" = "Vaporwave · futur retro";
+"theme_preset_retro_sub" = "Taronja retro · nostàlgic";
+"theme_preset_matrix_sub" = "Verd Matrix · hacker";
+"theme_preset_lava_sub" = "Vermell lava · intens";
+"theme_preset_ice_sub" = "Blau gel · fresc";
+"theme_preset_lavender_sub" = "Lavanda · delicat";
+"theme_preset_rosegold_sub" = "Or rosat · elegant";
+"theme_preset_emerald_sub" = "Maragda · noble";
+"theme_preset_midnight_sub" = "Blau mitjanit · profund";
+"theme_preset_candy_sub" = "Rosa de caramel · dolç";
+"theme_preset_paper_sub" = "Beix paper · lectura";
 
 "sound_settings" = "Opcions de so";
 
 "sound_tab_switch" = "So de canvi de pestanya";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
+"font" = "Tipus de lletra";
+"font_settings" = "Tipus de lletra";
+"font_global_title" = "Tipus de lletra global";
 "font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font_sample_long" = "Tipografia, ritme i claredat.";
+"font_sample_secondary" = "Jove xef, porti whisky amb quinze glaçons d'hidrogen, coi! 0123";
+"font_hint" = "El tipus de lletra global s'aplica al text de tota l'app. Les icones i el codi no canvien. Alguns tipus de lletra s'inclouen amb l'app; els tipus de lletra del sistema que falten se substitueixen per un equivalent inclòs.";
+"font_system" = "Per defecte del sistema";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Substitut";
+
+"settings_tagline" = "Personalitzeu la vostra app";
+"section_tabbar" = "Barra de pestanyes";
+"section_sound" = "So";
+"about" = "Quant a";
+"sound_preview" = "Escolta";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Paleta";
 
 "sound_mode" = "Mode de so";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Color HDR";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "La pantalla o el mode de renderitzat actual no admet HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Permet que la lluentor del fons i els destacats superin el blanc habitual a les pantalles HDR; la intensitat és ajustable.";
+"hdr_color_unavailable" = "Aquesta pantalla no admet HDR";
+"hdr_color_requires_ios26" = "El destacat HDR requereix iOS 26 o posterior.";
 
 "system_font" = "Tipus de lletra del sistema";
+
+"perf_diagnostics_title" = "Diagnòstic de rendiment";
+"perf_diagnostics_hint" = "Bloquejos, excepcions de CPU i excepcions d'escriptura al disc que MetricKit ha informat en aquest dispositiu, amb les piles de crides capturades en aquell moment";
+"perf_diagnostics_empty" = "Encara no hi ha registres de diagnòstic";
+"perf_diagnostics_export" = "Exporta";
+"perf_diagnostics_clear" = "Neteja";
+"perf_diagnostics_duration" = "Durada";
+"perf_diagnostics_cpu" = "Temps de CPU";
+"perf_diagnostics_sampled" = "Temps mostrejat";

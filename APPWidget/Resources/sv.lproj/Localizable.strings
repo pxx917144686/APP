@@ -1,0 +1,11 @@
+"tab_downloads" = "Nedladdningar";
+"tab_sign" = "Signera";
+"tab_decrypt" = "Dekryptera";
+"tab_search" = "Sök";
+"storage" = "Lagring";
+"widget_quick_launch_name" = "Snabbstart";
+"widget_quick_launch_desc" = "Hoppa direkt till nedladdningar, signering, dekryptering och sök";
+"widget_storage_desc" = "Ledigt utrymme och användning på den här enheten";
+"widget_storage_available" = "Tillgängligt";
+"widget_storage_used" = "Använt %d%%";
+"widget_entries_unit" = "objekt";

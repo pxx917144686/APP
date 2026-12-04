@@ -117,6 +117,8 @@
 "download_waiting" = "Wachten";
 "download_waiting_sample" = "Snelheidsmetingen worden verzameld";
 "chart_hud_detail" = "Resterend %@ · Verstreken %@";
+
+"kline_hud_title" = "Gem %1$@  Piek %2$@";
 "download_connections" = "Max. verbindingen per taak";
 "download_connections_hint" = "Instelbaar van 1 tot 64. De werkelijke gelijktijdigheid wordt beperkt door de bestandsgrootte en de range-ondersteuning van de server, met minimaal 2 MB per segment.";
 "download_connections_effective" = "%@ · ongeveer %d verbindingen in gebruik (minimaal 2 MB per segment)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Log eerst in om apps te downloaden";
 "loading_versions" = "Versiegeschiedenis laden...";
 "load_failed" = "Laden mislukt";
+
+"web_load_failed" = "De pagina kon niet worden geladen: %@";
+"web_cannot_connect" = "Kan geen verbinding maken met de server: %@";
 "x_versions" = "%@ versies";
 
 "current" = "Huidig";
@@ -309,7 +314,7 @@
 "hide_password" = "Wachtwoord verbergen";
 "show_password" = "Wachtwoord tonen";
 "two_factor_code_intro" = "Controleer je vertrouwde Apple-apparaat of SMS en voer de 6-cijferige verificatiecode hieronder in.";
-"tab_purchased" = "Gekocht";
+"tab_purchased" = "Aankoopgeschiedenis";
 "purchased_search_placeholder" = "Gekochte apps zoeken";
 "purchased_syncing" = "Aankopen synchroniseren…";
 "purchased_empty" = "Nog geen aankopen";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "Uitpakken mislukt; het pakket is mogelijk onvolledig";
 "dc_err_no_binary" = "Geen uitvoerbaar bestand gevonden in het pakket";
 "dc_err_copy" = "Schrijven mislukt: %@";
+
+"dc_err_workdir" = "De werkmap voor ontsleuteling kon niet worden aangemaakt. Controleer of de container van de App Group beschrijfbaar is";
 "dc_pending_hint" = "Gescand: versleuteld. Tik op Ontsleutelen om te starten.";
 "dc_done_detail" = "%d binaries ontsleuteld, %d mislukt";
 "dc_err_no_appgroup" = "Deze app heeft geen App Group-entitlement, dus ontsleutelen is niet beschikbaar. Onderteken de app met application-groups inbegrepen.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Ondertekening & entitlements";
 "detail_section_components" = "Componenten";
 "detail_section_libraries" = "Gekoppelde bibliotheken";
+"detail_kind_main" = "Hoofdapp";
+"detail_kind_appex" = "Extensie";
+"detail_kind_framework" = "Framework";
+"detail_kind_watch" = "Watch-app";
+"detail_kind_bundle" = "Bundle";
+"detail_main_bundle" = "Hoofdbundle";
+"detail_ipa_size" = "IPA-grootte";
+"detail_err_missing" = "Het bestand bestaat niet meer. Het is mogelijk verwijderd.";
+"detail_scanning" = "Binaire bestanden analyseren %d/%d";
 "dc_err_cancelled" = "Ontsleuteling geannuleerd";
 "dc_cancel" = "Annuleren";
 "dc_share_decrypted" = "Ontsleuteld pakket delen";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Kies een .framework-map.";
 "sign_err_inject" = "Injectie mislukt: %@";
 "sign_identity_section" = "Certificaat & profiel";
-"sign_identity_import" = "Certificaat of profiel importeren";
-"sign_identity_import_hint" = "Een certificaat en profiel van hetzelfde team worden automatisch gekoppeld.";
-"sign_identity_import_cert_hint" = "Importeer een .p12-certificaat met het bijbehorende wachtwoord.";
-"sign_identity_import_profile_hint" = "Importeer een .mobileprovision-bestand.";
+"sign_identity_import" = "Certificaat en profiel importeren";
+"sign_identity_import_hint" = "Selecteer de .p12 en de .mobileprovision tegelijk om ze samen te importeren.";
+"sign_identity_import_cert_hint" = "Kies een .p12 (je kunt ook het profiel kiezen) en voer daarna het wachtwoord in.";
+"sign_identity_import_profile_hint" = "Kies een .mobileprovision (je kunt ook het certificaat kiezen) — deze wordt direct geïmporteerd.";
 "sign_identity_paired" = "Gekoppeld · %@";
 "sign_identity_waiting" = "Wachten op koppeling";
 "sign_identity_mismatch" = "Team komt niet overeen · %@";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "Certificaten";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "App ID met wildcard";
 "sign_cert_detail_profile_type_exact" = "Exacte App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Geen apparaatlimiet (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d apparaten";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Profiel komt overeen";
 "sign_target_coverage_wildcard" = "Wildcardprofiel";
 "sign_target_coverage_missing" = "Geen overeenkomend profiel";
-"sign_target_profile_warning" = "Extensies %@ hebben geen bruikbaar onafhankelijk profiel en worden met het hoofdprofiel ondertekend; installatie kan mislukken. Importeer een overeenkomend extensieprofiel of verwijder de extensies.";
+"sign_target_profile_warning" = "Extensies %@ hebben geen passend provisioneringsprofiel en worden ondertekend met het hoofdprofiel; de installatie kan mislukken. Zet ‘Niet-gedekte extensies verwijderen’ aan of importeer een passend profiel voor ze.";
 "sign_injection_builtin" = "INGEBOUWD";
 "sign_ipa_encrypted" = "De hoofduitvoerbare code van deze IPA is nog versleuteld (FairPlay). Opnieuw ondertekenen zorgt niet dat deze start. Gebruik een ontsleutelde IPA.";
 "sign_ipa_encrypted_tag" = "Versleuteld";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Komt overeen";
 "sign_preflight_partial" = "Gedeeltelijk";
 "sign_preflight_extensions_missing" = "%d extensie(s) wordt/zijn niet gedekt door het huidige profiel. Gebruik een wildcardprofiel of verwijder alle extensies.";
-"sign_install_self_title" = "Dit pakket kan niet worden geïnstalleerd";
+"sign_install_self_title" = "Deze app overschrijven";
 "sign_self_bundle_warning" = "De ondertekende Bundle ID is gelijk aan deze app. Installatie is geblokkeerd om de ondertekeningstool te beschermen; deel de IPA in plaats daarvan.";
 "sign_result_title" = "Ondertekening voltooid";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Geen van de geïmporteerde entitlements bestaat in dit profiel.";
 "sign_ent_export_failed" = "Export mislukt";
 "sign_ent_export_empty" = "Geen entitlements geselecteerd om te exporteren.";
-"sign_use_target_profiles" = "Overeenkomende extensieprofielen gebruiken";
-"sign_use_target_profiles_hint" = "Onderteken elke extensie met zijn eigen overeenkomende Bundle ID-profiel. Momenteel zijn %d doel(en) gekoppeld; extensies zonder overeenkomst vallen terug op het hoofdprofiel.";
+"sign_use_target_profiles" = "Extensieprofielen automatisch koppelen";
+"sign_use_target_profiles_hint" = "Koppelt automatisch een profiel met passende Bundle ID aan elke extensie. Handmatige keuzes in ‘Certificaten en profielen van extensies’ blijven gelden als dit uitstaat. Momenteel gekoppeld: %d target(s).";
 "sign_audit_per_target" = "PER DOEL";
 "sign_audit_using_independent" = "Onafhankelijk profiel: %@";
 "sign_audit_using_main" = "Hoofdprofiel: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "Kan de verborgen kluis niet ontgrendelen.";
 "sign_history_hidden_auth_reason" = "Verborgen ondertekeningsitems ontgrendelen";
 "dl_transfer_left" = "Resterend %@";
-"sign_profile_fallback_warning" = "De App ID van het profiel is %@, die dekt deze IPA niet. De ondertekening gaat verder met het geselecteerde profiel; de installatie kan worden geweigerd als het profiel niet kan worden toegepast.";
+"sign_profile_fallback_warning" = "Het profiel autoriseert alleen App ID %@. Ondertekenen met de oorspronkelijke Bundle ID zorgt ervoor dat de application-identifier niet overeenkomt met de app, dus iOS weigert de installatie. Ondertekenen kan nog wel, maar het is aan te raden over te schakelen naar die App ID of een profiel met wildcard (*) te importeren.";
 "sign_use_profile_id" = "App ID van het profiel gebruiken: %@ (vervangt elke app met dezelfde ID op dit apparaat en verwijdert extensies zonder passend profiel)";
 "sign_team_mismatch_warning" = "Het certificaat en het profiel behoren tot verschillende teams. Ondertekening wordt geprobeerd, maar de installatie zal waarschijnlijk mislukken; kies een certificaat en profiel van hetzelfde team.";
 "sign_import_wrong_type" = "Kies een .ipa- of .zip-bestand.";
 "sign_target_control_center" = "Controlecentrum";
 "sign_remove_uncovered_extensions" = "Niet-gedekte extensies verwijderen";
-"sign_remove_uncovered_extensions_hint" = "NE, widgets, controlecentrum en andere extensies zonder overeenkomend profiel worden automatisch verwijderd, zodat de hoofd-app kan worden geïnstalleerd. Importeer hun profielen om ze te behouden.";
+"sign_remove_uncovered_extensions_hint" = "Extensies zonder dekkend profiel worden verwijderd. Laat dit uit staan om ze te behouden; controleer de extensieprofielen als de installatie mislukt.";
 "sign_self_injection_warning" = "Je ondertekent deze ondertekeningstool zelf. De ingebouwde 内购破解.dylib wordt niet geïnjecteerd; injectie kan bestandskiezers en andere systeemintegraties breken.";
 
 "download_processing" = "Verwerken…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Controleren op updates";
 "update_latest" = "Up-to-date";
 "update_failed" = "Controle mislukt, tik om opnieuw te proberen";
+
+"update_rate_limited" = "De toegang tot de GitHub API is beperkt (HTTP %d). Probeer het later opnieuw.";
 "update_title" = "Update beschikbaar";
 "update_current_version" = "Huidige versie %@";
 "update_changelog" = "Nieuw";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "De map van het pakket wordt gelezen om te berekenen welke onderdelen gedownload moeten worden.";
 "update_downloaded" = "Opgeslagen %@ (Bestanden / APP / Updates)";
 "update_install_failed" = "Update mislukt: %@";
+
+"inc_err_base_unavailable" = "Het vorige lokale pakket is niet beschikbaar";
+"inc_err_archive_invalid" = "De pakketstructuur kon niet worden geanalyseerd";
+"inc_err_range_unsupported" = "De server ondersteunt geen range-verzoeken";
+"inc_err_data_incomplete" = "De incrementele gegevens zijn onvolledig";
+"inc_err_verify_failed" = "De verificatie van het samengevoegde pakket is mislukt";
+"inc_err_pack_unsupported" = "Deze pakketstructuur ondersteunt geen incrementele verpakking";
+"inc_err_pack_empty" = "Het pakket is leeg";
+"inc_err_pack_io" = "Het pakket kon niet worden geschreven";
 "dc_reason_eperm" = "Deze build heeft geen ontsleutelingsrechten: onderteken de app opnieuw met een ontwikkelaarscertificaat met dynamic-codesigning";
 "dc_reason_pages" = "De kernel weigerde elke pagina (mremap gaf 0 terug, maar alle pagina's faalden) — meestal hetzelfde probleem met ondertekeningsrechten";
 "dc_reason_unchanged" = "De inhoud is na het ontsleutelen niet gewijzigd: deze binary is mogelijk al ontsleuteld of beschadigd";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "Ontsleutelen mislukt";
 "dc_reason_ticket" = "Deze build heeft ontsleutelingsrechten, maar het FairPlay-ticket in deze IPA hoort niet bij dit apparaat — meestal omdat hij met een andere Apple ID is gedownload. Download opnieuw met het account dat op dit apparaat is aangemeld";
 "dc_err_tf_no_sinf" = "Dit TestFlight-pakket heeft geen SC_Info/sinf-ticket en kan daarom niet worden ontsleuteld. Meld je aan op de TestFlight-pagina en download opnieuw met dezelfde Apple ID";
-"dc_reason_enomem" = "De kernel weigerde de ontsleutelingstoewijzing te maken (ENOMEM): het ticket is mogelijk beschadigd of het bestand is opnieuw verpakt";
+"dc_reason_enomem" = "De kernel heeft geweigerd de ontsleutelingsmapping te maken (ENOMEM): fairplayd kan de FairPlay-ticket op deze locatie niet lezen, of de ticket hoort niet bij dit apparaat. Zorg dat deze app is ondertekend met een geldige App Group en dat de IPA met het Apple ID dat op dit apparaat is aangemeld uit de App Store is gedownload";
 "dc_err_no_entitlement" = "Deze build mist de dynamic-codesigning-rechten, dus de kernel voert geen FairPlay-ontsleuteling uit. Onderteken de app opnieuw met een ontwikkelaarscertificaat dat deze bevat (gratis certificaten en sommige ondertekeningsdiensten hebben deze niet).";
 "sign_extension_ids" = "Bundle-ID's van extensies";
 "sign_extension_credentials" = "Certificaten en profielen van extensies";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Ondertekening vereist";
 "sign_now" = "Naar Ondertekenen";
 
+"tf_err_http_rejected" = "Sessie geweigerd (de signatuurheader of sessie-ID komt niet overeen met wat Apple verwacht)";
+"tf_err_http_rate_limited" = "Te veel aanvragen, limiet bereikt";
+"tf_err_http_server_error" = "De dienst is tijdelijk niet beschikbaar";
+"tf_err_http_rejected_generic" = "Aanvraag geweigerd";
+"tf_err_unparsable" = "Het antwoord kon niet worden geanalyseerd: %@";
+"tf_err_no_account" = "Log eerst in met je Apple ID bij ‘Account’. TestFlight hergebruikt die sessie";
+"tf_err_app_unavailable" = "%@ is verlopen of niet beschikbaar op TestFlight en kan niet worden gedownload";
+"tf_err_no_build" = "Geen %@-build beschikbaar";
+"tf_err_network_lost" = "Verbinding onderbroken. Probeer het later opnieuw";
+"tf_err_invariant" = "Invariant %1$@: verwacht %2$@, gekregen %3$@";
+
 "testflight_history_limit" = "TestFlight toont testers alleen de momenteel actieve build; verlopen builds zijn niet op te halen. Deze lijst = actieve builds per platform + builds die op dit apparaat zijn gedownload, en groeit naarmate je meer downloadt.";
 "testflight_region" = "Regio";
 "testflight_region_auto" = "Accountregio";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "App op achtergrond";
 "island_app_phase" = "Actief op achtergrond";
 "island_app_tap_to_open" = "Tik op de Dynamic Island om terug te keren";
+
+"widget_quick_launch_name" = "Snelstart";
+"widget_quick_launch_desc" = "Ga meteen naar downloads, ondertekenen, ontsleutelen en zoeken";
+"widget_storage_desc" = "Vrije ruimte en gebruik op dit apparaat";
+"widget_storage_available" = "Beschikbaar";
+"widget_storage_used" = "Gebruikt %d%%";
+"widget_entries_unit" = "items";
 
 // Source Code Browser
 "source_browser" = "Broncode";
@@ -1268,94 +1313,103 @@
 "theme_preset_dracula" = "Dracula";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Material donker";
+"theme_preset_shaded_purple" = "Beschaduwd paars";
+"theme_preset_black_hole" = "Zwart gat";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
+"theme_preset_ocean" = "Oceaan";
+"theme_preset_sunset" = "Zonsondergang";
+"theme_preset_forest" = "Bos";
 "theme_preset_sakura" = "Sakura";
 "theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
+"theme_preset_coffee" = "Koffie";
+"theme_preset_mint" = "Munt";
 "theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
+"theme_preset_graphite" = "Grafiet";
 "theme_preset_neon" = "Neon";
 "theme_preset_vaporwave" = "Vaporwave";
 "theme_preset_retro" = "Retro";
 "theme_preset_matrix" = "Matrix";
 "theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_ice" = "IJs";
+"theme_preset_lavender" = "Lavendel";
+"theme_preset_rose_gold" = "Roségoud";
+"theme_preset_emerald" = "Smaragd";
+"theme_preset_midnight" = "Middernacht";
+"theme_preset_candy" = "Snoep";
+"theme_preset_paper" = "Papier";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Glasafwerkingen";
+"theme_group_classic" = "Klassieke paletten";
+"theme_group_colorful" = "Kleurthema’s";
+"theme_expand_more" = "%d meer tonen";
+"theme_collapse_all" = "Minder tonen";
+"theme_preset_glass_frosted_sub" = "Geslepen mat · zacht";
+"theme_preset_glass_glossy_sub" = "Spiegelglans · lichte rand";
+"theme_preset_glass_water_sub" = "Helder waterglas · zachte rand";
+"theme_preset_glass_clear_sub" = "Helder transparant · zonder tint";
+"theme_preset_catppuccin_macchiato_sub" = "Zacht warm · laag contrast";
+"theme_preset_catppuccin_mocha_sub" = "Vol koffie · rustig";
+"theme_preset_nord_sub" = "Koel blauwgrijs · Noors";
+"theme_preset_dracula_sub" = "Donkerviolet · klassiek";
+"theme_preset_solarized_sub" = "Vintage papier · rustig voor de ogen";
+"theme_preset_github_sub" = "Minimal mono · voor ontwikkelaars";
+"theme_preset_material_sub" = "Diepviolet · gelaagd";
+"theme_preset_shaded_purple_sub" = "Paarse waas · dromerig";
+"theme_preset_amoled_sub" = "Zuiver zwart · energiebesparend";
+"theme_preset_chrome_sub" = "Googleblauw · strak";
+"theme_preset_ocean_sub" = "Diepe oceaan · fris";
+"theme_preset_sunset_sub" = "Warme zonsondergang · gezellig";
+"theme_preset_forest_sub" = "Bosgroen · natuurlijk";
+"theme_preset_sakura_sub" = "Roze bloesem · zacht";
+"theme_preset_cyber_sub" = "Cyberviolet · futuristisch";
+"theme_preset_coffee_sub" = "Koffiebruin · zacht";
+"theme_preset_mint_sub" = "Mintgroen · fris";
+"theme_preset_aurora_sub" = "Auroracyaan · dromerig";
+"theme_preset_graphite_sub" = "Grafietgrijs · neutraal";
+"theme_preset_neon_sub" = "Neonviolet · fel";
+"theme_preset_vaporwave_sub" = "Vaporwave · retro-toekomst";
+"theme_preset_retro_sub" = "Retro-oranje · nostalgisch";
+"theme_preset_matrix_sub" = "Matrixgroen · hacker";
+"theme_preset_lava_sub" = "Lavarood · intens";
+"theme_preset_ice_sub" = "IJsblauw · fris";
+"theme_preset_lavender_sub" = "Lavendel · teer";
+"theme_preset_rosegold_sub" = "Roségoud · elegant";
+"theme_preset_emerald_sub" = "Smaragd · edel";
+"theme_preset_midnight_sub" = "Middernachtblauw · diep";
+"theme_preset_candy_sub" = "Snoeproze · zoet";
+"theme_preset_paper_sub" = "Papierbeige · lezen";
 
 "sound_settings" = "Geluidsopties";
 
 "sound_tab_switch" = "Tabwisselgeluid";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
+"font" = "Lettertype";
+"font_settings" = "Lettertypen";
+"font_global_title" = "Globaal lettertype";
 "font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font_sample_long" = "Typografie, ritme en helderheid.";
+"font_sample_secondary" = "Pa’s wijze lynx bezag vroom het fikse aquaduct. 0123";
+"font_hint" = "Het globale lettertype geldt voor tekst in de hele app. Iconen en code blijven ongewijzigd. Sommige lettertypen zijn meegeleverd; ontbrekende systeemlettertypen vallen terug op een meegeleverd equivalent.";
+"font_system" = "Systeemstandaard";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Vervanging";
+
+"settings_tagline" = "Personaliseer je app";
+"section_tabbar" = "Tabbalk";
+"section_sound" = "Geluid";
+"about" = "Over";
+"sound_preview" = "Voorvertoning";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Palet";
 
 "sound_mode" = "Geluidsmodus";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR-kleur";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "Huidig scherm of weergavemodus ondersteunt geen HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Laat gloed op de achtergrond en hooglichten op HDR-displays helderder worden dan gewoon wit; de sterkte is instelbaar.";
+"hdr_color_unavailable" = "Dit scherm ondersteunt geen HDR";
+"hdr_color_requires_ios26" = "HDR-hooglicht vereist iOS 26 of nieuwer.";
 
 "system_font" = "Systeemlettertypen";
+
+"perf_diagnostics_title" = "Prestatiediagnose";
+"perf_diagnostics_hint" = "Haperingen, CPU-uitzonderingen en uitzonderingen bij schrijven naar schijf die MetricKit op dit apparaat heeft gerapporteerd, met de toen vastgelegde aanroepstacks";
+"perf_diagnostics_empty" = "Nog geen diagnoseregels";
+"perf_diagnostics_export" = "Exporteren";
+"perf_diagnostics_clear" = "Wissen";
+"perf_diagnostics_duration" = "Duur";
+"perf_diagnostics_cpu" = "CPU-tijd";
+"perf_diagnostics_sampled" = "Bemonsterde tijd";

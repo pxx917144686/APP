@@ -117,6 +117,8 @@
 "download_waiting" = "Menunggu";
 "download_waiting_sample" = "Mengumpulkan sampel kecepatan";
 "chart_hud_detail" = "Baki %@ · Berlalu %@";
+
+"kline_hud_title" = "Rata %1$@  Puncak %2$@";
 "download_connections" = "Koneksi Maks. per Tugas";
 "download_connections_hint" = "Dapat diatur dari 1 hingga 64. Konkurensi sebenarnya dibatasi ukuran file dan dukungan range server, dengan minimal 2 MB per segmen.";
 "download_connections_effective" = "%@ · sekitar %d koneksi digunakan (minimal 2 MB per segmen)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Silakan masuk terlebih dahulu untuk mengunduh aplikasi";
 "loading_versions" = "Memuat riwayat versi...";
 "load_failed" = "Gagal Memuat";
+
+"web_load_failed" = "Halaman tidak dapat dimuat: %@";
+"web_cannot_connect" = "Tidak dapat terhubung ke server: %@";
 "x_versions" = "%@ Versi";
 
 "current" = "Saat Ini";
@@ -309,7 +314,7 @@
 "hide_password" = "Sembunyikan Kata Sandi";
 "show_password" = "Tampilkan Kata Sandi";
 "two_factor_code_intro" = "Periksa perangkat Apple tepercaya atau SMS Anda, lalu masukkan kode verifikasi 6 digit di bawah.";
-"tab_purchased" = "Dibeli";
+"tab_purchased" = "Riwayat Pembelian";
 "purchased_search_placeholder" = "Cari aplikasi yang dibeli";
 "purchased_syncing" = "Menyinkronkan pembelian…";
 "purchased_empty" = "Belum ada pembelian";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "Ekstraksi gagal; paket mungkin tidak lengkap";
 "dc_err_no_binary" = "Tidak ditemukan file eksekusi di dalam paket";
 "dc_err_copy" = "Gagal menulis: %@";
+
+"dc_err_workdir" = "Direktori kerja untuk dekripsi tidak dapat dibuat. Periksa apakah kontainer App Group dapat ditulisi";
 "dc_pending_hint" = "Hasil pemindaian: terenkripsi. Ketuk Dekripsi untuk memulai.";
 "dc_done_detail" = "%d binary didekripsi, %d gagal";
 "dc_err_no_appgroup" = "Aplikasi ini tidak memiliki entitlement App Group sehingga dekripsi tidak tersedia. Tandatangani dengan menyertakan application-groups.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Penandatanganan & Entitlements";
 "detail_section_components" = "Komponen";
 "detail_section_libraries" = "Pustaka yang Ditautkan";
+"detail_kind_main" = "Aplikasi utama";
+"detail_kind_appex" = "Ekstensi";
+"detail_kind_framework" = "Framework";
+"detail_kind_watch" = "Aplikasi Watch";
+"detail_kind_bundle" = "Paket";
+"detail_main_bundle" = "Paket utama";
+"detail_ipa_size" = "Ukuran IPA";
+"detail_err_missing" = "File tidak ada lagi. Mungkin sudah dihapus.";
+"detail_scanning" = "Menganalisis biner %d/%d";
 "dc_err_cancelled" = "Dekripsi dibatalkan";
 "dc_cancel" = "Batal";
 "dc_share_decrypted" = "Bagikan Paket Terdekripsi";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Silakan pilih folder .framework.";
 "sign_err_inject" = "Penyuntikan gagal: %@";
 "sign_identity_section" = "Sertifikat & Profil";
-"sign_identity_import" = "Impor Sertifikat atau Profil";
-"sign_identity_import_hint" = "Sertifikat dan profil dari tim yang sama akan dipasangkan secara otomatis.";
-"sign_identity_import_cert_hint" = "Impor sertifikat .p12 beserta kata sandinya.";
-"sign_identity_import_profile_hint" = "Impor berkas .mobileprovision.";
+"sign_identity_import" = "Impor Sertifikat dan Profil";
+"sign_identity_import_hint" = "Pilih .p12 dan .mobileprovision sekaligus untuk mengimpornya bersama-sama.";
+"sign_identity_import_cert_hint" = "Pilih .p12 (Anda juga dapat memilih profilnya), lalu masukkan kata sandinya.";
+"sign_identity_import_profile_hint" = "Pilih .mobileprovision (Anda juga dapat memilih sertifikatnya) — langsung diimpor.";
 "sign_identity_paired" = "Dipasangkan · %@";
 "sign_identity_waiting" = "Menunggu pemasangan";
 "sign_identity_mismatch" = "Tim tidak cocok · %@";
@@ -788,7 +804,7 @@
 "sign_cert_detail_caption_issuer" = "CA yang mengeluarkan sertifikat, biasanya Apple WWDR.";
 "sign_cert_detail_caption_subject" = "Distinguished name lengkap subjek sertifikat.";
 "sign_cert_detail_caption_fingerprint" = "Sidik jari SHA-256, digunakan untuk mengidentifikasi dan membandingkan sertifikat. Tekan lama untuk menyalin.";
-"sign_cert_detail_profile_title" = "Provisioning Profile";
+"sign_cert_detail_profile_title" = "Profil Provisioning";
 "sign_cert_detail_profile_name" = "Nama Profil";
 "sign_cert_detail_profile_appid" = "App ID";
 "sign_cert_detail_profile_team" = "Tim";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Profil cocok";
 "sign_target_coverage_wildcard" = "Profil wildcard";
 "sign_target_coverage_missing" = "Tidak ada profil yang cocok";
-"sign_target_profile_warning" = "Ekstensi %@ tidak memiliki profil independen yang dapat digunakan dan akan ditandatangani dengan profil utama; instalasi mungkin gagal. Impor profil ekstensi yang cocok atau hapus ekstensinya.";
+"sign_target_profile_warning" = "Ekstensi %@ tidak memiliki profil provisioning yang cocok dan akan ditandatangani dengan profil utama; instalasi mungkin gagal. Aktifkan “Hapus Ekstensi yang Tidak Tercakup” atau impor profil yang cocok untuk ekstensi tersebut.";
 "sign_injection_builtin" = "BAWAAN";
 "sign_ipa_encrypted" = "Eksekusi utama IPA ini masih terenkripsi (FairPlay). Menandatanganinya ulang tidak akan membuatnya diluncurkan. Gunakan IPA yang sudah didekripsi.";
 "sign_ipa_encrypted_tag" = "Terenkripsi";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Cocok";
 "sign_preflight_partial" = "Sebagian";
 "sign_preflight_extensions_missing" = "%d ekstensi tidak tercakup oleh profil saat ini. Gunakan profil wildcard atau hapus semua ekstensi.";
-"sign_install_self_title" = "Tidak Dapat Menginstal Paket Ini";
+"sign_install_self_title" = "Timpa Aplikasi Ini";
 "sign_self_bundle_warning" = "Bundle ID yang ditandatangani sama dengan aplikasi ini. Instalasi diblokir untuk melindungi alat penandatanganan; bagikan IPA sebagai gantinya.";
 "sign_result_title" = "Penandatanganan Selesai";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Tidak ada entitlements yang diimpor yang ada di profil ini.";
 "sign_ent_export_failed" = "Ekspor Gagal";
 "sign_ent_export_empty" = "Tidak ada entitlements yang dipilih untuk diekspor.";
-"sign_use_target_profiles" = "Gunakan Profil Ekstensi yang Cocok";
-"sign_use_target_profiles_hint" = "Tandatangani setiap ekstensi dengan profil Bundle ID yang cocok miliknya. Saat ini %d target cocok; ekstensi yang tidak cocok beralih ke profil utama.";
+"sign_use_target_profiles" = "Cocokkan Profil Ekstensi Secara Otomatis";
+"sign_use_target_profiles_hint" = "Secara otomatis mencocokkan profil Bundle ID untuk setiap ekstensi. Pilihan manual di “Sertifikat dan Profil Ekstensi” tetap berlaku saat opsi ini mati. Saat ini %d target cocok.";
 "sign_audit_per_target" = "SETIAP-TARGET";
 "sign_audit_using_independent" = "Profil independen: %@";
 "sign_audit_using_main" = "Profil utama: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "Tidak dapat membuka kunci brankas tersembunyi.";
 "sign_history_hidden_auth_reason" = "Buka kunci catatan penandatanganan tersembunyi";
 "dl_transfer_left" = "Tersisa %@";
-"sign_profile_fallback_warning" = "App ID profil adalah %@, yang tidak mencakup IPA ini. Penandatanganan akan berlanjut dengan profil yang dipilih; instalasi mungkin ditolak jika profil tidak dapat diterapkan.";
+"sign_profile_fallback_warning" = "Profil hanya mengotorisasi App ID %@. Menandatangani dengan Bundle ID asli membuat application-identifier tidak cocok dengan aplikasi, sehingga iOS akan menolak instalasi. Anda tetap dapat menandatangani, tetapi disarankan beralih ke App ID tersebut atau mengimpor profil wildcard (*).";
 "sign_use_profile_id" = "Gunakan App ID profil: %@ (mengganti aplikasi dengan ID yang sama di perangkat ini dan menghapus ekstensi tanpa profil yang cocok)";
 "sign_team_mismatch_warning" = "Sertifikat dan profil termasuk tim yang berbeda. Penandatanganan akan dicoba, tetapi instalasi kemungkinan gagal; pilih sertifikat dan profil dari tim yang sama.";
 "sign_import_wrong_type" = "Pilih berkas .ipa atau .zip.";
 "sign_target_control_center" = "Pusat Kontrol";
 "sign_remove_uncovered_extensions" = "Hapus Ekstensi yang Tidak Tercakup";
-"sign_remove_uncovered_extensions_hint" = "NE, widget, pusat kontrol, dan ekstensi lain tanpa profil yang cocok dihapus secara otomatis agar aplikasi utama dapat diinstal. Impor profilnya untuk mempertahankannya.";
+"sign_remove_uncovered_extensions_hint" = "Ekstensi tanpa profil yang mencakupnya akan dihapus. Biarkan opsi ini mati untuk mempertahankannya; periksa profil ekstensi jika instalasi gagal.";
 "sign_self_injection_warning" = "Anda menandatangani alat penandatanganan ini sendiri. Dylib bawaan 内购破解.dylib tidak akan disuntikkan; menyuntikkannya dapat merusak pemilih berkas dan integrasi sistem lainnya.";
 
 "download_processing" = "Memproses…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Periksa pembaruan";
 "update_latest" = "Sudah terbaru";
 "update_failed" = "Pemeriksaan gagal, ketuk untuk mencoba lagi";
+
+"update_rate_limited" = "Akses ke API GitHub dibatasi (HTTP %d). Silakan coba lagi nanti.";
 "update_title" = "Pembaruan Tersedia";
 "update_current_version" = "Versi saat ini %@";
 "update_changelog" = "Yang Baru";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "Membaca direktori paket untuk menghitung bagian yang perlu diunduh.";
 "update_downloaded" = "Tersimpan %@ (File / APP / Updates)";
 "update_install_failed" = "Pembaruan gagal: %@";
+
+"inc_err_base_unavailable" = "Paket lokal sebelumnya tidak tersedia";
+"inc_err_archive_invalid" = "Struktur paket tidak dapat diuraikan";
+"inc_err_range_unsupported" = "Server tidak mendukung permintaan rentang";
+"inc_err_data_incomplete" = "Data inkremental tidak lengkap";
+"inc_err_verify_failed" = "Verifikasi paket gabungan gagal";
+"inc_err_pack_unsupported" = "Struktur paket ini tidak mendukung pengemasan inkremental";
+"inc_err_pack_empty" = "Paket kosong";
+"inc_err_pack_io" = "Paket tidak dapat ditulis";
 "dc_reason_eperm" = "Build ini tidak memiliki izin dekripsi: tanda tangani ulang aplikasi dengan sertifikat pengembang yang membawa dynamic-codesigning";
 "dc_reason_pages" = "Kernel menolak semua halaman (mremap mengembalikan 0 tetapi semua halaman gagal) — biasanya masalah izin tanda tangan yang sama";
 "dc_reason_unchanged" = "Konten tidak berubah setelah dekripsi: biner ini mungkin sudah didekripsi atau rusak";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "Dekripsi gagal";
 "dc_reason_ticket" = "Build ini memiliki izin dekripsi, tetapi tiket FairPlay di IPA ini tidak cocok dengan perangkat ini — biasanya karena diunduh dengan Apple ID lain. Unduh ulang dengan akun yang masuk di perangkat ini";
 "dc_err_tf_no_sinf" = "Paket TestFlight ini tidak memiliki tiket SC_Info/sinf, jadi tidak dapat didekripsi. Masuk di halaman TestFlight dan unduh ulang dengan Apple ID yang sama";
-"dc_reason_enomem" = "Kernel menolak membuat pemetaan dekripsi (ENOMEM): tiket mungkin rusak atau file dipaketkan ulang";
+"dc_reason_enomem" = "Kernel menolak membuat pemetaan dekripsi (ENOMEM): fairplayd tidak dapat membaca tiket FairPlay di lokasi ini, atau tiket tidak cocok dengan perangkat ini. Pastikan aplikasi ini ditandatangani dengan App Group yang valid dan IPA diunduh dari App Store dengan Apple ID yang masuk di perangkat ini";
 "dc_err_no_entitlement" = "Build ini tidak memiliki hak dynamic-codesigning, jadi kernel tidak akan melakukan dekripsi FairPlay. Tanda tangani ulang aplikasi dengan sertifikat pengembang yang membawanya (sertifikat gratis dan sebagian layanan tanda tangan tidak memilikinya).";
 "sign_extension_ids" = "Bundle ID ekstensi";
 "sign_extension_credentials" = "Sertifikat dan profil ekstensi";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Perlu tanda tangan";
 "sign_now" = "Ke Tanda Tangan";
 
+"tf_err_http_rejected" = "Sesi ditolak (header tanda tangan atau ID sesi tidak sesuai dengan yang diharapkan Apple)";
+"tf_err_http_rate_limited" = "Terlalu banyak permintaan, batas tercapai";
+"tf_err_http_server_error" = "Layanan sementara tidak tersedia";
+"tf_err_http_rejected_generic" = "Permintaan ditolak";
+"tf_err_unparsable" = "Respons tidak dapat diuraikan: %@";
+"tf_err_no_account" = "Masuk dengan Apple ID Anda di “Akun” terlebih dahulu. TestFlight menggunakan kembali sesi tersebut";
+"tf_err_app_unavailable" = "%@ sudah kedaluwarsa atau tidak tersedia di TestFlight sehingga tidak dapat diunduh";
+"tf_err_no_build" = "Tidak ada build %@ yang tersedia";
+"tf_err_network_lost" = "Koneksi terputus. Silakan coba lagi nanti";
+"tf_err_invariant" = "Invarian %1$@: diharapkan %2$@, didapat %3$@";
+
 "testflight_history_limit" = "TestFlight hanya menampilkan build yang aktif saat ini kepada penguji; build kedaluwarsa tidak dapat diambil. Daftar ini = build aktif tiap platform + build yang diunduh di perangkat ini, dan bertambah saat Anda mengunduh lebih banyak.";
 "testflight_region" = "Wilayah";
 "testflight_region_auto" = "Wilayah Akun";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "Aplikasi di latar belakang";
 "island_app_phase" = "Berjalan di latar belakang";
 "island_app_tap_to_open" = "Ketuk Dynamic Island untuk kembali";
+
+"widget_quick_launch_name" = "Peluncuran Cepat";
+"widget_quick_launch_desc" = "Langsung ke unduhan, penandatanganan, dekripsi, dan pencarian";
+"widget_storage_desc" = "Ruang kosong dan penggunaan di perangkat ini";
+"widget_storage_available" = "Tersedia";
+"widget_storage_used" = "Terpakai %d%%";
+"widget_entries_unit" = "item";
 
 // Source Code Browser
 "source_browser" = "Kode sumber";
@@ -1268,94 +1313,103 @@
 "theme_preset_dracula" = "Dracula";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Material Gelap";
+"theme_preset_shaded_purple" = "Ungu Berbayang";
+"theme_preset_black_hole" = "Lubang Hitam";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
+"theme_preset_ocean" = "Samudra";
+"theme_preset_sunset" = "Matahari Terbenam";
+"theme_preset_forest" = "Hutan";
 "theme_preset_sakura" = "Sakura";
 "theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
+"theme_preset_coffee" = "Kopi";
 "theme_preset_mint" = "Mint";
 "theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
+"theme_preset_graphite" = "Grafit";
 "theme_preset_neon" = "Neon";
 "theme_preset_vaporwave" = "Vaporwave";
 "theme_preset_retro" = "Retro";
 "theme_preset_matrix" = "Matrix";
 "theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
+"theme_preset_ice" = "Es";
 "theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_rose_gold" = "Emas Mawar";
+"theme_preset_emerald" = "Zamrud";
+"theme_preset_midnight" = "Tengah Malam";
+"theme_preset_candy" = "Permen";
+"theme_preset_paper" = "Kertas";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Finishing Kaca";
+"theme_group_classic" = "Palet Klasik";
+"theme_group_colorful" = "Tema Berwarna";
+"theme_expand_more" = "Tampilkan %d lagi";
+"theme_collapse_all" = "Tampilkan Lebih Sedikit";
+"theme_preset_glass_frosted_sub" = "Mat Halus · Lembut";
+"theme_preset_glass_glossy_sub" = "Kilau Cermin · Tepi Terang";
+"theme_preset_glass_water_sub" = "Kaca Bening Berwarna Air · Tepi Lembut";
+"theme_preset_glass_clear_sub" = "Jernih Murni · Tanpa Warna";
+"theme_preset_catppuccin_macchiato_sub" = "Hangat Lembut · Kontras Rendah";
+"theme_preset_catppuccin_mocha_sub" = "Kopi Pekat · Tenang";
+"theme_preset_nord_sub" = "Biru Abu-abu Dingin · Nordik";
+"theme_preset_dracula_sub" = "Ungu Gelap · Klasik";
+"theme_preset_solarized_sub" = "Kertas Vintage · Nyaman di Mata";
+"theme_preset_github_sub" = "Mono Minimalis · Pengembang";
+"theme_preset_material_sub" = "Ungu Tua · Berlapis";
+"theme_preset_shaded_purple_sub" = "Kabut Ungu · Mimpi";
+"theme_preset_amoled_sub" = "Hitam Murni · Hemat Daya";
+"theme_preset_chrome_sub" = "Biru Google · Bersih";
+"theme_preset_ocean_sub" = "Samudra Dalam · Segar";
+"theme_preset_sunset_sub" = "Senja Hangat · Nyaman";
+"theme_preset_forest_sub" = "Hijau Hutan · Alami";
+"theme_preset_sakura_sub" = "Bunga Merah Muda · Lembut";
+"theme_preset_cyber_sub" = "Ungu Siber · Futuristik";
+"theme_preset_coffee_sub" = "Cokelat Kopi · Lembut";
+"theme_preset_mint_sub" = "Hijau Mint · Segar";
+"theme_preset_aurora_sub" = "Cyan Aurora · Mimpi";
+"theme_preset_graphite_sub" = "Abu Grafit · Netral";
+"theme_preset_neon_sub" = "Ungu Neon · Terang";
+"theme_preset_vaporwave_sub" = "Vaporwave · Masa Depan Retro";
+"theme_preset_retro_sub" = "Oranye Retro · Nostalgis";
+"theme_preset_matrix_sub" = "Hijau Matrix · Peretas";
+"theme_preset_lava_sub" = "Merah Lava · Kuat";
+"theme_preset_ice_sub" = "Biru Es · Segar";
+"theme_preset_lavender_sub" = "Lavender · Lembut";
+"theme_preset_rosegold_sub" = "Emas Mawar · Elegan";
+"theme_preset_emerald_sub" = "Zamrud · Mulia";
+"theme_preset_midnight_sub" = "Biru Tengah Malam · Dalam";
+"theme_preset_candy_sub" = "Merah Muda Permen · Manis";
+"theme_preset_paper_sub" = "Krem Kertas · Membaca";
 
 "sound_settings" = "Opsi suara";
 
 "sound_tab_switch" = "Suara ganti tab";
 
 "font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
+"font_settings" = "Font";
+"font_global_title" = "Font Global";
 "font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font_sample_long" = "Tipografi, ritme, dan kejernihan.";
+"font_sample_secondary" = "Muharjo seorang xenofobia universal yang takut pada warga jazirah, contohnya Qatar. 0123";
+"font_hint" = "Font global berlaku untuk teks di seluruh aplikasi. Ikon dan kode tetap tidak berubah. Beberapa font disertakan dalam aplikasi; font sistem yang hilang akan diganti dengan font serupa yang disertakan.";
+"font_system" = "Bawaan Sistem";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Pengganti";
+
+"settings_tagline" = "Personalisasi aplikasi Anda";
+"section_tabbar" = "Bilah Tab";
+"section_sound" = "Suara";
+"about" = "Tentang";
+"sound_preview" = "Dengarkan";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Palet";
 
 "sound_mode" = "Mode suara";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Warna HDR";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "Layar atau mode render saat ini tidak mendukung HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Memungkinkan cahaya latar dan sorotan melebihi putih normal di layar HDR; intensitasnya dapat disesuaikan.";
+"hdr_color_unavailable" = "Layar ini tidak mendukung HDR";
+"hdr_color_requires_ios26" = "Sorotan HDR memerlukan iOS 26 atau yang lebih baru.";
 
 "system_font" = "Font Sistem";
+
+"perf_diagnostics_title" = "Diagnostik Performa";
+"perf_diagnostics_hint" = "Hang, pengecualian CPU, dan pengecualian penulisan disk yang dilaporkan MetricKit di perangkat ini, beserta call stack yang ditangkap saat itu";
+"perf_diagnostics_empty" = "Belum ada catatan diagnostik";
+"perf_diagnostics_export" = "Ekspor";
+"perf_diagnostics_clear" = "Hapus";
+"perf_diagnostics_duration" = "Durasi";
+"perf_diagnostics_cpu" = "Waktu CPU";
+"perf_diagnostics_sampled" = "Waktu Pengambilan Sampel";

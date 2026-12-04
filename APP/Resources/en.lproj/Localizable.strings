@@ -128,6 +128,8 @@
 "download_waiting" = "Waiting";
 "download_waiting_sample" = "Collecting speed samples";
 "chart_hud_detail" = "Remaining %@ · Elapsed %@";
+
+"kline_hud_title" = "Avg %1$@  Peak %2$@";
 "download_connections" = "Max Connections per Task";
 "download_connections_hint" = "Adjustable from 1 to 64. Real concurrency is limited by file size and server range support, with at least 2 MB per segment.";
 "download_connections_effective" = "%@ · about %d connections in use (2 MB per segment minimum)";
@@ -228,6 +230,9 @@
 "please_login_first" = "Please sign in first to download apps";
 "loading_versions" = "Loading version history...";
 "load_failed" = "Load Failed";
+
+"web_load_failed" = "Failed to load the page: %@";
+"web_cannot_connect" = "Cannot connect to the server: %@";
 "x_versions" = "%@ Versions";
 
 "current" = "Current";
@@ -511,6 +516,8 @@
 "dc_err_no_binary" = "No executable found in the package";
 "dc_err_copy" = "Write failed: %@";
 
+"dc_err_workdir" = "Could not create the decryption working directory. Check that the App Group container is writable";
+
 
 "dc_pending_hint" = "Scanned: encrypted. Tap Decrypt to start.";
 "dc_done_detail" = "%d binaries decrypted, %d failed";
@@ -539,10 +546,19 @@
 "detail_section_signing" = "Signing & Entitlements";
 "detail_section_components" = "Components";
 "detail_section_libraries" = "Linked Libraries";
+"detail_kind_main" = "Main";
+"detail_kind_appex" = "Extension";
+"detail_kind_framework" = "Framework";
+"detail_kind_watch" = "Watch app";
+"detail_kind_bundle" = "Bundle";
+"detail_main_bundle" = "Main bundle";
+"detail_ipa_size" = "IPA size";
+"detail_err_missing" = "The file no longer exists. It may have been deleted.";
+"detail_scanning" = "Analyzing binaries %d/%d";
 "dc_err_cancelled" = "Decryption cancelled";
 "dc_cancel" = "Cancel";
 "dc_share_decrypted" = "Share decrypted package";
-"purchased" = "Purchase History";
+"purchased" = "Purchased";
 "dc_group_wildcard" = "App ID is a wildcard (TEAMID.*); wildcard App IDs cannot carry App Groups";
 "dc_group_none" = "No App Group in the signature";
 "dc_group_notgranted" = "App Group is declared but no container was granted";
@@ -1075,6 +1091,8 @@
 "check_updates" = "Check for Updates";
 "update_latest" = "Up to date";
 "update_failed" = "Check failed, tap to retry";
+
+"update_rate_limited" = "GitHub API access is restricted (HTTP %d). Please try again later.";
 "update_title" = "Update Available";
 "update_current_version" = "Current version %@";
 "update_changelog" = "What's New";
@@ -1092,6 +1110,15 @@
 "update_preparing_hint" = "Reading the package directory to work out which parts need downloading.";
 "update_downloaded" = "Saved %@ (Files / APP / Updates)";
 "update_install_failed" = "Update failed: %@";
+
+"inc_err_base_unavailable" = "The previous local package is unavailable";
+"inc_err_archive_invalid" = "The package structure could not be parsed";
+"inc_err_range_unsupported" = "The server does not support range requests";
+"inc_err_data_incomplete" = "The incremental data is incomplete";
+"inc_err_verify_failed" = "The merged package failed verification";
+"inc_err_pack_unsupported" = "This package structure does not support incremental packaging";
+"inc_err_pack_empty" = "The package is empty";
+"inc_err_pack_io" = "The package could not be written";
 "dc_reason_eperm" = "This build has no decryption permission: re-sign the app with a developer certificate that carries dynamic-codesigning";
 "dc_reason_pages" = "The kernel refused every page (mremap returned 0 but all pages failed) — usually the same signing permission problem";
 "dc_reason_unchanged" = "The content did not change after decryption: this binary may already be decrypted or malformed";
@@ -1100,7 +1127,7 @@
 "dc_failed_title" = "Decryption failed";
 "dc_reason_ticket" = "This build has decryption permission, but the FairPlay ticket in this IPA does not match this device — usually because it was downloaded with a different Apple ID. Re-download it with the account signed in on this device";
 "dc_err_tf_no_sinf" = "This TestFlight package has no SC_Info/sinf ticket, so it cannot be decrypted. Sign in on the TestFlight page and download it again with the same Apple ID";
-"dc_reason_enomem" = "The kernel refused to create the decryption mapping (ENOMEM): the ticket may be damaged or the file was repacked";
+"dc_reason_enomem" = "The kernel refused to create the decryption mapping (ENOMEM): fairplayd cannot read the FairPlay ticket at this location, or the ticket does not match this device. Make sure this app is signed with a valid App Group and that the IPA was downloaded from the App Store with the Apple ID signed in on this device";
 "dc_err_no_entitlement" = "This build lacks the dynamic-codesigning entitlement, so the kernel will not perform FairPlay decryption. Re-sign the app with a developer certificate that carries it (free certificates and some signing services do not).";
 
 
@@ -1199,6 +1226,17 @@
 "testflight_sign_to_install" = "TestFlight IPA requires signing before installation. Select a certificate and profile.";
 "testflight_sign_required_title" = "Signing Required";
 "sign_now" = "Go to Sign";
+
+"tf_err_http_rejected" = "Session rejected (the signature header or session ID does not match what Apple expects)";
+"tf_err_http_rate_limited" = "Too many requests, rate limited";
+"tf_err_http_server_error" = "The service is temporarily unavailable";
+"tf_err_http_rejected_generic" = "Request rejected";
+"tf_err_unparsable" = "The response could not be parsed: %@";
+"tf_err_no_account" = "Sign in with your Apple ID under Account first. TestFlight reuses that session";
+"tf_err_app_unavailable" = "%@ has expired or is unavailable on TestFlight and cannot be downloaded";
+"tf_err_no_build" = "No %@ build is available";
+"tf_err_network_lost" = "Connection interrupted. Please try again later";
+"tf_err_invariant" = "Invariant %1$@: expected %2$@, got %3$@";
 "live_island" = "Dynamic Island";
 "live_island_desc" = "Show task progress and background status in the Dynamic Island";
 "live_island_download" = "Downloads";
@@ -1208,6 +1246,13 @@
 "live_island_app" = "App in background";
 "island_app_phase" = "Running in background";
 "island_app_tap_to_open" = "Tap the island to return";
+
+"widget_quick_launch_name" = "Quick Launch";
+"widget_quick_launch_desc" = "Jump straight into downloads, signing, decrypting and search";
+"widget_storage_desc" = "Free space and usage on this device";
+"widget_storage_available" = "Available";
+"widget_storage_used" = "Used %d%%";
+"widget_entries_unit" = "items";
 
 // Source Code Browser
 "source_browser" = "Source Code";
@@ -1389,3 +1434,12 @@
 "hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
 
 "system_font" = "System Fonts";
+
+"perf_diagnostics_title" = "Performance Diagnostics";
+"perf_diagnostics_hint" = "Hangs, CPU exceptions and disk write exceptions reported by MetricKit on this device, with the call stacks captured at the time";
+"perf_diagnostics_empty" = "No diagnostic records yet";
+"perf_diagnostics_export" = "Export";
+"perf_diagnostics_clear" = "Clear";
+"perf_diagnostics_duration" = "Duration";
+"perf_diagnostics_cpu" = "CPU Time";
+"perf_diagnostics_sampled" = "Sampled Time";

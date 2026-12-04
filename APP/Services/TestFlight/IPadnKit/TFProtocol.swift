@@ -310,27 +310,27 @@ public enum TFError: LocalizedError {
         case let .http(status, path, body):
             let hint: String
             switch status {
-            case 401, 403: hint = "会话被拒绝（签名头或会话 ID 与 Apple 预期不一致）"
-            case 429: hint = "请求过于频繁，被限流"
-            case 500...599: hint = "服务端暂时不可用"
-            default: hint = "请求被拒绝"
+            case 401, 403: hint = "tf_err_http_rejected".localized
+            case 429: hint = "tf_err_http_rate_limited".localized
+            case 500...599: hint = "tf_err_http_server_error".localized
+            default: hint = "tf_err_http_rejected_generic".localized
             }
             let excerpt = body.isEmpty ? "" : " · " + String(body.prefix(120))
             return "\(hint) [\(status) \(path)]\(excerpt)"
         case let .malformed(what):
-            return "返回内容无法解析：\(what)"
+            return "tf_err_unparsable".localized(what)
         case .noAccount:
-            return "请先在「账号」里登录 Apple 账号，TestFlight 会复用它"
+            return "tf_err_no_account".localized
         case let .appUnavailable(name):
-            return "\(name) 在 TestFlight 上已失效或不可用，无法下载"
+            return "tf_err_app_unavailable".localized(name)
         case let .noBuild(platform):
-            return "没有可用的 \(platform) build"
+            return "tf_err_no_build".localized(platform)
         case .cancelled:
-            return "已取消"
+            return "download_cancelled".localized
         case .networkLost:
-            return "网络中断，请稍后重试"
+            return "tf_err_network_lost".localized
         case let .invariant(item, expected, actual):
-            return "不变量 " + item + "：期望 " + expected + "，实际 " + actual
+            return "tf_err_invariant".localized(item, expected, actual)
         }
     }
 }

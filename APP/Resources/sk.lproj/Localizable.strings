@@ -117,6 +117,8 @@
 "download_waiting" = "Čaká sa";
 "download_waiting_sample" = "Zhromažďujú sa vzorky rýchlosti";
 "chart_hud_detail" = "Zostáva %@ · Uplynutý čas %@";
+
+"kline_hud_title" = "Priem. %1$@  Max %2$@";
 "download_connections" = "Max. pripojení na úlohu";
 "download_connections_hint" = "Nastaviteľné od 1 do 64. Skutočná súbežnosť je obmedzená veľkosťou súboru a podporou rozsahov serverom, najmenej 2 MB na segment.";
 "download_connections_effective" = "%@ · používa sa približne %d pripojení (minimálne 2 MB na segment)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Prihláste sa najskôr, aby ste mohli sťahovať aplikácie";
 "loading_versions" = "Načítavanie histórie verzií...";
 "load_failed" = "Načítanie zlyhalo";
+
+"web_load_failed" = "Stránku sa nepodarilo načítať: %@";
+"web_cannot_connect" = "Nedá sa pripojiť k serveru: %@";
 "x_versions" = "%@ verzií";
 
 "current" = "Aktuálny";
@@ -309,7 +314,7 @@
 "hide_password" = "Skryť heslo";
 "show_password" = "Zobraziť heslo";
 "two_factor_code_intro" = "Skontrolujte dôveryhodné zariadenie Apple alebo SMS a zadajte 6-miestny overovací kód nižšie.";
-"tab_purchased" = "Zakúpené";
+"tab_purchased" = "História nákupov";
 "purchased_search_placeholder" = "Hľadať zakúpené aplikácie";
 "purchased_syncing" = "Synchronizácia nákupov…";
 "purchased_empty" = "Zatiaľ žiadne nákupy";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "Rozbalenie zlyhalo; balík môže byť nekompletný";
 "dc_err_no_binary" = "V balíku sa nenašiel spustiteľný súbor";
 "dc_err_copy" = "Zápis zlyhal: %@";
+
+"dc_err_workdir" = "Pracovný adresár na dešifrovanie sa nepodarilo vytvoriť. Skontrolujte, či je kontajner App Group zapisovateľný";
 "dc_pending_hint" = "Naskenované: zašifrované. Ťuknutím na Dešifrovať spustíte.";
 "dc_done_detail" = "Dešifrovaných %d binárnych súborov, %d zlyhalo";
 "dc_err_no_appgroup" = "Táto aplikácia nemá entitlement App Group, takže dešifrovanie nie je k dispozícii. Podpíšte ju vrátane application-groups.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Podpisovanie a entitlements";
 "detail_section_components" = "Komponenty";
 "detail_section_libraries" = "Prepojené knižnice";
+"detail_kind_main" = "Hlavná aplikácia";
+"detail_kind_appex" = "Rozšírenie";
+"detail_kind_framework" = "Framework";
+"detail_kind_watch" = "Aplikácia pre Watch";
+"detail_kind_bundle" = "Balík";
+"detail_main_bundle" = "Hlavný balík";
+"detail_ipa_size" = "Veľkosť IPA";
+"detail_err_missing" = "Súbor už neexistuje. Mohol byť vymazaný.";
+"detail_scanning" = "Analýza binárnych súborov %d/%d";
 "dc_err_cancelled" = "Dešifrovanie zrušené";
 "dc_cancel" = "Zrušiť";
 "dc_share_decrypted" = "Zdieľať dešifrovaný balík";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Vyberte priečinok .framework.";
 "sign_err_inject" = "Injekcia zlyhala: %@";
 "sign_identity_section" = "Certifikát a profil";
-"sign_identity_import" = "Importovať certifikát alebo profil";
-"sign_identity_import_hint" = "Certifikát a profil z rovnakého Teamu sa spárujú automaticky.";
-"sign_identity_import_cert_hint" = "Importujte certifikát .p12 vrátane hesla.";
-"sign_identity_import_profile_hint" = "Importujte súbor .mobileprovision.";
+"sign_identity_import" = "Importovať certifikát a profil";
+"sign_identity_import_hint" = "Naraz vyberte súbory .p12 a .mobileprovision, aby sa importovali spolu.";
+"sign_identity_import_cert_hint" = "Vyberte súbor .p12 (môžete vybrať aj profil) a potom zadajte jeho heslo.";
+"sign_identity_import_profile_hint" = "Vyberte súbor .mobileprovision (môžete vybrať aj certifikát) – importuje sa hneď.";
 "sign_identity_paired" = "Spárované · %@";
 "sign_identity_waiting" = "Čakanie na párovanie";
 "sign_identity_mismatch" = "Nezhoda Teamu · %@";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "Certifikáty";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "App ID so zástupným znakom";
 "sign_cert_detail_profile_type_exact" = "Presné App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Bez obmedzenia zariadení (enterprise)";
 "sign_cert_detail_profile_devices_value" = "Počet zariadení: %d";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Profil zodpovedá";
 "sign_target_coverage_wildcard" = "Wildcard profil";
 "sign_target_coverage_missing" = "Žiadny zodpovedajúci profil";
-"sign_target_profile_warning" = "Rozšírenia %@ nemajú použiteľný nezávislý profil a budú podpísané hlavným profilom; inštalácia môže zlyhať. Importujte zodpovedajúci profil rozšírenia alebo rozšírenia odstráňte.";
+"sign_target_profile_warning" = "Rozšírenia %@ nemajú zodpovedajúci provisioning profil a budú podpísané hlavným profilom; inštalácia môže zlyhať. Zapnite „Odstrániť nepokryté rozšírenia“ alebo pre ne importujte zodpovedajúci profil.";
 "sign_injection_builtin" = "VSTAVANÉ";
 "sign_ipa_encrypted" = "Hlavný spustiteľný súbor tohto IPA je stále zašifrovaný (FairPlay). Opätovné podpísanie nespôsobí jeho spustenie. Použite dešifrovaný IPA.";
 "sign_ipa_encrypted_tag" = "Šifrované";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Zodpovedá";
 "sign_preflight_partial" = "Čiastočné";
 "sign_preflight_extensions_missing" = "Počet rozšírení nepokrytých aktuálnym profilom: %d. Použite wildcard profil alebo odstráňte všetky rozšírenia.";
-"sign_install_self_title" = "Tento balík nemožno nainštalovať";
+"sign_install_self_title" = "Prepísať túto aplikáciu";
 "sign_self_bundle_warning" = "Podpísaný Bundle ID je rovnaký ako tejto aplikácie. Inštalácia je zablokovaná, aby sa chránil nástroj na podpisovanie; namiesto toho IPA zdieľajte.";
 "sign_result_title" = "Podpisovanie dokončené";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Žiadne z importovaných entitlements v tomto profile neexistuje.";
 "sign_ent_export_failed" = "Export zlyhal";
 "sign_ent_export_empty" = "Nie sú vybrané žiadne entitlements na export.";
-"sign_use_target_profiles" = "Použiť zodpovedajúce profily rozšírení";
-"sign_use_target_profiles_hint" = "Podpíšte každé rozšírenie vlastným zodpovedajúcim profilom podľa Bundle ID. Aktuálne zodpovedajúcich cieľov: %d; nezodpovedajúce rozšírenia použijú hlavný profil.";
+"sign_use_target_profiles" = "Automaticky priradiť profily rozšírení";
+"sign_use_target_profiles_hint" = "Každému rozšíreniu automaticky priradí profil zodpovedajúci Bundle ID. Manuálne voľby v „Certifikátoch a profiloch rozšírení“ zostávajú v platnosti, aj keď je táto možnosť vypnutá. Aktuálne priradené ciele: %d.";
 "sign_audit_per_target" = "NA CIEĽ";
 "sign_audit_using_independent" = "Nezávislý profil: %@";
 "sign_audit_using_main" = "Hlavný profil: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "Skrytý trezor sa nepodarilo odomknúť.";
 "sign_history_hidden_auth_reason" = "Odomknúť skryté podpisové záznamy";
 "dl_transfer_left" = "Zostáva %@";
-"sign_profile_fallback_warning" = "App ID profilu je %@, čo nepokrýva tento IPA. Podpisovanie bude pokračovať s vybraným profilom; inštalácia môže byť odmietnutá, ak profil nemožno použiť.";
+"sign_profile_fallback_warning" = "Profil autorizuje iba App ID %@. Podpísanie pôvodným Bundle ID spôsobí nezhodu application-identifier s aplikáciou, takže iOS inštaláciu odmietne. Podpísať stále môžete, ale odporúčame prepnúť na dané App ID alebo importovať profil so zástupným znakom (*).";
 "sign_use_profile_id" = "Použiť App ID profilu: %@ (nahradí všetky aplikácie s rovnakým ID v tomto zariadení a odstráni rozšírenia bez zodpovedajúceho profilu)";
 "sign_team_mismatch_warning" = "Certifikát a profil patria k rôznym teamom. Podpisovanie bude skúsené, ale inštalácia pravdepodobne zlyhá; vyberte certifikát a profil z rovnakého teamu.";
 "sign_import_wrong_type" = "Vyberte súbor .ipa alebo .zip.";
 "sign_target_control_center" = "Centrum ovládania";
 "sign_remove_uncovered_extensions" = "Odstrániť nepokryté rozšírenia";
-"sign_remove_uncovered_extensions_hint" = "NE, widgety, centrum ovládania a ďalšie rozšírenia bez zodpovedajúceho profilu sa odstránia automaticky, aby sa hlavná aplikácia mohla nainštalovať. Na ich zachovanie importujte ich profily.";
+"sign_remove_uncovered_extensions_hint" = "Rozšírenia bez profilu, ktorý ich pokrýva, sa odstránia. Túto voľbu nechajte vypnutú, ak ich chcete zachovať; ak inštalácia zlyhá, skontrolujte profily rozšírení.";
 "sign_self_injection_warning" = "Podpisujete samotný nástroj na podpisovanie. Vstavaný 内购破解.dylib nebude vložený; jeho vloženie môže rozbít výbery súborov a ďalšie systémové integrácie.";
 
 "download_processing" = "Spracúva sa…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Skontrolovať aktualizácie";
 "update_latest" = "Aktuálne";
 "update_failed" = "Kontrola zlyhala, klepnite pre opakovanie";
+
+"update_rate_limited" = "Prístup k API GitHubu je obmedzený (HTTP %d). Skúste to prosím neskôr.";
 "update_title" = "K dispozícii je aktualizácia";
 "update_current_version" = "Aktuálna verzia %@";
 "update_changelog" = "Novinky";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "Číta sa adresár balíka, aby sa zistilo, ktoré časti je potrebné stiahnuť.";
 "update_downloaded" = "Uložené %@ (Súbory / APP / Updates)";
 "update_install_failed" = "Aktualizácia zlyhala: %@";
+
+"inc_err_base_unavailable" = "Predchádzajúci lokálny balík nie je dostupný";
+"inc_err_archive_invalid" = "Štruktúru balíka sa nepodarilo spracovať";
+"inc_err_range_unsupported" = "Server nepodporuje požiadavky na rozsah";
+"inc_err_data_incomplete" = "Prírastkové údaje sú neúplné";
+"inc_err_verify_failed" = "Overenie zlúčeného balíka zlyhalo";
+"inc_err_pack_unsupported" = "Táto štruktúra balíka nepodporuje prírastkové balenie";
+"inc_err_pack_empty" = "Balík je prázdny";
+"inc_err_pack_io" = "Balík sa nepodarilo zapísať";
 "dc_reason_eperm" = "Toto zostavenie nemá oprávnenie na dešifrovanie: podpíšte aplikáciu znova vývojárskym certifikátom s dynamic-codesigning";
 "dc_reason_pages" = "Jadro odmietlo každú stránku (mremap vrátil 0, ale všetky stránky zlyhali) — zvyčajne rovnaký problém s oprávnením podpisu";
 "dc_reason_unchanged" = "Obsah sa po dešifrovaní nezmenil: táto binárka už môže byť dešifrovaná alebo poškodená";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "Dešifrovanie zlyhalo";
 "dc_reason_ticket" = "Toto zostavenie má oprávnenie na dešifrovanie, ale lístok FairPlay v tomto IPA nezodpovedá tomuto zariadeniu — zvyčajne bol stiahnutý s iným Apple ID. Stiahnite ho znova s účtom prihláseným na tomto zariadení";
 "dc_err_tf_no_sinf" = "Tento balík TestFlight nemá lístok SC_Info/sinf, a preto ho nie je možné dešifrovať. Prihláste sa na stránke TestFlight a stiahnite ho znova s rovnakým Apple ID";
-"dc_reason_enomem" = "Jadro odmietlo vytvoriť mapovanie dešifrovania (ENOMEM): lístok môže byť poškodený alebo bol súbor znova zabalený";
+"dc_reason_enomem" = "Jadro odmietlo vytvoriť mapovanie na dešifrovanie (ENOMEM): fairplayd nemôže v tomto umiestnení prečítať lístok FairPlay, alebo lístok nezodpovedá tomuto zariadeniu. Overte, že je táto aplikácia podpísaná s platnou App Group a že súbor IPA bol stiahnutý z App Store pod Apple ID prihláseným v tomto zariadení";
 "dc_err_no_entitlement" = "Tomuto zostaveniu chýba oprávnenie dynamic-codesigning, takže jadro nevykoná dešifrovanie FairPlay. Podpíšte aplikáciu znova vývojárskym certifikátom, ktorý ho obsahuje (bezplatné certifikáty a niektoré podpisové služby ho nemajú).";
 "sign_extension_ids" = "Bundle ID rozšírení";
 "sign_extension_credentials" = "Certifikáty a profily rozšírení";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Vyžaduje sa podpis";
 "sign_now" = "Prejsť na podpis";
 
+"tf_err_http_rejected" = "Relácia zamietnutá (hlavička podpisu alebo ID relácie nezodpovedá tomu, čo očakáva Apple)";
+"tf_err_http_rate_limited" = "Príliš veľa požiadaviek, limit dosiahnutý";
+"tf_err_http_server_error" = "Služba je dočasne nedostupná";
+"tf_err_http_rejected_generic" = "Požiadavka zamietnutá";
+"tf_err_unparsable" = "Odpoveď sa nepodarilo spracovať: %@";
+"tf_err_no_account" = "Najprv sa prihláste pomocou Apple ID v sekcii „Účet“. TestFlight túto reláciu znova použije";
+"tf_err_app_unavailable" = "%@ vypršala alebo nie je v TestFlighte dostupná a nie je možné ju stiahnuť";
+"tf_err_no_build" = "Nie je dostupné žiadne zostavenie pre %@";
+"tf_err_network_lost" = "Pripojenie prerušené. Skúste to prosím neskôr";
+"tf_err_invariant" = "Invariant %1$@: očakávané %2$@, skutočné %3$@";
+
 "testflight_history_limit" = "TestFlight zobrazuje testerom iba aktuálne aktívne zostavenie; vypršané zostavenia nie je možné získať. Tento zoznam = aktívne zostavenia pre každú platformu + zostavenia stiahnuté v tomto zariadení a rastie s každým ďalším stiahnutím.";
 "testflight_region" = "Región";
 "testflight_region_auto" = "Región účtu";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "Aplikácia na pozadí";
 "island_app_phase" = "Beží na pozadí";
 "island_app_tap_to_open" = "Klepnutím na Dynamic Island sa vrátite";
+
+"widget_quick_launch_name" = "Rýchle spustenie";
+"widget_quick_launch_desc" = "Rovno prejdite do sťahovania, podpisovania, dešifrovania a vyhľadávania";
+"widget_storage_desc" = "Voľné miesto a využitie na tomto zariadení";
+"widget_storage_available" = "Dostupné";
+"widget_storage_used" = "Použité %d%%";
+"widget_entries_unit" = "položiek";
 
 // Source Code Browser
 "source_browser" = "Zdrojový kód";
@@ -1268,94 +1313,103 @@
 "theme_preset_dracula" = "Dracula";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Tmavý materiál";
+"theme_preset_shaded_purple" = "Tieňovaná fialová";
+"theme_preset_black_hole" = "Čierna diera";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
+"theme_preset_ocean" = "Oceán";
+"theme_preset_sunset" = "Západ slnka";
+"theme_preset_forest" = "Les";
 "theme_preset_sakura" = "Sakura";
 "theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
+"theme_preset_coffee" = "Káva";
+"theme_preset_mint" = "Mäta";
 "theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
+"theme_preset_graphite" = "Grafit";
 "theme_preset_neon" = "Neon";
 "theme_preset_vaporwave" = "Vaporwave";
 "theme_preset_retro" = "Retro";
 "theme_preset_matrix" = "Matrix";
-"theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_lava" = "Láva";
+"theme_preset_ice" = "Ľad";
+"theme_preset_lavender" = "Levanduľa";
+"theme_preset_rose_gold" = "Ružové zlato";
+"theme_preset_emerald" = "Smaragd";
+"theme_preset_midnight" = "Polnoc";
+"theme_preset_candy" = "Sladkosti";
+"theme_preset_paper" = "Papier";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Sklenené povrchy";
+"theme_group_classic" = "Klasické palety";
+"theme_group_colorful" = "Farebné motívy";
+"theme_expand_more" = "Zobraziť ďalších %d";
+"theme_collapse_all" = "Zobraziť menej";
+"theme_preset_glass_frosted_sub" = "Matovaná · mäkká";
+"theme_preset_glass_glossy_sub" = "Zrkadlový lesk · svetlý okraj";
+"theme_preset_glass_water_sub" = "Priehľadné vodné sklo · mäkký okraj";
+"theme_preset_glass_clear_sub" = "Čisto priehľadná · bez odtieňa";
+"theme_preset_catppuccin_macchiato_sub" = "Mäkko teplá · nízky kontrast";
+"theme_preset_catppuccin_mocha_sub" = "Silná káva · pokojná";
+"theme_preset_nord_sub" = "Chladná modrošedá · severská";
+"theme_preset_dracula_sub" = "Tmavofialová · klasická";
+"theme_preset_solarized_sub" = "Vintage papier · šetrný očiam";
+"theme_preset_github_sub" = "Minimálny mono · pre vývojárov";
+"theme_preset_material_sub" = "Hlboká fialová · vrstvená";
+"theme_preset_shaded_purple_sub" = "Fialová hmla · snová";
+"theme_preset_amoled_sub" = "Čistá čierna · úspora energie";
+"theme_preset_chrome_sub" = "Google modrá · čistá";
+"theme_preset_ocean_sub" = "Hlboký oceán · svieži";
+"theme_preset_sunset_sub" = "Teplý západ slnka · útulný";
+"theme_preset_forest_sub" = "Lesná zelená · prírodná";
+"theme_preset_sakura_sub" = "Ružový kvet · nežný";
+"theme_preset_cyber_sub" = "Kyberfialová · futuristická";
+"theme_preset_coffee_sub" = "Kávová hnedá · jemná";
+"theme_preset_mint_sub" = "Mätová zelená · svieža";
+"theme_preset_aurora_sub" = "Aurorová azúrová · snová";
+"theme_preset_graphite_sub" = "Grafitová šedá · neutrálna";
+"theme_preset_neon_sub" = "Neónová fialová · žiariaca";
+"theme_preset_vaporwave_sub" = "Vaporwave · retrofuturizmus";
+"theme_preset_retro_sub" = "Retro oranžová · nostalgická";
+"theme_preset_matrix_sub" = "Matrixová zelená · hacker";
+"theme_preset_lava_sub" = "Lávová červená · intenzívna";
+"theme_preset_ice_sub" = "Ľadová modrá · osviežujúca";
+"theme_preset_lavender_sub" = "Levanduľa · jemná";
+"theme_preset_rosegold_sub" = "Ružové zlato · elegantné";
+"theme_preset_emerald_sub" = "Smaragd · ušľachtilá";
+"theme_preset_midnight_sub" = "Polnočná modrá · hlboká";
+"theme_preset_candy_sub" = "Bonbónová ružová · sladká";
+"theme_preset_paper_sub" = "Papierový béž · na čítanie";
 
 "sound_settings" = "Možnosti zvuku";
 
 "sound_tab_switch" = "Zvuk prepnutia karty";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
+"font" = "Písmo";
+"font_settings" = "Písma";
+"font_global_title" = "Globálne písmo";
 "font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font_sample_long" = "Typografia, rytmus a zrozumiteľnosť.";
+"font_sample_secondary" = "Kŕdeľ ďatľov učí koňa žrať kôru. 0123";
+"font_hint" = "Globálne písmo platí pre text v celej aplikácii. Ikony a kód zostávajú bez zmeny. Niektoré písma sú súčasťou aplikácie; chýbajúce systémové písma sa nahradia priloženým ekvivalentom.";
+"font_system" = "Systémové predvolené";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Náhrada";
+
+"settings_tagline" = "Prispôsobte si aplikáciu";
+"section_tabbar" = "Panel kariet";
+"section_sound" = "Zvuk";
+"about" = "O aplikácii";
+"sound_preview" = "Prehrať";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Paleta";
 
 "sound_mode" = "Režim zvuku";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Farba HDR";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "Aktuálny displej alebo režim vykresľovania nepodporuje HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Umožňuje, aby žiara pozadia a odlesky na HDR displejoch prekročili bežnú bielu; sila je nastaviteľná.";
+"hdr_color_unavailable" = "Tento displej nepodporuje HDR";
+"hdr_color_requires_ios26" = "Odlesk HDR vyžaduje iOS 26 alebo novší.";
 
 "system_font" = "Systémové písma";
+
+"perf_diagnostics_title" = "Diagnostika výkonu";
+"perf_diagnostics_hint" = "Zaseknutia, výnimky procesora a výnimky pri zápise na disk nahlásené MetricKitom v tomto zariadení, vrátane vtedy zachytených zásobníkov volaní";
+"perf_diagnostics_empty" = "Zatiaľ žiadne diagnostické záznamy";
+"perf_diagnostics_export" = "Exportovať";
+"perf_diagnostics_clear" = "Vymazať";
+"perf_diagnostics_duration" = "Trvanie";
+"perf_diagnostics_cpu" = "Čas procesora";
+"perf_diagnostics_sampled" = "Vzorkovaný čas";

@@ -117,6 +117,8 @@
 "download_waiting" = "Venter";
 "download_waiting_sample" = "Samler hastighetsprøver";
 "chart_hud_detail" = "Gjenstår %@ · Brukt tid %@";
+
+"kline_hud_title" = "Snitt %1$@  Topp %2$@";
 "download_connections" = "Maks. tilkoblinger per oppgave";
 "download_connections_hint" = "Justerbart fra 1 til 64. Faktisk samtidighet begrenses av filstørrelsen og serverens støtte for intervaller, med minst 2 MB per segment.";
 "download_connections_effective" = "%@ · omtrent %d tilkoblinger i bruk (minst 2 MB per segment)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Logg inn først for å laste ned apper";
 "loading_versions" = "Laster versjonshistorikk...";
 "load_failed" = "Nedlasting mislyktes";
+
+"web_load_failed" = "Siden kunne ikke lastes inn: %@";
+"web_cannot_connect" = "Kan ikke koble til serveren: %@";
 "x_versions" = "%@ versjoner";
 
 "current" = "Gjeldende";
@@ -309,7 +314,7 @@
 "hide_password" = "Skjul passord";
 "show_password" = "Vis passord";
 "two_factor_code_intro" = "Sjekk den betrodde Apple-enheten din eller SMS og angi den 6-sifrede verifikasjonskoden nedenfor.";
-"tab_purchased" = "Kjøpt";
+"tab_purchased" = "Kjøpshistorikk";
 "purchased_search_placeholder" = "Søk i kjøpte apper";
 "purchased_syncing" = "Synkroniserer kjøp…";
 "purchased_empty" = "Ingen kjøp ennå";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "Utpakking mislyktes; pakken kan være ufullstendig";
 "dc_err_no_binary" = "Ingen kjørbar fil funnet i pakken";
 "dc_err_copy" = "Skriving mislyktes: %@";
+
+"dc_err_workdir" = "Kunne ikke opprette arbeidsmappen for dekryptering. Kontroller at containeren til App Group er skrivbar";
 "dc_pending_hint" = "Skannet: kryptert. Trykk på Dekrypter for å starte.";
 "dc_done_detail" = "%d binærfiler dekryptert, %d mislyktes";
 "dc_err_no_appgroup" = "Appen har ingen App Group-entitlement, så dekryptering er ikke tilgjengelig. Signer den med application-groups inkludert.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Signering & entitlements";
 "detail_section_components" = "Komponenter";
 "detail_section_libraries" = "Koblede biblioteker";
+"detail_kind_main" = "Hovedapp";
+"detail_kind_appex" = "Utvidelse";
+"detail_kind_framework" = "Rammeverk";
+"detail_kind_watch" = "Watch-app";
+"detail_kind_bundle" = "Pakke";
+"detail_main_bundle" = "Hovedpakke";
+"detail_ipa_size" = "IPA-størrelse";
+"detail_err_missing" = "Filen finnes ikke lenger. Den kan ha blitt slettet.";
+"detail_scanning" = "Analyserer binærfiler %d/%d";
 "dc_err_cancelled" = "Dekryptering avbrutt";
 "dc_cancel" = "Avbryt";
 "dc_share_decrypted" = "Del dekryptert pakke";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Velg en .framework-mappe.";
 "sign_err_inject" = "Injisering mislyktes: %@";
 "sign_identity_section" = "Sertifikat & profil";
-"sign_identity_import" = "Importer sertifikat eller profil";
-"sign_identity_import_hint" = "Et sertifikat og en profil fra samme team pares automatisk.";
-"sign_identity_import_cert_hint" = "Importer et .p12-sertifikat med passordet.";
-"sign_identity_import_profile_hint" = "Importer en .mobileprovision-fil.";
+"sign_identity_import" = "Importer sertifikat og profil";
+"sign_identity_import_hint" = "Velg både .p12- og .mobileprovision-filen samtidig for å importere dem sammen.";
+"sign_identity_import_cert_hint" = "Velg en .p12-fil (du kan også velge profilen), og skriv deretter inn passordet.";
+"sign_identity_import_profile_hint" = "Velg en .mobileprovision-fil (du kan også velge sertifikatet) – den importeres med en gang.";
 "sign_identity_paired" = "Paret · %@";
 "sign_identity_waiting" = "Venter på parring";
 "sign_identity_mismatch" = "Team samsvarer ikke · %@";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "Sertifikater";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "App ID med jokertegn";
 "sign_cert_detail_profile_type_exact" = "Eksakt App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Ingen enhetsgrense (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d enheter";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Profil matchet";
 "sign_target_coverage_wildcard" = "Wildcard-profil";
 "sign_target_coverage_missing" = "Ingen samsvarende profil";
-"sign_target_profile_warning" = "Utvidelser %@ har ingen brukbar uavhengig profil og signeres med hovedprofilen; installasjon kan mislykkes. Importer en samsvarende utvidelsesprofil eller fjern utvidelsene.";
+"sign_target_profile_warning" = "Utvidelsene %@ har ingen samsvarende provisioneringsprofil og signeres med hovedprofilen; installasjonen kan mislykkes. Slå på «Fjern udekkede utvidelser», eller importer en samsvarende profil for dem.";
 "sign_injection_builtin" = "INNEBYGD";
 "sign_ipa_encrypted" = "Denne IPA-ens kjørbare hovedfil er fortsatt kryptert (FairPlay). Å signere på nytt gjør den ikke startbar. Bruk en dekryptert IPA.";
 "sign_ipa_encrypted_tag" = "Kryptert";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Matchet";
 "sign_preflight_partial" = "Delvis";
 "sign_preflight_extensions_missing" = "%d utvidelse(r) dekkes ikke av den gjeldende profilen. Bruk en wildcard-profil eller fjern alle utvidelser.";
-"sign_install_self_title" = "Kan ikke installere denne pakken";
+"sign_install_self_title" = "Skriv over denne appen";
 "sign_self_bundle_warning" = "Den signerte Bundle ID-en er lik appen. Installasjon blokkeres for å beskytte signeringsverktøyet; del IPA-en i stedet.";
 "sign_result_title" = "Signeringen er fullført";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Ingen av de importerte entitlements finnes i denne profilen.";
 "sign_ent_export_failed" = "Eksport mislyktes";
 "sign_ent_export_empty" = "Ingen entitlements valgt til eksport.";
-"sign_use_target_profiles" = "Bruk samsvarende utvidelsesprofiler";
-"sign_use_target_profiles_hint" = "Signer hver utvidelse med sin egen samsvarende Bundle ID-profil. For øyeblikket er %d mål samsvart; utvidelser uten samsvar faller tilbake til hovedprofilen.";
+"sign_use_target_profiles" = "Koble utvidelsesprofiler automatisk";
+"sign_use_target_profiles_hint" = "Kobler automatisk en profil med samsvarende Bundle ID til hver utvidelse. Manuelle valg i «Sertifikater og profiler for utvidelser» gjelder fortsatt når dette er av. Antall samsvarende mål akkurat nå: %d.";
 "sign_audit_per_target" = "PER MÅL";
 "sign_audit_using_independent" = "Uavhengig profil: %@";
 "sign_audit_using_main" = "Hovedprofil: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "Kunne ikke låse opp det skjulte hvelvet.";
 "sign_history_hidden_auth_reason" = "Lås opp skjulte signeringsposter";
 "dl_transfer_left" = "Gjenstår %@";
-"sign_profile_fallback_warning" = "Profilens App ID er %@, som ikke dekker denne IPA-en. Signeringen fortsetter med den valgte profilen; installasjonen kan avvises hvis profilen ikke kan brukes.";
+"sign_profile_fallback_warning" = "Profilen tillater bare App ID %@. Hvis du signerer med den opprinnelige Bundle ID-en, stemmer ikke application-identifier med appen, så iOS avviser installasjonen. Du kan fortsatt signere, men det anbefales å bytte til den App ID-en eller importere en profil med jokertegn (*).";
 "sign_use_profile_id" = "Bruk profilens App ID: %@ (erstatter alle apper med samme ID på denne enheten og fjerner utvidelser uten matchende profil)";
 "sign_team_mismatch_warning" = "Sertifikatet og profilen tilhører forskjellige team. Signering forsøkes, men installasjonen vil trolig mislykkes; velg et sertifikat og en profil fra samme team.";
 "sign_import_wrong_type" = "Velg en .ipa- eller .zip-fil.";
 "sign_target_control_center" = "Kontrollsenter";
 "sign_remove_uncovered_extensions" = "Fjern udekkede utvidelser";
-"sign_remove_uncovered_extensions_hint" = "NE, widgets, kontrollsenter og andre utvidelser uten samsvarende profil fjernes automatisk slik at hovedappen kan installeres. Importer profilene deres for å beholde dem.";
+"sign_remove_uncovered_extensions_hint" = "Utvidelser uten en dekkende profil fjernes. La valget stå av for å beholde dem; kontroller utvidelsesprofilene hvis installasjonen mislykkes.";
 "sign_self_injection_warning" = "Du signerer dette signeringsverktøyet selv. Den innebygde 内购破解.dylib injiseres ikke; injisering kan ødelegge filvelgere og andre systemintegrasjoner.";
 
 "download_processing" = "Behandler…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Se etter oppdateringer";
 "update_latest" = "Oppdatert";
 "update_failed" = "Sjekken mislyktes, trykk for å prøve igjen";
+
+"update_rate_limited" = "Tilgangen til GitHub API er begrenset (HTTP %d). Prøv igjen senere.";
 "update_title" = "Oppdatering tilgjengelig";
 "update_current_version" = "Nåværende versjon %@";
 "update_changelog" = "Nyheter";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "Leser pakkens katalog for å beregne hvilke deler som må lastes ned.";
 "update_downloaded" = "Lagret %@ (Filer / APP / Updates)";
 "update_install_failed" = "Oppdatering mislyktes: %@";
+
+"inc_err_base_unavailable" = "Den forrige lokale pakken er utilgjengelig";
+"inc_err_archive_invalid" = "Pakkens struktur kunne ikke tolkes";
+"inc_err_range_unsupported" = "Serveren støtter ikke intervallforespørsler";
+"inc_err_data_incomplete" = "De inkrementelle dataene er ufullstendige";
+"inc_err_verify_failed" = "Verifiseringen av den sammenslåtte pakken mislyktes";
+"inc_err_pack_unsupported" = "Denne pakkestrukturen støtter ikke inkrementell pakking";
+"inc_err_pack_empty" = "Pakken er tom";
+"inc_err_pack_io" = "Pakken kunne ikke skrives";
 "dc_reason_eperm" = "Denne builden har ingen dekrypteringstillatelse: signer appen på nytt med et utviklersertifikat som har dynamic-codesigning";
 "dc_reason_pages" = "Kjernen avviste hver side (mremap returnerte 0, men alle sider mislyktes) – vanligvis samme problem med signeringstillatelse";
 "dc_reason_unchanged" = "Innholdet endret seg ikke etter dekryptering: denne binærfilen er kanskje allerede dekryptert eller skadet";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "Dekrypteringen mislyktes";
 "dc_reason_ticket" = "Denne builden har dekrypteringstillatelse, men FairPlay-billetten i denne IPA-en passer ikke til denne enheten – vanligvis fordi den ble lastet ned med en annen Apple ID. Last den ned på nytt med kontoen som er logget på denne enheten";
 "dc_err_tf_no_sinf" = "Denne TestFlight-pakken har ingen SC_Info/sinf-billett og kan derfor ikke dekrypteres. Logg på TestFlight-siden og last den ned på nytt med samme Apple ID";
-"dc_reason_enomem" = "Kjernen nektet å opprette dekrypteringskartleggingen (ENOMEM): billetten kan være skadet, eller filen er pakket på nytt";
+"dc_reason_enomem" = "Kjernen nektet å opprette dekrypteringstilordningen (ENOMEM): fairplayd kan ikke lese FairPlay-billetten på denne plasseringen, eller billetten passer ikke til denne enheten. Sørg for at appen er signert med en gyldig App Group, og at IPA-filen ble lastet ned fra App Store med Apple ID-en som er logget inn på denne enheten";
 "dc_err_no_entitlement" = "Denne builden mangler tillatelsen dynamic-codesigning, så kjernen utfører ingen FairPlay-dekryptering. Signer appen på nytt med et utviklersertifikat som har den (gratis sertifikater og noen signingtjenester har den ikke).";
 "sign_extension_ids" = "Bundle-ID-er for utvidelser";
 "sign_extension_credentials" = "Sertifikater og profiler for utvidelser";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Signering kreves";
 "sign_now" = "Gå til Signer";
 
+"tf_err_http_rejected" = "Økten ble avvist (signaturhodet eller økt-ID-en samsvarer ikke med det Apple forventer)";
+"tf_err_http_rate_limited" = "For mange forespørsler, grensen er nådd";
+"tf_err_http_server_error" = "Tjenesten er midlertidig utilgjengelig";
+"tf_err_http_rejected_generic" = "Forespørselen ble avvist";
+"tf_err_unparsable" = "Svaret kunne ikke tolkes: %@";
+"tf_err_no_account" = "Logg inn med Apple ID-en din under «Konto» først. TestFlight bruker den økten på nytt";
+"tf_err_app_unavailable" = "%@ er utløpt eller utilgjengelig på TestFlight og kan ikke lastes ned";
+"tf_err_no_build" = "Ingen %@-build tilgjengelig";
+"tf_err_network_lost" = "Tilkoblingen ble avbrutt. Prøv igjen senere";
+"tf_err_invariant" = "Invariant %1$@: forventet %2$@, fikk %3$@";
+
 "testflight_history_limit" = "TestFlight viser bare den aktive builden til testere; utløpte builds kan ikke hentes. Denne listen = aktive builds per plattform + builds lastet ned på denne enheten, og vokser jo mer du laster ned.";
 "testflight_region" = "Region";
 "testflight_region_auto" = "Kontoregion";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "App i bakgrunnen";
 "island_app_phase" = "Kjører i bakgrunnen";
 "island_app_tap_to_open" = "Trykk på Dynamic Island for å gå tilbake";
+
+"widget_quick_launch_name" = "Hurtigstart";
+"widget_quick_launch_desc" = "Gå rett til nedlastinger, signering, dekryptering og søk";
+"widget_storage_desc" = "Ledig plass og bruk på denne enheten";
+"widget_storage_available" = "Tilgjengelig";
+"widget_storage_used" = "Brukt %d%%";
+"widget_entries_unit" = "elementer";
 
 // Source Code Browser
 "source_browser" = "Kildekode";
@@ -1268,94 +1313,103 @@
 "theme_preset_dracula" = "Dracula";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Mørkt materiale";
+"theme_preset_shaded_purple" = "Skyggelilla";
+"theme_preset_black_hole" = "Sort hull";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
+"theme_preset_ocean" = "Hav";
+"theme_preset_sunset" = "Solnedgang";
+"theme_preset_forest" = "Skog";
 "theme_preset_sakura" = "Sakura";
 "theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
-"theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
+"theme_preset_coffee" = "Kaffe";
+"theme_preset_mint" = "Mynte";
+"theme_preset_aurora" = "Nordlys";
+"theme_preset_graphite" = "Grafit";
 "theme_preset_neon" = "Neon";
 "theme_preset_vaporwave" = "Vaporwave";
 "theme_preset_retro" = "Retro";
 "theme_preset_matrix" = "Matrix";
 "theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_ice" = "Is";
+"theme_preset_lavender" = "Lavendel";
+"theme_preset_rose_gold" = "Rosagull";
+"theme_preset_emerald" = "Smaragd";
+"theme_preset_midnight" = "Midnatt";
+"theme_preset_candy" = "Søtsaker";
+"theme_preset_paper" = "Papir";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Glassoverflater";
+"theme_group_classic" = "Klassiske paletter";
+"theme_group_colorful" = "Fargetemaer";
+"theme_expand_more" = "Vis %d til";
+"theme_collapse_all" = "Vis mindre";
+"theme_preset_glass_frosted_sub" = "Matt slipt · mykt";
+"theme_preset_glass_glossy_sub" = "Speilglans · lys kant";
+"theme_preset_glass_water_sub" = "Klart vannglass · myk kant";
+"theme_preset_glass_clear_sub" = "Rent klart · uten toning";
+"theme_preset_catppuccin_macchiato_sub" = "Mykt varm · lav kontrast";
+"theme_preset_catppuccin_mocha_sub" = "Sterk kaffe · rolig";
+"theme_preset_nord_sub" = "Kjølig blågrå · nordisk";
+"theme_preset_dracula_sub" = "Mørkeviolet · klassisk";
+"theme_preset_solarized_sub" = "Retro papir · skånsomt for øynene";
+"theme_preset_github_sub" = "Minimal mono · for utviklere";
+"theme_preset_material_sub" = "Dypviolet · lagdelt";
+"theme_preset_shaded_purple_sub" = "Violettdis · drømmende";
+"theme_preset_amoled_sub" = "Rent svart · strømsparende";
+"theme_preset_chrome_sub" = "Google-blå · rent";
+"theme_preset_ocean_sub" = "Dypt hav · friskt";
+"theme_preset_sunset_sub" = "Varm solnedgang · koselig";
+"theme_preset_forest_sub" = "Skoggrønn · naturlig";
+"theme_preset_sakura_sub" = "Rosa blomster · mykt";
+"theme_preset_cyber_sub" = "Cyberviolet · futuristisk";
+"theme_preset_coffee_sub" = "Kaffebrun · mild";
+"theme_preset_mint_sub" = "Myntegrønn · frisk";
+"theme_preset_aurora_sub" = "Nordlysturkis · drømmende";
+"theme_preset_graphite_sub" = "Grafittgrå · nøytral";
+"theme_preset_neon_sub" = "Neonviolet · livlig";
+"theme_preset_vaporwave_sub" = "Vaporwave · retro-fremtid";
+"theme_preset_retro_sub" = "Retro-oransje · nostalgisk";
+"theme_preset_matrix_sub" = "Matrix-grønn · hacker";
+"theme_preset_lava_sub" = "Lavarød · intens";
+"theme_preset_ice_sub" = "Isblå · frisk";
+"theme_preset_lavender_sub" = "Lavendel · fin";
+"theme_preset_rosegold_sub" = "Rosagull · elegant";
+"theme_preset_emerald_sub" = "Smaragd · edel";
+"theme_preset_midnight_sub" = "Midnattsblå · dyp";
+"theme_preset_candy_sub" = "Godterirosa · søt";
+"theme_preset_paper_sub" = "Papirbeige · lesing";
 
 "sound_settings" = "Lydalternativer";
 
 "sound_tab_switch" = "Lyd ved fanebytte";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
+"font" = "Skrifttype";
+"font_settings" = "Skrifttyper";
+"font_global_title" = "Global skrifttype";
 "font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font_sample_long" = "Typografi, rytme og klarhet.";
+"font_sample_secondary" = "Høvdingens kjære squaw får litt pizza i Mexico by. 0123";
+"font_hint" = "Den globale skrifttypen gjelder tekst i hele appen. Ikoner og kode forblir uendret. Noen skrifttyper følger med appen; manglende systemskrifttyper erstattes av en tilsvarende skrifttype som følger med.";
+"font_system" = "Systemstandard";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Erstatning";
+
+"settings_tagline" = "Tilpass appen din";
+"section_tabbar" = "Fanelinje";
+"section_sound" = "Lyd";
+"about" = "Om";
+"sound_preview" = "Forhåndslytt";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Palett";
 
 "sound_mode" = "Lydmodus";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR-farge";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "Gjeldende skjerm eller gjengivelsesmodus støtter ikke HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Lar glød i bakgrunnen og høylys bli lysere enn vanlig hvitt på HDR-skjermer; styrken kan justeres.";
+"hdr_color_unavailable" = "Denne skjermen støtter ikke HDR";
+"hdr_color_requires_ios26" = "HDR-høylys krever iOS 26 eller nyere.";
 
 "system_font" = "Systemskrifter";
+
+"perf_diagnostics_title" = "Ytelsesdiagnostikk";
+"perf_diagnostics_hint" = "Heng, CPU-unntak og unntak ved diskriving som MetricKit har rapportert på denne enheten, med kallstakkene som ble fanget opp da";
+"perf_diagnostics_empty" = "Ingen diagnoseposter ennå";
+"perf_diagnostics_export" = "Eksporter";
+"perf_diagnostics_clear" = "Tøm";
+"perf_diagnostics_duration" = "Varighet";
+"perf_diagnostics_cpu" = "CPU-tid";
+"perf_diagnostics_sampled" = "Samplingstid";

@@ -1,0 +1,11 @@
+"tab_downloads" = "Завантаження";
+"tab_sign" = "Підписання";
+"tab_decrypt" = "Розшифрувати";
+"tab_search" = "Пошук";
+"storage" = "Сховище";
+"widget_quick_launch_name" = "Швидкий запуск";
+"widget_quick_launch_desc" = "Одразу переходьте до завантажень, підписання, розшифрування та пошуку";
+"widget_storage_desc" = "Вільне місце й використання на цьому пристрої";
+"widget_storage_available" = "Вільно";
+"widget_storage_used" = "Використано %d%%";
+"widget_entries_unit" = "елементів";

@@ -117,6 +117,8 @@
 "download_waiting" = "Čekanje";
 "download_waiting_sample" = "Prikupljanje uzoraka brzine";
 "chart_hud_detail" = "Preostalo %@ · Proteklo %@";
+
+"kline_hud_title" = "Pros %1$@  Max %2$@";
 "download_connections" = "Maks. veza po zadatku";
 "download_connections_hint" = "Podesivo od 1 do 64. Stvarna istovremeność ograničena je veličinom datoteke i podrškom raspona na poslužitelju, najmanje 2 MB po segmentu.";
 "download_connections_effective" = "%@ · otprilike %d veza u upotrebi (najmanje 2 MB po segmentu)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Prijavite se prvo kako biste mogli preuzimati aplikacije";
 "loading_versions" = "Učitavanje povijesti verzija...";
 "load_failed" = "Učitavanje nije uspjelo";
+
+"web_load_failed" = "Stranicu nije moguće učitati: %@";
+"web_cannot_connect" = "Nije moguće povezati se s poslužiteljem: %@";
 "x_versions" = "%@ verzija";
 
 "current" = "Trenutni";
@@ -309,7 +314,7 @@
 "hide_password" = "Sakrij lozinku";
 "show_password" = "Prikaži lozinku";
 "two_factor_code_intro" = "Provjerite svoje pouzdano Apple uređaj ili SMS i unesite 6-znamenkasti kod za provjeru u nastavku.";
-"tab_purchased" = "Kupljeno";
+"tab_purchased" = "Povijest kupnji";
 "purchased_search_placeholder" = "Pretraži kupljene aplikacije";
 "purchased_syncing" = "Sinkronizacija kupnji…";
 "purchased_empty" = "Još nema kupnji";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "Raspakiravanje nije uspjelo; paket možda nije potpun";
 "dc_err_no_binary" = "U paketu nema izvršne datoteke";
 "dc_err_copy" = "Zapisivanje nije uspjelo: %@";
+
+"dc_err_workdir" = "Nije bilo moguće stvoriti radnu mapu za dešifriranje. Provjerite je li kontejner App Groupa dostupan za pisanje";
 "dc_pending_hint" = "Skenirano: šifrirano. Dodirnite Dešifriraj za početak.";
 "dc_done_detail" = "Dešifrirano binarnih datoteka: %d, neuspješno: %d";
 "dc_err_no_appgroup" = "Ova aplikacija nema App Group entitlement, pa dešifriranje nije dostupno. Potpišite je s uključenim application-groups.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Potpisivanje i entitlements";
 "detail_section_components" = "Komponente";
 "detail_section_libraries" = "Povezane biblioteke";
+"detail_kind_main" = "Glavna aplikacija";
+"detail_kind_appex" = "Proširenje";
+"detail_kind_framework" = "Framework";
+"detail_kind_watch" = "Aplikacija za Watch";
+"detail_kind_bundle" = "Paket";
+"detail_main_bundle" = "Glavni paket";
+"detail_ipa_size" = "Veličina IPA";
+"detail_err_missing" = "Datoteka više ne postoji. Možda je izbrisana.";
+"detail_scanning" = "Analiza binarnih datoteka %d/%d";
 "dc_err_cancelled" = "Dešifriranje otkazano";
 "dc_cancel" = "Odustani";
 "dc_share_decrypted" = "Podijeli dešifrirani paket";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Odaberite mapu .framework.";
 "sign_err_inject" = "Injekcija nije uspjela: %@";
 "sign_identity_section" = "Certifikat i profil";
-"sign_identity_import" = "Uvezi certifikat ili profil";
-"sign_identity_import_hint" = "Certifikat i profil iz istog Teama uparuju se automatski.";
-"sign_identity_import_cert_hint" = "Uvezite .p12 certifikat s lozinkom.";
-"sign_identity_import_profile_hint" = "Uvezite .mobileprovision datoteku.";
+"sign_identity_import" = "Uvezi certifikat i profil";
+"sign_identity_import_hint" = "Odaberite .p12 i .mobileprovision istovremeno da biste ih uvezli zajedno.";
+"sign_identity_import_cert_hint" = "Odaberite .p12 (možete odabrati i profil), a zatim unesite njegovu lozinku.";
+"sign_identity_import_profile_hint" = "Odaberite .mobileprovision (možete odabrati i certifikat) – uvozi se odmah.";
 "sign_identity_paired" = "Upareno · %@";
 "sign_identity_waiting" = "Čekanje na uparivanje";
 "sign_identity_mismatch" = "Team se ne podudara · %@";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "Certifikati";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "App ID s džokerom";
 "sign_cert_detail_profile_type_exact" = "Točan App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Bez ograničenja uređaja (enterprise)";
 "sign_cert_detail_profile_devices_value" = "Uređaja: %d";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Profil odgovara";
 "sign_target_coverage_wildcard" = "Wildcard profil";
 "sign_target_coverage_missing" = "Nema odgovarajućeg profila";
-"sign_target_profile_warning" = "Proširenja %@ nemaju upotrebljiv neovisni profil i potpisat će se glavnim profilom; instalacija može zakazati. Uvezite odgovarajući profil proširenja ili uklonite proširenja.";
+"sign_target_profile_warning" = "Proširenja %@ nemaju odgovarajući provisioning profil i potpisat će se glavnim profilom; instalacija možda neće uspjeti. Uključite „Ukloni nepokrivena proširenja“ ili uvezite odgovarajući profil za njih.";
 "sign_injection_builtin" = "UGRAĐENO";
 "sign_ipa_encrypted" = "Glavna izvršna datoteka ovog IPA još je šifrirana (FairPlay). Ponovno potpisivanje neće omogućiti njegovo pokretanje. Koristite dešifrirani IPA.";
 "sign_ipa_encrypted_tag" = "Šifrirano";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Odgovara";
 "sign_preflight_partial" = "Djelomično";
 "sign_preflight_extensions_missing" = "%d proširenja nije pokriveno trenutnim profilom. Koristite wildcard profil ili uklonite sva proširenja.";
-"sign_install_self_title" = "Ovaj se paket ne može instalirati";
+"sign_install_self_title" = "Prepiši ovu aplikaciju";
 "sign_self_bundle_warning" = "Potpisani Bundle ID jednak je ovoj aplikaciji. Instalacija je blokirana radi zaštite alata za potpisivanje; podijelite IPA.";
 "sign_result_title" = "Potpisivanje dovršeno";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Nijedan uvezeni entitlement ne postoji u ovom profilu.";
 "sign_ent_export_failed" = "Izvoz nije uspio";
 "sign_ent_export_empty" = "Nije odabran entitlements za izvoz.";
-"sign_use_target_profiles" = "Koristi odgovarajuće profile proširenja";
-"sign_use_target_profiles_hint" = "Potpišite svako proširenje vlastitim odgovarajućim profilom Bundle ID. Trenutno se podudara ciljeva: %d; nepokrivena proširenja koriste glavni profil.";
+"sign_use_target_profiles" = "Automatski poveži profile proširenja";
+"sign_use_target_profiles_hint" = "Automatski povezuje profil Bundle ID-a sa svakim proširenjem. Ručni odabiri u „Certifikatima i profilima proširenja“ i dalje vrijede kada je ovo isključeno. Trenutačno povezano ciljeva: %d.";
 "sign_audit_per_target" = "PO CILJU";
 "sign_audit_using_independent" = "Neovisni profil: %@";
 "sign_audit_using_main" = "Glavni profil: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "Otključavanje skrivenog sefa nije uspjelo.";
 "sign_history_hidden_auth_reason" = "Otključaj skrivene zapise potpisivanja";
 "dl_transfer_left" = "Preostalo %@";
-"sign_profile_fallback_warning" = "App ID profila je %@, što ne pokriva ovaj IPA. Potpisivanje će nastaviti s odabranim profilom; instalacija može biti odbijena ako se profil ne može primijeniti.";
+"sign_profile_fallback_warning" = "Profil ovlašćuje samo App ID %@. Potpisivanje izvornim Bundle ID-om čini application-identifier neusklađenim s aplikacijom, pa će iOS odbiti instalaciju. Još uvijek možete potpisati, ali preporučuje se prijelaz na taj App ID ili uvoz profila s džokerom (*).";
 "sign_use_profile_id" = "Koristi App ID profila: %@ (zamjenjuje svaku aplikaciju s istim ID-om na ovom uređaju i uklanja proširenja bez odgovarajućeg profila)";
 "sign_team_mismatch_warning" = "Certifikat i profil pripadaju različitim Teamima. Potpisivanje će se pokušati, ali instalacija će vjerojatno zakazati; odaberite certifikat i profil iz istog Teama.";
 "sign_import_wrong_type" = "Odaberite .ipa ili .zip datoteku.";
 "sign_target_control_center" = "Centar upravljanja";
 "sign_remove_uncovered_extensions" = "Ukloni nepokrivena proširenja";
-"sign_remove_uncovered_extensions_hint" = "NE, widgeti, centar upravljanja i druga proširenja bez odgovarajućeg profila uklanjaju se automatski da glavna aplikacija može instalirati. Uvezite njihove profile da ih zadržite.";
+"sign_remove_uncovered_extensions_hint" = "Proširenja bez profila koji ih pokriva uklanjaju se. Ostavite opciju isključenu da biste ih zadržali; ako instalacija ne uspije, provjerite profile proširenja.";
 "sign_self_injection_warning" = "Potpisujete sam ovaj alat za potpisivanje. Ugrađeni 内购破解.dylib neće se ubaciti; njegovo ubacivanje može pokvariti birače datoteka i druge sistemske integracije.";
 
 "download_processing" = "Obrada…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Provjeri ažuriranja";
 "update_latest" = "Ažurno";
 "update_failed" = "Provjera nije uspjela, dodirnite za ponovni pokušaj";
+
+"update_rate_limited" = "Pristup GitHub API-ju je ograničen (HTTP %d). Pokušajte ponovno kasnije.";
 "update_title" = "Dostupno ažuriranje";
 "update_current_version" = "Trenutačna verzija %@";
 "update_changelog" = "Novosti";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "Čita se direktorij paketa kako bi se utvrdilo koje dijelove treba preuzeti.";
 "update_downloaded" = "Spremljeno %@ (Datoteke / APP / Updates)";
 "update_install_failed" = "Ažuriranje nije uspjelo: %@";
+
+"inc_err_base_unavailable" = "Prethodni lokalni paket nije dostupan";
+"inc_err_archive_invalid" = "Strukturu paketa nije bilo moguće raščlaniti";
+"inc_err_range_unsupported" = "Poslužitelj ne podržava zahtjeve za rasponom";
+"inc_err_data_incomplete" = "Inkrementalni podaci su nepotpuni";
+"inc_err_verify_failed" = "Provjera spojenog paketa nije uspjela";
+"inc_err_pack_unsupported" = "Ova struktura paketa ne podržava inkrementalno pakiranje";
+"inc_err_pack_empty" = "Paket je prazan";
+"inc_err_pack_io" = "Paket nije bilo moguće zapisati";
 "dc_reason_eperm" = "Ova verzija nema dopuštenje za dešifriranje: ponovno potpišite aplikaciju razvojnim certifikatom koji sadrži dynamic-codesigning";
 "dc_reason_pages" = "Jezgra je odbila svaku stranicu (mremap je vratio 0, ali sve su stranice neuspjele) — obično isti problem s dopuštenjem potpisa";
 "dc_reason_unchanged" = "Sadržaj se nije promijenio nakon dešifriranja: ova je binarna datoteka možda već dešifrirana ili oštećena";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "Dešifriranje nije uspjelo";
 "dc_reason_ticket" = "Ova verzija ima dopuštenje za dešifriranje, ali FairPlay ulaznica u ovom IPA-u ne odgovara ovom uređaju — obično je preuzeta s drugim Apple ID-om. Preuzmite je ponovno s računom prijavljenim na ovom uređaju";
 "dc_err_tf_no_sinf" = "Ovaj TestFlight paket nema SC_Info/sinf ulaznicu pa se ne može dešifrirati. Prijavite se na TestFlight stranici i preuzmite ga ponovno s istim Apple ID-om";
-"dc_reason_enomem" = "Jezgra je odbila stvoriti mapiranje dešifriranja (ENOMEM): ulaznica je možda oštećena ili je datoteka ponovno pakirana";
+"dc_reason_enomem" = "Jezgra je odbila stvoriti mapiranje za dešifriranje (ENOMEM): fairplayd ne može pročitati FairPlay ulaznicu na toj lokaciji ili se ulaznica ne podudara s ovim uređajem. Provjerite je li ova aplikacija potpisana s valjanim App Groupom i je li IPA preuzet iz App Storea s Apple ID-om prijavljenim na ovom uređaju";
 "dc_err_no_entitlement" = "Ovoj verziji nedostaje dopuštenje dynamic-codesigning pa jezgra neće izvršiti FairPlay dešifriranje. Ponovno potpišite aplikaciju razvojnim certifikatom koji ga sadrži (besplatni certifikati i neke usluge potpisivanja ga nemaju).";
 "sign_extension_ids" = "Bundle ID-ovi proširenja";
 "sign_extension_credentials" = "Certifikati i profili proširenja";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Potreban je potpis";
 "sign_now" = "Idi na potpisivanje";
 
+"tf_err_http_rejected" = "Sesija je odbijena (zaglavlje potpisa ili ID sesije ne odgovara onome što Apple očekuje)";
+"tf_err_http_rate_limited" = "Previše zahtjeva, ograničenje je dosegnuto";
+"tf_err_http_server_error" = "Usluga je privremeno nedostupna";
+"tf_err_http_rejected_generic" = "Zahtjev je odbijen";
+"tf_err_unparsable" = "Odgovor nije bilo moguće raščlaniti: %@";
+"tf_err_no_account" = "Najprije se prijavite s Apple ID-om u odjeljku „Račun“. TestFlight ponovno koristi tu sesiju";
+"tf_err_app_unavailable" = "%@ je istekla ili nije dostupna na TestFlightu i nije je moguće preuzeti";
+"tf_err_no_build" = "Nema dostupne verzije za %@";
+"tf_err_network_lost" = "Veza je prekinuta. Pokušajte ponovno kasnije";
+"tf_err_invariant" = "Invariant %1$@: očekivano %2$@, stvarno %3$@";
+
 "testflight_history_limit" = "TestFlight prikazuje testerima samo trenutačno aktivnu verziju; istekle se verzije ne mogu dohvatiti. Ovaj popis = aktivne verzije za svaku platformu + verzije preuzete na ovom uređaju i raste sa svakim novim preuzimanjem.";
 "testflight_region" = "Regija";
 "testflight_region_auto" = "Regija računa";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "Aplikacija u pozadini";
 "island_app_phase" = "Radi u pozadini";
 "island_app_tap_to_open" = "Dodirnite Dynamic Island za povratak";
+
+"widget_quick_launch_name" = "Brzo pokretanje";
+"widget_quick_launch_desc" = "Skočite izravno na preuzimanja, potpisivanje, dešifriranje i pretraživanje";
+"widget_storage_desc" = "Slobodan prostor i iskorištenost na ovom uređaju";
+"widget_storage_available" = "Dostupno";
+"widget_storage_used" = "Iskorišteno %d%%";
+"widget_entries_unit" = "stavki";
 
 // Source Code Browser
 "source_browser" = "Izvorni kod";
@@ -1268,94 +1313,103 @@
 "theme_preset_dracula" = "Dracula";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Tamni materijal";
+"theme_preset_shaded_purple" = "Sjenčena ljubičasta";
+"theme_preset_black_hole" = "Crna rupa";
 "theme_preset_chrome" = "Chrome";
 "theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
+"theme_preset_sunset" = "Zalazak sunca";
+"theme_preset_forest" = "Šuma";
 "theme_preset_sakura" = "Sakura";
 "theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
+"theme_preset_coffee" = "Kava";
+"theme_preset_mint" = "Menta";
 "theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
+"theme_preset_graphite" = "Grafit";
 "theme_preset_neon" = "Neon";
 "theme_preset_vaporwave" = "Vaporwave";
 "theme_preset_retro" = "Retro";
 "theme_preset_matrix" = "Matrix";
 "theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_ice" = "Led";
+"theme_preset_lavender" = "Lavanda";
+"theme_preset_rose_gold" = "Ružičasto zlato";
+"theme_preset_emerald" = "Smaragd";
+"theme_preset_midnight" = "Ponoć";
+"theme_preset_candy" = "Slatkiši";
+"theme_preset_paper" = "Papir";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Staklene završne obrade";
+"theme_group_classic" = "Klasične palete";
+"theme_group_colorful" = "Šarene teme";
+"theme_expand_more" = "Prikaži još %d";
+"theme_collapse_all" = "Prikaži manje";
+"theme_preset_glass_frosted_sub" = "Matirano · meko";
+"theme_preset_glass_glossy_sub" = "Zrcalni sjaj · svijetli rub";
+"theme_preset_glass_water_sub" = "Bistro vodeno staklo · meki rub";
+"theme_preset_glass_clear_sub" = "Čisto prozirno · bez nijanse";
+"theme_preset_catppuccin_macchiato_sub" = "Meko toplo · nizak kontrast";
+"theme_preset_catppuccin_mocha_sub" = "Jaka kava · smireno";
+"theme_preset_nord_sub" = "Hladna sivo-plava · nordijski";
+"theme_preset_dracula_sub" = "Tamna ljubičasta · klasika";
+"theme_preset_solarized_sub" = "Retro papir · odmor za oči";
+"theme_preset_github_sub" = "Minimalistički mono · za developere";
+"theme_preset_material_sub" = "Tamna ljubičasta · slojevito";
+"theme_preset_shaded_purple_sub" = "Ljubičasta izmaglica · sanjivo";
+"theme_preset_amoled_sub" = "Čista crna · ušteda energije";
+"theme_preset_chrome_sub" = "Google plava · čisto";
+"theme_preset_ocean_sub" = "Duboki ocean · svježe";
+"theme_preset_sunset_sub" = "Topli zalazak sunca · ugodno";
+"theme_preset_forest_sub" = "Zelena šume · prirodno";
+"theme_preset_sakura_sub" = "Ružičasti cvijet · nježno";
+"theme_preset_cyber_sub" = "Cyber ljubičasta · futuristički";
+"theme_preset_coffee_sub" = "Smeđa kave · blago";
+"theme_preset_mint_sub" = "Mentina zelena · svježe";
+"theme_preset_aurora_sub" = "Cijan aurore · sanjivo";
+"theme_preset_graphite_sub" = "Grafitna siva · neutralno";
+"theme_preset_neon_sub" = "Neon ljubičasta · živo";
+"theme_preset_vaporwave_sub" = "Vaporwave · retro budućnost";
+"theme_preset_retro_sub" = "Retro narančasta · nostalgično";
+"theme_preset_matrix_sub" = "Zelena Matrixa · haker";
+"theme_preset_lava_sub" = "Crvena lave · intenzivno";
+"theme_preset_ice_sub" = "Ledeno plava · svježe";
+"theme_preset_lavender_sub" = "Lavanda · nježno";
+"theme_preset_rosegold_sub" = "Ružičasto zlato · elegantno";
+"theme_preset_emerald_sub" = "Smaragd · plemeno";
+"theme_preset_midnight_sub" = "Ponoćno plava · duboko";
+"theme_preset_candy_sub" = "Ružičasta slatkiša · slatko";
+"theme_preset_paper_sub" = "Papirnata bež · za čitanje";
 
 "sound_settings" = "Mogućnosti zvuka";
 
 "sound_tab_switch" = "Zvuk promjene kartice";
 
 "font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
+"font_settings" = "Fontovi";
+"font_global_title" = "Globalni font";
 "font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font_sample_long" = "Tipografija, ritam i jasnoća.";
+"font_sample_secondary" = "U jutro je sunce izašlo iznad brda, a vjetar je nosio miris mora. 0123";
+"font_hint" = "Globalni font primjenjuje se na tekst u cijeloj aplikaciji. Ikone i kod ostaju nepromijenjeni. Neki fontovi su priloženi; fontovi sustava koji nedostaju zamjenjuju se priloženim ekvivalentom.";
+"font_system" = "Zadano sustava";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Zamjena";
+
+"settings_tagline" = "Prilagodite aplikaciju sebi";
+"section_tabbar" = "Traka kartica";
+"section_sound" = "Zvuk";
+"about" = "O aplikaciji";
+"sound_preview" = "Preslušaj";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Paleta";
 
 "sound_mode" = "Način zvuka";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR boja";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "Trenutačni zaslon ili način iscrtavanja ne podržava HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Omogućuje da svjetlucanje pozadine i svijetli naglasci premaše uobičajenu bijelu na HDR zaslonima; jačina je podesiva.";
+"hdr_color_unavailable" = "Ovaj zaslon ne podržava HDR";
+"hdr_color_requires_ios26" = "HDR naglasak zahtijeva iOS 26 ili noviji.";
 
 "system_font" = "Sistemski fontovi";
+
+"perf_diagnostics_title" = "Dijagnostika performansi";
+"perf_diagnostics_hint" = "Zastoji, iznimke procesora i iznimke pri pisanju na disk koje je MetricKit prijavio na ovom uređaju, uz tada snimljene stogove poziva";
+"perf_diagnostics_empty" = "Još nema dijagnostičkih zapisa";
+"perf_diagnostics_export" = "Izvezi";
+"perf_diagnostics_clear" = "Očisti";
+"perf_diagnostics_duration" = "Trajanje";
+"perf_diagnostics_cpu" = "Vrijeme procesora";
+"perf_diagnostics_sampled" = "Vrijeme uzorkovanja";

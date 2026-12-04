@@ -1,0 +1,11 @@
+"tab_downloads" = "הורדות";
+"tab_sign" = "חתימה";
+"tab_decrypt" = "פענוח";
+"tab_search" = "חיפוש";
+"storage" = "אחסון";
+"widget_quick_launch_name" = "הפעלה מהירה";
+"widget_quick_launch_desc" = "מעבר ישיר להורדות, חתימה, פענוח וחיפוש";
+"widget_storage_desc" = "שטח פנוי ושימוש במכשיר זה";
+"widget_storage_available" = "פנוי";
+"widget_storage_used" = "בשימוש %d%%";
+"widget_entries_unit" = "פריטים";

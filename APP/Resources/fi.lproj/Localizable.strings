@@ -117,6 +117,8 @@
 "download_waiting" = "Odottaa";
 "download_waiting_sample" = "Kerätään nopeusnäytteitä";
 "chart_hud_detail" = "Jäljellä %@ · Kulunut %@";
+
+"kline_hud_title" = "Ka %1$@  Max %2$@";
 "download_connections" = "Tehtävän enimmäisyhteydet";
 "download_connections_hint" = "Säädettävissä 1–64. Todellinen rinnakkaisuus riippuu tiedostokoosta ja palvelimen aluetuesta, vähintään 2 MB per osa.";
 "download_connections_effective" = "%@ · käytössä noin %d yhteyttä (vähintään 2 MB per osa)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Kirjaudu ensin sisään ladataksesi sovelluksia";
 "loading_versions" = "Ladataan versiohistoriaa...";
 "load_failed" = "Lataaminen epäonnistui";
+
+"web_load_failed" = "Sivun lataaminen epäonnistui: %@";
+"web_cannot_connect" = "Palvelimeen ei saada yhteyttä: %@";
 "x_versions" = "%@ versiota";
 
 "current" = "Nykyinen";
@@ -309,7 +314,7 @@
 "hide_password" = "Piilota salasana";
 "show_password" = "Näytä salasana";
 "two_factor_code_intro" = "Tarkista luotettu Apple-laitteesi tai tekstiviesti ja syötä 6-numeroinen vahvistuskoodi alle.";
-"tab_purchased" = "Ostetut";
+"tab_purchased" = "Ostoshistoria";
 "purchased_search_placeholder" = "Hae ostettuja sovelluksia";
 "purchased_syncing" = "Synkronoidaan ostoksia…";
 "purchased_empty" = "Ei vielä ostoksia";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "Paketin purkaminen epäonnistui; paketti voi olla vajaainen";
 "dc_err_no_binary" = "Paketista ei löytynyt suoritettavaa tiedostoa";
 "dc_err_copy" = "Kirjoitus epäonnistui: %@";
+
+"dc_err_workdir" = "Salauksen purkuun tarvittavaa työhakemistoa ei voitu luoda. Tarkista, että App Group -säiliö on kirjoitettavissa";
 "dc_pending_hint" = "Skannattu: salattu. Aloita napauttamalla Pura salaus.";
 "dc_done_detail" = "%d binääritiedostoa purettu salauksesta, %d epäonnistui";
 "dc_err_no_appgroup" = "Sovelluksella ei ole App Group -entitlementia, joten salauksen purku ei ole käytettävissä. Allekirjoita sovellus niin, että application-groups on mukana.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Allekirjoitus & entitlementit";
 "detail_section_components" = "Komponentit";
 "detail_section_libraries" = "Linkitetyt kirjastot";
+"detail_kind_main" = "Pääsovellus";
+"detail_kind_appex" = "Laajennus";
+"detail_kind_framework" = "Framework";
+"detail_kind_watch" = "Watch-sovellus";
+"detail_kind_bundle" = "Bundle";
+"detail_main_bundle" = "Pääpaketti";
+"detail_ipa_size" = "IPA:n koko";
+"detail_err_missing" = "Tiedostoa ei ole enää olemassa. Se on mahdollisesti poistettu.";
+"detail_scanning" = "Analysoidaan binäärejä %d/%d";
 "dc_err_cancelled" = "Salauksen purku peruutettiin";
 "dc_cancel" = "Peruuta";
 "dc_share_decrypted" = "Jaa purettu paketti";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Valitse .framework-kansio.";
 "sign_err_inject" = "Injektointi epäonnistui: %@";
 "sign_identity_section" = "Varmenne & profiili";
-"sign_identity_import" = "Tuo varmenne tai profiili";
-"sign_identity_import_hint" = "Saman tiimin varmenne ja profiili paritetaan automaattisesti.";
-"sign_identity_import_cert_hint" = "Tuo .p12-varmenne salasanallaan.";
-"sign_identity_import_profile_hint" = "Tuo .mobileprovision-tiedosto.";
+"sign_identity_import" = "Tuo varmenne ja profiili";
+"sign_identity_import_hint" = "Valitse sekä .p12- että .mobileprovision-tiedosto kerralla, jotta ne tuodaan yhdessä.";
+"sign_identity_import_cert_hint" = "Valitse .p12-tiedosto (voit valita myös profiilin) ja anna sitten sen salasana.";
+"sign_identity_import_profile_hint" = "Valitse .mobileprovision-tiedosto (voit valita myös varmenteen) – se tuodaan heti.";
 "sign_identity_paired" = "Paritettu · %@";
 "sign_identity_waiting" = "Odotetaan paritusta";
 "sign_identity_mismatch" = "Team ei täsmää · %@";
@@ -788,7 +804,7 @@
 "sign_cert_detail_caption_issuer" = "Varmenteen myöntänyt varmentaja, yleensä Apple WWDR.";
 "sign_cert_detail_caption_subject" = "Varmenteen subjektin täydellinen Distinguished Name.";
 "sign_cert_detail_caption_fingerprint" = "SHA-256-sormenjälki, jota käytetään varmenteen tunnistamiseen ja vertailuun. Kopioi painamalla pitkään.";
-"sign_cert_detail_profile_title" = "Provisioning Profile";
+"sign_cert_detail_profile_title" = "Provisioning-profiili";
 "sign_cert_detail_profile_name" = "Profiilin nimi";
 "sign_cert_detail_profile_appid" = "App ID";
 "sign_cert_detail_profile_team" = "Team";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "Varmenteet";
 "sign_cert_detail_profile_entitlements" = "Entitlementit";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "Jokerimerkkinen App ID";
 "sign_cert_detail_profile_type_exact" = "Tarkka App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Ei laiterajoitusta (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d laitetta";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Profiili vastaa";
 "sign_target_coverage_wildcard" = "Wildcard-profiili";
 "sign_target_coverage_missing" = "Ei vastaavaa profiilia";
-"sign_target_profile_warning" = "Laajennuksilla %@ ei ole käytettävissä olevaa erillistä profiilia, ja ne allekirjoitetaan pääprofiililla; asennus voi epäonnistua. Tuo vastaava laajennusprofiili tai poista laajennukset.";
+"sign_target_profile_warning" = "Laajennuksilla %@ ei ole sopivaa provisioning-profiilia, joten ne allekirjoitetaan pääprofiililla; asennus saattaa epäonnistua. Ota käyttöön ”Poista kattamattomat laajennukset” tai tuo niille sopiva profiili.";
 "sign_injection_builtin" = "SISÄÄNRAKENNETTU";
 "sign_ipa_encrypted" = "Tämän IPA:n pääsuoritettava tiedosto on edelleen salattu (FairPlay). Uudelleenallekirjoitus ei saa sitä käynnistymään. Käytä purettua IPA:ta.";
 "sign_ipa_encrypted_tag" = "Salattu";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Vastaa";
 "sign_preflight_partial" = "Osittainen";
 "sign_preflight_extensions_missing" = "%d laajennusta ei ole nykyisen profiilin katteessa. Käytä wildcard-profiilia tai poista kaikki laajennukset.";
-"sign_install_self_title" = "Tätä pakettia ei voi asentaa";
+"sign_install_self_title" = "Korvaa tämä appi";
 "sign_self_bundle_warning" = "Allekirjoitettu Bundle ID on sama kuin tämä sovellus. Asennus estetään suojatakseen allekirjoitustyökalua; jaa IPA sen sijaan.";
 "sign_result_title" = "Allekirjoitus valmis";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Mikään tuoduista entitlementeista ei ole tässä profiilissa.";
 "sign_ent_export_failed" = "Vienti epäonnistui";
 "sign_ent_export_empty" = "Vietäviä entitlementeja ei ole valittu.";
-"sign_use_target_profiles" = "Käytä vastaavia laajennusprofiileja";
-"sign_use_target_profiles_hint" = "Allekirjoita jokainen laajennus omalla vastaavalla Bundle ID -profiilillaan. Tällä hetkellä %d kohdetta vastaa; vastaamattomat laajennukset käyttävät pääprofiilia.";
+"sign_use_target_profiles" = "Sovita laajennusten profiilit automaattisesti";
+"sign_use_target_profiles_hint" = "Sovittaa automaattisesti kullekin laajennukselle sopivan Bundle ID -profiilin. Laajennusten varmenteiden ja profiilien manuaaliset valinnat ovat voimassa myös, kun tämä on pois päältä. Tällä hetkellä sovitettuja kohteita: %d.";
 "sign_audit_per_target" = "KOHTAITTAIN";
 "sign_audit_using_independent" = "Erillinen profiili: %@";
 "sign_audit_using_main" = "Pääprofiili: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "Piilotettua holvia ei voitu avata.";
 "sign_history_hidden_auth_reason" = "Avaa piilotetut allekirjoitustietueet";
 "dl_transfer_left" = "Jäljellä %@";
-"sign_profile_fallback_warning" = "Profiilin App ID on %@, joka ei kata tätä IPA:ta. Allekirjoitus jatkuu valitulla profiililla; asennus voidaan hylätä, jos profiilia ei voi soveltaa.";
+"sign_profile_fallback_warning" = "Profiili sallii vain App ID:n %@. Alkuperäisellä Bundle ID:llä allekirjoittaminen tekee application-identifierista epäsopivan apin kanssa, joten iOS hylkää asennuksen. Allekirjoittaminen onnistuu silti, mutta on suositeltavaa vaihtaa kyseiseen App ID:hen tai tuoda jokerimerkillinen (*) profiili.";
 "sign_use_profile_id" = "Käytä profiilin App ID:tä: %@ (korvaa kaikki saman ID:n sovellukset tällä laitteella ja poistaa laajennukset, joilla ei ole vastaavaa profiilia)";
 "sign_team_mismatch_warning" = "Varmenne ja profiili kuuluvat eri tiimeihin. Allekirjoitusta yritetään, mutta asennus epäonnistuu todennäköisesti; valitse samaan tiimiin kuuluva varmenne ja profiili.";
 "sign_import_wrong_type" = "Valitse .ipa- tai .zip-tiedosto.";
 "sign_target_control_center" = "Ohjauskeskus";
 "sign_remove_uncovered_extensions" = "Poista kattamattomat laajennukset";
-"sign_remove_uncovered_extensions_hint" = "NE:t, widgetit, ohjauskeskus ja muut laajennukset ilman vastaavaa profiilia poistetaan automaattisesti, jotta pääsovellus voidaan asentaa. Tuo niiden profiilit säilyttääksesi ne.";
+"sign_remove_uncovered_extensions_hint" = "Profiilin kattamattomat laajennukset poistetaan. Jätä asetus pois päältä, jos haluat säilyttää ne; tarkista laajennusten profiilit, jos asennus epäonnistuu.";
 "sign_self_injection_warning" = "Olet allekirjoittamassa tätä allekirjoitustyökalua itseään. Sisäänrakennettua 内购破解.dylib:ta ei injektoida; sen injektointi voi rikkoa tiedostonvalitsimia ja muita järjestelmäintegraatioita.";
 
 "download_processing" = "Käsitellään…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Tarkista päivitykset";
 "update_latest" = "Ajan tasalla";
 "update_failed" = "Tarkistus epäonnistui, napauta yrittääksesi uudelleen";
+
+"update_rate_limited" = "GitHub API:n käyttö on rajoitettu (HTTP %d). Yritä myöhemmin uudelleen.";
 "update_title" = "Päivitys saatavilla";
 "update_current_version" = "Nykyinen versio %@";
 "update_changelog" = "Uutta";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "Luetaan paketin hakemistoa ja lasketaan, mitkä osat on ladattava.";
 "update_downloaded" = "Tallennettu %@ (Tiedostot / APP / Updates)";
 "update_install_failed" = "Päivitys epäonnistui: %@";
+
+"inc_err_base_unavailable" = "Edellinen paikallinen paketti ei ole saatavilla";
+"inc_err_archive_invalid" = "Paketin rakennetta ei voitu jäsentää";
+"inc_err_range_unsupported" = "Palvelin ei tue aluepyyntöjä";
+"inc_err_data_incomplete" = "Inkrementaaliset tiedot ovat puutteellisia";
+"inc_err_verify_failed" = "Yhdistetyn paketin tarkistus epäonnistui";
+"inc_err_pack_unsupported" = "Tämä pakettirakenne ei tue inkrementaalista paketointia";
+"inc_err_pack_empty" = "Paketti on tyhjä";
+"inc_err_pack_io" = "Pakettia ei voitu kirjoittaa";
 "dc_reason_eperm" = "Tässä buildissa ei ole salauksenpurkuoikeutta: allekirjoita sovellus uudelleen kehittäjävarmenteella, jossa on dynamic-codesigning";
 "dc_reason_pages" = "Ydin hylkäsi jokaisen sivun (mremap palautti 0, mutta kaikki sivut epäonnistuivat) – yleensä sama allekirjoitusoikeuden ongelma";
 "dc_reason_unchanged" = "Sisältö ei muuttunut salauksen purun jälkeen: tämä binaari on ehkä jo purettu tai vioittunut";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "Salauksen purku epäonnistui";
 "dc_reason_ticket" = "Tässä buildissa on salauksenpurkuoikeus, mutta tämän IPAn FairPlay-lippu ei vastaa tätä laitetta – yleensä siksi, että se ladattiin toisella Apple ID:llä. Lataa se uudelleen tälle laitteelle kirjautuneella tilillä";
 "dc_err_tf_no_sinf" = "Tässä TestFlight-paketissa ei ole SC_Info/sinf-lippua, joten sitä ei voi purkaa. Kirjaudu TestFlight-sivulla ja lataa se uudelleen samalla Apple ID:llä";
-"dc_reason_enomem" = "Ydin kieltäytyi luomasta salauksenpurkuyhdistelemää (ENOMEM): lippu voi olla vioittunut tai tiedosto on pakattu uudelleen";
+"dc_reason_enomem" = "Ydin kieltäytyi luomasta salauksenpurkumappausta (ENOMEM): fairplayd ei voi lukea FairPlay-lippua tästä sijainnista tai lippu ei vastaa tätä laitetta. Varmista, että tämä appi on allekirjoitettu kelvollisella App Groupilla ja että IPA on ladattu App Storesta tällä laitteella kirjautuneella Apple ID:llä";
 "dc_err_no_entitlement" = "Tästä buildista puuttuu dynamic-codesigning-oikeus, joten ydin ei suorita FairPlay-salauksen purkua. Allekirjoita sovellus uudelleen kehittäjävarmenteella, jossa se on (ilmaisissa varmenteissa ja joissakin allekirjoituspalveluissa sitä ei ole).";
 "sign_extension_ids" = "Laajennusten Bundle ID:t";
 "sign_extension_credentials" = "Laajennusten varmenteet ja profiilit";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Allekirjoitus vaaditaan";
 "sign_now" = "Siirry allekirjoitukseen";
 
+"tf_err_http_rejected" = "Istunto hylättiin (allekirjoitusotsikko tai istunnon tunnus ei vastaa Applen odotuksia)";
+"tf_err_http_rate_limited" = "Liikaa pyyntöjä, raja saavutettu";
+"tf_err_http_server_error" = "Palvelu ei ole tilapäisesti käytettävissä";
+"tf_err_http_rejected_generic" = "Pyyntö hylättiin";
+"tf_err_unparsable" = "Vastausta ei voitu jäsentää: %@";
+"tf_err_no_account" = "Kirjaudu ensin Apple ID:llä kohdassa „Tili“. TestFlight käyttää samaa istuntoa uudelleen";
+"tf_err_app_unavailable" = "%@ on vanhentunut tai ei ole saatavilla TestFlightissa eikä sitä voi ladata";
+"tf_err_no_build" = "Yhtään %@-buildia ei ole saatavilla";
+"tf_err_network_lost" = "Yhteys katkesi. Yritä myöhemmin uudelleen";
+"tf_err_invariant" = "Invariantti %1$@: odotettiin %2$@, saatiin %3$@";
+
 "testflight_history_limit" = "TestFlight näyttää testaajille vain tällä hetkellä aktiivisen buildin; vanhentuneita buildeja ei voi hakea. Tämä luettelo = kunkin alustan aktiiviset buildit + tälle laitteelle ladatut buildit, ja se kasvaa sitä mukaa kun lataat lisää.";
 "testflight_region" = "Alue";
 "testflight_region_auto" = "Tilin alue";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "Sovellus taustalla";
 "island_app_phase" = "Taustalla";
 "island_app_tap_to_open" = "Palaa napauttamalla Dynamic Islandia";
+
+"widget_quick_launch_name" = "Pikakäynnistys";
+"widget_quick_launch_desc" = "Siirry suoraan latauksiin, allekirjoitukseen, salauksen purkuun ja hakuun";
+"widget_storage_desc" = "Vapaa tila ja käyttö tällä laitteella";
+"widget_storage_available" = "Vapaana";
+"widget_storage_used" = "Käytetty %d%%";
+"widget_entries_unit" = "kohdetta";
 
 // Source Code Browser
 "source_browser" = "Lähdekoodi";
@@ -1268,94 +1313,103 @@
 "theme_preset_dracula" = "Dracula";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Tumma materiaali";
+"theme_preset_shaded_purple" = "Varjostettu violetti";
+"theme_preset_black_hole" = "Musta aukko";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
+"theme_preset_ocean" = "Valtameri";
+"theme_preset_sunset" = "Auringonlasku";
+"theme_preset_forest" = "Metsä";
 "theme_preset_sakura" = "Sakura";
 "theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
-"theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
+"theme_preset_coffee" = "Kahvi";
+"theme_preset_mint" = "Minttu";
+"theme_preset_aurora" = "Revontulet";
+"theme_preset_graphite" = "Grafiitti";
 "theme_preset_neon" = "Neon";
 "theme_preset_vaporwave" = "Vaporwave";
 "theme_preset_retro" = "Retro";
 "theme_preset_matrix" = "Matrix";
 "theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_ice" = "Jää";
+"theme_preset_lavender" = "Laventeli";
+"theme_preset_rose_gold" = "Ruusukulta";
+"theme_preset_emerald" = "Smaragdi";
+"theme_preset_midnight" = "Keskiyö";
+"theme_preset_candy" = "Karkit";
+"theme_preset_paper" = "Paperi";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Lasipinnat";
+"theme_group_classic" = "Klassiset paletit";
+"theme_group_colorful" = "Väriteemat";
+"theme_expand_more" = "Näytä %d lisää";
+"theme_collapse_all" = "Näytä vähemmän";
+"theme_preset_glass_frosted_sub" = "Huurrettu matta · pehmeä";
+"theme_preset_glass_glossy_sub" = "Peilikirkas · valoisa reuna";
+"theme_preset_glass_water_sub" = "Kirkas vesilasi · pehmeä reuna";
+"theme_preset_glass_clear_sub" = "Kirkas ja puhdas · sävytön";
+"theme_preset_catppuccin_macchiato_sub" = "Pehmeä lämmin · matala kontrasti";
+"theme_preset_catppuccin_mocha_sub" = "Vahva kahvi · rauhallinen";
+"theme_preset_nord_sub" = "Viileä sinharmaa · pohjoismainen";
+"theme_preset_dracula_sub" = "Tummavioletti · klassinen";
+"theme_preset_solarized_sub" = "Vintagesävyinen paperi · silmäystävällinen";
+"theme_preset_github_sub" = "Minimaalinen mono · kehittäjä";
+"theme_preset_material_sub" = "Syvävioletti · kerroksellinen";
+"theme_preset_shaded_purple_sub" = "Violetti utu · unelmoiva";
+"theme_preset_amoled_sub" = "Puhdas musta · energiansäästö";
+"theme_preset_chrome_sub" = "Google-sininen · selkeä";
+"theme_preset_ocean_sub" = "Syvä valtameri · raikas";
+"theme_preset_sunset_sub" = "Lämmin auringonlasku · kodikas";
+"theme_preset_forest_sub" = "Metsänvihreä · luonnollinen";
+"theme_preset_sakura_sub" = "Pinkit kukat · hellyttävä";
+"theme_preset_cyber_sub" = "Cybervioletti · futuristinen";
+"theme_preset_coffee_sub" = "Kahvinruskea · pehmeä";
+"theme_preset_mint_sub" = "Mintunvihreä · tuore";
+"theme_preset_aurora_sub" = "Revontulenturkoosi · unelmoiva";
+"theme_preset_graphite_sub" = "Grafiitinharmaa · neutraali";
+"theme_preset_neon_sub" = "Neonvioletti · elävä";
+"theme_preset_vaporwave_sub" = "Vaporwave · retrofuturismi";
+"theme_preset_retro_sub" = "Retro-oranssi · nostalginen";
+"theme_preset_matrix_sub" = "Matrixin vihreä · hakkeri";
+"theme_preset_lava_sub" = "Lavapunainen · voimakas";
+"theme_preset_ice_sub" = "Jäänsininen · raikas";
+"theme_preset_lavender_sub" = "Laventeli · hienovarainen";
+"theme_preset_rosegold_sub" = "Ruusukulta · tyylikäs";
+"theme_preset_emerald_sub" = "Smaragdi · aatelinen";
+"theme_preset_midnight_sub" = "Keskiyön sininen · syvä";
+"theme_preset_candy_sub" = "Karkkipinkki · makea";
+"theme_preset_paper_sub" = "Paperinbeige · lukeminen";
 
 "sound_settings" = "Ääniasetukset";
 
 "sound_tab_switch" = "Välilehden vaihtoääni";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
+"font" = "Fontti";
+"font_settings" = "Fontit";
+"font_global_title" = "Yleinen fontti";
 "font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font_sample_long" = "Typografia, rytmi ja selkeys.";
+"font_sample_secondary" = "Aamulla aurinko nousi metsän ylle ja kettu juoksi lumin raiteita pitkin. 0123";
+"font_hint" = "Yleinen fontti koskee tekstiä koko apissa. Kuvakkeet ja koodi pysyvät ennallaan. Osa fonteista on mukana; puuttuvat järjestelmäfontit korvataan mukana toimitetulla vastaavalla fontilla.";
+"font_system" = "Järjestelmän oletus";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Korvaava";
+
+"settings_tagline" = "Mukauta appia";
+"section_tabbar" = "Välilehtipalkki";
+"section_sound" = "Ääni";
+"about" = "Tietoja";
+"sound_preview" = "Esikuuntelu";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Paletti";
 
 "sound_mode" = "Äänitila";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR-väri";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "Nykyinen näyttö tai renderöintitila ei tue HDR:ää";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Antaa taustan hehkun ja korostusten ylittää tavallisen valkoisen HDR-näytöissä; voimakkuus on säädettävissä.";
+"hdr_color_unavailable" = "Tämä näyttö ei tue HDR:ää";
+"hdr_color_requires_ios26" = "HDR-korostus vaatii iOS 26:n tai uudemman.";
 
 "system_font" = "Järjestelmän fontit";
+
+"perf_diagnostics_title" = "Suorituskyvyn diagnostiikka";
+"perf_diagnostics_hint" = "MetricKitin tällä laitteella raportoimat jumiutumiset, CPU-poikkeukset ja levylle kirjoittamisen poikkeukset sekä silloin tallennetut kutsupinot";
+"perf_diagnostics_empty" = "Ei vielä diagnostiikkatietueita";
+"perf_diagnostics_export" = "Vie";
+"perf_diagnostics_clear" = "Tyhjennä";
+"perf_diagnostics_duration" = "Kesto";
+"perf_diagnostics_cpu" = "CPU-aika";
+"perf_diagnostics_sampled" = "Näytteistysaika";

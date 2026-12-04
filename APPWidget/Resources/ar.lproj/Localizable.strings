@@ -1,0 +1,11 @@
+"tab_downloads" = "التنزيلات";
+"tab_sign" = "توقيع";
+"tab_decrypt" = "فك التشفير";
+"tab_search" = "بحث";
+"storage" = "التخزين";
+"widget_quick_launch_name" = "تشغيل سريع";
+"widget_quick_launch_desc" = "انتقل مباشرة إلى التنزيلات والتوقيع وفك التشفير والبحث";
+"widget_storage_desc" = "المساحة المتاحة والاستخدام على هذا الجهاز";
+"widget_storage_available" = "متاح";
+"widget_storage_used" = "مستخدم %d%%";
+"widget_entries_unit" = "عناصر";

@@ -46,6 +46,9 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     private var keepAliveRetryAt = Date.distantPast
     private var isInBackground = false
     private var islandTicker: Timer?
+    private var hasRestoredTasks = false
+    // 每一轮下载一个令牌；取消 / 删除 / 重新开始后迟到的回调凭令牌直接丢弃
+    private var downloadAttempts: [UUID: UUID] = [:]
 
     private var documentsDirectory: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
@@ -147,13 +150,14 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    private func restoreSingleDownloadHandler(for request: DownloadRequest) {
+    private func restoreSingleDownloadHandler(for request: DownloadRequest, attempt: UUID) {
         let downloadId = request.id.uuidString
 
         downloadManager.attachHandlers(
             for: downloadId,
             progressHandler: { downloadProgress in
                 Task { @MainActor in
+                    guard self.isCurrentAttempt(attempt, for: request) else { return }
                     switch request.runtime.status {
                     case .paused, .cancelled, .completed, .failed:
                         return
@@ -201,6 +205,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             },
             completion: { result in
                 Task { @MainActor in
+                    guard self.isCurrentAttempt(attempt, for: request) else { return }
                     switch request.runtime.status {
                     case .completed, .failed, .cancelled, .paused:
                         return
@@ -233,12 +238,18 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                         SoundEffects.play(.error)
                     }
 
+                    self.downloadAttempts[request.id] = nil
                     self.activeDownloads.remove(request.id)
                     self.processNextInQueue()
                     self.syncBackgroundKeepAlive()
                 }
             }
         )
+    }
+
+    private func isCurrentAttempt(_ attempt: UUID?, for request: DownloadRequest) -> Bool {
+        guard let attempt else { return false }
+        return downloadAttempts[request.id] == attempt
     }
 
     private func restoreBackgroundDownloadHandlers() {
@@ -278,7 +289,8 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     }
 
                     guard request.runtime.status != .completed,
-                          request.runtime.status != .failed else {
+                          request.runtime.status != .failed,
+                          request.runtime.status != .cancelled else {
                         return
                     }
 
@@ -360,6 +372,11 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     }
 
     func deleteDownload(request: DownloadRequest) {
+        // 让还在校验 / 购买链路里的任务在下一次检查时退出，迟到的回调也一并作废
+        downloadAttempts[request.id] = nil
+        if request.runtime.status == .downloading || request.runtime.status == .waiting {
+            request.runtime.status = .cancelled
+        }
         downloadManager.purgeDownloadArtifacts(downloadId: request.id.uuidString)
         IslandActivityManager.shared.end(key: islandKey(for: request), removeSnapshot: true)
         if let index = downloadRequests.firstIndex(where: { $0.id == request.id }) {
@@ -401,6 +418,8 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
         let wasPaused = request.runtime.status == DownloadStatus.paused
         let savedCompletedBytes = request.runtime.completedBytes
+        let attempt = UUID()
+        downloadAttempts[request.id] = attempt
 
         activeDownloads.insert(request.id)
         request.runtime.status = DownloadStatus.downloading
@@ -418,10 +437,11 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             let hasSuspendedTasks = self.downloadManager.hasSuspendedTasks(for: downloadId)
             if hasBackgroundTask || hasSuspendedTasks || self.downloadManager.hasActiveDownload(for: downloadId) {
                 await MainActor.run {
+                    guard self.isCurrentAttempt(attempt, for: request) else { return }
                     if hasSuspendedTasks || wasPaused {
                         self.downloadManager.resumeDownload(downloadId: downloadId)
                     }
-                    self.restoreSingleDownloadHandler(for: request)
+                    self.restoreSingleDownloadHandler(for: request, attempt: attempt)
                 }
                 return
             }
@@ -561,6 +581,9 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         storeAccount: Account,
         prefetchedSongList: [[String: Any]]? = nil
     ) {
+        // 校验期间任务已被删除或取消：不再发起下载
+        guard let attempt = downloadAttempts[request.id] else { return }
+
         let bundleId = request.package.bundleIdentifier
         let version = request.version
         let destinationURL = uniqueDestinationURL(
@@ -582,6 +605,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             maxConnections: request.maxConnections,
             progressHandler: { downloadProgress in
                 Task { @MainActor in
+                    guard self.isCurrentAttempt(attempt, for: request) else { return }
                     switch request.runtime.status {
                     case .paused, .cancelled, .completed, .failed:
                         return
@@ -629,10 +653,23 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             },
             completion: { result in
                 Task { @MainActor in
-                    guard request.runtime.status != .completed,
-                          request.runtime.status != .failed else {
-                        return
+                    guard self.isCurrentAttempt(attempt, for: request) else { return }
+
+                    switch result {
+                    case .success:
+                        // 暂停的瞬间下载已经完成：文件是完整的，照常收尾
+                        if request.runtime.status == .completed { return }
+                    case .failure:
+                        switch request.runtime.status {
+                        case .completed, .failed, .cancelled, .paused:
+                            // 用户已取消 / 暂停，迟到的失败回调不改写状态
+                            return
+                        case .waiting, .downloading:
+                            break
+                        }
                     }
+
+                    self.downloadAttempts[request.id] = nil
 
                     switch result {
                     case .success(let downloadResult):
@@ -698,6 +735,8 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             downloadQueue.remove(at: index)
         }
         waitingDownloads.remove(request.id)
+        // 下载器随后会回调一次“已取消”的失败结果，凭令牌丢弃，避免把状态改写成失败
+        downloadAttempts[request.id] = nil
 
         if activeDownloads.contains(request.id) {
             if request.package.isTestFlight {
@@ -1307,6 +1346,8 @@ extension UnifiedDownloadManager {
     nonisolated(unsafe) private static var lastPersistedSequence = 0
 
     func saveDownloadTasks() {
+        // 任务列表还没恢复完就保存，会用空列表把数据库清空
+        guard hasRestoredTasks else { return }
         persistSequence += 1
         let sequence = persistSequence
 
@@ -1367,31 +1408,59 @@ extension UnifiedDownloadManager {
             .appendingPathComponent("DownloadTasks.json")
     }
 
+    nonisolated private static let legacyBackupsImportedKey = "DownloadTasksLegacyBackupsImported"
+
+    nonisolated private static var legacyBackupsAlreadyImported: Bool {
+        UserDefaults.standard.bool(forKey: legacyBackupsImportedKey)
+            || FileManager.default.fileExists(atPath: tasksFileURL.appendingPathExtension("migrated").path)
+    }
+
+    nonisolated private static func markLegacyBackupsImported() {
+        UserDefaults.standard.set(true, forKey: legacyBackupsImportedKey)
+        discardLegacyBackupsIfTakenOver()
+    }
+
+    /// 数据库可用后旧备份不再参与读取，直接清掉
+    nonisolated private static func discardLegacyBackupsIfTakenOver() {
+        guard DownloadStore.shared.isAvailable else { return }
+        try? FileManager.default.removeItem(at: tasksFileURL.appendingPathExtension("bak"))
+        UserDefaults.standard.removeObject(forKey: "DownloadTasks")
+    }
+
     static func loadPersistedTasksData() -> Data? {
-        if let stored = DownloadStore.shared.load(),
-           let data = try? JSONEncoder().encode(stored) {
+        let store = DownloadStore.shared
+        if let stored = store.load(),
+        let data = try? JSONEncoder().encode(stored) {
+            discardLegacyBackupsIfTakenOver()
             return data
         }
 
         let url = tasksFileURL
         if let data = try? Data(contentsOf: url),
-           let decoded = try? JSONDecoder().decode(DownloadTasksSaveData.self, from: data) {
-            DownloadStore.shared.save(decoded)
+        let decoded = try? JSONDecoder().decode(DownloadTasksSaveData.self, from: data) {
+            store.save(decoded)
             try? FileManager.default.moveItem(at: url, to: url.appendingPathExtension("migrated"))
+            markLegacyBackupsImported()
             return data
         }
 
+        // .bak 与 UserDefaults 只是旧版崩溃恢复用的备份，数据库接管后只导入一次；
+        // 否则用户清空列表（数据库为空）后，旧任务会在下次启动时复活。
+        // 数据库不可用时仍沿用旧版存储，备份照常参与恢复
+        if DownloadStore.shared.isAvailable && legacyBackupsAlreadyImported { return nil }
+
         let backup = url.appendingPathExtension("bak")
         if let data = try? Data(contentsOf: backup),
-           let decoded = try? JSONDecoder().decode(DownloadTasksSaveData.self, from: data) {
+        let decoded = try? JSONDecoder().decode(DownloadTasksSaveData.self, from: data) {
             DownloadStore.shared.save(decoded)
+            markLegacyBackupsImported()
             return data
         }
 
         if let data = UserDefaults.standard.data(forKey: "DownloadTasks"),
-           let decoded = try? JSONDecoder().decode(DownloadTasksSaveData.self, from: data) {
+        let decoded = try? JSONDecoder().decode(DownloadTasksSaveData.self, from: data) {
             DownloadStore.shared.save(decoded)
-            UserDefaults.standard.removeObject(forKey: "DownloadTasks")
+            markLegacyBackupsImported()
             return data
         }
 
@@ -1400,14 +1469,9 @@ extension UnifiedDownloadManager {
 
     func restoreDownloadTasks() {
 
-        guard let data = Self.loadPersistedTasksData() else {
-            return
-        }
-
-        let saveData: DownloadTasksSaveData
-        do {
-            saveData = try JSONDecoder().decode(DownloadTasksSaveData.self, from: data)
-        } catch {
+        guard let data = Self.loadPersistedTasksData(),
+              let saveData = try? JSONDecoder().decode(DownloadTasksSaveData.self, from: data) else {
+            hasRestoredTasks = true
             return
         }
 
@@ -1505,7 +1569,10 @@ extension UnifiedDownloadManager {
         var seenKeys = Set<String>()
 
         for saveRequest in saveData.downloadRequests {
-            let key = "\(saveRequest.bundleIdentifier)|\(saveRequest.version)"
+            // 查重规则与 addDownload 保持一致：同版本允许商店版和 TestFlight 版并存
+            let key = saveRequest.bundleIdentifier.isEmpty
+                ? "\(saveRequest.name)|\(saveRequest.version)|\(saveRequest.package.isTestFlight)"
+                : "\(saveRequest.bundleIdentifier)|\(saveRequest.version)|\(saveRequest.package.isTestFlight)"
             if seenKeys.contains(key) {
                 continue
             }
@@ -1559,9 +1626,7 @@ extension UnifiedDownloadManager {
         completedRequests = Set(saveData.completedRequests)
         let savedActive = Set(saveData.activeDownloads)
         let savedWaiting = Set(saveData.waitingDownloads ?? [])
-
-        var newActive: Set<UUID> = []
-        var newWaiting: Set<UUID> = []
+        let restoredIDs = Set(restoredRequests.map(\.id))
 
         for request in downloadRequests {
             if completedRequests.contains(request.id) {
@@ -1572,27 +1637,21 @@ extension UnifiedDownloadManager {
                     request.runtime.status = .cancelled
                     request.runtime.error = "dl_err_local_file_missing".localized
                 }
-            } else if savedActive.contains(request.id) {
-                request.runtime.status = .downloading
-                newActive.insert(request.id)
-            } else if savedWaiting.contains(request.id) {
-                request.runtime.status = .waiting
-                newWaiting.insert(request.id)
+            } else if savedActive.contains(request.id) || savedWaiting.contains(request.id)
+                        || (restoredIDs.contains(request.id)
+                            && (request.runtime.status == .downloading || request.runtime.status == .waiting)) {
+                // 进程被杀后没有任何存活的传输：一律回到已暂停，等用户手动恢复。
+                // 不能放回 activeDownloads，否则 syncDownloadStatus 不会把它们判成暂停
+                request.runtime.status = .paused
+                request.runtime.activeConnections = 0
+                request.runtime.pauseTransfer()
             }
         }
 
-        activeDownloads = newActive.union(activeDownloads)
-        waitingDownloads = newWaiting.union(waitingDownloads)
-
-        if let queueOrder = saveData.queueOrder {
-            downloadQueue = queueOrder.compactMap { requestId in
-                downloadRequests.first(where: { $0.id == requestId && newWaiting.contains(requestId) })
-            }
-        } else {
-            downloadQueue = downloadRequests.filter { newWaiting.contains($0.id) }
-        }
-
+        // 恢复期间新加入的任务可能已在 activeDownloads / waitingDownloads / downloadQueue 里，保持不动
+        hasRestoredTasks = true
         syncDownloadStatus()
+        saveDownloadTasks()
     }
 
     func syncDownloadStatus() {

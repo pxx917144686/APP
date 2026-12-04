@@ -2,29 +2,126 @@ import ImageIO
 import SwiftUI
 import UIKit
 
+/// Decodes the icon off the main actor, and only once per distinct image.
+private final class IconDecoder: @unchecked Sendable {
+    private var source: Data?
+    private var image: UIImage?
+
+    /// Only ever called from the inspection task, one report at a time.
+    func image(for data: Data?) -> UIImage? {
+        guard let data else { return nil }
+        if data != source {
+            source = data
+            image = Self.downsample(data)
+        }
+        return image
+    }
+
+    private static func downsample(_ data: Data) -> UIImage? {
+        let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: 180
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: cgImage)
+    }
+}
+
+/// Runs the inspection off the main actor and keeps the latest report.
+@MainActor
+private final class IPADetailsModel: ObservableObject {
+    enum Phase: Equatable {
+        case idle
+        case loading
+        case failed(String, canRetry: Bool)
+    }
+
+    @Published private(set) var details: IPADetails?
+    @Published private(set) var icon: UIImage?
+    @Published private(set) var phase: Phase = .idle
+
+    private var task: Task<Void, Never>?
+
+    func load(url: URL) {
+        cancel()
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            details = nil
+            icon = nil
+            phase = .failed("detail_err_missing".localized, canRetry: false)
+            return
+        }
+
+        phase = .loading
+        let decoder = IconDecoder()
+        task = Task.detached(priority: .userInitiated) { [weak self] in
+            // 绑定成不可变强引用：弱引用变量再被并发执行的闭包捕获，在 Swift 6 下是编译错误
+            guard let self else { return }
+            do {
+                try await IPAInspector.inspect(url: url) { report in
+                    await self.apply(report, icon: decoder.image(for: report.iconPNG))
+                }
+            } catch is CancellationError {
+            } catch {
+                await self.fail(error, url: url)
+            }
+        }
+    }
+
+    func cancel() {
+        task?.cancel()
+        task = nil
+    }
+
+    private func apply(_ report: IPADetails, icon image: UIImage?) {
+        details = report
+        if let image {
+            icon = image
+        }
+        phase = .idle
+    }
+
+    private func fail(_ error: Error, url: URL) {
+        details = nil
+        icon = nil
+        let missing = !FileManager.default.fileExists(atPath: url.path)
+        let message: String
+        if missing {
+            message = "detail_err_missing".localized
+        } else if (error as? IPAInspector.InspectionError) == .noPayload {
+            message = "dc_err_no_binary".localized
+        } else {
+            message = error.localizedDescription
+        }
+        phase = .failed(message, canRetry: !missing)
+    }
+}
+
 struct IPADetailsView: View {
     let ipaURL: URL
     let appName: String
+    /// Store artwork, shown when the package itself carries no usable icon.
+    var storeIconURL: URL? = nil
 
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var themeManager: ThemeManager
-
-    @State private var details: IPADetails?
-    @State private var failure: String?
-    @State private var iconImage: UIImage?
+    @StateObject private var model = IPADetailsModel()
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Group {
-                if let details {
+                if let details = model.details {
                     content(details)
-                } else if let failure {
-                    errorState(failure)
+                } else if case .failed(let message, let canRetry) = model.phase {
+                    errorState(message, canRetry: canRetry)
                 } else {
                     loadingState
                 }
             }
-            .navigationTitle(appName)
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -33,8 +130,15 @@ struct IPADetailsView: View {
                 }
             }
         }
-        .navigationViewStyle(.stack)
-        .task { await load() }
+        .task { model.load(url: ipaURL) }
+        .onDisappear { model.cancel() }
+    }
+
+    private var title: String {
+        if let name = model.details?.name, !name.isEmpty {
+            return name
+        }
+        return appName
     }
 
     private var loadingState: some View {
@@ -54,7 +158,7 @@ struct IPADetailsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func errorState(_ message: String) -> some View {
+    private func errorState(_ message: String, canRetry: Bool) -> some View {
         VStack(spacing: 12) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 30))
@@ -64,6 +168,14 @@ struct IPADetailsView: View {
                 .foregroundColor(themeManager.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
+            if canRetry {
+                Button("retry".localized) {
+                    SoundEffects.play(.tap)
+                    model.load(url: ipaURL)
+                }
+                .font(.app(size: 14, weight: .semibold))
+                .buttonStyle(.bordered)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -92,15 +204,22 @@ struct IPADetailsView: View {
         Section {
             HStack(spacing: 14) {
                 Group {
-                    if let iconImage {
-                        Image(uiImage: iconImage)
+                    if let icon = model.icon {
+                        Image(uiImage: icon)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
+                    } else if let storeIconURL {
+                        ResourceImage(
+                            url: storeIconURL,
+                            pointSize: CGSize(width: 58, height: 58),
+                            contentMode: .fill,
+                            cornerRadius: 13
+                        )
                     } else {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(Color.secondary.opacity(0.15))
+                            .fill(themeManager.fillSecondary)
                             .overlay(
-                                Image(systemName: "shippingbox.fill")
+                                Image(systemName: "app.fill")
                                     .font(.system(size: 22))
                                     .foregroundColor(themeManager.textSecondary)
                             )
@@ -118,6 +237,7 @@ struct IPADetailsView: View {
                         .foregroundColor(themeManager.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
+                        .textSelection(.enabled)
                     Text("\(details.version) (\(details.buildNumber))")
                         .font(.app(size: 11, weight: .medium))
                         .foregroundColor(themeManager.textSecondary)
@@ -135,11 +255,25 @@ struct IPADetailsView: View {
                     details.deviceFamilies.isEmpty ? "—" : details.deviceFamilies.joined(separator: " · "))
             infoRow("detail_arch".localized,
                     details.architectures.isEmpty ? "—" : details.architectures.joined(separator: " · "))
+            if details.ipaSize > 0 {
+                infoRow("detail_ipa_size".localized, bytes(details.ipaSize))
+            }
             infoRow("detail_size".localized, bytes(details.totalSize))
             infoRow("detail_files".localized, "\(details.fileCount)")
             infoRow("detail_binaries".localized, "\(details.binaryCount)")
         } header: {
             Text("detail_section_basics".localized)
+        } footer: {
+            if details.isScanning {
+                HStack(spacing: 6) {
+                    ProgressView()
+                        .scaleEffect(0.6)
+                        .frame(width: 12, height: 12)
+                    Text("detail_scanning".localized(details.scannedFiles, details.scanTotal))
+                }
+                .font(.app(size: 11))
+                .foregroundColor(themeManager.textSecondary)
+            }
         }
     }
 
@@ -216,10 +350,10 @@ struct IPADetailsView: View {
                         .frame(width: 18)
 
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(shortName(component.path))
+                        Text(componentTitle(component))
                             .font(.app(size: 12, weight: .medium))
                             .lineLimit(1)
-                        Text(component.kind.rawValue)
+                        Text(component.kind.title)
                             .font(.app(size: 9, weight: .medium))
                             .foregroundColor(themeManager.textSecondary)
                     }
@@ -251,6 +385,7 @@ struct IPADetailsView: View {
                     .foregroundColor(themeManager.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
+                    .textSelection(.enabled)
             }
         } header: {
             Text("detail_section_libraries".localized)
@@ -267,7 +402,14 @@ struct IPADetailsView: View {
                 .foregroundColor(themeManager.textSecondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
+                .textSelection(.enabled)
         }
+    }
+
+    private func componentTitle(_ component: IPADetails.Component) -> String {
+        component.path == IPADetails.Component.mainBundle
+            ? "detail_main_bundle".localized
+            : shortName(component.path)
     }
 
     private func shortName(_ path: String) -> String {
@@ -276,35 +418,5 @@ struct IPADetailsView: View {
 
     private func bytes(_ value: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: value, countStyle: .file)
-    }
-
-    private func load() async {
-        do {
-            let loaded = try await Task.detached(priority: .userInitiated) { () -> (IPADetails, UIImage?) in
-                let result = try IPAAnalyzer.analyze(ipaURL: ipaURL)
-                let icon = result.iconPath.flatMap { Self.downsampledIcon(atPath: $0, maxPixel: 180) }
-                return (result, icon)
-            }.value
-
-            await MainActor.run {
-                details = loaded.0
-                iconImage = loaded.1
-            }
-        } catch {
-            await MainActor.run { failure = error.localizedDescription }
-        }
-    }
-
-    private nonisolated static func downsampledIcon(atPath path: String, maxPixel: CGFloat) -> UIImage? {
-        let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
-        guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, sourceOptions) else { return nil }
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixel
-        ]
-        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
-        return UIImage(cgImage: cgImage)
     }
 }

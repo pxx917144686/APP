@@ -24,6 +24,9 @@ struct DownloadTaskRecord: Codable, FetchableRecord, PersistableRecord {
     var isWaiting: Bool
     var isTestFlight: Bool
     var queuePosition: Int?
+    var completedBytes: Int64?
+    var totalBytes: Int64?
+    var maxConnections: Int?
 }
 
 final class DownloadStore {
@@ -88,6 +91,21 @@ final class DownloadStore {
                 table.add(column: "isTestFlight", .boolean).notNull().defaults(to: false)
             }
         }
+        migrator.registerMigration("v3_progress_bytes") { db in
+            guard try db.tableExists("download_task") else { return }
+            let existing = try db.columns(in: "download_task")
+            try db.alter(table: "download_task") { table in
+                if !existing.contains(where: { $0.name == "completedBytes" }) {
+                    table.add(column: "completedBytes", .integer)
+                }
+                if !existing.contains(where: { $0.name == "totalBytes" }) {
+                    table.add(column: "totalBytes", .integer)
+                }
+                if !existing.contains(where: { $0.name == "maxConnections" }) {
+                    table.add(column: "maxConnections", .integer)
+                }
+            }
+        }
         return migrator
     }
 
@@ -144,7 +162,10 @@ final class DownloadStore {
                 isActive: active.contains(request.id),
                 isWaiting: waiting.contains(request.id),
                 isTestFlight: request.packageIsTestFlight ?? false,
-                queuePosition: positions[request.id]
+                queuePosition: positions[request.id],
+                completedBytes: request.runtime.completedBytes,
+                totalBytes: request.runtime.totalBytes,
+                maxConnections: request.maxConnections
             )
         }
     }
@@ -179,9 +200,12 @@ final class DownloadStore {
                     progressValue: record.progress,
                     error: record.error,
                     speed: record.speed,
-                    localFilePath: record.localFilePath
+                    localFilePath: record.localFilePath,
+                    completedBytes: record.completedBytes,
+                    totalBytes: record.totalBytes
                 ),
-                createdAt: Date(timeIntervalSince1970: record.createdAt)
+                createdAt: Date(timeIntervalSince1970: record.createdAt),
+                maxConnections: record.maxConnections
             )
         }
 

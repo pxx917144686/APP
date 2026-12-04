@@ -1,0 +1,11 @@
+"tab_downloads" = "Tải xuống";
+"tab_sign" = "Ký";
+"tab_decrypt" = "Giải mã";
+"tab_search" = "Tìm kiếm";
+"storage" = "Lưu trữ";
+"widget_quick_launch_name" = "Khởi động nhanh";
+"widget_quick_launch_desc" = "Vào ngay tải xuống, ký, giải mã và tìm kiếm";
+"widget_storage_desc" = "Dung lượng trống và mức sử dụng trên thiết bị này";
+"widget_storage_available" = "Còn trống";
+"widget_storage_used" = "Đã dùng %d%%";
+"widget_entries_unit" = "mục";

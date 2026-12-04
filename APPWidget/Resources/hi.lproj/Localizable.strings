@@ -1,0 +1,11 @@
+"tab_downloads" = "डाउनलोड";
+"tab_sign" = "साइन";
+"tab_decrypt" = "डिक्रिप्ट करें";
+"tab_search" = "खोजें";
+"storage" = "स्टोरेज";
+"widget_quick_launch_name" = "त्वरित लॉन्च";
+"widget_quick_launch_desc" = "सीधे डाउनलोड, साइन, डिक्रिप्ट और खोज पर जाएँ";
+"widget_storage_desc" = "इस डिवाइस का खाली स्थान और उपयोग";
+"widget_storage_available" = "उपलब्ध";
+"widget_storage_used" = "उपयोगित %d%%";
+"widget_entries_unit" = "आइटम";

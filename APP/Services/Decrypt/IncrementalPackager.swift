@@ -9,9 +9,9 @@ enum IncrementalPackager {
 
         var errorDescription: String? {
             switch self {
-            case .unsupportedArchive: return "安装包结构不支持增量打包"
-            case .emptyArchive: return "安装包为空"
-            case .ioFailure: return "安装包写入失败"
+            case .unsupportedArchive: return "inc_err_pack_unsupported".localized
+            case .emptyArchive: return "inc_err_pack_empty".localized
+            case .ioFailure: return "inc_err_pack_io".localized
             }
         }
     }

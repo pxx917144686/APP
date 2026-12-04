@@ -128,6 +128,8 @@
 "download_waiting" = "等待中";
 "download_waiting_sample" = "正在擷取速度資料";
 "chart_hud_detail" = "剩餘 %@ · 已用 %@";
+
+"kline_hud_title" = "均 %1$@  峰 %2$@";
 "download_connections" = "每個下載任務的最大連線數";
 "download_connections_hint" = "1–64 檔可調。實際並發受檔案大小與伺服器分段能力限制，每段至少 2 MB。";
 "download_connections_effective" = "%@ · 預計實際使用 %d 條連線（每段至少 2 MB）";
@@ -228,6 +230,9 @@
 "please_login_first" = "請先登入帳號再獲取app";
 "loading_versions" = "正在載入歷史版本...";
 "load_failed" = "載入失敗";
+
+"web_load_failed" = "網頁載入失敗: %@";
+"web_cannot_connect" = "無法連接至伺服器: %@";
 "x_versions" = "%@ 個版本";
 
 "current" = "當前";
@@ -511,6 +516,8 @@
 "dc_err_no_binary" = "包里沒有可執行檔案";
 "dc_err_copy" = "寫入失敗：%@";
 
+"dc_err_workdir" = "無法建立脫殼工作目錄，請檢查 App Group 容器是否可寫";
+
 
 "dc_pending_hint" = "已掃描：加密。點「脫殼」開始。";
 "dc_done_detail" = "已脫殼 %d 個二進制，%d 個失敗";
@@ -539,10 +546,19 @@
 "detail_section_signing" = "簽名與權限";
 "detail_section_components" = "元件";
 "detail_section_libraries" = "連結的動態函式庫";
+"detail_kind_main" = "主程式";
+"detail_kind_appex" = "擴充功能";
+"detail_kind_framework" = "架構";
+"detail_kind_watch" = "手錶 App";
+"detail_kind_bundle" = "資源包";
+"detail_main_bundle" = "主套件";
+"detail_ipa_size" = "IPA 大小";
+"detail_err_missing" = "檔案已不存在，可能已被刪除";
+"detail_scanning" = "正在分析二進制 %d/%d";
 "dc_err_cancelled" = "已取消脫殼";
 "dc_cancel" = "取消脫殼";
 "dc_share_decrypted" = "分享脫殼後的包";
-"purchased" = "已購記錄";
+"purchased" = "已購";
 "dc_group_wildcard" = "App ID 是通配符（TEAMID.*），通配符 App ID 不支援 App Group";
 "dc_group_none" = "簽名里沒有 App Group 聲明";
 "dc_group_notgranted" = "聲明瞭 App Group，但系統沒有分配容器";
@@ -1075,6 +1091,8 @@
 "check_updates" = "檢查更新";
 "update_latest" = "已是最新";
 "update_failed" = "檢查失敗，點擊重試";
+
+"update_rate_limited" = "GitHub API 存取受限（HTTP %d），請稍後重試";
 "update_title" = "發現新版本";
 "update_current_version" = "目前版本 %@";
 "update_changelog" = "更新內容";
@@ -1092,6 +1110,15 @@
 "update_preparing_hint" = "正在解析安裝包目錄，計算需要下載的部分。";
 "update_downloaded" = "已儲存 %@（檔案 App / APP / Updates）";
 "update_install_failed" = "更新失敗：%@";
+
+"inc_err_base_unavailable" = "本機舊安裝包不可用";
+"inc_err_archive_invalid" = "安裝包結構無法解析";
+"inc_err_range_unsupported" = "伺服器不支援分段下載";
+"inc_err_data_incomplete" = "增量資料不完整";
+"inc_err_verify_failed" = "增量合併校驗失敗";
+"inc_err_pack_unsupported" = "安裝包結構不支援增量打包";
+"inc_err_pack_empty" = "安裝包為空";
+"inc_err_pack_io" = "安裝包寫入失敗";
 "dc_reason_eperm" = "目前簽名沒有解密權限：需要用帶 dynamic-codesigning 的開發者憑證重簽本應用";
 "dc_reason_pages" = "核心拒絕解密任何一頁（mremap 回傳 0 但頁面全失敗），通常仍是簽名權限問題";
 "dc_reason_unchanged" = "解密後內容沒有變化，這個二進位可能本身已解密或結構異常";
@@ -1100,7 +1127,7 @@
 "dc_failed_title" = "脫殼失敗";
 "dc_reason_ticket" = "本應用有解密權限，但該安裝包的 FairPlay 票據對不上目前裝置：通常是用別的 Apple ID 下載的。請用裝置已登入的帳號重新下載後再脫殼";
 "dc_err_tf_no_sinf" = "該 TestFlight 包缺少 SC_Info/sinf 票據，無法脫殼。請在 TestFlight 頁登入後用同一 Apple ID 重新下載";
-"dc_reason_enomem" = "核心拒絕建立解密映射（ENOMEM），可能是票據損壞或檔案被重新打包過";
+"dc_reason_enomem" = "核心拒絕建立解密映射（ENOMEM）：fairplayd 讀不到該位置的 FairPlay 票據，或票據與目前裝置不符。請確認本 App 簽名包含有效的 App Group，且 IPA 是由本機已登入的 Apple ID 從 App Store 下載";
 "dc_err_no_entitlement" = "目前簽名的 App 沒有 dynamic-codesigning 權限，系統核心不會執行 FairPlay 解密。 請用帶該權限的開發者憑證重新簽名本應用（免費憑證、部分簽名工具簽出來的包不具備此權限）。";
 
 
@@ -1199,6 +1226,17 @@
 "testflight_sign_to_install" = "TestFlight IPA 需要先簽名才能安裝，請選擇憑證和描述檔。";
 "testflight_sign_required_title" = "需要簽名";
 "sign_now" = "去簽名";
+
+"tf_err_http_rejected" = "工作階段被拒絕（簽章標頭或工作階段 ID 與 Apple 預期不一致）";
+"tf_err_http_rate_limited" = "請求過於頻繁，被限流";
+"tf_err_http_server_error" = "服務端暫時無法使用";
+"tf_err_http_rejected_generic" = "請求被拒絕";
+"tf_err_unparsable" = "傳回內容無法解析：%@";
+"tf_err_no_account" = "請先在「帳號」裡登入 Apple 帳號，TestFlight 會沿用該工作階段";
+"tf_err_app_unavailable" = "%@ 在 TestFlight 上已失效或無法使用，無法下載";
+"tf_err_no_build" = "沒有可用的 %@ build";
+"tf_err_network_lost" = "網路中斷，請稍後重試";
+"tf_err_invariant" = "不變量 %1$@：期望 %2$@，實際 %3$@";
 "live_island" = "靈動島";
 "live_island_desc" = "在靈動島顯示任務進度和背景狀態";
 "live_island_download" = "下載任務";
@@ -1208,6 +1246,13 @@
 "live_island_app" = "背景顯示 APP";
 "island_app_phase" = "在背景執行";
 "island_app_tap_to_open" = "輕點靈動島返回 APP";
+
+"widget_quick_launch_name" = "快速啟動";
+"widget_quick_launch_desc" = "一鍵進入下載、簽名、解密、搜尋";
+"widget_storage_desc" = "裝置剩餘空間與佔用比例";
+"widget_storage_available" = "可用";
+"widget_storage_used" = "已用 %d%%";
+"widget_entries_unit" = "項";
 
 // Source Code Browser
 "source_browser" = "原始碼";
@@ -1389,3 +1434,12 @@
 "hdr_color_requires_ios26" = "需要 iOS 26 及以上系統才能顯示 HDR 提亮效果";
 
 "system_font" = "系統字體";
+
+"perf_diagnostics_title" = "效能診斷";
+"perf_diagnostics_hint" = "MetricKit 在此裝置回報的卡頓、CPU 異常與磁碟寫入異常記錄，並附上當時擷取的呼叫堆疊";
+"perf_diagnostics_empty" = "尚無診斷記錄";
+"perf_diagnostics_export" = "匯出";
+"perf_diagnostics_clear" = "清除";
+"perf_diagnostics_duration" = "卡頓時長";
+"perf_diagnostics_cpu" = "CPU 時間";
+"perf_diagnostics_sampled" = "取樣時間";

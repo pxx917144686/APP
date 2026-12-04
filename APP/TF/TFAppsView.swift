@@ -363,7 +363,7 @@ struct TFAppsView: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: 50))
                         .foregroundColor(.orange)
-                    Text("加载失败")
+                    Text("load_failed".localized)
                         .font(.app(.title2))
                         .fontWeight(.semibold)
                     Text(errorMessage)
@@ -371,7 +371,7 @@ struct TFAppsView: View {
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
-                    Button("重试") {
+                    Button("retry".localized) {
                         viewModel.errorMessage = nil
                         webState?.reload()
                     }
@@ -387,7 +387,7 @@ struct TFAppsView: View {
                                 VStack {
                                     ProgressView()
                                         .scaleEffect(1.5)
-                                    Text("正在加载...")
+                                    Text("loading".localized)
                                         .font(.app(.headline))
                                         .padding(.top, 16)
                                 }

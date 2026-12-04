@@ -128,6 +128,8 @@
 "download_waiting" = "待機中";
 "download_waiting_sample" = "速度データを収集中";
 "chart_hud_detail" = "残り %@ · 経過 %@";
+
+"kline_hud_title" = "平均 %1$@  ピーク %2$@";
 "download_connections" = "タスクあたりの最大接続数";
 "download_connections_hint" = "1～64 で調整可能。実際の同時実行はファイルサイズとサーバーの範囲リクエスト対応に制限され、1セグメントは最低 2 MB です。";
 "download_connections_effective" = "%@ · 実際には約 %d 接続を使用（1セグメント最低 2 MB）";
@@ -226,6 +228,9 @@
 "please_login_first" = "アプリを入手するには、先にログインしてください";
 "loading_versions" = "バージョン履歴を読み込み中...";
 "load_failed" = "読み込み失敗";
+
+"web_load_failed" = "ページを読み込めませんでした: %@";
+"web_cannot_connect" = "サーバーに接続できません: %@";
 "x_versions" = "%@ 個のバージョン";
 
 "current" = "現在";
@@ -308,7 +313,7 @@
 "hide_password" = "パスワードを非表示";
 "show_password" = "パスワードを表示";
 "two_factor_code_intro" = "信頼済みのAppleデバイスまたはSMSを確認し、下記に6桁の確認コードを入力してください。";
-"tab_purchased" = "購入済み";
+"tab_purchased" = "購入履歴";
 "purchased_search_placeholder" = "購入済みアプリを検索";
 "purchased_syncing" = "購入履歴を同期中…";
 "purchased_empty" = "購入済みの項目はありません";
@@ -509,6 +514,8 @@
 "dc_err_unzip" = "解凍に失敗しました。パッケージが不完全な可能性があります";
 "dc_err_no_binary" = "パッケージ内に実行ファイルが見つかりません";
 "dc_err_copy" = "書き込みに失敗しました: %@";
+
+"dc_err_workdir" = "復号用の作業ディレクトリを作成できませんでした。App Group のコンテナが書き込み可能か確認してください";
 "dc_pending_hint" = "スキャン結果: 暗号化されています。「復号」をタップして開始してください。";
 "dc_done_detail" = "%d 個のバイナリを復号、%d 個が失敗";
 "dc_err_no_appgroup" = "このアプリにはAppグループのエンタイトルメントがないため、復号を利用できません。application-groupsを含めて署名してください。";
@@ -536,6 +543,15 @@
 "detail_section_signing" = "署名とエンタイトルメント";
 "detail_section_components" = "コンポーネント";
 "detail_section_libraries" = "リンク済みライブラリ";
+"detail_kind_main" = "メインアプリ";
+"detail_kind_appex" = "拡張機能";
+"detail_kind_framework" = "フレームワーク";
+"detail_kind_watch" = "Watch App";
+"detail_kind_bundle" = "バンドル";
+"detail_main_bundle" = "メインバンドル";
+"detail_ipa_size" = "IPA のサイズ";
+"detail_err_missing" = "ファイルが見つかりません。削除された可能性があります。";
+"detail_scanning" = "バイナリを解析中 %d/%d";
 "dc_err_cancelled" = "復号をキャンセルしました";
 "dc_cancel" = "キャンセル";
 "dc_share_decrypted" = "復号済みパッケージを共有";
@@ -711,10 +727,10 @@
 "sign_injection_framework_invalid" = ".framework フォルダを選択してください。";
 "sign_err_inject" = "注入に失敗しました: %@";
 "sign_identity_section" = "証明書とプロファイル";
-"sign_identity_import" = "証明書またはプロファイルをインポート";
-"sign_identity_import_hint" = "同じチームの証明書とプロファイルは自動的にペアリングされます。";
-"sign_identity_import_cert_hint" = ".p12 証明書とそのパスワードを入力してインポートします。";
-"sign_identity_import_profile_hint" = ".mobileprovision ファイルをインポートします。";
+"sign_identity_import" = "証明書とプロファイルをインポート";
+"sign_identity_import_hint" = ".p12 と .mobileprovision を同時に選択すると、まとめてインポートできます。";
+"sign_identity_import_cert_hint" = ".p12 を選択し（プロファイルも同時に選択できます）、そのパスワードを入力してください。";
+"sign_identity_import_profile_hint" = ".mobileprovision を選択します（証明書も同時に選択できます）— すぐにインポートされます。";
 "sign_identity_paired" = "ペアリング済み · %@";
 "sign_identity_waiting" = "ペアリング待ち";
 "sign_identity_mismatch" = "チーム不一致 · %@";
@@ -819,7 +835,7 @@
 "sign_target_coverage_matched" = "プロファイル一致";
 "sign_target_coverage_wildcard" = "ワイルドカードプロファイル";
 "sign_target_coverage_missing" = "一致するプロファイルなし";
-"sign_target_profile_warning" = "拡張機能 %@ には使用可能な独立プロファイルがなく、メインプロファイルで署名されます。インストールに失敗する可能性があります。一致する拡張機能プロファイルをインポートするか、拡張機能を削除してください。";
+"sign_target_profile_warning" = "拡張機能 %@ には一致するプロビジョニングプロファイルがなく、メインプロファイルで署名されます。インストールに失敗する可能性があります。「未カバーの拡張機能を削除」を有効にするか、一致するプロファイルをインポートしてください。";
 "sign_injection_builtin" = "内蔵";
 "sign_ipa_encrypted" = "この IPA のメイン実行ファイルはまだ暗号化されています（FairPlay）。再署名しても起動できません。復号済みの IPA を使用してください。";
 "sign_ipa_encrypted_tag" = "暗号化済み";
@@ -894,7 +910,7 @@
 "sign_preflight_matched" = "一致";
 "sign_preflight_partial" = "一部";
 "sign_preflight_extensions_missing" = "%d 個の拡張機能が現在のプロファイルでカバーされていません。ワイルドカードプロファイルを使用するか、すべての拡張機能を削除してください。";
-"sign_install_self_title" = "このパッケージはインストールできません";
+"sign_install_self_title" = "この App を上書きインストール";
 "sign_self_bundle_warning" = "署名後の Bundle ID が本アプリと同じです。署名ツールを保護するためインストールはブロックされています。IPA を共有してください。";
 "sign_result_title" = "署名完了";
 "sign_result_bundle_id" = "Bundle ID";
@@ -985,8 +1001,8 @@
 "sign_ent_import_empty" = "インポートしたエンタイトルメントは、このプロファイルに 1 つも存在しません。";
 "sign_ent_export_failed" = "エクスポート失敗";
 "sign_ent_export_empty" = "エクスポートするエンタイトルメントが選択されていません。";
-"sign_use_target_profiles" = "一致する拡張機能プロファイルを使用";
-"sign_use_target_profiles_hint" = "各拡張機能を、それぞれ一致する Bundle ID のプロファイルで署名します。現在 %d 個のターゲットが一致しています。一致しない拡張機能はメインプロファイルにフォールバックします。";
+"sign_use_target_profiles" = "拡張機能のプロファイルを自動マッチング";
+"sign_use_target_profiles_hint" = "各拡張機能に一致する Bundle ID プロファイルを自動で割り当てます。オフの間も「拡張機能の証明書とプロファイル」での手動選択は有効です。現在 %d 個のターゲットがマッチしています。";
 "sign_audit_per_target" = "ターゲット別";
 "sign_audit_using_independent" = "独立プロファイル: %@";
 "sign_audit_using_main" = "メインプロファイル: %@";
@@ -1025,13 +1041,13 @@
 "sign_history_auth_failed_hint" = "非表示の保管庫をロック解除できませんでした。";
 "sign_history_hidden_auth_reason" = "非表示の署名記録をロック解除";
 "dl_transfer_left" = "残り %@";
-"sign_profile_fallback_warning" = "プロファイルの App ID は %@ で、この IPA をカバーしていません。選択したプロファイルで署名を続行します。プロファイルを適用できない場合、インストールが拒否される可能性があります。";
+"sign_profile_fallback_warning" = "このプロファイルが許可しているのは App ID %@ のみです。元の Bundle ID で署名すると application-identifier が App と一致せず、iOS がインストールを拒否します。署名は続行できますが、その App ID に切り替えるか、ワイルドカード (*) プロファイルをインポートすることを推奨します。";
 "sign_use_profile_id" = "プロファイルの App ID を使用：%@（この端末上の同じ ID のアプリを置き換え、一致するプロファイルのない拡張を削除します）";
 "sign_team_mismatch_warning" = "証明書とプロファイルが別のチームに属しています。署名は試行されますが、インストールはおそらく失敗します。同じチームの証明書とプロファイルを選択してください。";
 "sign_import_wrong_type" = ".ipa または .zip ファイルを選択してください。";
 "sign_target_control_center" = "コントロールセンター";
 "sign_remove_uncovered_extensions" = "未カバーの拡張機能を削除";
-"sign_remove_uncovered_extensions_hint" = "一致するプロファイルのない Network Extension、ウィジェット、コントロールセンターなどの拡張機能は、メインアプリをインストールできるように自動的に削除されます。残したい場合は、それぞれのプロファイルをインポートしてください。";
+"sign_remove_uncovered_extensions_hint" = "プロファイルでカバーされていない拡張機能は削除されます。残したい場合はオフにしてください。インストールに失敗する場合は拡張機能のプロファイルを確認してください。";
 "sign_self_injection_warning" = "署名ツール自体を署名しています。内蔵の 内购破解.dylib は注入されません。注入するとファイルピッカーなどのシステム連携が壊れる可能性があります。";
 
 "download_processing" = "処理中…";
@@ -1073,6 +1089,8 @@
 "check_updates" = "アップデートを確認";
 "update_latest" = "最新です";
 "update_failed" = "確認に失敗しました。タップして再試行";
+
+"update_rate_limited" = "GitHub API へのアクセスが制限されています (HTTP %d)。しばらくしてからもう一度お試しください。";
 "update_title" = "アップデートがあります";
 "update_current_version" = "現在のバージョン %@";
 "update_changelog" = "更新内容";
@@ -1090,6 +1108,15 @@
 "update_preparing_hint" = "パッケージのディレクトリを解析し、ダウンロードが必要な部分を算出しています。";
 "update_downloaded" = "%@ を保存しました（ファイル / APP / Updates）";
 "update_install_failed" = "アップデート失敗：%@";
+
+"inc_err_base_unavailable" = "以前のローカルパッケージを利用できません";
+"inc_err_archive_invalid" = "パッケージの構造を解析できませんでした";
+"inc_err_range_unsupported" = "サーバーがレンジリクエストに対応していません";
+"inc_err_data_incomplete" = "差分データが不完全です";
+"inc_err_verify_failed" = "マージ後のパッケージの検証に失敗しました";
+"inc_err_pack_unsupported" = "このパッケージ構造は差分パッケージ化に対応していません";
+"inc_err_pack_empty" = "パッケージが空です";
+"inc_err_pack_io" = "パッケージを書き込めませんでした";
 "dc_reason_eperm" = "このビルドには復号権限がありません。dynamic-codesigning を含む開発者証明書で再署名してください";
 "dc_reason_pages" = "カーネルがすべてのページを拒否しました（mremap は 0 を返したが全ページ失敗）。通常は同じ署名権限の問題です";
 "dc_reason_unchanged" = "復号後も内容が変わっていません。このバイナリはすでに復号済みか、構造が異常です";
@@ -1098,7 +1125,7 @@
 "dc_failed_title" = "復号に失敗しました";
 "dc_reason_ticket" = "このビルドには復号権限がありますが、この IPA の FairPlay チケットがこのデバイスと一致しません。通常は別の Apple ID でダウンロードしたためです。このデバイスにサインイン中のアカウントで再ダウンロードしてください";
 "dc_err_tf_no_sinf" = "この TestFlight パッケージには SC_Info/sinf チケットがないため復号できません。TestFlight ページでサインインし、同じ Apple ID で再ダウンロードしてください";
-"dc_reason_enomem" = "カーネルが復号マッピングの作成を拒否しました（ENOMEM）。チケットが破損しているか、ファイルが再パッケージされた可能性があります";
+"dc_reason_enomem" = "カーネルが復号マッピングの作成を拒否しました（ENOMEM）。fairplayd がこの場所の FairPlay チケットを読み取れないか、チケットがこのデバイスと一致していません。この App が有効な App Group で署名されていること、および IPA がこのデバイスでサインイン中の Apple ID で App Store からダウンロードされたことを確認してください";
 "dc_err_no_entitlement" = "このビルドには dynamic-codesigning 権限がないため、カーネルは FairPlay 復号を実行しません。その権限を含む開発者証明書で再署名してください（無料証明書や一部の署名サービスにはありません）。";
 "sign_extension_ids" = "拡張機能の Bundle ID";
 "sign_extension_credentials" = "拡張機能の証明書とプロファイル";
@@ -1184,6 +1211,17 @@
 "testflight_sign_required_title" = "署名が必要";
 "sign_now" = "署名へ";
 
+"tf_err_http_rejected" = "セッションが拒否されました（署名ヘッダーまたはセッション ID が Apple の期待と一致しません）";
+"tf_err_http_rate_limited" = "リクエストが多すぎます。レート制限に達しました";
+"tf_err_http_server_error" = "サービスが一時的に利用できません";
+"tf_err_http_rejected_generic" = "リクエストが拒否されました";
+"tf_err_unparsable" = "応答を解析できませんでした: %@";
+"tf_err_no_account" = "先に「アカウント」で Apple ID にサインインしてください。TestFlight はそのセッションを再利用します";
+"tf_err_app_unavailable" = "%@ は期限切れか TestFlight で利用できないため、ダウンロードできません";
+"tf_err_no_build" = "利用可能な %@ のビルドがありません";
+"tf_err_network_lost" = "接続が中断されました。しばらくしてからもう一度お試しください";
+"tf_err_invariant" = "不変条件 %1$@: 期待値 %2$@、実際 %3$@";
+
 "testflight_history_limit" = "TestFlight はテスターに現在アクティブな build のみを公開するため、期限切れの build は取得できません。この一覧 = 各プラットフォームの現在の build + この端末でダウンロードした build で、ダウンロードするほど長くなります。";
 "testflight_region" = "地域";
 "testflight_region_auto" = "アカウントに合わせる";
@@ -1197,6 +1235,13 @@
 "live_island_app" = "バックグラウンドの APP";
 "island_app_phase" = "バックグラウンドで実行中";
 "island_app_tap_to_open" = "アイランドをタップして App に戻る";
+
+"widget_quick_launch_name" = "クイック起動";
+"widget_quick_launch_desc" = "ダウンロード、署名、復号、検索にすぐアクセス";
+"widget_storage_desc" = "このデバイスの空き容量と使用状況";
+"widget_storage_available" = "空き";
+"widget_storage_used" = "使用 %d%%";
+"widget_entries_unit" = "項目";
 
 // Source Code Browser
 "source_browser" = "ソースコード";
@@ -1293,46 +1338,46 @@
 "theme_preset_candy" = "キャンディ";
 "theme_preset_paper" = "ペーパー";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "ガラスの仕上げ";
+"theme_group_classic" = "クラシックな配色";
+"theme_group_colorful" = "カラーテーマ";
+"theme_expand_more" = "他 %d 件を表示";
+"theme_collapse_all" = "折りたたむ";
+"theme_preset_glass_frosted_sub" = "すりガラスのマット · 柔らかい";
+"theme_preset_glass_glossy_sub" = "ミラー光沢 · 明るい縁";
+"theme_preset_glass_water_sub" = "澄んだ水色ガラス · 柔らかな縁";
+"theme_preset_glass_clear_sub" = "純粋な透明 · 色味なし";
+"theme_preset_catppuccin_macchiato_sub" = "柔らかな暖色 · ローコントラスト";
+"theme_preset_catppuccin_mocha_sub" = "深いコーヒー · 落ち着き";
+"theme_preset_nord_sub" = "クールなブルーグレー · 北欧風";
+"theme_preset_dracula_sub" = "ダークパープル · クラシック";
+"theme_preset_solarized_sub" = "ヴィンテージペーパー · 目に優しい";
+"theme_preset_github_sub" = "ミニマル モノクロ · 開発者向け";
+"theme_preset_material_sub" = "ディープパープル · 重なり";
+"theme_preset_shaded_purple_sub" = "パープルヘイズ · 夢見るよう";
+"theme_preset_amoled_sub" = "純黒 · 省電力";
+"theme_preset_chrome_sub" = "Google ブルー · クリーン";
+"theme_preset_ocean_sub" = "深い海 · 爽やか";
+"theme_preset_sunset_sub" = "温かい夕日 · くつろぎ";
+"theme_preset_forest_sub" = "フォレストグリーン · ナチュラル";
+"theme_preset_sakura_sub" = "ピンクの花 · 優しい";
+"theme_preset_cyber_sub" = "サイバー パープル · 近未来的";
+"theme_preset_coffee_sub" = "コーヒーブラウン · まろやか";
+"theme_preset_mint_sub" = "ミントグリーン · 爽やか";
+"theme_preset_aurora_sub" = "オーロラシアン · 夢見るよう";
+"theme_preset_graphite_sub" = "グラファイトグレー · ニュートラル";
+"theme_preset_neon_sub" = "ネオンパープル · 鮮やか";
+"theme_preset_vaporwave_sub" = "ヴェイパーウェイヴ · レトロフューチャー";
+"theme_preset_retro_sub" = "レトロオレンジ · ノスタルジック";
+"theme_preset_matrix_sub" = "マトリックスグリーン · ハッカー";
+"theme_preset_lava_sub" = "ラヴァレッド · 力強い";
+"theme_preset_ice_sub" = "アイスブルー · すっきり";
+"theme_preset_lavender_sub" = "ラベンダー · 繊細";
+"theme_preset_rosegold_sub" = "ローズゴールド · エレガント";
+"theme_preset_emerald_sub" = "エメラルド · 気品";
+"theme_preset_midnight_sub" = "ミッドナイトブルー · 深い";
+"theme_preset_candy_sub" = "キャンディピンク · 甘い";
+"theme_preset_paper_sub" = "ペーパーベージュ · 読書向け";
 
 "sound_settings" = "サウンドオプション";
 
@@ -1373,8 +1418,17 @@
 "font_heiti" = "黒体";
 
 "hdr_color" = "HDR カラー";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "現在のディスプレイまたは描画方式は HDR に対応していません";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "HDR ディスプレイで、背景のグローとハイライトを通常の白を超えて輝かせます。強度は調整できます。";
+"hdr_color_unavailable" = "このディスプレイは HDR に対応していません";
+"hdr_color_requires_ios26" = "HDR ハイライトには iOS 26 以降が必要です。";
 
 "system_font" = "システムフォント";
+
+"perf_diagnostics_title" = "パフォーマンス診断";
+"perf_diagnostics_hint" = "このデバイスで MetricKit が報告したハング、CPU 例外、ディスク書き込み例外の記録と、当時取得されたコールスタックです";
+"perf_diagnostics_empty" = "診断記録はまだありません";
+"perf_diagnostics_export" = "エクスポート";
+"perf_diagnostics_clear" = "クリア";
+"perf_diagnostics_duration" = "継続時間";
+"perf_diagnostics_cpu" = "CPU 時間";
+"perf_diagnostics_sampled" = "サンプリング時間";

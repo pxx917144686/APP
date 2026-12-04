@@ -117,6 +117,8 @@
 "download_waiting" = "Várakozás";
 "download_waiting_sample" = "Sebességminták gyűjtése";
 "chart_hud_detail" = "Hátralévő %@ · Eltelt %@";
+
+"kline_hud_title" = "Átl %1$@  Max %2$@";
 "download_connections" = "Maximális kapcsolat feladatonként";
 "download_connections_hint" = "1–64 között állítható. A tényleges párhuzamosságot a fájlméret és a szerver tartománytámogatása korlátozza, szegmensenként legalább 2 MB.";
 "download_connections_effective" = "%@ · körülbelül %d kapcsolat használatban (szegmensenként legalább 2 MB)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Jelentkezzen be először az alkalmazások letöltéséhez";
 "loading_versions" = "Verziótörténet betöltése...";
 "load_failed" = "Betöltés sikertelen";
+
+"web_load_failed" = "Az oldal betöltése sikertelen: %@";
+"web_cannot_connect" = "Nem lehet csatlakozni a kiszolgálóhoz: %@";
 "x_versions" = "%@ verzió";
 
 "current" = "Aktuális";
@@ -309,7 +314,7 @@
 "hide_password" = "Jelszó elrejtése";
 "show_password" = "Jelszó megjelenítése";
 "two_factor_code_intro" = "Ellenőrizd a megbízható Apple-eszközödet vagy az SMS-t, majd add meg alább a 6 számjegyű ellenőrző kódot.";
-"tab_purchased" = "Megvásárolt";
+"tab_purchased" = "Vásárlási előzmények";
 "purchased_search_placeholder" = "Megvásárolt appok keresése";
 "purchased_syncing" = "Vásárlások szinkronizálása…";
 "purchased_empty" = "Még nincsenek vásárlások";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "A kicsomagolás sikertelen; a csomag lehet hiányos";
 "dc_err_no_binary" = "Nem található futtatható fájl a csomagban";
 "dc_err_copy" = "Az írás sikertelen: %@";
+
+"dc_err_workdir" = "A visszafejtés munkakönyvtárát nem sikerült létrehozni. Ellenőrizze, hogy az App Group konténer írható-e";
 "dc_pending_hint" = "Vizsgálva: titkosított. Koppintson a Visszafejtés gombra az indításhoz.";
 "dc_done_detail" = "%d bináris fájl visszafejtve, %d sikertelen";
 "dc_err_no_appgroup" = "Ennek az alkalmazásnak nincs App Group entitlementje, ezért a visszafejtés nem érhető el. Írja alá az application-groups belefoglalásával.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Aláírás és entitlements";
 "detail_section_components" = "Komponensek";
 "detail_section_libraries" = "Hivatkozott könyvtárak";
+"detail_kind_main" = "Fő alkalmazás";
+"detail_kind_appex" = "Kiterjesztés";
+"detail_kind_framework" = "Keretrendszer";
+"detail_kind_watch" = "Watch-alkalmazás";
+"detail_kind_bundle" = "Csomag";
+"detail_main_bundle" = "Fő csomag";
+"detail_ipa_size" = "IPA-méret";
+"detail_err_missing" = "A fájl már nem létezik. Lehet, hogy törölték.";
+"detail_scanning" = "Binárisok elemzése %d/%d";
 "dc_err_cancelled" = "Visszafejtés megszakítva";
 "dc_cancel" = "Mégse";
 "dc_share_decrypted" = "Visszafejtett csomag megosztása";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Válasszon .framework mappát.";
 "sign_err_inject" = "Az injektálás sikertelen: %@";
 "sign_identity_section" = "Tanúsítvány és profil";
-"sign_identity_import" = "Tanúsítvány vagy profil importálása";
-"sign_identity_import_hint" = "Az azonos Teamhez tartozó tanúsítvány és profil automatikusan párosul.";
-"sign_identity_import_cert_hint" = "Importáljon .p12 tanúsítványt a jelszavával.";
-"sign_identity_import_profile_hint" = "Importáljon .mobileprovision fájlt.";
+"sign_identity_import" = "Tanúsítvány és profil importálása";
+"sign_identity_import_hint" = "Válassza ki egyszerre a .p12 és a .mobileprovision fájlt, hogy együtt importálja őket.";
+"sign_identity_import_cert_hint" = "Válasszon egy .p12 fájlt (a profilt is kiválaszthatja), majd adja meg a jelszavát.";
+"sign_identity_import_profile_hint" = "Válasszon egy .mobileprovision fájlt (a tanúsítványt is kiválaszthatja) – azonnal importálódik.";
 "sign_identity_paired" = "Párosítva · %@";
 "sign_identity_waiting" = "Várakozás a párosításra";
 "sign_identity_mismatch" = "Team-eltérés · %@";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "Tanúsítványok";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "Helyettesítő karakteres App ID";
 "sign_cert_detail_profile_type_exact" = "Pontos App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Eszközkorlát nélkül (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d eszköz";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Profil egyezik";
 "sign_target_coverage_wildcard" = "Wildcard profil";
 "sign_target_coverage_missing" = "Nincs egyező profil";
-"sign_target_profile_warning" = "A %@ kiterjesztéseknek nincs használható önálló profiljuk, és a főprofillal lesznek aláírva; a telepítés sikertelen lehet. Importáljon megfelelő kiterjesztés-profilt, vagy távolítsa el a kiterjesztéseket.";
+"sign_target_profile_warning" = "A(z) %@ kiterjesztésekhez nincs illeszkedő provisioning profil, ezért a fő profillal lesznek aláírva; a telepítés sikertelen lehet. Kapcsolja be a „Nem lefedett kiterjesztések eltávolítása” lehetőséget, vagy importáljon hozzájuk illeszkedő profilt.";
 "sign_injection_builtin" = "BEÉPÍTETT";
 "sign_ipa_encrypted" = "Ennek az IPA-nak a fő futtatható fájlja továbbra is titkosított (FairPlay). Az újraaláírás nem indítja el. Használjon visszafejtett IPA-t.";
 "sign_ipa_encrypted_tag" = "Titkosított";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Egyezik";
 "sign_preflight_partial" = "Részleges";
 "sign_preflight_extensions_missing" = "%d kiterjesztést nem fed le az aktuális profil. Használjon wildcard profilt, vagy távolítsa el az összes kiterjesztést.";
-"sign_install_self_title" = "Ez a csomag nem telepíthető";
+"sign_install_self_title" = "Alkalmazás felülírása";
 "sign_self_bundle_warning" = "Az aláírt Bundle ID azonos az alkalmazáséval. A telepítés az aláíró eszköz védelme érdekében le van tiltva; helyette ossza meg az IPA-t.";
 "sign_result_title" = "Az aláírás befejeződött";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Egyik importált entitlement sem létezik ebben a profilban.";
 "sign_ent_export_failed" = "Exportálás sikertelen";
 "sign_ent_export_empty" = "Nincs kiválasztva entitlement exportáláshoz.";
-"sign_use_target_profiles" = "Megfelelő kiterjesztésprofilok használata";
-"sign_use_target_profiles_hint" = "Minden kiterjesztést a saját, a Bundle ID-nek megfelelő profiljával írjon alá. Jelenleg %d cél egyezik; a nem egyező kiterjesztések a főprofilra váltanak.";
+"sign_use_target_profiles" = "Kiterjesztésprofilok automatikus párosítása";
+"sign_use_target_profiles_hint" = "Minden kiterjesztéshez automatikusan párosít egy illeszkedő Bundle ID-profilt. A „Kiterjesztések tanúsítványai és profiljai” kézi beállításai kikapcsolt állapotban is érvényesek. Jelenleg párosított célok: %d.";
 "sign_audit_per_target" = "CÉLONKÉNT";
 "sign_audit_using_independent" = "Önálló profil: %@";
 "sign_audit_using_main" = "Főprofil: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "A rejtett széfet nem sikerült feloldani.";
 "sign_history_hidden_auth_reason" = "Rejtett aláírási bejegyzések feloldása";
 "dl_transfer_left" = "Hátralévő %@";
-"sign_profile_fallback_warning" = "A profil App ID-ja %@, amely nem fedi le ezt az IPA-t. Az aláírás a kiválasztott profillal folytatódik; a telepítés elutasítható, ha a profil nem alkalmazható.";
+"sign_profile_fallback_warning" = "A profil csak a(z) %@ App ID-t engedélyezi. Az eredeti Bundle ID-val történő aláírásnál az application-identifier nem egyezik az alkalmazással, ezért az iOS elutasítja a telepítést. Továbbra is aláírhat, de javasolt átváltani erre az App ID-re, vagy importálni egy helyettesítő karakteres (*) profilt.";
 "sign_use_profile_id" = "A profil App ID-jának használata: %@ (lecseréli az azonos ID-jű alkalmazásokat ezen az eszközön, és eltávolítja az egyező profil nélküli bővítményeket)";
 "sign_team_mismatch_warning" = "A tanúsítvány és a profil különböző teamhez tartozik. Az aláírás megkísérlődik, de a telepítés valószínűleg sikertelen lesz; válasszon ugyanahhoz a teamhez tartozó tanúsítványt és profilt.";
 "sign_import_wrong_type" = "Válasszon .ipa vagy .zip fájlt.";
 "sign_target_control_center" = "Vezérlőközpont";
 "sign_remove_uncovered_extensions" = "Nem lefedett kiterjesztések eltávolítása";
-"sign_remove_uncovered_extensions_hint" = "A NE, widgetek, vezérlőközpont és más, megfelelő profil nélküli kiterjesztések automatikusan eltávolításra kerülnek, hogy a főalkalmazás telepíthető legyen. Megtartásukhoz importálja a profiljaikat.";
+"sign_remove_uncovered_extensions_hint" = "A profillal nem lefedett kiterjesztések eltávolításra kerülnek. Kapcsolja ki az opciót, ha meg szeretné tartani őket; ha a telepítés sikertelen, ellenőrizze a kiterjesztésprofilokat.";
 "sign_self_injection_warning" = "Éppen magát ezt az aláíró eszközt írja alá. A beépített 内购破解.dylib nem lesz injektálva; az injektálása tönkreteheti a fájlválasztókat és más rendszerintegrációkat.";
 
 "download_processing" = "Feldolgozás…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Frissítések keresése";
 "update_latest" = "Naprakész";
 "update_failed" = "Az ellenőrzés sikertelen, koppintson az újrapróbálkozáshoz";
+
+"update_rate_limited" = "A GitHub API elérése korlátozott (HTTP %d). Próbálja újra később.";
 "update_title" = "Frissítés érhető el";
 "update_current_version" = "Jelenlegi verzió %@";
 "update_changelog" = "Újdonságok";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "A csomag könyvtárának olvasása, hogy kiszámítsa, mely részek szükségesek.";
 "update_downloaded" = "Mentve: %@ (Fájlok / APP / Updates)";
 "update_install_failed" = "A frissítés sikertelen: %@";
+
+"inc_err_base_unavailable" = "A korábbi helyi csomag nem érhető el";
+"inc_err_archive_invalid" = "A csomag szerkezete nem elemezhető";
+"inc_err_range_unsupported" = "A kiszolgáló nem támogatja a tartománykéréseket";
+"inc_err_data_incomplete" = "A növekményes adatok hiányosak";
+"inc_err_verify_failed" = "Az egyesített csomag ellenőrzése sikertelen";
+"inc_err_pack_unsupported" = "Ez a csomagszerkezet nem támogatja a növekményes csomagolást";
+"inc_err_pack_empty" = "A csomag üres";
+"inc_err_pack_io" = "A csomagot nem sikerült kiírni";
 "dc_reason_eperm" = "Ehhez a buildhez nincs visszafejtési engedély: írja alá újra az appot egy dynamic-codesigning jogosultságú fejlesztői tanúsítvánnyal";
 "dc_reason_pages" = "A kernel minden oldalt elutasított (a mremap 0-t adott vissza, de minden oldal sikertelen) — általában ugyanaz az aláírási engedély probléma";
 "dc_reason_unchanged" = "A tartalom nem változott a visszafejtés után: ez a bináris már visszafejtett vagy sérült lehet";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "A visszafejtés sikertelen";
 "dc_reason_ticket" = "Ennek a buildnek van visszafejtési engedélye, de az IPA-ban lévő FairPlay-jegy nem ehhez az eszközhöz tartozik — általában azért, mert más Apple ID-val töltötték le. Töltse le újra az ezen az eszközön bejelentkezett fiókkal";
 "dc_err_tf_no_sinf" = "Ez a TestFlight-csomag nem tartalmaz SC_Info/sinf jegyet, ezért nem fejthető vissza. Jelentkezzen be a TestFlight oldalon, és töltse le újra ugyanazzal az Apple ID-val";
-"dc_reason_enomem" = "A kernel megtagadta a visszafejtési leképezés létrehozását (ENOMEM): a jegy sérült lehet, vagy a fájlt újracsomagolták";
+"dc_reason_enomem" = "A kernel megtagadta a visszafejtési leképezés létrehozását (ENOMEM): a fairplayd nem tudja beolvasni a FairPlay-jegyet ezen a helyen, vagy a jegy nem ehhez az eszközhöz tartozik. Győződjön meg róla, hogy az alkalmazás érvényes App Grouppal van aláírva, és az IPA-t az eszközön bejelentkezett Apple ID-val töltötték le az App Store-ból";
 "dc_err_no_entitlement" = "Ebből a buildből hiányzik a dynamic-codesigning jogosultság, ezért a kernel nem végzi el a FairPlay-visszafejtést. Írja alá újra az appot egy olyan fejlesztői tanúsítvánnyal, amely tartalmazza (az ingyenes tanúsítványok és egyes aláírási szolgáltatások nem tartalmazzák).";
 "sign_extension_ids" = "Kiterjesztések Bundle ID-i";
 "sign_extension_credentials" = "Kiterjesztések tanúsítványai és profiljai";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Aláírás szükséges";
 "sign_now" = "Ugrás az aláíráshoz";
 
+"tf_err_http_rejected" = "A munkamenet elutasítva (az aláírásfejléc vagy a munkamenet azonosítója nem egyezik az Apple által elvárttal)";
+"tf_err_http_rate_limited" = "Túl sok kérés, a korlát elérve";
+"tf_err_http_server_error" = "A szolgáltatás átmenetileg nem érhető el";
+"tf_err_http_rejected_generic" = "A kérés elutasítva";
+"tf_err_unparsable" = "A válasz nem elemezhető: %@";
+"tf_err_no_account" = "Először jelentkezzen be Apple ID-jával a „Fiók” részben. A TestFlight újra felhasználja ezt a munkamenetet";
+"tf_err_app_unavailable" = "A(z) %@ lejárt vagy nem érhető el a TestFlighton, ezért nem tölthető le";
+"tf_err_no_build" = "Nincs elérhető %@ build";
+"tf_err_network_lost" = "A kapcsolat megszakadt. Próbálja újra később";
+"tf_err_invariant" = "Invariáns %1$@: várt %2$@, kapott %3$@";
+
 "testflight_history_limit" = "A TestFlight csak az éppen aktív buildet mutatja a tesztelőknek; a lejárt buildek nem kérhetők le. Ez a lista = az egyes platformok aktív buildjei + az ezen az eszközön letöltött buildek, és minden letöltéssel bővül.";
 "testflight_region" = "Régió";
 "testflight_region_auto" = "Fiók régiója";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "Alkalmazás a háttérben";
 "island_app_phase" = "Fut a háttérben";
 "island_app_tap_to_open" = "Érintse meg a Dynamic Islandet a visszatéréshez";
+
+"widget_quick_launch_name" = "Gyorsindítás";
+"widget_quick_launch_desc" = "Ugrás közvetlenül a letöltésekhez, aláíráshoz, visszafejtéshez és kereséshez";
+"widget_storage_desc" = "Szabad hely és használat ezen az eszközön";
+"widget_storage_available" = "Szabad";
+"widget_storage_used" = "Használt %d%%";
+"widget_entries_unit" = "elem";
 
 // Source Code Browser
 "source_browser" = "Forráskód";
@@ -1268,94 +1313,103 @@
 "theme_preset_dracula" = "Dracula";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Sötét anyag";
+"theme_preset_shaded_purple" = "Árnyalt lila";
+"theme_preset_black_hole" = "Fekete lyuk";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
+"theme_preset_ocean" = "Óceán";
+"theme_preset_sunset" = "Naplemente";
+"theme_preset_forest" = "Erdő";
 "theme_preset_sakura" = "Sakura";
 "theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
+"theme_preset_coffee" = "Kávé";
+"theme_preset_mint" = "Menta";
 "theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
+"theme_preset_graphite" = "Grafit";
 "theme_preset_neon" = "Neon";
 "theme_preset_vaporwave" = "Vaporwave";
 "theme_preset_retro" = "Retro";
 "theme_preset_matrix" = "Matrix";
-"theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_lava" = "Láva";
+"theme_preset_ice" = "Jég";
+"theme_preset_lavender" = "Levendula";
+"theme_preset_rose_gold" = "Rózsaszín arany";
+"theme_preset_emerald" = "Smaragd";
+"theme_preset_midnight" = "Éjfél";
+"theme_preset_candy" = "Cukorka";
+"theme_preset_paper" = "Papír";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Üveghatások";
+"theme_group_classic" = "Klasszikus paletták";
+"theme_group_colorful" = "Színes témák";
+"theme_expand_more" = "%d további megjelenítése";
+"theme_collapse_all" = "Kevesebb megjelenítése";
+"theme_preset_glass_frosted_sub" = "Homokfújt matt · puha";
+"theme_preset_glass_glossy_sub" = "Tükrös fényes · világos perem";
+"theme_preset_glass_water_sub" = "Tiszta vízüveg · puha perem";
+"theme_preset_glass_clear_sub" = "Tiszta átlátszó · színtelen";
+"theme_preset_catppuccin_macchiato_sub" = "Puha meleg · alacsony kontraszt";
+"theme_preset_catppuccin_mocha_sub" = "Erős kávé · nyugodt";
+"theme_preset_nord_sub" = "Hűvös kékszürke · északi";
+"theme_preset_dracula_sub" = "Sötétlila · klasszikus";
+"theme_preset_solarized_sub" = "Retro papír · kíméli a szemet";
+"theme_preset_github_sub" = "Minimális monó · fejlesztőknek";
+"theme_preset_material_sub" = "Mélylila · réteges";
+"theme_preset_shaded_purple_sub" = "Lila köd · álmodozó";
+"theme_preset_amoled_sub" = "Tiszta fekete · energiatakarékos";
+"theme_preset_chrome_sub" = "Google-kék · tiszta";
+"theme_preset_ocean_sub" = "Mély óceán · friss";
+"theme_preset_sunset_sub" = "Meleg naplemente · hangulatos";
+"theme_preset_forest_sub" = "Erdőzöld · természetes";
+"theme_preset_sakura_sub" = "Rózsaszín virág · gyengéd";
+"theme_preset_cyber_sub" = "Cyberlila · futurisztikus";
+"theme_preset_coffee_sub" = "Kávébarna · lágy";
+"theme_preset_mint_sub" = "Mentazöld · friss";
+"theme_preset_aurora_sub" = "Sarki fény cián · álmodozó";
+"theme_preset_graphite_sub" = "Grafit szürke · semleges";
+"theme_preset_neon_sub" = "Neonlila · élénk";
+"theme_preset_vaporwave_sub" = "Vaporwave · retro jövő";
+"theme_preset_retro_sub" = "Retro narancs · nosztalgikus";
+"theme_preset_matrix_sub" = "Mátrix zöld · hacker";
+"theme_preset_lava_sub" = "Lavavörös · intenzív";
+"theme_preset_ice_sub" = "Jégkék · üdítő";
+"theme_preset_lavender_sub" = "Levendula · finom";
+"theme_preset_rosegold_sub" = "Rózsaszín arany · elegáns";
+"theme_preset_emerald_sub" = "Smaragd · nemes";
+"theme_preset_midnight_sub" = "Éjféli kék · mély";
+"theme_preset_candy_sub" = "Cukorkarózsaszín · édes";
+"theme_preset_paper_sub" = "Papírbézs · olvasás";
 
 "sound_settings" = "Hangbeállítások";
 
 "sound_tab_switch" = "Lapváltó hang";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
+"font" = "Betűkészlet";
+"font_settings" = "Betűkészletek";
+"font_global_title" = "Globális betűkészlet";
 "font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font_sample_long" = "Tipográfia, ritmus és tisztaság.";
+"font_sample_secondary" = "Árvíztűrő tükörfúrógép. 0123";
+"font_hint" = "A globális betűkészlet az alkalmazás teljes szövegére vonatkozik. Az ikonok és a kód változatlanok maradnak. Néhány betűkészlet az alkalmazáshoz csomagolt; a hiányzó rendszerbetűkészleteket egy csomagolt megfelelőjük helyettesíti.";
+"font_system" = "Rendszer alapértelmezett";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Helyettesítő";
+
+"settings_tagline" = "Szabja személyre alkalmazását";
+"section_tabbar" = "Lapsáv";
+"section_sound" = "Hang";
+"about" = "Névjegy";
+"sound_preview" = "Előzetes meghallgatás";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Paletta";
 
 "sound_mode" = "Hangmód";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR szín";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "A jelenlegi kijelző vagy renderelési mód nem támogatja a HDR-t";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "A HDR-kijelzőkön a háttér ragyogása és a fényes kiemelések meghaladhatják a megszokott fehéret; az erősség állítható.";
+"hdr_color_unavailable" = "Ez a kijelző nem támogatja a HDR-t";
+"hdr_color_requires_ios26" = "A HDR-kiemelés iOS 26 vagy újabb verziót igényel.";
 
 "system_font" = "Rendszerbetűtípusok";
+
+"perf_diagnostics_title" = "Teljesítménydiagnosztika";
+"perf_diagnostics_hint" = "A MetricKit által ezen az eszközön jelentett akadások, CPU-kivételek és lemezírási kivételek az akkor rögzített hívásveremekkel";
+"perf_diagnostics_empty" = "Még nincs diagnosztikai rekord";
+"perf_diagnostics_export" = "Exportálás";
+"perf_diagnostics_clear" = "Törlés";
+"perf_diagnostics_duration" = "Időtartam";
+"perf_diagnostics_cpu" = "CPU-idő";
+"perf_diagnostics_sampled" = "Mintavételezett idő";

@@ -15,7 +15,11 @@ ipa:
 	mv build/APP.ipa ./
 
 l10n:
-	@python3 Tools/l10n_audit.py
+	@python3 tools/l10n_audit.py
+	@python3 tools/gen_widget_strings.py --check
+
+l10n-widget:
+	@python3 tools/gen_widget_strings.py
 
 order:
 	@python3 tools/gen_order_file.py --binary build/Build/Products/Release-iphoneos/APP.app/APP --out APP/launch.order
@@ -32,4 +36,6 @@ orderfile-gen:
 clean:
 	xcodebuild -project APP.xcodeproj -scheme APP -configuration Release -sdk iphoneos -derivedDataPath build $(RESOLVE_FLAGS) CODE_SIGNING_ALLOWED=NO clean
 	rm -f APP.ipa
+
+.PHONY: all ipa l10n l10n-widget order order-verify orderfile-collect orderfile-gen clean
 

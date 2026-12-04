@@ -117,6 +117,8 @@
 "download_waiting" = "Väntar";
 "download_waiting_sample" = "Samlar hastighetsmätningar";
 "chart_hud_detail" = "Återstår %@ · Förfluten tid %@";
+
+"kline_hud_title" = "Snitt %1$@  Topp %2$@";
 "download_connections" = "Max antal anslutningar per uppgift";
 "download_connections_hint" = "Justerbart från 1 till 64. Den faktiska samtidigheten begränsas av filstorlek och serverns stöd för intervall, med minst 2 MB per segment.";
 "download_connections_effective" = "%@ · cirka %d anslutningar används (minst 2 MB per segment)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Logga in först för att ladda ner appar";
 "loading_versions" = "Laddar versionshistorik...";
 "load_failed" = "Misslyckades att ladda";
+
+"web_load_failed" = "Sidan kunde inte laddas: %@";
+"web_cannot_connect" = "Kan inte ansluta till servern: %@";
 "x_versions" = "%@ versioner";
 
 "current" = "Aktuell";
@@ -309,7 +314,7 @@
 "hide_password" = "Dölj lösenord";
 "show_password" = "Visa lösenord";
 "two_factor_code_intro" = "Kontrollera din betrodda Apple-enhet eller SMS och ange den 6-siffriga verifieringskoden nedan.";
-"tab_purchased" = "Köpt";
+"tab_purchased" = "Köphistorik";
 "purchased_search_placeholder" = "Sök köpta appar";
 "purchased_syncing" = "Synkroniserar köp…";
 "purchased_empty" = "Inga köp ännu";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "Uppackningen misslyckades; paketet kan vara ofullständigt";
 "dc_err_no_binary" = "Ingen körbar fil hittades i paketet";
 "dc_err_copy" = "Skrivning misslyckades: %@";
+
+"dc_err_workdir" = "Det gick inte att skapa arbetskatalogen för dekryptering. Kontrollera att containern för App Group är skrivbar";
 "dc_pending_hint" = "Skannad: krypterad. Tryck på Dekryptera för att starta.";
 "dc_done_detail" = "%d binärfiler dekrypterade, %d misslyckades";
 "dc_err_no_appgroup" = "Appen saknar App Group-entitlement, så dekryptering är inte tillgänglig. Signera den med application-groups inkluderat.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Signering & entitlements";
 "detail_section_components" = "Komponenter";
 "detail_section_libraries" = "Länkade bibliotek";
+"detail_kind_main" = "Huvudapp";
+"detail_kind_appex" = "Tillägg";
+"detail_kind_framework" = "Ramverk";
+"detail_kind_watch" = "Watch-app";
+"detail_kind_bundle" = "Paket";
+"detail_main_bundle" = "Huvudpaket";
+"detail_ipa_size" = "IPA-storlek";
+"detail_err_missing" = "Filen finns inte längre. Den kan ha raderats.";
+"detail_scanning" = "Analyserar binärfiler %d/%d";
 "dc_err_cancelled" = "Dekrypteringen avbröts";
 "dc_cancel" = "Avbryt";
 "dc_share_decrypted" = "Dela dekrypterat paket";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Välj en .framework-mapp.";
 "sign_err_inject" = "Injektionen misslyckades: %@";
 "sign_identity_section" = "Certifikat & profil";
-"sign_identity_import" = "Importera certifikat eller profil";
-"sign_identity_import_hint" = "Ett certifikat och en profil från samma team paras ihop automatiskt.";
-"sign_identity_import_cert_hint" = "Importera ett .p12-certifikat med dess lösenord.";
-"sign_identity_import_profile_hint" = "Importera en .mobileprovision-fil.";
+"sign_identity_import" = "Importera certifikat och profil";
+"sign_identity_import_hint" = "Välj både .p12- och .mobileprovision-filen samtidigt för att importera dem tillsammans.";
+"sign_identity_import_cert_hint" = "Välj en .p12-fil (du kan även välja profilen) och ange sedan lösenordet.";
+"sign_identity_import_profile_hint" = "Välj en .mobileprovision-fil (du kan även välja certifikatet) – den importeras direkt.";
 "sign_identity_paired" = "Parad · %@";
 "sign_identity_waiting" = "Väntar på parning";
 "sign_identity_mismatch" = "Team stämmer inte · %@";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "Certifikat";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "App ID med jokertecken";
 "sign_cert_detail_profile_type_exact" = "Exakt App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Ingen enhetsbegränsning (Enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d enheter";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Profil matchad";
 "sign_target_coverage_wildcard" = "Wildcard-profil";
 "sign_target_coverage_missing" = "Ingen matchande profil";
-"sign_target_profile_warning" = "Tillägg %@ har ingen användbar oberoende profil och signeras med huvudprofilen; installationen kan misslyckas. Importera en matchande tilläggsprofil eller ta bort tilläggen.";
+"sign_target_profile_warning" = "Tilläggen %@ har ingen matchande provisioneringsprofil och signeras med huvudprofilen; installationen kan misslyckas. Slå på ”Ta bort otäckta tillägg” eller importera en matchande profil för dem.";
 "sign_injection_builtin" = "INBYGGD";
 "sign_ipa_encrypted" = "Denna IPAs huvudkörbara fil är fortfarande krypterad (FairPlay). Att signera om den gör den inte startbar. Använd en dekrypterad IPA.";
 "sign_ipa_encrypted_tag" = "Krypterad";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Matchad";
 "sign_preflight_partial" = "Delvis";
 "sign_preflight_extensions_missing" = "%d tillägg täcks inte av den aktuella profilen. Använd en wildcard-profil eller ta bort alla tillägg.";
-"sign_install_self_title" = "Kan inte installera detta paket";
+"sign_install_self_title" = "Skriv över den här appen";
 "sign_self_bundle_warning" = "Den signerade Bundle ID är samma som appen. Installationen blockeras för att skydda signeringsverktyget; dela IPA-filen i stället.";
 "sign_result_title" = "Signeringen klar";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Inget av de importerade entitlements finns i denna profil.";
 "sign_ent_export_failed" = "Exporten misslyckades";
 "sign_ent_export_empty" = "Inga entitlements valda att exportera.";
-"sign_use_target_profiles" = "Använd matchade tilläggsprofiler";
-"sign_use_target_profiles_hint" = "Signera varje tillägg med sin egen matchande Bundle ID-profil. För närvarande matchade %d mål; tillägg utan matchning faller tillbaka på huvudprofilen.";
+"sign_use_target_profiles" = "Koppla profiler för tillägg automatiskt";
+"sign_use_target_profiles_hint" = "Kopplar automatiskt en profil med matchande Bundle ID till varje tillägg. Manuella val i ”Certifikat och profiler för tillägg” gäller även när det här är av. Antal mål som matchar just nu: %d.";
 "sign_audit_per_target" = "PER MÅL";
 "sign_audit_using_independent" = "Oberoende profil: %@";
 "sign_audit_using_main" = "Huvudprofil: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "Det gick inte att låsa upp det dolda valvet.";
 "sign_history_hidden_auth_reason" = "Lås upp dolda signeringsposter";
 "dl_transfer_left" = "Återstår %@";
-"sign_profile_fallback_warning" = "Profilens App ID är %@, vilket inte täcker denna IPA. Signeringen fortsätter med den valda profilen; installationen kan avvisas om profilen inte kan tillämpas.";
+"sign_profile_fallback_warning" = "Profilen tillåter bara App ID %@. Om du signerar med det ursprungliga Bundle ID:t stämmer inte application-identifier överens med appen, så iOS avvisar installationen. Du kan fortfarande signera, men det rekommenderas att byta till det App ID:t eller importera en profil med jokertecken (*).";
 "sign_use_profile_id" = "Använd profilens App ID: %@ (ersätter alla appar med samma ID på den här enheten och tar bort tillägg utan matchande profil)";
 "sign_team_mismatch_warning" = "Certifikatet och profilen tillhör olika team. Signering försöks, men installationen misslyckas troligen; välj ett certifikat och en profil från samma team.";
 "sign_import_wrong_type" = "Välj en .ipa- eller .zip-fil.";
 "sign_target_control_center" = "Kontrollcenter";
 "sign_remove_uncovered_extensions" = "Ta bort otäckta tillägg";
-"sign_remove_uncovered_extensions_hint" = "NE, widgets, kontrollcenter och andra tillägg utan matchande profil tas bort automatiskt så att huvudappen kan installeras. Importera deras profiler för att behålla dem.";
+"sign_remove_uncovered_extensions_hint" = "Tillägg utan en täckande profil tas bort. Låt alternativet vara av för att behålla dem; kontrollera tilläggsprofilerna om installationen misslyckas.";
 "sign_self_injection_warning" = "Du signerar själva signeringsverktyget. Den inbyggda 内购破解.dylib injiceras inte; injicering kan bryta filväljare och andra systemintegrationer.";
 
 "download_processing" = "Bearbetar…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Sök efter uppdateringar";
 "update_latest" = "Uppdaterad";
 "update_failed" = "Kontrollen misslyckades, tryck för att försöka igen";
+
+"update_rate_limited" = "Åtkomsten till GitHub API är begränsad (HTTP %d). Försök igen senare.";
 "update_title" = "Uppdatering tillgänglig";
 "update_current_version" = "Aktuell version %@";
 "update_changelog" = "Nyheter";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "Läser paketets katalog för att beräkna vilka delar som behöver hämtas.";
 "update_downloaded" = "Sparad %@ (Filer / APP / Updates)";
 "update_install_failed" = "Uppdateringen misslyckades: %@";
+
+"inc_err_base_unavailable" = "Det tidigare lokala paketet är otillgängligt";
+"inc_err_archive_invalid" = "Paketets struktur kunde inte tolkas";
+"inc_err_range_unsupported" = "Servern stöder inte intervalbegäranden";
+"inc_err_data_incomplete" = "De inkrementella data är ofullständiga";
+"inc_err_verify_failed" = "Verifieringen av det sammanslagna paketet misslyckades";
+"inc_err_pack_unsupported" = "Denna paketstruktur stöder inte inkrementell paketering";
+"inc_err_pack_empty" = "Paketet är tomt";
+"inc_err_pack_io" = "Paketet kunde inte skrivas";
 "dc_reason_eperm" = "Det här bygget saknar dekrypteringsbehörighet: signera om appen med ett utvecklarcertifikat som har dynamic-codesigning";
 "dc_reason_pages" = "Kärnan nekade varje sida (mremap returnerade 0 men alla sidor misslyckades) – oftast samma problem med signeringsbehörighet";
 "dc_reason_unchanged" = "Innehållet ändrades inte efter dekryptering: binärfilen är kanske redan dekrypterad eller skadad";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "Dekrypteringen misslyckades";
 "dc_reason_ticket" = "Det här bygget har dekrypteringsbehörighet, men FairPlay-biljetten i den här IPAn matchar inte den här enheten – oftast för att den hämtades med ett annat Apple-ID. Hämta den igen med kontot som är inloggat på den här enheten";
 "dc_err_tf_no_sinf" = "Det här TestFlight-paketet saknar SC_Info/sinf-biljett och kan därför inte dekrypteras. Logga in på TestFlight-sidan och hämta det igen med samma Apple-ID";
-"dc_reason_enomem" = "Kärnan nekade att skapa dekrypteringsmappningen (ENOMEM): biljetten kan vara skadad eller filen har packats om";
+"dc_reason_enomem" = "Kärnan vägrade skapa dekrypteringsmappningen (ENOMEM): fairplayd kan inte läsa FairPlay-biljetten på den här platsen, eller så matchar inte biljetten den här enheten. Kontrollera att appen är signerad med en giltig App Group och att IPA-filen hämtades från App Store med det Apple ID som är inloggat på den här enheten";
 "dc_err_no_entitlement" = "Det här bygget saknar behörigheten dynamic-codesigning, så kärnan utför ingen FairPlay-dekryptering. Signera om appen med ett utvecklarcertifikat som har den (kostnadsfria certifikat och vissa signeringstjänster har den inte).";
 "sign_extension_ids" = "Bundle-ID:n för tillägg";
 "sign_extension_credentials" = "Certifikat och profiler för tillägg";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Signering krävs";
 "sign_now" = "Gå till Signera";
 
+"tf_err_http_rejected" = "Sessionen avvisades (signaturhuvudet eller sessions-ID:t matchar inte det Apple förväntar sig)";
+"tf_err_http_rate_limited" = "För många förfrågningar, gränsen nådd";
+"tf_err_http_server_error" = "Tjänsten är tillfälligt otillgänglig";
+"tf_err_http_rejected_generic" = "Begäran avvisades";
+"tf_err_unparsable" = "Svaret kunde inte tolkas: %@";
+"tf_err_no_account" = "Logga in med ditt Apple-ID under ”Konto” först. TestFlight återanvänder den sessionen";
+"tf_err_app_unavailable" = "%@ har gått ut eller är otillgänglig på TestFlight och kan inte hämtas";
+"tf_err_no_build" = "Ingen %@-build är tillgänglig";
+"tf_err_network_lost" = "Anslutningen avbröts. Försök igen senare";
+"tf_err_invariant" = "Invariant %1$@: förväntat %2$@, fick %3$@";
+
 "testflight_history_limit" = "TestFlight visar bara den aktiva bygget för testare; utgångna byggen kan inte hämtas. Den här listan = aktiva byggen per plattform + byggen som hämtats på den här enheten, och blir längre ju mer du hämtar.";
 "testflight_region" = "Region";
 "testflight_region_auto" = "Kontoregion";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "App i bakgrunden";
 "island_app_phase" = "Kör i bakgrunden";
 "island_app_tap_to_open" = "Tryck på Dynamic Island för att återvända";
+
+"widget_quick_launch_name" = "Snabbstart";
+"widget_quick_launch_desc" = "Hoppa direkt till nedladdningar, signering, dekryptering och sök";
+"widget_storage_desc" = "Ledigt utrymme och användning på den här enheten";
+"widget_storage_available" = "Tillgängligt";
+"widget_storage_used" = "Använt %d%%";
+"widget_entries_unit" = "objekt";
 
 // Source Code Browser
 "source_browser" = "Källkod";
@@ -1268,94 +1313,103 @@
 "theme_preset_dracula" = "Dracula";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Material mörk";
+"theme_preset_shaded_purple" = "Skuggad lila";
+"theme_preset_black_hole" = "Svart hål";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
+"theme_preset_ocean" = "Hav";
+"theme_preset_sunset" = "Solnedgång";
+"theme_preset_forest" = "Skog";
 "theme_preset_sakura" = "Sakura";
 "theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
-"theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
+"theme_preset_coffee" = "Kaffe";
+"theme_preset_mint" = "Mynta";
+"theme_preset_aurora" = "Norrsken";
+"theme_preset_graphite" = "Grafit";
 "theme_preset_neon" = "Neon";
 "theme_preset_vaporwave" = "Vaporwave";
 "theme_preset_retro" = "Retro";
 "theme_preset_matrix" = "Matrix";
 "theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_ice" = "Is";
+"theme_preset_lavender" = "Lavendel";
+"theme_preset_rose_gold" = "Roséguld";
+"theme_preset_emerald" = "Smaragd";
+"theme_preset_midnight" = "Midnatt";
+"theme_preset_candy" = "Godis";
+"theme_preset_paper" = "Papper";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Glasytor";
+"theme_group_classic" = "Klassiska paletter";
+"theme_group_colorful" = "Färgteman";
+"theme_expand_more" = "Visa %d till";
+"theme_collapse_all" = "Visa mindre";
+"theme_preset_glass_frosted_sub" = "Matt slipat · mjukt";
+"theme_preset_glass_glossy_sub" = "Speglande glans · ljus kant";
+"theme_preset_glass_water_sub" = "Klart vattenglas · mjuk kant";
+"theme_preset_glass_clear_sub" = "Rent klart · utan ton";
+"theme_preset_catppuccin_macchiato_sub" = "Mjukt varm · låg kontrast";
+"theme_preset_catppuccin_mocha_sub" = "Rikt kaffe · lugnt";
+"theme_preset_nord_sub" = "Svalt blågrått · nordiskt";
+"theme_preset_dracula_sub" = "Mörkviolett · klassiskt";
+"theme_preset_solarized_sub" = "Retro papper · skonsamt för ögonen";
+"theme_preset_github_sub" = "Minimal mono · för utvecklare";
+"theme_preset_material_sub" = "Djupviolett · skiktat";
+"theme_preset_shaded_purple_sub" = "Lila dimma · drömskt";
+"theme_preset_amoled_sub" = "Rent svart · strömsparande";
+"theme_preset_chrome_sub" = "Google-blå · rent";
+"theme_preset_ocean_sub" = "Djupt hav · friskt";
+"theme_preset_sunset_sub" = "Varm solnedgång · mysigt";
+"theme_preset_forest_sub" = "Skogsgrönt · naturligt";
+"theme_preset_sakura_sub" = "Rosa blommor · mjukt";
+"theme_preset_cyber_sub" = "Cyberviolett · futuristiskt";
+"theme_preset_coffee_sub" = "Kaffebrunt · milt";
+"theme_preset_mint_sub" = "Mintgrönt · friskt";
+"theme_preset_aurora_sub" = "Norrskensturkos · drömsk";
+"theme_preset_graphite_sub" = "Grafitgrått · neutralt";
+"theme_preset_neon_sub" = "Neonviolett · livligt";
+"theme_preset_vaporwave_sub" = "Vaporwave · retroframtid";
+"theme_preset_retro_sub" = "Retro-orange · nostalgiskt";
+"theme_preset_matrix_sub" = "Matrix-grönt · hacker";
+"theme_preset_lava_sub" = "Lavarött · intensivt";
+"theme_preset_ice_sub" = "Isblått · krispigt";
+"theme_preset_lavender_sub" = "Lavendel · fint";
+"theme_preset_rosegold_sub" = "Roséguld · elegant";
+"theme_preset_emerald_sub" = "Smaragd · ädelt";
+"theme_preset_midnight_sub" = "Midnattsblått · djupt";
+"theme_preset_candy_sub" = "Godisros · söt";
+"theme_preset_paper_sub" = "Pappersbeige · läsning";
 
 "sound_settings" = "Ljudalternativ";
 
 "sound_tab_switch" = "Ljud vid flikbyte";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
+"font" = "Teckensnitt";
+"font_settings" = "Teckensnitt";
+"font_global_title" = "Globalt teckensnitt";
 "font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font_sample_long" = "Typografi, rytm och tydlighet.";
+"font_sample_secondary" = "Flygande bäckasiquer söka hwila på mjuka tuvor. 0123";
+"font_hint" = "Det globala teckensnittet gäller text i hela appen. Ikoner och kod förblir oförändrade. Vissa teckensnitt följer med appen; saknade systemteckensnitt ersätts med ett motsvarande teckensnitt som följer med.";
+"font_system" = "Systemstandard";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Ersättning";
+
+"settings_tagline" = "Anpassa din app";
+"section_tabbar" = "Flikfält";
+"section_sound" = "Ljud";
+"about" = "Om";
+"sound_preview" = "Förhandslyssna";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Palett";
 
 "sound_mode" = "Ljudläge";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR-färg";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "Aktuell skärm eller renderingsläge stöder inte HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Låter glöd i bakgrunden och höjdpunkter bli ljusare än vanligt vitt på HDR-skärmar; styrkan är justerbar.";
+"hdr_color_unavailable" = "Den här skärmen stöder inte HDR";
+"hdr_color_requires_ios26" = "HDR-höjdpunkter kräver iOS 26 eller senare.";
 
 "system_font" = "Systemteckensnitt";
+
+"perf_diagnostics_title" = "Prestandadiagnostik";
+"perf_diagnostics_hint" = "Hängningar, CPU-undantag och undantag vid diskskrivning som MetricKit har rapporterat på den här enheten, med de anropsstackar som fångades då";
+"perf_diagnostics_empty" = "Inga diagnostikposter ännu";
+"perf_diagnostics_export" = "Exportera";
+"perf_diagnostics_clear" = "Rensa";
+"perf_diagnostics_duration" = "Varaktighet";
+"perf_diagnostics_cpu" = "CPU-tid";
+"perf_diagnostics_sampled" = "Samplad tid";

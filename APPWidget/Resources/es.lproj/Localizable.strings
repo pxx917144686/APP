@@ -1,0 +1,11 @@
+"tab_downloads" = "Descargas";
+"tab_sign" = "Firmar";
+"tab_decrypt" = "Descifrar";
+"tab_search" = "Buscar";
+"storage" = "Almacenamiento";
+"widget_quick_launch_name" = "Inicio rápido";
+"widget_quick_launch_desc" = "Entra directamente en descargas, firma, descifrado y búsqueda";
+"widget_storage_desc" = "Espacio libre y uso de este dispositivo";
+"widget_storage_available" = "Disponible";
+"widget_storage_used" = "Usado %d%%";
+"widget_entries_unit" = "elementos";

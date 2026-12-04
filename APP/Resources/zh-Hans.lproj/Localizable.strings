@@ -128,6 +128,8 @@
 "download_waiting" = "等待中";
 "download_waiting_sample" = "正在采集速度数据";
 "chart_hud_detail" = "剩余 %@ · 已用 %@";
+
+"kline_hud_title" = "均 %1$@  峰 %2$@";
 "download_connections" = "每个下载任务的最大连接数";
 "download_connections_hint" = "1–64 档可调。实际并发受文件大小与服务器分段能力限制，每段至少 2 MB。";
 "download_connections_effective" = "%@ · 预计实际使用 %d 条连接（每段至少 2 MB）";
@@ -228,6 +230,9 @@
 "please_login_first" = "请先登录账号再获取app";
 "loading_versions" = "正在加载历史版本...";
 "load_failed" = "加载失败";
+
+"web_load_failed" = "网页加载失败: %@";
+"web_cannot_connect" = "无法连接到服务器: %@";
 "x_versions" = "%@ 个版本";
 
 "current" = "当前";
@@ -540,10 +545,19 @@
 "detail_section_signing" = "签名与权限";
 "detail_section_components" = "组件";
 "detail_section_libraries" = "链接的动态库";
+"detail_kind_main" = "主程序";
+"detail_kind_appex" = "扩展";
+"detail_kind_framework" = "框架";
+"detail_kind_watch" = "手表应用";
+"detail_kind_bundle" = "资源包";
+"detail_main_bundle" = "主包";
+"detail_ipa_size" = "IPA 体积";
+"detail_err_missing" = "文件已不存在，可能已被删除";
+"detail_scanning" = "正在分析二进制 %d/%d";
 "dc_err_cancelled" = "已取消脱壳";
 "dc_cancel" = "取消脱壳";
 "dc_share_decrypted" = "分享脱壳后的包";
-"purchased" = "已购记录";
+"purchased" = "已购";
 "dc_group_wildcard" = "App ID 是通配符（TEAMID.*），通配符 App ID 不支持 App Group";
 "dc_group_none" = "签名里没有 App Group 声明";
 "dc_group_notgranted" = "声明了 App Group，但系统没有分配容器";
@@ -1076,6 +1090,8 @@
 "check_updates" = "检查更新";
 "update_latest" = "已是最新";
 "update_failed" = "检查失败，点击重试";
+
+"update_rate_limited" = "GitHub 接口访问受限（HTTP %d），请稍后重试";
 "update_title" = "发现新版本";
 "update_current_version" = "当前版本 %@";
 "update_changelog" = "更新内容";
@@ -1093,6 +1109,15 @@
 "update_preparing_hint" = "正在解析安装包目录，计算需要下载的部分。";
 "update_downloaded" = "已保存 %@（文件 App / APP / Updates）";
 "update_install_failed" = "更新失败：%@";
+
+"inc_err_base_unavailable" = "本地旧安装包不可用";
+"inc_err_archive_invalid" = "安装包结构无法解析";
+"inc_err_range_unsupported" = "服务器不支持分段下载";
+"inc_err_data_incomplete" = "增量数据不完整";
+"inc_err_verify_failed" = "增量合并校验失败";
+"inc_err_pack_unsupported" = "安装包结构不支持增量打包";
+"inc_err_pack_empty" = "安装包为空";
+"inc_err_pack_io" = "安装包写入失败";
 "dc_reason_eperm" = "当前签名没有解密权限：需要带 dynamic-codesigning 的开发者证书重签本应用";
 "dc_reason_pages" = "内核拒绝解密任何一页（mremap 返回 0 但页面全失败），通常仍是签名权限问题";
 "dc_reason_unchanged" = "解密后内容没有变化，这个二进制可能本身已解密或结构异常";
@@ -1200,6 +1225,17 @@
 "testflight_sign_to_install" = "TestFlight IPA 需要先签名才能安装，请选择证书和描述文件。";
 "testflight_sign_required_title" = "需要签名";
 "sign_now" = "去签名";
+
+"tf_err_http_rejected" = "会话被拒绝（签名头或会话 ID 与 Apple 预期不一致）";
+"tf_err_http_rate_limited" = "请求过于频繁，被限流";
+"tf_err_http_server_error" = "服务端暂时不可用";
+"tf_err_http_rejected_generic" = "请求被拒绝";
+"tf_err_unparsable" = "返回内容无法解析：%@";
+"tf_err_no_account" = "请先在「账号」里登录 Apple 账号，TestFlight 会复用它";
+"tf_err_app_unavailable" = "%@ 在 TestFlight 上已失效或不可用，无法下载";
+"tf_err_no_build" = "没有可用的 %@ build";
+"tf_err_network_lost" = "网络中断，请稍后重试";
+"tf_err_invariant" = "不变量 %1$@：期望 %2$@，实际 %3$@";
 "live_island" = "灵动岛";
 "live_island_desc" = "在灵动岛显示任务进度和后台状态";
 "live_island_download" = "下载任务";
@@ -1209,6 +1245,13 @@
 "live_island_app" = "后台显示 APP";
 "island_app_phase" = "在后台运行";
 "island_app_tap_to_open" = "轻点灵动岛返回 APP";
+
+"widget_quick_launch_name" = "快捷启动";
+"widget_quick_launch_desc" = "一键进入下载、签名、解密、搜索";
+"widget_storage_desc" = "设备剩余空间与占用比例";
+"widget_storage_available" = "可用";
+"widget_storage_used" = "已用 %d%%";
+"widget_entries_unit" = "项";
 
 // Source Code Browser
 "source_browser" = "源代码";
@@ -1390,3 +1433,12 @@
 "hdr_color_requires_ios26" = "需要 iOS 26 及以上系统才能显示 HDR 提亮效果";
 
 "system_font" = "系统字体";
+
+"perf_diagnostics_title" = "性能诊断";
+"perf_diagnostics_hint" = "MetricKit 在本设备上报的卡顿、CPU 异常和磁盘写入异常记录，附带当时采集的调用栈";
+"perf_diagnostics_empty" = "暂无诊断记录";
+"perf_diagnostics_export" = "导出";
+"perf_diagnostics_clear" = "清除";
+"perf_diagnostics_duration" = "卡顿时长";
+"perf_diagnostics_cpu" = "CPU 时间";
+"perf_diagnostics_sampled" = "采样时间";

@@ -1,0 +1,11 @@
+"tab_downloads" = "Transferências";
+"tab_sign" = "Assinar";
+"tab_decrypt" = "Descriptografar";
+"tab_search" = "Buscar";
+"storage" = "Armazenamento";
+"widget_quick_launch_name" = "Lançamento rápido";
+"widget_quick_launch_desc" = "Acesse diretamente transferências, assinatura, descriptografia e busca";
+"widget_storage_desc" = "Espaço livre e uso neste dispositivo";
+"widget_storage_available" = "Disponível";
+"widget_storage_used" = "Usado %d%%";
+"widget_entries_unit" = "itens";

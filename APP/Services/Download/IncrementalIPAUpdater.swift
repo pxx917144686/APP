@@ -53,11 +53,11 @@ final class IncrementalIPAUpdater {
 
         var errorDescription: String? {
             switch self {
-            case .baseUnavailable: return "本地旧安装包不可用"
-            case .archiveInvalid: return "安装包结构无法解析"
-            case .rangeUnsupported: return "服务器不支持分段下载"
-            case .dataIncomplete: return "增量数据不完整"
-            case .verifyFailed: return "增量合并校验失败"
+            case .baseUnavailable: return "inc_err_base_unavailable".localized
+            case .archiveInvalid: return "inc_err_archive_invalid".localized
+            case .rangeUnsupported: return "inc_err_range_unsupported".localized
+            case .dataIncomplete: return "inc_err_data_incomplete".localized
+            case .verifyFailed: return "inc_err_verify_failed".localized
             }
         }
     }

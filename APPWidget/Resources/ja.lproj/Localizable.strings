@@ -1,0 +1,11 @@
+"tab_downloads" = "ダウンロード";
+"tab_sign" = "署名";
+"tab_decrypt" = "復号";
+"tab_search" = "検索";
+"storage" = "ストレージ";
+"widget_quick_launch_name" = "クイック起動";
+"widget_quick_launch_desc" = "ダウンロード、署名、復号、検索にすぐアクセス";
+"widget_storage_desc" = "このデバイスの空き容量と使用状況";
+"widget_storage_available" = "空き";
+"widget_storage_used" = "使用 %d%%";
+"widget_entries_unit" = "項目";

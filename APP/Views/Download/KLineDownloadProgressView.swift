@@ -300,7 +300,7 @@ private struct HeartbeatTracePanel: View {
     private func drawHUD(_ context: inout GraphicsContext, plot: CGRect, hasData: Bool) {
         let title: Text
         if hasData {
-            title = Text("均 \(hudSpeed(metrics.averageSpeed))  峰 \(hudSpeed(metrics.peakSpeed))")
+            title = Text("kline_hud_title".localized(hudSpeed(metrics.averageSpeed), hudSpeed(metrics.peakSpeed)))
                 .font(.system(size: 7.5, weight: .medium, design: .monospaced))
                 .foregroundColor(themeManager.textSecondary)
         } else {

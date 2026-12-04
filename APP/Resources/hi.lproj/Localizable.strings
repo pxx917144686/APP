@@ -117,6 +117,8 @@
 "download_waiting" = "प्रतीक्षा में";
 "download_waiting_sample" = "स्पीड सैंपल एकत्र किए जा रहे हैं";
 "chart_hud_detail" = "शेष %@ · बीता समय %@";
+
+"kline_hud_title" = "औसत %1$@  चरम %2$@";
 "download_connections" = "प्रति टास्क अधिकतम कनेक्शन";
 "download_connections_hint" = "1–64 में समायोज्य। वास्तविक समानांतरता फ़ाइल आकार और सर्वर की रेंज समर्थन से सीमित है, प्रति सेगमेंट न्यूनतम 2 MB।";
 "download_connections_effective" = "%@ · लगभग %d कनेक्शन उपयोग में (प्रति सेगमेंट न्यूनतम 2 MB)";
@@ -215,6 +217,9 @@
 "please_login_first" = "ऐप डाउनलोड करने के लिए कृपया पहले साइन इन करें";
 "loading_versions" = "संस्करण इतिहास लोड हो रहा है...";
 "load_failed" = "लोड असफल";
+
+"web_load_failed" = "पेज लोड नहीं हो सका: %@";
+"web_cannot_connect" = "सर्वर से कनेक्ट नहीं हो सका: %@";
 "x_versions" = "%@ संस्करण";
 
 "current" = "वर्तमान";
@@ -309,7 +314,7 @@
 "hide_password" = "पासवर्ड छिपाएं";
 "show_password" = "पासवर्ड दिखाएं";
 "two_factor_code_intro" = "अपना भरोसेमंद Apple डिवाइस या SMS देखें और नीचे 6 अंकों का सत्यापन कोड दर्ज करें।";
-"tab_purchased" = "खरीदे गए";
+"tab_purchased" = "खरीदारी का इतिहास";
 "purchased_search_placeholder" = "खरीदे गए ऐप्स खोजें";
 "purchased_syncing" = "खरीदारी सिंक हो रही है…";
 "purchased_empty" = "अभी कोई खरीदारी नहीं";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "अनज़िप विफल; पैकेज अधूरा हो सकता है";
 "dc_err_no_binary" = "पैकेज में कोई निष्पादन योग्य फ़ाइल नहीं मिली";
 "dc_err_copy" = "लेखन विफल: %@";
+
+"dc_err_workdir" = "डिक्रिप्शन के लिए वर्किंग डायरेक्टरी नहीं बनाई जा सकी। जाँचें कि App Group कंटेनर में लिखा जा सकता है";
 "dc_pending_hint" = "स्कैन: एन्क्रिप्टेड। डिक्रिप्ट पर टैप करके शुरू करें।";
 "dc_done_detail" = "%d बाइनरी डिक्रिप्ट हुईं, %d विफल";
 "dc_err_no_appgroup" = "इस ऐप में App Group Entitlement नहीं है, इसलिए डिक्रिप्शन उपलब्ध नहीं है। इसे application-groups के साथ साइन करें।";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "साइनिंग और Entitlements";
 "detail_section_components" = "घटक";
 "detail_section_libraries" = "लिंक की गई लाइब्रेरी";
+"detail_kind_main" = "मुख्य ऐप";
+"detail_kind_appex" = "एक्सटेंशन";
+"detail_kind_framework" = "फ़्रेमवर्क";
+"detail_kind_watch" = "Watch ऐप";
+"detail_kind_bundle" = "बंडल";
+"detail_main_bundle" = "मुख्य बंडल";
+"detail_ipa_size" = "IPA आकार";
+"detail_err_missing" = "फ़ाइल अब मौजूद नहीं है। हो सकता है कि इसे हटा दिया गया हो।";
+"detail_scanning" = "बाइनरी का विश्लेषण हो रहा है %d/%d";
 "dc_err_cancelled" = "डिक्रिप्शन रद्द हुआ";
 "dc_cancel" = "रद्द करें";
 "dc_share_decrypted" = "डिक्रिप्टेड पैकेज साझा करें";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "कृपया .framework फ़ोल्डर चुनें।";
 "sign_err_inject" = "इंजेक्शन विफल: %@";
 "sign_identity_section" = "प्रमाणपत्र और प्रोफ़ाइल";
-"sign_identity_import" = "प्रमाणपत्र या प्रोफ़ाइल इंपोर्ट करें";
-"sign_identity_import_hint" = "एक ही Team के प्रमाणपत्र और प्रोफ़ाइल स्वतः जुड़ते हैं।";
-"sign_identity_import_cert_hint" = ".p12 प्रमाणपत्र उसके पासवर्ड सहित इंपोर्ट करें।";
-"sign_identity_import_profile_hint" = ".mobileprovision फ़ाइल इंपोर्ट करें।";
+"sign_identity_import" = "प्रमाणपत्र और प्रोफ़ाइल इंपोर्ट करें";
+"sign_identity_import_hint" = "दोनों को एक साथ इंपोर्ट करने के लिए .p12 और .mobileprovision दोनों को एक साथ चुनें।";
+"sign_identity_import_cert_hint" = "एक .p12 चुनें (आप प्रोफ़ाइल भी चुन सकते हैं), फिर उसका पासवर्ड डालें।";
+"sign_identity_import_profile_hint" = "एक .mobileprovision चुनें (आप प्रमाणपत्र भी चुन सकते हैं) — तुरंत इंपोर्ट हो जाता है।";
 "sign_identity_paired" = "जुड़ा हुआ · %@";
 "sign_identity_waiting" = "जोड़े बनने की प्रतीक्षा में";
 "sign_identity_mismatch" = "Team बेमेल · %@";
@@ -788,7 +804,7 @@
 "sign_cert_detail_caption_issuer" = "प्रमाणपत्र जारी करने वाली CA, आम तौर पर Apple WWDR।";
 "sign_cert_detail_caption_subject" = "प्रमाणपत्र सब्जेक्ट का पूरा distinguished name।";
 "sign_cert_detail_caption_fingerprint" = "SHA-256 फ़िंगरप्रिंट, प्रमाणपत्र पहचानने और तुलना करने के लिए। कॉपी करने के लिए देर तक दबाएँ।";
-"sign_cert_detail_profile_title" = "Provisioning Profile";
+"sign_cert_detail_profile_title" = "प्रोविज़निंग प्रोफ़ाइल";
 "sign_cert_detail_profile_name" = "प्रोफ़ाइल नाम";
 "sign_cert_detail_profile_appid" = "App ID";
 "sign_cert_detail_profile_team" = "Team";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "प्रमाणपत्र";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "एंटरप्राइज़ / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "वाइल्डकार्ड App ID";
 "sign_cert_detail_profile_type_exact" = "सटीक App ID";
 "sign_cert_detail_profile_devices_enterprise" = "कोई डिवाइस सीमा नहीं (एंटरप्राइज़)";
 "sign_cert_detail_profile_devices_value" = "%d डिवाइस";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "प्रोफ़ाइल मेल खाई";
 "sign_target_coverage_wildcard" = "Wildcard प्रोफ़ाइल";
 "sign_target_coverage_missing" = "कोई मैचिंग प्रोफ़ाइल नहीं";
-"sign_target_profile_warning" = "एक्सटेंशन %@ के पास कोई उपयोग योग्य स्वतंत्र प्रोफ़ाइल नहीं है और वे मुख्य प्रोफ़ाइल से साइन होंगे; इंस्टॉल विफल हो सकता है। मैचिंग एक्सटेंशन प्रोफ़ाइल इंपोर्ट करें या एक्सटेंशन हटाएँ।";
+"sign_target_profile_warning" = "एक्सटेंशन %@ के पास कोई मेल खाती प्रोविज़निंग प्रोफ़ाइल नहीं है और उन्हें मुख्य प्रोफ़ाइल से साइन किया जाएगा; इंस्टॉल विफल हो सकता है। “बिना कवर वाले एक्सटेंशन हटाएँ” चालू करें या उनके लिए मेल खाती प्रोफ़ाइल इंपोर्ट करें।";
 "sign_injection_builtin" = "बिल्ट-इन";
 "sign_ipa_encrypted" = "इस IPA का मुख्य एक्ज़ीक्यूटेबल अभी भी एन्क्रिप्टेड है (FairPlay)। इसे फिर साइन करने से लॉन्च नहीं होगा। डिक्रिप्टेड IPA का उपयोग करें।";
 "sign_ipa_encrypted_tag" = "एन्क्रिप्टेड";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "मेल खाया";
 "sign_preflight_partial" = "आंशिक";
 "sign_preflight_extensions_missing" = "%d एक्सटेंशन वर्तमान प्रोफ़ाइल द्वारा कवर नहीं हैं। Wildcard प्रोफ़ाइल का उपयोग करें या सभी एक्सटेंशन हटाएँ।";
-"sign_install_self_title" = "यह पैकेज इंस्टॉल नहीं हो सकता";
+"sign_install_self_title" = "इस ऐप को ओवरराइट करें";
 "sign_self_bundle_warning" = "साइन किया गया Bundle ID इसी ऐप के बराबर है। साइनिंग टूल की रक्षा हेतु इंस्टॉल रोक दिया गया है; इसके बजाय IPA साझा करें।";
 "sign_result_title" = "साइनिंग पूर्ण";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "इंपोर्ट किए गए कोई Entitlement इस प्रोफ़ाइल में मौजूद नहीं है।";
 "sign_ent_export_failed" = "निर्यात विफल";
 "sign_ent_export_empty" = "निर्यात के लिए कोई Entitlement चयनित नहीं।";
-"sign_use_target_profiles" = "मैच की गई एक्सटेंशन प्रोफ़ाइल का उपयोग करें";
-"sign_use_target_profiles_hint" = "हर एक्सटेंशन अपनी मैचिंग Bundle ID प्रोफ़ाइल से साइन होता है; अभी %d टारगेट मैच हुए। बिना मैच वाले एक्सटेंशन मुख्य प्रोफ़ाइल का उपयोग करते हैं।";
+"sign_use_target_profiles" = "एक्सटेंशन प्रोफ़ाइल अपने-आप मैच करें";
+"sign_use_target_profiles_hint" = "हर एक्सटेंशन के लिए Bundle ID प्रोफ़ाइल अपने-आप मैच करता है। यह बंद होने पर भी “एक्सटेंशन प्रमाणपत्र और प्रोफ़ाइल” में किए गए मैनुअल चुनाव लागू रहते हैं। फ़िलहाल %d टारगेट मैच हुए हैं।";
 "sign_audit_per_target" = "प्रति टारगेट";
 "sign_audit_using_independent" = "स्वतंत्र प्रोफ़ाइल: %@";
 "sign_audit_using_main" = "मुख्य प्रोफ़ाइल: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "छिपी वॉल्ट अनलॉक नहीं हो सकी।";
 "sign_history_hidden_auth_reason" = "छिपे हुए साइनिंग रिकॉर्ड अनलॉक करें";
 "dl_transfer_left" = "शेष %@";
-"sign_profile_fallback_warning" = "प्रोफ़ाइल का App ID %@ है, जो इस IPA को कवर नहीं करता। चयनित प्रोफ़ाइल से साइनिंग जारी रहेगी; यदि प्रोफ़ाइल लागू नहीं हो सकती तो इंस्टॉलेशन अस्वीकार हो सकता है।";
+"sign_profile_fallback_warning" = "प्रोफ़ाइल केवल App ID %@ को अधिकृत करती है। मूल Bundle ID से साइन करने पर application-identifier ऐप से मेल नहीं खाता, इसलिए iOS इंस्टॉल अस्वीकार कर देगा। आप अभी भी साइन कर सकते हैं, लेकिन उस App ID पर स्विच करने या वाइल्डकार्ड (*) प्रोफ़ाइल इंपोर्ट करने की सलाह दी जाती है।";
 "sign_use_profile_id" = "प्रोफ़ाइल का App ID उपयोग करें: %@ (इस डिवाइस पर उसी ID वाले ऐप को बदल देगा और बिना मैचिंग प्रोफ़ाइल वाले एक्सटेंशन हटा देगा)";
 "sign_team_mismatch_warning" = "प्रमाणपत्र और प्रोफ़ाइल अलग-अलग Team के हैं। फिर भी साइनिंग का प्रयास होगा, पर इंस्टॉल संभवतः विफल होगा; एक ही Team के प्रमाणपत्र और प्रोफ़ाइल चुनें।";
 "sign_import_wrong_type" = ".ipa या .zip फ़ाइल चुनें।";
 "sign_target_control_center" = "कंट्रोल सेंटर";
 "sign_remove_uncovered_extensions" = "बिना कवर वाले एक्सटेंशन हटाएँ";
-"sign_remove_uncovered_extensions_hint" = "बिना मैचिंग प्रोफ़ाइल वाले NE, विजेट, कंट्रोल सेंटर आदि एक्सटेंशन स्वतः हटा दिए जाते हैं ताकि मुख्य ऐप इंस्टॉल हो सके। इन्हें रखने के लिए उनकी प्रोफ़ाइल इंपोर्ट करें।";
+"sign_remove_uncovered_extensions_hint" = "जिन एक्सटेंशन को कवर करने वाली कोई प्रोफ़ाइल नहीं है, उन्हें हटा दिया जाता है। उन्हें रखने के लिए इसे बंद रखें; इंस्टॉल विफल होने पर एक्सटेंशन प्रोफ़ाइल जाँचें।";
 "sign_self_injection_warning" = "आप इस साइनिंग टूल को ही साइन कर रहे हैं। बिल्ट-इन 内购破解.dylib इंजेक्ट नहीं होगा; इसे इंजेक्ट करने से फ़ाइल पिकर और अन्य सिस्टम एकीकरण टूट सकते हैं।";
 
 "download_processing" = "प्रोसेस हो रहा है…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "अपडेट जाँचें";
 "update_latest" = "अप टू डेट";
 "update_failed" = "जाँच विफल, पुनः प्रयास के लिए टैप करें";
+
+"update_rate_limited" = "GitHub API तक पहुँच सीमित है (HTTP %d)। कृपया बाद में पुनः प्रयास करें।";
 "update_title" = "अपडेट उपलब्ध";
 "update_current_version" = "वर्तमान वर्शन %@";
 "update_changelog" = "नया क्या है";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "पैकेज की डायरेक्टरी पढ़कर गणना की जा रही है कि कौन से हिस्से डाउनलोड करने हैं।";
 "update_downloaded" = "सेव हो गया %@ (फ़ाइलें / APP / Updates)";
 "update_install_failed" = "अपडेट विफल: %@";
+
+"inc_err_base_unavailable" = "पिछला लोकल पैकेज उपलब्ध नहीं है";
+"inc_err_archive_invalid" = "पैकेज की संरचना पार्स नहीं हो सकी";
+"inc_err_range_unsupported" = "सर्वर रेंज अनुरोधों का समर्थन नहीं करता";
+"inc_err_data_incomplete" = "इंक्रीमेंटल डेटा अधूरा है";
+"inc_err_verify_failed" = "मर्ज किए गए पैकेज का सत्यापन विफल";
+"inc_err_pack_unsupported" = "यह पैकेज संरचना इंक्रीमेंटल पैकेजिंग का समर्थन नहीं करती";
+"inc_err_pack_empty" = "पैकेज खाली है";
+"inc_err_pack_io" = "पैकेज लिखा नहीं जा सका";
 "dc_reason_eperm" = "इस बिल्ड में डिक्रिप्शन अनुमति नहीं है: ऐप को dynamic-codesigning वाले डेवलपर प्रमाणपत्र से फिर से साइन करें";
 "dc_reason_pages" = "कर्नेल ने हर पेज अस्वीकार किया (mremap ने 0 लौटाया पर सभी पेज विफल) — सामान्यतः यही साइनिंग अनुमति की समस्या है";
 "dc_reason_unchanged" = "डिक्रिप्शन के बाद सामग्री नहीं बदली: यह बाइनरी पहले से डिक्रिप्टेड या ख़राब हो सकती है";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "डिक्रिप्शन विफल";
 "dc_reason_ticket" = "इस बिल्ड में डिक्रिप्शन अनुमति है, लेकिन इस IPA का FairPlay टिकट इस डिवाइस से मेल नहीं खाता — सामान्यतः क्योंकि इसे किसी दूसरे Apple ID से डाउनलोड किया गया था। इसे इस डिवाइस पर साइन-इन खाते से फिर से डाउनलोड करें";
 "dc_err_tf_no_sinf" = "इस TestFlight पैकेज में SC_Info/sinf टिकट नहीं है, इसलिए इसे डिक्रिप्ट नहीं किया जा सकता। TestFlight पेज पर साइन इन करें और उसी Apple ID से फिर से डाउनलोड करें";
-"dc_reason_enomem" = "कर्नेल ने डिक्रिप्शन मैपिंग बनाने से मना किया (ENOMEM): टिकट ख़राब हो सकता है या फ़ाइल फिर से पैक की गई है";
+"dc_reason_enomem" = "कर्नेल ने डिक्रिप्शन मैपिंग बनाने से इनकार किया (ENOMEM): इस स्थान पर fairplayd, FairPlay टिकट नहीं पढ़ सकता, या टिकट इस डिवाइस से मेल नहीं खाता। पक्का करें कि यह ऐप मान्य App Group के साथ साइन किया गया है और IPA इस डिवाइस पर साइन-इन Apple ID से App Store से डाउनलोड किया गया है";
 "dc_err_no_entitlement" = "इस बिल्ड में dynamic-codesigning अनुमति नहीं है, इसलिए कर्नेल FairPlay डिक्रिप्शन नहीं करेगा। ऐप को ऐसे डेवलपर प्रमाणपत्र से फिर से साइन करें जिसमें यह हो (मुफ़्त प्रमाणपत्रों और कुछ साइनिंग सेवाओं में यह नहीं होता)।";
 "sign_extension_ids" = "एक्सटेंशन Bundle ID";
 "sign_extension_credentials" = "एक्सटेंशन प्रमाणपत्र और प्रोफ़ाइल";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "साइनिंग आवश्यक";
 "sign_now" = "साइन पर जाएँ";
 
+"tf_err_http_rejected" = "सत्र अस्वीकृत (सिग्नेचर हेडर या सत्र ID, Apple की अपेक्षा से मेल नहीं खाता)";
+"tf_err_http_rate_limited" = "बहुत अधिक अनुरोध, सीमा पार हो गई";
+"tf_err_http_server_error" = "सेवा अस्थायी रूप से उपलब्ध नहीं है";
+"tf_err_http_rejected_generic" = "अनुरोध अस्वीकृत";
+"tf_err_unparsable" = "प्रतिक्रिया पार्स नहीं हो सकी: %@";
+"tf_err_no_account" = "पहले «खाता» में अपने Apple ID से साइन इन करें। TestFlight उसी सत्र का पुनः उपयोग करता है";
+"tf_err_app_unavailable" = "%@ की समयसीमा समाप्त हो गई है या वह TestFlight पर उपलब्ध नहीं है, इसलिए डाउनलोड नहीं हो सकता";
+"tf_err_no_build" = "कोई %@ बिल्ड उपलब्ध नहीं है";
+"tf_err_network_lost" = "कनेक्शन बाधित हुआ। कृपया बाद में पुनः प्रयास करें";
+"tf_err_invariant" = "इनवेरिएंट %1$@: अपेक्षित %2$@, प्राप्त %3$@";
+
 "testflight_history_limit" = "TestFlight परीक्षकों को केवल वर्तमान सक्रिय बिल्ड दिखाता है; समाप्त बिल्ड वापस नहीं लाए जा सकते। यह सूची = हर प्लेटफ़ॉर्म की सक्रिय बिल्ड + इस डिवाइस पर डाउनलोड की गई बिल्ड, और जितना अधिक डाउनलोड करेंगे उतनी बढ़ेगी।";
 "testflight_region" = "क्षेत्र";
 "testflight_region_auto" = "अकाउंट क्षेत्र";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "बैकग्राउंड में ऐप";
 "island_app_phase" = "बैकग्राउंड में चल रहा है";
 "island_app_tap_to_open" = "वापस आने के लिए Dynamic Island पर टैप करें";
+
+"widget_quick_launch_name" = "त्वरित लॉन्च";
+"widget_quick_launch_desc" = "सीधे डाउनलोड, साइन, डिक्रिप्ट और खोज पर जाएँ";
+"widget_storage_desc" = "इस डिवाइस का खाली स्थान और उपयोग";
+"widget_storage_available" = "उपलब्ध";
+"widget_storage_used" = "उपयोगित %d%%";
+"widget_entries_unit" = "आइटम";
 
 // Source Code Browser
 "source_browser" = "सोर्स कोड";
@@ -1262,100 +1307,109 @@
 "theme_glass_water" = "वाटर ग्लास";
 "theme_glass_clear" = "पारदर्शी ग्लास";
 
-"theme_preset_macchiato" = "Macchiato";
-"theme_preset_mocha" = "Mocha";
-"theme_preset_nord" = "Nord";
-"theme_preset_dracula" = "Dracula";
-"theme_preset_solarized" = "Solarized";
+"theme_preset_macchiato" = "मकियातो";
+"theme_preset_mocha" = "मोका";
+"theme_preset_nord" = "नॉर्ड";
+"theme_preset_dracula" = "ड्रैक्युला";
+"theme_preset_solarized" = "सोलराइज़्ड";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "मटेरियल डार्क";
+"theme_preset_shaded_purple" = "शेडेड पर्पल";
+"theme_preset_black_hole" = "ब्लैक होल";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
-"theme_preset_sakura" = "Sakura";
-"theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
-"theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
-"theme_preset_neon" = "Neon";
-"theme_preset_vaporwave" = "Vaporwave";
-"theme_preset_retro" = "Retro";
-"theme_preset_matrix" = "Matrix";
-"theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_ocean" = "ओशन";
+"theme_preset_sunset" = "सनसेट";
+"theme_preset_forest" = "फ़ॉरेस्ट";
+"theme_preset_sakura" = "साकुरा";
+"theme_preset_cyber" = "साइबर";
+"theme_preset_coffee" = "कॉफ़ी";
+"theme_preset_mint" = "मिंट";
+"theme_preset_aurora" = "ऑरोरा";
+"theme_preset_graphite" = "ग्रेफ़ाइट";
+"theme_preset_neon" = "नियॉन";
+"theme_preset_vaporwave" = "वेपरवेव";
+"theme_preset_retro" = "रेट्रो";
+"theme_preset_matrix" = "मैट्रिक्स";
+"theme_preset_lava" = "लावा";
+"theme_preset_ice" = "आइस";
+"theme_preset_lavender" = "लैवेंडर";
+"theme_preset_rose_gold" = "रोज़ गोल्ड";
+"theme_preset_emerald" = "एमरल्ड";
+"theme_preset_midnight" = "मिडनाइट";
+"theme_preset_candy" = "कैंडी";
+"theme_preset_paper" = "पेपर";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "ग्लास फ़िनिश";
+"theme_group_classic" = "क्लासिक पैलेट";
+"theme_group_colorful" = "रंगीन थीम";
+"theme_expand_more" = "%d और दिखाएँ";
+"theme_collapse_all" = "कम दिखाएँ";
+"theme_preset_glass_frosted_sub" = "फ्रॉस्टेड मैट · सॉफ़्ट";
+"theme_preset_glass_glossy_sub" = "मिरर ग्लॉस · चमकता किनारा";
+"theme_preset_glass_water_sub" = "साफ़ जल-रंगीन काँच · मुलायम किनारा";
+"theme_preset_glass_clear_sub" = "एकदम साफ़ · बिना रंग";
+"theme_preset_catppuccin_macchiato_sub" = "सॉफ़्ट वार्म · कम कंट्रास्ट";
+"theme_preset_catppuccin_mocha_sub" = "गहरी कॉफ़ी · शांत";
+"theme_preset_nord_sub" = "ठंडा नीला-ग्रे · नॉर्डिक";
+"theme_preset_dracula_sub" = "गहरा बैंगनी · क्लासिक";
+"theme_preset_solarized_sub" = "विंटेज पेपर · आँखों के लिए आरामदायक";
+"theme_preset_github_sub" = "मिनिमल मोनो · डेवलपर";
+"theme_preset_material_sub" = "गहरा बैंगनी · परतदार";
+"theme_preset_shaded_purple_sub" = "बैंगनी धुंध · सपनों जैसा";
+"theme_preset_amoled_sub" = "शुद्ध काला · बिजली की बचत";
+"theme_preset_chrome_sub" = "Google नीला · साफ़";
+"theme_preset_ocean_sub" = "गहरा महासागर · ताज़ा";
+"theme_preset_sunset_sub" = "गर्म सनसेट · आरामदायक";
+"theme_preset_forest_sub" = "फ़ॉरेस्ट ग्रीन · प्राकृतिक";
+"theme_preset_sakura_sub" = "गुलाबी फूल · कोमल";
+"theme_preset_cyber_sub" = "साइबर बैंगनी · फ़्यूचरिस्टिक";
+"theme_preset_coffee_sub" = "कॉफ़ी भूरा · मृदु";
+"theme_preset_mint_sub" = "मिंट ग्रीन · ताज़ा";
+"theme_preset_aurora_sub" = "ऑरोरा सियान · सपनों जैसा";
+"theme_preset_graphite_sub" = "ग्रेफ़ाइट ग्रे · न्यूट्रल";
+"theme_preset_neon_sub" = "नियॉन बैंगनी · चमकीला";
+"theme_preset_vaporwave_sub" = "वेपरवेव · रेट्रो फ़्यूचर";
+"theme_preset_retro_sub" = "रेट्रो नारंगी · पुरानी यादें";
+"theme_preset_matrix_sub" = "मैट्रिक्स ग्रीन · हैकर";
+"theme_preset_lava_sub" = "लावा लाल · तीव्र";
+"theme_preset_ice_sub" = "आइस ब्लू · ताज़ा";
+"theme_preset_lavender_sub" = "लैवेंडर · कोमल";
+"theme_preset_rosegold_sub" = "रोज़ गोल्ड · सुंदर";
+"theme_preset_emerald_sub" = "एमरल्ड · शाही";
+"theme_preset_midnight_sub" = "मिडनाइट ब्लू · गहरा";
+"theme_preset_candy_sub" = "कैंडी पिंक · मीठा";
+"theme_preset_paper_sub" = "पेपर बेज · पढ़ने के लिए";
 
 "sound_settings" = "ध्वनि विकल्प";
 
 "sound_tab_switch" = "टैब बदलने की ध्वनि";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font" = "फ़ॉन्ट";
+"font_settings" = "फ़ॉन्ट";
+"font_global_title" = "ग्लोबल फ़ॉन्ट";
+"font_sample_short" = "अआ इई 0123";
+"font_sample_long" = "अक्षर, लय और स्पष्टता।";
+"font_sample_secondary" = "ज्ञान की गंगा बहती रहती है, बस सीखने की ज़रूरत है। 0123";
+"font_hint" = "ग्लोबल फ़ॉन्ट पूरे ऐप के टेक्स्ट पर लागू होता है। आइकन और कोड वैसे ही रहते हैं। कुछ फ़ॉन्ट ऐप के साथ बंडल हैं; गायब सिस्टम फ़ॉन्ट की जगह बंडल किया गया मिलता-जुलता फ़ॉन्ट इस्तेमाल होता है।";
+"font_system" = "सिस्टम डिफ़ॉल्ट";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "स्थानापन्न";
+
+"settings_tagline" = "अपने ऐप को अपनी पसंद के अनुसार बनाएँ";
+"section_tabbar" = "टैब बार";
+"section_sound" = "ध्वनि";
+"about" = "के बारे में";
+"sound_preview" = "सुनकर देखें";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "पैलेट";
 
 "sound_mode" = "ध्वनि मोड";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR रंग";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "मौजूदा डिस्प्ले या रेंडर मोड HDR का समर्थन नहीं करता";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "HDR डिस्प्ले पर बैकड्रॉप की चमक और हाइलाइट सामान्य सफ़ेद से आगे जा सकते हैं; तीव्रता समायोज्य है।";
+"hdr_color_unavailable" = "यह डिस्प्ले HDR को सपोर्ट नहीं करता";
+"hdr_color_requires_ios26" = "HDR हाइलाइट के लिए iOS 26 या बाद का संस्करण ज़रूरी है।";
 
 "system_font" = "सिस्टम फ़ॉन्ट";
+
+"perf_diagnostics_title" = "परफ़ॉर्मेंस डायग्नोस्टिक्स";
+"perf_diagnostics_hint" = "इस डिवाइस पर MetricKit द्वारा रिपोर्ट किए गए हैंग, CPU अपवाद और डिस्क राइट अपवाद, उस समय कैप्चर किए गए कॉल स्टैक के साथ";
+"perf_diagnostics_empty" = "अभी कोई डायग्नोस्टिक रिकॉर्ड नहीं है";
+"perf_diagnostics_export" = "निर्यात करें";
+"perf_diagnostics_clear" = "साफ़ करें";
+"perf_diagnostics_duration" = "अवधि";
+"perf_diagnostics_cpu" = "CPU समय";
+"perf_diagnostics_sampled" = "सैंपल किया गया समय";

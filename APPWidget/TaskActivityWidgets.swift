@@ -7,8 +7,8 @@ struct QuickLaunchWidget: Widget {
             QuickLaunchView()
                 .modifier(WidgetSurface())
         }
-        .configurationDisplayName("快捷启动")
-        .description("一键进入下载、签名、解密、搜索")
+        .configurationDisplayName("widget_quick_launch_name")
+        .description("widget_quick_launch_desc")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -35,10 +35,10 @@ private struct QuickLaunchView: View {
     @Environment(\.widgetFamily) private var family
 
     private let actions: [(String, String, String)] = [
-        ("arrow.down.to.line", "下载", "downloads"),
-        ("signature", "签名", "sign"),
-        ("lock.open", "解密", "decrypt"),
-        ("magnifyingglass", "搜索", "search")
+        ("arrow.down.to.line", "tab_downloads", "downloads"),
+        ("signature", "tab_sign", "sign"),
+        ("lock.open", "tab_decrypt", "decrypt"),
+        ("magnifyingglass", "tab_search", "search")
     ]
 
     var body: some View {
@@ -64,8 +64,10 @@ private struct QuickLaunchView: View {
             VStack(spacing: 5) {
                 Image(systemName: icon)
                     .font(.system(size: 18, weight: .semibold))
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.system(size: 11, weight: .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .foregroundStyle(.primary)
@@ -118,7 +120,7 @@ struct DecryptActivityWidget: Widget {
                             .font(.title3.weight(.semibold))
                             .monospacedDigit()
                             .foregroundStyle(decryptTint(status: state.status))
-                        Text("项")
+                        Text("widget_entries_unit")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }

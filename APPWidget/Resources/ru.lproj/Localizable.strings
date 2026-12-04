@@ -1,0 +1,11 @@
+"tab_downloads" = "Загрузки";
+"tab_sign" = "Подписание";
+"tab_decrypt" = "Расшифровать";
+"tab_search" = "Поиск";
+"storage" = "Хранилище";
+"widget_quick_launch_name" = "Быстрый запуск";
+"widget_quick_launch_desc" = "Сразу переходите к загрузкам, подписанию, расшифровке и поиску";
+"widget_storage_desc" = "Свободное место и использование на этом устройстве";
+"widget_storage_available" = "Доступно";
+"widget_storage_used" = "Занято %d%%";
+"widget_entries_unit" = "записей";

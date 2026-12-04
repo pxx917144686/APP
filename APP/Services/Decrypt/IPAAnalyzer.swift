@@ -1,67 +1,7 @@
 import Foundation
 
-struct IPADetails {
-    struct Component: Identifiable {
-        enum Kind: String {
-            case main = "Main"
-            case appex = "Extension"
-            case framework = "Framework"
-            case watch = "Watch"
-            case bundle = "Bundle"
-
-            var icon: String {
-                switch self {
-                case .main: return "shippingbox.fill"
-                case .appex: return "puzzlepiece.extension.fill"
-                case .framework: return "square.stack.3d.up.fill"
-                case .watch: return "applewatch"
-                case .bundle: return "folder.fill"
-                }
-            }
-        }
-
-        let id = UUID()
-        let path: String
-        let kind: Kind
-        let size: Int64
-        let isEncrypted: Bool
-    }
-
-    struct Entitlement: Identifiable {
-        let id = UUID()
-        let key: String
-        let value: String
-        let isHighlighted: Bool
-    }
-
-    var name: String = ""
-    var bundleIdentifier: String = ""
-    var version: String = ""
-    var buildNumber: String = ""
-    var minimumOS: String = ""
-    var deviceFamilies: [String] = []
-    var architectures: [String] = []
-
-    var binaryCount: Int = 0
-    var encryptedCount: Int = 0
-    var totalSize: Int64 = 0
-    var fileCount: Int = 0
-
-    var teamIdentifier: String?
-    var profileName: String?
-    var profileExpiry: Date?
-    var provisionedDevices: Int = 0
-
-    var entitlements: [Entitlement] = []
-    var linkedLibraries: [String] = []
-    var components: [Component] = []
-
-    var iconPath: String?
-    var hasSCInfo: Bool = false
-
-    var isEncrypted: Bool { encryptedCount > 0 }
-}
-
+/// Unpacks the whole package to analyse it. Slow and heavy on disk, so it is
+/// only the fallback for archives whose directory IPAInspector cannot read.
 enum IPAAnalyzer {
 
     enum AnalysisError: LocalizedError {
@@ -105,28 +45,39 @@ enum IPAAnalyzer {
 
         progress?("METADATA")
         var details = IPADetails()
-        details.name = bundleName.replacingOccurrences(of: ".app", with: "")
+        details.name = (bundleName as NSString).deletingPathExtension
 
         let infoURL = appDir.appendingPathComponent("Info.plist")
-        if let info = NSDictionary(contentsOf: infoURL) as? [String: Any] {
+        var info: [String: Any] = [:]
+        if let parsed = NSDictionary(contentsOf: infoURL) as? [String: Any] {
+            info = parsed
             details.bundleIdentifier = info["CFBundleIdentifier"] as? String ?? ""
             details.version = info["CFBundleShortVersionString"] as? String ?? ""
             details.buildNumber = info["CFBundleVersion"] as? String ?? ""
             details.minimumOS = info["MinimumOSVersion"] as? String ?? ""
             if let families = info["UIDeviceFamily"] as? [Int] {
-                details.deviceFamilies = families.map { familyName($0) }
+                details.deviceFamilies = families.map(IPADetails.familyName)
             }
+            if let displayName = (info["CFBundleDisplayName"] as? String) ?? (info["CFBundleName"] as? String),
+               !displayName.isEmpty {
+                details.name = displayName
+            }
+            // The icon has to be read before the work directory goes away.
             if let icons = info["CFBundleIcons"] as? [String: Any],
                let primary = icons["CFBundlePrimaryIcon"] as? [String: Any],
                let files = primary["CFBundleIconFiles"] as? [String],
-               let last = files.last {
-                details.iconPath = iconFile(named: last, in: appDir)
+               let last = files.last,
+               let path = iconFile(named: last, in: appDir),
+               let data = manager.contents(atPath: path),
+               data.count <= IPADetails.iconByteLimit {
+                details.iconPNG = data
             }
         }
 
         progress?("SIGNING")
         let profileURL = appDir.appendingPathComponent("embedded.mobileprovision")
-        if let profile = readProvisioningProfile(at: profileURL) {
+        if let data = try? Data(contentsOf: profileURL),
+           let profile = IPADetails.ProvisioningProfile.parse(data) {
             details.teamIdentifier = profile.teamIdentifier
             details.profileName = profile.name
             details.profileExpiry = profile.expiry
@@ -142,9 +93,8 @@ enum IPAAnalyzer {
         details.components = scanTree(appDir: appDir, details: &details)
 
         progress?("BINARY")
-        if let executable = executableName(in: appDir) {
-            let binaryURL = appDir.appendingPathComponent(executable)
-            let inspection = MachOInspector.inspect(url: binaryURL)
+        if let executable = info["CFBundleExecutable"] as? String, !executable.isEmpty {
+            let inspection = MachOInspector.inspect(url: appDir.appendingPathComponent(executable))
             details.architectures = inspection.architectures
             details.linkedLibraries = inspection.libraries
             if details.minimumOS.isEmpty, let minOS = inspection.minimumOS {
@@ -152,6 +102,8 @@ enum IPAAnalyzer {
             }
         }
 
+        details.scannedFiles = details.fileCount
+        details.scanTotal = details.fileCount
         return details
     }
 
@@ -163,7 +115,6 @@ enum IPAAnalyzer {
             options: [.skipsHiddenFiles]
         ) else { return [] }
 
-        var components: [IPADetails.Component] = []
         var componentSizes: [String: Int64] = [:]
         var componentEncrypted: [String: Bool] = [:]
 
@@ -176,7 +127,7 @@ enum IPAAnalyzer {
             details.fileCount += 1
 
             let relative = url.path.replacingOccurrences(of: appDir.path + "/", with: "")
-            guard let key = componentKey(for: relative) else { continue }
+            guard let key = IPADetails.componentKey(for: relative) else { continue }
             componentSizes[key, default: 0] += size
 
             guard let handle = try? FileHandle(forReadingFrom: url),
@@ -191,45 +142,16 @@ enum IPAAnalyzer {
             }
         }
 
+        var components: [IPADetails.Component] = []
         for (path, size) in componentSizes.sorted(by: { $0.value > $1.value }) {
             components.append(IPADetails.Component(
                 path: path,
-                kind: kind(for: path),
+                kind: IPADetails.componentKind(for: path),
                 size: size,
                 isEncrypted: componentEncrypted[path] ?? false
             ))
         }
         return components
-    }
-
-    private static func componentKey(for relative: String) -> String? {
-        let parts = relative.split(separator: "/").map(String.init)
-        guard let first = parts.first else { return nil }
-
-        if first == "PlugIns", parts.count > 1 { return "PlugIns/\(parts[1])" }
-        if first == "Extensions", parts.count > 1 { return "Extensions/\(parts[1])" }
-        if first == "Frameworks", parts.count > 1 { return "Frameworks/\(parts[1])" }
-        if first == "Watch" { return "Watch" }
-        if first == "SC_Info" { return nil }
-        if first.hasSuffix(".app") || first.hasSuffix(".appex") { return first }
-        return "Main Bundle"
-    }
-
-    private static func kind(for path: String) -> IPADetails.Component.Kind {
-        if path.hasPrefix("Watch") { return .watch }
-        if path.hasSuffix(".appex") { return .appex }
-        if path.hasSuffix(".framework") { return .framework }
-        if path.hasSuffix(".bundle") { return .bundle }
-        if path.hasPrefix("PlugIns") || path.hasPrefix("Extensions") { return .appex }
-        if path.hasPrefix("Frameworks") { return .framework }
-        return .main
-    }
-
-    private static func executableName(in appDir: URL) -> String? {
-        let infoURL = appDir.appendingPathComponent("Info.plist")
-        guard let info = NSDictionary(contentsOf: infoURL) as? [String: Any],
-              let name = info["CFBundleExecutable"] as? String else { return nil }
-        return name
     }
 
     private static func iconFile(named base: String, in appDir: URL) -> String? {
@@ -239,87 +161,5 @@ enum IPAAnalyzer {
             if manager.fileExists(atPath: candidate.path) { return candidate.path }
         }
         return nil
-    }
-
-    private static func familyName(_ id: Int) -> String {
-        switch id {
-        case 1: return "iPhone"
-        case 2: return "iPad"
-        case 3: return "Apple TV"
-        case 4: return "Apple Watch"
-        case 6: return "Mac"
-        case 7: return "Vision"
-        default: return "Family \(id)"
-        }
-    }
-
-    struct ProvisioningProfile {
-        let name: String?
-        let teamIdentifier: String?
-        let expiry: Date?
-        let deviceCount: Int
-        let entitlements: [IPADetails.Entitlement]
-    }
-
-    static func readProvisioningProfile(at url: URL) -> ProvisioningProfile? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        guard let start = data.range(of: Data("<?xml".utf8)),
-              let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.count) else {
-            return nil
-        }
-        let plistData = data[start.lowerBound..<end.upperBound]
-        guard let plist = try? PropertyListSerialization.propertyList(from: plistData, format: nil),
-              let dict = plist as? [String: Any] else { return nil }
-
-        let name = dict["Name"] as? String
-        let team = (dict["TeamIdentifier"] as? [String])?.first
-        let expiry = dict["ExpirationDate"] as? Date
-        let devices = (dict["ProvisionedDevices"] as? [String])?.count ?? 0
-
-        var items: [IPADetails.Entitlement] = []
-        if let ents = dict["Entitlements"] as? [String: Any] {
-            for key in ents.keys.sorted() {
-                let value = ents[key]
-                items.append(IPADetails.Entitlement(
-                    key: key,
-                    value: describe(value),
-                    isHighlighted: highlightedEntitlement(key)
-                ))
-            }
-        }
-
-        return ProvisioningProfile(
-            name: name,
-            teamIdentifier: team,
-            expiry: expiry,
-            deviceCount: devices,
-            entitlements: items
-        )
-    }
-
-    private static func highlightedEntitlement(_ key: String) -> Bool {
-        key.contains("application-groups")
-            || key.contains("get-task-allow")
-            || key.contains("team-identifier")
-            || key.contains("application-identifier")
-            || key.contains("aps-environment")
-    }
-
-    private static func describe(_ value: Any?) -> String {
-        guard let value else { return "—" }
-        if let string = value as? String { return string }
-        if let number = value as? NSNumber { return number.stringValue }
-        if let array = value as? [Any] {
-            return array.map { describe($0) }.joined(separator: ", ")
-        }
-        if let dict = value as? [String: Any] {
-            if JSONSerialization.isValidJSONObject(dict),
-               let data = try? JSONSerialization.data(withJSONObject: dict, options: [.sortedKeys]),
-               let text = String(data: data, encoding: .utf8) {
-                return text
-            }
-            return dict.description
-        }
-        return String(describing: value)
     }
 }

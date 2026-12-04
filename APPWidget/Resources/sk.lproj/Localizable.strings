@@ -1,0 +1,11 @@
+"tab_downloads" = "Sťahovania";
+"tab_sign" = "Podpisovanie";
+"tab_decrypt" = "Dešifrovať";
+"tab_search" = "Vyhľadávanie";
+"storage" = "Úložisko";
+"widget_quick_launch_name" = "Rýchle spustenie";
+"widget_quick_launch_desc" = "Rovno prejdite do sťahovania, podpisovania, dešifrovania a vyhľadávania";
+"widget_storage_desc" = "Voľné miesto a využitie na tomto zariadení";
+"widget_storage_available" = "Dostupné";
+"widget_storage_used" = "Použité %d%%";
+"widget_entries_unit" = "položiek";

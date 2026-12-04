@@ -117,6 +117,8 @@
 "download_waiting" = "ממתין";
 "download_waiting_sample" = "אוסף דגימות מהירות";
 "chart_hud_detail" = "נותרו %@ · חלפו %@";
+
+"kline_hud_title" = "ממוצע %1$@  שיא %2$@";
 "download_connections" = "חיבורים מרביים למשימה";
 "download_connections_hint" = "ניתן לכוון מ-1 עד 64. המקביליות בפועל מוגבלת על ידי גודל הקובץ ותמיכת הטווחים של השרת, עם 2 MB לפחות למקטע.";
 "download_connections_effective" = "%@ · כ-%d חיבורים בשימוש (2 MB לפחות למקטע)";
@@ -215,6 +217,9 @@
 "please_login_first" = "אנא התחבר תחילה כדי להוריד אפליקציות";
 "loading_versions" = "טוען היסטוריית גרסאות...";
 "load_failed" = "הטעינה נכשלה";
+
+"web_load_failed" = "טעינת הדף נכשלה: %@";
+"web_cannot_connect" = "לא ניתן להתחבר לשרת: %@";
 "x_versions" = "%@ גרסאות";
 
 "current" = "נוכחי";
@@ -309,7 +314,7 @@
 "hide_password" = "הסתר סיסמה";
 "show_password" = "הצג סיסמה";
 "two_factor_code_intro" = "בדוק את מכשיר Apple המהימן שלך או SMS והזן את קוד האימות בן 6 הספרות למטה.";
-"tab_purchased" = "נרכשו";
+"tab_purchased" = "היסטוריית רכישות";
 "purchased_search_placeholder" = "חיפוש אפליקציות שנרכשו";
 "purchased_syncing" = "מסנכרן רכישות…";
 "purchased_empty" = "אין רכישות עדיין";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "חילוץ ה-ZIP נכשל; ייתכן שהחבילה חלקית";
 "dc_err_no_binary" = "לא נמצא קובץ הפעלה בחבילה";
 "dc_err_copy" = "הכתיבה נכשלה: %@";
+
+"dc_err_workdir" = "לא ניתן היה ליצור את תיקיית העבודה לפענוח. ודאו שמכולת App Group ניתנת לכתיבה";
 "dc_pending_hint" = "נסרק: מוצפן. הקש על פענוח כדי להתחיל.";
 "dc_done_detail" = "%d בינאריים פוענחו, %d נכשלו";
 "dc_err_no_appgroup" = "לאפליקציה הזו אין הרשאת App Group, ולכן הפענוח אינו זמין. חתום עליה עם application-groups כלולים.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "חתימה והרשאות";
 "detail_section_components" = "רכיבים";
 "detail_section_libraries" = "ספריות מקושרות";
+"detail_kind_main" = "אפליקציה ראשית";
+"detail_kind_appex" = "הרחבה";
+"detail_kind_framework" = "Framework";
+"detail_kind_watch" = "אפליקציית Watch";
+"detail_kind_bundle" = "חבילה";
+"detail_main_bundle" = "חבילה ראשית";
+"detail_ipa_size" = "גודל IPA";
+"detail_err_missing" = "הקובץ כבר לא קיים. ייתכן שנמחק.";
+"detail_scanning" = "מנתח קבצים בינאריים %d/%d";
 "dc_err_cancelled" = "הפענוח בוטל";
 "dc_cancel" = "ביטול";
 "dc_share_decrypted" = "שיתוף החבילה המפוענחת";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "יש לבחור תיקיית .framework.";
 "sign_err_inject" = "ההזרקה נכשלה: %@";
 "sign_identity_section" = "תעודה ופרופיל";
-"sign_identity_import" = "ייבוא תעודה או פרופיל";
-"sign_identity_import_hint" = "תעודה ופרופיל מאותו Team משויכים באופן אוטומטי.";
-"sign_identity_import_cert_hint" = "ייבוא תעודת .p12 עם הסיסמה שלה.";
-"sign_identity_import_profile_hint" = "ייבוא קובץ .mobileprovision.";
+"sign_identity_import" = "ייבוא תעודה ופרופיל";
+"sign_identity_import_hint" = "בחרו גם את ה-‎.p12 וגם את ה-‎.mobileprovision בבת אחת כדי לייבא אותם יחד.";
+"sign_identity_import_cert_hint" = "בחרו קובץ ‎.p12 (אפשר לבחור גם את הפרופיל) ולאחר מכן הזינו את הסיסמה שלו.";
+"sign_identity_import_profile_hint" = "בחרו קובץ ‎.mobileprovision (אפשר לבחור גם את התעודה) — הוא מיובא מיד.";
 "sign_identity_paired" = "שויך · %@";
 "sign_identity_waiting" = "ממתין לשיווך";
 "sign_identity_mismatch" = "אי התאמת Team · %@";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "פרופיל תואם";
 "sign_target_coverage_wildcard" = "פרופיל Wildcard";
 "sign_target_coverage_missing" = "אין פרופיל תואם";
-"sign_target_profile_warning" = "להרחבות %@ אין פרופיל עצמאי שמיש והן ייחתמו עם הפרופיל הראשי; ההתקנה עלולה להיכשל. ייבאו פרופיל הרחבה תואם או הסירו את ההרחבות.";
+"sign_target_profile_warning" = "להרחבות %@ אין פרופיל הקצאה תואם, והן ייחתמו עם הפרופיל הראשי; ההתקנה עלולה להיכשל. הפעילו את „הסרת הרחבות שאינן מכוסות“ או ייבאו עבורן פרופיל תואם.";
 "sign_injection_builtin" = "מובנה";
 "sign_ipa_encrypted" = "הקובץ הראשי של ה-IPA עדיין מוצפן (FairPlay). חתימה מחדש לא תגרום לו להיפתח. השתמשו ב-IPA מפוענח.";
 "sign_ipa_encrypted_tag" = "מוצפן";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "תואם";
 "sign_preflight_partial" = "חלקי";
 "sign_preflight_extensions_missing" = "%d הרחבות אינן מכוסות על ידי הפרופיל הנוכחי. השתמשו בפרופיל Wildcard או הסירו את כל ההרחבות.";
-"sign_install_self_title" = "לא ניתן להתקין חבילה זו";
+"sign_install_self_title" = "דריסת האפליקציה הזו";
 "sign_self_bundle_warning" = "ה-Bundle ID החתום זהה לזה של האפליקציה הזאת. ההתקנה נחסמה כדי להגן על כלי החתימה; שתפו את ה-IPA במקום זאת.";
 "sign_result_title" = "החתימה הושלמה";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "אף אחת מההרשאות המיובאות לא קיימת בפרופיל זה.";
 "sign_ent_export_failed" = "הייצוא נכשל";
 "sign_ent_export_empty" = "לא נבחרו הרשאות לייצוא.";
-"sign_use_target_profiles" = "שימוש בפרופילי הרחבה תואמים";
-"sign_use_target_profiles_hint" = "חתימת כל הרחבה עם פרופיל משלה התואם ל-Bundle ID שלה. כרגע %d יעדים תואמים; הרחבות ללא התאמה חוזרות לפרופיל הראשי.";
+"sign_use_target_profiles" = "התאמה אוטומטית של פרופילי הרחבות";
+"sign_use_target_profiles_hint" = "מתאים אוטומטית פרופיל Bundle ID לכל הרחבה. בחירות ידניות ב„תעודות ופרופילים של הרחבות“ נשארות בתוקף גם כשאפשרות זו כבויה. כעת הותאמו %d יעדים.";
 "sign_audit_per_target" = "לכל יעד בנפרד";
 "sign_audit_using_independent" = "פרופיל עצמאי: %@";
 "sign_audit_using_main" = "פרופיל ראשי: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "לא ניתן היה לפתוח את הכספת המוסתרת.";
 "sign_history_hidden_auth_reason" = "פתיחת רשומות חתימה מוסתרות";
 "dl_transfer_left" = "נותרו %@";
-"sign_profile_fallback_warning" = "ה-App ID בפרופיל הוא %@, שאינו מכסה את ה-IPA הזה. החתימה תמשיך עם הפרופיל הנבחר; ההתקנה עלולה להידחות אם לא ניתן להחיל את הפרופיל.";
+"sign_profile_fallback_warning" = "הפרופיל מאשר רק את App ID %@. חתימה עם ה-Bundle ID המקורי גורמת ל-application-identifier שלא להתאים לאפליקציה, ולכן iOS ידחה את ההתקנה. עדיין אפשר לחתום, אך מומלץ לעבור ל-App ID הזה או לייבא פרופיל Wildcard (*)";
 "sign_use_profile_id" = "להשתמש ב-App ID של הפרופיל: %@ (מחליף כל אפליקציה עם אותו ID במכשיר זה ומסיר הרחבות ללא פרופיל תואם)";
 "sign_team_mismatch_warning" = "התעודה והפרופיל שייכים ל-Teams שונים. החתימה תנוסה בכל זאת, אך ההתקנה כנראה תיכשל; בחרו תעודה ופרופיל מאותו Team.";
 "sign_import_wrong_type" = "בחרו קובץ .ipa או .zip.";
 "sign_target_control_center" = "מרכז הבקרה";
 "sign_remove_uncovered_extensions" = "הסרת הרחבות שאינן מכוסות";
-"sign_remove_uncovered_extensions_hint" = "הרחבות NE, ווידג׳טים, מרכז הבקרה ואחרות ללא פרופיל תואם מוסרות באופן אוטומטי כדי שהאפליקציה הראשית תוכל להיות מותקנת. ייבאו את הפרופילים שלהן כדי להשאיר אותן.";
+"sign_remove_uncovered_extensions_hint" = "הרחבות שאין להן פרופיל מכסה מוסרות. השאירו את האפשרות כבויה כדי לשמור אותן; בדקו את פרופילי ההרחבות אם ההתקנה נכשלת.";
 "sign_self_injection_warning" = "אתם חותמים את כלי החתימה עצמו. ה-内购破解.dylib המובנה לא יוזרק; הזרקתו עלולה לשבור את בורר הקבצים ושילובי מערכת אחרים.";
 
 "download_processing" = "מעבד…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "בדוק עדכונים";
 "update_latest" = "מעודכן";
 "update_failed" = "הבדיקה נכשלה, הקש כדי לנסות שוב";
+
+"update_rate_limited" = "הגישה אל GitHub API מוגבלת (HTTP %d). אנא נסה שוב מאוחר יותר.";
 "update_title" = "עדכון זמין";
 "update_current_version" = "הגרסה הנוכחית %@";
 "update_changelog" = "מה חדש";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "קורא את ספריית החבילה כדי לחשב אילו חלקים יש להוריד.";
 "update_downloaded" = "נשמר %@ (קבצים / APP / Updates)";
 "update_install_failed" = "העדכון נכשל: %@";
+
+"inc_err_base_unavailable" = "החבילה המקומית הקודמת אינה זמינה";
+"inc_err_archive_invalid" = "לא ניתן היה לנתח את מבנה החבילה";
+"inc_err_range_unsupported" = "השרת אינו תומך בבקשות טווח";
+"inc_err_data_incomplete" = "הנתונים המצטברים אינם שלמים";
+"inc_err_verify_failed" = "אימות החבילה הממוזגת נכשל";
+"inc_err_pack_unsupported" = "מבנה חבילה זה אינו תומך באריזה מצטברת";
+"inc_err_pack_empty" = "החבילה ריקה";
+"inc_err_pack_io" = "לא ניתן היה לכתוב את החבילה";
 "dc_reason_eperm" = "לבנייה הזו אין הרשאת פענוח: חתום מחדש על האפליקציה בתעודת מפתח שמכילה dynamic-codesigning";
 "dc_reason_pages" = "הליבה דחתה כל עמוד (mremap החזיר 0 אך כל העמודים נכשלו) — בדרך כלל אותה בעיית הרשאת חתימה";
 "dc_reason_unchanged" = "התוכן לא השתנה לאחר הפענוח: ייתכן שהקובץ הבינארי כבר מפוענח או פגום";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "הפענוח נכשל";
 "dc_reason_ticket" = "לבנייה הזו יש הרשאת פענוח, אך כרטיס ה-FairPlay ב-IPA הזה אינו תואם למכשיר הזה — בדרך כלל מפני שהוא הורד עם Apple ID אחר. הורד אותו שוב עם החשבון שמחובר במכשיר הזה";
 "dc_err_tf_no_sinf" = "לחבילת TestFlight הזו אין כרטיס SC_Info/sinf, ולכן לא ניתן לפענח אותה. התחבר בעמוד TestFlight והורד אותה שוב עם אותו Apple ID";
-"dc_reason_enomem" = "הליבה סירבה ליצור את מיפוי הפענוח (ENOMEM): ייתכן שהכרטיס פגום או שהקובץ נארז מחדש";
+"dc_reason_enomem" = "הליבה סירבה ליצור את מיפוי הפענוח (ENOMEM): fairplayd אינו מצליח לקרוא את כרטיס ה-FairPlay במיקום זה, או שהכרטיס אינו תואם למכשיר זה. ודאו שאפליקציה זו חתומה עם App Group תקין ושקובץ ה-IPA הורד מה-App Store עם ה-Apple ID המחובר למכשיר זה";
 "dc_err_no_entitlement" = "לבנייה הזו חסרה הרשאת dynamic-codesigning, ולכן הליבה לא תבצע פענוח FairPlay. חתום מחדש על האפליקציה בתעודת מפתח שמכילה אותה (תעודות חינמיות וחלק משירותי החתימה אינם כוללים אותה).";
 "sign_extension_ids" = "מזהי Bundle של תוספים";
 "sign_extension_credentials" = "תעודות ופרופילים של תוספים";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "נדרשת חתימה";
 "sign_now" = "עבור לחתימה";
 
+"tf_err_http_rejected" = "ההפעלה נדחתה (כותרת החתימה או מזהה ההפעלה אינם תואמים לציפיות של Apple)";
+"tf_err_http_rate_limited" = "יותר מדי בקשות, הושגה ההגבלה";
+"tf_err_http_server_error" = "השירות אינו זמין זמנית";
+"tf_err_http_rejected_generic" = "הבקשה נדחתה";
+"tf_err_unparsable" = "לא ניתן היה לנתח את התגובה: %@";
+"tf_err_no_account" = "התחבר תחילה עם Apple ID ב„חשבון“. TestFlight יעשה שימוש חוזר בהפעלה זו";
+"tf_err_app_unavailable" = "%@ פג תוקפו או אינו זמין ב-TestFlight ולא ניתן להורידו";
+"tf_err_no_build" = "אין בניית %@ זמינה";
+"tf_err_network_lost" = "החיבור נותק. אנא נסה שוב מאוחר יותר";
+"tf_err_invariant" = "אינווריאנט %1$@: צפוי %2$@, התקבל %3$@";
+
 "testflight_history_limit" = "TestFlight מציג לבודקים רק את הבנייה הפעילה כרגע; לא ניתן לשחזר בניות שפג תוקפן. הרשימה הזו = בניות פעילות לכל פלטפורמה + בניות שהורדו במכשיר הזה, והיא גדלה ככל שמורידים יותר.";
 "testflight_region" = "אזור";
 "testflight_region_auto" = "אזור החשבון";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "אפליקציה ברקע";
 "island_app_phase" = "פועל ברקע";
 "island_app_tap_to_open" = "הקישו על ה-Dynamic Island כדי לחזור";
+
+"widget_quick_launch_name" = "הפעלה מהירה";
+"widget_quick_launch_desc" = "מעבר ישיר להורדות, חתימה, פענוח וחיפוש";
+"widget_storage_desc" = "שטח פנוי ושימוש במכשיר זה";
+"widget_storage_available" = "פנוי";
+"widget_storage_used" = "בשימוש %d%%";
+"widget_entries_unit" = "פריטים";
 
 // Source Code Browser
 "source_browser" = "קוד מקור";
@@ -1262,100 +1307,109 @@
 "theme_glass_water" = "זכוכית מים";
 "theme_glass_clear" = "זכוכית שקופה";
 
-"theme_preset_macchiato" = "Macchiato";
-"theme_preset_mocha" = "Mocha";
-"theme_preset_nord" = "Nord";
-"theme_preset_dracula" = "Dracula";
+"theme_preset_macchiato" = "מקיאטו";
+"theme_preset_mocha" = "מוקה";
+"theme_preset_nord" = "נורד";
+"theme_preset_dracula" = "דרקולה";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "חומר כהה";
+"theme_preset_shaded_purple" = "סגול מוצל";
+"theme_preset_black_hole" = "חור שחור";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
-"theme_preset_sakura" = "Sakura";
-"theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
-"theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
-"theme_preset_neon" = "Neon";
-"theme_preset_vaporwave" = "Vaporwave";
-"theme_preset_retro" = "Retro";
-"theme_preset_matrix" = "Matrix";
-"theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_ocean" = "אוקיינוס";
+"theme_preset_sunset" = "שקיעה";
+"theme_preset_forest" = "יער";
+"theme_preset_sakura" = "סאקורה";
+"theme_preset_cyber" = "סייבר";
+"theme_preset_coffee" = "קפה";
+"theme_preset_mint" = "מנטה";
+"theme_preset_aurora" = "זוהר הקוטב";
+"theme_preset_graphite" = "גרפיט";
+"theme_preset_neon" = "נאון";
+"theme_preset_vaporwave" = "ופורווייב";
+"theme_preset_retro" = "רטרו";
+"theme_preset_matrix" = "מטריקס";
+"theme_preset_lava" = "לבה";
+"theme_preset_ice" = "קרח";
+"theme_preset_lavender" = "לבנדר";
+"theme_preset_rose_gold" = "זהב ורוד";
+"theme_preset_emerald" = "אמרלד";
+"theme_preset_midnight" = "חצות";
+"theme_preset_candy" = "ממתק";
+"theme_preset_paper" = "נייר";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "גימורי זכוכית";
+"theme_group_classic" = "לוחות צבעים קלאסיים";
+"theme_group_colorful" = "ערכות נושא צבעוניות";
+"theme_expand_more" = "הצגת %d נוספים";
+"theme_collapse_all" = "הצגה של פחות";
+"theme_preset_glass_frosted_sub" = "מט עמום · רך";
+"theme_preset_glass_glossy_sub" = "ברק מראי · שפה בהירה";
+"theme_preset_glass_water_sub" = "זכוכית מים שקופה · שפה רכה";
+"theme_preset_glass_clear_sub" = "שקוף טהור · ללא גוון";
+"theme_preset_catppuccin_macchiato_sub" = "חם ורך · ניגודיות נמוכה";
+"theme_preset_catppuccin_mocha_sub" = "קפה עשיר · רגוע";
+"theme_preset_nord_sub" = "כחול-אפור קריר · נורדי";
+"theme_preset_dracula_sub" = "סגול כהה · קלאסי";
+"theme_preset_solarized_sub" = "נייר רטרו · נעים לעיניים";
+"theme_preset_github_sub" = "מונוכרום מינימלי · למפתחים";
+"theme_preset_material_sub" = "סגול עמוק · שכבתי";
+"theme_preset_shaded_purple_sub" = "ערפל סגול · חלומי";
+"theme_preset_amoled_sub" = "שחור טהור · חיסכון בסוללה";
+"theme_preset_chrome_sub" = "כחול Google · נקי";
+"theme_preset_ocean_sub" = "אוקיינוס עמוק · רענן";
+"theme_preset_sunset_sub" = "שקיעה חמה · נעים";
+"theme_preset_forest_sub" = "ירוק יער · טבעי";
+"theme_preset_sakura_sub" = "פריחה ורודה · עדין";
+"theme_preset_cyber_sub" = "סגול סייבר · עתידני";
+"theme_preset_coffee_sub" = "חום קפה · רך";
+"theme_preset_mint_sub" = "ירוק מנטה · רענן";
+"theme_preset_aurora_sub" = "טורקיז אורורה · חלומי";
+"theme_preset_graphite_sub" = "אפור גרפיט · ניטרלי";
+"theme_preset_neon_sub" = "סגול נאון · בולט";
+"theme_preset_vaporwave_sub" = "ופורווייב · עתיד רטרו";
+"theme_preset_retro_sub" = "כתום רטרו · נוסטלגי";
+"theme_preset_matrix_sub" = "ירוק מטריקס · האקר";
+"theme_preset_lava_sub" = "אדום לבה · עז";
+"theme_preset_ice_sub" = "כחול קרח · צלול";
+"theme_preset_lavender_sub" = "לבנדר · עדין";
+"theme_preset_rosegold_sub" = "זהב ורוד · אלגנטי";
+"theme_preset_emerald_sub" = "אמרלד · אצילי";
+"theme_preset_midnight_sub" = "כחול חצות · עמוק";
+"theme_preset_candy_sub" = "ורוד ממתקים · מתוק";
+"theme_preset_paper_sub" = "בז׳ נייר · קריאה";
 
 "sound_settings" = "אפשרויות צליל";
 
 "sound_tab_switch" = "צליל החלפת כרטיסייה";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font" = "גופן";
+"font_settings" = "גופנים";
+"font_global_title" = "גופן גלובלי";
+"font_sample_short" = "א ב ג ד 0123";
+"font_sample_long" = "גופן, קצב ובהירות.";
+"font_sample_secondary" = "עץ החיים פורח בין מים ואור, והרוח נושאת את השיר. 0123";
+"font_hint" = "הגופן הגלובלי חל על הטקסט בכל האפליקציה. סמלים וקוד נשארים ללא שינוי. חלק מהגופנים מצורפים לאפליקציה; גופני מערכת חסרים מוחלפים בגופן מקביל מצורף.";
+"font_system" = "ברירת מחדל של המערכת";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "תחליף";
+
+"settings_tagline" = "התאימו אישית את האפליקציה";
+"section_tabbar" = "סרגל הכרטיסיות";
+"section_sound" = "צליל";
+"about" = "אודות";
+"sound_preview" = "השמעה";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "לוח צבעים";
 
 "sound_mode" = "מצב צליל";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "צבע HDR";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "המסך או מצב הרינדור הנוכחי אינם תומכים ב-HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "מאפשר להילת הרקע ולהבהובים לעבור את הלבן הרגיל במסכי HDR; העוצמה ניתנת לכוונון.";
+"hdr_color_unavailable" = "המסך הזה אינו תומך ב-HDR";
+"hdr_color_requires_ios26" = "הבהוב HDR דורש iOS 26 ומעלה.";
 
 "system_font" = "גופני מערכת";
+
+"perf_diagnostics_title" = "אבחון ביצועים";
+"perf_diagnostics_hint" = "הקפאות, חריגות מעבד וחריגות כתיבה לדיסק שדווחו על-ידי MetricKit במכשיר זה, יחד עם מחסניות הקריאה שנלכדו באותו רגע";
+"perf_diagnostics_empty" = "אין עדיין רשומות אבחון";
+"perf_diagnostics_export" = "ייצוא";
+"perf_diagnostics_clear" = "ניקוי";
+"perf_diagnostics_duration" = "משך";
+"perf_diagnostics_cpu" = "זמן מעבד";
+"perf_diagnostics_sampled" = "זמן דגימה";

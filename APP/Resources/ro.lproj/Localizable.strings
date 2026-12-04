@@ -117,6 +117,8 @@
 "download_waiting" = "În așteptare";
 "download_waiting_sample" = "Se colectează mostre de viteză";
 "chart_hud_detail" = "Rămas %@ · Timp scurs %@";
+
+"kline_hud_title" = "Medie %1$@  Vârf %2$@";
 "download_connections" = "Conexiuni max. per sarcină";
 "download_connections_hint" = "Reglabil de la 1 la 64. Concurența reală este limitată de dimensiunea fișierului și de suportul de intervale al serverului, cu cel puțin 2 MB pe segment.";
 "download_connections_effective" = "%@ · circa %d conexiuni în uz (minimum 2 MB pe segment)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Vă rugăm să vă conectați întâi pentru a descărca aplicații";
 "loading_versions" = "Se încarcă istoricul versiunilor...";
 "load_failed" = "Încărcare eșuată";
+
+"web_load_failed" = "Pagina nu a putut fi încărcată: %@";
+"web_cannot_connect" = "Nu se poate conecta la server: %@";
 "x_versions" = "%@ versiuni";
 
 "current" = "Curent";
@@ -309,7 +314,7 @@
 "hide_password" = "Ascunde parola";
 "show_password" = "Arată parola";
 "two_factor_code_intro" = "Verifică dispozitivul Apple de încredere sau SMS-ul și introdu codul de 6 cifre mai jos.";
-"tab_purchased" = "Achiziționate";
+"tab_purchased" = "Istoricul achizițiilor";
 "purchased_search_placeholder" = "Caută aplicații achiziționate";
 "purchased_syncing" = "Se sincronizează achizițiile…";
 "purchased_empty" = "Încă nicio achiziție";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "Dezarhivarea a eșuat; pachetul poate fi incomplet";
 "dc_err_no_binary" = "Nu s-a găsit executabil în pachet";
 "dc_err_copy" = "Scrierea a eșuat: %@";
+
+"dc_err_workdir" = "Nu s-a putut crea directorul de lucru pentru decriptare. Verifică dacă containerul App Group permite scrierea";
 "dc_pending_hint" = "Scanat: criptat. Atingeți Decriptează pentru a începe.";
 "dc_done_detail" = "%d fișiere binare decriptate, %d eșuate";
 "dc_err_no_appgroup" = "Această aplicație nu are entitlement-ul App Group, deci decriptarea nu este disponibilă. Semnați-o cu application-groups incluse.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Semnare și entitlements";
 "detail_section_components" = "Componente";
 "detail_section_libraries" = "Biblioteci legate";
+"detail_kind_main" = "Aplicație principală";
+"detail_kind_appex" = "Extensie";
+"detail_kind_framework" = "Framework";
+"detail_kind_watch" = "Aplicație Watch";
+"detail_kind_bundle" = "Pachet";
+"detail_main_bundle" = "Pachet principal";
+"detail_ipa_size" = "Dimensiune IPA";
+"detail_err_missing" = "Fișierul nu mai există. Este posibil să fi fost șters.";
+"detail_scanning" = "Se analizează fișierele binare %d/%d";
 "dc_err_cancelled" = "Decriptare anulată";
 "dc_cancel" = "Anulează";
 "dc_share_decrypted" = "Partajează pachetul decriptat";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Alegeți un dosar .framework.";
 "sign_err_inject" = "Injecția a eșuat: %@";
 "sign_identity_section" = "Certificat și profil";
-"sign_identity_import" = "Importare certificat sau profil";
-"sign_identity_import_hint" = "Certificatul și profilul din același Team se asociază automat.";
-"sign_identity_import_cert_hint" = "Importați certificatul .p12 împreună cu parola.";
-"sign_identity_import_profile_hint" = "Importați un fișier .mobileprovision.";
+"sign_identity_import" = "Importă certificat și profil";
+"sign_identity_import_hint" = "Selectează simultan .p12 și .mobileprovision pentru a le importa împreună.";
+"sign_identity_import_cert_hint" = "Alege un fișier .p12 (poți selecta și profilul), apoi introdu parola lui.";
+"sign_identity_import_profile_hint" = "Alege un fișier .mobileprovision (poți selecta și certificatul) — este importat imediat.";
 "sign_identity_paired" = "Asociat · %@";
 "sign_identity_waiting" = "Se așteaptă asocierea";
 "sign_identity_mismatch" = "Nepotrivire Team · %@";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "Certificate";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "App ID wildcard";
 "sign_cert_detail_profile_type_exact" = "App ID exact";
 "sign_cert_detail_profile_devices_enterprise" = "Fără limită de dispozitive (enterprise)";
 "sign_cert_detail_profile_devices_value" = "Dispozitive: %d";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Profil potrivit";
 "sign_target_coverage_wildcard" = "Profil wildcard";
 "sign_target_coverage_missing" = "Fără profil corespunzător";
-"sign_target_profile_warning" = "Extensiile %@ nu au un profil independent utilizabil și vor fi semnate cu profilul principal; instalarea poate eșua. Importați un profil de extensie corespunzător sau eliminați extensiile.";
+"sign_target_profile_warning" = "Extensiile %@ nu au un profil de provisioning corespunzător și vor fi semnate cu profilul principal; instalarea poate eșua. Activează „Elimină extensiile neacoperite” sau importă un profil corespunzător pentru ele.";
 "sign_injection_builtin" = "INTEGRAT";
 "sign_ipa_encrypted" = "Executabilul principal al acestui IPA este încă criptat (FairPlay). Re-semnarea nu îl va face să pornească. Utilizați un IPA decriptat.";
 "sign_ipa_encrypted_tag" = "Criptat";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Potrivit";
 "sign_preflight_partial" = "Parțial";
 "sign_preflight_extensions_missing" = "Extensii (%d) nu sunt acoperite de profilul curent. Utilizați un profil wildcard sau eliminați toate extensiile.";
-"sign_install_self_title" = "Nu se poate instala acest pachet";
+"sign_install_self_title" = "Suprascrie această aplicație";
 "sign_self_bundle_warning" = "Bundle ID-ul semnat este identic cu al acestei aplicații. Instalarea este blocată pentru a proteja instrumentul de semnare; partajați în schimb IPA-ul.";
 "sign_result_title" = "Semnare finalizată";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Niciun entitlement importat nu există în acest profil.";
 "sign_ent_export_failed" = "Export eșuat";
 "sign_ent_export_empty" = "Nu sunt selectate entitlements pentru export.";
-"sign_use_target_profiles" = "Folosește profilurile corespunzătoare extensiilor";
-"sign_use_target_profiles_hint" = "Semnați fiecare extensie cu propriul profil corespunzător Bundle ID-ului. Ținte corespunătoare în prezent: %d; extensiile nepotrivite revin la profilul principal.";
+"sign_use_target_profiles" = "Asociază automat profilele extensiilor";
+"sign_use_target_profiles_hint" = "Asociază automat un profil de Bundle ID fiecărei extensii. Alegerile manuale din „Certificatele și profilele extensiilor” se păstrează și când opțiunea este dezactivată. Ținte asociate în prezent: %d.";
 "sign_audit_per_target" = "PE ȚINTĂ";
 "sign_audit_using_independent" = "Profil independent: %@";
 "sign_audit_using_main" = "Profil principal: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "Nu s-a putut debloca seiful ascuns.";
 "sign_history_hidden_auth_reason" = "Deblochează înregistrările de semnare ascunse";
 "dl_transfer_left" = "Rămas %@";
-"sign_profile_fallback_warning" = "App ID-ul profilului este %@, care nu acoperă acest IPA. Semnarea va continua cu profilul selectat; instalarea poate fi respinsă dacă profilul nu poate fi aplicat.";
+"sign_profile_fallback_warning" = "Profilul autorizează doar App ID-ul %@. Semnarea cu Bundle ID-ul original face ca application-identifier să nu se potrivească cu aplicația, deci iOS va respinge instalarea. Poți semna în continuare, dar este recomandat să treci la acel App ID sau să imporți un profil cu wildcard (*).";
 "sign_use_profile_id" = "Folosește App ID-ul profilului: %@ (înlocuiește orice aplicație cu același ID pe acest dispozitiv și elimină extensiile fără profil corespunzător)";
 "sign_team_mismatch_warning" = "Certificatul și profilul aparțin unor team-uri diferite. Semnarea va fi încercată, dar instalarea va eșua probabil; alegeți un certificat și un profil din același team.";
 "sign_import_wrong_type" = "Alegeți un fișier .ipa sau .zip.";
 "sign_target_control_center" = "Centru de control";
 "sign_remove_uncovered_extensions" = "Elimină extensiile neacoperite";
-"sign_remove_uncovered_extensions_hint" = "NE, widgeturile, centrul de control și alte extensii fără un profil corespunzător sunt eliminate automat, astfel încât aplicația principală să se poată instala. Importați profilurile lor pentru a le păstra.";
+"sign_remove_uncovered_extensions_hint" = "Extensiile fără un profil care să le acopere sunt eliminate. Lasă opțiunea dezactivată pentru a le păstra; verifică profilele extensiilor dacă instalarea eșuează.";
 "sign_self_injection_warning" = "Semnați chiar acest instrument de semnare. 内购破解.dylib integrat nu va fi injectat; injectarea sa poate strica selectoarele de fișiere și alte integrări de sistem.";
 
 "download_processing" = "Se procesează…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Verifică actualizările";
 "update_latest" = "La zi";
 "update_failed" = "Verificarea a eșuat, atinge pentru a reîncerca";
+
+"update_rate_limited" = "Accesul la API-ul GitHub este restricționat (HTTP %d). Vă rugăm să încercați din nou mai târziu.";
 "update_title" = "Actualizare disponibilă";
 "update_current_version" = "Versiunea actuală %@";
 "update_changelog" = "Noutăți";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "Se citește directorul pachetului pentru a calcula ce părți trebuie descărcate.";
 "update_downloaded" = "Salvat %@ (Fișiere / APP / Updates)";
 "update_install_failed" = "Actualizarea a eșuat: %@";
+
+"inc_err_base_unavailable" = "Pachetul local anterior nu este disponibil";
+"inc_err_archive_invalid" = "Structura pachetului nu a putut fi analizată";
+"inc_err_range_unsupported" = "Serverul nu acceptă cereri pe intervale";
+"inc_err_data_incomplete" = "Datele incrementale sunt incomplete";
+"inc_err_verify_failed" = "Verificarea pachetului combinat a eșuat";
+"inc_err_pack_unsupported" = "Această structură de pachet nu acceptă împachetarea incrementală";
+"inc_err_pack_empty" = "Pachetul este gol";
+"inc_err_pack_io" = "Pachetul nu a putut fi scris";
 "dc_reason_eperm" = "Această compilare nu are permisiune de decriptare: semnează din nou aplicația cu un certificat de dezvoltator care include dynamic-codesigning";
 "dc_reason_pages" = "Kernelul a refuzat fiecare pagină (mremap a returnat 0, dar toate paginile au eșuat) — de obicei aceeași problemă de permisiune la semnare";
 "dc_reason_unchanged" = "Conținutul nu s-a schimbat după decriptare: acest binar este deja decriptat sau malformat";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "Decriptarea a eșuat";
 "dc_reason_ticket" = "Această compilare are permisiune de decriptare, dar biletul FairPlay din acest IPA nu corespunde acestui dispozitiv — de obicei pentru că a fost descărcat cu alt Apple ID. Descarcă-l din nou cu contul conectat pe acest dispozitiv";
 "dc_err_tf_no_sinf" = "Acest pachet TestFlight nu are bilet SC_Info/sinf, deci nu poate fi decriptat. Conectează-te în pagina TestFlight și descarcă-l din nou cu același Apple ID";
-"dc_reason_enomem" = "Kernelul a refuzat să creeze maparea de decriptare (ENOMEM): biletul poate fi deteriorat sau fișierul a fost reîmpachetat";
+"dc_reason_enomem" = "Nucleul a refuzat să creeze maparea de decriptare (ENOMEM): fairplayd nu poate citi tichetul FairPlay din această locație sau tichetul nu corespunde acestui dispozitiv. Asigură-te că aplicația este semnată cu un App Group valid și că IPA a fost descărcat din App Store cu Apple ID-ul autentificat pe acest dispozitiv";
 "dc_err_no_entitlement" = "Acestei compilări îi lipsește permisiunea dynamic-codesigning, așa că kernelul nu va efectua decriptarea FairPlay. Semnează din nou aplicația cu un certificat de dezvoltator care o include (certificatele gratuite și unele servicii de semnare nu o au).";
 "sign_extension_ids" = "Bundle ID-urile extensiilor";
 "sign_extension_credentials" = "Certificatele și profilele extensiilor";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Semnare necesară";
 "sign_now" = "Mergi la Semnare";
 
+"tf_err_http_rejected" = "Sesiune respinsă (antetul de semnătură sau ID-ul sesiunii nu corespund celor așteptate de Apple)";
+"tf_err_http_rate_limited" = "Prea multe cereri, limită atinsă";
+"tf_err_http_server_error" = "Serviciul este temporar indisponibil";
+"tf_err_http_rejected_generic" = "Cerere respinsă";
+"tf_err_unparsable" = "Răspunsul nu a putut fi analizat: %@";
+"tf_err_no_account" = "Conectați-vă mai întâi cu Apple ID în „Cont”. TestFlight refolosește acea sesiune";
+"tf_err_app_unavailable" = "%@ a expirat sau nu este disponibil pe TestFlight și nu poate fi descărcat";
+"tf_err_no_build" = "Nicio compilare %@ disponibilă";
+"tf_err_network_lost" = "Conexiune întreruptă. Vă rugăm să încercați din nou mai târziu";
+"tf_err_invariant" = "Invariant %1$@: așteptat %2$@, obținut %3$@";
+
 "testflight_history_limit" = "TestFlight le arată testerilor doar compilarea activă în acest moment; compilările expirate nu pot fi recuperate. Această listă = compilările active pentru fiecare platformă + compilările descărcate pe acest dispozitiv și crește pe măsură ce descarci mai multe.";
 "testflight_region" = "Regiune";
 "testflight_region_auto" = "Regiunea contului";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "Aplicație în fundal";
 "island_app_phase" = "Rulează în fundal";
 "island_app_tap_to_open" = "Atinge Dynamic Island pentru a reveni";
+
+"widget_quick_launch_name" = "Lansare rapidă";
+"widget_quick_launch_desc" = "Accesați direct descărcări, semnare, decriptare și căutare";
+"widget_storage_desc" = "Spațiu liber și utilizare pe acest dispozitiv";
+"widget_storage_available" = "Disponibil";
+"widget_storage_used" = "Folosit %d%%";
+"widget_entries_unit" = "elemente";
 
 // Source Code Browser
 "source_browser" = "Cod sursă";
@@ -1268,94 +1313,103 @@
 "theme_preset_dracula" = "Dracula";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Material întunecat";
+"theme_preset_shaded_purple" = "Violet umbrit";
+"theme_preset_black_hole" = "Gaură neagră";
 "theme_preset_chrome" = "Chrome";
 "theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
+"theme_preset_sunset" = "Apus";
+"theme_preset_forest" = "Pădure";
 "theme_preset_sakura" = "Sakura";
 "theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
+"theme_preset_coffee" = "Cafea";
+"theme_preset_mint" = "Mentă";
 "theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
+"theme_preset_graphite" = "Grafit";
 "theme_preset_neon" = "Neon";
 "theme_preset_vaporwave" = "Vaporwave";
 "theme_preset_retro" = "Retro";
 "theme_preset_matrix" = "Matrix";
 "theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_ice" = "Gheață";
+"theme_preset_lavender" = "Lavandă";
+"theme_preset_rose_gold" = "Aur roz";
+"theme_preset_emerald" = "Smarald";
+"theme_preset_midnight" = "Miezul nopții";
+"theme_preset_candy" = "Bomboane";
+"theme_preset_paper" = "Hârtie";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Finisaje de sticlă";
+"theme_group_classic" = "Palete clasice";
+"theme_group_colorful" = "Teme colorate";
+"theme_expand_more" = "Arată încă %d";
+"theme_collapse_all" = "Arată mai puțin";
+"theme_preset_glass_frosted_sub" = "Șlefuit mat · suave";
+"theme_preset_glass_glossy_sub" = "Luciu de oglindă · margine luminoasă";
+"theme_preset_glass_water_sub" = "Sticlă limpede culoarea apei · margine suave";
+"theme_preset_glass_clear_sub" = "Limpede pur · fără tentă";
+"theme_preset_catppuccin_macchiato_sub" = "Cald suave · contrast redus";
+"theme_preset_catppuccin_mocha_sub" = "Cafea intensă · calm";
+"theme_preset_nord_sub" = "Albastru-gri rece · nordic";
+"theme_preset_dracula_sub" = "Violet închis · clasic";
+"theme_preset_solarized_sub" = "Hârtie vintage · odihnitor pentru ochi";
+"theme_preset_github_sub" = "Monocrom minimal · dezvoltator";
+"theme_preset_material_sub" = "Violet profund · stratificat";
+"theme_preset_shaded_purple_sub" = "Ceață mov · visător";
+"theme_preset_amoled_sub" = "Negru pur · economisire energie";
+"theme_preset_chrome_sub" = "Albastru Google · curat";
+"theme_preset_ocean_sub" = "Ocean profund · proaspăt";
+"theme_preset_sunset_sub" = "Apus cald · primitor";
+"theme_preset_forest_sub" = "Verde pădure · natural";
+"theme_preset_sakura_sub" = "Flori roz · blând";
+"theme_preset_cyber_sub" = "Violet cyber · futurist";
+"theme_preset_coffee_sub" = "Maro cafea · moale";
+"theme_preset_mint_sub" = "Verde mentă · proaspăt";
+"theme_preset_aurora_sub" = "Cyan de auroră · visător";
+"theme_preset_graphite_sub" = "Gri grafit · neutru";
+"theme_preset_neon_sub" = "Violet neon · viu";
+"theme_preset_vaporwave_sub" = "Vaporwave · retro-futurist";
+"theme_preset_retro_sub" = "Portocaliu retro · nostalgic";
+"theme_preset_matrix_sub" = "Verde Matrix · hacker";
+"theme_preset_lava_sub" = "Roșu lavă · intens";
+"theme_preset_ice_sub" = "Albastru gheață · cristalin";
+"theme_preset_lavender_sub" = "Levănțică · delicat";
+"theme_preset_rosegold_sub" = "Aur roz · elegant";
+"theme_preset_emerald_sub" = "Smarald · nobil";
+"theme_preset_midnight_sub" = "Albastru de miezul nopții · profund";
+"theme_preset_candy_sub" = "Roz bomboană · dulce";
+"theme_preset_paper_sub" = "Bej hârtie · lectură";
 
 "sound_settings" = "Opțiuni sunet";
 
 "sound_tab_switch" = "Sunet schimbare filă";
 
 "font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
+"font_settings" = "Fonturi";
+"font_global_title" = "Font global";
 "font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font_sample_long" = "Tipografie, ritm și claritate.";
+"font_sample_secondary" = "Gheorghe, obezul, a reușit să obțină jucându-se un flux în Quebec de o mie jackpots-uri. 0123";
+"font_hint" = "Fontul global se aplică textelor din întreaga aplicație. Pictogramele și codul rămân neschimbate. Unele fonturi sunt incluse; fonturile de sistem lipsă sunt înlocuite cu un echivalent inclus.";
+"font_system" = "Implicit de sistem";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Înlocuitor";
+
+"settings_tagline" = "Personalizează-ți aplicația";
+"section_tabbar" = "Bară de file";
+"section_sound" = "Sunet";
+"about" = "Despre";
+"sound_preview" = "Ascultă";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Paletă";
 
 "sound_mode" = "Mod sonor";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Culoare HDR";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "Ecranul sau modul de randare actual nu acceptă HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Permite strălucirilor fundalului și accentelor luminoase să depășească albul normal pe ecranele HDR; intensitatea este reglabilă.";
+"hdr_color_unavailable" = "Acest ecran nu acceptă HDR";
+"hdr_color_requires_ios26" = "Accentul luminos HDR necesită iOS 26 sau o versiune mai recentă.";
 
 "system_font" = "Fonturi de sistem";
+
+"perf_diagnostics_title" = "Diagnostic de performanță";
+"perf_diagnostics_hint" = "Blocaje, excepții CPU și excepții de scriere pe disc raportate de MetricKit pe acest dispozitiv, împreună cu stivele de apeluri capturate la momentul respectiv";
+"perf_diagnostics_empty" = "Încă nu există înregistrări de diagnostic";
+"perf_diagnostics_export" = "Export";
+"perf_diagnostics_clear" = "Ștergere";
+"perf_diagnostics_duration" = "Durată";
+"perf_diagnostics_cpu" = "Timp CPU";
+"perf_diagnostics_sampled" = "Timp eșantionat";

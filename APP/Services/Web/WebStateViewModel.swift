@@ -59,9 +59,9 @@ extension WebStateViewModel: WebStateObserver {
     func webState(_ webState: WebState, didFailNavigation error: Error) {
         isLoading = false
         if webState.lastFailureWasProvisional {
-            errorMessage = "无法连接到服务器: \(error.localizedDescription)"
+            errorMessage = "web_cannot_connect".localized(error.localizedDescription)
         } else {
-            errorMessage = "网页加载失败: \(error.localizedDescription)"
+            errorMessage = "web_load_failed".localized(error.localizedDescription)
         }
         refreshNavigationState()
     }

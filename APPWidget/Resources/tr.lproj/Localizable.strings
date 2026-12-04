@@ -1,0 +1,11 @@
+"tab_downloads" = "İndirmeler";
+"tab_sign" = "İmzalama";
+"tab_decrypt" = "Şifresini çöz";
+"tab_search" = "Arama";
+"storage" = "Depolama";
+"widget_quick_launch_name" = "Hızlı Başlat";
+"widget_quick_launch_desc" = "Doğrudan indirmelere, imzalamaya, şifre çözmeye ve aramaya geçin";
+"widget_storage_desc" = "Bu cihazdaki boş alan ve kullanım";
+"widget_storage_available" = "Kullanılabilir";
+"widget_storage_used" = "Kullanılan %d%%";
+"widget_entries_unit" = "öğe";

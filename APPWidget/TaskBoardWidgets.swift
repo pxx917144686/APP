@@ -19,8 +19,8 @@ struct StorageWidget: Widget {
             StorageView(entry: entry)
                 .modifier(WidgetSurface())
         }
-        .configurationDisplayName("存储空间")
-        .description("设备剩余空间与占用比例")
+        .configurationDisplayName("storage")
+        .description("widget_storage_desc")
         .supportedFamilies([.systemSmall, .accessoryCircular])
     }
 }
@@ -76,8 +76,9 @@ private struct StorageView: View {
                 HStack(spacing: 5) {
                     Image(systemName: "internaldrive.fill")
                         .font(.system(size: 12, weight: .semibold))
-                    Text("存储")
+                    Text("storage")
                         .font(.system(size: 12, weight: .semibold))
+                        .lineLimit(1)
                 }
                 .foregroundStyle(.secondary)
 
@@ -86,8 +87,9 @@ private struct StorageView: View {
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
 
-                Text("可用")
+                Text("widget_storage_available")
                     .font(.system(size: 11))
+                    .lineLimit(1)
                     .foregroundStyle(.secondary)
 
                 Spacer(minLength: 0)
@@ -96,8 +98,9 @@ private struct StorageView: View {
                     .progressViewStyle(.linear)
                     .tint(used > 0.9 ? .red : .blue)
 
-                Text("已用 \(Int(used * 100))%")
+                Text(String(format: NSLocalizedString("widget_storage_used", comment: ""), Int(used * 100)))
                     .font(.system(size: 10))
+                    .lineLimit(1)
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

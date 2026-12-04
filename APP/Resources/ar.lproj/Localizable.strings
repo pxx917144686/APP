@@ -117,6 +117,8 @@
 "download_waiting" = "في انتظار";
 "download_waiting_sample" = "جمع عينات السرعة";
 "chart_hud_detail" = "المتبقي %@ · المنقضي %@";
+
+"kline_hud_title" = "مت %1$@  ذروة %2$@";
 "download_connections" = "أقصى اتصالات لكل مهمة";
 "download_connections_hint" = "قابل للضبط من 1 إلى 64. التزامن الفعلي محدود بحجم الملف ودعم الخادم للنطاقات، بحد أدنى 2 MB لكل جزء.";
 "download_connections_effective" = "%@ · حوالي %d اتصالات قيد الاستخدام (حد أدنى 2 MB لكل جزء)";
@@ -215,6 +217,9 @@
 "please_login_first" = "يرجى تسجيل الدخول أولاً لتنزيل التطبيقات";
 "loading_versions" = "جارٍ تحميل سجل الإصدارات...";
 "load_failed" = "فشل التحميل";
+
+"web_load_failed" = "تعذر تحميل الصفحة: %@";
+"web_cannot_connect" = "تعذر الاتصال بالخادم: %@";
 "x_versions" = "%@ إصدارات";
 
 "current" = "الحالي";
@@ -309,7 +314,7 @@
 "hide_password" = "إخفاء كلمة المرور";
 "show_password" = "إظهار كلمة المرور";
 "two_factor_code_intro" = "تحقق من جهاز Apple الموثوق أو الرسائل النصية، ثم أدخل رمز التحقق المكون من 6 أرقام أدناه.";
-"tab_purchased" = "المشتراة";
+"tab_purchased" = "سجل المشتريات";
 "purchased_search_placeholder" = "البحث في التطبيقات المشتراة";
 "purchased_syncing" = "جارٍ مزامنة المشتريات…";
 "purchased_empty" = "لا توجد مشتريات بعد";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "فشل فك الضغط؛ قد تكون الحزمة غير مكتملة";
 "dc_err_no_binary" = "لم يتم العثور على ملف تنفيذي في الحزمة";
 "dc_err_copy" = "فشل الكتابة: %@";
+
+"dc_err_workdir" = "تعذّر إنشاء دليل العمل المخصص لفك التشفير. تحقق من أن حاوية App Group قابلة للكتابة";
 "dc_pending_hint" = "نتيجة الفحص: مشفر. انقر على فك التشفير للبدء.";
 "dc_done_detail" = "تم فك تشفير %d من الملفات الثنائية، وفشل %d";
 "dc_err_no_appgroup" = "لا يحتوي هذا التطبيق على صلاحية App Group، لذا فك التشفير غير متاح. وقّعه بتضمين application-groups.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "التوقيع والصلاحيات";
 "detail_section_components" = "المكونات";
 "detail_section_libraries" = "المكتبات المرتبطة";
+"detail_kind_main" = "التطبيق الرئيسي";
+"detail_kind_appex" = "إضافة";
+"detail_kind_framework" = "إطار عمل";
+"detail_kind_watch" = "تطبيق Watch";
+"detail_kind_bundle" = "حزمة";
+"detail_main_bundle" = "الحزمة الرئيسية";
+"detail_ipa_size" = "حجم IPA";
+"detail_err_missing" = "الملف لم يعد موجودًا. ربما تم حذفه.";
+"detail_scanning" = "جارٍ تحليل الملفات الثنائية %d/%d";
 "dc_err_cancelled" = "تم إلغاء فك التشفير";
 "dc_cancel" = "إلغاء";
 "dc_share_decrypted" = "مشاركة الحزمة بعد فك التشفير";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "يرجى اختيار مجلد .framework.";
 "sign_err_inject" = "فشل الحقن: %@";
 "sign_identity_section" = "الشهادة والملف";
-"sign_identity_import" = "استيراد شهادة أو ملف";
-"sign_identity_import_hint" = "تُقرن الشهادة والملف من الـTeam نفسه تلقائيًا.";
-"sign_identity_import_cert_hint" = "استيراد شهادة .p12 مع كلمة المرور الخاصة بها.";
-"sign_identity_import_profile_hint" = "استيراد ملف .mobileprovision.";
+"sign_identity_import" = "استيراد شهادة وملف توفير";
+"sign_identity_import_hint" = "حدّد ملفي ‎.p12 و‎.mobileprovision معًا لاستيرادهما سويًا.";
+"sign_identity_import_cert_hint" = "اختر ملف ‎.p12 (يمكنك تحديد الملف الشخصي أيضًا)، ثم أدخل كلمة سرّه.";
+"sign_identity_import_profile_hint" = "اختر ملف ‎.mobileprovision (يمكنك تحديد الشهادة أيضًا) — يُستورد فورًا.";
 "sign_identity_paired" = "مقترن · %@";
 "sign_identity_waiting" = "في انتظار الاقتران";
 "sign_identity_mismatch" = "عدم تطابق Team · %@";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "الملف مطابق";
 "sign_target_coverage_wildcard" = "ملف Wildcard";
 "sign_target_coverage_missing" = "لا يوجد ملف مطابق";
-"sign_target_profile_warning" = "الامتدادات %@ ليس لديها ملف مستقل قابل للاستخدام وسيُوقَّع بالملف الرئيسي؛ قد يفشل التثبيت. استورد ملف امتداد مطابق أو أزل الامتدادات.";
+"sign_target_profile_warning" = "الامتدادات %@ لا تملك ملف توفير مطابقًا وسيتم توقيعها بالملف الرئيسي؛ قد يفشل التثبيت. فعّل «إزالة الامتدادات غير المغطاة» أو استورد ملفًا مطابقًا لها.";
 "sign_injection_builtin" = "مدمج";
 "sign_ipa_encrypted" = "الملف التنفيذي الرئيسي لهذا الـIPA لا يزال مشفرًا (FairPlay). إعادة التوقيع لن تجعله يعمل. استخدم IPA مفكوك التشفير.";
 "sign_ipa_encrypted_tag" = "مشفر";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "مطابق";
 "sign_preflight_partial" = "جزئي";
 "sign_preflight_extensions_missing" = "%d من الامتدادات غير مغطاة بالملف الحالي. استخدم ملف Wildcard أو أزل كل الامتدادات.";
-"sign_install_self_title" = "لا يمكن تثبيت هذه الحزمة";
+"sign_install_self_title" = "استبدال هذا التطبيق";
 "sign_self_bundle_warning" = "الـBundle ID الموقّع يساوي هذا التطبيق. تم حظر التثبيت لحماية أداة التوقيع؛ شارك الـIPA بدلًا من ذلك.";
 "sign_result_title" = "اكتمل التوقيع";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "لا توجد أي صلاحية مستوردة موجودة في هذا الملف.";
 "sign_ent_export_failed" = "فشل التصدير";
 "sign_ent_export_empty" = "لا توجد صلاحيات محددة للتصدير.";
-"sign_use_target_profiles" = "استخدام ملفات الامتدادات المطابقة";
-"sign_use_target_profiles_hint" = "توقيع كل امتداد بملفه المطابق لمعرّف Bundle الخاص به. حاليًا %d من الأهداف مطابقة؛ تعود الامتدادات غير المطابقة إلى الملف الرئيسي.";
+"sign_use_target_profiles" = "مطابقة ملفات الامتدادات تلقائيًا";
+"sign_use_target_profiles_hint" = "يطابق تلقائيًا ملف توفير Bundle ID لكل امتداد. تظل الاختيارات اليدوية في «شهادات وملفات الامتدادات» سارية عند إيقاف هذا الخيار. عدد الأهداف المطابقة حاليًا: %d.";
 "sign_audit_per_target" = "توقيع مستقل لكل هدف";
 "sign_audit_using_independent" = "ملف مستقل: %@";
 "sign_audit_using_main" = "الملف الرئيسي: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "تعذر فتح الخزنة المخفية.";
 "sign_history_hidden_auth_reason" = "فتح سجلات التوقيع المخفية";
 "dl_transfer_left" = "المتبقي %@";
-"sign_profile_fallback_warning" = "الـApp ID في الملف هو %@، وهو لا يغطي هذا الـIPA. سيستمر التوقيع بالملف المحدد؛ قد يُرفض التثبيت إذا تعذر تطبيق الملف.";
+"sign_profile_fallback_warning" = "الملف يخوّل App ID %@ فقط. التوقيع بـ Bundle ID الأصلي يجعل application-identifier غير مطابق للتطبيق، لذا سيرفض iOS التثبيت. لا يزال بإمكانك التوقيع، لكن يُنصح بالانتقال إلى هذا App ID أو استيراد ملف شامل بعلامة (*).";
 "sign_use_profile_id" = "استخدام App ID الخاص بالملف الشخصي: %@ (يستبدل أي تطبيق بنفس المعرف على هذا الجهاز ويزيل الإضافات بدون ملف تعريف مطابق)";
 "sign_team_mismatch_warning" = "الشهادة والملف ينتميان إلى Team مختلفين. سيُحاول التوقيع على أي حال، لكن التثبيت سيفشل على الأرجح؛ اختر شهادة وملفًا من الـTeam نفسه.";
 "sign_import_wrong_type" = "اختر ملف .ipa أو .zip.";
 "sign_target_control_center" = "مركز التحكم";
 "sign_remove_uncovered_extensions" = "إزالة الامتدادات غير المغطاة";
-"sign_remove_uncovered_extensions_hint" = "تُزال امتدادات NE والودجات ومركز التحكم وغيرها دون ملف مطابق تلقائيًا ليتمكن التطبيق الرئيسي من التثبيت. استورد ملفاتها للاحتفاظ بها.";
+"sign_remove_uncovered_extensions_hint" = "تُزال الامتدادات التي لا يغطيها أي ملف توفير. أوقف هذا الخيار للاحتفاظ بها؛ وتحقق من ملفات الامتدادات إذا فشل التثبيت.";
 "sign_self_injection_warning" = "أنت توقّع أداة التوقيع نفسها. لن يُحقن 内购破解.dylib المدمج؛ حقنه قد يكسر منتقي الملفات وتكاملات النظام الأخرى.";
 
 "download_processing" = "جارٍ المعالجة…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "التحقق من التحديثات";
 "update_latest" = "محدث";
 "update_failed" = "فشل التحقق، اضغط لإعادة المحاولة";
+
+"update_rate_limited" = "الوصول إلى GitHub API مقيّد (HTTP %d). يرجى المحاولة مرة أخرى لاحقًا.";
 "update_title" = "يتوفر تحديث";
 "update_current_version" = "الإصدار الحالي %@";
 "update_changelog" = "الجديد";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "قراءة دليل الحزمة لتحديد الأجزاء التي يلزم تنزيلها.";
 "update_downloaded" = "تم حفظ %@ (الملفات / APP / Updates)";
 "update_install_failed" = "فشل التحديث: %@";
+
+"inc_err_base_unavailable" = "الحزمة المحلية السابقة غير متاحة";
+"inc_err_archive_invalid" = "تعذر تحليل بنية الحزمة";
+"inc_err_range_unsupported" = "الخادم لا يدعم طلبات النطاق";
+"inc_err_data_incomplete" = "البيانات التزايدية غير مكتملة";
+"inc_err_verify_failed" = "فشل التحقق من الحزمة المدمجة";
+"inc_err_pack_unsupported" = "بنية الحزمة هذه لا تدعم التغليف التزايدي";
+"inc_err_pack_empty" = "الحزمة فارغة";
+"inc_err_pack_io" = "تعذرت كتابة الحزمة";
 "dc_reason_eperm" = "هذا البناء ليس لديه إذن فك التشفير: أعد توقيع التطبيق بشهادة مطور تحمل dynamic-codesigning";
 "dc_reason_pages" = "رفض النواة كل الصفحات (أعاد mremap القيمة 0 لكن كل الصفحات فشلت) — عادةً تكون المشكلة نفسها في إذن التوقيع";
 "dc_reason_unchanged" = "لم يتغير المحتوى بعد فك التشفير: قد يكون هذا الملف الثنائي مفكوكًا بالفعل أو تالفًا";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "فشل فك التشفير";
 "dc_reason_ticket" = "هذا البناء لديه إذن فك التشفير، لكن تذكرة FairPlay في هذا IPA لا تطابق هذا الجهاز — عادةً لأنه نُزّل بحساب Apple ID آخر. أعد تنزيله بالحساب المسجل على هذا الجهاز";
 "dc_err_tf_no_sinf" = "حزمة TestFlight هذه لا تحتوي على تذكرة SC_Info/sinf، لذا لا يمكن فك تشفيرها. سجّل الدخول في صفحة TestFlight وأعد تنزيلها بنفس Apple ID";
-"dc_reason_enomem" = "رفضت النواة إنشاء تعيين فك التشفير (ENOMEM): قد تكون التذكرة تالفة أو أُعيد تجميع الملف";
+"dc_reason_enomem" = "رفض النواة إنشاء تعيين فك التشفير (ENOMEM): تعذّر على fairplayd قراءة تذكرة FairPlay في هذا الموقع، أو أن التذكرة لا تطابق هذا الجهاز. تأكد من أن هذا التطبيق موقّع بمجموعة App Group صالحة ومن أن حزمة IPA نُزّلت من App Store باستخدام Apple ID المسجّل للدخول على هذا الجهاز";
 "dc_err_no_entitlement" = "هذا البناء يفتقد إذن dynamic-codesigning، لذا لن تنفذ النواة فك تشفير FairPlay. أعد توقيع التطبيق بشهادة مطور تحمله (الشهادات المجانية وبعض خدمات التوقيع لا تحمله).";
 "sign_extension_ids" = "معرفات حزم الإضافات";
 "sign_extension_credentials" = "شهادات وملفات تعريف الإضافات";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "التوقيع مطلوب";
 "sign_now" = "الانتقال إلى التوقيع";
 
+"tf_err_http_rejected" = "رُفضت الجلسة (ترويسة التوقيع أو معرّف الجلسة لا يطابق ما تتوقعه Apple)";
+"tf_err_http_rate_limited" = "طلبات كثيرة جدًا، تم بلوغ الحد";
+"tf_err_http_server_error" = "الخدمة غير متاحة مؤقتًا";
+"tf_err_http_rejected_generic" = "رُفض الطلب";
+"tf_err_unparsable" = "تعذر تحليل الاستجابة: %@";
+"tf_err_no_account" = "سجّل الدخول بحساب Apple ID في «الحساب» أولًا. يعيد TestFlight استخدام هذه الجلسة";
+"tf_err_app_unavailable" = "انتهت صلاحية %@ أو أنها غير متاحة على TestFlight ولا يمكن تنزيلها";
+"tf_err_no_build" = "لا يوجد بناء %@ متاح";
+"tf_err_network_lost" = "انقطع الاتصال. يرجى المحاولة مرة أخرى لاحقًا";
+"tf_err_invariant" = "ثابت %1$@: المتوقع %2$@، الفعلي %3$@";
+
 "testflight_history_limit" = "يعرض TestFlight للمختبِرين البناء النشط حاليًا فقط؛ لا يمكن استرجاع عمليات البناء منتهية الصلاحية. هذه القائمة = عمليات البناء النشطة لكل نظام أساسي + عمليات البناء المنزّلة على هذا الجهاز، وتزداد كلما نزّلت المزيد.";
 "testflight_region" = "المنطقة";
 "testflight_region_auto" = "منطقة الحساب";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "التطبيق في الخلفية";
 "island_app_phase" = "يعمل في الخلفية";
 "island_app_tap_to_open" = "انقر على Dynamic Island للعودة";
+
+"widget_quick_launch_name" = "تشغيل سريع";
+"widget_quick_launch_desc" = "انتقل مباشرة إلى التنزيلات والتوقيع وفك التشفير والبحث";
+"widget_storage_desc" = "المساحة المتاحة والاستخدام على هذا الجهاز";
+"widget_storage_available" = "متاح";
+"widget_storage_used" = "مستخدم %d%%";
+"widget_entries_unit" = "عناصر";
 
 // Source Code Browser
 "source_browser" = "الكود المصدري";
@@ -1262,100 +1307,109 @@
 "theme_glass_water" = "زجاج مائي";
 "theme_glass_clear" = "زجاج شفاف";
 
-"theme_preset_macchiato" = "Macchiato";
-"theme_preset_mocha" = "Mocha";
-"theme_preset_nord" = "Nord";
-"theme_preset_dracula" = "Dracula";
+"theme_preset_macchiato" = "ماكياتو";
+"theme_preset_mocha" = "موكا";
+"theme_preset_nord" = "نورد";
+"theme_preset_dracula" = "دراكولا";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "ماتيريال داكن";
+"theme_preset_shaded_purple" = "بنفسجي مظلّل";
+"theme_preset_black_hole" = "ثقب أسود";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
-"theme_preset_sakura" = "Sakura";
-"theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
-"theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
-"theme_preset_neon" = "Neon";
-"theme_preset_vaporwave" = "Vaporwave";
-"theme_preset_retro" = "Retro";
-"theme_preset_matrix" = "Matrix";
-"theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_ocean" = "المحيط";
+"theme_preset_sunset" = "الغروب";
+"theme_preset_forest" = "الغابة";
+"theme_preset_sakura" = "الساكورا";
+"theme_preset_cyber" = "سايبر";
+"theme_preset_coffee" = "القهوة";
+"theme_preset_mint" = "النعناع";
+"theme_preset_aurora" = "الشفق القطبي";
+"theme_preset_graphite" = "الغرافيت";
+"theme_preset_neon" = "النيون";
+"theme_preset_vaporwave" = "فايبورويف";
+"theme_preset_retro" = "ريترو";
+"theme_preset_matrix" = "المصفوفة";
+"theme_preset_lava" = "الحمم";
+"theme_preset_ice" = "الجليد";
+"theme_preset_lavender" = "الخزامى";
+"theme_preset_rose_gold" = "الذهب الوردي";
+"theme_preset_emerald" = "الزمرد";
+"theme_preset_midnight" = "منتصف الليل";
+"theme_preset_candy" = "الحلوى";
+"theme_preset_paper" = "الورق";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "لمسات زجاجية";
+"theme_group_classic" = "لوحات ألوان كلاسيكية";
+"theme_group_colorful" = "سمات ملونة";
+"theme_expand_more" = "عرض %d أخرى";
+"theme_collapse_all" = "عرض أقل";
+"theme_preset_glass_frosted_sub" = "مصنفر مطفي · ناعم";
+"theme_preset_glass_glossy_sub" = "لمعان مرآتي · حافة ساطعة";
+"theme_preset_glass_water_sub" = "زجاج مائي صافٍ · حافة ناعمة";
+"theme_preset_glass_clear_sub" = "صافٍ خالص · بلا لون";
+"theme_preset_catppuccin_macchiato_sub" = "دافئ ناعم · تباين منخفض";
+"theme_preset_catppuccin_mocha_sub" = "قهوة غنية · هادئ";
+"theme_preset_nord_sub" = "أزرق رمادي بارد · شمالي";
+"theme_preset_dracula_sub" = "بنفسجي داكن · كلاسيكي";
+"theme_preset_solarized_sub" = "ورق عتيق · مريح للعين";
+"theme_preset_github_sub" = "أحادي بسيط · للمطورين";
+"theme_preset_material_sub" = "بنفسجي عميق · متعدد الطبقات";
+"theme_preset_shaded_purple_sub" = "ضباب بنفسجي · حالم";
+"theme_preset_amoled_sub" = "أسود نقي · توفير الطاقة";
+"theme_preset_chrome_sub" = "أزرق Google · نظيف";
+"theme_preset_ocean_sub" = "محيط عميق · منعش";
+"theme_preset_sunset_sub" = "غروب دافئ · مريح";
+"theme_preset_forest_sub" = "أخضر الغابة · طبيعي";
+"theme_preset_sakura_sub" = "زهر وردي · ناعم";
+"theme_preset_cyber_sub" = "بنفسجي سايبر · مستقبلي";
+"theme_preset_coffee_sub" = "بني القهوة · لطيف";
+"theme_preset_mint_sub" = "أخضر النعناع · منعش";
+"theme_preset_aurora_sub" = "سماوي الشفق · حالمة";
+"theme_preset_graphite_sub" = "رمادي الغرافيت · محايد";
+"theme_preset_neon_sub" = "بنفسجي نيون · ساطع";
+"theme_preset_vaporwave_sub" = "فايبورويف · مستقبل ريترو";
+"theme_preset_retro_sub" = "برتقالي ريترو · حنين";
+"theme_preset_matrix_sub" = "أخضر المصفوفة · هاكر";
+"theme_preset_lava_sub" = "أحمر الحمم · قوي";
+"theme_preset_ice_sub" = "أزرق جليدي · منعش";
+"theme_preset_lavender_sub" = "خزامى · رقيق";
+"theme_preset_rosegold_sub" = "ذهب وردي · أنيق";
+"theme_preset_emerald_sub" = "زمردي · نبيل";
+"theme_preset_midnight_sub" = "أزرق منتصف الليل · عميق";
+"theme_preset_candy_sub" = "وردي الحلوى · حلو";
+"theme_preset_paper_sub" = "بيج ورقي · للقراءة";
 
 "sound_settings" = "خيارات الصوت";
 
 "sound_tab_switch" = "صوت تبديل التبويب";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font" = "الخط";
+"font_settings" = "الخطوط";
+"font_global_title" = "الخط العام";
+"font_sample_short" = "أ ب ت ث 0123";
+"font_sample_long" = "نوع الخط والإيقاع والوضوح.";
+"font_sample_secondary" = "العلم في الصغر كالنقش على الحجر. 0123";
+"font_hint" = "ينطبق الخط العام على النصوص في جميع أنحاء التطبيق. تبقى الرموز والشيفرات دون تغيير. بعض الخطوط مضمّنة في التطبيق؛ وعند غياب خطوط النظام يُستبدل بخط مكافئ مضمّن.";
+"font_system" = "افتراضي النظام";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "بديل";
+
+"settings_tagline" = "خصّص تطبيقك";
+"section_tabbar" = "شريط التبويبات";
+"section_sound" = "الصوت";
+"about" = "حول";
+"sound_preview" = "استماع";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "لوحة الألوان";
 
 "sound_mode" = "وضع الصوت";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "ألوان HDR";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "الشاشة أو طريقة العرض الحالية لا تدعم HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "يتيح لتوهج الخلفية والإضاءات الساطعة تجاوز اللون الأبيض العادي على شاشات HDR؛ ويمكن ضبط قوته.";
+"hdr_color_unavailable" = "هذه الشاشة لا تدعم HDR";
+"hdr_color_requires_ios26" = "تتطلب إضاءة HDR نظام iOS 26 أو أحدث.";
 
 "system_font" = "خطوط النظام";
+
+"perf_diagnostics_title" = "تشخيص الأداء";
+"perf_diagnostics_hint" = "التوقفات واستثناءات المعالج واستثناءات الكتابة على القرص التي أبلغ عنها MetricKit على هذا الجهاز، مع عمليات الاستدعاء المُلتقطة في ذلك الوقت";
+"perf_diagnostics_empty" = "لا توجد سجلات تشخيص بعد";
+"perf_diagnostics_export" = "تصدير";
+"perf_diagnostics_clear" = "مسح";
+"perf_diagnostics_duration" = "المدة";
+"perf_diagnostics_cpu" = "وقت المعالج";
+"perf_diagnostics_sampled" = "وقت أخذ العينات";

@@ -77,7 +77,7 @@ class IPAProcessor: @unchecked Sendable {
             throw NSError(domain: "IPAProcessing", code: 11, userInfo: [NSLocalizedDescriptionKey: "dl_err_ipa_no_app_folder".localized])
         }
 
-        let sinfFiles = generateSinfFiles(sinfs: sinfs, appName: appName)
+        let sinfFiles = generateSinfFiles(sinfs: sinfs)
         let metadataPlist = generateiTunesMetadataPlist(
             appName: appName,
             reader: reader
@@ -129,33 +129,19 @@ class IPAProcessor: @unchecked Sendable {
         return nil
     }
 
-    nonisolated private func generateSinfFiles(sinfs: [Any], appName: String) -> [Data] {
-        var result: [Data] = []
-
-        if sinfs.isEmpty {
-            let defaultSinf = createDefaultSinfData(for: appName)
-            result.append(defaultSinf)
-            return result
-        }
-
-        for sinf in sinfs {
+    nonisolated private func generateSinfFiles(sinfs: [Any]) -> [Data] {
+        // 没有可用 sinf 时不写占位文件：伪造的 .sinf 会让安装流程误判“已有 sinf”，
+        // 从而跳过 ensureSinf 修复
+        return sinfs.compactMap { sinf -> Data? in
             if let sinfInfo = sinf as? DownloadSinfInfo {
-                if let data = Data(base64Encoded: sinfInfo.sinf) {
-                    result.append(data)
-                }
-            } else if let sinfDict = sinf as? [String: Any],
-                      let sinfString = sinfDict["sinf"] as? String,
-                      let data = Data(base64Encoded: sinfString) {
-                result.append(data)
+                return Data(base64Encoded: sinfInfo.sinf)
             }
+            if let sinfDict = sinf as? [String: Any],
+               let sinfString = sinfDict["sinf"] as? String {
+                return Data(base64Encoded: sinfString)
+            }
+            return nil
         }
-
-        if result.isEmpty {
-            let defaultSinf = createDefaultSinfData(for: appName)
-            result.append(defaultSinf)
-        }
-
-        return result
     }
 
     nonisolated private func generateiTunesMetadataPlist(
@@ -222,34 +208,6 @@ class IPAProcessor: @unchecked Sendable {
         }
 
         return Data()
-    }
-
-    nonisolated private func createDefaultSinfData(for appName: String) -> Data {
-        var sinfData = Data()
-
-        let header = "SINF".data(using: .utf8) ?? Data()
-        sinfData.append(header)
-
-        let version: UInt32 = 1
-        var versionBytes = version
-        sinfData.append(Data(bytes: &versionBytes, count: MemoryLayout<UInt32>.size))
-
-        if let appNameData = appName.data(using: .utf8) {
-            let nameLength: UInt32 = UInt32(appNameData.count)
-            var nameLengthBytes = nameLength
-            sinfData.append(Data(bytes: &nameLengthBytes, count: MemoryLayout<UInt32>.size))
-            sinfData.append(appNameData)
-        }
-
-        let timestamp: UInt64 = UInt64(Date().timeIntervalSince1970)
-        var timestampBytes = timestamp
-        sinfData.append(Data(bytes: &timestampBytes, count: MemoryLayout<UInt64>.size))
-
-        let checksum = sinfData.reduce(0) { $0 ^ $1 }
-        var checksumBytes = checksum
-        sinfData.append(Data(bytes: &checksumBytes, count: MemoryLayout<UInt8>.size))
-
-        return sinfData
     }
 }
 
@@ -865,12 +823,16 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         )
     }
 
-    private func handleSegmentedProgress(downloadId: String, bytesDownloaded: Int64, totalBytes: Int64, activeConnections: Int) {        let captured = buildProgressUpdate(
-            downloadId: downloadId,
-            bytesDownloaded: bytesDownloaded,
-            totalBytes: totalBytes,
-            activeConnections: activeConnections
-        )
+    private func handleSegmentedProgress(downloadId: String, bytesDownloaded: Int64, totalBytes: Int64, activeConnections: Int) {
+        // 回调线程与主线程（resumeDownload / cleanupDownload）会同时访问同一批字典，必须加锁
+        let captured = locked {
+            buildProgressUpdate(
+                downloadId: downloadId,
+                bytesDownloaded: bytesDownloaded,
+                totalBytes: totalBytes,
+                activeConnections: activeConnections
+            )
+        }
         guard let captured, captured.shouldUpdate else { return }
         DispatchQueue.main.async {
             captured.handler(captured.progress)

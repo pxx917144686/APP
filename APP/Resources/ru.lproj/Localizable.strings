@@ -117,6 +117,8 @@
 "download_waiting" = "Ожидание";
 "download_waiting_sample" = "Сбор данных о скорости";
 "chart_hud_detail" = "Осталось %@ · Затрачено %@";
+
+"kline_hud_title" = "Ср %1$@  Пик %2$@";
 "download_connections" = "Макс. соединений на задачу";
 "download_connections_hint" = "Настраивается от 1 до 64. Фактический параллелизм ограничен размером файла и поддержкой диапазонов сервером, минимум 2 МБ на сегмент.";
 "download_connections_effective" = "%@ · фактически используется около %d соединений (минимум 2 МБ на сегмент)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Войдите, чтобы скачивать приложения";
 "loading_versions" = "Загрузка истории версий...";
 "load_failed" = "Ошибка загрузки";
+
+"web_load_failed" = "Не удалось загрузить страницу: %@";
+"web_cannot_connect" = "Не удалось подключиться к серверу: %@";
 "x_versions" = "%@ версий";
 
 "current" = "Текущий";
@@ -309,7 +314,7 @@
 "hide_password" = "Скрыть пароль";
 "show_password" = "Показать пароль";
 "two_factor_code_intro" = "Проверьте доверенное устройство Apple или SMS и введите 6-значный код ниже.";
-"tab_purchased" = "Куплено";
+"tab_purchased" = "История покупок";
 "purchased_search_placeholder" = "Поиск купленных приложений";
 "purchased_syncing" = "Синхронизация покупок…";
 "purchased_empty" = "Покупок пока нет";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "Не удалось распаковать архив; пакет может быть неполным";
 "dc_err_no_binary" = "В пакете не найден исполняемый файл";
 "dc_err_copy" = "Ошибка записи: %@";
+
+"dc_err_workdir" = "Не удалось создать рабочий каталог для расшифровки. Проверьте, что контейнер App Group доступен для записи";
 "dc_pending_hint" = "Результат сканирования: зашифровано. Нажмите «Расшифровать», чтобы начать.";
 "dc_done_detail" = "Расшифровано бинарных файлов: %d, не удалось: %d";
 "dc_err_no_appgroup" = "У этого приложения нет entitlement App Group, поэтому расшифрование недоступно. Подпишите его с включённым application-groups.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "Подписание и entitlements";
 "detail_section_components" = "Компоненты";
 "detail_section_libraries" = "Подключённые библиотеки";
+"detail_kind_main" = "Основное приложение";
+"detail_kind_appex" = "Расширение";
+"detail_kind_framework" = "Фреймворк";
+"detail_kind_watch" = "Приложение для Watch";
+"detail_kind_bundle" = "Набор";
+"detail_main_bundle" = "Основной бандл";
+"detail_ipa_size" = "Размер IPA";
+"detail_err_missing" = "Файл больше не существует. Возможно, он был удалён.";
+"detail_scanning" = "Анализ двоичных файлов %d/%d";
 "dc_err_cancelled" = "Расшифрование отменено";
 "dc_cancel" = "Отмена";
 "dc_share_decrypted" = "Поделиться расшифрованным пакетом";
@@ -681,7 +697,7 @@
 "sign_cert_detail_title" = "Сведения о сертификате";
 "sign_cert_detail_from_profile" = "Сведения берутся из DeveloperCertificates в профиле.";
 "sign_cert_detail_unavailable" = "Устаревший .p12; Security не может его прочитать. Выберите профиль, чтобы увидеть сведения о его сертификате.";
-"sign_cert_detail_common_name" = "Common Name";
+"sign_cert_detail_common_name" = "Общее имя";
 "sign_cert_detail_team" = "Team ID";
 "sign_cert_detail_serial" = "Серийный номер";
 "sign_cert_detail_not_before" = "Действителен с";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Выберите папку .framework.";
 "sign_err_inject" = "Не удалось внедрить: %@";
 "sign_identity_section" = "Сертификат и профиль";
-"sign_identity_import" = "Импортировать сертификат или профиль";
-"sign_identity_import_hint" = "Сертификат и профиль из одного Team связываются в пару автоматически.";
-"sign_identity_import_cert_hint" = "Импортируйте сертификат .p12 с паролем.";
-"sign_identity_import_profile_hint" = "Импортируйте файл .mobileprovision.";
+"sign_identity_import" = "Импорт сертификата и профиля";
+"sign_identity_import_hint" = "Выберите .p12 и .mobileprovision одновременно, чтобы импортировать их вместе.";
+"sign_identity_import_cert_hint" = "Выберите .p12 (можно также выбрать профиль), затем введите его пароль.";
+"sign_identity_import_profile_hint" = "Выберите .mobileprovision (можно также выбрать сертификат) — он будет импортирован сразу.";
 "sign_identity_paired" = "В паре · %@";
 "sign_identity_waiting" = "Ожидание связывания в пару";
 "sign_identity_mismatch" = "Team не совпадает · %@";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "Сертификаты";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "App ID с подстановочным знаком";
 "sign_cert_detail_profile_type_exact" = "Точный App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Без ограничения по устройствам (enterprise)";
 "sign_cert_detail_profile_devices_value" = "Устройств: %d";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Профиль совпадает";
 "sign_target_coverage_wildcard" = "Wildcard-профиль";
 "sign_target_coverage_missing" = "Нет совпадающего профиля";
-"sign_target_profile_warning" = "Расширения %@ не имеют пригодного отдельного профиля и будут подписаны основным профилем; установка может завершиться ошибкой. Импортируйте совпадающий профиль расширения или удалите расширения.";
+"sign_target_profile_warning" = "Для расширений %@ нет подходящего профиля подготовки, поэтому они будут подписаны основным профилем; установка может завершиться ошибкой. Включите «Удалить непокрытые расширения» или импортируйте для них подходящий профиль.";
 "sign_injection_builtin" = "ВСТРОЕННОЕ";
 "sign_ipa_encrypted" = "Главный исполняемый файл этого IPA всё ещё зашифрован (FairPlay). Повторное подписание не заставит его запускаться. Используйте расшифрованный IPA.";
 "sign_ipa_encrypted_tag" = "Зашифрован";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Совпадает";
 "sign_preflight_partial" = "Частично";
 "sign_preflight_extensions_missing" = "%d расширений не покрыто текущим профилем. Используйте wildcard-профиль или удалите все расширения.";
-"sign_install_self_title" = "Нельзя установить этот пакет";
+"sign_install_self_title" = "Перезаписать это приложение";
 "sign_self_bundle_warning" = "Подписанный Bundle ID совпадает с этим приложением. Установка заблокирована для защиты инструмента подписания; поделитесь IPA.";
 "sign_result_title" = "Подписание завершено";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "Ни один из импортированных entitlements не существует в этом профиле.";
 "sign_ent_export_failed" = "Не удалось экспортировать";
 "sign_ent_export_empty" = "Не выбрано entitlements для экспорта.";
-"sign_use_target_profiles" = "Использовать совпадающие профили расширений";
-"sign_use_target_profiles_hint" = "Подписывайте каждое расширение его собственным совпадающим профилем Bundle ID. Сейчас совпадает целей: %d; непокрытые расширения используют основной профиль.";
+"sign_use_target_profiles" = "Автоматически подбирать профили расширений";
+"sign_use_target_profiles_hint" = "Автоматически подбирает профиль Bundle ID для каждого расширения. Ручной выбор в «Сертификатах и профилях расширений» действует и при выключенной опции. Сейчас подобрано целей: %d.";
 "sign_audit_per_target" = "ПО ЦЕЛЯМ";
 "sign_audit_using_independent" = "Отдельный профиль: %@";
 "sign_audit_using_main" = "Основной профиль: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "Не удалось разблокировать скрытое хранилище.";
 "sign_history_hidden_auth_reason" = "Разблокировать скрытые записи подписания";
 "dl_transfer_left" = "Осталось %@";
-"sign_profile_fallback_warning" = "App ID профиля — %@, он не покрывает этот IPA. Подписание продолжится выбранным профилем; установка может быть отклонена, если профиль не удастся применить.";
+"sign_profile_fallback_warning" = "Профиль разрешает только App ID %@. При подписи исходным Bundle ID application-identifier не соответствует приложению, поэтому iOS отклонит установку. Подписать всё ещё можно, но рекомендуется перейти на этот App ID или импортировать профиль с подстановочным знаком (*).";
 "sign_use_profile_id" = "Использовать App ID профиля: %@ (заменяет любое приложение с тем же ID на этом устройстве и удаляет расширения без подходящего профиля)";
 "sign_team_mismatch_warning" = "Сертификат и профиль принадлежат разным Team. Подписание будет выполнено, но установка, скорее всего, завершится ошибкой; выберите сертификат и профиль одного Team.";
 "sign_import_wrong_type" = "Выберите файл .ipa или .zip.";
 "sign_target_control_center" = "Пункт управления";
 "sign_remove_uncovered_extensions" = "Удалить непокрытые расширения";
-"sign_remove_uncovered_extensions_hint" = "NE, виджеты, пункт управления и другие расширения без совпадающего профиля удаляются автоматически, чтобы основное приложение могло установиться. Импортируйте их профили, чтобы сохранить их.";
+"sign_remove_uncovered_extensions_hint" = "Расширения без охватывающего профиля удаляются. Оставьте опцию выключенной, чтобы сохранить их; если установка не удаётся, проверьте профили расширений.";
 "sign_self_injection_warning" = "Вы подписываете сам этот инструмент подписания. Встроенный 内购破解.dylib внедряться не будет; его внедрение может сломать выбор файлов и другие системные интеграции.";
 
 "download_processing" = "Обработка…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Проверить обновления";
 "update_latest" = "Обновлений нет";
 "update_failed" = "Проверка не удалась, нажмите для повтора";
+
+"update_rate_limited" = "Доступ к GitHub API ограничен (HTTP %d). Попробуйте позже.";
 "update_title" = "Доступно обновление";
 "update_current_version" = "Текущая версия %@";
 "update_changelog" = "Что нового";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "Читается каталог пакета, чтобы определить, какие части нужно загрузить.";
 "update_downloaded" = "Сохранено %@ (Файлы / APP / Updates)";
 "update_install_failed" = "Не удалось обновить: %@";
+
+"inc_err_base_unavailable" = "Предыдущий локальный пакет недоступен";
+"inc_err_archive_invalid" = "Не удалось разобрать структуру пакета";
+"inc_err_range_unsupported" = "Сервер не поддерживает запросы диапазонов";
+"inc_err_data_incomplete" = "Инкрементальные данные неполные";
+"inc_err_verify_failed" = "Проверка объединённого пакета не пройдена";
+"inc_err_pack_unsupported" = "Эта структура пакета не поддерживает инкрементальную упаковку";
+"inc_err_pack_empty" = "Пакет пуст";
+"inc_err_pack_io" = "Не удалось записать пакет";
 "dc_reason_eperm" = "У этой сборки нет разрешения на расшифровку: подпишите приложение заново сертификатом разработчика с dynamic-codesigning";
 "dc_reason_pages" = "Ядро отклонило все страницы (mremap вернул 0, но все страницы не удались) — обычно это та же проблема с разрешением подписи";
 "dc_reason_unchanged" = "После расшифровки содержимое не изменилось: двоичный файл уже расшифрован или повреждён";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "Не удалось расшифровать";
 "dc_reason_ticket" = "У этой сборки есть разрешение на расшифровку, но билет FairPlay в этом IPA не соответствует этому устройству — обычно он загружен с другим Apple ID. Загрузите заново с аккаунтом, в котором выполнен вход на этом устройстве";
 "dc_err_tf_no_sinf" = "В этом пакете TestFlight нет билета SC_Info/sinf, поэтому его нельзя расшифровать. Войдите на странице TestFlight и загрузите пакет заново с тем же Apple ID";
-"dc_reason_enomem" = "Ядро отказалось создавать отображение расшифровки (ENOMEM): билет повреждён или файл был перепакован";
+"dc_reason_enomem" = "Ядро отказалось создавать соответствие для расшифровки (ENOMEM): fairplayd не может прочитать билет FairPlay в этом месте, или билет не соответствует этому устройству. Убедитесь, что приложение подписано с действующей App Group и что IPA загружен из App Store под Apple ID, выполнившим вход на этом устройстве";
 "dc_err_no_entitlement" = "В этой сборке нет разрешения dynamic-codesigning, поэтому ядро не выполнит расшифровку FairPlay. Подпишите приложение заново сертификатом разработчика с этим разрешением (у бесплатных сертификатов и некоторых сервисов подписи его нет).";
 "sign_extension_ids" = "Bundle ID расширений";
 "sign_extension_credentials" = "Сертификаты и профили расширений";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "Требуется подпись";
 "sign_now" = "Перейти к подписи";
 
+"tf_err_http_rejected" = "Сессия отклонена (заголовок подписи или идентификатор сессии не совпадает с ожидаемым Apple)";
+"tf_err_http_rate_limited" = "Слишком много запросов, достигнут лимит";
+"tf_err_http_server_error" = "Сервис временно недоступен";
+"tf_err_http_rejected_generic" = "Запрос отклонён";
+"tf_err_unparsable" = "Не удалось разобрать ответ: %@";
+"tf_err_no_account" = "Сначала войдите с Apple ID в разделе «Учётная запись». TestFlight повторно использует эту сессию";
+"tf_err_app_unavailable" = "Срок действия %@ истёк или она недоступна в TestFlight, поэтому её невозможно загрузить";
+"tf_err_no_build" = "Нет доступной сборки для %@";
+"tf_err_network_lost" = "Соединение прервано. Попробуйте позже";
+"tf_err_invariant" = "Инвариант %1$@: ожидалось %2$@, получено %3$@";
+
 "testflight_history_limit" = "TestFlight показывает тестировщикам только активную сборку; просроченные сборки восстановить нельзя. Этот список = активные сборки для каждой платформы + сборки, загруженные на этом устройстве, и растёт с каждой загрузкой.";
 "testflight_region" = "Регион";
 "testflight_region_auto" = "Регион аккаунта";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "Приложение в фоне";
 "island_app_phase" = "Работает в фоне";
 "island_app_tap_to_open" = "Коснитесь Dynamic Island, чтобы вернуться";
+
+"widget_quick_launch_name" = "Быстрый запуск";
+"widget_quick_launch_desc" = "Сразу переходите к загрузкам, подписанию, расшифровке и поиску";
+"widget_storage_desc" = "Свободное место и использование на этом устройстве";
+"widget_storage_available" = "Доступно";
+"widget_storage_used" = "Занято %d%%";
+"widget_entries_unit" = "записей";
 
 // Source Code Browser
 "source_browser" = "Исходный код";
@@ -1294,46 +1339,46 @@
 "theme_preset_candy" = "Кенди";
 "theme_preset_paper" = "Бумага";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Стеклянные эффекты";
+"theme_group_classic" = "Классические палитры";
+"theme_group_colorful" = "Цветовые темы";
+"theme_expand_more" = "Показать ещё %d";
+"theme_collapse_all" = "Свернуть";
+"theme_preset_glass_frosted_sub" = "Матовая шлифовка · мягкий";
+"theme_preset_glass_glossy_sub" = "Зеркальный блеск · светлая кромка";
+"theme_preset_glass_water_sub" = "Прозрачное водно-голубое стекло · мягкая кромка";
+"theme_preset_glass_clear_sub" = "Кристальная прозрачность · без оттенка";
+"theme_preset_catppuccin_macchiato_sub" = "Мягкое тепло · низкий контраст";
+"theme_preset_catppuccin_mocha_sub" = "Насыщенный кофе · спокойный";
+"theme_preset_nord_sub" = "Холодный сине-серый · скандинавский";
+"theme_preset_dracula_sub" = "Тёмно-фиолетовый · классика";
+"theme_preset_solarized_sub" = "Винтажная бумага · приятный для глаз";
+"theme_preset_github_sub" = "Минималистичная монохромность · для разработчиков";
+"theme_preset_material_sub" = "Глубокий фиолетовый · многослойный";
+"theme_preset_shaded_purple_sub" = "Фиолетовая дымка · мечтательный";
+"theme_preset_amoled_sub" = "Чистый чёрный · энергосбережение";
+"theme_preset_chrome_sub" = "Синий Google · чистый";
+"theme_preset_ocean_sub" = "Глубокий океан · свежий";
+"theme_preset_sunset_sub" = "Тёплый закат · уютный";
+"theme_preset_forest_sub" = "Лесная зелень · природный";
+"theme_preset_sakura_sub" = "Розовые лепестки · нежный";
+"theme_preset_cyber_sub" = "Кибер-фиолетовый · футуристичный";
+"theme_preset_coffee_sub" = "Кофейно-коричневый · мягкий";
+"theme_preset_mint_sub" = "Мятная зелень · свежий";
+"theme_preset_aurora_sub" = "Бирюза северного сияния · мечтательный";
+"theme_preset_graphite_sub" = "Графитово-серый · нейтральный";
+"theme_preset_neon_sub" = "Неоново-фиолетовый · яркий";
+"theme_preset_vaporwave_sub" = "Вейпорвейв · ретробудущее";
+"theme_preset_retro_sub" = "Ретро-оранжевый · ностальгический";
+"theme_preset_matrix_sub" = "Зелёный Матрицы · хакер";
+"theme_preset_lava_sub" = "Лавово-красный · насыщенный";
+"theme_preset_ice_sub" = "Ледяной голубой · свежий";
+"theme_preset_lavender_sub" = "Лавандовый · нежный";
+"theme_preset_rosegold_sub" = "Розовое золото · элегантный";
+"theme_preset_emerald_sub" = "Изумруд · благородный";
+"theme_preset_midnight_sub" = "Полночный синий · глубокий";
+"theme_preset_candy_sub" = "Конфетно-розовый · сладкий";
+"theme_preset_paper_sub" = "Бумажный бежевый · для чтения";
 
 "sound_settings" = "Параметры звука";
 
@@ -1352,10 +1397,19 @@
 "font_youyuan" = "YouYuan";
 "font_fallback" = "Замена";
 
+"settings_tagline" = "Настройте приложение под себя";
+"section_tabbar" = "Панель вкладок";
+"section_sound" = "Звук";
+"about" = "О программе";
+"sound_preview" = "Прослушать";
+"theme_preset_numbered" = "%02d";
+
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Палитра";
 
 "sound_mode" = "Режим звука";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Цвет HDR";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "Текущий экран или режим отрисовки не поддерживает HDR";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Позволяет свечению фона и ярким бликам на HDR-дисплеях выходить за пределы обычного белого; интенсивность настраивается.";
+"hdr_color_unavailable" = "Этот экран не поддерживает HDR";
+"hdr_color_requires_ios26" = "Для HDR-бликов требуется iOS 26 или новее.";
 
 "system_font" = "Системные шрифты";
+
+"perf_diagnostics_title" = "Диагностика производительности";
+"perf_diagnostics_hint" = "Зависания, исключения ЦП и исключения записи на диск, о которых MetricKit сообщил на этом устройстве, вместе со стеками вызовов, зафиксированными в тот момент";
+"perf_diagnostics_empty" = "Записей диагностики пока нет";
+"perf_diagnostics_export" = "Экспорт";
+"perf_diagnostics_clear" = "Очистить";
+"perf_diagnostics_duration" = "Длительность";
+"perf_diagnostics_cpu" = "Время ЦП";
+"perf_diagnostics_sampled" = "Время выборки";

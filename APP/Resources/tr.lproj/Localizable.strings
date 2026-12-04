@@ -65,7 +65,7 @@
 "app_icon" = "Uygulama Simgesi";
 "language_select" = "Dil Seç";
 "language_switch" = "Dil Değiştir";
-"language_switch_message" = "Dili değiştirdikten sonra uygulama arayüzü hemen güncellenecektir. Bazı sistem bileşenlerinin tam olarak生效mesi için yeniden başlatma gerekebilir.";
+"language_switch_message" = "Dili değiştirdikten sonra uygulama arayüzü hemen güncellenecektir. Bazı sistem bileşenlerinin tam olarak yürürlüğe girmesi için yeniden başlatma gerekebilir.";
 "confirm_switch" = "Değişikliği Onayla";
 "icon_default" = "Varsayılan";
 "icon_author" = "Simge";
@@ -117,6 +117,8 @@
 "download_waiting" = "Bekliyor";
 "download_waiting_sample" = "Hız örnekleri toplanıyor";
 "chart_hud_detail" = "Kalan %@ · Geçen %@";
+
+"kline_hud_title" = "Ort %1$@  Tepe %2$@";
 "download_connections" = "Görev başına en fazla bağlantı";
 "download_connections_hint" = "1–64 arası ayarlanabilir. Gerçek eşzamanlılık dosya boyutu ve sunucunun aralık desteğiyle sınırlıdır; segment başına en az 2 MB.";
 "download_connections_effective" = "%@ · yaklaşık %d bağlantı kullanımda (segment başına en az 2 MB)";
@@ -215,6 +217,9 @@
 "please_login_first" = "Uygulama indirmek için lütfen önce oturum açın";
 "loading_versions" = "Sürüm geçmişi yükleniyor...";
 "load_failed" = "Yükleme Başarısız";
+
+"web_load_failed" = "Sayfa yüklenemedi: %@";
+"web_cannot_connect" = "Sunucuya bağlanılamıyor: %@";
 "x_versions" = "%@ Sürüm";
 
 "current" = "Mevcut";
@@ -309,7 +314,7 @@
 "hide_password" = "Şifreyi Gizle";
 "show_password" = "Şifreyi Göster";
 "two_factor_code_intro" = "Güvenilen Apple cihazınızı veya SMS'i kontrol edin ve aşağıya 6 haneli doğrulama kodunu girin.";
-"tab_purchased" = "Satın Alınanlar";
+"tab_purchased" = "Satın Alma Geçmişi";
 "purchased_search_placeholder" = "Satın alınan uygulamalarda ara";
 "purchased_syncing" = "Satın alımlar eşitleniyor…";
 "purchased_empty" = "Henüz satın alım yok";
@@ -510,6 +515,8 @@
 "dc_err_unzip" = "Açma başarısız; paket eksik olabilir";
 "dc_err_no_binary" = "Paket içinde yürütülebilir dosya bulunamadı";
 "dc_err_copy" = "Yazma başarısız: %@";
+
+"dc_err_workdir" = "Şifre çözme çalışma dizini oluşturulamadı. App Group kapsayıcısının yazılabilir olduğunu kontrol edin";
 "dc_pending_hint" = "Tarama sonucu: şifreli. Başlatmak için Şifre Çöz'e dokunun.";
 "dc_done_detail" = "%d ikili dosyanın şifresi çözüldü, %d başarısız";
 "dc_err_no_appgroup" = "Bu uygulamanın App Group entitlement'ı yok, bu yüzden şifre çözme kullanılamıyor. Uygulamayı application-groups dahil edilmiş şekilde imzalayın.";
@@ -537,6 +544,15 @@
 "detail_section_signing" = "İmzalama ve Entitlements";
 "detail_section_components" = "Bileşenler";
 "detail_section_libraries" = "Bağlı Kitaplıklar";
+"detail_kind_main" = "Ana uygulama";
+"detail_kind_appex" = "Uzantı";
+"detail_kind_framework" = "Framework";
+"detail_kind_watch" = "Watch uygulaması";
+"detail_kind_bundle" = "Paket";
+"detail_main_bundle" = "Ana paket";
+"detail_ipa_size" = "IPA boyutu";
+"detail_err_missing" = "Dosya artık mevcut değil. Silinmiş olabilir.";
+"detail_scanning" = "İkili dosyalar analiz ediliyor %d/%d";
 "dc_err_cancelled" = "Şifre çözme iptal edildi";
 "dc_cancel" = "İptal";
 "dc_share_decrypted" = "Şifresi çözülmüş paketi paylaş";
@@ -712,10 +728,10 @@
 "sign_injection_framework_invalid" = "Lütfen bir .framework klasörü seçin.";
 "sign_err_inject" = "Injection başarısız oldu: %@";
 "sign_identity_section" = "Sertifika & Profil";
-"sign_identity_import" = "Sertifika veya Profil İçe Aktar";
-"sign_identity_import_hint" = "Aynı Team'den sertifika ve profil otomatik eşleştirilir.";
-"sign_identity_import_cert_hint" = "Şifresiyle birlikte bir .p12 sertifikası içe aktarın.";
-"sign_identity_import_profile_hint" = "Bir .mobileprovision dosyası içe aktarın.";
+"sign_identity_import" = "Sertifika ve Profil İçe Aktar";
+"sign_identity_import_hint" = "İkisini birlikte içe aktarmak için .p12 ve .mobileprovision dosyalarını aynı anda seçin.";
+"sign_identity_import_cert_hint" = "Bir .p12 seçin (profili de seçebilirsiniz), ardından parolasını girin.";
+"sign_identity_import_profile_hint" = "Bir .mobileprovision seçin (sertifikayı da seçebilirsiniz) — hemen içe aktarılır.";
 "sign_identity_paired" = "Eşleştirildi · %@";
 "sign_identity_waiting" = "Eşleştirme bekleniyor";
 "sign_identity_mismatch" = "Team uyumsuz · %@";
@@ -799,7 +815,7 @@
 "sign_cert_detail_profile_certs" = "Sertifikalar";
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
-"sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
+"sign_cert_detail_profile_type_wildcard" = "Joker App ID";
 "sign_cert_detail_profile_type_exact" = "Kesin App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Cihaz sınırı yok (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d cihaz";
@@ -820,7 +836,7 @@
 "sign_target_coverage_matched" = "Profil eşleşti";
 "sign_target_coverage_wildcard" = "Wildcard profil";
 "sign_target_coverage_missing" = "Eşleşen profil yok";
-"sign_target_profile_warning" = "%@ uzantılarının kullanılabilir bağımsız profili yok ve ana profille imzalanacak; yükleme başarısız olabilir. Eşleşen bir uzantı profili içe aktarın veya uzantıları kaldırın.";
+"sign_target_profile_warning" = "%@ uzantılarının eşleşen bir provisioning profili yok ve ana profille imzalanacak; yükleme başarısız olabilir. “Kapsanmayan Uzantıları Kaldır”ı açın veya onlar için eşleşen bir profil içe aktarın.";
 "sign_injection_builtin" = "YERLEŞİK";
 "sign_ipa_encrypted" = "Bu IPA'nın ana çalıştırılabilir dosyası hâlâ şifreli (FairPlay). Yeniden imzalamak onu başlatmayacaktır. Şifresi çözülmüş bir IPA kullanın.";
 "sign_ipa_encrypted_tag" = "Şifreli";
@@ -895,7 +911,7 @@
 "sign_preflight_matched" = "Eşleşti";
 "sign_preflight_partial" = "Kısmi";
 "sign_preflight_extensions_missing" = "%d uzantı geçerli profil tarafından kapsanmıyor. Bir Wildcard profil kullanın veya tüm uzantıları kaldırın.";
-"sign_install_self_title" = "Bu Paket Yüklenemiyor";
+"sign_install_self_title" = "Bu Uygulamanın Üzerine Yaz";
 "sign_self_bundle_warning" = "İmzalı Bundle ID bu uygulamayla aynı. Yükleme, imzalama aracını korumak için engellendi; bunun yerine IPA'yı paylaşın.";
 "sign_result_title" = "İmzalama Tamamlandı";
 "sign_result_bundle_id" = "Bundle ID";
@@ -986,8 +1002,8 @@
 "sign_ent_import_empty" = "İçe aktarılan entitlements'lerin hiçbiri bu profilde mevcut değil.";
 "sign_ent_export_failed" = "Dışa Aktarma Başarısız";
 "sign_ent_export_empty" = "Dışa aktarılacak entitlements seçilmedi.";
-"sign_use_target_profiles" = "Eşleşen Uzantı Profillerini Kullan";
-"sign_use_target_profiles_hint" = "Her uzantıyı kendi eşleşen Bundle ID profiliyle imzalayın. Şu anda %d hedef eşleşti; eşleşmeyen uzantılar ana profile döner.";
+"sign_use_target_profiles" = "Uzantı Profillerini Otomatik Eşleştir";
+"sign_use_target_profiles_hint" = "Her uzantı için eşleşen bir Bundle ID profili otomatik olarak eşleştirilir. Bu kapalıyken “Uzantı Sertifikaları ve Profilleri”ndeki manuel seçimler geçerliliğini korur. Şu anda eşleşen hedef sayısı: %d.";
 "sign_audit_per_target" = "HEDEF BAŞINA";
 "sign_audit_using_independent" = "Bağımsız profil: %@";
 "sign_audit_using_main" = "Ana profil: %@";
@@ -1026,13 +1042,13 @@
 "sign_history_auth_failed_hint" = "Gizli kasa açılamadı.";
 "sign_history_hidden_auth_reason" = "Gizli imzalama kayıtlarının kilidini aç";
 "dl_transfer_left" = "Kalan %@";
-"sign_profile_fallback_warning" = "Profil App ID'si %@ ve bu IPA'yı kapsamıyor. İmzalama seçilen profilyle devam edecek; profil uygulanamazsa yükleme reddedilebilir.";
+"sign_profile_fallback_warning" = "Profil yalnızca %@ App ID’sini yetkilendiriyor. Özgün Bundle ID ile imzalama, application-identifier’ın uygulamayla eşleşmemesine yol açar; bu nedenle iOS yüklemeyi reddeder. Yine de imzalayabilirsiniz ancak o App ID’ye geçmeniz veya joker (*) profil içe aktarmanız önerilir.";
 "sign_use_profile_id" = "Profilin App ID'sini kullan: %@ (bu cihazda aynı ID'li tüm uygulamaların yerine geçer ve eşleşen profili olmayan uzantıları kaldırır)";
 "sign_team_mismatch_warning" = "Sertifika ve profil farklı Team'lere ait. İmzalama denenecek ancak yükleme büyük olasılıkla başarısız olacak; aynı Team'den sertifika ve profil seçin.";
 "sign_import_wrong_type" = "Bir .ipa veya .zip dosyası seçin.";
 "sign_target_control_center" = "Denetim Merkezi";
 "sign_remove_uncovered_extensions" = "Kapsanmayan Uzantıları Kaldır";
-"sign_remove_uncovered_extensions_hint" = "Eşleşen profili olmayan NE, widget'lar, denetim merkezi ve diğer uzantılar, ana uygulamanın yüklenebilmesi için otomatik olarak kaldırılır. Korumak için profillerini içe aktarın.";
+"sign_remove_uncovered_extensions_hint" = "Kapsayan profili olmayan uzantılar kaldırılır. Bunları tutmak için kapalı bırakın; yükleme başarısız olursa uzantı profillerini kontrol edin.";
 "sign_self_injection_warning" = "Bu imzalama aracının kendisini imzalıyorsunuz. Yerleşik 内购破解.dylib enjekte edilmeyecek; enjekte edilmesi dosya seçicileri ve diğer sistem entegrasyonlarını bozabilir.";
 
 "download_processing" = "İşleniyor…";
@@ -1074,6 +1090,8 @@
 "check_updates" = "Güncellemeleri denetle";
 "update_latest" = "Güncel";
 "update_failed" = "Denetim başarısız, yeniden denemek için dokunun";
+
+"update_rate_limited" = "GitHub API erişimi kısıtlı (HTTP %d). Lütfen daha sonra tekrar deneyin.";
 "update_title" = "Güncelleme var";
 "update_current_version" = "Geçerli sürüm %@";
 "update_changelog" = "Yenilikler";
@@ -1091,6 +1109,15 @@
 "update_preparing_hint" = "İndirilmesi gereken bölümleri hesaplamak için paket dizini okunuyor.";
 "update_downloaded" = "Kaydedildi %@ (Dosyalar / APP / Updates)";
 "update_install_failed" = "Güncelleme başarısız: %@";
+
+"inc_err_base_unavailable" = "Önceki yerel paket kullanılamıyor";
+"inc_err_archive_invalid" = "Paket yapısı çözümlenemedi";
+"inc_err_range_unsupported" = "Sunucu aralık isteklerini desteklemiyor";
+"inc_err_data_incomplete" = "Artımlı veriler eksik";
+"inc_err_verify_failed" = "Birleştirilen paketin doğrulaması başarısız";
+"inc_err_pack_unsupported" = "Bu paket yapısı artımlı paketlemeyi desteklemiyor";
+"inc_err_pack_empty" = "Paket boş";
+"inc_err_pack_io" = "Paket yazılamadı";
 "dc_reason_eperm" = "Bu derlemede şifre çözme izni yok: uygulamayı dynamic-codesigning içeren bir geliştirici sertifikasıyla yeniden imzalayın";
 "dc_reason_pages" = "Çekirdek her sayfayı reddetti (mremap 0 döndürdü ama tüm sayfalar başarısız oldu) — genellikle aynı imzalama izni sorunu";
 "dc_reason_unchanged" = "Şifre çözmeden sonra içerik değişmedi: bu ikili dosya zaten çözülmüş veya bozuk olabilir";
@@ -1099,7 +1126,7 @@
 "dc_failed_title" = "Şifre çözme başarısız";
 "dc_reason_ticket" = "Bu derlemede şifre çözme izni var, ancak bu IPA'daki FairPlay bileti bu cihazla eşleşmiyor — genellikle başka bir Apple ID ile indirildiği için. Bu cihazda oturum açmış hesapla yeniden indirin";
 "dc_err_tf_no_sinf" = "Bu TestFlight paketinde SC_Info/sinf bileti yok, bu yüzden şifresi çözülemez. TestFlight sayfasında oturum açın ve aynı Apple ID ile yeniden indirin";
-"dc_reason_enomem" = "Çekirdek şifre çözme eşlemesini oluşturmayı reddetti (ENOMEM): bilet bozuk olabilir veya dosya yeniden paketlenmiş";
+"dc_reason_enomem" = "Çekirdek, şifre çözme eşlemesini oluşturmayı reddetti (ENOMEM): fairplayd bu konumdaki FairPlay biletini okuyamıyor ya da bilet bu cihazla eşleşmiyor. Bu uygulamanın geçerli bir App Group ile imzalandığından ve IPA’nın bu cihazda oturum açmış Apple ID ile App Store’dan indirildiğinden emin olun";
 "dc_err_no_entitlement" = "Bu derlemede dynamic-codesigning izni yok, bu yüzden çekirdek FairPlay şifre çözme işlemini yapmaz. Uygulamayı bu izni içeren bir geliştirici sertifikasıyla yeniden imzalayın (ücretsiz sertifikalarda ve bazı imzalama hizmetlerinde bu izin yoktur).";
 "sign_extension_ids" = "Uzantı Bundle ID'leri";
 "sign_extension_credentials" = "Uzantı sertifikaları ve profilleri";
@@ -1185,6 +1212,17 @@
 "testflight_sign_required_title" = "İmzalama gerekli";
 "sign_now" = "İmzalamaya git";
 
+"tf_err_http_rejected" = "Oturum reddedildi (imza başlığı veya oturum kimliği Apple'ın beklediğiyle eşleşmiyor)";
+"tf_err_http_rate_limited" = "Çok fazla istek, sınıra ulaşıldı";
+"tf_err_http_server_error" = "Hizmet geçici olarak kullanılamıyor";
+"tf_err_http_rejected_generic" = "İstek reddedildi";
+"tf_err_unparsable" = "Yanıt çözümlenemedi: %@";
+"tf_err_no_account" = "Önce “Hesap” bölümünde Apple ID'nizle oturum açın. TestFlight bu oturumu yeniden kullanır";
+"tf_err_app_unavailable" = "%@ süresi dolmuş veya TestFlight'ta kullanılamıyor; indirilemiyor";
+"tf_err_no_build" = "Kullanılabilir %@ derlemesi yok";
+"tf_err_network_lost" = "Bağlantı kesildi. Lütfen daha sonra tekrar deneyin";
+"tf_err_invariant" = "Değişmez %1$@: beklenen %2$@, alınan %3$@";
+
 "testflight_history_limit" = "TestFlight test kullanıcılarına yalnızca etkin derlemeyi gösterir; süresi dolmuş derlemeler geri alınamaz. Bu liste = her platformun etkin derlemeleri + bu cihazda indirilen derlemeler olup daha fazla indirdikçe uzar.";
 "testflight_region" = "Bölge";
 "testflight_region_auto" = "Hesap bölgesi";
@@ -1198,6 +1236,13 @@
 "live_island_app" = "Arka plandaki uygulama";
 "island_app_phase" = "Arka planda çalışıyor";
 "island_app_tap_to_open" = "Geri dönmek için Dynamic Island'a dokunun";
+
+"widget_quick_launch_name" = "Hızlı Başlat";
+"widget_quick_launch_desc" = "Doğrudan indirmelere, imzalamaya, şifre çözmeye ve aramaya geçin";
+"widget_storage_desc" = "Bu cihazdaki boş alan ve kullanım";
+"widget_storage_available" = "Kullanılabilir";
+"widget_storage_used" = "Kullanılan %d%%";
+"widget_entries_unit" = "öğe";
 
 // Source Code Browser
 "source_browser" = "Kaynak kodu";
@@ -1268,94 +1313,103 @@
 "theme_preset_dracula" = "Dracula";
 "theme_preset_solarized" = "Solarized";
 "theme_preset_github" = "GitHub";
-"theme_preset_material" = "Material Dark";
-"theme_preset_shaded_purple" = "Shaded Purple";
-"theme_preset_black_hole" = "Black Hole";
+"theme_preset_material" = "Koyu Materyal";
+"theme_preset_shaded_purple" = "Gölgeli Mor";
+"theme_preset_black_hole" = "Kara Delik";
 "theme_preset_chrome" = "Chrome";
-"theme_preset_ocean" = "Ocean";
-"theme_preset_sunset" = "Sunset";
-"theme_preset_forest" = "Forest";
+"theme_preset_ocean" = "Okyanus";
+"theme_preset_sunset" = "Gün Batımı";
+"theme_preset_forest" = "Orman";
 "theme_preset_sakura" = "Sakura";
 "theme_preset_cyber" = "Cyber";
-"theme_preset_coffee" = "Coffee";
-"theme_preset_mint" = "Mint";
+"theme_preset_coffee" = "Kahve";
+"theme_preset_mint" = "Nane";
 "theme_preset_aurora" = "Aurora";
-"theme_preset_graphite" = "Graphite";
+"theme_preset_graphite" = "Grafit";
 "theme_preset_neon" = "Neon";
 "theme_preset_vaporwave" = "Vaporwave";
 "theme_preset_retro" = "Retro";
 "theme_preset_matrix" = "Matrix";
 "theme_preset_lava" = "Lava";
-"theme_preset_ice" = "Ice";
-"theme_preset_lavender" = "Lavender";
-"theme_preset_rose_gold" = "Rose Gold";
-"theme_preset_emerald" = "Emerald";
-"theme_preset_midnight" = "Midnight";
-"theme_preset_candy" = "Candy";
-"theme_preset_paper" = "Paper";
+"theme_preset_ice" = "Buz";
+"theme_preset_lavender" = "Lavanta";
+"theme_preset_rose_gold" = "Gül Altını";
+"theme_preset_emerald" = "Zümrüt";
+"theme_preset_midnight" = "Gece Yarısı";
+"theme_preset_candy" = "Şeker";
+"theme_preset_paper" = "Kağıt";
 
-"theme_group_glass" = "Glass finishes";
-"theme_group_classic" = "Classic palettes";
-"theme_group_colorful" = "Color themes";
-"theme_expand_more" = "Show %d more";
-"theme_collapse_all" = "Show less";
-"theme_preset_glass_frosted_sub" = "Frosted matte · soft";
-"theme_preset_glass_glossy_sub" = "Mirror gloss · bright rim";
-"theme_preset_glass_water_sub" = "Clear aqua glass · soft rim";
-"theme_preset_glass_clear_sub" = "Pure clear · no tint";
-"theme_preset_catppuccin_macchiato_sub" = "Soft warm · low contrast";
-"theme_preset_catppuccin_mocha_sub" = "Rich coffee · calm";
-"theme_preset_nord_sub" = "Cool blue-grey · Nordic";
-"theme_preset_dracula_sub" = "Dark purple · classic";
-"theme_preset_solarized_sub" = "Vintage paper · easy on eyes";
-"theme_preset_github_sub" = "Minimal mono · developer";
-"theme_preset_material_sub" = "Deep purple · layered";
-"theme_preset_shaded_purple_sub" = "Purple haze · dreamy";
-"theme_preset_amoled_sub" = "Pure black · power saving";
-"theme_preset_chrome_sub" = "Google blue · clean";
-"theme_preset_ocean_sub" = "Deep ocean · fresh";
-"theme_preset_sunset_sub" = "Warm sunset · cozy";
-"theme_preset_forest_sub" = "Forest green · natural";
-"theme_preset_sakura_sub" = "Pink blossom · gentle";
-"theme_preset_cyber_sub" = "Cyber purple · futuristic";
-"theme_preset_coffee_sub" = "Coffee brown · mellow";
-"theme_preset_mint_sub" = "Mint green · fresh";
-"theme_preset_aurora_sub" = "Aurora cyan · dreamy";
-"theme_preset_graphite_sub" = "Graphite grey · neutral";
-"theme_preset_neon_sub" = "Neon purple · vivid";
-"theme_preset_vaporwave_sub" = "Vaporwave · retro future";
-"theme_preset_retro_sub" = "Retro orange · nostalgic";
-"theme_preset_matrix_sub" = "Matrix green · hacker";
-"theme_preset_lava_sub" = "Lava red · intense";
-"theme_preset_ice_sub" = "Ice blue · crisp";
-"theme_preset_lavender_sub" = "Lavender · delicate";
-"theme_preset_rosegold_sub" = "Rose gold · elegant";
-"theme_preset_emerald_sub" = "Emerald · noble";
-"theme_preset_midnight_sub" = "Midnight blue · deep";
-"theme_preset_candy_sub" = "Candy pink · sweet";
-"theme_preset_paper_sub" = "Paper beige · reading";
+"theme_group_glass" = "Cam yüzeyler";
+"theme_group_classic" = "Klasik paletler";
+"theme_group_colorful" = "Renkli temalar";
+"theme_expand_more" = "%d tane daha göster";
+"theme_collapse_all" = "Daha az göster";
+"theme_preset_glass_frosted_sub" = "Buzlu mat · yumuşak";
+"theme_preset_glass_glossy_sub" = "Ayna parlaklığı · aydınlık kenar";
+"theme_preset_glass_water_sub" = "Berrak su camı · yumuşak kenar";
+"theme_preset_glass_clear_sub" = "Saf berrak · renksiz";
+"theme_preset_catppuccin_macchiato_sub" = "Yumuşak sıcak · düşük kontrast";
+"theme_preset_catppuccin_mocha_sub" = "Koyu kahve · sakin";
+"theme_preset_nord_sub" = "Serin mavi-gri · İskandinav";
+"theme_preset_dracula_sub" = "Koyu mor · klasik";
+"theme_preset_solarized_sub" = "Retro kağıt · göze yumuşak";
+"theme_preset_github_sub" = "Sade tek renk · geliştirici";
+"theme_preset_material_sub" = "Koyu mor · katmanlı";
+"theme_preset_shaded_purple_sub" = "Mor pus · rüya gibi";
+"theme_preset_amoled_sub" = "Saf siyah · güç tasarrufu";
+"theme_preset_chrome_sub" = "Google mavisi · temiz";
+"theme_preset_ocean_sub" = "Derin okyanus · taze";
+"theme_preset_sunset_sub" = "Sıcak gün batımı · huzurlu";
+"theme_preset_forest_sub" = "Orman yeşili · doğal";
+"theme_preset_sakura_sub" = "Pembe çiçek · yumuşak";
+"theme_preset_cyber_sub" = "Siber mor · fütüristik";
+"theme_preset_coffee_sub" = "Kahve kahverengisi · yumuşak";
+"theme_preset_mint_sub" = "Nane yeşili · taze";
+"theme_preset_aurora_sub" = "Kutup ışığı camgöbeği · rüya gibi";
+"theme_preset_graphite_sub" = "Grafit grisi · nötr";
+"theme_preset_neon_sub" = "Neon mor · canlı";
+"theme_preset_vaporwave_sub" = "Vaporwave · retro gelecek";
+"theme_preset_retro_sub" = "Retro turuncu · nostaljik";
+"theme_preset_matrix_sub" = "Matrix yeşili · hacker";
+"theme_preset_lava_sub" = "Lava kırmızısı · yoğun";
+"theme_preset_ice_sub" = "Buz mavisi · taze";
+"theme_preset_lavender_sub" = "Lavanta · narin";
+"theme_preset_rosegold_sub" = "Gül altını · zarif";
+"theme_preset_emerald_sub" = "Zümrüt · asil";
+"theme_preset_midnight_sub" = "Gece yarısı mavisi · derin";
+"theme_preset_candy_sub" = "Şeker pembesi · tatlı";
+"theme_preset_paper_sub" = "Kağıt beji · okuma";
 
 "sound_settings" = "Ses seçenekleri";
 
 "sound_tab_switch" = "Sekme geçiş sesi";
 
-"font" = "Font";
-"font_settings" = "Fonts";
-"font_global_title" = "Global Font";
+"font" = "Yazı Tipi";
+"font_settings" = "Yazı Tipleri";
+"font_global_title" = "Genel Yazı Tipi";
 "font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typeface, rhythm and clarity.";
-"font_sample_secondary" = "Sphinx of black quartz, judge my vow. 0123";
-"font_hint" = "The global font applies to text across the app. Icons and code stay unchanged. Microsoft YaHei falls back to PingFang when it is not installed.";
-"font_system" = "System Default";
+"font_sample_long" = "Tipografi, ritim ve netlik.";
+"font_sample_secondary" = "Pijamalı hasta yağız şoföre çabucak güvendi. 0123";
+"font_hint" = "Genel yazı tipi uygulamadaki tüm metinlere uygulanır. Simgeler ve kod değişmez. Bazı yazı tipleri uygulamanın içine gömülüdür; eksik sistem yazı tipleri gömülü bir eşdeğeriyle değiştirilir.";
+"font_system" = "Sistem Varsayılanı";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substitute";
+"font_fallback" = "Yedek";
+
+"settings_tagline" = "Uygulamanızı kişiselleştirin";
+"section_tabbar" = "Sekme Çubuğu";
+"section_sound" = "Ses";
+"about" = "Hakkında";
+"sound_preview" = "Dinle";
+"theme_preset_numbered" = "%02d";
 
 "font_songti" = "Songti";
 "font_weibei" = "Weibei";
 "font_wawati" = "Wawati";
 "font_libian" = "Libian";
+
+"theme_group_palette" = "Palet";
 
 "sound_mode" = "Ses modu";
 
@@ -1367,8 +1421,17 @@
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR Rengi";
-"hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
-"hdr_color_unavailable" = "Mevcut ekran veya oluşturma yolu HDR desteklemiyor";
-"hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";
+"hdr_color_hint" = "Arka plan parlamasının ve vurguların HDR ekranlarda normal beyazın ötesine geçmesine izin verir; yoğunluk ayarlanabilir.";
+"hdr_color_unavailable" = "Bu ekran HDR desteklemiyor";
+"hdr_color_requires_ios26" = "HDR vurgusu iOS 26 veya üstünü gerektirir.";
 
 "system_font" = "Sistem Yazı Tipleri";
+
+"perf_diagnostics_title" = "Performans Tanılama";
+"perf_diagnostics_hint" = "MetricKit tarafından bu cihazda bildirilen takılmalar, CPU istisnaları ve diske yazma istisnaları, o an yakalanan çağrı yığınlarıyla birlikte";
+"perf_diagnostics_empty" = "Henüz tanılama kaydı yok";
+"perf_diagnostics_export" = "Dışa Aktar";
+"perf_diagnostics_clear" = "Temizle";
+"perf_diagnostics_duration" = "Süre";
+"perf_diagnostics_cpu" = "CPU Süresi";
+"perf_diagnostics_sampled" = "Örneklenen Süre";

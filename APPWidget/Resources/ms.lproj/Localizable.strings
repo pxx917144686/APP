@@ -1,0 +1,11 @@
+"tab_downloads" = "Muat Turun";
+"tab_sign" = "Tandatangan";
+"tab_decrypt" = "Nyahsulit";
+"tab_search" = "Cari";
+"storage" = "Storan";
+"widget_quick_launch_name" = "Pelancaran Pantas";
+"widget_quick_launch_desc" = "Terus ke muat turun, tandatangan, nyahsulit dan carian";
+"widget_storage_desc" = "Ruang kosong dan penggunaan pada peranti ini";
+"widget_storage_available" = "Tersedia";
+"widget_storage_used" = "Digunakan %d%%";
+"widget_entries_unit" = "item";
