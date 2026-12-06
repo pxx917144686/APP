@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Ρυθμίσεις";
+"tab_settings" = "Ρυθμίσεις";
 "tab_downloads" = "Λήψεις";
 "tab_search" = "Αναζήτηση";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Αναμονή";
 "download_waiting_sample" = "Συλλογή δειγμάτων ταχύτητας";
 "chart_hud_detail" = "Υπολείπεται %@ · Πέρασαν %@";
+"quote_avg_tag" = "Μέσος όρος %@";
+"quote_eta" = "Απομένουν %@";
 
 "kline_hud_title" = "Μ.Ο. %1$@  Κορυφή %2$@";
 "download_connections" = "Μέγ. συνδέσεις ανά εργασία";

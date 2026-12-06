@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Inställningar";
+"tab_settings" = "Inställningar";
 "tab_downloads" = "Nedladdningar";
 "tab_search" = "Sök";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Väntar";
 "download_waiting_sample" = "Samlar hastighetsmätningar";
 "chart_hud_detail" = "Återstår %@ · Förfluten tid %@";
+"quote_avg_tag" = "Snitt %@";
+"quote_eta" = "Kvar %@";
 
 "kline_hud_title" = "Snitt %1$@  Topp %2$@";
 "download_connections" = "Max antal anslutningar per uppgift";

@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Ustawienia";
+"tab_settings" = "Ustawienia";
 "tab_downloads" = "Pobrane";
 "tab_search" = "Szukaj";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Oczekiwanie";
 "download_waiting_sample" = "Zbieranie próbek prędkości";
 "chart_hud_detail" = "Pozostało %@ · Upłynęło %@";
+"quote_avg_tag" = "Śr. %@";
+"quote_eta" = "Pozostało %@";
 
 "kline_hud_title" = "Śr %1$@  Max %2$@";
 "download_connections" = "Maks. połączeń na zadanie";

@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Pengaturan";
+"tab_settings" = "Pengaturan";
 "tab_downloads" = "Unduhan";
 "tab_search" = "Cari";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Menunggu";
 "download_waiting_sample" = "Mengumpulkan sampel kecepatan";
 "chart_hud_detail" = "Baki %@ · Berlalu %@";
+"quote_avg_tag" = "Rata-rata %@";
+"quote_eta" = "Sisa %@";
 
 "kline_hud_title" = "Rata %1$@  Puncak %2$@";
 "download_connections" = "Koneksi Maks. per Tugas";

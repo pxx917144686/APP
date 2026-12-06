@@ -1,4 +1,4 @@
-﻿"tab_settings" = "सेटिंग्स";
+"tab_settings" = "सेटिंग्स";
 "tab_downloads" = "डाउनलोड";
 "tab_search" = "खोजें";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "प्रतीक्षा में";
 "download_waiting_sample" = "स्पीड सैंपल एकत्र किए जा रहे हैं";
 "chart_hud_detail" = "शेष %@ · बीता समय %@";
+"quote_avg_tag" = "औसत %@";
+"quote_eta" = "शेष %@";
 
 "kline_hud_title" = "औसत %1$@  चरम %2$@";
 "download_connections" = "प्रति टास्क अधिकतम कनेक्शन";

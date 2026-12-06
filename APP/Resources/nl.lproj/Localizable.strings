@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Instellingen";
+"tab_settings" = "Instellingen";
 "tab_downloads" = "Downloads";
 "tab_search" = "Zoeken";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Wachten";
 "download_waiting_sample" = "Snelheidsmetingen worden verzameld";
 "chart_hud_detail" = "Resterend %@ · Verstreken %@";
+"quote_avg_tag" = "Gem. %@";
+"quote_eta" = "Resterend %@";
 
 "kline_hud_title" = "Gem %1$@  Piek %2$@";
 "download_connections" = "Max. verbindingen per taak";

@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Setări";
+"tab_settings" = "Setări";
 "tab_downloads" = "Descărcări";
 "tab_search" = "Căutare";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "În așteptare";
 "download_waiting_sample" = "Se colectează mostre de viteză";
 "chart_hud_detail" = "Rămas %@ · Timp scurs %@";
+"quote_avg_tag" = "Medie %@";
+"quote_eta" = "Rămas %@";
 
 "kline_hud_title" = "Medie %1$@  Vârf %2$@";
 "download_connections" = "Conexiuni max. per sarcină";

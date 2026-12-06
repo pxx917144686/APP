@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Asetukset";
+"tab_settings" = "Asetukset";
 "tab_downloads" = "Lataukset";
 "tab_search" = "Haku";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Odottaa";
 "download_waiting_sample" = "Kerätään nopeusnäytteitä";
 "chart_hud_detail" = "Jäljellä %@ · Kulunut %@";
+"quote_avg_tag" = "Keskiarvo %@";
+"quote_eta" = "Jäljellä %@";
 
 "kline_hud_title" = "Ka %1$@  Max %2$@";
 "download_connections" = "Tehtävän enimmäisyhteydet";

@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Cài đặt";
+"tab_settings" = "Cài đặt";
 "tab_downloads" = "Tải xuống";
 "tab_search" = "Tìm kiếm";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Đang chờ";
 "download_waiting_sample" = "Đang thu thập mẫu tốc độ";
 "chart_hud_detail" = "Còn lại %@ · Đã trôi qua %@";
+"quote_avg_tag" = "TB %@";
+"quote_eta" = "Còn lại %@";
 
 "kline_hud_title" = "TB %1$@  Đỉnh %2$@";
 "download_connections" = "Số kết nối tối đa mỗi tác vụ";

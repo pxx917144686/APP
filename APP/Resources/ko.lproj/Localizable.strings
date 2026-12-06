@@ -1,4 +1,4 @@
-﻿"tab_settings" = "설정";
+"tab_settings" = "설정";
 "tab_downloads" = "다운로드";
 "tab_search" = "검색";
 
@@ -128,6 +128,8 @@
 "download_waiting" = "대기 중";
 "download_waiting_sample" = "속도 데이터 수집 중";
 "chart_hud_detail" = "남음 %@ · 경과 %@";
+"quote_avg_tag" = "평균 %@";
+"quote_eta" = "남은 시간 %@";
 
 "kline_hud_title" = "평균 %1$@  최고 %2$@";
 "download_connections" = "작업당 최대 연결 수";

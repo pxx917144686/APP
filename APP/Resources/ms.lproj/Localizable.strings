@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Tetapan";
+"tab_settings" = "Tetapan";
 "tab_downloads" = "Muat Turun";
 "tab_search" = "Cari";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Menunggu";
 "download_waiting_sample" = "Mengumpulkan sampel kelajuan";
 "chart_hud_detail" = "Berbaki %@ · Berlalu %@";
+"quote_avg_tag" = "Purata %@";
+"quote_eta" = "Baki %@";
 
 "kline_hud_title" = "Min %1$@  Puncak %2$@";
 "download_connections" = "Sambungan Maks. setiap Tugasan";

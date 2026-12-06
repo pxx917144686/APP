@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Налаштування";
+"tab_settings" = "Налаштування";
 "tab_downloads" = "Завантаження";
 "tab_search" = "Пошук";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Очікування";
 "download_waiting_sample" = "Збір даних про швидкість";
 "chart_hud_detail" = "Залишилося %@ · Минуло %@";
+"quote_avg_tag" = "Серед. %@";
+"quote_eta" = "Залишилось %@";
 
 "kline_hud_title" = "Сер %1$@  Пік %2$@";
 "download_connections" = "Макс. з'єднань на задачу";

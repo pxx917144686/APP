@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Indstillinger";
+"tab_settings" = "Indstillinger";
 "tab_downloads" = "Overførsler";
 "tab_search" = "Søg";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Venter";
 "download_waiting_sample" = "Indsamler hastighedsprøver";
 "chart_hud_detail" = "Resterende %@ · Forløbet tid %@";
+"quote_avg_tag" = "Gns. %@";
+"quote_eta" = "Tilbage %@";
 
 "kline_hud_title" = "Gns %1$@  Topp %2$@";
 "download_connections" = "Maks. forbindelser pr. opgave";

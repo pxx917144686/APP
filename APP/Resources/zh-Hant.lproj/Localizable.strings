@@ -1,4 +1,4 @@
-﻿﻿﻿"tab_settings" = "設定";
+﻿"tab_settings" = "設定";
 "tab_downloads" = "下載";
 "tab_search" = "搜尋";
 
@@ -128,6 +128,8 @@
 "download_waiting" = "等待中";
 "download_waiting_sample" = "正在擷取速度資料";
 "chart_hud_detail" = "剩餘 %@ · 已用 %@";
+"quote_avg_tag" = "均速 %@";
+"quote_eta" = "剩餘 %@";
 
 "kline_hud_title" = "均 %1$@  峰 %2$@";
 "download_connections" = "每個下載任務的最大連線數";

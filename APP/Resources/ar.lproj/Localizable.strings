@@ -1,4 +1,4 @@
-﻿"tab_settings" = "الإعدادات";
+"tab_settings" = "الإعدادات";
 "tab_downloads" = "التنزيلات";
 "tab_search" = "بحث";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "في انتظار";
 "download_waiting_sample" = "جمع عينات السرعة";
 "chart_hud_detail" = "المتبقي %@ · المنقضي %@";
+"quote_avg_tag" = "المتوسط %@";
+"quote_eta" = "المتبقي %@";
 
 "kline_hud_title" = "مت %1$@  ذروة %2$@";
 "download_connections" = "أقصى اتصالات لكل مهمة";

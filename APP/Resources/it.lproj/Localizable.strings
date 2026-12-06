@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Impostazioni";
+"tab_settings" = "Impostazioni";
 "tab_downloads" = "Download";
 "tab_search" = "Cerca";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "In attesa";
 "download_waiting_sample" = "Raccolta dei campioni di velocità";
 "chart_hud_detail" = "Rimanente %@ · Trascorso %@";
+"quote_avg_tag" = "Media %@";
+"quote_eta" = "Rimanente %@";
 
 "kline_hud_title" = "Media %1$@  Picco %2$@";
 "download_connections" = "Connessioni max. per attività";

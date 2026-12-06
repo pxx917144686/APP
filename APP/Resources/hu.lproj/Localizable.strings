@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Beállítások";
+"tab_settings" = "Beállítások";
 "tab_downloads" = "Letöltések";
 "tab_search" = "Keresés";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Várakozás";
 "download_waiting_sample" = "Sebességminták gyűjtése";
 "chart_hud_detail" = "Hátralévő %@ · Eltelt %@";
+"quote_avg_tag" = "Átlag %@";
+"quote_eta" = "Hátralévő %@";
 
 "kline_hud_title" = "Átl %1$@  Max %2$@";
 "download_connections" = "Maximális kapcsolat feladatonként";

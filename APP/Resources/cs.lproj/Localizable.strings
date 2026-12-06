@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Nastavení";
+"tab_settings" = "Nastavení";
 "tab_downloads" = "Stahování";
 "tab_search" = "Hledat";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Čekání";
 "download_waiting_sample" = "Shromažďují se vzorky rychlosti";
 "chart_hud_detail" = "Zbývá %@ · Uplynulý čas %@";
+"quote_avg_tag" = "Průměr %@";
+"quote_eta" = "Zbývá %@";
 
 "kline_hud_title" = "Prům. %1$@  Max %2$@";
 "download_connections" = "Max. připojení na úlohu";

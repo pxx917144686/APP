@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Einstellungen";
+"tab_settings" = "Einstellungen";
 "tab_downloads" = "Herunterladungen";
 "tab_search" = "Suchen";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Wartend";
 "download_waiting_sample" = "Geschwindigkeitsdaten werden erfasst";
 "chart_hud_detail" = "Verbleibend %@ · Vergangen %@";
+"quote_avg_tag" = "Ø %@";
+"quote_eta" = "Verbleibend %@";
 
 "kline_hud_title" = "Ø %1$@  Max %2$@";
 "download_connections" = "Maximale Verbindungen pro Aufgabe";

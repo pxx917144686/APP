@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Ayarlar";
+"tab_settings" = "Ayarlar";
 "tab_downloads" = "İndirmeler";
 "tab_search" = "Arama";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Bekliyor";
 "download_waiting_sample" = "Hız örnekleri toplanıyor";
 "chart_hud_detail" = "Kalan %@ · Geçen %@";
+"quote_avg_tag" = "Ort. %@";
+"quote_eta" = "Kalan %@";
 
 "kline_hud_title" = "Ort %1$@  Tepe %2$@";
 "download_connections" = "Görev başına en fazla bağlantı";

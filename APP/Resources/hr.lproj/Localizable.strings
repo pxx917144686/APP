@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Postavke";
+"tab_settings" = "Postavke";
 "tab_downloads" = "Preuzimanja";
 "tab_search" = "Pretraživanje";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Čekanje";
 "download_waiting_sample" = "Prikupljanje uzoraka brzine";
 "chart_hud_detail" = "Preostalo %@ · Proteklo %@";
+"quote_avg_tag" = "Prosjek %@";
+"quote_eta" = "Preostalo %@";
 
 "kline_hud_title" = "Pros %1$@  Max %2$@";
 "download_connections" = "Maks. veza po zadatku";

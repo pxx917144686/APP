@@ -1,4 +1,4 @@
-﻿"tab_settings" = "การตั้งค่า";
+"tab_settings" = "การตั้งค่า";
 "tab_downloads" = "ดาวน์โหลด";
 "tab_search" = "ค้นหา";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "รอคิว";
 "download_waiting_sample" = "กำลังเก็บตัวอย่างความเร็ว";
 "chart_hud_detail" = "เหลือ %@ · ใช้ไป %@";
+"quote_avg_tag" = "เฉลี่ย %@";
+"quote_eta" = "เหลือ %@";
 
 "kline_hud_title" = "เฉลี่ย %1$@  สูงสุด %2$@";
 "download_connections" = "การเชื่อมต่อสูงสุดต่องาน";

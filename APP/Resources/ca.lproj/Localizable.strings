@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Configuració";
+"tab_settings" = "Configuració";
 "tab_downloads" = "Baixades";
 "tab_search" = "Cerca";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "Esperant";
 "download_waiting_sample" = "Recollint mostres de velocitat";
 "chart_hud_detail" = "Restant %@ · Transcorregut %@";
+"quote_avg_tag" = "Mitjana %@";
+"quote_eta" = "Restant %@";
 
 "kline_hud_title" = "Mitj %1$@  Pic %2$@";
 "download_connections" = "Connexions màx. per tasca";

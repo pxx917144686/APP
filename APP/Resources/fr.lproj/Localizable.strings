@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Réglages";
+"tab_settings" = "Réglages";
 "tab_downloads" = "Téléchargements";
 "tab_search" = "Rechercher";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "En attente";
 "download_waiting_sample" = "Collecte des échantillons de vitesse";
 "chart_hud_detail" = "Restant %@ · Écoulé %@";
+"quote_avg_tag" = "Moy. %@";
+"quote_eta" = "Restant %@";
 
 "kline_hud_title" = "Moy %1$@  Pic %2$@";
 "download_connections" = "Connexions max. par tâche";

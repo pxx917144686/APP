@@ -1532,7 +1532,7 @@ struct DownloadCardView: SwiftUI.View {
             topSection
 
             if shouldShowProgress {
-                KLineDownloadProgressView(
+                QuoteDownloadProgressView(
                     metrics: request.runtime.metrics,
                     status: status,
                     error: request.runtime.error,

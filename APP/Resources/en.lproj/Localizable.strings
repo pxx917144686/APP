@@ -1,4 +1,4 @@
-﻿﻿﻿"tab_settings" = "Settings";
+﻿"tab_settings" = "Settings";
 "tab_downloads" = "Downloads";
 "tab_search" = "Search";
 
@@ -128,6 +128,8 @@
 "download_waiting" = "Waiting";
 "download_waiting_sample" = "Collecting speed samples";
 "chart_hud_detail" = "Remaining %@ · Elapsed %@";
+"quote_avg_tag" = "Avg %@";
+"quote_eta" = "Remaining %@";
 
 "kline_hud_title" = "Avg %1$@  Peak %2$@";
 "download_connections" = "Max Connections per Task";

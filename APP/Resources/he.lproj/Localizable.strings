@@ -1,4 +1,4 @@
-﻿"tab_settings" = "הגדרות";
+"tab_settings" = "הגדרות";
 "tab_downloads" = "הורדות";
 "tab_search" = "חיפוש";
 
@@ -117,6 +117,8 @@
 "download_waiting" = "ממתין";
 "download_waiting_sample" = "אוסף דגימות מהירות";
 "chart_hud_detail" = "נותרו %@ · חלפו %@";
+"quote_avg_tag" = "ממוצע %@";
+"quote_eta" = "נותרו %@";
 
 "kline_hud_title" = "ממוצע %1$@  שיא %2$@";
 "download_connections" = "חיבורים מרביים למשימה";
