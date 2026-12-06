@@ -1,0 +1,244 @@
+{
+  "builtTestProducts" : [
+
+  ],
+  "copyCommands" : {
+
+  },
+  "explicitTargetDependencyImportCheckingMode" : {
+    "none" : {
+
+    }
+  },
+  "generatedSourceTargetSet" : [
+
+  ],
+  "pluginDescriptions" : [
+
+  ],
+  "swiftCommands" : {
+    "C.ADIOracle-x86_64-unknown-linux-gnu-release.module" : {
+      "executable" : "/usr/bin/swiftc",
+      "fileList" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/sources",
+      "importPath" : "/work/.build/x86_64-unknown-linux-gnu/release/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/work/Sources/ADIOracle/ADILibrary.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/Sources/ADIOracle/Corpus.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/Sources/ADIOracle/ProvisionFlow.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/Sources/ADIOracle/main.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/.build/x86_64-unknown-linux-gnu/release/swift-version-24593BA9C3E375BF.txt"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/sources"
+        }
+      ],
+      "isLibrary" : false,
+      "moduleName" : "ADIOracle",
+      "moduleOutputPath" : "/work/.build/x86_64-unknown-linux-gnu/release/Modules/ADIOracle.swiftmodule",
+      "objects" : [
+        "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ADILibrary.swift.o",
+        "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/Corpus.swift.o",
+        "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ProvisionFlow.swift.o",
+        "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/main.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "x86_64-unknown-linux-gnu",
+        "-O",
+        "-j2",
+        "-DSWIFT_PACKAGE",
+        "-module-cache-path",
+        "/work/.build/x86_64-unknown-linux-gnu/release/ModuleCache",
+        "-parseable-output",
+        "-Xfrontend",
+        "-entry-point-function-name",
+        "-Xfrontend",
+        "ADIOracle_main",
+        "-swift-version",
+        "5",
+        "-g",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "work",
+        "-Xcc",
+        "-fno-omit-frame-pointer"
+      ],
+      "outputFileMapPath" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ADILibrary.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/Corpus.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ProvisionFlow.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/main.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/.build/x86_64-unknown-linux-gnu/release/Modules/ADIOracle.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : false,
+      "sources" : [
+        "/work/Sources/ADIOracle/ADILibrary.swift",
+        "/work/Sources/ADIOracle/Corpus.swift",
+        "/work/Sources/ADIOracle/ProvisionFlow.swift",
+        "/work/Sources/ADIOracle/main.swift"
+      ],
+      "tempsPath" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build",
+      "wholeModuleOptimization" : true
+    }
+  },
+  "swiftFrontendCommands" : {
+
+  },
+  "swiftTargetScanArgs" : {
+    "ADIOracle" : [
+      "/usr/bin/swiftc",
+      "-module-name",
+      "ADIOracle",
+      "-package-name",
+      "work",
+      "-whole-module-optimization",
+      "-num-threads",
+      "3",
+      "-c",
+      "/work/Sources/ADIOracle/ADILibrary.swift",
+      "/work/Sources/ADIOracle/Corpus.swift",
+      "/work/Sources/ADIOracle/ProvisionFlow.swift",
+      "/work/Sources/ADIOracle/main.swift",
+      "-I",
+      "/work/.build/x86_64-unknown-linux-gnu/release/Modules",
+      "-target",
+      "x86_64-unknown-linux-gnu",
+      "-O",
+      "-j2",
+      "-DSWIFT_PACKAGE",
+      "-module-cache-path",
+      "/work/.build/x86_64-unknown-linux-gnu/release/ModuleCache",
+      "-parseable-output",
+      "-Xfrontend",
+      "-entry-point-function-name",
+      "-Xfrontend",
+      "ADIOracle_main",
+      "-swift-version",
+      "5",
+      "-g",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "work",
+      "-Xcc",
+      "-fno-omit-frame-pointer",
+      "-driver-use-frontend-path",
+      "/usr/bin/swiftc"
+    ]
+  },
+  "targetDependencyMap" : {
+    "ADIOracle" : [
+
+    ]
+  },
+  "testDiscoveryCommands" : {
+
+  },
+  "testEntryPointCommands" : {
+
+  },
+  "writeCommands" : {
+    "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/Sources/ADIOracle/ADILibrary.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/Sources/ADIOracle/Corpus.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/Sources/ADIOracle/ProvisionFlow.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/Sources/ADIOracle/main.swift"
+        }
+      ],
+      "outputFilePath" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/sources"
+    },
+    "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.product/Objects.LinkFileList" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<link-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ADILibrary.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/Corpus.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ProvisionFlow.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/main.swift.o"
+        }
+      ],
+      "outputFilePath" : "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.product/Objects.LinkFileList"
+    },
+    "/work/.build/x86_64-unknown-linux-gnu/release/swift-version-24593BA9C3E375BF.txt" : {
+      "alwaysOutOfDate" : true,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<swift-get-version>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/usr/bin/swiftc"
+        }
+      ],
+      "outputFilePath" : "/work/.build/x86_64-unknown-linux-gnu/release/swift-version-24593BA9C3E375BF.txt"
+    }
+  }
+}

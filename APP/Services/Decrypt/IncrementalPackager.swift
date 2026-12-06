@@ -1,6 +1,7 @@
 import Foundation
 import ZIPFoundation
 
+
 enum IncrementalPackager {
     enum PackError: LocalizedError {
         case unsupportedArchive
@@ -65,17 +66,14 @@ enum IncrementalPackager {
     }
 
     static func verify(_ url: URL) -> Bool {
-        guard let (_, _, count, data) = try? readCentralDirectory(url), count > 0 else { return false }
-        guard let records = try? parseRecords(data), records.count == count else { return false }
-        guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
-        defer { try? handle.close() }
-        let size = (try? handle.seekToEnd()) ?? 0
+        guard let map = MappedFile(path: url.path) else { return false }
+        guard let (_, _, count, cdData) = try? readCentralDirectory(url), count > 0 else { return false }
+        guard let records = try? parseRecords(cdData), records.count == count else { return false }
+        let size = map.size
         for record in records {
-            guard record.localOffset >= 0, UInt64(record.localOffset) + 30 <= size else { return false }
-            guard (try? handle.seek(toOffset: UInt64(record.localOffset))) != nil,
-                  let head = try? handle.read(upToCount: 4),
-                  head.count == 4 else { return false }
-            let signature = head.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
+            guard record.localOffset >= 0, UInt64(record.localOffset) + 30 <= size,
+                  let ptr = map.pointer(at: record.localOffset) else { return false }
+            let signature = ptr.loadUnaligned(as: UInt32.self)
             guard signature == 0x0403_4B50 else { return false }
         }
         return true
@@ -238,16 +236,13 @@ enum IncrementalPackager {
     }
 
     private static func readCentralDirectory(_ url: URL) throws -> (Int64, Int64, Int, Data) {
-        let handle = try FileHandle(forReadingFrom: url)
-        defer { try? handle.close() }
-        let size = Int64(try handle.seekToEnd())
+        guard let map = MappedFile(path: url.path) else { throw PackError.unsupportedArchive }
+        let size = map.size
         guard size > 22 else { throw PackError.unsupportedArchive }
 
         let window = min(size, 1_048_576)
-        try handle.seek(toOffset: UInt64(size - window))
-        guard let tail = try handle.read(upToCount: Int(window)), tail.count == Int(window) else {
-            throw PackError.unsupportedArchive
-        }
+        let tail = map.data(offset: size - window, length: Int(window))
+        guard tail.count == Int(window) else { throw PackError.unsupportedArchive }
 
         var index = tail.count - 22
         var found: Int? = nil
@@ -270,11 +265,9 @@ enum IncrementalPackager {
             throw PackError.unsupportedArchive
         }
 
-        try handle.seek(toOffset: UInt64(cdOffset))
-        guard let data = try handle.read(upToCount: Int(cdSize)), data.count == Int(cdSize) else {
-            throw PackError.unsupportedArchive
-        }
-        return (cdOffset, cdSize, count, data)
+        let cdData = map.data(offset: cdOffset, length: Int(cdSize))
+        guard cdData.count == Int(cdSize) else { throw PackError.unsupportedArchive }
+        return (cdOffset, cdSize, count, cdData)
     }
 
     private static func parseRecords(_ data: Data) throws -> [Record] {

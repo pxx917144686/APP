@@ -1244,7 +1244,6 @@
 "widget_storage_used" = "مستخدم %d%%";
 "widget_entries_unit" = "عناصر";
 
-// Source Code Browser
 "source_browser" = "الكود المصدري";
 "source_browser_filter" = "تصفية هذا المجلد";
 "source_browser_loading" = "جارٍ التحميل…";
@@ -1262,13 +1261,11 @@
 
 "zip_err_zip32_overflow" = "يتجاوز ملف IPA حد 4GB لـ ZIP32";
 
-/* Signing panes */
 "sign_pane_unsigned" = "بانتظار التوقيع";
 "sign_pane_plugins" = "الإضافات";
 "sign_pane_actions" = "توقيع";
 "sign_pane_history" = "السجل";
 
-/* Signing app customization */
 "sign_customize_section" = "تخصيص التطبيق";
 "sign_customize_icon" = "أيقونة مخصصة";
 "sign_customize_icon_hint" = "يستبدل أيقونة الشاشة الرئيسية. PNG/JPG، تُنشأ جميع الأحجام تلقائيًا.";
@@ -1290,16 +1287,13 @@
 "sign_customize_remove_url" = "إزالة مخططات URL";
 "sign_err_customize" = "تعذّر تخصيص التطبيق: %@";
 
-/* Signing device UDID */
 "sign_device_profile_list" = "الأجهزة في الملف";
 "sign_device_profile_list_hint" = "اضغط على جهازك لتعبئته. الأجهزة غير المدرجة لا يمكنها التثبيت.";
 "sign_device_clear" = "مسح";
 "sign_device_manual_hint" = "لا يكشف iOS عن UDID الجهاز للتطبيقات. اختره من الملف أو الصقه يدويًا.";
 
-/* Signing device UDID */
 "sign_device_invalid" = "تنسيق UDID غير صالح. استخدم 8 + 16 خانة سداسية عشرية، مثال 00008110-001A2B3C4D5E6F70.";
 
-/* Update asset fallback */
 "update_asset_unavailable" = "تعذّر الحصول على رابط التنزيل. تحقق من الشبكة أو VPN وحاول مرة أخرى.";
 
 "theme_glass_frosted" = "زجاج مصنفر";
@@ -1435,3 +1429,33 @@
 "perf_diagnostics_duration" = "المدة";
 "perf_diagnostics_cpu" = "وقت المعالج";
 "perf_diagnostics_sampled" = "وقت أخذ العينات";
+
+"tf_section_testing" = "Testing";
+"tf_section_previously" = "Previously Tested";
+"tf_section_incompatible" = "Incompatible";
+"tf_builds_count_fmt" = "%lld Builds";
+"tf_expires_days_fmt" = "%lld days left";
+"tf_expires_today" = "Expires today";
+"tf_description" = "Description";
+"tf_whats_new" = "What's New";
+"tf_app_info" = "App Info";
+"tf_support_email" = "Support Email";
+"tf_privacy_policy" = "Privacy Policy";
+"tf_terms" = "Terms of Service";
+"tf_share" = "Share Link";
+"tf_compatibility" = "Compatibility";
+"tf_supported_devices" = "Supported Devices";
+"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
+"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
+"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
+
+"tf_search_prompt" = "Search TestFlight apps";
+"tf_search_empty" = "No matching apps";
+"tf_downloaded" = "Downloaded";
+"tf_copy_bundle" = "Copy Bundle ID";
+"tf_copy_appid" = "Copy App ID";
+
+
+"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+
+

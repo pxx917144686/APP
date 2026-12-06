@@ -1244,7 +1244,6 @@
 "widget_storage_used" = "ใช้ไป %d%%";
 "widget_entries_unit" = "รายการ";
 
-// Source Code Browser
 "source_browser" = "ซอร์สโค้ด";
 "source_browser_filter" = "กรองโฟลเดอร์นี้";
 "source_browser_loading" = "กำลังโหลด…";
@@ -1262,13 +1261,11 @@
 
 "zip_err_zip32_overflow" = "IPA เกินขีดจำกัด 4GB ของ ZIP32";
 
-/* Signing panes */
 "sign_pane_unsigned" = "รอลงนาม";
 "sign_pane_plugins" = "ปลั๊กอิน";
 "sign_pane_actions" = "ลงนาม";
 "sign_pane_history" = "ประวัติ";
 
-/* Signing app customization */
 "sign_customize_section" = "ปรับแต่งแอป";
 "sign_customize_icon" = "ไอคอนกำหนดเอง";
 "sign_customize_icon_hint" = "แทนที่ไอคอนหน้าจอโฮม รองรับ PNG/JPG สร้างทุกขนาดอัตโนมัติ";
@@ -1290,16 +1287,13 @@
 "sign_customize_remove_url" = "ลบ URL Scheme";
 "sign_err_customize" = "ปรับแต่งแอปไม่สำเร็จ: %@";
 
-/* Signing device UDID */
 "sign_device_profile_list" = "อุปกรณ์ในโปรไฟล์";
 "sign_device_profile_list_hint" = "แตะอุปกรณ์ของคุณเพื่อกรอก อุปกรณ์ที่ไม่อยู่ในรายการจะติดตั้งไม่ได้";
 "sign_device_clear" = "ล้าง";
 "sign_device_manual_hint" = "iOS ไม่เปิดเผย UDID ของอุปกรณ์ให้แอป เลือกจากโปรไฟล์หรือวางด้วยตนเอง";
 
-/* Signing device UDID */
 "sign_device_invalid" = "รูปแบบ UDID ไม่ถูกต้อง ใช้เลขฐานสิบหก 8 + 16 หลัก เช่น 00008110-001A2B3C4D5E6F70";
 
-/* Update asset fallback */
 "update_asset_unavailable" = "ไม่สามารถรับ URL ดาวน์โหลดได้ ตรวจสอบเครือข่ายหรือ VPN แล้วลองอีกครั้ง";
 
 "theme_glass_frosted" = "กระจกด้าน";
@@ -1435,3 +1429,33 @@
 "perf_diagnostics_duration" = "ระยะเวลา";
 "perf_diagnostics_cpu" = "เวลา CPU";
 "perf_diagnostics_sampled" = "เวลาที่สุ่มตัวอย่าง";
+
+"tf_section_testing" = "Testing";
+"tf_section_previously" = "Previously Tested";
+"tf_section_incompatible" = "Incompatible";
+"tf_builds_count_fmt" = "%lld Builds";
+"tf_expires_days_fmt" = "%lld days left";
+"tf_expires_today" = "Expires today";
+"tf_description" = "Description";
+"tf_whats_new" = "What's New";
+"tf_app_info" = "App Info";
+"tf_support_email" = "Support Email";
+"tf_privacy_policy" = "Privacy Policy";
+"tf_terms" = "Terms of Service";
+"tf_share" = "Share Link";
+"tf_compatibility" = "Compatibility";
+"tf_supported_devices" = "Supported Devices";
+"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
+"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
+"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
+
+"tf_search_prompt" = "Search TestFlight apps";
+"tf_search_empty" = "No matching apps";
+"tf_downloaded" = "Downloaded";
+"tf_copy_bundle" = "Copy Bundle ID";
+"tf_copy_appid" = "Copy App ID";
+
+
+"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+
+

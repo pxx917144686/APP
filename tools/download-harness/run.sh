@@ -1,6 +1,4 @@
 #!/bin/zsh
-# 下载器回归测试一键脚本：生成测试文件 → 起本地服务器 → 编译 harness → 跑全部场景
-# 用法: ./run.sh          （在 tools/download-harness 目录下执行）
 set -u
 cd "$(dirname "$0")"
 
@@ -38,7 +36,6 @@ sleep 0.5
 echo "==> 编译 harness"
 swiftc -O -parse-as-library -o "$TMP_DIR/testrun" harness.swift "$DL_SRC" 2>&1 | grep -E "[0-9]+:[0-9]+: error:" && fail "编译失败"
 
-# 每个阶段只跑一次，输出存日志供检查。用法: run_phase <日志名> <testrun 阶段参数>
 run_phase() {
   local name=$1
   local phase=$2
@@ -59,7 +56,6 @@ run_phase base all || overall=1
 phase_passed base || overall=1
 
 echo "==> 模拟进程被杀 → 断点续传"
-# die 阶段成功与否以退出码判定（成功才 exit(0)）
 run_phase die die || overall=1
 run_phase resume resume || overall=1
 phase_passed resume || overall=1

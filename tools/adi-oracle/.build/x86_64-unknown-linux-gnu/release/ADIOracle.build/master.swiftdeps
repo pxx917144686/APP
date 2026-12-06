@@ -1,0 +1,9 @@
+version: "Swift version 6.0.3 (swift-6.0.3-RELEASE)"
+options: "f60044d2090c0a2c9646ca06f286db88e98457585e4a24528e48a6b36b299643"
+build_start_time: [1796507220, 443431000]
+build_end_time: [1796507226, 803145000]
+inputs:
+  "/work/Sources/ADIOracle/ADILibrary.swift": !dirty [1796504609, 0]
+  "/work/Sources/ADIOracle/Corpus.swift": !dirty [1796502666, 0]
+  "/work/Sources/ADIOracle/ProvisionFlow.swift": !dirty [1796506715, 0]
+  "/work/Sources/ADIOracle/main.swift": !dirty [1796507200, 0]

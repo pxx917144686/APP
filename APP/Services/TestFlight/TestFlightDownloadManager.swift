@@ -9,16 +9,44 @@ struct TestFlightApp: Identifiable, Hashable, Codable {
     let appID: String?
     var version: String? = nil
     var iconURL: URL? = nil
+    var developerName: String? = nil
+    var buildCount: Int? = nil
+    var availability: TFAppAvailability? = nil
+    var incompatiblePlatforms: [String]? = nil
+    var iconColors: TFIconColors? = nil
+    var detail: TFAppDetail? = nil
 
-    init(bundle: String, name: String, appID: String?, version: String? = nil, iconURL: URL? = nil) {
+    init(bundle: String, name: String, appID: String?, version: String? = nil, iconURL: URL? = nil,
+         developerName: String? = nil, buildCount: Int? = nil) {
         self.bundle = bundle
         self.name = name
         self.appID = appID
         self.version = version
         self.iconURL = iconURL
+        self.developerName = developerName
+        self.buildCount = buildCount
     }
 
     var id: String { appID ?? (bundle.isEmpty ? name : bundle) }
+
+    mutating func apply(detail: TFAppDetail) {
+        self.detail = detail
+        availability = detail.availability ?? availability
+        incompatiblePlatforms = detail.incompatiblePlatforms
+        if (developerName ?? "").isEmpty, !detail.developerName.isEmpty {
+            developerName = detail.developerName
+        }
+        if iconColors == nil {
+            iconColors = detail.iconAsset?.colors
+        }
+        if (version ?? "").isEmpty, !detail.shortVersion.isEmpty {
+            version = detail.shortVersion
+        }
+        let hasIOS = detail.platformBuilds?.contains { $0.platform.lowercased().contains("ios") } ?? false
+        if !hasIOS {
+            availability = detail.availability == .previouslyTested ? .previouslyTested : .incompatible
+        }
+    }
 }
 
 private struct StoredTestFlightSession: Codable {
@@ -34,6 +62,7 @@ private struct StoredTestFlightSession: Codable {
     let baseHeaders: [String: String]
     let email: String?
     let apps: [TestFlightApp]
+    let detailSyncedAt: Date?
 }
 
 @MainActor
@@ -74,6 +103,10 @@ final class TestFlightDownloadManager: ObservableObject {
     private var tfSession: TFSession?
     private var settingsAutoAttempted = false
     private var loadingIcons: Set<String> = []
+    private var loadingDetails: Set<String> = []
+    private var lastDetailSync: Date? = nil
+
+    private static let detailRefreshInterval: TimeInterval = 24 * 3600
     private let transport = TestFlightHTTPTransport()
 
     var diagnosticsURL: URL { transport.diagnosticsURL }
@@ -187,7 +220,7 @@ final class TestFlightDownloadManager: ObservableObject {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return base
             .appendingPathComponent("TestFlight", isDirectory: true)
-            .appendingPathComponent("ipadn-session.json")
+            .appendingPathComponent("tf-session.json")
     }
 
     var outputDirectory: URL {
@@ -242,7 +275,7 @@ final class TestFlightDownloadManager: ObservableObject {
         defer { isLoggingIn = false }
 
         do {
-            transport.logStage("iPadn TestFlight sign-in start \(email)")
+            transport.logStage("TestFlight sign-in start \(email)")
             let relay = TFLogin.CodeRelay(onRequest: { [weak self] in
                 Task { @MainActor in self?.requiresCode = true }
             })
@@ -255,14 +288,14 @@ final class TestFlightDownloadManager: ObservableObject {
                     self?.transport.logStage(line)
                 }
             )
-            transport.logStage("iPadn TestFlight context ready")
+            transport.logStage("TestFlight context ready")
             let bound = regionBound(context)
             tfContext = bound
             let session = try await TFAPI.authenticate(context: bound, log: { [weak self] line in
                 self?.transport.logStage(line)
             })
             tfSession = session
-            transport.logStage("iPadn TestFlight session ready")
+            transport.logStage("TestFlight session ready")
             if let features = try? StoreSupport.features() {
                 transport.logStage("AppleAuth features: \(features)")
             }
@@ -271,9 +304,11 @@ final class TestFlightDownloadManager: ObservableObject {
             })
             apps = betaApps.map { app in
                 TestFlightApp(bundle: app.bundleID, name: app.name, appID: app.id,
-                              version: app.latestVersion, iconURL: TFIcon.cached(appID: app.id))
+                              version: app.latestVersion, iconURL: TFIcon.cached(appID: app.id),
+                              developerName: app.developerName,
+                              buildCount: app.buildCount > 0 ? app.buildCount : nil)
             }
-            transport.logStage("iPadn catalog: \(apps.count) apps")
+            transport.logStage("TestFlight catalog: \(apps.count) apps")
             imported = true
             appleIDLoggedIn = true
             accountEmail = email
@@ -289,7 +324,7 @@ final class TestFlightDownloadManager: ObservableObject {
             saveStoredSession()
         } catch {
             cancelPendingCode()
-            transport.logStage("iPadn TestFlight login failed: \(error.localizedDescription)")
+            transport.logStage("TestFlight login failed: \(error.localizedDescription)")
             self.error = String(format: "testflight_error_session".localized, error.localizedDescription)
         }
     }
@@ -511,10 +546,12 @@ final class TestFlightDownloadManager: ObservableObject {
                 })
                 let mapped = betaApps.map { app in
                     TestFlightApp(bundle: app.bundleID, name: app.name, appID: app.id,
-                                  version: app.latestVersion, iconURL: TFIcon.cached(appID: app.id))
+                                  version: app.latestVersion, iconURL: TFIcon.cached(appID: app.id),
+                                  developerName: app.developerName,
+                                  buildCount: app.buildCount > 0 ? app.buildCount : nil)
                 }
                 apps = await filteredApps(mapped, session: session)
-                transport.logStage("iPadn catalog: \(apps.count)/\(mapped.count) apps")
+                transport.logStage("TestFlight catalog: \(apps.count)/\(mapped.count) apps")
                 saveStoredSession()
                 return
             }
@@ -570,6 +607,10 @@ final class TestFlightDownloadManager: ObservableObject {
         if builds.isEmpty {
             buildError = "testflight_no_builds".localized
         }
+    }
+
+    func downloadedBuildIDs(bundle: String) -> Set<String> {
+        Set(downloadedBuilds(bundle: bundle).map(\.id))
     }
 
     private func downloadedBuilds(bundle: String) -> [TFBuild] {
@@ -628,8 +669,34 @@ final class TestFlightDownloadManager: ObservableObject {
         guard let url else { return }
         if let current = apps.firstIndex(where: { $0.id == app.id }) {
             apps[current].iconURL = url
+            if apps[current].iconColors == nil {
+                apps[current].iconColors = asset.colors
+            }
             saveStoredSession()
         }
+    }
+
+    func loadDetail(for app: TestFlightApp) async -> TFAppDetail? {
+        if let existing = apps.first(where: { $0.id == app.id })?.detail { return existing }
+        guard let session = tfSession, let appID = app.appID, !appID.isEmpty,
+              !loadingDetails.contains(app.id) else { return nil }
+        loadingDetails.insert(app.id)
+        defer { loadingDetails.remove(app.id) }
+
+        let log: @Sendable (String) -> Void = { [weak self] line in
+            self?.transport.logStage(line)
+        }
+        let detail = await TFAPI.appDetailV3(appID: appID,
+                                             fallbackName: app.name,
+                                             fallbackDeveloper: app.developerName,
+                                             isPhone: true,
+                                             session: session, log: log)
+        guard let detail else { return nil }
+        if let index = apps.firstIndex(where: { $0.id == app.id }) {
+            apps[index].apply(detail: detail)
+            saveStoredSession()
+        }
+        return detail
     }
 
     private func preloadIcons() async {
@@ -1171,11 +1238,16 @@ final class TestFlightDownloadManager: ObservableObject {
 
     private func filterUnavailableApps() async {
         guard !isValidatingCatalog, let session = tfSession else { return }
+        let hasMissingDetails = apps.contains { $0.appID != nil && $0.detail == nil }
+        if let last = lastDetailSync, !hasMissingDetails,
+           Date().timeIntervalSince(last) < Self.detailRefreshInterval {
+            return
+        }
         isValidatingCatalog = true
         defer { isValidatingCatalog = false }
         let kept = await filteredApps(apps, session: session)
-        if kept.count != apps.count {
-            transport.logStage("availability: kept \(kept.count)/\(apps.count) apps")
+        transport.logStage("availability: kept \(kept.count)/\(apps.count) apps")
+        if kept != apps {
             apps = kept
             saveStoredSession()
         }
@@ -1196,12 +1268,21 @@ final class TestFlightDownloadManager: ObservableObject {
             transport.logStage("availability: bulk detail empty, keep all \(list.count)")
             return list
         }
-        let kept = list.filter { app in
-            guard let appID = app.appID, let detail = details[appID] else { return false }
+        var enriched = list
+        var enrichedCount = 0
+        for index in enriched.indices {
+            guard let appID = enriched[index].appID, let detail = details[appID] else { continue }
+            enriched[index].apply(detail: detail)
+            enrichedCount += 1
+        }
+        transport.logStage("availability: enriched \(enrichedCount)/\(enriched.count) apps")
+        lastDetailSync = Date()
+        let kept = enriched.filter { app in
+            guard let detail = app.detail else { return true }
             let builds = detail.platformBuilds ?? []
             return builds.contains { $0.platform.lowercased().contains("ios") }
         }
-        transport.logStage("availability: \(kept.count)/\(list.count) apps have an iOS build")
+        transport.logStage("availability: \(kept.count)/\(enriched.count) apps have an iOS build")
         return kept
     }
 
@@ -1229,7 +1310,8 @@ final class TestFlightDownloadManager: ObservableObject {
             account: session.account,
             baseHeaders: session.baseHeaders,
             email: accountEmail,
-            apps: apps
+            apps: apps,
+            detailSyncedAt: lastDetailSync
         )
         do {
             let directory = storedSessionURL.deletingLastPathComponent()
@@ -1285,6 +1367,7 @@ final class TestFlightDownloadManager: ObservableObject {
         tfSession = TFSession(id: stored.sessionID, dsid: stored.sessionDsid,
                               account: stored.account, baseHeaders: stored.baseHeaders)
         apps = stored.apps
+        lastDetailSync = stored.detailSyncedAt
         normalizeIconURLs()
     }
 

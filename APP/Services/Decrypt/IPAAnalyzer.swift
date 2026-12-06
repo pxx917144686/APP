@@ -1,7 +1,5 @@
 import Foundation
 
-/// Unpacks the whole package to analyse it. Slow and heavy on disk, so it is
-/// only the fallback for archives whose directory IPAInspector cannot read.
 enum IPAAnalyzer {
 
     enum AnalysisError: LocalizedError {
@@ -62,7 +60,6 @@ enum IPAAnalyzer {
                !displayName.isEmpty {
                 details.name = displayName
             }
-            // The icon has to be read before the work directory goes away.
             if let icons = info["CFBundleIcons"] as? [String: Any],
                let primary = icons["CFBundlePrimaryIcon"] as? [String: Any],
                let files = primary["CFBundleIconFiles"] as? [String],

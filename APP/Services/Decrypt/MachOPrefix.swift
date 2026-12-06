@@ -1,22 +1,16 @@
 import Foundation
 
-/// Load-command facts read from the first bytes of a Mach-O, thin or fat.
-/// Gives the same answers as MachOInspector without needing the file on disk,
-/// so it works on an entry inside an archive.
 enum MachOPrefix {
     struct Summary: Equatable {
         var architectures: [String] = []
         var libraries: [String] = []
         var minimumOS: String?
         var isEncrypted = false
-        /// Fat binary with slices that start past the bytes that were read.
         var hasUnreadSlices = false
     }
 
     private static let magic64: UInt32 = 0xFEEDFACF
     private static let magic32: UInt32 = 0xFEEDFACE
-    // FAT_MAGIC 0xBEBAFECA and FAT_MAGIC_64 0xBFBAFECA are stored big-endian,
-    // so this is how they look to a little-endian load.
     private static let fatMagic: UInt32 = 0xCAFEBABE
     private static let fatMagic64: UInt32 = 0xCAFEBABF
     private static let maxCommands: UInt32 = 4 << 20
@@ -28,7 +22,6 @@ enum MachOPrefix {
         return magics.contains(magic) || magics.contains(magic.byteSwapped)
     }
 
-    /// Bytes that cover the header and every load command of the first slice.
     static func headerLength(in data: Data) -> Int {
         guard let magic = u32(data, 0) else { return data.count }
         switch magic {
@@ -36,7 +29,6 @@ enum MachOPrefix {
             let commands = min(u32(data, 20) ?? 0, maxCommands)
             return (magic == magic64 ? 32 : 28) + Int(commands)
         case fatMagic, fatMagic64, fatMagic.byteSwapped, fatMagic64.byteSwapped:
-            // Slices are aligned to at least 16 KB, so the first one sits well inside this window.
             return fatTablePreview
         default:
             return data.count
@@ -117,19 +109,19 @@ enum MachOPrefix {
             guard let command = u32(data, offset), let size = u32(data, offset + 4), size >= 8,
                   offset + Int(size) <= end else { break }
             switch command {
-            case 0x21, 0x2C:  // LC_ENCRYPTION_INFO, LC_ENCRYPTION_INFO_64
+            case 0x21, 0x2C:
                 if let cryptSize = u32(data, offset + 12), let cryptid = u32(data, offset + 16) {
                     summary.isEncrypted = cryptid != 0 && cryptSize > 0
                 }
-            case 0x32:  // LC_BUILD_VERSION
+            case 0x32:
                 if summary.minimumOS == nil {
                     summary.minimumOS = u32(data, offset + 12).map(versionText)
                 }
-            case 0x24, 0x25:  // LC_VERSION_MIN_MACOSX, LC_VERSION_MIN_IPHONEOS
+            case 0x24, 0x25:
                 if summary.minimumOS == nil {
                     summary.minimumOS = u32(data, offset + 8).map(versionText)
                 }
-            case 0xC, 0x80000018, 0x8000001F:  // LC_LOAD_DYLIB, LC_LOAD_WEAK_DYLIB, LC_REEXPORT_DYLIB
+            case 0xC, 0x80000018, 0x8000001F:
                 if let nameOffset = u32(data, offset + 8) {
                     let nameStart = offset + Int(nameOffset)
                     if nameStart < offset + Int(size), let name = cString(data, nameStart, offset + Int(size)) {

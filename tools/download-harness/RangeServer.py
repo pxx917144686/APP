@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""Minimal HTTP file server for testing the segmented IPA downloader.
-
-Default mode: honors Range requests (206 Partial Content) like the App Store CDN.
---no-range: ignores the Range header and always returns 200 with the full body,
-simulating a CDN without range support.
---throttle-ms=N: sleeps N ms after every 64KB chunk (per connection) to slow
-transfers down — useful for cancel / pause / resume tests.
-
-Usage: python3 RangeServer.py <port> <file> [--no-range] [--throttle-ms=N]
-"""
 import http.server
 import os
 import re
@@ -48,7 +38,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if m.group(1):
                     start = int(m.group(1))
                     end = int(m.group(2)) if m.group(2) else SIZE - 1
-                elif m.group(2):  # suffix range bytes=-N
+                elif m.group(2):
                     start = max(0, SIZE - int(m.group(2)))
                 partial = True
         end = min(end, SIZE - 1)
@@ -62,7 +52,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         import time
         if STALL:
-            # 发完响应头后扣住连接不发数据，模拟"连接存活但传输停滞"
             time.sleep(600)
             return
         with open(FILE, "rb") as f:
@@ -77,7 +66,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 remaining -= len(chunk)
                 sent += len(chunk)
                 if STALL_AFTER_BYTES and sent >= STALL_AFTER_BYTES:
-                    # 发出部分数据后扣住连接，模拟传输中途停滞（看门狗测试）
                     time.sleep(600)
                     return
                 if THROTTLE_MS:

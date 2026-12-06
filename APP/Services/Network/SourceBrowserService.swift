@@ -57,8 +57,6 @@ final class SourceBrowserService {
     static let repoWebURL = URL(string: "https://github.com/\(repoOwner)/\(repoName)")!
 
     static func fileWebURL(path: String, ref: String) -> URL {
-        // 仓库里有带空格的路径（如 "App Icon/"）。iOS 17+ 会自动补 %20，
-        // iOS 16 的解析器则返回 nil，直接解包会崩，所以这里先做百分号编码
         let encodedRef = ref.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ref
         return URL(string: "\(repoWebURL.absoluteString)/blob/\(encodedRef)/\(encodedPath(path))") ?? repoWebURL
     }

@@ -55,7 +55,7 @@ final class InstallLog: @unchecked Sendable {
 }
 
 final class LoopbackServer: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "iPadn.loopback", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "app.loopback", qos: .userInitiated)
     private let lock = NSLock()
     private var listener: NWListener?
     private var starters: [CheckedContinuation<Void, Error>] = []
@@ -134,7 +134,7 @@ final class LoopbackServer: @unchecked Sendable {
                 pending.resume(returning: value)
             }
         }
-        let probeQueue = DispatchQueue(label: "iPadn.loopback.probe", qos: .utility)
+        let probeQueue = DispatchQueue(label: "app.loopback.probe", qos: .utility)
         return await withCheckedContinuation { continuation in
             let probe = Probe(NWConnection(host: "127.0.0.1", port: endpointPort, using: .tcp), continuation)
             probe.connection.stateUpdateHandler = { state in

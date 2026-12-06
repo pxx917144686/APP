@@ -44,51 +44,6 @@
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>
-			<key>app_3d</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>app_3d20x20</string>
-					<string>app_3d29x29</string>
-					<string>app_3d40x40</string>
-					<string>app_3d60x60</string>
-					<string>app_3d76x76</string>
-					<string>app_3d83.5x83.5</string>
-					<string>app_3d1024x1024</string>
-				</array>
-				<key>UIPrerenderedIcon</key>
-				<true/>
-			</dict>
-			<key>kana_love_3d</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>kana_love_3d20x20</string>
-					<string>kana_love_3d29x29</string>
-					<string>kana_love_3d40x40</string>
-					<string>kana_love_3d60x60</string>
-					<string>kana_love_3d76x76</string>
-					<string>kana_love_3d83.5x83.5</string>
-					<string>kana_love_3d1024x1024</string>
-				</array>
-				<key>UIPrerenderedIcon</key>
-				<true/>
-			</dict>
-			<key>kana_peek_3d</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>kana_peek_3d20x20</string>
-					<string>kana_peek_3d29x29</string>
-					<string>kana_peek_3d40x40</string>
-					<string>kana_peek_3d60x60</string>
-					<string>kana_peek_3d76x76</string>
-					<string>kana_peek_3d83.5x83.5</string>
-					<string>kana_peek_3d1024x1024</string>
-				</array>
-				<key>UIPrerenderedIcon</key>
-				<true/>
-			</dict>
 		</dict>
 		<key>CFBundlePrimaryIcon</key>
 		<dict>

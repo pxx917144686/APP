@@ -2,12 +2,10 @@ import ImageIO
 import SwiftUI
 import UIKit
 
-/// Decodes the icon off the main actor, and only once per distinct image.
 private final class IconDecoder: @unchecked Sendable {
     private var source: Data?
     private var image: UIImage?
 
-    /// Only ever called from the inspection task, one report at a time.
     func image(for data: Data?) -> UIImage? {
         guard let data else { return nil }
         if data != source {
@@ -31,7 +29,6 @@ private final class IconDecoder: @unchecked Sendable {
     }
 }
 
-/// Runs the inspection off the main actor and keeps the latest report.
 @MainActor
 private final class IPADetailsModel: ObservableObject {
     enum Phase: Equatable {
@@ -58,7 +55,6 @@ private final class IPADetailsModel: ObservableObject {
         phase = .loading
         let decoder = IconDecoder()
         task = Task.detached(priority: .userInitiated) { [weak self] in
-            // 绑定成不可变强引用：弱引用变量再被并发执行的闭包捕获，在 Swift 6 下是编译错误
             guard let self else { return }
             do {
                 try await IPAInspector.inspect(url: url) { report in
@@ -103,7 +99,6 @@ private final class IPADetailsModel: ObservableObject {
 struct IPADetailsView: View {
     let ipaURL: URL
     let appName: String
-    /// Store artwork, shown when the package itself carries no usable icon.
     var storeIconURL: URL? = nil
 
     @Environment(\.dismiss) private var dismiss

@@ -1,0 +1,39 @@
+{
+  "" : {
+    "diagnostics" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADIOracle-primary.dia",
+    "emit-module-dependencies" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADIOracle-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADIOracle-primary-emit-module.dia",
+    "pch" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADIOracle-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADIOracle-primary.swiftdeps"
+  },
+  "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/Sources/ADIOracle/ADILibrary.swift" : {
+    "const-values" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADILibrary.swiftconstvalues",
+    "dependencies" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADILibrary.d",
+    "diagnostics" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADILibrary.dia",
+    "index-unit-output-path" : "/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADILibrary.o",
+    "llvm-bc" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADILibrary.bc",
+    "object" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADILibrary.o",
+    "swift-dependencies" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADILibrary.swiftdeps",
+    "swiftmodule" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/ADILibrary~partial.swiftmodule"
+  },
+  "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/Sources/ADIOracle/Corpus.swift" : {
+    "const-values" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/Corpus.swiftconstvalues",
+    "dependencies" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/Corpus.d",
+    "diagnostics" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/Corpus.dia",
+    "index-unit-output-path" : "/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/Corpus.o",
+    "llvm-bc" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/Corpus.bc",
+    "object" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/Corpus.o",
+    "swift-dependencies" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/Corpus.swiftdeps",
+    "swiftmodule" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/Corpus~partial.swiftmodule"
+  },
+  "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/Sources/ADIOracle/main.swift" : {
+    "const-values" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/main.swiftconstvalues",
+    "dependencies" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/main.d",
+    "diagnostics" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/main.dia",
+    "index-unit-output-path" : "/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/main.o",
+    "llvm-bc" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/main.bc",
+    "object" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/main.o",
+    "swift-dependencies" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/main.swiftdeps",
+    "swiftmodule" : "/Users/pxx917144686/Documents/案例/APP/tools/adi-oracle/.build/out/Intermediates.noindex/adi-oracle.build/Debug/ADIOracle-p.build/Objects-normal/arm64/main~partial.swiftmodule"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "entries" : [
+    {
+      "errorCode" : -45061,
+      "errorName" : "DEVICE_NOT_PROVISIONED",
+      "function" : "ADIGetLoginCode",
+      "inputs" : {
+        "dsid" : "1234567890"
+      },
+      "outputs" : {
+
+      },
+      "recordedAt" : "2026-12-05T21:04:07Z",
+      "seed" : 42
+    },
+    {
+      "errorCode" : -45061,
+      "errorName" : "DEVICE_NOT_PROVISIONED",
+      "function" : "ADIOTPRequest",
+      "inputs" : {
+        "dsid" : "1234567890"
+      },
+      "outputs" : {
+        "mid" : "",
+        "otp" : ""
+      },
+      "recordedAt" : "2026-12-05T21:04:07Z",
+      "seed" : 42
+    },
+    {
+      "errorCode" : -45031,
+      "errorName" : "UNKNOWN(-45031)",
+      "function" : "ADIProvisioningStart",
+      "inputs" : {
+        "dsid" : "1234567890",
+        "spim" : "95035294f2065da4d5aebfbee6b7dcf2751d0760e899d5915011351f0743755e9dde55431141408422398c1133caaad76eef4108245b354b01bab0ba168646aa"
+      },
+      "outputs" : {
+        "cpim" : "",
+        "session" : "0"
+      },
+      "recordedAt" : "2026-12-05T21:04:07Z",
+      "seed" : 42
+    }
+  ],
+  "libraryPath" : "\/work\/oracle-libs-patched\/libstoreservicescore.so",
+  "platform" : "linux-arm64",
+  "recordedAt" : "2026-12-05T21:04:07Z"
+}

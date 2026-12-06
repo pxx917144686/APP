@@ -1,6 +1,5 @@
 import Foundation
 
-// 替身：IPAInspector 链接到的、但宿主上不便编译的应用内代码。
 extension String {
     var localized: String { self }
 }
@@ -96,7 +95,6 @@ struct InspectorTest {
         let fixtures = URL(fileURLWithPath: arguments[1], isDirectory: true)
 
         await testMain(fixtures, table)
-        // 取消测试会取消"当前任务"，所以放进独立任务里跑，免得连带取消后面的用例。
         await Task { await testCutShort(fixtures) }.value
         await testResumed(fixtures)
         await testNoMinimumOS(fixtures, table)
@@ -226,7 +224,6 @@ struct InspectorTest {
         check((run.error as? IPAInspector.InspectionError) == .noPayload, "nopayload: rejected (\(String(describing: run.error)))")
     }
 
-    /// 只读摘要，用来看真实包的耗时和结果。
     static func summarize(_ url: URL) async {
         let run = await collect(url)
         guard let last = run.reports.last else {

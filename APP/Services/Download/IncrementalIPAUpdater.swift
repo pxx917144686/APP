@@ -228,6 +228,9 @@ final class IncrementalIPAUpdater {
                 throw UpdateError.verifyFailed
             }
         }
+        if let (hex, size) = try? FileHash.sha256(file: targetURL) {
+            NSLog("[IncrementalUpdater] reassembled sha256=%@ (%lldB)", hex, size)
+        }
         progress(1)
     }
 

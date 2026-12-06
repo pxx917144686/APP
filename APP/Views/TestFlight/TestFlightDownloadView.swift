@@ -598,6 +598,7 @@ private struct TestFlightBuildsSheet: View {
     var onDownloadStarted: (() -> Void)? = nil
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.dismiss) private var dismiss
+    @State private var downloadedBuildIDs: Set<String> = []
 
     var body: some View {
         NavigationStack {
@@ -628,7 +629,9 @@ private struct TestFlightBuildsSheet: View {
                 }
             }
             .task {
+                downloadedBuildIDs = manager.downloadedBuildIDs(bundle: app.bundle)
                 await manager.loadBuilds(for: app)
+                downloadedBuildIDs = manager.downloadedBuildIDs(bundle: app.bundle)
             }
         }
     }
@@ -655,6 +658,12 @@ private struct TestFlightBuildsSheet: View {
                 Text(app.name)
                     .font(.app(size: 18, weight: .semibold))
                     .lineLimit(1)
+                if let developer = app.developerName, !developer.isEmpty {
+                    Text(developer)
+                        .font(.app(size: 11))
+                        .foregroundStyle(themeManager.textSecondary)
+                        .lineLimit(1)
+                }
                 Text(app.bundle.isEmpty ? (app.appID ?? "") : app.bundle)
                     .font(.system(size: 10, design: .monospaced))
                     .foregroundStyle(themeManager.textSecondary)
@@ -684,12 +693,12 @@ private struct TestFlightBuildsSheet: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "info.circle")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(themeManager.textSecondary)
+                .foregroundStyle(.red)
                 .padding(.top, 1)
 
             Text("testflight_history_limit".localized)
                 .font(.app(size: 11))
-                .foregroundStyle(themeManager.textSecondary)
+                .foregroundStyle(.red)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 0)
@@ -747,6 +756,21 @@ private struct TestFlightBuildsSheet: View {
                         .padding(.vertical, 2)
                         .background(Capsule().fill(Color.secondary.opacity(0.14)))
                         .foregroundStyle(themeManager.textSecondary)
+                } else if let days = build.daysRemaining {
+                    Text(days <= 0 ? "tf_expires_today".localized : String(format: "tf_expires_days_fmt".localized, days))
+                        .font(.app(size: 9, weight: .semibold))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill((days <= 7 ? Color.orange : Color.green).opacity(0.14)))
+                        .foregroundStyle(days <= 7 ? Color.orange : Color.green)
+                }
+                if downloadedBuildIDs.contains(build.id) {
+                    Text("tf_downloaded".localized)
+                        .font(.app(size: 9, weight: .semibold))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(themeManager.accentColor.opacity(0.14)))
+                        .foregroundStyle(themeManager.accentColor)
                 }
 
                 Spacer(minLength: 6)
@@ -779,6 +803,10 @@ private struct TestFlightBuildsSheet: View {
                 if let date = build.releaseDate {
                     Text("·")
                     Text(date, style: .relative)
+                }
+                if let size = build.fileSizeBytes {
+                    Text("·")
+                    Text(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))
                 }
             }
             .font(.system(size: 10, weight: .medium, design: .monospaced))
@@ -970,5 +998,20 @@ private struct TestFlightAccountsSheet: View {
                 }
             }
         }
+    }
+}
+
+private extension TFBuild {
+    var expirationDate: Date? {
+        guard let expirationISO else { return nil }
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.date(from: expirationISO) ?? ISO8601DateFormatter().date(from: expirationISO)
+    }
+
+    var daysRemaining: Int? {
+        guard let date = expirationDate, date > Date() else { return nil }
+        let days = Calendar.current.dateComponents([.day], from: Date(), to: date).day ?? 0
+        return max(0, days + 1)
     }
 }

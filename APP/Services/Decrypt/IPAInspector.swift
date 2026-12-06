@@ -55,7 +55,6 @@ struct IPADetails {
         let deviceCount: Int
         let entitlements: [Entitlement]
 
-        /// A profile is a CMS envelope with the plist XML inside.
         static func parse(_ data: Data) -> ProvisioningProfile? {
             guard let start = data.range(of: Data("<?xml".utf8)),
                   let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex) else {
@@ -114,7 +113,6 @@ struct IPADetails {
 
     static let iconByteLimit = 8 * 1024 * 1024
 
-    /// Location of the app bundle inside the archive, e.g. "Payload/Foo.app/".
     var appPath = ""
     var executablePath: String?
 
@@ -130,9 +128,7 @@ struct IPADetails {
     var encryptedCount = 0
     var totalSize: Int64 = 0
     var fileCount = 0
-    /// Size of the .ipa on disk.
     var ipaSize: Int64 = 0
-    /// Files whose header has been checked, out of ``scanTotal``.
     var scannedFiles = 0
     var scanTotal = 0
 
@@ -187,21 +183,15 @@ struct IPADetails {
     }
 }
 
-/// Reads an IPA straight out of its zip directory, pulling single entries on
-/// demand. Nothing is unpacked, so a multi-gigabyte package costs a handful of
-/// small reads instead of a full extract.
 enum IPAInspector {
     enum InspectionError: Error {
         case noPayload
     }
 
     private static let cache = LRUCache<String, IPADetails>(capacity: 12)
-    /// Fat slices that start past the preview are only read for binaries up to this size.
     private static let fatReadLimit = 64 * 1024 * 1024
     private static let headerBytes = 32
 
-    /// Reports once the directory and metadata are in, then again as the
-    /// Mach-O headers are read. Cancellation takes effect between files.
     static func inspect(url: URL, onReport: @escaping @Sendable (IPADetails) async -> Void) async throws {
         let key = cacheKey(for: url)
         if let key, let cached = cache.get(key), !cached.isScanning {
@@ -210,7 +200,6 @@ enum IPAInspector {
         }
 
         guard let reader = ZipReader(url: url) else {
-            // Directory unreadable here; a full unpack may still get through.
             var report = try IPAAnalyzer.analyze(ipaURL: url)
             report.ipaSize = fileSize(of: url)
             if let key { cache.put(report, forKey: key) }
@@ -234,7 +223,6 @@ enum IPAInspector {
         await onReport(report)
     }
 
-    /// Everything the archive directory and the small metadata entries can tell.
     static func quick(reader: ZipReader) throws -> IPADetails {
         guard let infoEntry = reader.entries.first(where: { isAppInfo($0.filename) }),
               let infoData = reader.data(for: infoEntry),
@@ -297,8 +285,6 @@ enum IPAInspector {
         }
     }
 
-    /// Reads the header of every file that could be a Mach-O. The main
-    /// executable goes first so its architecture and libraries show up at once.
     private static func deepen(
         _ base: IPADetails,
         reader: ZipReader,
@@ -354,7 +340,6 @@ enum IPAInspector {
         return details
     }
 
-    /// Largest icon PNG Info.plist points at, read straight from the archive.
     private static func icon(reader: ZipReader, appPath: String, info: [String: Any]) -> Data? {
         var names: [String] = []
         if let file = info["CFBundleIconFile"] as? String { names.append(file) }
@@ -391,7 +376,6 @@ enum IPAInspector {
         Int64((try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
     }
 
-    /// The report is only reused while the file keeps its size and date.
     private static func cacheKey(for url: URL) -> String? {
         guard let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]),
               let size = values.fileSize else { return nil }

@@ -678,7 +678,7 @@ struct SearchView: SwiftUI.View {
     }
 
     nonisolated func fetchProIDHistory(trackId: Int) async -> [ProIDHistoryVersion] {
-        let list = await IPadnVersionSources.fetch(appID: String(trackId))
+        let list = await VersionSources.fetch(appID: String(trackId))
         return list.map { ProIDHistoryVersion(version: $0.version, versionId: $0.versionId, releaseDate: $0.releaseDate) }
     }
     func fetchLegacyApps(term: String, exclude: Set<String>) async -> [iTunesSearchResult] {

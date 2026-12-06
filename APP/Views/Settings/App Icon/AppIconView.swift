@@ -55,10 +55,7 @@ extension AppIconView {
 		let iconInfo: [(key: String?, displayNameKey: String, authorKey: String, suffix: String)] = [
 			(nil, "icon_default", "icon_author", ""),
 			("kana_love", "icon_love", "icon_author", ""),
-			("kana_peek", "icon_peek", "icon_author", ""),
-			("app_3d", "icon_default", "icon_author", " 3D"),
-			("kana_love_3d", "icon_love", "icon_author", " 3D"),
-			("kana_peek_3d", "icon_peek", "icon_author", " 3D")
+			("kana_peek", "icon_peek", "icon_author", "")
 		]
 
 		return iconInfo.map { info in

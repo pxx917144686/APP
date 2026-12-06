@@ -54,7 +54,13 @@ func plistString(_ value: Any?) -> String {
     }
 }
 
-struct HTTPStatusError: Error { let code: Int }
+struct HTTPStatusError: Error, LocalizedError {
+    let code: Int
+
+    var errorDescription: String? {
+        "dl_err_http_status".localized(code)
+    }
+}
 
 struct StoreProofRecord: Codable {
     var identifier: String
@@ -63,7 +69,7 @@ struct StoreProofRecord: Codable {
 }
 
 enum StoreProofStore {
-    private static let key = "ipadn.storeProofRecords"
+    private static let key = "app.storeProofRecords"
     static func load() -> [String: StoreProofRecord] {
         guard let data = UserDefaults.standard.data(forKey: key),
               let value = try? JSONDecoder().decode([String: StoreProofRecord].self, from: data) else {
@@ -78,7 +84,7 @@ enum StoreProofStore {
     }
 }
 
-enum IPadnLogin {
+enum AppleLogin {
     static func body(email: String, password: String, code: String, guid: String) throws -> Data {
         try HTTPClient.encodePlist([
             "appleId": email,

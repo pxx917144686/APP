@@ -1244,7 +1244,6 @@
 "widget_storage_used" = "Занято %d%%";
 "widget_entries_unit" = "записей";
 
-// Source Code Browser
 "source_browser" = "Исходный код";
 "source_browser_filter" = "Фильтр по этой папке";
 "source_browser_loading" = "Загрузка…";
@@ -1262,13 +1261,11 @@
 
 "zip_err_zip32_overflow" = "IPA превышает лимит ZIP32 в 4 ГБ";
 
-/* Signing panes */
 "sign_pane_unsigned" = "Ожидает";
 "sign_pane_plugins" = "Плагины";
 "sign_pane_actions" = "Подписать";
 "sign_pane_history" = "История";
 
-/* Signing app customization */
 "sign_customize_section" = "Настройка приложения";
 "sign_customize_icon" = "Своя иконка";
 "sign_customize_icon_hint" = "Заменяет иконку на домашнем экране. PNG/JPG, все размеры создаются автоматически.";
@@ -1290,16 +1287,13 @@
 "sign_customize_remove_url" = "Удалить схемы URL";
 "sign_err_customize" = "Не удалось настроить приложение: %@";
 
-/* Signing device UDID */
 "sign_device_profile_list" = "Устройства в профиле";
 "sign_device_profile_list_hint" = "Нажмите на своё устройство, чтобы подставить UDID. Устройства не из списка установить не смогут.";
 "sign_device_clear" = "Очистить";
 "sign_device_manual_hint" = "iOS не передаёт UDID устройства приложениям. Выберите его из профиля или вставьте вручную.";
 
-/* Signing device UDID */
 "sign_device_invalid" = "Неверный формат UDID. Нужно 8 + 16 шестнадцатеричных знаков, например 00008110-001A2B3C4D5E6F70.";
 
-/* Update asset fallback */
 "update_asset_unavailable" = "Не удалось получить ссылку для скачивания. Проверьте сеть или VPN и повторите попытку.";
 
 "theme_glass_frosted" = "Матовое стекло";
@@ -1435,3 +1429,33 @@
 "perf_diagnostics_duration" = "Длительность";
 "perf_diagnostics_cpu" = "Время ЦП";
 "perf_diagnostics_sampled" = "Время выборки";
+
+"tf_section_testing" = "Testing";
+"tf_section_previously" = "Previously Tested";
+"tf_section_incompatible" = "Incompatible";
+"tf_builds_count_fmt" = "%lld Builds";
+"tf_expires_days_fmt" = "%lld days left";
+"tf_expires_today" = "Expires today";
+"tf_description" = "Description";
+"tf_whats_new" = "What's New";
+"tf_app_info" = "App Info";
+"tf_support_email" = "Support Email";
+"tf_privacy_policy" = "Privacy Policy";
+"tf_terms" = "Terms of Service";
+"tf_share" = "Share Link";
+"tf_compatibility" = "Compatibility";
+"tf_supported_devices" = "Supported Devices";
+"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
+"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
+"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
+
+"tf_search_prompt" = "Search TestFlight apps";
+"tf_search_empty" = "No matching apps";
+"tf_downloaded" = "Downloaded";
+"tf_copy_bundle" = "Copy Bundle ID";
+"tf_copy_appid" = "Copy App ID";
+
+
+"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+
+

@@ -1243,7 +1243,6 @@
 "widget_storage_used" = "사용함 %d%%";
 "widget_entries_unit" = "항목";
 
-// Source Code Browser
 "source_browser" = "소스 코드";
 "source_browser_filter" = "이 폴더 필터링";
 "source_browser_loading" = "불러오는 중…";
@@ -1261,13 +1260,11 @@
 
 "zip_err_zip32_overflow" = "IPA가 4GB ZIP32 한도를 초과합니다";
 
-/* Signing panes */
 "sign_pane_unsigned" = "서명 대기";
 "sign_pane_plugins" = "플러그인";
 "sign_pane_actions" = "서명 작업";
 "sign_pane_history" = "서명 기록";
 
-/* Signing app customization */
 "sign_customize_section" = "앱 사용자화";
 "sign_customize_icon" = "사용자 아이콘";
 "sign_customize_icon_hint" = "홈 화면 아이콘을 교체합니다. PNG/JPG 지원, 모든 크기를 자동 생성합니다.";
@@ -1289,16 +1286,13 @@
 "sign_customize_remove_url" = "URL 스킴 제거";
 "sign_err_customize" = "앱을 사용자화하지 못했습니다: %@";
 
-/* Signing device UDID */
 "sign_device_profile_list" = "프로파일의 기기";
 "sign_device_profile_list_hint" = "현재 기기를 탭하여 입력하세요. 목록에 없는 기기에는 설치할 수 없습니다.";
 "sign_device_clear" = "지우기";
 "sign_device_manual_hint" = "iOS는 앱에 기기 UDID를 제공하지 않습니다. 프로파일에서 선택하거나 직접 붙여넣으세요.";
 
-/* Signing device UDID */
 "sign_device_invalid" = "UDID 형식이 올바르지 않습니다. 8자리 + 16자리 16진수(예: 00008110-001A2B3C4D5E6F70)를 사용하세요.";
 
-/* Update asset fallback */
 "update_asset_unavailable" = "다운로드 주소를 가져오지 못했습니다. 네트워크 또는 VPN을 확인한 후 다시 시도하세요.";
 
 "theme_glass_frosted" = "서리 유리";
@@ -1432,3 +1426,33 @@
 "perf_diagnostics_duration" = "지속 시간";
 "perf_diagnostics_cpu" = "CPU 시간";
 "perf_diagnostics_sampled" = "샘플링 시간";
+
+"tf_section_testing" = "Testing";
+"tf_section_previously" = "Previously Tested";
+"tf_section_incompatible" = "Incompatible";
+"tf_builds_count_fmt" = "%lld Builds";
+"tf_expires_days_fmt" = "%lld days left";
+"tf_expires_today" = "Expires today";
+"tf_description" = "Description";
+"tf_whats_new" = "What's New";
+"tf_app_info" = "App Info";
+"tf_support_email" = "Support Email";
+"tf_privacy_policy" = "Privacy Policy";
+"tf_terms" = "Terms of Service";
+"tf_share" = "Share Link";
+"tf_compatibility" = "Compatibility";
+"tf_supported_devices" = "Supported Devices";
+"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
+"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
+"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
+
+"tf_search_prompt" = "Search TestFlight apps";
+"tf_search_empty" = "No matching apps";
+"tf_downloaded" = "Downloaded";
+"tf_copy_bundle" = "Copy Bundle ID";
+"tf_copy_appid" = "Copy App ID";
+
+
+"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+
+

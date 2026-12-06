@@ -1,0 +1,66 @@
+client:
+  name: basic
+  file-system: device-agnostic
+tools: {}
+targets:
+  "ADIOracle-x86_64-unknown-linux-gnu-release.exe": ["<ADIOracle-x86_64-unknown-linux-gnu-release.exe>"]
+  "ADIOracle-x86_64-unknown-linux-gnu-release.module": ["<ADIOracle-x86_64-unknown-linux-gnu-release.module>"]
+  "PackageStructure": ["<PackageStructure>"]
+  "main": ["<ADIOracle-x86_64-unknown-linux-gnu-release.exe>","<ADIOracle-x86_64-unknown-linux-gnu-release.module>"]
+  "test": ["<ADIOracle-x86_64-unknown-linux-gnu-release.exe>","<ADIOracle-x86_64-unknown-linux-gnu-release.module>"]
+default: "main"
+nodes:
+  "/work/Sources/ADIOracle/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+commands:
+  "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/work/Sources/ADIOracle/ADILibrary.swift","/work/Sources/ADIOracle/Corpus.swift","/work/Sources/ADIOracle/ProvisionFlow.swift","/work/Sources/ADIOracle/main.swift"]
+    outputs: ["/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/sources"]
+    description: "Write auxiliary file /work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/sources"
+
+  "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.product/Objects.LinkFileList":
+    tool: write-auxiliary-file
+    inputs: ["<link-file-list>","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ADILibrary.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/Corpus.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ProvisionFlow.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/main.swift.o"]
+    outputs: ["/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.product/Objects.LinkFileList"]
+    description: "Write auxiliary file /work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.product/Objects.LinkFileList"
+
+  "/work/.build/x86_64-unknown-linux-gnu/release/swift-version-24593BA9C3E375BF.txt":
+    tool: write-auxiliary-file
+    inputs: ["<swift-get-version>","/usr/bin/swiftc"]
+    outputs: ["/work/.build/x86_64-unknown-linux-gnu/release/swift-version-24593BA9C3E375BF.txt"]
+    always-out-of-date: "true"
+    description: "Write auxiliary file /work/.build/x86_64-unknown-linux-gnu/release/swift-version-24593BA9C3E375BF.txt"
+
+  "<ADIOracle-x86_64-unknown-linux-gnu-release.exe>":
+    tool: phony
+    inputs: ["/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle"]
+    outputs: ["<ADIOracle-x86_64-unknown-linux-gnu-release.exe>"]
+
+  "<ADIOracle-x86_64-unknown-linux-gnu-release.module>":
+    tool: phony
+    inputs: ["/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ADILibrary.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/Corpus.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ProvisionFlow.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/main.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/Modules/ADIOracle.swiftmodule"]
+    outputs: ["<ADIOracle-x86_64-unknown-linux-gnu-release.module>"]
+
+  "C.ADIOracle-x86_64-unknown-linux-gnu-release.exe":
+    tool: shell
+    inputs: ["/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ADILibrary.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/Corpus.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ProvisionFlow.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/main.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.product/Objects.LinkFileList"]
+    outputs: ["/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle"]
+    description: "Linking ./.build/x86_64-unknown-linux-gnu/release/ADIOracle"
+    args: ["/usr/bin/swiftc","-L","/work/.build/x86_64-unknown-linux-gnu/release","-o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle","-module-name","ADIOracle","-emit-executable","-Xlinker","--gc-sections","-Xlinker","--defsym","-Xlinker","main=ADIOracle_main","-Xlinker","-rpath=$ORIGIN","@/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.product/Objects.LinkFileList","-target","x86_64-unknown-linux-gnu","-g"]
+
+  "C.ADIOracle-x86_64-unknown-linux-gnu-release.module":
+    tool: shell
+    inputs: ["/work/Sources/ADIOracle/ADILibrary.swift","/work/Sources/ADIOracle/Corpus.swift","/work/Sources/ADIOracle/ProvisionFlow.swift","/work/Sources/ADIOracle/main.swift","/work/.build/x86_64-unknown-linux-gnu/release/swift-version-24593BA9C3E375BF.txt","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/sources"]
+    outputs: ["/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ADILibrary.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/Corpus.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ProvisionFlow.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/main.swift.o","/work/.build/x86_64-unknown-linux-gnu/release/Modules/ADIOracle.swiftmodule"]
+    description: "Compiling Swift Module 'ADIOracle' (4 sources)"
+    args: ["/usr/bin/swiftc","-module-name","ADIOracle","-emit-dependencies","-emit-module","-emit-module-path","/work/.build/x86_64-unknown-linux-gnu/release/Modules/ADIOracle.swiftmodule","-output-file-map","/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/output-file-map.json","-whole-module-optimization","-num-threads","3","-c","@/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/sources","-I","/work/.build/x86_64-unknown-linux-gnu/release/Modules","-target","x86_64-unknown-linux-gnu","-O","-j2","-DSWIFT_PACKAGE","-module-cache-path","/work/.build/x86_64-unknown-linux-gnu/release/ModuleCache","-parseable-output","-Xfrontend","-entry-point-function-name","-Xfrontend","ADIOracle_main","-swift-version","5","-g","-Xcc","-fPIC","-Xcc","-g","-package-name","work","-Xcc","-fno-omit-frame-pointer"]
+
+  "PackageStructure":
+    tool: package-structure-tool
+    inputs: ["/work/Sources/ADIOracle/","/work/Package.swift","/work/Package.resolved"]
+    outputs: ["<PackageStructure>"]
+    description: "Planning build"
+    allow-missing-inputs: true
+

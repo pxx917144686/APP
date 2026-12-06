@@ -52,6 +52,6 @@ struct KeychainStore: Sendable {
 }
 
 enum KeychainService {
-    static let secureStore = KeychainStore(service: "ipadn.securestore")
+    static let secureStore = KeychainStore(service: "app.securestore")
     static let signing = KeychainStore(service: "com.pxx917144686.App.signing")
 }

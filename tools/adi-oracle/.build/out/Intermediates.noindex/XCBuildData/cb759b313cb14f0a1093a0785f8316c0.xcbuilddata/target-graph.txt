@@ -1,0 +1,4 @@
+Target dependency graph (2 targets)
+Target 'AllExcludingTests' in project 'Aggregate'
+➜ Explicit dependency on target 'ADIOracle-product' in project 'adi-oracle'
+Target 'ADIOracle-product' in project 'adi-oracle' (no dependencies)

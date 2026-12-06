@@ -1,4 +1,4 @@
-﻿"tab_settings" = "設定";
+﻿﻿﻿"tab_settings" = "設定";
 "tab_downloads" = "下載";
 "tab_search" = "搜尋";
 
@@ -1254,7 +1254,6 @@
 "widget_storage_used" = "已用 %d%%";
 "widget_entries_unit" = "項";
 
-// Source Code Browser
 "source_browser" = "原始碼";
 "source_browser_filter" = "篩選目前資料夾";
 "source_browser_loading" = "載入中…";
@@ -1272,13 +1271,11 @@
 
 "zip_err_zip32_overflow" = "IPA 超出 4GB ZIP32 上限";
 
-/* Signing panes */
 "sign_pane_unsigned" = "待簽名";
 "sign_pane_plugins" = "外掛庫";
 "sign_pane_actions" = "簽名操作";
 "sign_pane_history" = "簽名歷史";
 
-/* Signing app customization */
 "sign_customize_section" = "應用客製";
 "sign_customize_icon" = "自訂圖示";
 "sign_customize_icon_hint" = "取代主畫面圖示，支援 PNG/JPG，自動產生所需尺寸。";
@@ -1300,16 +1297,13 @@
 "sign_customize_remove_url" = "移除 URL Scheme";
 "sign_err_customize" = "客製應用程式失敗：%@";
 
-/* Signing device UDID */
 "sign_device_profile_list" = "描述文件中的裝置";
 "sign_device_profile_list_hint" = "點選目前裝置即可填入；不在列表中的裝置無法安裝。";
 "sign_device_clear" = "清除";
 "sign_device_manual_hint" = "iOS 不向 App 揭露裝置 UDID，可從描述文件選擇或手動貼上。";
 
-/* Signing device UDID */
 "sign_device_invalid" = "UDID 格式不正確，應為 8 位 + 16 位十六進位，例如 00008110-001A2B3C4D5E6F70。";
 
-/* Update asset fallback */
 "update_asset_unavailable" = "無法取得下載位址，請檢查網路或 VPN 後重試。";
 
 "theme_glass_frosted" = "毛玻璃";
@@ -1443,3 +1437,33 @@
 "perf_diagnostics_duration" = "卡頓時長";
 "perf_diagnostics_cpu" = "CPU 時間";
 "perf_diagnostics_sampled" = "取樣時間";
+
+"tf_section_testing" = "正在測試";
+"tf_section_previously" = "以往測試";
+"tf_section_incompatible" = "平台不相容";
+"tf_builds_count_fmt" = "%lld 個構建";
+"tf_expires_days_fmt" = "剩 %lld 天";
+"tf_expires_today" = "今天到期";
+"tf_description" = "描述";
+"tf_whats_new" = "更新內容";
+"tf_app_info" = "應用資訊";
+"tf_support_email" = "支援信箱";
+"tf_privacy_policy" = "隱私政策";
+"tf_terms" = "服務條款";
+"tf_share" = "分享連結";
+"tf_compatibility" = "相容性";
+"tf_supported_devices" = "支援裝置";
+"tf_incompatible_hint" = "該帳號下此應用程式沒有與 iOS 相容的建置。";
+"tf_previously_hint" = "目前沒有可用建置，歷史建置僅在測試有效期內可見。";
+"tf_detail_unavailable" = "無法載入應用程式詳情，下拉可重試。";
+
+"tf_search_prompt" = "搜尋 TestFlight 應用程式";
+"tf_search_empty" = "沒有符合的應用程式";
+"tf_downloaded" = "已下載";
+"tf_copy_bundle" = "複製 Bundle ID";
+"tf_copy_appid" = "複製 App ID";
+
+
+"dl_err_http_status" = "網路錯誤：伺服器回傳 HTTP %ld。若持續出現，請登出並重新登入 Apple ID。";
+
+

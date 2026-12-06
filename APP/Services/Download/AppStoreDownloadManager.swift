@@ -130,8 +130,6 @@ class IPAProcessor: @unchecked Sendable {
     }
 
     nonisolated private func generateSinfFiles(sinfs: [Any]) -> [Data] {
-        // 没有可用 sinf 时不写占位文件：伪造的 .sinf 会让安装流程误判“已有 sinf”，
-        // 从而跳过 ensureSinf 修复
         return sinfs.compactMap { sinf -> Data? in
             if let sinfInfo = sinf as? DownloadSinfInfo {
                 return Data(base64Encoded: sinfInfo.sinf)
@@ -824,7 +822,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
     }
 
     private func handleSegmentedProgress(downloadId: String, bytesDownloaded: Int64, totalBytes: Int64, activeConnections: Int) {
-        // 回调线程与主线程（resumeDownload / cleanupDownload）会同时访问同一批字典，必须加锁
         let captured = locked {
             buildProgressUpdate(
                 downloadId: downloadId,

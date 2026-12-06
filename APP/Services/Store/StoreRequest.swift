@@ -8,20 +8,12 @@ final class AuthCookieCache {
     func get(dsid: String) -> [String] { lock.lock(); defer { lock.unlock() }; return storage[dsid] ?? [] }
 
     static func persistedCookie(for dsid: String) -> String? {
-        let key = "ipadn_cookie_\(dsid)"
-        if let value = SecureKeyValueStore.value(forKey: key) { return value }
-        if let legacy = UserDefaults.standard.string(forKey: key) {
-            SecureKeyValueStore.setValue(legacy, forKey: key)
-            UserDefaults.standard.removeObject(forKey: key)
-            return legacy
-        }
-        return nil
+        SecureKeyValueStore.value(forKey: "appstore_cookie_\(dsid)")
     }
 
     static func persistCookie(_ cookie: String, for dsid: String) {
         guard !cookie.isEmpty else { return }
-        SecureKeyValueStore.setValue(cookie, forKey: "ipadn_cookie_\(dsid)")
-        UserDefaults.standard.removeObject(forKey: "ipadn_cookie_\(dsid)")
+        SecureKeyValueStore.setValue(cookie, forKey: "appstore_cookie_\(dsid)")
     }
 }
 

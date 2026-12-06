@@ -1,14 +1,14 @@
 import Foundation
 
-struct IPadnVersionSource: Sendable {
+struct VersionSource: Sendable {
     let name: String
     let urlTemplate: String
     let containerKey: String
     let reverse: Bool
 }
 
-enum IPadnVersionSources {
-    static let defaults: [IPadnVersionSource] = [
+enum VersionSources {
+    static let defaults: [VersionSource] = [
         .init(name: "iosdump",
               urlTemplate: "https://iosdump.apdoilaan.work/history/{id}",
               containerKey: "data", reverse: false),
@@ -40,7 +40,7 @@ enum IPadnVersionSources {
         }
     }
 
-    private static func fetchOne(appID: String, source: IPadnVersionSource) async -> [(String, String, Date?)] {
+    private static func fetchOne(appID: String, source: VersionSource) async -> [(String, String, Date?)] {
         guard let url = URL(string: source.urlTemplate.replacingOccurrences(of: "{id}", with: appID)),
               url.scheme == "https" else { return [] }
         var request = URLRequest(url: url)

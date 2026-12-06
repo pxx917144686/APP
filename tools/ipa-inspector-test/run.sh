@@ -1,6 +1,4 @@
 #!/bin/sh
-# IPAInspector 宿主侧回归：生成合成 IPA → 编译 → 跑断言
-# 用法: ./run.sh [真实.ipa...]   （额外参数只做只读摘要，用于看耗时和结果）
 set -eu
 
 DIR=$(cd "$(dirname "$0")" && pwd)
@@ -45,12 +43,10 @@ def macho(crypt=None, build=None, version_min=None, libs=(), tail=4096, cpu=(0x0
         label += b"\0" * (-len(label) % 8)
         commands.append(struct.pack("<IIIIII", command, 24 + len(label), 24, 0, 0, 0) + label)
     body = b"".join(commands)
-    # mach_header_64: magic, cputype, cpusubtype, filetype, ncmds, sizeofcmds, flags, reserved
     header = struct.pack("<IiiIIIII", 0xFEEDFACF, cpu[0], cpu[1], 2, len(commands), len(body), 0, 0)
     return header + body + random.randbytes(tail)
 
 def fat(slices, far_from=None):
-    # slices: [(bytes, cputype, cpusubtype)]; far_from 把该切片推到 3MB 处，越过 1MB 预览窗口
     offset = 0x4000
     layout = []
     for index, (blob, cputype, cpusubtype) in enumerate(slices):
@@ -91,7 +87,6 @@ def summary(path, entries, prefix, icon):
 
 x86 = (0x01000007, 3)
 
-# --- main.ipa: 图标键、加密、fat 远切片、弱链接、描述文件、目录项之外的杂项 ---
 app = "Payload/App.app/"
 icons = {
     "CFBundleIcons": {"CFBundlePrimaryIcon": {"CFBundleIconFiles": ["AppIcon60x60"], "CFBundleIconName": "AppIcon"}},
@@ -141,7 +136,6 @@ main_entries = [
 write(os.path.join(root, "main.ipa"), main_entries)
 shutil.copyfile(os.path.join(root, "main.ipa"), os.path.join(root, "main-cut.ipa"))
 
-# --- nomins.ipa: 没有 MinimumOSVersion → 读 load command；旧式图标键；二进制 plist；含目录项；fat 主程序 ---
 bare = "Payload/Bare.app/"
 icon2x = png(120, 120, (10, 200, 10))
 plain_info = {
@@ -159,14 +153,12 @@ nomins_entries = [
 ]
 write(os.path.join(root, "nomins.ipa"), nomins_entries, directories=["Payload/", bare, bare + "Frameworks/"])
 
-# --- bare.ipa: 没有任何名称 → 回退到 .app 目录名 ---
 bare_entries = [
     (bare + "Info.plist", plistlib.dumps({"CFBundleIdentifier": "com.example.plain", "CFBundleExecutable": "Bare"}), DEFLATED),
     (bare + "Bare", macho(tail=65536), DEFLATED),
 ]
 write(os.path.join(root, "bare.ipa"), bare_entries)
 
-# --- nopayload.ipa: 不是 IPA ---
 write(os.path.join(root, "nopayload.ipa"), [("readme.txt", b"hello", DEFLATED)])
 
 open(os.path.join(root, "ipad.png"), "wb").write(ipad)

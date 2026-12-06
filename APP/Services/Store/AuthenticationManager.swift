@@ -45,11 +45,11 @@ class AuthenticationManager: @unchecked Sendable {
                 send: { try await HTTPClient.shared.request($0, headers: ["Accept": "application/xml"]) },
                 report: { _ in })
 
-            let body = try IPadnLogin.body(email: email, password: password, code: code, guid: guid)
+            let body = try AppleLogin.body(email: email, password: password, code: code, guid: guid)
             let signature = try await signer.sign(body, guid: guid, useCache: true, cacheSignature: false)
             var headers = ["Content-Type": "application/x-apple-plist",
                            "X-Apple-ActionSignature": signature]
-            if let sf = IPadnLogin.phoneNumberStorefront(email) { headers["X-Apple-Store-Front"] = sf }
+            if let sf = AppleLogin.phoneNumberStorefront(email) { headers["X-Apple-Store-Front"] = sf }
 
             let (raw, response) = try await AppleAuthentication.withStoreProof(
                 endpoint: endpoint,
@@ -72,7 +72,7 @@ class AuthenticationManager: @unchecked Sendable {
                         report: { _ in })
                 })
 
-            if let failure = IPadnLogin.failure(raw, submittedCode: !code.isEmpty) { throw failure }
+            if let failure = AppleLogin.failure(raw, submittedCode: !code.isEmpty) { throw failure }
 
             var cookieHeaders: [String: String] = [:]
             for (k, v) in response.allHeaderFields { cookieHeaders[String(describing: k)] = String(describing: v) }

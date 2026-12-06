@@ -1,0 +1,27 @@
+{
+  "": {
+    "dependencies": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ADIOracle.d",
+    "object": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ADIOracle.o",
+    "swift-dependencies": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/master.swiftdeps"
+  },
+  "/work/Sources/ADIOracle/ADILibrary.swift": {
+    "object": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ADILibrary.swift.o",
+    "swiftmodule": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ADILibrary~partial.swiftmodule",
+    "swift-dependencies": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ADILibrary.swiftdeps"
+  },
+  "/work/Sources/ADIOracle/Corpus.swift": {
+    "object": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/Corpus.swift.o",
+    "swiftmodule": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/Corpus~partial.swiftmodule",
+    "swift-dependencies": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/Corpus.swiftdeps"
+  },
+  "/work/Sources/ADIOracle/ProvisionFlow.swift": {
+    "object": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ProvisionFlow.swift.o",
+    "swiftmodule": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ProvisionFlow~partial.swiftmodule",
+    "swift-dependencies": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/ProvisionFlow.swiftdeps"
+  },
+  "/work/Sources/ADIOracle/main.swift": {
+    "object": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/main.swift.o",
+    "swiftmodule": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/main~partial.swiftmodule",
+    "swift-dependencies": "/work/.build/x86_64-unknown-linux-gnu/release/ADIOracle.build/main.swiftdeps"
+  }
+}

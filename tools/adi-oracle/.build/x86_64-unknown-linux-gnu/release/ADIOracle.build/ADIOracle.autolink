@@ -1,0 +1,17 @@
+-lswiftCore
+-lswift_Concurrency
+-lswift_StringProcessing
+-lswift_RegexParser
+-lswiftGlibc
+-lBlocksRuntime
+-ldispatch
+-lswiftDispatch
+-lFoundation
+-lFoundationEssentials
+-lFoundationInternationalization
+-lFoundationNetworking
+-lFoundationXML
+-lm
+-lpthread
+-lutil
+-ldl
