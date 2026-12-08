@@ -8,7 +8,7 @@ class SQLLiteralTests: GRDBTestCase {
                 SELECT * FROM player
                 WHERE id = \("?")
                 """, arguments: [1])
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player
@@ -17,14 +17,14 @@ class SQLLiteralTests: GRDBTestCase {
             XCTAssertEqual(arguments, [1])
         }
     }
-    
+
     func testPlusOperator() throws {
         try makeDatabaseQueue().inDatabase { db in
             var query = SQL(sql: "SELECT * ")
             query = query + SQL(sql: "FROM player ")
             query = query + SQL(sql: "WHERE id = ? ", arguments: [1])
             query = query + SQL(sql: "AND name = ?", arguments: ["Arthur"])
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player WHERE id = ? AND name = ?
@@ -32,14 +32,14 @@ class SQLLiteralTests: GRDBTestCase {
             XCTAssertEqual(arguments, [1, "Arthur"])
         }
     }
-    
+
     func testPlusEqualOperator() throws {
         try makeDatabaseQueue().inDatabase { db in
             var query = SQL(sql: "SELECT * ")
             query += SQL(sql: "FROM player ")
             query += SQL(sql: "WHERE id = ? ", arguments: [1])
             query += SQL(sql: "AND name = ?", arguments: ["Arthur"])
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player WHERE id = ? AND name = ?
@@ -47,14 +47,14 @@ class SQLLiteralTests: GRDBTestCase {
             XCTAssertEqual(arguments, [1, "Arthur"])
         }
     }
-    
+
     func testAppendLiteral() throws {
         try makeDatabaseQueue().inDatabase { db in
             var query = SQL(sql: "SELECT * ")
             query.append(literal: SQL(sql: "FROM player "))
             query.append(literal: SQL(sql: "WHERE id = ? ", arguments: [1]))
             query.append(literal: SQL(sql: "AND name = ?", arguments: ["Arthur"]))
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player WHERE id = ? AND name = ?
@@ -62,14 +62,14 @@ class SQLLiteralTests: GRDBTestCase {
             XCTAssertEqual(arguments, [1, "Arthur"])
         }
     }
-    
+
     func testAppendRawSQL() throws {
         try makeDatabaseQueue().inDatabase { db in
             var query = SQL(sql: "SELECT * ")
             query.append(sql: "FROM player ")
             query.append(sql: "WHERE score > \(1000) ")
             query.append(sql: "AND \("name") = :name", arguments: ["name": "Arthur"])
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player WHERE score > 1000 AND name = :name
@@ -77,10 +77,9 @@ class SQLLiteralTests: GRDBTestCase {
             XCTAssertEqual(arguments, ["name": "Arthur"])
         }
     }
-    
+
     func testSequenceJoined() throws {
         try makeDatabaseQueue().inDatabase { db in
-            
             var i = 0
             let sequence = AnySequence<SQL> {
                 return AnyIterator {
@@ -105,7 +104,7 @@ class SQLLiteralTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCollectionJoined() throws {
         try makeDatabaseQueue().inDatabase { db in
             let collection = AnyCollection([
@@ -132,7 +131,7 @@ class SQLLiteralTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testQualifiedSQLLiteral() throws {
         struct Player: TableRecord { }
         try makeDatabaseQueue().write { db in
@@ -140,9 +139,8 @@ class SQLLiteralTests: GRDBTestCase {
                 t.column("name", .text)
                 t.column("createdAt", .datetime)
             }
-            
+
             do {
-                
                 let columnLiteral = SQL(Column("name"))
                 let suffixLiteral = SQL("O'Brien".databaseValue)
                 let literal = [columnLiteral, suffixLiteral].joined(separator: " || ")
@@ -151,9 +149,8 @@ class SQLLiteralTests: GRDBTestCase {
                     SELECT "p"."name" || 'O''Brien' FROM "player" "p"
                     """)
             }
-            
+
             do {
-                
                 let literal: SQL = "\(Column("name")) || 'foo'"
                 let request = Player.aliased(TableAlias(name: "p")).select(literal)
                 try assertEqualSQL(db, request, """
@@ -171,7 +168,7 @@ extension SQLLiteralTests {
                 SELECT * FROM player
                 WHERE id = \(1)
                 """)
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player
@@ -180,7 +177,7 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, [1])
         }
     }
-    
+
     func testRawSQLInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             let query: SQL = """
@@ -189,7 +186,7 @@ extension SQLLiteralTests {
                 \(sql: "WHERE score > \(1000)")
                 \(sql: "AND \("name") = :name", arguments: ["name": "Arthur"])
                 """
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT *
@@ -200,16 +197,15 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, ["name": "Arthur"])
         }
     }
-    
+
     func testSelectableInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             do {
-                
                 let query: SQL = """
                     SELECT \(AllColumns())
                     FROM player
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     SELECT *
@@ -218,12 +214,11 @@ extension SQLLiteralTests {
                 XCTAssert(arguments.isEmpty)
             }
             do {
-                
                 let query: SQL = """
                     SELECT \(AllColumns() as any SQLSelectable)
                     FROM player
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     SELECT *
@@ -232,11 +227,10 @@ extension SQLLiteralTests {
                 XCTAssert(arguments.isEmpty)
             }
             do {
-                
                 let query: SQL = """
                     SELECT \(nil as (any SQLSelectable)?)
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     SELECT NULL
@@ -245,18 +239,17 @@ extension SQLLiteralTests {
             }
         }
     }
-    
+
     func testTableInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             struct Player: TableRecord { }
             do {
-                
                 let table = Table("player")
                 let query: SQL = """
                     SELECT *
                     FROM \(table)
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     SELECT *
@@ -265,12 +258,11 @@ extension SQLLiteralTests {
                 XCTAssert(arguments.isEmpty)
             }
             do {
-                
                 let query: SQL = """
                     SELECT *
                     FROM \(Player.self)
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     SELECT *
@@ -279,11 +271,10 @@ extension SQLLiteralTests {
                 XCTAssert(arguments.isEmpty)
             }
             do {
-                
                 let query: SQL = """
                     INSERT INTO \(tableOf: Player()) DEFAULT VALUES
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     INSERT INTO "player" DEFAULT VALUES
@@ -291,11 +282,10 @@ extension SQLLiteralTests {
                 XCTAssert(arguments.isEmpty)
             }
             do {
-                
                 let query: SQL = """
                     INSERT INTO \(tableOf: Player() as any TableRecord) DEFAULT VALUES
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     INSERT INTO "player" DEFAULT VALUES
@@ -304,7 +294,7 @@ extension SQLLiteralTests {
             }
         }
     }
-    
+
     func testTableSelectionInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             struct Player: TableRecord { }
@@ -330,7 +320,7 @@ extension SQLLiteralTests {
                     SELECT \(columnsOf: Player.self)
                     FROM player
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     SELECT "player".*
@@ -343,7 +333,7 @@ extension SQLLiteralTests {
                     SELECT \(columnsOf: Player.self, tableAlias: "p")
                     FROM player p
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     SELECT "p".*
@@ -356,7 +346,7 @@ extension SQLLiteralTests {
                     SELECT \(columnsOf: AltPlayer.self)
                     FROM player
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     SELECT "player"."id", "player"."name"
@@ -369,7 +359,7 @@ extension SQLLiteralTests {
                     SELECT \(columnsOf: AltPlayer.self, tableAlias: "p")
                     FROM player p
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     SELECT "p"."id", "p"."name"
@@ -382,7 +372,7 @@ extension SQLLiteralTests {
                     SELECT \(columnsOf: RestrictedPlayer.self)
                     FROM player
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     SELECT "player"."id", "player"."score"
@@ -395,7 +385,7 @@ extension SQLLiteralTests {
                     SELECT \(columnsOf: RestrictedPlayer.self, tableAlias: "p")
                     FROM player p
                     """
-                
+
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
                     SELECT "p"."id", "p"."score"
@@ -405,7 +395,7 @@ extension SQLLiteralTests {
             }
         }
     }
-    
+
     func testExpressibleInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             let a = Column("a")
@@ -424,7 +414,7 @@ extension SQLLiteralTests {
                 \(nilInteger),
                 \(a == nilInteger)
                 """
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT
@@ -440,7 +430,7 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, [1, 2, 1, 1, 2])
         }
     }
-    
+
     func testDatabaseValueConvertibleInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             func test<V: DatabaseValueConvertible>(value: V, isInterpolatedAs dbValue: DatabaseValue) throws {
@@ -449,17 +439,17 @@ extension SQLLiteralTests {
                 XCTAssertEqual(sql, "SELECT ?")
                 XCTAssertEqual(arguments, [dbValue])
             }
-            
+
             struct V: DatabaseValueConvertible {
                 var databaseValue: DatabaseValue {
                     "V".databaseValue
                 }
-                
+
                 static func fromDatabaseValue(_ dbValue: DatabaseValue) -> V? {
                     nil
                 }
             }
-            
+
             try test(value: 42, isInterpolatedAs: 42.databaseValue)
             try test(value: 1.23, isInterpolatedAs: 1.23.databaseValue)
             try test(value: "foo", isInterpolatedAs: "foo".databaseValue)
@@ -467,27 +457,25 @@ extension SQLLiteralTests {
             try test(value: V(), isInterpolatedAs: "V".databaseValue)
         }
     }
-    
+
     func testDataInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
-            
-            
             let data = "SQLite".data(using: .utf8)!
             let query: SQL = "SELECT \(data)"
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, "SELECT ?")
             XCTAssertEqual(arguments, [data])
         }
     }
-    
+
     func testAliasedExpressionInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             let query: SQL = """
                 SELECT \(Column("name").forKey("foo")), \(1.databaseValue.forKey("bar"))
                 FROM player
                 """
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT "name" AS "foo", ? AS "bar"
@@ -496,7 +484,7 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, [1])
         }
     }
-    
+
     func testCodingKeyInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             enum CodingKeys: String, CodingKey {
@@ -506,7 +494,7 @@ extension SQLLiteralTests {
                 SELECT \(CodingKeys.name)
                 FROM player
                 """
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT "name"
@@ -515,7 +503,7 @@ extension SQLLiteralTests {
             XCTAssert(arguments.isEmpty)
         }
     }
-    
+
     func testCodingKeyColumnInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             enum CodingKeys: String, CodingKey, ColumnExpression {
@@ -525,7 +513,7 @@ extension SQLLiteralTests {
                 SELECT \(CodingKeys.name)
                 FROM player
                 """
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT "name"
@@ -534,7 +522,7 @@ extension SQLLiteralTests {
             XCTAssert(arguments.isEmpty)
         }
     }
-    
+
     func testExpressibleSequenceInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             let set: Set = [1]
@@ -547,7 +535,7 @@ extension SQLLiteralTests {
                 AND c IN \(expressions)
                 AND d IN \([])
                 """
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player
@@ -559,14 +547,14 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, [1, "foo", "bar", "baz", 2])
         }
     }
-    
+
     func testOrderingTermInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             let query: SQL = """
                 SELECT * FROM player
                 ORDER BY \(Column("name").desc)
                 """
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player
@@ -575,7 +563,7 @@ extension SQLLiteralTests {
             XCTAssert(arguments.isEmpty)
         }
     }
-    
+
     func testSQLLiteralInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             let condition: SQL = "name = \("Arthur")"
@@ -583,7 +571,7 @@ extension SQLLiteralTests {
                 SELECT *, \(true) FROM player
                 WHERE \(literal: condition) AND score > \(1000)
                 """
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT *, ? FROM player
@@ -592,22 +580,20 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, [true, "Arthur", 1000])
         }
     }
-    
+
     func testSQLLiteralInterpolation2() throws {
-        
-        
         let literal: SQL = "\("foo") \(SQL("bar \("baz".dropFirst())"))"
         XCTAssertEqual(literal.elements.count, 4)
         switch literal.elements[0] { case .expression:      break; default: XCTFail("Expected expression") }
         switch literal.elements[1] { case .sql(" ", []):    break; default: XCTFail("Expected sql") }
         switch literal.elements[2] { case .sql("bar ", []): break; default: XCTFail("Expected sql") }
         switch literal.elements[3] { case .expression:      break; default: XCTFail("Expected expression") }
-        
+
         let (sql, arguments) = try makeDatabaseQueue().read(literal.build)
         XCTAssertEqual(sql, "? bar ?")
         XCTAssertEqual(arguments, ["foo", "az"])
     }
-    
+
     func testSQLRequestInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             let subquery: SQLRequest<Int> = "SELECT MAX(score) - \(10) FROM player"
@@ -615,7 +601,7 @@ extension SQLLiteralTests {
                 SELECT * FROM player
                 WHERE score = (\(subquery))
                 """
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player
@@ -624,7 +610,7 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, [10])
         }
     }
-    
+
     func testQueryInterfaceRequestInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.create(table: "player") { t in
@@ -637,7 +623,7 @@ extension SQLLiteralTests {
                 SELECT * FROM player
                 WHERE score = (\(subquery))
                 """
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player
@@ -646,7 +632,7 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, [10])
         }
     }
-    
+
     func testJoinedQueryInterfaceRequestInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.create(table: "team") { t in
@@ -666,7 +652,7 @@ extension SQLLiteralTests {
                 SELECT * FROM player
                 WHERE score = (\(subquery))
                 """
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player
@@ -675,13 +661,13 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, [10])
         }
     }
-    
+
     func testPlusOperatorWithInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             var query: SQL = "SELECT \(.allColumns) "
             query = query + "FROM player "
             query = query + "WHERE id = \(1)"
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player WHERE id = ?
@@ -689,13 +675,13 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, [1])
         }
     }
-    
+
     func testPlusEqualOperatorWithInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             var query: SQL = "SELECT \(.allColumns) "
             query += "FROM player "
             query += "WHERE id = \(1)"
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player WHERE id = ?
@@ -703,13 +689,13 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, [1])
         }
     }
-    
+
     func testAppendLiteralWithInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             var query: SQL = "SELECT \(.allColumns) "
             query.append(literal: "FROM player ")
             query.append(literal: "WHERE id = \(1)")
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player WHERE id = ?
@@ -717,14 +703,14 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, [1])
         }
     }
-    
+
     func testAppendRawSQLWithInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             var query: SQL = "SELECT \(.allColumns) "
             query.append(sql: "FROM player ")
             query.append(sql: "WHERE score > \(1000) ")
             query.append(sql: "AND \("name") = :name", arguments: ["name": "Arthur"])
-            
+
             let (sql, arguments) = try query.build(db)
             XCTAssertEqual(sql, """
                 SELECT * FROM player WHERE score > 1000 AND name = :name
@@ -732,7 +718,7 @@ extension SQLLiteralTests {
             XCTAssertEqual(arguments, ["name": "Arthur"])
         }
     }
-    
+
     func testQualifiedSQLInterpolation() throws {
         struct Player: TableRecord { }
         try makeDatabaseQueue().write { db in
@@ -742,7 +728,7 @@ extension SQLLiteralTests {
             }
             let nameColumn = Column("name")
             let baseRequest = Player.aliased(TableAlias(name: "p"))
-            
+
             do {
                 let alteredNameLiteral = SQL("\(nameColumn) || \("O'Brien")")
                 let request = baseRequest.select(literal: alteredNameLiteral)
@@ -750,7 +736,7 @@ extension SQLLiteralTests {
                     SELECT "p"."name" || 'O''Brien' FROM "player" "p"
                     """)
             }
-            
+
             do {
                 let alteredNameLiteral = SQL("\(nameColumn) || \("O'Brien")")
                 let alteredNameColumn = alteredNameLiteral.forKey("alteredName")
@@ -759,7 +745,7 @@ extension SQLLiteralTests {
                     SELECT "p"."name" || 'O''Brien' AS "alteredName" FROM "player" "p"
                     """)
             }
-            
+
             do {
                 let subquery: SQLRequest<String> = "SELECT MAX(\(nameColumn)) FROM \(Player.self)"
                 let conditionLiteral = SQL("\(nameColumn) = (\(subquery))")
@@ -768,9 +754,8 @@ extension SQLLiteralTests {
                     SELECT "p".* FROM "player" "p" WHERE "p"."name" = (SELECT MAX("name") FROM "player")
                     """)
             }
-            
+
             do {
-                
                 let date = "2020-01-23"
                 let createdAt = Column("createdAt")
                 let creationDate = SQL("DATE(\(createdAt))")
@@ -779,10 +764,8 @@ extension SQLLiteralTests {
                     SELECT * FROM "player" WHERE (DATE("createdAt")) = '2020-01-23'
                     """)
             }
-            
+
             do {
-                
-                
                 func date(_ value: any SQLExpressible) -> SQLExpression {
                     SQL("DATE(\(value))").sqlExpression
                 }
@@ -792,10 +775,8 @@ extension SQLLiteralTests {
                     SELECT * FROM "player" WHERE (DATE("createdAt")) = '2020-01-23'
                     """)
             }
-            
+
             do {
-                
-                
                 func date(_ value: some SQLExpressible) -> SQLExpression {
                     SQL("DATE(\(value))").sqlExpression
                 }
@@ -805,11 +786,8 @@ extension SQLLiteralTests {
                     SELECT * FROM "player" WHERE (DATE("createdAt")) = '2020-01-23'
                     """)
             }
-            
+
             do {
-                
-                
-                
                 func date(_ value: any SQLExpressible) -> SQLExpression {
                     SQL("DATE(\(value.sqlExpression))").sqlExpression
                 }
@@ -819,11 +797,8 @@ extension SQLLiteralTests {
                     SELECT * FROM "player" WHERE (DATE("createdAt")) = '2020-01-23'
                     """)
             }
-            
+
             do {
-                
-                
-                
                 func date(_ value: some SQLExpressible) -> SQLExpression {
                     SQL("DATE(\(value.sqlExpression))").sqlExpression
                 }
@@ -835,11 +810,10 @@ extension SQLLiteralTests {
             }
         }
     }
-    
+
     func testCollationInterpolation() throws {
         try makeDatabaseQueue().inDatabase { db in
             do {
-                
                 let query: SQL = "SELECT * FROM player ORDER BY email COLLATION \(.nocase)"
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
@@ -848,7 +822,6 @@ extension SQLLiteralTests {
                 XCTAssertEqual(arguments, [])
             }
             do {
-                
                 let query: SQL = "SELECT * FROM player ORDER BY name COLLATION \(.localizedCompare)"
                 let (sql, arguments) = try query.build(db)
                 XCTAssertEqual(sql, """
@@ -858,15 +831,14 @@ extension SQLLiteralTests {
             }
         }
     }
-    
+
     func testIsEmpty() {
         XCTAssertTrue(SQL(elements: []).isEmpty)
         XCTAssertTrue(SQL(sql: "").isEmpty)
         XCTAssertTrue(SQL("").isEmpty)
     }
-    
+
     func testProtocolResolution() throws {
-        
         acceptOrderingTerm_generic(SQL(""))
         acceptSelectable_generic(SQL(""))
         acceptSpecificExpressible_generic(SQL(""))
@@ -876,33 +848,16 @@ extension SQLLiteralTests {
         acceptSelectable_existential(SQL(""))
         acceptSpecificExpressible_existential(SQL(""))
         acceptExpressible_existential(SQL(""))
-        
-        
+
         _ = SQL("") + 1
         _ = SQL("").desc
-        
-        
-        
-        
-        
-        
-        
+
         XCTAssertEqual(acceptExpressible_generic(""), String(describing: String.self))
-        
-        
-        
         XCTAssertEqual(acceptExpressible_existential(""), String(describing: String.self))
 
-        
-        
-        
-        
-        
         XCTAssertEqual(overloaded_generic(SQL("")), "SQLSpecificExpressible")
-        
         XCTAssertEqual(overloaded_existential(SQL("")), "SQLSpecificExpressible")
 
-        
         try makeDatabaseQueue().write { db in
             struct Player: TableRecord { }
             try db.create(table: "player") { t in
@@ -925,7 +880,6 @@ extension SQLLiteralTests {
         }
     }
 }
-
 
 @discardableResult
 private func acceptOrderingTerm_generic(_ x: some SQLOrderingTerm) -> String {

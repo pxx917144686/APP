@@ -188,7 +188,7 @@ struct SigningHistoryView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appViewFactory) private var appViewFactory
 
-    @State private var model = SigningHistoryViewModel()
+    @StateObject private var model = SigningHistoryViewModel()
     @AppStorage("signing.strictHiddenLibrary") private var strictHiding = false
 
     var body: some SwiftUI.View {

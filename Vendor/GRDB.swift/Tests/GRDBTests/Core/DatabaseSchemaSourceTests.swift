@@ -16,7 +16,7 @@ class DatabaseSchemaSourceTests: GRDBTestCase {
                 }
             }
         }
-        
+
         dbConfiguration.schemaSource = SchemaSource()
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -36,14 +36,14 @@ class DatabaseSchemaSourceTests: GRDBTestCase {
                 CREATE TABLE view4_table(id INTEGER PRIMARY KEY, name TEXT);
                 CREATE VIEW view4 AS SELECT id FROM view4_table;
                 """)
-            
+
             try XCTAssertEqual(db.primaryKey("view1").columns, ["id"])
             XCTAssertThrowsError(try db.primaryKey("view2"))
             XCTAssertThrowsError(try db.primaryKey("view3"))
             XCTAssertThrowsError(try db.primaryKey("view4"))
         }
     }
-    
+
     func test_then_with_columnsForPrimaryKey_inView() throws {
         struct SchemaSource1: DatabaseSchemaSource {
             func columnsForPrimaryKey(_ db: Database, inView view: DatabaseObjectID) throws -> [String]? {
@@ -54,7 +54,7 @@ class DatabaseSchemaSourceTests: GRDBTestCase {
                 }
             }
         }
-        
+
         struct SchemaSource2: DatabaseSchemaSource {
             func columnsForPrimaryKey(_ db: Database, inView view: DatabaseObjectID) throws -> [String]? {
                 switch view.name {
@@ -64,7 +64,7 @@ class DatabaseSchemaSourceTests: GRDBTestCase {
                 }
             }
         }
-        
+
         func setupSchema(_ db: Database) throws {
             try db.execute(sql: """
                 CREATE VIEW view1 AS SELECT 'foo' AS code, 'whatever' AS identifier;
@@ -72,7 +72,7 @@ class DatabaseSchemaSourceTests: GRDBTestCase {
                 CREATE VIEW view3 AS SELECT 'foo' AS uuid;
                 """)
         }
-        
+
         do {
             let schemaSource = SchemaSource1().then(SchemaSource2())
             dbConfiguration.schemaSource = schemaSource
@@ -84,7 +84,7 @@ class DatabaseSchemaSourceTests: GRDBTestCase {
                 try XCTAssertEqual(db.primaryKey("view3").columns, ["uuid"])
             }
         }
-        
+
         do {
             let schemaSource = SchemaSource2().then(SchemaSource1())
             dbConfiguration.schemaSource = schemaSource

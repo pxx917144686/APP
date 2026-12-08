@@ -17,13 +17,13 @@ extension Reader : FetchableRecord {
 
 extension Reader : MutablePersistableRecord {
     static let databaseTableName = "readers"
-    
+
     func encode(to container: inout PersistenceContainer) {
         container["id"] = id
         container["name"] = name
         container["age"] = age
     }
-    
+
     mutating func didInsert(_ inserted: InsertionSuccess) {
         id = inserted.rowID
     }
@@ -43,9 +43,7 @@ extension AltReader : FetchableRecord {
     }
 }
 
-
 class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("createReaders") { db in
@@ -58,10 +56,7 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
         }
         try migrator.migrate(dbWriter)
     }
-    
-    
-    
-    
+
     func testAll() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -69,9 +64,9 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
             try arthur.insert(db)
             var barbara = Reader(id: nil, name: "Barbara", age: 36)
             try barbara.insert(db)
-            
+
             let request = Reader.all()
-            
+
             do {
                 let readers = try request.fetchAll(db)
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
@@ -83,7 +78,7 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(readers[1].name, barbara.name)
                 XCTAssertEqual(readers[1].age, barbara.age)
             }
-            
+
             do {
                 let reader = try request.fetchOne(db)!
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\" LIMIT 1")
@@ -91,14 +86,13 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(reader.name, arthur.name)
                 XCTAssertEqual(reader.age, arthur.age)
             }
-            
+
             do {
                 let names = try request.fetchCursor(db).map(\.name)
                 XCTAssertEqual(try names.next()!, arthur.name)
                 XCTAssertEqual(try names.next()!, barbara.name)
                 XCTAssertTrue(try names.next() == nil)
-                
-                
+
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
             }
         }
@@ -111,7 +105,7 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
             try arthur.insert(db)
             var barbara = Reader(id: nil, name: "Barbara", age: 36)
             try barbara.insert(db)
-            
+
             do {
                 let readers = try Reader.fetchAll(db)
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
@@ -123,7 +117,7 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(readers[1].name, barbara.name)
                 XCTAssertEqual(readers[1].age, barbara.age)
             }
-            
+
             do {
                 let readers = try Reader.fetchSet(db)
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
@@ -132,7 +126,7 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(Set(readers.map(\.name)), [arthur.name, barbara.name])
                 XCTAssertEqual(Set(readers.map(\.age)), [arthur.age, barbara.age])
             }
-            
+
             do {
                 let reader = try Reader.fetchOne(db)!
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\" LIMIT 1")
@@ -140,15 +134,14 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(reader.name, arthur.name)
                 XCTAssertEqual(reader.age, arthur.age)
             }
-            
+
             do {
                 let cursor = try Reader.fetchCursor(db)
                 let names = cursor.map(\.name)
                 XCTAssertEqual(try names.next()!, arthur.name)
                 XCTAssertEqual(try names.next()!, barbara.name)
                 XCTAssertTrue(try names.next() == nil)
-                
-                
+
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
             }
 
@@ -169,9 +162,9 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
             try arthur.insert(db)
             var barbara = Reader(id: nil, name: "Barbara", age: 36)
             try barbara.insert(db)
-            
+
             let request = Reader.all()
-            
+
             do {
                 let readers = try AltReader.fetchAll(db, request)
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
@@ -183,7 +176,7 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(readers[1].name, barbara.name)
                 XCTAssertEqual(readers[1].age, barbara.age)
             }
-            
+
             do {
                 let reader = try AltReader.fetchOne(db, request)!
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\" LIMIT 1")
@@ -191,14 +184,13 @@ class FetchableRecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(reader.name, arthur.name)
                 XCTAssertEqual(reader.age, arthur.age)
             }
-            
+
             do {
                 let names = try AltReader.fetchCursor(db, request).map(\.name)
                 XCTAssertEqual(try names.next()!, arthur.name)
                 XCTAssertEqual(try names.next()!, barbara.name)
                 XCTAssertTrue(try names.next() == nil)
-                
-                
+
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
             }
         }

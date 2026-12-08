@@ -4,7 +4,6 @@ import GRDB
 private struct TestError : Error { }
 
 class DropFirstCursorTests: GRDBTestCase {
-    
     func testDropFirstCursorFromCursor() throws {
         do {
             let base = AnyCursor([1, 2, 3, 4, 5])
@@ -43,7 +42,7 @@ class DropFirstCursorTests: GRDBTestCase {
             XCTAssertTrue(try cursor.next() == nil) 
         }
     }
-    
+
     func testDropFirstCursorFromThrowingCursor() throws {
         var i = 1
         let base: AnyCursor<Int> = AnyCursor {
@@ -62,7 +61,7 @@ class DropFirstCursorTests: GRDBTestCase {
             XCTFail()
         }
     }
-    
+
     func testDropFirstChain() throws {
         let base = AnyCursor([1, 2, 3, 4, 5])
         let cursor = base.dropFirst(1).dropFirst(1)
@@ -72,5 +71,5 @@ class DropFirstCursorTests: GRDBTestCase {
         XCTAssertTrue(try cursor.next() == nil) 
         XCTAssertTrue(try cursor.next() == nil) 
     }
-    
+
 }

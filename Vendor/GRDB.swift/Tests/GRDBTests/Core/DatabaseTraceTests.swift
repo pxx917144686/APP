@@ -16,12 +16,12 @@ class DatabaseTraceTests : GRDBTestCase {
             }
             try db.execute(sql: "CREATE table t(a);")
             XCTAssertEqual(lastExpandedSQL, "CREATE table t(a)")
-            
+
             try db.execute(sql: "INSERT INTO t (a) VALUES (?)", arguments: [1])
             XCTAssertEqual(lastExpandedSQL, "INSERT INTO t (a) VALUES (1)")
         }
     }
-    
+
     func testTraceStatementSQL() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -42,14 +42,14 @@ class DatabaseTraceTests : GRDBTestCase {
             XCTAssertEqual(lastSQL, "CREATE table t(a)")
             XCTAssertEqual(lastDescription, "CREATE table t(a)")
             XCTAssertEqual(lastExpandedDescription, "CREATE table t(a)")
-            
+
             try db.execute(sql: "INSERT INTO t (a) VALUES (?)", arguments: [1])
             XCTAssertEqual(lastSQL, "INSERT INTO t (a) VALUES (?)")
             XCTAssertEqual(lastDescription, "INSERT INTO t (a) VALUES (?)")
             XCTAssertEqual(lastExpandedDescription, "INSERT INTO t (a) VALUES (1)")
         }
     }
-    
+
     func testTraceProfile() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -76,31 +76,31 @@ class DatabaseTraceTests : GRDBTestCase {
             XCTAssertTrue(lastDuration! >= 0)
             XCTAssert(lastDescription!.hasSuffix("s CREATE table t(a)"))
             XCTAssert(lastExpandedDescription!.hasSuffix("s CREATE table t(a)"))
-            
+
             try db.execute(sql: "INSERT INTO t (a) VALUES (?)", arguments: [1])
             XCTAssertEqual(lastSQL, "INSERT INTO t (a) VALUES (?)")
             XCTAssertEqual(lastExpandedSQL, "INSERT INTO t (a) VALUES (1)")
             XCTAssertTrue(lastDuration! >= 0)
             XCTAssert(lastDescription!.hasSuffix("s INSERT INTO t (a) VALUES (?)"))
             XCTAssert(lastExpandedDescription!.hasSuffix("s INSERT INTO t (a) VALUES (1)"))
-            
+
             db.add(function: DatabaseFunction("wait", argumentCount: 1, pure: true, function: { dbValues in
                 if let delay = TimeInterval.fromDatabaseValue(dbValues[0]) {
                     Thread.sleep(forTimeInterval: delay)
                 }
                 return nil
             }))
-            
+
             try db.execute(sql: "SELECT wait(?)", arguments: [0.5])
             XCTAssertEqual(lastSQL, "SELECT wait(?)")
             XCTAssertEqual(lastExpandedSQL, "SELECT wait(0.5)")
             XCTAssertGreaterThan(lastDuration!, 0.4)
-            XCTAssertLessThan(lastDuration!, 2) 
+            XCTAssertLessThan(lastDuration!, 2) // Travis can be so slow
             XCTAssert(lastDescription!.hasSuffix("s SELECT wait(?)"))
             XCTAssert(lastExpandedDescription!.hasSuffix("s SELECT wait(0.5)"))
         }
     }
-    
+
     func testTraceMultiple() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -112,7 +112,7 @@ class DatabaseTraceTests : GRDBTestCase {
             XCTAssertEqual(events.count, 2)
         }
     }
-    
+
     func testTraceFromConfigurationWithDefaultOptions() throws {
         let eventsMutex: Mutex<[String]> = Mutex([])
         var configuration = Configuration()
@@ -132,7 +132,7 @@ class DatabaseTraceTests : GRDBTestCase {
                 "SQL: INSERT INTO t (a) VALUES (?)"])
         }
     }
-    
+
     func testTraceFromConfigurationWithPublicStatementArguments() throws {
         let eventsMutex: Mutex<[String]> = Mutex([])
         var configuration = Configuration()
@@ -153,7 +153,7 @@ class DatabaseTraceTests : GRDBTestCase {
                 "SQL: INSERT INTO t (a) VALUES (1)"])
         }
     }
-    
+
     func testStopTrace() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -163,9 +163,9 @@ class DatabaseTraceTests : GRDBTestCase {
             }
             try db.execute(sql: "CREATE table t(a);")
             XCTAssertEqual(events.last, "CREATE table t(a)")
-            
+
             db.trace(options: [])
-            
+
             try db.execute(sql: "INSERT INTO t (a) VALUES (?)", arguments: [1])
             XCTAssertEqual(events.last, "CREATE table t(a)")
         }

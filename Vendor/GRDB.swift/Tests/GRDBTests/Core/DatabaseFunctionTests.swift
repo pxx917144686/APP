@@ -12,39 +12,29 @@ private struct CustomValueType : DatabaseValueConvertible {
 }
 
 class DatabaseFunctionTests: GRDBTestCase {
-    
-    
-    
     func testDefaultFunctions() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
-            
-            
-            
+
             let capitalize = DatabaseFunction.capitalize
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT \(capitalize.name)('jérÔME')"), "Jérôme")
-            
+
             let lowercase = DatabaseFunction.lowercase
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT \(lowercase.name)('jérÔME')"), "jérôme")
-            
+
             let uppercase = DatabaseFunction.uppercase
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT \(uppercase.name)('jérÔME')"), "JÉRÔME")
-            
-            
-            
+
             let localizedCapitalize = DatabaseFunction.localizedCapitalize
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT \(localizedCapitalize.name)('jérÔME')"), "Jérôme")
-            
+
             let localizedLowercase = DatabaseFunction.localizedLowercase
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT \(localizedLowercase.name)('jérÔME')"), "jérôme")
-            
+
             let localizedUppercase = DatabaseFunction.localizedUppercase
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT \(localizedUppercase.name)('jérÔME')"), "JÉRÔME")
         }
     }
-
-    
 
     func testFunctionReturningNull() throws {
         let dbQueue = try makeDatabaseQueue()
@@ -89,12 +79,11 @@ class DatabaseFunctionTests: GRDBTestCase {
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT f()")!, "foo")
         }
     }
-    
+
     func testFunctionReturningStringWithNULCharacter() throws {
         let dbQueue = try makeDatabaseQueue()
         let fn = DatabaseFunction("f", argumentCount: 0) { dbValues in
-            
-            
+
             return "foo\u{0}bar"
         }
         try dbQueue.inDatabase { db in
@@ -102,7 +91,7 @@ class DatabaseFunctionTests: GRDBTestCase {
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT f()")!, "foo\u{0}bar")
         }
     }
-    
+
     func testFunctionReturningData() throws {
         let dbQueue = try makeDatabaseQueue()
         let fn = DatabaseFunction("f", argumentCount: 0) { dbValues in
@@ -125,8 +114,6 @@ class DatabaseFunctionTests: GRDBTestCase {
         }
     }
 
-    
-    
     func testFunctionArgumentNil() throws {
         let dbQueue = try makeDatabaseQueue()
         let fn = DatabaseFunction("f", argumentCount: 1) { (dbValues: [DatabaseValue]) in
@@ -180,7 +167,7 @@ class DatabaseFunctionTests: GRDBTestCase {
             XCTAssertEqual(try String.fetchOne(db, sql: "SELECT f('foo')")!, "foo")
         }
     }
-    
+
     func testFunctionArgumentStringWithNULCharacter() throws {
         let dbQueue = try makeDatabaseQueue()
         let fn = DatabaseFunction("f", argumentCount: 1) { (dbValues: [DatabaseValue]) in
@@ -188,14 +175,13 @@ class DatabaseFunctionTests: GRDBTestCase {
         }
         try dbQueue.inDatabase { db in
             db.add(function: fn)
-            
-            
+
             XCTAssertEqual(
                 try String.fetchOne(db, sql: "SELECT f(?)", arguments: ["foo\u{0}bar"])!,
                 "foo\u{0}bar")
         }
     }
-    
+
     func testFunctionArgumentBlob() throws {
         let dbQueue = try makeDatabaseQueue()
         let fn = DatabaseFunction("f", argumentCount: 1) { (dbValues: [DatabaseValue]) in
@@ -221,8 +207,6 @@ class DatabaseFunctionTests: GRDBTestCase {
         }
     }
 
-    
-    
     func testFunctionWithoutArgument() throws {
         let dbQueue = try makeDatabaseQueue()
         let fn = DatabaseFunction("f", argumentCount: 0) { dbValues in
@@ -299,8 +283,6 @@ class DatabaseFunctionTests: GRDBTestCase {
         }
     }
 
-    
-
     func testFunctionThrowingDatabaseErrorWithMessage() throws {
         let dbQueue = try makeDatabaseQueue()
         let fn = DatabaseFunction("f") { dbValues in
@@ -370,8 +352,6 @@ class DatabaseFunctionTests: GRDBTestCase {
             }
         }
     }
-
-    
 
     func testFunctionsAreClosures() throws {
         let dbQueue = try makeDatabaseQueue()

@@ -3,28 +3,26 @@ import GRDB
 
 private class FetchableParent : DatabaseValueConvertible, CustomStringConvertible {
     var databaseValue: DatabaseValue { "Parent".databaseValue }
-    
+
     class func fromDatabaseValue(_ dbValue: DatabaseValue) -> Self? {
         self.init()
     }
-    
+
     required init() {
     }
-    
+
     var description: String { "Parent" }
 }
 
 private class FetchableChild : FetchableParent {
-    
     override var databaseValue: DatabaseValue {
         "Child".databaseValue
     }
-    
+
     override var description: String { "Child" }
 }
 
 class DatabaseValueConvertibleSubclassTests: GRDBTestCase {
-    
     func testParent() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in

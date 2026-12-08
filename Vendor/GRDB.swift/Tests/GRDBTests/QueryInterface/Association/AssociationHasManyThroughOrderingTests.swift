@@ -1,7 +1,6 @@
 import XCTest
 import GRDB
 
-
 private struct Team: Codable, FetchableRecord, PersistableRecord, Equatable {
     static let playerRoles = hasMany(PlayerRole.self).order(Column("position"))
     static let players = hasMany(Player.self, through: playerRoles, using: PlayerRole.player)
@@ -26,9 +25,7 @@ private struct TeamInfo: Decodable, FetchableRecord, Equatable {
     var players: [Player]
 }
 
-
 class AssociationHasManyThroughOrderingTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "team") { t in
@@ -60,7 +57,7 @@ class AssociationHasManyThroughOrderingTests: GRDBTestCase {
             try PlayerRole(teamId: 2, playerId: 4, position: 1).insert(db)
         }
     }
-    
+
     func testRequestFor() throws {
         try makeDatabaseQueue().read { db in
             let team = try Team.fetchOne(db, key: 2)!
@@ -78,7 +75,7 @@ class AssociationHasManyThroughOrderingTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testReorderedRequestFor() throws {
         try makeDatabaseQueue().read { db in
             let team = try Team.fetchOne(db, key: 2)!
@@ -96,7 +93,7 @@ class AssociationHasManyThroughOrderingTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testIncludingAll() throws {
         try makeDatabaseQueue().read { db in
             let teamInfos = try Team
@@ -130,7 +127,7 @@ class AssociationHasManyThroughOrderingTests: GRDBTestCase {
                 ])])
         }
     }
-    
+
     func testReorderedIncludingAll() throws {
         try makeDatabaseQueue().read { db in
             let teamInfos = try Team

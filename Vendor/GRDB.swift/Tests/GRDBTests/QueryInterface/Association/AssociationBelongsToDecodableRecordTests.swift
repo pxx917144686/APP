@@ -5,7 +5,7 @@ private struct Team: Codable, FetchableRecord, PersistableRecord {
     static let databaseTableName = "teams"
     var id: Int64
     var name: String
-    
+
     enum Columns {
         static let id = Column(CodingKeys.id)
         static let name = Column(CodingKeys.name)
@@ -18,7 +18,7 @@ private struct Player: Codable, FetchableRecord, PersistableRecord {
     var id: Int64
     var teamId: Int64?
     var name: String
-    
+
     enum Columns {
         static let name = Column(CodingKeys.name)
     }
@@ -45,14 +45,14 @@ private extension QueryInterfaceRequest<Player> {
     func filter(teamName: String) -> QueryInterfaceRequest<Player> {
         joining(required: PlayerWithOptionalTeam.team.filter { $0.name == teamName })
     }
-    
+
     func orderedByTeamName() -> QueryInterfaceRequest<Player> {
         let teamAlias = TableAlias()
         return self
             .joining(optional: PlayerWithOptionalTeam.team.aliased(teamAlias))
             .order { [teamAlias[Team.Columns.name], $0.name] }
     }
-    
+
     func orderedByTeamName_swift61() -> QueryInterfaceRequest<Player> {
         let teamAlias = TableAlias<Team>()
         return self
@@ -61,9 +61,7 @@ private extension QueryInterfaceRequest<Player> {
     }
 }
 
-
 class AssociationBelongsToDecodableRecordTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "teams") { t in
@@ -75,13 +73,13 @@ class AssociationBelongsToDecodableRecordTests: GRDBTestCase {
                 t.belongsTo("team")
                 t.column("name", .text)
             }
-            
+
             try Team(id: 1, name: "Reds").insert(db)
             try Player(id: 1, teamId: 1, name: "Arthur").insert(db)
             try Player(id: 2, teamId: nil, name: "Barbara").insert(db)
         }
     }
-    
+
     func testIncludingRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player
@@ -95,7 +93,7 @@ class AssociationBelongsToDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[0].team.id, 1)
         XCTAssertEqual(records[0].team.name, "Reds")
     }
-    
+
     func testAnnotatedWithRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player
@@ -108,7 +106,7 @@ class AssociationBelongsToDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[0].player.name, "Arthur")
         XCTAssertEqual(records[0].teamName, "Reds")
     }
-    
+
     func testIncludingOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player
@@ -126,7 +124,7 @@ class AssociationBelongsToDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[1].player.name, "Barbara")
         XCTAssertNil(records[1].team)
     }
-    
+
     func testAnnotatedWithOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player
@@ -142,7 +140,7 @@ class AssociationBelongsToDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[1].player.name, "Barbara")
         XCTAssertNil(records[1].teamName)
     }
-    
+
     func testJoiningRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.joining(required: Player.team)
@@ -152,7 +150,7 @@ class AssociationBelongsToDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(players[0].teamId, 1)
         XCTAssertEqual(players[0].name, "Arthur")
     }
-    
+
     func testJoiningsOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.joining(optional: Player.team)
@@ -165,7 +163,7 @@ class AssociationBelongsToDecodableRecordTests: GRDBTestCase {
         XCTAssertNil(players[1].teamId)
         XCTAssertEqual(players[1].name, "Barbara")
     }
-    
+
     func testRequestRefining() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player
@@ -187,7 +185,7 @@ class AssociationBelongsToDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[0].team.id, 1)
         XCTAssertEqual(records[0].team.name, "Reds")
     }
-    
+
     func testRequestRefining_swift61() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player

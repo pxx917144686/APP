@@ -1,7 +1,6 @@
 import Foundation
 
 enum CompactNumber {
-
     static func string(_ value: Int) -> String {
         let style = IntegerFormatStyle<Int>.number
             .notation(.compactName)

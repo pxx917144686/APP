@@ -47,7 +47,6 @@ private final class WeakWebStateObserver {
 
 enum AdBlockController {
     static let messageHandlerName = "adBlocker"
-
     static let script = """
     (function() {
         const adSelectors = [

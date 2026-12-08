@@ -88,6 +88,7 @@ struct DecryptedFilesView: View {
                 Button("delete".localized, role: .destructive) {
                     SoundEffects.play(.swipe)
                     if let target = pendingDelete {
+                        IslandGenie.swallow(id: "decrypted-\(target.id)", cornerRadius: 10)
                         try? FileManager.default.removeItem(at: target.url)
                         reload()
                         NotificationCenter.default.post(name: NSNotification.Name("DecryptedFilesChanged"), object: nil)
@@ -156,10 +157,14 @@ struct DecryptedFilesView: View {
                 Label("delete".localized, systemImage: "trash")
             }
         }
+        .islandGenieAnchor("decrypted-\(item.id)", cornerRadius: 10)
     }
 
     private func delete(at offsets: IndexSet) {
         SoundEffects.play(.swipe)
+        if offsets.count == 1, let index = offsets.first, items.indices.contains(index) {
+            IslandGenie.swallow(id: "decrypted-\(items[index].id)", cornerRadius: 10)
+        }
         let manager = FileManager.default
         for index in offsets {
             try? manager.removeItem(at: items[index].url)

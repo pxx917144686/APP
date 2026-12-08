@@ -1,0 +1,165 @@
+import Metal
+import QuartzCore
+import UIKit
+
+final class IslandGenieOverlayView: UIView {
+    enum Mode {
+        case swallow
+        case emerge
+        case pulse
+    }
+
+    override class var layerClass: AnyClass { CAMetalLayer.self }
+
+    private let renderer: IslandGenieRenderer
+    private let mode: Mode
+    private let config: IslandGenieConfig
+    private let baseFrame: IslandGenieCardFrame?
+    private let islandRect: CGRect
+    private let duration: TimeInterval
+    private let texture: MTLTexture?
+    private let textureSize: CGSize
+    private let completion: (() -> Void)?
+
+    private var displayLink: CADisplayLink?
+    private var startTimestamp: CFTimeInterval = 0
+    private var finished = false
+
+    private var metalLayer: CAMetalLayer? { layer as? CAMetalLayer }
+
+    init(
+        frame: CGRect,
+        renderer: IslandGenieRenderer,
+        mode: Mode,
+        image: UIImage?,
+        baseFrame: IslandGenieCardFrame?,
+        islandRect: CGRect,
+        duration: TimeInterval,
+        completion: (() -> Void)?
+    ) {
+        self.renderer = renderer
+        self.mode = mode
+        self.config = .standard
+        self.baseFrame = baseFrame
+        self.islandRect = islandRect
+        self.duration = max(duration, 0.2)
+        self.completion = completion
+
+        let madeTexture = image.flatMap { renderer.makeTexture(image: $0, mipmapped: true) }
+        self.texture = madeTexture
+        if let madeTexture {
+            self.textureSize = CGSize(width: madeTexture.width, height: madeTexture.height)
+        } else {
+            self.textureSize = .zero
+        }
+
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        isOpaque = false
+        backgroundColor = .clear
+
+        guard let metalLayer else { return }
+        metalLayer.device = renderer.device
+        metalLayer.pixelFormat = .bgra8Unorm
+        metalLayer.isOpaque = false
+        metalLayer.framebufferOnly = true
+        metalLayer.presentsWithTransaction = false
+        metalLayer.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let scale = window?.screen.scale ?? UIScreen.main.scale
+        contentScaleFactor = scale
+        metalLayer?.contentsScale = scale
+        metalLayer?.drawableSize = CGSize(
+            width: max(bounds.width * scale, 1),
+            height: max(bounds.height * scale, 1)
+        )
+    }
+
+    func play() {
+        guard !finished else { return }
+        let link = CADisplayLink(target: self, selector: #selector(step(_:)))
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 120, preferred: 120)
+        link.add(to: .main, forMode: .common)
+        displayLink = link
+    }
+
+    @objc private func step(_ link: CADisplayLink) {
+        guard !finished else { return }
+        if startTimestamp == 0 {
+            startTimestamp = link.timestamp
+        }
+
+        let elapsed = max(link.timestamp - startTimestamp, 0)
+        let raw = CGFloat(min(max(elapsed / duration, 0), 1))
+        let eased = raw * raw * (3 - 2 * raw)
+        let progress: CGFloat
+        let presence: CGFloat
+        let gulp: CGFloat
+
+        switch mode {
+        case .swallow:
+            progress = eased
+            presence = 1
+            gulp = IslandGenieMath.smoothstep(0.55, 1, progress) * 0.9
+        case .emerge:
+            progress = 1 - (1 - pow(1 - raw, 2))
+            presence = 1
+            gulp = progress * 0.9
+        case .pulse:
+            progress = 0
+            presence = CGFloat(sin(Double(raw) * .pi))
+            gulp = presence * 1.2
+        }
+
+        let fadeOut = 1 - IslandGenieMath.smoothstep(0.92, 1, raw)
+        let overlayAlpha = mode == .pulse ? presence * fadeOut : fadeOut
+        let travel: CGFloat
+        if let baseFrame {
+            travel = max(baseFrame.center.y - islandRect.midY, 140)
+        } else {
+            travel = 1
+        }
+        let lift = -progress * travel
+
+        let state = IslandGenieStateBuilder.state(
+            config: config,
+            base: baseFrame,
+            lift: lift,
+            drift: 0,
+            travel: travel,
+            island: islandRect,
+            gulp: gulp,
+            presence: presence,
+            time: elapsed,
+            viewSize: bounds.size,
+            pixelScale: contentScaleFactor,
+            textureSize: textureSize,
+            overlayAlpha: overlayAlpha
+        )
+
+        if let metalLayer {
+            renderer.draw(uniforms: state.uniforms, texture: texture, region: state.region, layer: metalLayer)
+        }
+
+        if raw >= 1 {
+            finish()
+        }
+    }
+
+    private func finish() {
+        guard !finished else { return }
+        finished = true
+        displayLink?.invalidate()
+        displayLink = nil
+        removeFromSuperview()
+        completion?()
+    }
+}

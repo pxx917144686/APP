@@ -4,7 +4,7 @@ import SQLite3
 
 private class EverythingObserver: TransactionObserver {
     var changedTables = Set<String>()
-    
+
     var databaseEventObservationStrategy: DatabaseEventObservationStrategy {
         var strategy = DatabaseEventObservationStrategy.default
         strategy.requiresDatabaseEventKind = false
@@ -32,7 +32,7 @@ class DatabaseEventObservationStrategyTest: GRDBTestCase {
     func testIndirectWrite() throws {
         var config = Configuration()
         config.prepareDatabase{ database in
-            
+
             let ptr = SendablePtr(ptr: database.sqliteConnection!)
 
             database.add(function: DatabaseFunction("custom_clear_function", function: { values in
@@ -50,13 +50,13 @@ class DatabaseEventObservationStrategyTest: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE foo (bar TEXT)")
             try db.execute(sql: "INSERT INTO foo DEFAULT VALUES")
         }
-        
+
         let observer = EverythingObserver()
         db.add(transactionObserver: observer)
         try db.writeWithoutTransaction { db in
             try db.execute(sql: "SELECT custom_clear_function()")
         }
-        
+
         XCTAssert(observer.changedTables == ["foo"])
     }
 
@@ -66,13 +66,13 @@ class DatabaseEventObservationStrategyTest: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE foo (bar TEXT)")
             try db.execute(sql: "INSERT INTO foo DEFAULT VALUES")
         }
-        
+
         let observer = EverythingObserver()
         db.add(transactionObserver: observer)
         try db.writeWithoutTransaction { db in
             try db.execute(sql: "DELETE FROM foo")
         }
-        
+
         XCTAssert(observer.changedTables == ["foo"])
     }
 }

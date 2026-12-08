@@ -7,7 +7,7 @@ private struct A: TableRecord {
     static let restrictedC1 = hasOne(RestrictedC1.self, through: b, using: B.restrictedC1)
     static let restrictedC2 = hasOne(RestrictedC2.self, through: b, using: B.restrictedC2)
     static let extendedC = hasOne(ExtendedC.self, through: b, using: B.extendedC)
-    
+
     enum Columns {
         static let id = Column("id")
         static let bid = Column("bid")
@@ -19,7 +19,7 @@ private struct B: TableRecord {
     static let restrictedC1 = belongsTo(RestrictedC1.self)
     static let restrictedC2 = belongsTo(RestrictedC2.self)
     static let extendedC = belongsTo(ExtendedC.self)
-    
+
     enum Columns {
         static let id = Column("id")
         static let cid = Column("cid")
@@ -48,9 +48,7 @@ private struct ExtendedC : TableRecord {
     static var databaseSelection: [any SQLSelectable] { [.allColumns, .rowID] }
 }
 
-
 class AssociationHasOneThroughSQLDerivationTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "c") { t in
@@ -67,7 +65,7 @@ class AssociationHasOneThroughSQLDerivationTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testDefaultSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -97,7 +95,7 @@ class AssociationHasOneThroughSQLDerivationTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testCustomSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -156,7 +154,7 @@ class AssociationHasOneThroughSQLDerivationTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFilteredAssociationImpactsJoinOnClause() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -219,7 +217,7 @@ class AssociationHasOneThroughSQLDerivationTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFilterAssociationInWhereClause() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -251,7 +249,7 @@ class AssociationHasOneThroughSQLDerivationTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOrderAssociation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in

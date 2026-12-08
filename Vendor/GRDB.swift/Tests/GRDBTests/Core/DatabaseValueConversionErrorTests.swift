@@ -10,14 +10,13 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                 name = try row.decode(forColumn: "name")
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
-        
-        
+
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS name")
             statement.arguments = [nil]
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try Record(row: row)
@@ -39,7 +38,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 _ = try Record.fetchOne(statement)
                 XCTFail("Expected error")
@@ -63,12 +62,11 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                 }
             }
         }
-        
-        
+
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS unused")
             statement.arguments = ["ignored"]
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try Record(row: row)
@@ -89,7 +87,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 _ = try Record.fetchOne(statement)
                 XCTFail("Expected error")
@@ -113,12 +111,12 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchableRecord2() throws {
         enum Value: String, DatabaseValueConvertible {
             case valid
         }
-        
+
         struct Record: FetchableRecord {
             var value: Value
 
@@ -126,14 +124,13 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                 value = try row.decode(forColumn: "value")
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
-        
-        
+
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT 1, ? AS value")
             statement.arguments = ["invalid"]
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try Record(row: row)
@@ -155,7 +152,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 _ = try Record.fetchOne(statement)
                 XCTFail("Expected error")
@@ -179,12 +176,11 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                 }
             }
         }
-        
-        
+
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS unused")
             statement.arguments = ["ignored"]
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try Record(row: row)
@@ -205,7 +201,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 _ = try Record.fetchOne(statement)
                 XCTFail("Expected error")
@@ -229,20 +225,19 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testDecodableFetchableRecord1() throws {
         struct Record: Decodable, FetchableRecord {
             var name: String
             var team: String
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
-        
-        
+
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT NULL AS name, ? AS team")
             statement.arguments = ["invalid"]
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try Record(row: row)
@@ -264,7 +259,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 _ = try Record.fetchOne(statement)
                 XCTFail("Expected error")
@@ -288,12 +283,11 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                 }
             }
         }
-        
-        
+
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS unused")
             statement.arguments = ["ignored"]
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try Record(row: row)
@@ -314,7 +308,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 _ = try Record.fetchOne(statement)
                 XCTFail("Expected error")
@@ -338,23 +332,22 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testDecodableFetchableRecord2() throws {
         enum Value: String, DatabaseValueConvertible, Decodable {
             case valid
         }
-        
+
         struct Record: Decodable, FetchableRecord {
             var value: Value
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
-        
-        
+
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT NULL AS name, ? AS value")
             statement.arguments = ["invalid"]
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try Record(row: row)
@@ -376,7 +369,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 _ = try Record.fetchOne(statement)
                 XCTFail("Expected error")
@@ -400,12 +393,11 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                 }
             }
         }
-        
-        
+
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS unused")
             statement.arguments = ["ignored"]
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try Record(row: row)
@@ -426,7 +418,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 _ = try Record.fetchOne(statement)
                 XCTFail("Expected error")
@@ -450,23 +442,22 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testDecodableFetchableRecord3() throws {
         enum Value: String, Decodable {
             case valid
         }
-        
+
         struct Record: Decodable, FetchableRecord {
             var value: Value
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
-        
-        
+
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT NULL AS name, ? AS value")
             statement.arguments = ["invalid"]
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try Record(row: row)
@@ -479,7 +470,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 _ = try Record.fetchOne(statement)
                 XCTFail("Expected error")
@@ -510,12 +501,11 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                 }
             }
         }
-        
-        
+
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS unused")
             statement.arguments = ["ignored"]
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try Record(row: row)
@@ -536,7 +526,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 _ = try Record.fetchOne(statement)
                 XCTFail("Expected error")
@@ -560,13 +550,13 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testStatementColumnConvertible1() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT NULL AS name, ? AS team")
             statement.arguments = ["invalid"]
-            
+
             do {
                 _ = try String.fetchAll(statement)
                 XCTFail("Expected error")
@@ -589,7 +579,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try row.decode(String.self, forColumn: "name")
@@ -611,7 +601,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try row.decode(String.self, atIndex: 0)
@@ -635,13 +625,13 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testStatementColumnConvertible2() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT ? AS foo")
             statement.arguments = [1000]
-            
+
             do {
                 _ = try Row.fetchCursor(statement)
                     .map { try $0.decode(Int8.self, forColumn: "missing") }
@@ -665,7 +655,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 _ = try Int8.fetchAll(statement)
                 XCTFail("Expected error")
@@ -688,7 +678,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try row.decode(Int8.self, forColumn: "foo")
@@ -710,7 +700,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try row.decode(Int8.self, atIndex: 0)
@@ -734,17 +724,17 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testDecodableDatabaseValueConvertible() throws {
         enum Value: String, DatabaseValueConvertible, Decodable {
             case valid
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             let statement = try db.makeStatement(sql: "SELECT NULL AS name, ? AS team")
             statement.arguments = ["invalid"]
-            
+
             do {
                 _ = try Value.fetchAll(statement)
                 XCTFail("Expected error")
@@ -767,7 +757,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 _ = try Value.fetchOne(statement, adapter: SuffixRowAdapter(fromIndex: 1))
                 XCTFail("Expected error")
@@ -790,7 +780,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try row.decode(Value.self, forColumn: "name")
@@ -812,7 +802,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 let row = try Row.fetchOne(statement)!
                 _ = try row.decode(Value.self, atIndex: 0)
@@ -834,7 +824,7 @@ class DatabaseValueConversionErrorTests: GRDBTestCase {
                     XCTFail("Unexpected Error")
                 }
             }
-            
+
             do {
                 let row = try Row.fetchOne(statement, adapter: SuffixRowAdapter(fromIndex: 1))!
                 _ = try row.decode(Value.self, atIndex: 0)

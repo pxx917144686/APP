@@ -14,7 +14,7 @@ struct GRDBManualInstallApp: App {
             .padding()
         }
     }
-    
+
     var sqliteVersion: String {
         do {
             return try DatabaseQueue().read { db in

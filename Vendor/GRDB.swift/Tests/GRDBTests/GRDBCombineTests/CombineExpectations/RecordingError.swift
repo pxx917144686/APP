@@ -1,17 +1,11 @@
 #if canImport(Combine)
 import Foundation
 
-
 public enum RecordingError: Error {
-    
     case notCompleted
-    
-    
-    
+
     case notEnoughElements
-    
-    
-    
+
     case tooManyElements
 }
 

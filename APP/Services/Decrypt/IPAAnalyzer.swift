@@ -1,7 +1,6 @@
 import Foundation
 
 enum IPAAnalyzer {
-
     enum AnalysisError: LocalizedError {
         case badArchive(String)
         case noPayload

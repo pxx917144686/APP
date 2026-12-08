@@ -1,14 +1,13 @@
 import XCTest
 import GRDB
 
-
 private struct A : TableRecord {
     static let databaseTableName = "a"
     static let b = belongsTo(B.self)
     static let restrictedB1 = belongsTo(RestrictedB1.self)
     static let restrictedB2 = belongsTo(RestrictedB2.self)
     static let extendedB = belongsTo(ExtendedB.self)
-    
+
     enum Columns {
         static let id = Column("id")
         static let bid = Column("idb")
@@ -18,7 +17,7 @@ private struct A : TableRecord {
 private struct B : TableRecord {
     static let a = hasOne(A.self)
     static let databaseTableName = "b"
-    
+
     enum Columns {
         static let id = Column("id")
         static let name = Column("name")
@@ -40,9 +39,7 @@ private struct ExtendedB : TableRecord {
     static var databaseSelection: [any SQLSelectable] { [.allColumns, .rowID] }
 }
 
-
 class AssociationBelongsToSQLDerivationTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "b") { t in
@@ -55,7 +52,7 @@ class AssociationBelongsToSQLDerivationTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testDefaultSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -81,7 +78,7 @@ class AssociationBelongsToSQLDerivationTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testCustomSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -136,7 +133,7 @@ class AssociationBelongsToSQLDerivationTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFilteredAssociationImpactsJoinOnClause() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -217,7 +214,7 @@ class AssociationBelongsToSQLDerivationTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFilterAssociationInWhereClause() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -247,14 +244,14 @@ class AssociationBelongsToSQLDerivationTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testAssociationOrderBubbleUp() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let aBase = A.all().aliased(TableAlias(name: "a"))
             let abBase = A.b.aliased(TableAlias(name: "ab"))
             let abaBase = B.a.aliased(TableAlias(name: "aba"))
-            
+
             let aTransforms = [
                 { (r: QueryInterfaceRequest<A>) in return r },
                 { (r: QueryInterfaceRequest<A>) in return r.order(Column("id")) },
@@ -272,7 +269,7 @@ class AssociationBelongsToSQLDerivationTests: GRDBTestCase {
                 { (r: HasOneAssociation<B, A>) in return r.order(Column("id")) },
                 { (r: HasOneAssociation<B, A>) in return r.order(Column("id")).reversed() },
             ]
-            
+
             var sqls: [String] = []
             for aTransform in aTransforms {
                 for abTransform in abTransforms {
@@ -284,7 +281,6 @@ class AssociationBelongsToSQLDerivationTests: GRDBTestCase {
                     }
                 }
             }
-            
             let prefix = """
                 SELECT "a".*, "ab".*, "aba".* \
                 FROM "a" \
@@ -296,178 +292,67 @@ class AssociationBelongsToSQLDerivationTests: GRDBTestCase {
                 return String(sql.suffix(from: prefixEndIndex))
             }
             XCTAssertEqual(orderClauses, [
-                
-                
-                
                 "",
-                
                 " ORDER BY \"aba\".\"id\"",
-                
                 " ORDER BY \"aba\".\"id\" DESC",
-                
-                
-                
+
                 " ORDER BY \"ab\".\"name\", \"ab\".\"id\" DESC",
-                
                 " ORDER BY \"ab\".\"name\", \"ab\".\"id\" DESC, \"aba\".\"id\"",
-                
                 " ORDER BY \"ab\".\"name\", \"ab\".\"id\" DESC, \"aba\".\"id\" DESC",
-                
-                
-                
+
                 " ORDER BY \"ab\".\"id\" DESC",
-                
                 " ORDER BY \"ab\".\"id\" DESC, \"aba\".\"id\"",
-                
                 " ORDER BY \"ab\".\"id\" DESC, \"aba\".\"id\" DESC",
-                
-                
-                
+
                 " ORDER BY \"ab\".\"name\" DESC",
-                
                 " ORDER BY \"ab\".\"name\" DESC, \"aba\".\"id\" DESC",
-                
                 " ORDER BY \"ab\".\"name\" DESC, \"aba\".\"id\"",
-                
-                
-                
+
                 "",
-                
                 " ORDER BY \"aba\".\"id\" DESC",
-                
                 " ORDER BY \"aba\".\"id\"",
-                
-                
-                
-                
-                
+
                 " ORDER BY \"a\".\"id\"",
-                
                 " ORDER BY \"a\".\"id\", \"aba\".\"id\"",
-                
                 " ORDER BY \"a\".\"id\", \"aba\".\"id\" DESC",
-                
-                
-                
+
                 " ORDER BY \"a\".\"id\", \"ab\".\"name\", \"ab\".\"id\" DESC",
-                
                 " ORDER BY \"a\".\"id\", \"ab\".\"name\", \"ab\".\"id\" DESC, \"aba\".\"id\"",
-                
                 " ORDER BY \"a\".\"id\", \"ab\".\"name\", \"ab\".\"id\" DESC, \"aba\".\"id\" DESC",
-                
-                
-                
+
                 " ORDER BY \"a\".\"id\", \"ab\".\"id\" DESC",
-                
                 " ORDER BY \"a\".\"id\", \"ab\".\"id\" DESC, \"aba\".\"id\"",
-                
                 " ORDER BY \"a\".\"id\", \"ab\".\"id\" DESC, \"aba\".\"id\" DESC",
-                
-                
-                
+
                 " ORDER BY \"a\".\"id\", \"ab\".\"name\" DESC",
-                
                 " ORDER BY \"a\".\"id\", \"ab\".\"name\" DESC, \"aba\".\"id\" DESC",
-                
                 " ORDER BY \"a\".\"id\", \"ab\".\"name\" DESC, \"aba\".\"id\"",
-                
-                
-                
+
                 " ORDER BY \"a\".\"id\"",
-                
                 " ORDER BY \"a\".\"id\", \"aba\".\"id\" DESC",
-                
                 " ORDER BY \"a\".\"id\", \"aba\".\"id\"",
-                
-                
-                
-                
-                
+
                 " ORDER BY \"a\".\"id\" DESC",
-                
                 " ORDER BY \"a\".\"id\" DESC, \"aba\".\"id\" DESC",
-                
                 " ORDER BY \"a\".\"id\" DESC, \"aba\".\"id\"",
-                
-                
-                
+
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"name\" DESC, \"ab\".\"id\" ASC",
-                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"name\" DESC, \"ab\".\"id\" ASC, \"aba\".\"id\" DESC",
-                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"name\" DESC, \"ab\".\"id\" ASC, \"aba\".\"id\"",
-                
-                
-                
+
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"id\" ASC",
-                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"id\" ASC, \"aba\".\"id\" DESC",
-                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"id\" ASC, \"aba\".\"id\"",
-                
-                
-                
+
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"name\"",
-                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"name\", \"aba\".\"id\"",
-                
                 " ORDER BY \"a\".\"id\" DESC, \"ab\".\"name\", \"aba\".\"id\" DESC",
-                
-                
-                
+
                 " ORDER BY \"a\".\"id\" DESC",
-                
                 " ORDER BY \"a\".\"id\" DESC, \"aba\".\"id\"",
-                
                 " ORDER BY \"a\".\"id\" DESC, \"aba\".\"id\" DESC",
             ])
         }
     }
-    
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 }

@@ -31,7 +31,6 @@ private func tf_free_c(_ pointer: UnsafeMutableRawPointer?)
 private func tf_last_error_c() -> UnsafePointer<CChar>?
 
 public enum TFSINF {
-
     public struct Report: Sendable {
         public var paths: [String] = []
         public var sizes: [Int] = []

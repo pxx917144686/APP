@@ -4,7 +4,6 @@ import Combine
 
 @MainActor
 class AppStore: ObservableObject {
-
     static let this = AppStore()
 
     private static let selectedIndexDefaultsKey = "ipatool.swift.selectedAccountIndex"
@@ -21,7 +20,6 @@ class AppStore: ObservableObject {
     }
 
     private func loadAccounts() {
-
         let allAccounts = AuthenticationManager.shared.loadAllSavedAccounts()
         savedAccounts = allAccounts
 
@@ -70,7 +68,6 @@ class AppStore: ObservableObject {
     func loginAccount(email: String, password: String, code: String?) async throws {
         let account: Account
         if let c = code, !c.isEmpty {
-
             account = try await AuthenticationManager.shared.authenticateWith2FA(
                 email: email,
                 password: password,

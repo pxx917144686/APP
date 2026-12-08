@@ -19,7 +19,7 @@ private class RecordWithNilPrimaryKey : Record {
     override class var databaseTableName: String {
         "records"
     }
-    
+
     override func encode(to container: inout PersistenceContainer) throws {
         container["id"] = nil
     }
@@ -29,7 +29,7 @@ private class RecordForTableWithoutPrimaryKey : Record {
     override class var databaseTableName: String {
         "records"
     }
-    
+
     override func encode(to container: inout PersistenceContainer) throws {
         container["name"] = "foo"
     }
@@ -39,7 +39,7 @@ private class RecordForTableWithMultipleColumnsPrimaryKey : Record {
     override class var databaseTableName: String {
         "records"
     }
-    
+
     override func encode(to container: inout PersistenceContainer) throws {
         container["name"] = "foo"
     }
@@ -49,17 +49,13 @@ private class RecordWithRowIDPrimaryKeyNotExposedInPersistentDictionary : Record
     override class var databaseTableName: String {
         "records"
     }
-    
+
     override func encode(to container: inout PersistenceContainer) throws {
         container["name"] = "foo"
     }
 }
 
 class RecordCrashTests: GRDBCrashTestCase {
-    
-    
-    
-    
     func testRecordWithoutDatabaseTableNameCanNotBeFetchedByID() {
         assertCrash("subclass must override") {
             dbQueue.inDatabase { db in
@@ -67,7 +63,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithoutDatabaseTableNameCanNotBeFetchedByKey() {
         assertCrash("subclass must override") {
             dbQueue.inDatabase { db in
@@ -75,7 +71,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithoutDatabaseTableNameCanNotBeInserted() {
         assertCrash("subclass must override") {
             try dbQueue.inDatabase { db in
@@ -83,7 +79,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithoutDatabaseTableNameCanNotBeUpdated() {
         assertCrash("subclass must override") {
             try dbQueue.inDatabase { db in
@@ -91,7 +87,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithoutDatabaseTableNameCanNotBeSaved() {
         assertCrash("subclass must override") {
             try dbQueue.inDatabase { db in
@@ -99,7 +95,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithoutDatabaseTableNameCanNotBeDeleted() {
         assertCrash("subclass must override") {
             try dbQueue.inDatabase { db in
@@ -107,7 +103,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithoutDatabaseTableNameCanNotBeTestedForExistence() {
         assertCrash("subclass must override") {
             dbQueue.inDatabase { db in
@@ -115,11 +111,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
-    
-    
-    
-    
+
     func testRecordWithInexistingDatabaseTableCanNotBeFetchedByID() {
         assertCrash("no such table: foo") {
             dbQueue.inDatabase { db in
@@ -127,7 +119,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithInexistingDatabaseTableCanNotBeFetchedByKey() {
         assertCrash("SQLite error 1 with statement `SELECT * FROM \"foo\" WHERE (\"id\" = ?)`: no such table: foo") {
             dbQueue.inDatabase { db in
@@ -135,7 +127,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithInexistingDatabaseTableCanNotBeInserted() {
         assertCrash("no such table: foo") {
             try dbQueue.inDatabase { db in
@@ -143,7 +135,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithInexistingDatabaseTableCanNotBeUpdated() {
         assertCrash("no such table: foo") {
             try dbQueue.inDatabase { db in
@@ -151,7 +143,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithInexistingDatabaseTableCanNotBeSaved() {
         assertCrash("no such table: foo") {
             try dbQueue.inDatabase { db in
@@ -167,7 +159,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithInexistingDatabaseTableCanNotBeTestedForExistence() {
         assertCrash("no such table: foo") {
             dbQueue.inDatabase { db in
@@ -176,10 +168,6 @@ class RecordCrashTests: GRDBCrashTestCase {
         }
     }
 
-    
-    
-    
-    
     func testRecordWithEmptyPersistentDictionaryCanNotBeInserted() {
         assertCrash("RecordWithEmptyPersistentDictionary.persistentDictionary: invalid empty dictionary") {
             try dbQueue.inDatabase { db in
@@ -188,7 +176,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithEmptyPersistentDictionaryCanNotBeUpdated() {
         assertCrash("RecordWithEmptyPersistentDictionary.persistentDictionary: invalid empty dictionary") {
             try dbQueue.inDatabase { db in
@@ -215,7 +203,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithEmptyPersistentDictionaryCanNotBeTestedForExistence() {
         assertCrash("RecordWithEmptyPersistentDictionary.persistentDictionary: invalid empty dictionary") {
             try dbQueue.inDatabase { db in
@@ -224,11 +212,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
-    
-    
-    
-    
+
     func testRecordWithNilPrimaryKeyCanNotBeUpdated() {
         assertCrash("invalid primary key in <RecordWithNilPrimaryKey id:nil>") {
             try dbQueue.inDatabase { db in
@@ -237,7 +221,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithNilPrimaryKeyCanNotBeDeleted() {
         assertCrash("invalid primary key in <RecordWithNilPrimaryKey id:nil>") {
             try dbQueue.inDatabase { db in
@@ -246,7 +230,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordWithNilPrimaryKeyCanNotBeTestedForExistence() {
         assertCrash("invalid primary key in <RecordWithNilPrimaryKey id:nil>") {
             try dbQueue.inDatabase { db in
@@ -255,11 +239,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
-    
-    
-    
-    
+
     func testRecordForTableWithoutPrimaryKeyCanNotBeFetchedByID() {
         assertCrash("expected single column primary key in table: records") {
             try dbQueue.inDatabase { db in
@@ -268,7 +248,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordForTableWithoutPrimaryKeyCanNotBeUpdated() {
         assertCrash("invalid primary key in <RecordForTableWithoutPrimaryKey name:\"foo\">") {
             try dbQueue.inDatabase { db in
@@ -277,7 +257,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordForTableWithoutPrimaryKeyCanNotBeDeleted() {
         assertCrash("invalid primary key in <RecordForTableWithoutPrimaryKey name:\"foo\">") {
             try dbQueue.inDatabase { db in
@@ -286,7 +266,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testRecordForTableWithoutPrimaryKeyCanNotBeTestedForExistence() {
         assertCrash("invalid primary key in <RecordForTableWithoutPrimaryKey name:\"foo\">") {
             try dbQueue.inDatabase { db in
@@ -296,10 +276,6 @@ class RecordCrashTests: GRDBCrashTestCase {
         }
     }
 
-    
-    
-    
-    
     func testRecordForTableWithMultipleColumnsPrimaryKeyCanNotBeFetchedByID() {
         assertCrash("expected single column primary key in table: records") {
             try dbQueue.inDatabase { db in
@@ -308,11 +284,7 @@ class RecordCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
-    
-    
-    
-    
+
     func testRecordWithRowIDPrimaryKeyNotExposedInPersistentDictionaryCanNotBeInserted() {
         assertCrash("invalid primary key in <RecordWithRowIDPrimaryKeyNotExposedInPersistentDictionary name:\"foo\">") {
             try dbQueue.inDatabase { db in

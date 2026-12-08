@@ -5,30 +5,22 @@ import GRDB
 
 class DatabaseReaderTests : GRDBTestCase {
     func testAnyDatabaseReader() throws {
-        
         let dbQueue = try DatabaseQueue()
         let _: any DatabaseReader = AnyDatabaseReader(dbQueue)
     }
-    
-    
+
     func testInitFromGeneric(_ reader: some DatabaseReader) {
         _ = AnyDatabaseReader(reader)
     }
-    
-    
-    
+
     func testInitFromExistentialReader(_ reader: any DatabaseReader) {
         _ = AnyDatabaseReader(reader)
     }
-    
-    
-    
+
     func testInitFromExistentialWriter(_ writer: any DatabaseWriter) {
         _ = AnyDatabaseReader(writer)
     }
-    
-    
-    
+
     func testReadCanRead() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -42,7 +34,7 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             XCTAssertEqual(count, 0)
         }
-        
+
         try test(setup(makeDatabaseQueue()))
         try test(setup(makeDatabasePool()))
         try test(setup(makeDatabasePool()).makeSnapshot())
@@ -50,7 +42,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try test(setup(makeDatabasePool()).makeSnapshotPool())
 #endif
     }
-    
+
     func testAsyncAwait_ReadCanRead() async throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -64,7 +56,7 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             XCTAssertEqual(count, 0)
         }
-        
+
         try await test(setup(makeDatabaseQueue()))
         try await test(setup(makeDatabasePool()))
         try await test(setup(makeDatabasePool()).makeSnapshot())
@@ -72,7 +64,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try await test(setup(makeDatabasePool()).makeSnapshotPool())
 #endif
     }
-    
+
     func testReadPreventsDatabaseModification() throws {
         func test(_ dbReader: some DatabaseReader) throws {
             do {
@@ -83,7 +75,7 @@ class DatabaseReaderTests : GRDBTestCase {
             } catch DatabaseError.SQLITE_READONLY {
             }
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
         try test(makeDatabasePool().makeSnapshot())
@@ -91,7 +83,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try test(makeDatabasePool().makeSnapshotPool())
 #endif
     }
-    
+
     func testAsyncAwait_ReadPreventsDatabaseModification() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
             do {
@@ -102,7 +94,7 @@ class DatabaseReaderTests : GRDBTestCase {
             } catch DatabaseError.SQLITE_READONLY {
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(makeDatabasePool().makeSnapshot())
@@ -110,9 +102,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try await test(makeDatabasePool().makeSnapshotPool())
 #endif
     }
-    
-    
-    
+
     func testUnsafeReadCanRead() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -126,7 +116,7 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             XCTAssertEqual(count, 0)
         }
-        
+
         try test(setup(makeDatabaseQueue()))
         try test(setup(makeDatabasePool()))
         try test(setup(makeDatabasePool()).makeSnapshot())
@@ -134,7 +124,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try test(setup(makeDatabasePool()).makeSnapshotPool())
 #endif
     }
-    
+
     func testAsyncAwait_UnsafeReadCanRead() async throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -148,7 +138,7 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             XCTAssertEqual(count, 0)
         }
-        
+
         try await test(setup(makeDatabaseQueue()))
         try await test(setup(makeDatabasePool()))
         try await test(setup(makeDatabasePool()).makeSnapshot())
@@ -156,9 +146,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try await test(setup(makeDatabasePool()).makeSnapshotPool())
 #endif
     }
-    
-    
-    
+
     func testUnsafeReentrantReadCanRead() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -172,7 +160,7 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             XCTAssertEqual(count, 0)
         }
-        
+
         try test(setup(makeDatabaseQueue()))
         try test(setup(makeDatabasePool()))
         try test(setup(makeDatabasePool()).makeSnapshot())
@@ -180,7 +168,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try test(setup(makeDatabasePool()).makeSnapshotPool())
 #endif
     }
-    
+
     func testUnsafeReentrantReadIsReentrant() throws {
         func test(_ dbReader: some DatabaseReader) throws {
             try dbReader.unsafeReentrantRead { db1 in
@@ -192,7 +180,7 @@ class DatabaseReaderTests : GRDBTestCase {
                 }
             }
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
         try test(makeDatabasePool().makeSnapshot())
@@ -200,7 +188,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try test(makeDatabasePool().makeSnapshotPool())
 #endif
     }
-    
+
     func testUnsafeReentrantReadIsReentrantFromWrite() throws {
         func test(_ dbWriter: some DatabaseWriter) throws {
             try dbWriter.write { db1 in
@@ -212,20 +200,17 @@ class DatabaseReaderTests : GRDBTestCase {
                 }
             }
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
     }
-    
-    
-    
+
     func testAsyncRead() throws {
         func test(_ dbReader: some DatabaseReader) throws {
             let expectation = self.expectation(description: "updates")
             let semaphore = DispatchSemaphore(value: 0)
             let countMutex: Mutex<Int?> = Mutex(nil)
             dbReader.asyncRead { dbResult in
-                
                 semaphore.wait()
                 do {
                     try countMutex.store(Int.fetchOne(dbResult.get(), sql: "SELECT COUNT(*) FROM sqlite_master"))
@@ -235,11 +220,11 @@ class DatabaseReaderTests : GRDBTestCase {
                 expectation.fulfill()
             }
             semaphore.signal()
-            
+
             waitForExpectations(timeout: 1, handler: nil)
             XCTAssertNotNil(countMutex.load())
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
         try test(makeDatabasePool().makeSnapshot())
@@ -247,13 +232,12 @@ class DatabaseReaderTests : GRDBTestCase {
         try test(makeDatabasePool().makeSnapshotPool())
 #endif
     }
-    
+
     func testAsyncReadPreventsDatabaseModification() throws {
         func test(_ dbReader: some DatabaseReader) throws {
             let expectation = self.expectation(description: "updates")
             let semaphore = DispatchSemaphore(value: 0)
             dbReader.asyncRead { dbResult in
-                
                 semaphore.wait()
                 do {
                     try dbResult.get().execute(sql: "CREATE TABLE testAsyncReadPreventsDatabaseModification (a)")
@@ -268,7 +252,7 @@ class DatabaseReaderTests : GRDBTestCase {
             semaphore.signal()
             waitForExpectations(timeout: 1, handler: nil)
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
         try test(makeDatabasePool().makeSnapshot())
@@ -276,9 +260,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try test(makeDatabasePool().makeSnapshotPool())
 #endif
     }
-    
-    
-    
+
     func testAddFunction() throws {
         func test(_ dbReader: some DatabaseReader) throws {
             let value = try dbReader.read { db -> Int? in
@@ -288,7 +270,7 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             XCTAssertEqual(value, 0)
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
         try test(makeDatabasePool().makeSnapshot())
@@ -296,9 +278,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try test(makeDatabasePool().makeSnapshotPool())
 #endif
     }
-    
-    
-    
+
     func testAddCollation() throws {
         func test(_ dbReader: some DatabaseReader) throws {
             let value = try dbReader.read { db -> Int? in
@@ -308,7 +288,7 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             XCTAssertEqual(value, 0)
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
         try test(makeDatabasePool().makeSnapshot())
@@ -316,9 +296,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try test(makeDatabasePool().makeSnapshotPool())
 #endif
     }
-    
-    
-    
+
     func testBackup() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -334,8 +312,7 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             XCTAssertEqual(count, 0)
         }
-        
-        
+
         try test(setup(makeDatabaseQueue(configuration: Configuration())))
         try test(setup(makeDatabasePool(configuration: Configuration())))
         try test(setup(makeDatabasePool(configuration: Configuration())).makeSnapshot())
@@ -343,9 +320,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try test(setup(makeDatabasePool(configuration: Configuration())).makeSnapshotPool())
 #endif
     }
-    
-    
-    
+
     func testReadCanAccessTaskLocal() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
             let expectedUUID = UUID()
@@ -354,7 +329,7 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             XCTAssertEqual(dbUUID, expectedUUID)
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(makeDatabasePool().makeSnapshot())
@@ -362,7 +337,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try await test(makeDatabasePool().makeSnapshotPool())
 #endif
     }
-    
+
     func testUnsafeReadCanAccessTaskLocal() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
             let expectedUUID = UUID()
@@ -371,7 +346,7 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             XCTAssertEqual(dbUUID, expectedUUID)
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(makeDatabasePool().makeSnapshot())
@@ -379,9 +354,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try await test(makeDatabasePool().makeSnapshotPool())
 #endif
     }
-    
-    
-    
+
     func test_read_is_cancelled_by_Task_cancellation_performed_before_database_access() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -393,20 +366,19 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             task.cancel()
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbReader.read { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(makeDatabasePool().makeSnapshot())
@@ -416,7 +388,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try await test(AnyDatabaseReader(makeDatabaseQueue()))
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_successful_read_is_not_cancelled_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -430,16 +402,14 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
-            
+
             try await task.value
-            
-            
+
             try await dbReader.read { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(makeDatabasePool().makeSnapshot())
@@ -464,20 +434,19 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbReader.read { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(makeDatabasePool().makeSnapshot())
@@ -487,7 +456,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try await test(AnyDatabaseReader(makeDatabaseQueue()))
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_cursor_iteration_from_read_is_interrupted_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -506,20 +475,19 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbReader.read { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(makeDatabasePool().makeSnapshot())
@@ -529,7 +497,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try await test(AnyDatabaseReader(makeDatabaseQueue()))
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_unsafeRead_is_cancelled_by_Task_cancellation_performed_before_database_access() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -541,20 +509,19 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             task.cancel()
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbReader.unsafeRead { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(makeDatabasePool().makeSnapshot())
@@ -564,7 +531,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try await test(AnyDatabaseReader(makeDatabaseQueue()))
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_successful_unsafeRead_is_not_cancelled_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -578,16 +545,14 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
-            
+
             try await task.value
-            
-            
+
             try await dbReader.unsafeRead { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(makeDatabasePool().makeSnapshot())
@@ -612,20 +577,19 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbReader.unsafeRead { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(makeDatabasePool().makeSnapshot())
@@ -635,7 +599,7 @@ class DatabaseReaderTests : GRDBTestCase {
         try await test(AnyDatabaseReader(makeDatabaseQueue()))
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_cursor_iteration_from_unsafeRead_is_interrupted_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -654,20 +618,19 @@ class DatabaseReaderTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbReader.unsafeRead { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(makeDatabasePool().makeSnapshot())
@@ -677,12 +640,9 @@ class DatabaseReaderTests : GRDBTestCase {
         try await test(AnyDatabaseReader(makeDatabaseQueue()))
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
-    
+
     func test_cancellation_does_not_impact_other_tasks() async throws {
         func test(_ dbReader: some DatabaseReader) async throws {
-            
-            
             let repeatCount = 30
             let taskCount = 400
             for _ in 0..<repeatCount {
@@ -696,18 +656,10 @@ class DatabaseReaderTests : GRDBTestCase {
                         group.addTask {
                             if i.isMultiple(of: 2) {
                                 Task {
-                                    
-                                    
-                                    
-                                    
-                                    
-                                    
                                     task.cancel()
                                 }
-                                
                                 try? await task.value
                             } else {
-                                
                                 try await task.value
                             }
                         }

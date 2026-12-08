@@ -2,38 +2,35 @@ import XCTest
 @testable import GRDB
 
 class DatabaseSnapshotTests: GRDBTestCase {
-    
     private struct Counter {
         init(dbPool: DatabasePool) throws {
             try dbPool.write { db in
                 try db.execute(sql: "CREATE TABLE counter(id INTEGER PRIMARY KEY)")
             }
         }
-        
+
         func increment(_ db: Database) throws {
             try db.execute(sql: "INSERT INTO counter DEFAULT VALUES")
         }
-        
+
         func value(_ db: Database) throws -> Int {
             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM counter")!
         }
     }
-    
-    
-    
+
     func testSnapshotCanReadBeforeDatabaseModification() throws {
         let dbPool = try makeDatabasePool()
         let snapshot = try dbPool.makeSnapshot()
         try XCTAssertEqual(snapshot.read { try $0.tableExists("foo") }, false)
     }
-    
+
     func testSnapshotCreatedFromMainQueueCanRead() throws {
         let dbPool = try makeDatabasePool()
         let counter = try Counter(dbPool: dbPool)
         let snapshot = try dbPool.makeSnapshot()
         try XCTAssertEqual(snapshot.read(counter.value), 0)
     }
-    
+
     func testSnapshotCreatedFromWriterOutsideOfTransactionCanRead() throws {
         let dbPool = try makeDatabasePool()
         let counter = try Counter(dbPool: dbPool)
@@ -45,7 +42,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         }
         try XCTAssertEqual(snapshot.read(counter.value), 0)
     }
-    
+
     func testSnapshotCreatedFromReaderTransactionCanRead() throws {
         let dbPool = try makeDatabasePool()
         let counter = try Counter(dbPool: dbPool)
@@ -55,7 +52,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         }
         try XCTAssertEqual(snapshot.read(counter.value), 0)
     }
-    
+
     func testSnapshotCreatedFromReaderOutsideOfTransactionCanRead() throws {
         let dbPool = try makeDatabasePool()
         let counter = try Counter(dbPool: dbPool)
@@ -65,14 +62,8 @@ class DatabaseSnapshotTests: GRDBTestCase {
         }
         try XCTAssertEqual(snapshot.read(counter.value), 0)
     }
-    
+
     func testSnapshotCreatedFromTransactionObserver() throws {
-        
-        
-        
-        
-        
-        
         class Observer: TransactionObserver {
             let dbPool: DatabasePool
             var snapshot: DatabaseSnapshot
@@ -80,7 +71,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
                 self.dbPool = dbPool
                 self.snapshot = snapshot
             }
-            
+
             func observes(eventsOfKind eventKind: DatabaseEventKind) -> Bool { false }
             func databaseDidChange(with event: DatabaseEvent) { }
             func databaseDidCommit(_ db: Database) {
@@ -96,9 +87,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         try dbPool.write(counter.increment)
         try XCTAssertEqual(observer.snapshot.read(counter.value), 1)
     }
-    
-    
-    
+
     func testSnapshotIsReadOnly() throws {
         let dbPool = try makeDatabasePool()
         let snapshot = try dbPool.makeSnapshot()
@@ -109,7 +98,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
             XCTFail("Expected error")
         } catch is DatabaseError { }
     }
-    
+
     func testSnapshotIsImmutable() throws {
         let dbPool = try makeDatabasePool()
         let counter = try Counter(dbPool: dbPool)
@@ -125,24 +114,20 @@ class DatabaseSnapshotTests: GRDBTestCase {
             try XCTAssertEqual(dbPool.read(counter.value), 2)
         }
     }
-    
-    
-    
+
     func testSnapshotInheritPoolFunctions() throws {
         dbConfiguration.prepareDatabase { db in
             let function = DatabaseFunction("foo", argumentCount: 0, pure: true) { _ in return "foo" }
             db.add(function: function)
         }
         let dbPool = try makeDatabasePool()
-        
+
         let snapshot = try dbPool.makeSnapshot()
         try snapshot.read { db in
             try XCTAssertEqual(String.fetchOne(db, sql: "SELECT foo()")!, "foo")
         }
     }
-    
-    
-    
+
     func testSnapshotInheritPoolCollations() throws {
         dbConfiguration.prepareDatabase { db in
             let collation = DatabaseCollation("reverse") { (string1, string2) in
@@ -151,51 +136,40 @@ class DatabaseSnapshotTests: GRDBTestCase {
             db.add(collation: collation)
         }
         let dbPool = try makeDatabasePool()
-        
+
         try dbPool.write { db in
             try db.execute(sql: "CREATE TABLE items (text TEXT)")
             try db.execute(sql: "INSERT INTO items (text) VALUES ('a')")
             try db.execute(sql: "INSERT INTO items (text) VALUES ('b')")
             try db.execute(sql: "INSERT INTO items (text) VALUES ('c')")
         }
-        
+
         let snapshot = try dbPool.makeSnapshot()
         try snapshot.read { db in
             XCTAssertEqual(try String.fetchAll(db, sql: "SELECT text FROM items ORDER BY text COLLATE reverse"), ["c", "b", "a"])
         }
     }
-    
-    
-    
+
     func testReadBlockIsolationStartingWithRead() throws {
         let dbPool = try makeDatabasePool()
         try dbPool.write { db in
             try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
         }
-        
-        
-        
-        
+
         let s1 = DispatchSemaphore(value: 0)
-        
-        
+
         let s2 = DispatchSemaphore(value: 0)
-        
-        
+
         let s3 = DispatchSemaphore(value: 0)
-        
-        
+
         let s4 = DispatchSemaphore(value: 0)
-        
-        
-        
+
         let block1 = { () in
             let snapshot = try! dbPool.makeSnapshot()
             try! snapshot.read { db in
                 s1.signal()
                 _ = s2.wait(timeout: .distantFuture)
-                
-                
+
                 XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM items")!, 0)
                 s3.signal()
                 _ = s4.wait(timeout: .distantFuture)
@@ -224,67 +198,61 @@ class DatabaseSnapshotTests: GRDBTestCase {
 
     func testDefaultLabel() throws {
         let dbPool = try makeDatabasePool()
-        
+
         let snapshot1 = try dbPool.makeSnapshot()
         snapshot1.unsafeRead { db in
             XCTAssertEqual(db.configuration.label, nil)
             XCTAssertEqual(db.description, "GRDB.DatabasePool.snapshot.1")
-            
+
 #if canImport(Darwin)
-            
-            
+
             let label = String(utf8String: __dispatch_queue_get_label(nil))
             XCTAssertEqual(label, "GRDB.DatabasePool.snapshot.1")
 #endif
         }
-        
+
         let snapshot2 = try dbPool.makeSnapshot()
         snapshot2.unsafeRead { db in
             XCTAssertEqual(db.configuration.label, nil)
             XCTAssertEqual(db.description, "GRDB.DatabasePool.snapshot.2")
-            
+
 #if canImport(Darwin)
-            
-            
+
             let label = String(utf8String: __dispatch_queue_get_label(nil))
             XCTAssertEqual(label, "GRDB.DatabasePool.snapshot.2")
 #endif
         }
     }
-    
+
     func testCustomLabel() throws {
         dbConfiguration.label = "Toreador"
         let dbPool = try makeDatabasePool()
-        
+
         let snapshot1 = try dbPool.makeSnapshot()
         snapshot1.unsafeRead { db in
             XCTAssertEqual(db.configuration.label, "Toreador")
             XCTAssertEqual(db.description, "Toreador.snapshot.1")
-            
+
 #if canImport(Darwin)
-            
-            
+
             let label = String(utf8String: __dispatch_queue_get_label(nil))
             XCTAssertEqual(label, "Toreador.snapshot.1")
 #endif
         }
-        
+
         let snapshot2 = try dbPool.makeSnapshot()
         snapshot2.unsafeRead { db in
             XCTAssertEqual(db.configuration.label, "Toreador")
             XCTAssertEqual(db.description, "Toreador.snapshot.2")
-            
+
 #if canImport(Darwin)
-            
-            
+
             let label = String(utf8String: __dispatch_queue_get_label(nil))
             XCTAssertEqual(label, "Toreador.snapshot.2")
 #endif
         }
     }
-    
-    
-    
+
     func testAutomaticCheckpointDoesNotInvalidateSnapshot() throws {
         let dbPool = try makeDatabasePool()
         let counter = try Counter(dbPool: dbPool)
@@ -292,14 +260,14 @@ class DatabaseSnapshotTests: GRDBTestCase {
         let snapshot = try dbPool.makeSnapshot()
         try XCTAssertEqual(snapshot.read(counter.value), 1)
         try dbPool.writeWithoutTransaction { db in
-            
+
             for _ in 0..<1000 {
                 try counter.increment(db)
             }
         }
         try XCTAssertEqual(snapshot.read(counter.value), 1)
     }
-    
+
     func testPassiveCheckpointDoesNotInvalidateSnapshot() throws {
         let dbPool = try makeDatabasePool()
         let counter = try Counter(dbPool: dbPool)
@@ -310,7 +278,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         try dbPool.write(counter.increment)
         try XCTAssertEqual(snapshot.read(counter.value), 1)
     }
-    
+
     func testFullCheckpointDoesNotInvalidateSnapshot() throws {
         let dbPool = try makeDatabasePool()
         let counter = try Counter(dbPool: dbPool)
@@ -321,7 +289,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         try dbPool.write(counter.increment)
         try XCTAssertEqual(snapshot.read(counter.value), 1)
     }
-    
+
     func testRestartCheckpointDoesNotInvalidateSnapshot() throws {
         let dbPool = try makeDatabasePool()
         let counter = try Counter(dbPool: dbPool)
@@ -332,7 +300,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         try dbPool.write(counter.increment)
         try XCTAssertEqual(snapshot.read(counter.value), 1)
     }
-    
+
     func testTruncateCheckpointDoesNotInvalidateSnapshot() throws {
         let dbPool = try makeDatabasePool()
         let counter = try Counter(dbPool: dbPool)
@@ -343,9 +311,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
         try dbPool.write(counter.increment)
         try XCTAssertEqual(snapshot.read(counter.value), 1)
     }
-    
-    
-    
+
     func testSnapshotSchemaCache() throws {
         let dbPool = try makeDatabasePool()
         try dbPool.write { db in
@@ -353,79 +319,71 @@ class DatabaseSnapshotTests: GRDBTestCase {
         }
         let snapshot = try dbPool.makeSnapshot()
         try snapshot.read { db in
-            
+
             XCTAssertNil(db.schemaCache[.main].primaryKey("t"))
             _ = try db.primaryKey("t")
             XCTAssertNotNil(db.schemaCache[.main].primaryKey("t"))
         }
         snapshot.read { db in
-            
+
             XCTAssertNotNil(db.schemaCache[.main].primaryKey("t"))
         }
     }
-    
-    
-    
+
     func testClose() throws {
         let snapshot = try makeDatabasePool().makeSnapshot()
         try snapshot.close()
-        
-        
+
         do {
             try snapshot.read { db in
                 try db.execute(sql: "SELECT * FROM sqlite_master")
             }
             XCTFail("Expected Error")
         } catch DatabaseError.SQLITE_MISUSE { }
-        
-        
+
         try snapshot.close()
     }
-    
+
     func testCloseAfterUse() throws {
         let snapshot = try makeDatabasePool().makeSnapshot()
         try snapshot.read { db in
             try db.execute(sql: "SELECT * FROM sqlite_master")
         }
         try snapshot.close()
-        
-        
+
         do {
             try snapshot.read { db in
                 try db.execute(sql: "SELECT * FROM sqlite_master")
             }
             XCTFail("Expected Error")
         } catch DatabaseError.SQLITE_MISUSE { }
-        
-        
+
         try snapshot.close()
     }
-    
+
     func testCloseWithCachedStatement() throws {
         let snapshot = try makeDatabasePool().makeSnapshot()
         try snapshot.read { db in
             _ = try db.cachedStatement(sql: "SELECT * FROM sqlite_master")
         }
         try snapshot.close()
-        
-        
+
         do {
             try snapshot.read { db in
                 try db.execute(sql: "SELECT * FROM sqlite_master")
             }
             XCTFail("Expected Error")
         } catch DatabaseError.SQLITE_MISUSE { }
-        
-        
+
         try snapshot.close()
     }
-    
+
     func testFailedClose() throws {
         let snapshot = try makeDatabasePool().makeSnapshot()
         let statement = try snapshot.read { db in
             try db.makeStatement(sql: "SELECT * FROM sqlite_master")
         }
-        
+
         try withExtendedLifetime(statement) {
             do {
                 try snapshot.close()
@@ -433,8 +391,7 @@ class DatabaseSnapshotTests: GRDBTestCase {
             } catch DatabaseError.SQLITE_BUSY { }
         }
         XCTAssert(lastSQLiteDiagnostic!.message.contains("unfinalized statement: SELECT * FROM sqlite_master"))
-        
-        
+
         try snapshot.read { db in
             try db.execute(sql: "SELECT * FROM sqlite_master")
         }

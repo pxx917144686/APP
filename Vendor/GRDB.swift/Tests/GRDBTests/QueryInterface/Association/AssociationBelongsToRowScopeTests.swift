@@ -16,9 +16,7 @@ private struct Player: Codable, FetchableRecord, PersistableRecord {
     var name: String
 }
 
-
 class AssociationBelongsToRowScopeTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "teams") { t in
@@ -30,13 +28,13 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
                 t.belongsTo("team")
                 t.column("name", .text)
             }
-            
+
             try Team(id: 1, name: "Reds").insert(db)
             try Player(id: 1, teamId: 1, name: "Arthur").insert(db)
             try Player(id: 2, teamId: nil, name: "Barbara").insert(db)
         }
     }
-    
+
     func testJoiningDoesNotUseAnyRowAdapter() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -45,7 +43,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
             XCTAssertNil(adapter)
         }
     }
-    
+
     func testDefaultScopeIncludingRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.including(required: Player.defaultTeam)
@@ -55,7 +53,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(Set(rows[0].scopes.names), ["team"])
         XCTAssertEqual(rows[0].scopes["team"]!, ["id":1, "name":"Reds"])
     }
-    
+
     func testDefaultScopeIncludingRequiredEmptySelection() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.select([]).including(required: Player.defaultTeam)
@@ -65,7 +63,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(Set(rows[0].scopes.names), ["team"])
         XCTAssertEqual(rows[0].scopes["team"]!, ["id":1, "name":"Reds"])
     }
-    
+
     func testDefaultScopeIncludingRequiredRestrictedSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.select(.allColumns(excluding: ["name"])).including(required: Player.defaultTeam)
@@ -75,7 +73,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(Set(rows[0].scopes.names), ["team"])
         XCTAssertEqual(rows[0].scopes["team"]!, ["id":1, "name":"Reds"])
     }
-    
+
     func testDefaultScopeAnnotatedWithRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.annotated(withRequired: Player.defaultTeam)
@@ -83,7 +81,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(rows[0], ["id":1, "teamId":1, "name":"Arthur", "id":1, "name":"Reds"])
     }
-    
+
     func testDefaultScopeAnnotatedWithRequiredCustomSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.annotated(withRequired: Player.defaultTeam.select(Column("name").forKey("teamName")))
@@ -91,7 +89,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(rows[0], ["id":1, "teamId":1, "name":"Arthur", "teamName":"Reds"])
     }
-    
+
     func testDefaultScopeAnnotatedWithRequiredRestrictedSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.annotated(withRequired: Player.defaultTeam.select(.allColumns(excluding: ["name"])))
@@ -99,7 +97,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(rows[0], ["id":1, "teamId":1, "name":"Arthur", "id":1])
     }
-    
+
     func testDefaultScopeIncludingOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.including(optional: Player.defaultTeam)
@@ -112,7 +110,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(Set(rows[1].scopes.names), ["team"])
         XCTAssertEqual(rows[1].scopes["team"]!, ["id":nil, "name":nil])
     }
-    
+
     func testDefaultScopeAnnotatedWithOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.annotated(withOptional: Player.defaultTeam)
@@ -121,7 +119,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows[0], ["id":1, "teamId":1, "name":"Arthur", "id":1, "name":"Reds"])
         XCTAssertEqual(rows[1], ["id":2, "teamId":nil, "name":"Barbara", "id":nil, "name":nil])
     }
-    
+
     func testDefaultScopeAnnotatedWithOptionalCustomSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.annotated(withOptional: Player.defaultTeam.select(Column("name").forKey("teamName")))
@@ -139,7 +137,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows[0], ["id":1, "teamId":1, "name":"Arthur", "id":1])
         XCTAssertEqual(rows[1], ["id":2, "teamId":nil, "name":"Barbara", "id":nil])
     }
-    
+
     func testDefaultScopeJoiningRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.joining(required: Player.defaultTeam)
@@ -148,7 +146,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows[0].unscoped, ["id":1, "teamId":1, "name":"Arthur"])
         XCTAssertTrue(rows[0].scopes.names.isEmpty)
     }
-    
+
     func testDefaultScopeJoiningOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.joining(optional: Player.defaultTeam)
@@ -159,7 +157,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows[1].unscoped, ["id":2, "teamId":nil, "name":"Barbara"])
         XCTAssertTrue(rows[0].scopes.names.isEmpty)
     }
-    
+
     func testCustomScopeIncludingRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.including(required: Player.customTeam)
@@ -169,7 +167,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(Set(rows[0].scopes.names), ["customTeam"])
         XCTAssertEqual(rows[0].scopes["customTeam"]!, ["id":1, "name":"Reds"])
     }
-    
+
     func testCustomScopeIncludingRequiredEmptySelection() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.select([]).including(required: Player.customTeam)
@@ -179,7 +177,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(Set(rows[0].scopes.names), ["customTeam"])
         XCTAssertEqual(rows[0].scopes["customTeam"]!, ["id":1, "name":"Reds"])
     }
-    
+
     func testCustomScopeIncludingRequiredRestrictedSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.select(.allColumns(excluding: ["name"])).including(required: Player.customTeam)
@@ -189,7 +187,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(Set(rows[0].scopes.names), ["customTeam"])
         XCTAssertEqual(rows[0].scopes["customTeam"]!, ["id":1, "name":"Reds"])
     }
-    
+
     func testCustomScopeAnnotatedWithRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.annotated(withRequired: Player.customTeam)
@@ -197,7 +195,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(rows[0], ["id":1, "teamId":1, "name":"Arthur", "id":1, "name":"Reds"])
     }
-    
+
     func testCustomScopeAnnotatedWithRequiredCustomSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.annotated(withRequired: Player.customTeam.select(Column("name").forKey("teamName")))
@@ -205,7 +203,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(rows[0], ["id":1, "teamId":1, "name":"Arthur", "teamName":"Reds"])
     }
-    
+
     func testCustomScopeAnnotatedWithRequiredRestrictedSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.annotated(withRequired: Player.customTeam.select(.allColumns(excluding: ["name"])))
@@ -213,7 +211,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(rows[0], ["id":1, "teamId":1, "name":"Arthur", "id":1])
     }
-    
+
     func testCustomScopeIncludingOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.including(optional: Player.customTeam)
@@ -226,7 +224,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(Set(rows[1].scopes.names), ["customTeam"])
         XCTAssertEqual(rows[1].scopes["customTeam"]!, ["id":nil, "name":nil])
     }
-    
+
     func testCustomScopeAnnotatedWithOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.annotated(withOptional: Player.customTeam)
@@ -235,7 +233,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows[0], ["id":1, "teamId":1, "name":"Arthur", "id":1, "name":"Reds"])
         XCTAssertEqual(rows[1], ["id":2, "teamId":nil, "name":"Barbara", "id":nil, "name":nil])
     }
-    
+
     func testCustomScopeAnnotatedWithOptionalCustomSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.annotated(withOptional: Player.customTeam.select(Column("name").forKey("teamName")))
@@ -244,7 +242,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows[0], ["id":1, "teamId":1, "name":"Arthur", "teamName":"Reds"])
         XCTAssertEqual(rows[1], ["id":2, "teamId":nil, "name":"Barbara", "teamName":nil])
     }
-    
+
     func testCustomScopeAnnotatedWithOptionalRestrictedSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.annotated(withOptional: Player.customTeam.select(.allColumns(excluding: ["name"])))
@@ -253,9 +251,8 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows[0], ["id":1, "teamId":1, "name":"Arthur", "id":1])
         XCTAssertEqual(rows[1], ["id":2, "teamId":nil, "name":"Barbara", "id":nil])
     }
-    
+
     func testCustomPluralScopeIncludingRequired() throws {
-        
         let dbQueue = try makeDatabaseQueue()
         do {
             let request = Player.including(required: Player.belongsTo(Team.self, key: "teams"))
@@ -274,9 +271,8 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
             XCTAssertEqual(rows[0].scopes["teams"]!, ["id":1, "name":"Reds"])
         }
     }
-    
+
     func testCustomPluralScopeIncludingOptional() throws {
-        
         let dbQueue = try makeDatabaseQueue()
         do {
             let request = Player.including(optional: Player.belongsTo(Team.self, key: "teams"))
@@ -310,7 +306,7 @@ class AssociationBelongsToRowScopeTests: GRDBTestCase {
         XCTAssertEqual(rows[0].unscoped, ["id":1, "teamId":1, "name":"Arthur"])
         XCTAssertTrue(rows[0].scopes.names.isEmpty)
     }
-    
+
     func testCustomScopeJoiningOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.joining(optional: Player.customTeam)

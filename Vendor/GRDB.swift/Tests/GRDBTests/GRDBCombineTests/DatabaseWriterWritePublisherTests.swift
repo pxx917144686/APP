@@ -7,7 +7,7 @@ private struct Player: Codable, FetchableRecord, PersistableRecord {
     var id: Int64
     var name: String
     var score: Int?
-    
+
     static func createTable(_ db: Database) throws {
         try db.create(table: "player") { t in
             t.autoIncrementedPrimaryKey("id")
@@ -18,15 +18,12 @@ private struct Player: Codable, FetchableRecord, PersistableRecord {
 }
 
 class DatabaseWriterWritePublisherTests : XCTestCase {
-    
-    
-    
     func testWritePublisher() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
             try writer.write(Player.createTable)
             return writer
         }
-        
+
         func test(writer: some DatabaseWriter) throws {
             try XCTAssertEqual(writer.read(Player.fetchCount), 0)
             let publisher = writer.writePublisher(updates: { db in
@@ -36,20 +33,18 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
             try wait(for: recorder.single, timeout: 5)
             try XCTAssertEqual(writer.read(Player.fetchCount), 1)
         }
-        
+
         try Test(test).run { try setUp(DatabaseQueue()) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabaseQueue(path: $0)) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
-    
-    
-    
+
     func testWritePublisherValue() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
             try writer.write(Player.createTable)
             return writer
         }
-        
+
         func test(writer: some DatabaseWriter) throws {
             let publisher = writer.writePublisher(updates: { db -> Int in
                 try Player(id: 1, name: "Arthur", score: 1000).insert(db)
@@ -59,14 +54,12 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
             let count = try wait(for: recorder.single, timeout: 5)
             XCTAssertEqual(count, 1)
         }
-        
+
         try Test(test).run { try setUp(DatabaseQueue()) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabaseQueue(path: $0)) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
-    
-    
-    
+
     func testWritePublisherError() throws {
         func test(writer: some DatabaseWriter) throws {
             let publisher = writer.writePublisher(updates: { db in
@@ -80,18 +73,18 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
                 XCTAssertEqual(error.sql, "THIS IS NOT SQL")
             }
         }
-        
+
         try Test(test).run { try DatabaseQueue() }
         try Test(test).runAtTemporaryDatabasePath { try DatabaseQueue(path: $0) }
         try Test(test).runAtTemporaryDatabasePath { try DatabasePool(path: $0) }
     }
-    
+
     func testWritePublisherErrorRollbacksTransaction() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
             try writer.write(Player.createTable)
             return writer
         }
-        
+
         func test(writer: some DatabaseWriter) throws {
             let publisher = writer.writePublisher(updates: { db in
                 try Player(id: 1, name: "Arthur", score: 1000).insert(db)
@@ -107,20 +100,18 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
             let count = try writer.read(Player.fetchCount)
             XCTAssertEqual(count, 0)
         }
-        
+
         try Test(test).run { try setUp(DatabaseQueue()) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabaseQueue(path: $0)) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
-    
-    
-    
+
     func testWritePublisherIsAsynchronous() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
             try writer.write(Player.createTable)
             return writer
         }
-        
+
         func test(writer: some DatabaseWriter) throws {
             let expectation = self.expectation(description: "")
             let semaphore = DispatchSemaphore(value: 0)
@@ -134,25 +125,23 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
                         semaphore.wait()
                         expectation.fulfill()
                 })
-            
+
             semaphore.signal()
             waitForExpectations(timeout: 5, handler: nil)
             cancellable.cancel()
         }
-        
+
         try Test(test).run { try setUp(DatabaseQueue()) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabaseQueue(path: $0)) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
-    
-    
-    
+
     func testWritePublisherDefaultScheduler() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
             try writer.write(Player.createTable)
             return writer
         }
-        
+
         func test<Writer: DatabaseWriter>(writer: Writer) {
             let expectation = self.expectation(description: "")
             expectation.expectedFulfillmentCount = 2 
@@ -169,24 +158,22 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
                         dispatchPrecondition(condition: .onQueue(.main))
                         expectation.fulfill()
                 })
-            
+
             waitForExpectations(timeout: 5, handler: nil)
             cancellable.cancel()
         }
-        
+
         try Test(test).run { try setUp(DatabaseQueue()) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabaseQueue(path: $0)) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
-    
-    
-    
+
     func testWritePublisherCustomScheduler() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
             try writer.write(Player.createTable)
             return writer
         }
-        
+
         func test<Writer: DatabaseWriter>(writer: Writer) {
             let queue = DispatchQueue(label: "test")
             let expectation = self.expectation(description: "")
@@ -204,26 +191,22 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
                         dispatchPrecondition(condition: .onQueue(queue))
                         expectation.fulfill()
                 })
-            
+
             waitForExpectations(timeout: 5, handler: nil)
             cancellable.cancel()
         }
-        
+
         try Test(test).run { try setUp(DatabaseQueue()) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabaseQueue(path: $0)) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
-    
-    
-    
-    
-    
+
     func testWriteThenReadPublisher() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
             try writer.write(Player.createTable)
             return writer
         }
-        
+
         func test(writer: some DatabaseWriter) throws {
             let publisher = writer
                 .writePublisher(
@@ -233,14 +216,12 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
             let count = try wait(for: recorder.single, timeout: 5)
             XCTAssertEqual(count, 1)
         }
-        
+
         try Test(test).run { try setUp(DatabaseQueue()) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabaseQueue(path: $0)) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
-    
-    
-    
+
     func testWriteThenReadPublisherIsReadonly() throws {
         func test(writer: some DatabaseWriter) throws {
             let publisher = writer
@@ -254,14 +235,12 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
                 XCTAssertEqual(error.resultCode, .SQLITE_READONLY)
             }
         }
-        
+
         try Test(test).run { try DatabaseQueue() }
         try Test(test).runAtTemporaryDatabasePath { try DatabaseQueue(path: $0) }
         try Test(test).runAtTemporaryDatabasePath { try DatabasePool(path: $0) }
     }
-    
-    
-    
+
     func testWriteThenReadPublisherWriteError() throws {
         func test(writer: some DatabaseWriter) throws {
             let publisher = writer.writePublisher(
@@ -275,18 +254,18 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
                 XCTAssertEqual(error.sql, "THIS IS NOT SQL")
             }
         }
-        
+
         try Test(test).run { try DatabaseQueue() }
         try Test(test).runAtTemporaryDatabasePath { try DatabaseQueue(path: $0) }
         try Test(test).runAtTemporaryDatabasePath { try DatabasePool(path: $0) }
     }
-    
+
     func testWriteThenReadPublisherWriteErrorRollbacksTransaction() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
             try writer.write(Player.createTable)
             return writer
         }
-        
+
         func test(writer: some DatabaseWriter) throws {
             let publisher = writer.writePublisher(
                 updates: { db in
@@ -304,16 +283,12 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
             let count = try writer.read(Player.fetchCount)
             XCTAssertEqual(count, 0)
         }
-        
+
         try Test(test).run { try setUp(DatabaseQueue()) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabaseQueue(path: $0)) }
         try Test(test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
-    
-    
-    
-    
-    
+
     func testWriteThenReadPublisherReadError() throws {
         func test(writer: some DatabaseWriter) throws {
             let publisher = writer.writePublisher(
@@ -327,24 +302,19 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
                 XCTAssertEqual(error.sql, "THIS IS NOT SQL")
             }
         }
-        
+
         try Test(test).run { try DatabaseQueue() }
         try Test(test).runAtTemporaryDatabasePath { try DatabaseQueue(path: $0) }
         try Test(test).runAtTemporaryDatabasePath { try DatabasePool(path: $0) }
     }
-    
-    
-    
-    
-    
+
     func testDeadlockPrevention() throws {
         func setUp<Writer: DatabaseWriter>(_ writer: Writer) throws -> Writer {
             try writer.write(Player.createTable)
             return writer
         }
-        
+
         func test(writer: some DatabaseWriter, iteration: Int) throws {
-            
             let scoreSubject = PassthroughSubject<Int, Error>()
             let publisher = scoreSubject
                 .map { score in
@@ -360,11 +330,10 @@ class DatabaseWriterWritePublisherTests : XCTestCase {
             let count = try wait(for: recorder.single, timeout: 5)
             XCTAssertEqual(count, 1)
         }
-        
+
         try Test(repeatCount: 100, test).run { try setUp(DatabaseQueue()) }
         try Test(repeatCount: 100, test).runAtTemporaryDatabasePath { try setUp(DatabaseQueue(path: $0)) }
         try Test(repeatCount: 100, test).runAtTemporaryDatabasePath { try setUp(DatabasePool(path: $0)) }
     }
 }
 #endif
-

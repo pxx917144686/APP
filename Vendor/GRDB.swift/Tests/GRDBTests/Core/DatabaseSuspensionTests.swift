@@ -2,20 +2,17 @@ import XCTest
 @testable import GRDB
 
 class DatabaseSuspensionTests : GRDBTestCase {
-    
     private func makeDatabaseQueue(journalMode: String) throws -> DatabaseQueue {
         let dbQueue = try makeDatabaseQueue()
         let actualJournalMode = try dbQueue.inDatabase { try String.fetchOne($0, sql: "PRAGMA journal_mode=\(journalMode)") }
         XCTAssertEqual(actualJournalMode, journalMode)
         return dbQueue
     }
-    
-    
-    
+
     func testSuspensionPreventsNewTransactionInDeleteJournalMode() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "delete")
         dbQueue.suspend()
-        
+
         do {
             try dbQueue.inDatabase { db in
                 try db.execute(sql: "BEGIN TRANSACTION")
@@ -26,7 +23,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
             XCTAssertEqual(error.message, "Database is suspended")
             XCTAssertEqual(error.sql, "BEGIN TRANSACTION")
         }
-        
+
         do {
             try dbQueue.inDatabase { db in
                 try db.execute(sql: "BEGIN IMMEDIATE TRANSACTION")
@@ -37,7 +34,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
             XCTAssertEqual(error.message, "Database is suspended")
             XCTAssertEqual(error.sql, "BEGIN IMMEDIATE TRANSACTION")
         }
-        
+
         do {
             try dbQueue.inDatabase { db in
                 try db.execute(sql: "BEGIN EXCLUSIVE TRANSACTION")
@@ -48,7 +45,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
             XCTAssertEqual(error.message, "Database is suspended")
             XCTAssertEqual(error.sql, "BEGIN EXCLUSIVE TRANSACTION")
         }
-        
+
         do {
             try dbQueue.inDatabase { db in
                 try db.execute(sql: "SAVEPOINT test")
@@ -60,21 +57,21 @@ class DatabaseSuspensionTests : GRDBTestCase {
             XCTAssertEqual(error.sql, "SAVEPOINT test")
         }
     }
-    
+
     func testSuspensionDoesNotPreventNewDeferredTransactionInWALMode() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "wal")
         dbQueue.suspend()
-        
+
         try dbQueue.inDatabase { db in
             try db.execute(sql: "BEGIN TRANSACTION; ROLLBACK")
             try db.execute(sql: "SAVEPOINT test; RELEASE SAVEPOINT test")
         }
     }
-    
+
     func testSuspensionPreventsNewImmediateOrExclusiveTransactionInWALMode() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "wal")
         dbQueue.suspend()
-        
+
         do {
             try dbQueue.inDatabase { db in
                 try db.execute(sql: "BEGIN IMMEDIATE TRANSACTION")
@@ -85,7 +82,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
             XCTAssertEqual(error.message, "Database is suspended")
             XCTAssertEqual(error.sql, "BEGIN IMMEDIATE TRANSACTION")
         }
-        
+
         do {
             try dbQueue.inDatabase { db in
                 try db.execute(sql: "BEGIN EXCLUSIVE TRANSACTION")
@@ -97,9 +94,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
             XCTAssertEqual(error.sql, "BEGIN EXCLUSIVE TRANSACTION")
         }
     }
-    
-    
-    
+
     func testSuspensionDoesNotPreventCommit() throws {
         func test(_ dbQueue: DatabaseQueue) throws {
             try dbQueue.inDatabase { db in
@@ -111,7 +106,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         try test(makeDatabaseQueue(journalMode: "delete"))
         try test(makeDatabaseQueue(journalMode: "wal"))
     }
-    
+
     func testSuspensionDoesNotPreventRollback() throws {
         func test(_ dbQueue: DatabaseQueue) throws {
             try dbQueue.inDatabase { db in
@@ -123,7 +118,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         try test(makeDatabaseQueue(journalMode: "delete"))
         try test(makeDatabaseQueue(journalMode: "wal"))
     }
-    
+
     func testSuspensionDoesNotPreventReleaseSavePoint() throws {
         func test(_ dbQueue: DatabaseQueue) throws {
             try dbQueue.inDatabase { db in
@@ -135,7 +130,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         try test(makeDatabaseQueue(journalMode: "delete"))
         try test(makeDatabaseQueue(journalMode: "wal"))
     }
-    
+
     func testSuspensionDoesNotPreventRollbackSavePoint() throws {
         func test(_ dbQueue: DatabaseQueue) throws {
             try dbQueue.inDatabase { db in
@@ -148,9 +143,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         try test(makeDatabaseQueue(journalMode: "delete"))
         try test(makeDatabaseQueue(journalMode: "wal"))
     }
-    
-    
-    
+
     func testSuspensionPreventsReadInDeleteJournalMode() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "delete")
         do {
@@ -166,24 +159,22 @@ class DatabaseSuspensionTests : GRDBTestCase {
             XCTAssertEqual(error.sql, "SELECT COUNT(*) FROM t")
         }
     }
-    
+
     func testSuspensionDoesNotPreventReadInWALMode() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "wal")
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE t(a)")
             dbQueue.suspend()
-            
+
             try XCTAssertEqual(Int.fetchOne(db, sql: "SELECT COUNT(*) FROM t"), 0)
-            
+
             try db.inTransaction(.deferred) {
                 try XCTAssertEqual(Int.fetchOne(db, sql: "SELECT COUNT(*) FROM t"), 0)
                 return .commit
             }
         }
     }
-    
-    
-    
+
     func testSuspensionPreventsWriteInDeleteJournalMode() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "delete")
         try dbQueue.inDatabase { db in
@@ -199,13 +190,13 @@ class DatabaseSuspensionTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testSuspensionPreventsWriteInWALMode() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "wal")
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE t(a)")
             dbQueue.suspend()
-            
+
             do {
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
                 XCTFail("Expected error")
@@ -214,7 +205,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
                 XCTAssertEqual(error.message, "Database is suspended")
                 XCTAssertEqual(error.sql, "INSERT INTO t DEFAULT VALUES")
             }
-            
+
             do {
                 try db.inTransaction(.deferred) {
                     try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
@@ -228,9 +219,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func testSuspensionRollbacksOnPreventedWrite() throws {
         func test(_ dbQueue: DatabaseQueue) throws {
             do {
@@ -246,7 +235,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
                         XCTAssertEqual(error.message, "Database is suspended")
                         XCTAssertEqual(error.sql, "INSERT INTO t DEFAULT VALUES")
                     }
-                    
+
                     XCTAssertFalse(db.isInsideTransaction)
                 }
                 XCTFail("Expected error")
@@ -258,9 +247,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         try test(makeDatabaseQueue(journalMode: "delete"))
         try test(makeDatabaseQueue(journalMode: "wal"))
     }
-    
-    
-    
+
     func testSuspensionAbortsDatabaseQueueAccess() throws {
         func test(_ dbQueue: DatabaseQueue) throws {
             let semaphore1 = DispatchSemaphore(value: 0)
@@ -272,7 +259,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
                     return nil
                 })
             }
-            
+
             let block1 = {
                 do {
                     _ = try dbQueue.inDatabase {
@@ -298,16 +285,16 @@ class DatabaseSuspensionTests : GRDBTestCase {
         try test(makeDatabaseQueue(journalMode: "delete"))
         try test(makeDatabaseQueue(journalMode: "wal"))
     }
-    
+
     func testSuspensionDoesNotPreventFurtherReadInWALMode() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "wal")
         try dbQueue.write { db in
             try db.execute(sql: "CREATE TABLE t(a)")
         }
-        
+
         let semaphore1 = DispatchSemaphore(value: 0)
         let semaphore2 = DispatchSemaphore(value: 0)
-        
+
         dbQueue.inDatabase { db in
             db.add(function: DatabaseFunction("wait", argumentCount: 0, pure: true) { _ in
                 semaphore1.signal()
@@ -342,16 +329,16 @@ class DatabaseSuspensionTests : GRDBTestCase {
             blocks[index]()
         }
     }
-    
+
     func testWriteTransactionAbortedDuringStatementExecution() throws {
         func test(_ dbQueue: DatabaseQueue) throws {
             try dbQueue.write { db in
                 try db.execute(sql: "CREATE TABLE t(a)")
             }
-            
+
             let semaphore1 = DispatchSemaphore(value: 0)
             let semaphore2 = DispatchSemaphore(value: 0)
-            
+
             dbQueue.inDatabase { db in
                 db.add(function: DatabaseFunction("wait", argumentCount: 0, pure: true) { _ in
                     semaphore1.signal()
@@ -366,7 +353,6 @@ class DatabaseSuspensionTests : GRDBTestCase {
                     }
                     XCTFail("Expected error")
                 } catch let error as DatabaseError {
-                    
                     XCTAssertEqual(error.resultCode, .SQLITE_INTERRUPT)
                     XCTAssertEqual(error.message, "interrupted")
                     XCTAssertEqual(error.sql, "INSERT INTO t SELECT wait()")
@@ -387,16 +373,16 @@ class DatabaseSuspensionTests : GRDBTestCase {
         try test(makeDatabaseQueue(journalMode: "delete"))
         try test(makeDatabaseQueue(journalMode: "wal"))
     }
-    
+
     func testWriteTransactionAbortedDuringStatementExecutionPreventsFurtherDatabaseAccess() throws {
         func test(_ dbQueue: DatabaseQueue) throws {
             try dbQueue.write { db in
                 try db.execute(sql: "CREATE TABLE t(a)")
             }
-            
+
             let semaphore1 = DispatchSemaphore(value: 0)
             let semaphore2 = DispatchSemaphore(value: 0)
-            
+
             dbQueue.inDatabase { db in
                 db.add(function: DatabaseFunction("wait", argumentCount: 0, pure: true) { _ in
                     semaphore1.signal()
@@ -413,9 +399,9 @@ class DatabaseSuspensionTests : GRDBTestCase {
                         } catch let error as DatabaseError {
                             XCTAssertEqual(error.resultCode, .SQLITE_INTERRUPT)
                         }
-                        
+
                         XCTAssertFalse(db.isInsideTransaction)
-                        
+
                         do {
                             _ = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM t")
                             XCTFail("Expected error")
@@ -427,8 +413,6 @@ class DatabaseSuspensionTests : GRDBTestCase {
                     }
                     XCTFail("Expected error")
                 } catch let error as DatabaseError {
-                    
-                    
                     XCTAssertEqual(error.resultCode, .SQLITE_ABORT)
                     XCTAssertEqual(error.message, "Transaction was aborted")
                 } catch {
@@ -448,9 +432,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
         try test(makeDatabaseQueue(journalMode: "delete"))
         try test(makeDatabaseQueue(journalMode: "wal"))
     }
-    
-    
-    
+
     func testResume() throws {
         let dbQueue = try makeDatabaseQueue(journalMode: "delete")
         try dbQueue.inDatabase { db in
@@ -460,11 +442,7 @@ class DatabaseSuspensionTests : GRDBTestCase {
             try XCTAssertEqual(Int.fetchOne(db, sql: "SELECT COUNT(*) FROM t")!, 0)
         }
     }
-    
-    
-    
-    
-    
+
     func testJournalModeCache() throws {
         do {
             let dbQueue = try makeDatabaseQueue()

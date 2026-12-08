@@ -1,7 +1,6 @@
 import Foundation
 
 public enum SigningCapability {
-
     public struct Resolution: Equatable {
         public let url: URL
         public let identifier: String

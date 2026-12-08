@@ -38,9 +38,7 @@ private struct AWithRequiredBAndOptionalC: Decodable, FetchableRecord {
     var c: C?
 }
 
-
 class AssociationHasOneThroughDecodableRecordTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "c") { t in
@@ -57,7 +55,7 @@ class AssociationHasOneThroughDecodableRecordTests: GRDBTestCase {
                 t.belongsTo("b")
                 t.column("name", .text)
             }
-            
+
             try C(id: 1, name: "c1").insert(db)
             try B(id: 1, cId: 1, name: "b1").insert(db)
             try B(id: 2, cId: nil, name: "b2").insert(db)
@@ -66,7 +64,7 @@ class AssociationHasOneThroughDecodableRecordTests: GRDBTestCase {
             try A(id: 3, bId: nil, name: "a3").insert(db)
         }
     }
-    
+
     func testIncludingRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = A
@@ -76,14 +74,14 @@ class AssociationHasOneThroughDecodableRecordTests: GRDBTestCase {
         let records = try dbQueue.inDatabase(request.fetchAll)
 
         XCTAssertEqual(records.count, 1)
-        
+
         XCTAssertEqual(records[0].a.id, 1)
         XCTAssertEqual(records[0].a.bId, 1)
         XCTAssertEqual(records[0].a.name, "a1")
         XCTAssertEqual(records[0].c.id, 1)
         XCTAssertEqual(records[0].c.name, "c1")
     }
-    
+
     func testIncludingOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = A
@@ -91,9 +89,9 @@ class AssociationHasOneThroughDecodableRecordTests: GRDBTestCase {
             .order(sql: "a.id")
             .asRequest(of: AWithOptionalC.self)
         let records = try dbQueue.inDatabase(request.fetchAll)
-        
+
         XCTAssertEqual(records.count, 3)
-        
+
         XCTAssertEqual(records[0].a.id, 1)
         XCTAssertEqual(records[0].a.bId, 1)
         XCTAssertEqual(records[0].a.name, "a1")
@@ -110,7 +108,7 @@ class AssociationHasOneThroughDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[2].a.name, "a3")
         XCTAssertNil(records[2].optionalC)
     }
-    
+
     func testJoiningRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = A
@@ -119,34 +117,34 @@ class AssociationHasOneThroughDecodableRecordTests: GRDBTestCase {
         let records = try dbQueue.inDatabase(request.fetchAll)
 
         XCTAssertEqual(records.count, 1)
-        
+
         XCTAssertEqual(records[0].id, 1)
         XCTAssertEqual(records[0].bId, 1)
         XCTAssertEqual(records[0].name, "a1")
     }
-    
+
     func testJoiningOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = A
             .joining(optional: A.c)
             .order(sql: "a.id")
         let records = try dbQueue.inDatabase(request.fetchAll)
-        
+
         XCTAssertEqual(records.count, 3)
-        
+
         XCTAssertEqual(records[0].id, 1)
         XCTAssertEqual(records[0].bId, 1)
         XCTAssertEqual(records[0].name, "a1")
-        
+
         XCTAssertEqual(records[1].id, 2)
         XCTAssertEqual(records[1].bId, 2)
         XCTAssertEqual(records[1].name, "a2")
-        
+
         XCTAssertEqual(records[2].id, 3)
         XCTAssertNil(records[2].bId)
         XCTAssertEqual(records[2].name, "a3")
     }
-    
+
     func testIncludingOptionalIncludingRequiredPivot() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = A
@@ -155,9 +153,9 @@ class AssociationHasOneThroughDecodableRecordTests: GRDBTestCase {
             .order(sql: "a.id")
             .asRequest(of: AWithRequiredBAndOptionalC.self)
         let records = try dbQueue.inDatabase(request.fetchAll)
-        
+
         XCTAssertEqual(records.count, 2)
-        
+
         XCTAssertEqual(records[0].a.id, 1)
         XCTAssertEqual(records[0].a.bId, 1)
         XCTAssertEqual(records[0].a.name, "a1")
@@ -165,7 +163,7 @@ class AssociationHasOneThroughDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[0].b.name, "b1")
         XCTAssertEqual(records[0].c!.id, 1)
         XCTAssertEqual(records[0].c!.name, "c1")
-        
+
         XCTAssertEqual(records[1].a.id, 2)
         XCTAssertEqual(records[1].a.bId, 2)
         XCTAssertEqual(records[1].a.name, "a2")

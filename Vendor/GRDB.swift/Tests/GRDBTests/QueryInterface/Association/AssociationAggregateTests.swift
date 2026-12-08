@@ -7,7 +7,7 @@ private struct Team: Codable, FetchableRecord, PersistableRecord {
     static let customPlayers = hasMany(Player.self, key: "customPlayers")
     var id: Int64
     var name: String
-    
+
     enum Columns {
         static let name = Column(CodingKeys.name)
     }
@@ -19,7 +19,7 @@ private struct Player: Codable, FetchableRecord, PersistableRecord {
     var teamId: Int64?
     var name: String
     var score: Int
-    
+
     enum Columns {
         static let name = Column(CodingKeys.name)
         static let score = Column(CodingKeys.score)
@@ -51,7 +51,6 @@ private struct CustomTeamInfo: Decodable, FetchableRecord {
 }
 
 class AssociationAggregateTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "team") { t in
@@ -87,7 +86,7 @@ class AssociationAggregateTests: GRDBTestCase {
             try Player(id: 6, teamId: 4, name: "Fiona", score: 0).insert(db)
         }
     }
-    
+
     func testAggregateWithJoiningMethodAndTableAliasAndSQLSnippet() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -95,7 +94,6 @@ class AssociationAggregateTests: GRDBTestCase {
             let request = Team
                 .annotated(with: Team.players.count)
                 .joining(required: Team.players.aliased(tableAlias).filter(sql: "custom.score < ?", arguments: [500]))
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, COUNT(DISTINCT "custom"."id") AS "playerCount" \
                 FROM "team" \
@@ -104,7 +102,7 @@ class AssociationAggregateTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testAggregateWithGroup() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -112,7 +110,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .select { $0.name }
                 .annotated(with: Team.players.count)
                 .group { $0.name }
-            
             try assertEqualSQL(db, request, """
                 SELECT "team"."name", COUNT(DISTINCT "player"."id") AS "playerCount" \
                 FROM "team" \
@@ -121,7 +118,7 @@ class AssociationAggregateTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testAggregateWithGroup_swift61() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -129,7 +126,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .select(\.name)
                 .annotated(with: Team.players.count)
                 .group(\.name)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team"."name", COUNT(DISTINCT "player"."id") AS "playerCount" \
                 FROM "team" \
@@ -138,7 +134,7 @@ class AssociationAggregateTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testAnnotatedWithHasManyDefaultAverage() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -146,7 +142,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.players.average { $0.score })
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, AVG("player"."score") AS "averagePlayerScore" \
                 FROM "team" \
@@ -154,28 +149,28 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].averagePlayerScore, 550)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].averagePlayerScore, 500)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertNil(teamInfos[2].averagePlayerScore)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].averagePlayerScore, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyDefaultCount() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -183,7 +178,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.players.count)
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, COUNT(DISTINCT "player"."id") AS "playerCount" \
                 FROM "team" \
@@ -191,28 +185,28 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].playerCount, 2)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].playerCount, 3)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertEqual(teamInfos[2].playerCount, 0)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].playerCount, 1)
         }
     }
-    
+
     func testAnnotatedWithHasManyThroughDefaultCount() throws {
         struct PlayerInfo: Decodable, FetchableRecord {
             var player: Player
@@ -224,7 +218,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Player.awards.count)
                 .orderByPrimaryKey()
                 .asRequest(of: PlayerInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "player".*, COUNT(DISTINCT "award"."customPrimaryKey") AS "awardCount" \
                 FROM "player" \
@@ -233,25 +226,25 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "player"."id" \
                 ORDER BY "player"."id"
                 """)
-            
+
             let playerInfos = try request.fetchAll(db)
             XCTAssertEqual(playerInfos.count, 6)
-            
+
             XCTAssertEqual(playerInfos[0].player.id, 1)
             XCTAssertEqual(playerInfos[0].awardCount, 3)
-            
+
             XCTAssertEqual(playerInfos[1].player.id, 2)
             XCTAssertEqual(playerInfos[1].awardCount, 3)
-            
+
             XCTAssertEqual(playerInfos[2].player.id, 3)
             XCTAssertEqual(playerInfos[2].awardCount, 1)
-            
+
             XCTAssertEqual(playerInfos[3].player.id, 4)
             XCTAssertEqual(playerInfos[3].awardCount, 1)
-            
+
             XCTAssertEqual(playerInfos[4].player.id, 5)
             XCTAssertEqual(playerInfos[4].awardCount, 1)
-            
+
             XCTAssertEqual(playerInfos[5].player.id, 6)
             XCTAssertEqual(playerInfos[5].awardCount, 0)
         }
@@ -264,7 +257,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.players.max { $0.score })
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, MAX("player"."score") AS "maxPlayerScore" \
                 FROM "team" \
@@ -272,28 +264,28 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].maxPlayerScore, 1000)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].maxPlayerScore, 800)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertNil(teamInfos[2].maxPlayerScore)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].maxPlayerScore, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyDefaultMax_Swift61() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -301,7 +293,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.players.max(\.score))
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, MAX("player"."score") AS "maxPlayerScore" \
                 FROM "team" \
@@ -309,42 +300,36 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].maxPlayerScore, 1000)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].maxPlayerScore, 800)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertNil(teamInfos[2].maxPlayerScore)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].maxPlayerScore, 0)
         }
     }
-    
-    func testAnnotatedWithHasManyDefaultMaxJoiningRequired() throws {
-        
-        
-        
-        
 
+    func testAnnotatedWithHasManyDefaultMaxJoiningRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             let request = Team
                 .annotated(with: Team.players.max { $0.score })
-                .joining(required: Team.players) 
+                .joining(required: Team.players) // <- the tested technique
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, MAX("player"."score") AS "maxPlayerScore" \
                 FROM "team" \
@@ -352,25 +337,24 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 3)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].maxPlayerScore, 1000)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].maxPlayerScore, 800)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 4)
             XCTAssertEqual(teamInfos[2].team.name, "Oranges")
             XCTAssertEqual(teamInfos[2].maxPlayerScore, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyDefaultMin() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -378,7 +362,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.players.min { $0.score })
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, MIN("player"."score") AS "minPlayerScore" \
                 FROM "team" \
@@ -386,28 +369,28 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].minPlayerScore, 100)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].minPlayerScore, 200)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertNil(teamInfos[2].minPlayerScore)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].minPlayerScore, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyDefaultSum() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -415,7 +398,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.players.sum { $0.score })
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, SUM("player"."score") AS "playerScoreSum" \
                 FROM "team" \
@@ -423,28 +405,28 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].playerScoreSum, 1100)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].playerScoreSum, 1500)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertNil(teamInfos[2].playerScoreSum)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].playerScoreSum, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyDefaultTotal() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -452,7 +434,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.players.total { $0.score })
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, TOTAL("player"."score") AS "playerScoreSum" \
                 FROM "team" \
@@ -460,28 +441,28 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].playerScoreSum, 1100)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].playerScoreSum, 1500)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertEqual(teamInfos[2].playerScoreSum, 0)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].playerScoreSum, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyMultipleDefaultAggregates() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -492,7 +473,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.players.sum { $0.score })
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, \
                 AVG("player"."score") AS "averagePlayerScore", \
@@ -505,10 +485,10 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].averagePlayerScore, 550)
@@ -516,7 +496,7 @@ class AssociationAggregateTests: GRDBTestCase {
             XCTAssertEqual(teamInfos[0].maxPlayerScore, 1000)
             XCTAssertEqual(teamInfos[0].minPlayerScore, 100)
             XCTAssertEqual(teamInfos[0].playerScoreSum, 1100)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].averagePlayerScore, 500)
@@ -524,7 +504,7 @@ class AssociationAggregateTests: GRDBTestCase {
             XCTAssertEqual(teamInfos[1].maxPlayerScore, 800)
             XCTAssertEqual(teamInfos[1].minPlayerScore, 200)
             XCTAssertEqual(teamInfos[1].playerScoreSum, 1500)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertNil(teamInfos[2].averagePlayerScore)
@@ -532,7 +512,7 @@ class AssociationAggregateTests: GRDBTestCase {
             XCTAssertNil(teamInfos[2].maxPlayerScore)
             XCTAssertNil(teamInfos[2].minPlayerScore)
             XCTAssertNil(teamInfos[2].playerScoreSum)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].averagePlayerScore, 0)
@@ -542,7 +522,7 @@ class AssociationAggregateTests: GRDBTestCase {
             XCTAssertEqual(teamInfos[3].playerScoreSum, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyCustomAverage() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -550,7 +530,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.customPlayers.average { $0.score })
                 .orderByPrimaryKey()
                 .asRequest(of: CustomTeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, AVG("player"."score") AS "averageCustomPlayerScore" \
                 FROM "team" \
@@ -558,28 +537,28 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].averageCustomPlayerScore, 550)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].averageCustomPlayerScore, 500)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertNil(teamInfos[2].averageCustomPlayerScore)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].averageCustomPlayerScore, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyCustomCount() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -587,7 +566,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.customPlayers.count)
                 .orderByPrimaryKey()
                 .asRequest(of: CustomTeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, COUNT(DISTINCT "player"."id") AS "customPlayerCount" \
                 FROM "team" \
@@ -595,28 +573,28 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].customPlayerCount, 2)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].customPlayerCount, 3)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertEqual(teamInfos[2].customPlayerCount, 0)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].customPlayerCount, 1)
         }
     }
-    
+
     func testAnnotatedWithHasManyCustomMax() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -624,7 +602,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.customPlayers.max { $0.score })
                 .orderByPrimaryKey()
                 .asRequest(of: CustomTeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, MAX("player"."score") AS "maxCustomPlayerScore" \
                 FROM "team" \
@@ -632,28 +609,28 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].maxCustomPlayerScore, 1000)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].maxCustomPlayerScore, 800)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertNil(teamInfos[2].maxCustomPlayerScore)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].maxCustomPlayerScore, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyCustomMin() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -661,7 +638,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.customPlayers.min { $0.score })
                 .orderByPrimaryKey()
                 .asRequest(of: CustomTeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, MIN("player"."score") AS "minCustomPlayerScore" \
                 FROM "team" \
@@ -669,28 +645,28 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].minCustomPlayerScore, 100)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].minCustomPlayerScore, 200)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertNil(teamInfos[2].minCustomPlayerScore)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].minCustomPlayerScore, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyCustomSum() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -698,7 +674,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.customPlayers.sum { $0.score })
                 .orderByPrimaryKey()
                 .asRequest(of: CustomTeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, SUM("player"."score") AS "customPlayerScoreSum" \
                 FROM "team" \
@@ -706,28 +681,28 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].customPlayerScoreSum, 1100)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].customPlayerScoreSum, 1500)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertNil(teamInfos[2].customPlayerScoreSum)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].customPlayerScoreSum, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyCustomTotal() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -735,7 +710,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.customPlayers.total { $0.score })
                 .orderByPrimaryKey()
                 .asRequest(of: CustomTeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, TOTAL("player"."score") AS "customPlayerScoreSum" \
                 FROM "team" \
@@ -743,28 +717,28 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].customPlayerScoreSum, 1100)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].customPlayerScoreSum, 1500)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertEqual(teamInfos[2].customPlayerScoreSum, 0)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].customPlayerScoreSum, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyMultipleCustomAggregates() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -775,7 +749,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.customPlayers.sum { $0.score })
                 .orderByPrimaryKey()
                 .asRequest(of: CustomTeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, \
                 AVG("player"."score") AS "averageCustomPlayerScore", \
@@ -788,10 +761,10 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].averageCustomPlayerScore, 550)
@@ -799,7 +772,7 @@ class AssociationAggregateTests: GRDBTestCase {
             XCTAssertEqual(teamInfos[0].maxCustomPlayerScore, 1000)
             XCTAssertEqual(teamInfos[0].minCustomPlayerScore, 100)
             XCTAssertEqual(teamInfos[0].customPlayerScoreSum, 1100)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].averageCustomPlayerScore, 500)
@@ -807,7 +780,7 @@ class AssociationAggregateTests: GRDBTestCase {
             XCTAssertEqual(teamInfos[1].maxCustomPlayerScore, 800)
             XCTAssertEqual(teamInfos[1].minCustomPlayerScore, 200)
             XCTAssertEqual(teamInfos[1].customPlayerScoreSum, 1500)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertNil(teamInfos[2].averageCustomPlayerScore)
@@ -815,7 +788,7 @@ class AssociationAggregateTests: GRDBTestCase {
             XCTAssertNil(teamInfos[2].maxCustomPlayerScore)
             XCTAssertNil(teamInfos[2].minCustomPlayerScore)
             XCTAssertNil(teamInfos[2].customPlayerScoreSum)
-            
+
             XCTAssertEqual(teamInfos[3].team.id, 4)
             XCTAssertEqual(teamInfos[3].team.name, "Oranges")
             XCTAssertEqual(teamInfos[3].averageCustomPlayerScore, 0)
@@ -825,7 +798,7 @@ class AssociationAggregateTests: GRDBTestCase {
             XCTAssertEqual(teamInfos[3].customPlayerScoreSum, 0)
         }
     }
-    
+
     func testAnnotatedWithHasManyAggregateWithCustomKey() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -835,7 +808,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.players.max { $0.score }.forKey("a3"))
                 .annotated(with: Team.players.min { $0.score }.forKey("a4"))
                 .annotated(with: Team.players.sum { $0.score }.forKey("a5"))
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, \
                 AVG("player"."score") AS "a1", \
@@ -849,7 +821,7 @@ class AssociationAggregateTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testAnnotatedWithHasManyAggregateExpression() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -870,7 +842,7 @@ class AssociationAggregateTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testAnnotatedWithHasManyMultipleCount() throws {
         struct TeamInfo: Decodable, FetchableRecord {
             var team: Team
@@ -884,7 +856,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.players.filter { $0.score >= 500 }.forKey("highPlayers").count)
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, \
                 COUNT(DISTINCT "player1"."id") AS "lowPlayerCount", \
@@ -895,10 +866,10 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].lowPlayerCount, 1)
@@ -920,7 +891,7 @@ class AssociationAggregateTests: GRDBTestCase {
             XCTAssertEqual(teamInfos[3].highPlayerCount, 0)
         }
     }
-    
+
     func testHasManyIsEmpty() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -996,7 +967,7 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testHasManyThroughIsEmpty() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -1060,7 +1031,6 @@ class AssociationAggregateTests: GRDBTestCase {
         try dbQueue.read { db in
             do {
                 let request = Team.having(Team.players.count == 2)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1071,7 +1041,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(2 == Team.players.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1082,7 +1051,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(Team.players.count == Team.awards.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1094,13 +1062,12 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testNotEqualOperator() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
                 let request = Team.having(Team.players.count != 2)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1111,7 +1078,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(2 != Team.players.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1122,7 +1088,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(Team.players.count != Team.awards.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1134,13 +1099,12 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testGreaterThanOrEqualOperator() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
                 let request = Team.having(Team.players.count >= 2)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1151,7 +1115,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(2 >= Team.players.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1162,7 +1125,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(Team.players.count >= Team.awards.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1174,13 +1136,12 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testGreaterThanOperator() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
                 let request = Team.having(Team.players.count > 2)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1191,7 +1152,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(2 > Team.players.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1202,7 +1162,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(Team.players.count > Team.awards.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1214,13 +1173,12 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testLessThanOrEqualOperator() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
                 let request = Team.having(Team.players.count <= 2)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1231,7 +1189,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(2 <= Team.players.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1242,7 +1199,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(Team.players.count <= Team.awards.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1254,13 +1210,12 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testLessThanOperator() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
                 let request = Team.having(Team.players.count < 2)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1271,7 +1226,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(2 < Team.players.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1282,7 +1236,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(Team.players.count < Team.awards.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1294,13 +1247,12 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testLogicalOperators() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
                 let request = Team.having(Team.players.isEmpty && Team.awards.isEmpty)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1312,7 +1264,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(Team.players.isEmpty || Team.awards.isEmpty)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1324,7 +1275,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(!(Team.players.isEmpty || Team.awards.isEmpty))
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1336,7 +1286,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.having(!(Team.players.count > 3) || Team.awards.isEmpty)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".* \
                     FROM "team" \
@@ -1348,13 +1297,12 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testNegatedOperator() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
                 let request = Team.annotated(with: -Team.players.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, -COUNT(DISTINCT "player"."id") \
                     FROM "team" \
@@ -1370,7 +1318,6 @@ class AssociationAggregateTests: GRDBTestCase {
         try dbQueue.read { db in
             do {
                 let request = Team.annotated(with: Team.players.count + 2)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, COUNT(DISTINCT "player"."id") + 2 \
                     FROM "team" \
@@ -1380,7 +1327,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.annotated(with: 2 + Team.players.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, 2 + COUNT(DISTINCT "player"."id") \
                     FROM "team" \
@@ -1390,7 +1336,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.annotated(with: Team.players.count + Team.awards.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, COUNT(DISTINCT "player"."id") + COUNT(DISTINCT "award"."customPrimaryKey") \
                     FROM "team" \
@@ -1401,13 +1346,12 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testSubtractionOperator() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
                 let request = Team.annotated(with: Team.players.count - 2)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, COUNT(DISTINCT "player"."id") - 2 \
                     FROM "team" \
@@ -1417,7 +1361,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.annotated(with: 2 - Team.players.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, 2 - COUNT(DISTINCT "player"."id") \
                     FROM "team" \
@@ -1427,7 +1370,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.annotated(with: Team.players.count - Team.awards.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, COUNT(DISTINCT "player"."id") - COUNT(DISTINCT "award"."customPrimaryKey") \
                     FROM "team" \
@@ -1438,13 +1380,12 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testMultiplicationOperator() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
                 let request = Team.annotated(with: Team.players.count * 2)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, COUNT(DISTINCT "player"."id") * 2 \
                     FROM "team" \
@@ -1454,7 +1395,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.annotated(with: 2 * Team.players.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, 2 * COUNT(DISTINCT "player"."id") \
                     FROM "team" \
@@ -1464,7 +1404,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.annotated(with: Team.players.count * Team.awards.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, COUNT(DISTINCT "player"."id") * COUNT(DISTINCT "award"."customPrimaryKey") \
                     FROM "team" \
@@ -1475,13 +1414,12 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testDivisionOperator() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
                 let request = Team.annotated(with: Team.players.count / 2)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, COUNT(DISTINCT "player"."id") / 2 \
                     FROM "team" \
@@ -1491,7 +1429,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.annotated(with: 2 / Team.players.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, 2 / COUNT(DISTINCT "player"."id") \
                     FROM "team" \
@@ -1501,7 +1438,6 @@ class AssociationAggregateTests: GRDBTestCase {
             }
             do {
                 let request = Team.annotated(with: Team.players.count / Team.awards.count)
-                
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, COUNT(DISTINCT "player"."id") / COUNT(DISTINCT "award"."customPrimaryKey") \
                     FROM "team" \
@@ -1512,7 +1448,7 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIfNullOperator() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -1520,7 +1456,6 @@ class AssociationAggregateTests: GRDBTestCase {
                 .annotated(with: Team.players.min { $0.score } ?? 0)
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
-            
             try assertEqualSQL(db, request, """
                 SELECT "team".*, IFNULL(MIN("player"."score"), 0) AS "minPlayerScore" \
                 FROM "team" \
@@ -1528,18 +1463,18 @@ class AssociationAggregateTests: GRDBTestCase {
                 GROUP BY "team"."id" \
                 ORDER BY "team"."id"
                 """)
-            
+
             let teamInfos = try request.fetchAll(db)
             XCTAssertEqual(teamInfos.count, 4)
-            
+
             XCTAssertEqual(teamInfos[0].team.id, 1)
             XCTAssertEqual(teamInfos[0].team.name, "Reds")
             XCTAssertEqual(teamInfos[0].minPlayerScore, 100)
-            
+
             XCTAssertEqual(teamInfos[1].team.id, 2)
             XCTAssertEqual(teamInfos[1].team.name, "Blues")
             XCTAssertEqual(teamInfos[1].minPlayerScore, 200)
-            
+
             XCTAssertEqual(teamInfos[2].team.id, 3)
             XCTAssertEqual(teamInfos[2].team.name, "Greens")
             XCTAssertEqual(teamInfos[2].minPlayerScore, 0)
@@ -1549,7 +1484,7 @@ class AssociationAggregateTests: GRDBTestCase {
             XCTAssertEqual(teamInfos[3].minPlayerScore, 0)
         }
     }
-    
+
     func testAbs() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -1573,7 +1508,7 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCast() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -1597,12 +1532,11 @@ class AssociationAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testLength() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
             do {
-                
                 let request = Team.annotated(with: length(Team.players.max { $0.score }))
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, LENGTH(MAX("player"."score")) \
@@ -1612,7 +1546,6 @@ class AssociationAggregateTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let request = Team.annotated(with: length(Team.players.max { $0.score }).forKey("foo"))
                 try assertEqualSQL(db, request, """
                     SELECT "team".*, LENGTH(MAX("player"."score")) AS "foo" \

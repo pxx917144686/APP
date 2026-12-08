@@ -2,9 +2,7 @@ import XCTest
 import GRDB
 
 class RowFetchTests: GRDBTestCase {
-
     func testStatementInformationFromCursor() throws {
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let request: SQLRequest<Row> = "SELECT \("Arthur") AS firstName, \("Martin") AS lastName"
@@ -16,7 +14,7 @@ class RowFetchTests: GRDBTestCase {
             XCTAssertEqual(cursor.databaseRegion.description, "empty")
         }
     }
-    
+
     func testFetchCursor() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -49,7 +47,7 @@ class RowFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchCursorWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -59,7 +57,7 @@ class RowFetchTests: GRDBTestCase {
             XCTAssertEqual(row[0], "O'Brien")
         }
     }
-    
+
     func testFetchCursorStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -79,8 +77,6 @@ class RowFetchTests: GRDBTestCase {
                     _ = try cursor.next()
                     XCTFail()
                 } catch is DatabaseError {
-                    
-                    
                 }
             }
             do {
@@ -159,7 +155,7 @@ class RowFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchAllWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -168,7 +164,7 @@ class RowFetchTests: GRDBTestCase {
             XCTAssertEqual(rows[0][0], "O'Brien")
         }
     }
-    
+
     func testFetchAllStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -234,7 +230,7 @@ class RowFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchSet() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -261,7 +257,7 @@ class RowFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchSetWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -270,7 +266,7 @@ class RowFetchTests: GRDBTestCase {
             XCTAssertEqual(rows.first![0], "O'Brien")
         }
     }
-    
+
     func testFetchSetStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -387,7 +383,7 @@ class RowFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchOneWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -396,7 +392,7 @@ class RowFetchTests: GRDBTestCase {
             XCTAssertEqual(row![0], "O'Brien")
         }
     }
-    
+
     func testFetchOneStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in

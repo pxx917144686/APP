@@ -628,4 +628,3 @@ private enum Synth {
         return data
     }
 }
-

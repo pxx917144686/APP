@@ -3,7 +3,6 @@ import GRDB
 
 class CommonTableExpressionTests: GRDBTestCase {
     func testInitializers() {
-        
         func acceptRowCTE(_ cte: CommonTableExpression<Row>) { }
         do {
             let cte = CommonTableExpression(named: "foo", sql: "")
@@ -17,27 +16,25 @@ class CommonTableExpressionTests: GRDBTestCase {
             let cte = CommonTableExpression(named: "foo", request: SQLRequest<Void>(""))
             acceptRowCTE(cte)
         }
-        
-        
+
         struct S { }
         _ = CommonTableExpression<S>(named: "foo", sql: "")
         _ = CommonTableExpression<S>(named: "foo", literal: "")
         _ = CommonTableExpression<S>(named: "foo", request: SQLRequest<Void>(""))
     }
-    
+
     func testQuery() throws {
         struct T: TableRecord {
             enum Columns {
                 static let id = Column("id")
             }
         }
-        
+
         try makeDatabaseQueue().write { db in
             try db.create(table: "t") { t in
                 t.autoIncrementedPrimaryKey("id")
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(
                     named: "cte",
@@ -50,8 +47,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     SELECT * FROM "t"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(
                     named: "cte",
@@ -63,8 +59,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     SELECT * FROM "t"
                     """)
             }
-            
-            
+
             do {
                 let cteRequest = T.all()
                 let cte = CommonTableExpression(named: "cte", request: cteRequest)
@@ -75,8 +70,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     SELECT * FROM "t"
                     """)
             }
-            
-            
+
             do {
                 let cteRequest: SQLRequest<Int> = "SELECT \("O'Brien")"
                 let cte = CommonTableExpression(named: "cte", request: cteRequest)
@@ -87,8 +81,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     SELECT * FROM "t"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(named: "cte", request: T.all())
                 let request = T.all()
@@ -113,8 +106,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     LEFT JOIN "cte" ON "t"."id" > "cte"."id"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(
                     named: "cte",
@@ -143,8 +135,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     JOIN "cte" ON "t"."id" = "cte"."id"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(
                     named: "cte",
@@ -159,8 +150,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     JOIN "cte" ON "cte"."a" IS NOT NULL
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(
                     named: "cte",
@@ -191,8 +181,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     JOIN "cte" ON "t"."id" = "cte"."id"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(
                     named: "cte",
@@ -223,8 +212,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     JOIN "cte" ON "t"."id" = "cte"."id"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(
                     named: "cte",
@@ -239,8 +227,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     JOIN "cte"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(named: "cte", request: T.all())
                 let request = T.all()
@@ -265,8 +252,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     JOIN "cte" ON "t"."id" > "cte"."id"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(named: "cte", request: T.all())
                 let request = T.all()
@@ -279,8 +265,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     JOIN "cte" ON "cte"."id" > 0
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(named: "cte", request: T.all())
                 let request = T.all()
@@ -294,8 +279,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     ORDER BY "cte"."id"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(named: "cte", request: T.all())
                 let alias = TableAlias()
@@ -311,8 +295,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     WHERE "cte"."id" > 0
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(named: "cte", request: T.all())
                 let request = T.all()
@@ -339,8 +322,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     JOIN "cte" ON "t"."id" > "cte"."id"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(named: "cte", request: T.all())
                 let request = T.all()
@@ -367,8 +349,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     JOIN "cte" ON ("t"."id" + "cte"."id") = 1
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(named: "cte", request: T.all())
                 let request = T.all()
@@ -397,8 +378,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     JOIN "cte" "cte2" ON "t"."id" < "cte2"."id"
                     """)
             }
-            
-            
+
             do {
                 enum CTE1 { }
                 enum CTE2 { }
@@ -428,8 +408,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                         """)
                 }
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(named: "cte", request: T.all())
                 let request = T.all()
@@ -440,8 +419,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     SELECT *, (SELECT * FROM "cte") FROM "t"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(named: "cte", request: T.all())
                 let request = T.all()
@@ -454,8 +432,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     WHERE "id" IN "cte"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(named: "cte", request: T.all())
                 let request = T.all()
@@ -467,8 +444,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                     FROM "t"
                     """)
             }
-            
-            
+
             do {
                 let cte = CommonTableExpression(named: "cte", request: T.all())
                 let request = cte.all().with(cte)
@@ -479,11 +455,10 @@ class CommonTableExpressionTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchFromCTE() throws {
         try makeDatabaseQueue().read { db in
             do {
-                
                 let answer = CommonTableExpression(
                     named: "answer",
                     sql: "SELECT 42 AS value")
@@ -502,7 +477,7 @@ class CommonTableExpressionTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCTEAsSubquery() throws {
         try makeDatabaseQueue().write { db in
             struct Player: Decodable, FetchableRecord, TableRecord {
@@ -527,7 +502,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChatWithLatestMessage() throws {
         struct Chat: Codable, FetchableRecord, PersistableRecord, Equatable {
             var id: Int64
@@ -535,7 +510,7 @@ class CommonTableExpressionTests: GRDBTestCase {
         struct Post: Codable, FetchableRecord, PersistableRecord, Equatable {
             var id: Int64
             var chatID: Int64
-            var date: Int 
+            var date: Int // easier to test
         }
         struct ChatInfo: Decodable, FetchableRecord, Equatable {
             var chat: Chat
@@ -550,7 +525,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                 t.column("chatID", .integer).notNull().references("chat")
                 t.column("date", .datetime).notNull()
             }
-            
+
             try Chat(id: 1).insert(db)
             try Post(id: 1, chatID: 1, date: 1).insert(db)
             try Post(id: 2, chatID: 1, date: 2).insert(db)
@@ -560,31 +535,26 @@ class CommonTableExpressionTests: GRDBTestCase {
             try Post(id: 4, chatID: 2, date: 3).insert(db)
             try Post(id: 5, chatID: 2, date: 2).insert(db)
             try Post(id: 6, chatID: 2, date: 1).insert(db)
-            
+
             try Chat(id: 3).insert(db)
-            
-            
-            
-            
-            
+
             let latestPostRequest = Post
                 .annotated(with: max(Column("date")))
                 .group(Column("chatID"))
-            
+
             let latestPostCTE = CommonTableExpression(
                 named: "latestPost",
                 request: latestPostRequest)
-            
+
             let latestPost = Chat.association(to: latestPostCTE, on: { chat, latestPost in
                 chat[Column("id")] == latestPost[Column("chatID")]
             })
-            
+
             let request = Chat
                 .with(latestPostCTE)
                 .including(optional: latestPost)
                 .orderByPrimaryKey()
                 .asRequest(of: ChatInfo.self)
-            
             try assertEqualSQL(db, request, """
                 WITH "latestPost" AS (SELECT *, MAX("date") FROM "post" GROUP BY "chatID") \
                 SELECT "chat".*, "latestPost".* \
@@ -592,7 +562,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                 LEFT JOIN "latestPost" ON "chat"."id" = "latestPost"."chatID" \
                 ORDER BY "chat"."id"
                 """)
-            
+
             let chatInfos = try request.fetchAll(db)
             XCTAssertEqual(chatInfos, [
                 ChatInfo(chat: Chat(id: 1), latestPost: Post(id: 3, chatID: 1, date: 3)),
@@ -601,7 +571,7 @@ class CommonTableExpressionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testRecursiveCounter() throws {
         try makeDatabaseQueue().read { db in
             func counterRequest(range: ClosedRange<Int>) -> QueryInterfaceRequest<Int> {
@@ -616,18 +586,17 @@ class CommonTableExpressionTests: GRDBTestCase {
                         """)
                 return counter.all().with(counter)
             }
-            
             try assertEqualSQL(db, counterRequest(range: 0...10), """
                 WITH RECURSIVE \
                 "counter"("x") AS (VALUES(0) UNION ALL SELECT x+1 FROM counter WHERE x < 10) \
                 SELECT * FROM "counter"
                 """)
-            
+
             try XCTAssertEqual(counterRequest(range: 0...10).fetchAll(db), Array(0...10))
             try XCTAssertEqual(counterRequest(range: 3...7).fetchAll(db), Array(3...7))
         }
     }
-    
+
     func testInterpolation() throws {
         try makeDatabaseQueue().read { db in
             do {
@@ -700,32 +669,32 @@ class CommonTableExpressionTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testUpdate() throws {
         try makeDatabaseQueue().write { db in
             try db.create(table: "t") { t in
                 t.column("a")
             }
-            
+
             struct T: Encodable, PersistableRecord { }
             let cte = CommonTableExpression(named: "cte", sql: "SELECT 1")
-            
+
             try T.with(cte).updateAll(db, Column("a").set(to: cte.all()))
             XCTAssertEqual(lastSQLQuery, """
                 WITH "cte" AS (SELECT 1) UPDATE "t" SET "a" = (SELECT * FROM "cte")
                 """)
         }
     }
-    
+
     func testDelete() throws {
         try makeDatabaseQueue().write { db in
             try db.create(table: "t") { t in
                 t.column("a")
             }
-            
+
             struct T: Encodable, PersistableRecord { }
             let cte = CommonTableExpression(named: "cte", sql: "SELECT 1")
-            
+
             try T.with(cte)
                 .filter(cte.contains(Column("a")))
                 .deleteAll(db)
@@ -736,7 +705,7 @@ class CommonTableExpressionTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testAssociation() throws {
         try makeDatabaseQueue().write { db in
             try db.create(table: "team") { t in
@@ -760,7 +729,6 @@ class CommonTableExpressionTests: GRDBTestCase {
             }
 
             do {
-                
                 let cte = CommonTableExpression(named: "cte", sql: "SELECT 1")
                 let request = Award
                     .joining(optional: Award.player.with(cte))
@@ -774,7 +742,6 @@ class CommonTableExpressionTests: GRDBTestCase {
             }
 
             do {
-                
                 let cte = CommonTableExpression(named: "cte", sql: "SELECT 1")
                 let request = Award
                     .joining(optional: Award.team.with(cte))
@@ -789,7 +756,6 @@ class CommonTableExpressionTests: GRDBTestCase {
             }
 
             do {
-                
                 let cte = CommonTableExpression(named: "cte", sql: "SELECT 1")
                 let team = Award.hasOne(Team.self, through: Award.player.with(cte), using: Player.team)
                 let request = Award
@@ -803,9 +769,8 @@ class CommonTableExpressionTests: GRDBTestCase {
                     LEFT JOIN "team" ON "team"."id" = "player"."teamId"
                     """)
             }
-            
+
             do {
-                
                 let cte1 = CommonTableExpression(named: "cte1", sql: "SELECT 1")
                 let cte2 = CommonTableExpression(named: "cte2", sql: "SELECT 2")
                 let request = Award
@@ -820,12 +785,9 @@ class CommonTableExpressionTests: GRDBTestCase {
                     LEFT JOIN "player" ON "player"."id" = "award"."playerId"
                     """)
             }
-            
+
             do {
-                
-                
                 do {
-                    
                     let cte1 = CommonTableExpression(named: "cte", sql: "SELECT 1")
                     let cte2 = CommonTableExpression(named: "cte", sql: "SELECT 2")
                     let request = Award
@@ -839,9 +801,8 @@ class CommonTableExpressionTests: GRDBTestCase {
                         LEFT JOIN "player" ON "player"."id" = "award"."playerId"
                         """)
                 }
-                
+
                 do {
-                    
                     let cte1 = CommonTableExpression(named: "cte", sql: "SELECT 1")
                     let cte2 = CommonTableExpression(named: "cte", sql: "SELECT 2")
                     let request = Award
@@ -856,18 +817,14 @@ class CommonTableExpressionTests: GRDBTestCase {
                         LEFT JOIN "team" ON "team"."id" = "player"."teamId"
                         """)
                 }
-                
+
                 do {
-                    
                     let cte1 = CommonTableExpression(named: "cte", sql: "SELECT 1")
                     let cte2 = CommonTableExpression(named: "cte", sql: "SELECT 2")
                     let request = Award
                         .joining(optional: Award.team.with(cte1))
                         .joining(optional: Award.player.with(cte2))
                     _ = try Row.fetchAll(db, request)
-                    
-                    
-                    
                     XCTAssertEqual(lastSQLQuery, """
                         WITH "cte" AS (SELECT 1) \
                         SELECT "award".* \
@@ -876,9 +833,8 @@ class CommonTableExpressionTests: GRDBTestCase {
                         LEFT JOIN "team" ON "team"."id" = "player"."teamId"
                         """)
                 }
-                
+
                 do {
-                    
                     let cte1 = CommonTableExpression(named: "cte", sql: "SELECT 1")
                     let cte2 = CommonTableExpression(named: "cte", sql: "SELECT 2")
                     let request = Award
@@ -896,13 +852,10 @@ class CommonTableExpressionTests: GRDBTestCase {
             }
         }
     }
-    
-    
+
     func testIssue1275() throws {
         try makeDatabaseQueue().read { db in
             do {
-                
-                
                 let cte1 = CommonTableExpression(named: "cte1", sql: "SELECT * FROM cte2")
                 let cte2 = CommonTableExpression(named: "cte2", sql: "SELECT 1 AS a")
                 let association = cte1.association(to: cte2)
@@ -917,18 +870,16 @@ class CommonTableExpressionTests: GRDBTestCase {
                 `columns` parameter in the CommonTableExpression initializer.
                 """)
             }
-            
+
             do {
-                
                 let cte1 = CommonTableExpression(named: "cte1", columns: ["a"], sql: "SELECT * FROM cte2")
                 let cte2 = CommonTableExpression(named: "cte2", sql: "SELECT 1 AS a")
                 let association = cte1.association(to: cte2)
                 let request = cte1.all().with(cte1).with(cte2).including(required: association)
                 _ = try request.asRequest(of: Row.self).fetchOne(db)
             }
-            
+
             do {
-                
                 let cte1 = CommonTableExpression(named: "cte1", request: Table("cte2").select(Column("a")))
                 let cte2 = CommonTableExpression(named: "cte2", sql: "SELECT 1 AS a")
                 let association = cte1.association(to: cte2)

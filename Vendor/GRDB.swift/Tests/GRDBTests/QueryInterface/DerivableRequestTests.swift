@@ -11,16 +11,16 @@ private struct Author: FetchableRecord, PersistableRecord, Codable {
             .compactMap { $0 }
             .joined(separator: " ")
     }
-    
+
     static let databaseTableName = "author"
     static let books = hasMany(Book.self)
-    
+
     enum Columns {
         static let firstName = Column(CodingKeys.firstName)
         static let lastName = Column(CodingKeys.lastName)
         static let country = Column(CodingKeys.country)
     }
-    
+
     var books: QueryInterfaceRequest<Book> { request(for: Author.books) }
 }
 
@@ -28,18 +28,18 @@ private struct Book: FetchableRecord, PersistableRecord, Codable {
     var id: Int64
     var authorId: Int64
     var title: String
-    
+
     static let databaseTableName = "book"
     static let author = belongsTo(Author.self)
     static let bookFts4 = hasOne(BookFts4.self, using: ForeignKey([.rowID]))
     #if SQLITE_ENABLE_FTS5
     static let bookFts5 = hasOne(BookFts5.self, using: ForeignKey([.rowID]))
     #endif
-    
+
     enum Columns {
         static let title = Column(CodingKeys.title)
     }
-    
+
     var author: QueryInterfaceRequest<Author> { request(for: Book.author) }
 }
 
@@ -83,19 +83,15 @@ private var libraryMigrator: DatabaseMigrator = {
     return migrator
 }()
 
-
 extension DerivableRequest<Author> {
-    
     func selectCountry() -> Self {
         select { $0.country }
     }
-    
-    
+
     func filter(country: String) -> Self {
         filter { $0.country == country }
     }
-    
-    
+
     func orderByFullName() -> Self {
         order { [
             $0.lastName.collating(.localizedCaseInsensitiveCompare),
@@ -105,32 +101,26 @@ extension DerivableRequest<Author> {
 }
 
 extension DerivableRequest<Book> {
-    
     func orderByTitle() -> Self {
         order { $0.title.collating(.localizedCaseInsensitiveCompare) }
     }
-    
-    
+
     func filter(authorCountry: String) -> Self {
         joining(required: Book.author.filter(country: authorCountry))
     }
-    
-    
+
     func filter(id: Int) -> Self { filter(key: id) }
-    
-    
+
     func matchingFts4(_ pattern: FTS3Pattern?) -> Self {
         joining(required: Book.bookFts4.matching(pattern))
     }
-    
+
     #if SQLITE_ENABLE_FTS5
-    
     func matchingFts5(_ pattern: FTS3Pattern?) -> Self {
         joining(required: Book.bookFts5.matching(pattern))
     }
     #endif
-    
-    
+
     func orderById() -> Self { orderByPrimaryKey() }
 }
 
@@ -146,7 +136,7 @@ class DerivableRequestTests: GRDBTestCase {
             XCTAssertEqual(arguments, ["FR"])
         }
     }
-    
+
     func testNone() throws {
         let dbQueue = try makeDatabaseQueue()
         try libraryMigrator.migrate(dbQueue)
@@ -158,19 +148,17 @@ class DerivableRequestTests: GRDBTestCase {
             XCTAssertEqual(arguments, ["FR", false])
         }
     }
-    
+
     func testFilteredRequest() throws {
         let dbQueue = try makeDatabaseQueue()
         try libraryMigrator.migrate(dbQueue)
         try dbQueue.inDatabase { db in
-            
             let frenchAuthorNames = try Author.all()
                 .filter(country: "FR")
                 .fetchAll(db)
                 .map(\.fullName)
             XCTAssertEqual(frenchAuthorNames, ["Marcel Proust"])
-            
-            
+
             let frenchBookTitles = try Book
                 .joining(required: Book.author.filter(country: "FR"))
                 .order(Column("title"))
@@ -179,7 +167,7 @@ class DerivableRequestTests: GRDBTestCase {
             XCTAssertEqual(frenchBookTitles, ["Du côté de chez Swann"])
         }
     }
-    
+
     func testOrderedRequest() throws {
         let dbQueue = try makeDatabaseQueue()
         try libraryMigrator.migrate(dbQueue)
@@ -189,8 +177,7 @@ class DerivableRequestTests: GRDBTestCase {
                 [Column("firstName"), Column("lastName")]
                     .joined(operator: .concat)
                     .forKey("fullName")))
-            
-            
+
             clearSQLQueries()
             let authorNames = try Author.all()
                 .orderByFullName()
@@ -202,7 +189,7 @@ class DerivableRequestTests: GRDBTestCase {
                 ORDER BY "lastName" COLLATE swiftLocalizedCaseInsensitiveCompare, \
                 "firstName" COLLATE swiftLocalizedCaseInsensitiveCompare
                 """)
-            
+
             clearSQLQueries()
             let reversedAuthorNames = try Author.all()
                 .orderByFullName()
@@ -215,45 +202,44 @@ class DerivableRequestTests: GRDBTestCase {
                 ORDER BY "lastName" COLLATE swiftLocalizedCaseInsensitiveCompare DESC, \
                 "firstName" COLLATE swiftLocalizedCaseInsensitiveCompare DESC
                 """)
-            
+
             clearSQLQueries()
-            _  = try Author.all()
+            _ /* unorderedAuthors */ = try Author.all()
                 .orderByFullName()
                 .unordered()
                 .fetchAll(db)
             XCTAssertEqual(lastSQLQuery, """
                 SELECT * FROM "author"
                 """)
-            
+
             clearSQLQueries()
-            _  = try Author.all()
+            _ /* stableOrderAuthors */ = try Author.all()
                 .withStableOrder()
                 .fetchAll(db)
             XCTAssertEqual(lastSQLQuery, """
                 SELECT * FROM "author" ORDER BY "id"
                 """)
-            
+
             clearSQLQueries()
-            _  = try Author.all()
+            _ /* stableOrderAuthors */ = try Author.all()
                 .orderByFullName()
                 .withStableOrder()
                 .fetchAll(db)
             XCTAssertEqual(lastSQLQuery, """
                 SELECT * FROM "author" ORDER BY "lastName" COLLATE swiftLocalizedCaseInsensitiveCompare, "firstName" COLLATE swiftLocalizedCaseInsensitiveCompare, "id"
                 """)
-            
-            
+
             clearSQLQueries()
-            _  = try Table("authorView").all()
+            _ /* authorViewNames */ = try Table("authorView").all()
                 .order(Column("fullName"))
                 .fetchAll(db)
             XCTAssertEqual(lastSQLQuery, """
                 SELECT * FROM "authorView" \
                 ORDER BY "fullName"
                 """)
-            
+
             clearSQLQueries()
-            _  = try Table("authorView").all()
+            _ /* reversedAuthorViewNames */ = try Table("authorView").all()
                 .order(Column("fullName"))
                 .reversed()
                 .fetchAll(db)
@@ -261,34 +247,33 @@ class DerivableRequestTests: GRDBTestCase {
                 SELECT * FROM "authorView" \
                 ORDER BY "fullName" DESC
                 """)
-            
+
             clearSQLQueries()
-            _  = try Table("authorView").all()
+            _ /* unorderedAuthorViews */ = try Table("authorView").all()
                 .order(Column("fullName"))
                 .unordered()
                 .fetchAll(db)
             XCTAssertEqual(lastSQLQuery, """
                 SELECT * FROM "authorView"
                 """)
-            
+
             clearSQLQueries()
-            _  = try Table("authorView").all()
+            _ /* stableOrderAuthorViews */ = try Table("authorView").all()
                 .withStableOrder()
                 .fetchAll(db)
             XCTAssertEqual(lastSQLQuery, """
                 SELECT * FROM "authorView" ORDER BY 1, 2, 3, 4, 5
                 """)
-            
+
             clearSQLQueries()
-            _  = try Table("authorView").all()
+            _ /* stableOrderAuthorViews */ = try Table("authorView").all()
                 .order(Column("fullName"))
                 .withStableOrder()
                 .fetchAll(db)
             XCTAssertEqual(lastSQLQuery, """
                 SELECT * FROM "authorView" ORDER BY "fullName", 1, 2, 3, 4, 5
                 """)
-            
-            
+
             clearSQLQueries()
             let bookTitles = try Book
                 .joining(required: Book.author.orderByFullName())
@@ -304,7 +289,7 @@ class DerivableRequestTests: GRDBTestCase {
                 "author"."lastName" COLLATE swiftLocalizedCaseInsensitiveCompare, \
                 "author"."firstName" COLLATE swiftLocalizedCaseInsensitiveCompare
                 """)
-            
+
             clearSQLQueries()
             let reversedBookTitles = try Book
                 .joining(required: Book.author.orderByFullName())
@@ -321,9 +306,9 @@ class DerivableRequestTests: GRDBTestCase {
                 "author"."lastName" COLLATE swiftLocalizedCaseInsensitiveCompare DESC, \
                 "author"."firstName" COLLATE swiftLocalizedCaseInsensitiveCompare DESC
                 """)
-            
+
             clearSQLQueries()
-            _  = try Book
+            _ /* unorderedBooks */ = try Book
                 .joining(required: Book.author.orderByFullName())
                 .orderByTitle()
                 .unordered()
@@ -332,9 +317,9 @@ class DerivableRequestTests: GRDBTestCase {
                 SELECT "book".* FROM "book" \
                 JOIN "author" ON "author"."id" = "book"."authorId"
                 """)
-            
+
             clearSQLQueries()
-            _  = try Book
+            _ /* stableOrderBooks */ = try Book
                 .joining(required: Book.author.orderByFullName())
                 .orderByTitle()
                 .withStableOrder()
@@ -351,7 +336,7 @@ class DerivableRequestTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testSelectionRequest() throws {
         let dbQueue = try makeDatabaseQueue()
         try libraryMigrator.migrate(dbQueue)
@@ -365,7 +350,7 @@ class DerivableRequestTests: GRDBTestCase {
                     SELECT "country" FROM "author"
                     """)
             }
-            
+
             do {
                 clearSQLQueries()
                 let request = Book.including(required: Book.author.selectCountry())
@@ -378,7 +363,7 @@ class DerivableRequestTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testJoinableRequest() throws {
         let dbQueue = try makeDatabaseQueue()
         try libraryMigrator.migrate(dbQueue)
@@ -398,7 +383,7 @@ class DerivableRequestTests: GRDBTestCase {
                     ORDER BY "book"."title"
                     """)
             }
-            
+
             do {
                 clearSQLQueries()
                 let frenchAuthorFullNames = try Author
@@ -417,12 +402,11 @@ class DerivableRequestTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testTableRequestFilteredRequest() throws {
         let dbQueue = try makeDatabaseQueue()
         try libraryMigrator.migrate(dbQueue)
         try dbQueue.inDatabase { db in
-            
             do {
                 let title = try Book.all()
                     .filter(id: 2)
@@ -432,7 +416,7 @@ class DerivableRequestTests: GRDBTestCase {
                 XCTAssertEqual(lastSQLQuery, """
                     SELECT * FROM "book" WHERE "id" = 2
                     """)
-                
+
                 let fullName = try Author
                     .joining(required: Author.books.filter(id: 2))
                     .fetchOne(db)
@@ -444,8 +428,7 @@ class DerivableRequestTests: GRDBTestCase {
                     LIMIT 1
                     """)
             }
-            
-            
+
             do {
                 clearSQLQueries()
                 let title = try Book.all()
@@ -458,7 +441,7 @@ class DerivableRequestTests: GRDBTestCase {
                     JOIN "bookFts4" ON ("bookFts4"."rowid" = "book"."id") AND ("bookFts4" MATCH 'moby dick') \
                     LIMIT 1
                     """))
-                
+
                 clearSQLQueries()
                 let fullName = try Author
                     .joining(required: Author.books.matchingFts4(FTS3Pattern(rawPattern: "moby dick")))
@@ -472,9 +455,8 @@ class DerivableRequestTests: GRDBTestCase {
                     LIMIT 1
                     """))
             }
-            
+
             #if SQLITE_ENABLE_FTS5
-            
             do {
                 clearSQLQueries()
                 let title = try Book.all()
@@ -487,7 +469,7 @@ class DerivableRequestTests: GRDBTestCase {
                     JOIN "bookFts5" ON ("bookFts5"."rowid" = "book"."id") AND ("bookFts5" MATCH 'cote swann') \
                     LIMIT 1
                     """))
-                
+
                 clearSQLQueries()
                 let fullName = try Author
                     .joining(required: Author.books.matchingFts5(FTS3Pattern(rawPattern: "cote swann")))
@@ -502,8 +484,7 @@ class DerivableRequestTests: GRDBTestCase {
                     """))
             }
             #endif
-            
-            
+
             do {
                 let titles = try Book.all()
                     .orderById()
@@ -513,7 +494,7 @@ class DerivableRequestTests: GRDBTestCase {
                 XCTAssertEqual(lastSQLQuery, """
                     SELECT * FROM "book" ORDER BY "id"
                     """)
-                
+
                 let fullNames = try Author
                     .joining(required: Author.books.orderById())
                     .fetchAll(db)

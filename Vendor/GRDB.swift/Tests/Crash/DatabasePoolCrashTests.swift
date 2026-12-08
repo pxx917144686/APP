@@ -2,7 +2,6 @@ import XCTest
 import GRDB
 
 class DatabasePoolCrashTests: GRDBCrashTestCase {
-    
     func testReaderCanNotStartTransaction() {
         assertCrash("DatabasePool readers can not start transactions or savepoints.") {
             try dbPool.read { db in
@@ -10,7 +9,7 @@ class DatabasePoolCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testReaderCanNotStartSavepoint() {
         assertCrash("DatabasePool readers can not start transactions or savepoints.") {
             try dbPool.read { db in

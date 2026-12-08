@@ -2,48 +2,28 @@ import XCTest
 import GRDB
 
 struct DatabaseTimestamp: DatabaseValueConvertible {
-    
-    
-    
-    
-    
-    
-    
-    
     let date: Date
-    
-    
-    
+
     init?(_ date: Date?) {
         guard let date else {
             return nil
         }
         self.date = date
     }
-    
-    
-    
-    
-    
+
     var databaseValue: DatabaseValue {
         date.timeIntervalSince1970.databaseValue
     }
-    
-    
+
     static func fromDatabaseValue(_ dbValue: DatabaseValue) -> DatabaseTimestamp? {
-        
-        
         guard let timeInterval = Double.fromDatabaseValue(dbValue) else {
-            
             return nil
         }
         return DatabaseTimestamp(Date(timeIntervalSince1970: timeInterval))
     }
 }
 
-
 class DatabaseTimestampTests: GRDBTestCase {
-
     func testDatabaseTimestamp() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in

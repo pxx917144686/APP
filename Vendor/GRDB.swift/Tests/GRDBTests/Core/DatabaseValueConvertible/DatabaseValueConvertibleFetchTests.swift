@@ -1,7 +1,6 @@
 import XCTest
 import GRDB
 
-
 private struct Fetched: DatabaseValueConvertible, Hashable {
     let int: Int
     init(int: Int) {
@@ -17,9 +16,6 @@ private struct Fetched: DatabaseValueConvertible, Hashable {
 }
 
 class DatabaseValueConvertibleFetchTests: GRDBTestCase {
-    
-    
-    
     func testFetchCursor() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -48,7 +44,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchCursorWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -58,7 +54,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             XCTAssertEqual(fetched.int, 42)
         }
     }
-    
+
     func testFetchCursorStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -78,8 +74,6 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
                     _ = try cursor.next()
                     XCTFail()
                 } catch is DatabaseError {
-                    
-                    
                 }
             }
             do {
@@ -99,7 +93,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchCursorCompilationFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -131,7 +125,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchAll() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -157,7 +151,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchAllWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -166,7 +160,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             XCTAssertEqual(array[0].int, 42)
         }
     }
-    
+
     func testFetchAllStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -200,7 +194,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchAllCompilationFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -232,7 +226,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchSet() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -258,7 +252,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchSetWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -267,7 +261,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             XCTAssertEqual(set.first!.int, 42)
         }
     }
-    
+
     func testFetchSetStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -301,7 +295,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchSetCompilationFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -333,7 +327,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchOne() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -405,7 +399,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchOneWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -414,7 +408,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             XCTAssertEqual(fetched!.int, 42)
         }
     }
-    
+
     func testFetchOneStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -448,7 +442,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFetchOneCompilationFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -480,9 +474,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func testOptionalFetchCursor() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -511,7 +503,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOptionalFetchCursorWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -521,7 +513,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             XCTAssertEqual(fetched!.int, 42)
         }
     }
-    
+
     func testOptionalFetchCursorStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -541,8 +533,6 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
                     _ = try cursor.next()
                     XCTFail()
                 } catch is DatabaseError {
-                    
-                    
                 }
             }
             do {
@@ -562,7 +552,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOptionalFetchCursorCompilationFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -594,7 +584,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOptionalFetchAll() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -622,7 +612,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOptionalFetchAllWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -631,7 +621,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             XCTAssertEqual(array[0]!.int, 42)
         }
     }
-    
+
     func testOptionalFetchAllStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -665,7 +655,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOptionalFetchAllCompilationFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -697,7 +687,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOptionalFetchSet() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -723,7 +713,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOptionalFetchSetWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -732,7 +722,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             XCTAssertEqual(set.first!!.int, 42)
         }
     }
-    
+
     func testOptionalFetchSetStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -766,7 +756,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOptionalFetchSetCompilationFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -798,7 +788,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOptionalFetchOne() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -876,7 +866,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOptionalFetchOneWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -885,7 +875,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             XCTAssertEqual(fetched!!.int, 42)
         }
     }
-    
+
     func testOptionalFetchOneStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -919,7 +909,7 @@ class DatabaseValueConvertibleFetchTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOptionalFetchOneCompilationFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in

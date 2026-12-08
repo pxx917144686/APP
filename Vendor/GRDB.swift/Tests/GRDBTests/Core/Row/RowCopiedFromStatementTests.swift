@@ -8,14 +8,13 @@ private enum CustomValue : Int, DatabaseValueConvertible, Equatable {
 }
 
 class RowCopiedFromStatementTests: RowTestCase {
-    
     func testRowAsSequence() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE ints (a INTEGER, b INTEGER, c INTEGER)")
             try db.execute(sql: "INSERT INTO ints (a,b,c) VALUES (0, 1, 2)")
             let row = try Row.fetchOne(db, sql: "SELECT * FROM ints")!
-            
+
             var columnNames = [String]()
             var ints = [Int]()
             var bools = [Bool]()
@@ -24,7 +23,7 @@ class RowCopiedFromStatementTests: RowTestCase {
                 ints.append(Int.fromDatabaseValue(dbValue)!)
                 bools.append(Bool.fromDatabaseValue(dbValue)!)
             }
-            
+
             XCTAssertEqual(columnNames, ["a", "b", "c"])
             XCTAssertEqual(ints, [0, 1, 2])
             XCTAssertEqual(bools, [false, true, true])
@@ -37,26 +36,19 @@ class RowCopiedFromStatementTests: RowTestCase {
             try db.execute(sql: "CREATE TABLE ints (a INTEGER, b INTEGER, c INTEGER)")
             try db.execute(sql: "INSERT INTO ints (a,b,c) VALUES (0, 1, 2)")
             let row = try Row.fetchOne(db, sql: "SELECT * FROM ints")!
-            
-            
+
             assertRowRawValueEqual(row, index: 0, value: 0 as Int64)
             assertRowRawValueEqual(row, index: 1, value: 1 as Int64)
             assertRowRawValueEqual(row, index: 2, value: 2 as Int64)
-            
-            
+
             try assertRowConvertedValueEqual(row, index: 0, value: 0 as Int)
             try assertRowConvertedValueEqual(row, index: 1, value: 1 as Int)
             try assertRowConvertedValueEqual(row, index: 2, value: 2 as Int)
-            
-            
+
             try assertRowConvertedValueEqual(row, index: 0, value: CustomValue.a)
             try assertRowConvertedValueEqual(row, index: 1, value: CustomValue.b)
             try assertRowConvertedValueEqual(row, index: 2, value: CustomValue.c)
-            
-            
-            
-            
-            
+
         }
     }
 
@@ -66,18 +58,15 @@ class RowCopiedFromStatementTests: RowTestCase {
             try db.execute(sql: "CREATE TABLE ints (a INTEGER, b INTEGER, c INTEGER)")
             try db.execute(sql: "INSERT INTO ints (a,b,c) VALUES (0, 1, 2)")
             let row = try Row.fetchOne(db, sql: "SELECT * FROM ints")!
-            
-            
+
             assertRowRawValueEqual(row, name: "a", value: 0 as Int64)
             assertRowRawValueEqual(row, name: "b", value: 1 as Int64)
             assertRowRawValueEqual(row, name: "c", value: 2 as Int64)
-            
-            
+
             try assertRowConvertedValueEqual(row, name: "a", value: 0 as Int)
             try assertRowConvertedValueEqual(row, name: "b", value: 1 as Int)
             try assertRowConvertedValueEqual(row, name: "c", value: 2 as Int)
-            
-            
+
             try assertRowConvertedValueEqual(row, name: "a", value: CustomValue.a)
             try assertRowConvertedValueEqual(row, name: "b", value: CustomValue.b)
             try assertRowConvertedValueEqual(row, name: "c", value: CustomValue.c)
@@ -90,18 +79,15 @@ class RowCopiedFromStatementTests: RowTestCase {
             try db.execute(sql: "CREATE TABLE ints (a INTEGER, b INTEGER, c INTEGER)")
             try db.execute(sql: "INSERT INTO ints (a,b,c) VALUES (0, 1, 2)")
             let row = try Row.fetchOne(db, sql: "SELECT * FROM ints")!
-            
-            
+
             assertRowRawValueEqual(row, column: Column("a"), value: 0 as Int64)
             assertRowRawValueEqual(row, column: Column("b"), value: 1 as Int64)
             assertRowRawValueEqual(row, column: Column("c"), value: 2 as Int64)
-            
-            
+
             try assertRowConvertedValueEqual(row, column: Column("a"), value: 0 as Int)
             try assertRowConvertedValueEqual(row, column: Column("b"), value: 1 as Int)
             try assertRowConvertedValueEqual(row, column: Column("c"), value: 2 as Int)
-            
-            
+
             try assertRowConvertedValueEqual(row, column: Column("a"), value: CustomValue.a)
             try assertRowConvertedValueEqual(row, column: Column("b"), value: CustomValue.b)
             try assertRowConvertedValueEqual(row, column: Column("c"), value: CustomValue.c)
@@ -114,19 +100,19 @@ class RowCopiedFromStatementTests: RowTestCase {
             let data = "foo".data(using: .utf8)!
             let emptyData = Data()
             let row = try Row.fetchOne(db, sql: "SELECT ? AS a, ? AS b, ? AS c", arguments: [data, emptyData, nil])!
-            
+
             try row.withUnsafeData(atIndex: 0) { XCTAssertEqual($0, data) }
             try row.withUnsafeData(named: "a") { XCTAssertEqual($0, data) }
             try row.withUnsafeData(at: Column("a")) { XCTAssertEqual($0, data) }
-            
+
             try row.withUnsafeData(atIndex: 1) { XCTAssertEqual($0, emptyData) }
             try row.withUnsafeData(named: "b") { XCTAssertEqual($0, emptyData) }
             try row.withUnsafeData(at: Column("b")) { XCTAssertEqual($0, emptyData) }
-            
+
             try row.withUnsafeData(atIndex: 2) { XCTAssertNil($0) }
             try row.withUnsafeData(named: "c") { XCTAssertNil($0) }
             try row.withUnsafeData(at: Column("c")) { XCTAssertNil($0) }
-            
+
             try row.withUnsafeData(named: "missing") { XCTAssertNil($0) }
             try row.withUnsafeData(at: Column("missing")) { XCTAssertNil($0) }
         }
@@ -136,7 +122,7 @@ class RowCopiedFromStatementTests: RowTestCase {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let row = try Row.fetchOne(db, sql: "SELECT NULL, 1, 1.1, 'foo', x'53514C697465'")!
-            
+
             guard case .null = (row[0] as DatabaseValue).storage else { XCTFail(); return }
             guard case .int64(let int64) = (row[1] as DatabaseValue).storage, int64 == 1 else { XCTFail(); return }
             guard case .double(let double) = (row[2] as DatabaseValue).storage, double == 1.1 else { XCTFail(); return }
@@ -149,7 +135,7 @@ class RowCopiedFromStatementTests: RowTestCase {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let row = try Row.fetchOne(db, sql: "SELECT NULL AS \"null\", 1 AS \"int64\", 1.1 AS \"double\", 'foo' AS \"string\", x'53514C697465' AS \"blob\"")!
-            
+
             guard case .null = (row["null"] as DatabaseValue).storage else { XCTFail(); return }
             guard case .int64(let int64) = (row["int64"] as DatabaseValue).storage, int64 == 1 else { XCTFail(); return }
             guard case .double(let double) = (row["double"] as DatabaseValue).storage, double == 1.1 else { XCTFail(); return }
@@ -164,7 +150,7 @@ class RowCopiedFromStatementTests: RowTestCase {
             try db.execute(sql: "CREATE TABLE ints (a INTEGER, b INTEGER, c INTEGER)")
             try db.execute(sql: "INSERT INTO ints (a,b,c) VALUES (0, 1, 2)")
             let row = try Row.fetchOne(db, sql: "SELECT * FROM ints")!
-            
+
             XCTAssertEqual(row.count, 3)
         }
     }
@@ -175,7 +161,7 @@ class RowCopiedFromStatementTests: RowTestCase {
             try db.execute(sql: "CREATE TABLE ints (a INTEGER, b INTEGER, c INTEGER)")
             try db.execute(sql: "INSERT INTO ints (a,b,c) VALUES (0, 1, 2)")
             let row = try Row.fetchOne(db, sql: "SELECT a, b, c FROM ints")!
-            
+
             XCTAssertEqual(Array(row.columnNames), ["a", "b", "c"])
         }
     }
@@ -186,7 +172,7 @@ class RowCopiedFromStatementTests: RowTestCase {
             try db.execute(sql: "CREATE TABLE ints (a INTEGER, b INTEGER, c INTEGER)")
             try db.execute(sql: "INSERT INTO ints (a,b,c) VALUES (0, 1, 2)")
             let row = try Row.fetchOne(db, sql: "SELECT a, b, c FROM ints")!
-            
+
             XCTAssertEqual(Array(row.databaseValues), [0.databaseValue, 1.databaseValue, 2.databaseValue])
         }
     }
@@ -221,7 +207,7 @@ class RowCopiedFromStatementTests: RowTestCase {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let row = try Row.fetchOne(db, sql: "SELECT 'foo' AS name")!
-            
+
             XCTAssertFalse(row.hasColumn("missing"))
             XCTAssertTrue(row["missing"] as DatabaseValue? == nil)
             XCTAssertTrue(row["missing"] == nil)
@@ -258,7 +244,7 @@ class RowCopiedFromStatementTests: RowTestCase {
             try db.execute(sql: "CREATE TABLE ints (a INTEGER, b INTEGER, c INTEGER)")
             try db.execute(sql: "INSERT INTO ints (a,b,c) VALUES (0, 1, 2)")
             let row = try Row.fetchOne(db, sql: "SELECT * FROM ints")!
-            
+
             let copiedRow = row.copy()
             XCTAssertEqual(copiedRow.count, 3)
             XCTAssertEqual(copiedRow["a"] as Int, 0)
@@ -273,12 +259,12 @@ class RowCopiedFromStatementTests: RowTestCase {
             try db.execute(sql: "CREATE TABLE ints (a INTEGER, b INTEGER, c INTEGER)")
             try db.execute(sql: "INSERT INTO ints (a,b,c) VALUES (0, 1, 2)")
             let row = try Row.fetchOne(db, sql: "SELECT * FROM ints")!
-            
+
             let copiedRow = row.copy()
             XCTAssertEqual(row, copiedRow)
         }
     }
-    
+
     func testDescription() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -287,7 +273,7 @@ class RowCopiedFromStatementTests: RowTestCase {
             XCTAssertEqual(row.debugDescription, "[null:NULL int:1 double:1.1 string:\"foo\" data:Data(6 bytes)]")
         }
     }
-    
+
     func testCoalesce() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in

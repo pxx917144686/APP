@@ -1,7 +1,6 @@
 import XCTest
 import GRDB
 
-
 private struct A: TableRecord, EncodableRecord {
     static let databaseTableName = "a"
     static let b = belongsTo(B.self)
@@ -27,9 +26,7 @@ private struct D: TableRecord {
     static let databaseTableName = "d"
 }
 
-
 class AssociationChainSQLTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "b") { t in
@@ -49,11 +46,10 @@ class AssociationChainSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testChainOfTwoRequestForIncluding() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
             try assertEqualSQL(db, A().request(for: A.b.including(required: B.c)), """
                 SELECT "b".*, "c".* \
                 FROM "b" \
@@ -66,8 +62,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "c" ON "c"."bid" = "b"."id" \
                 WHERE "b"."id" = 1
                 """)
-            
-            
             try assertEqualSQL(db, A().request(for: A.b.including(required: B.d)), """
                 SELECT "b".*, "d".* \
                 FROM "b" \
@@ -82,8 +76,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "d" ON "d"."id" = "c"."did" \
                 WHERE "b"."id" = 1
                 """)
-            
-            
             try assertEqualSQL(db, A().request(for: A.c.including(required: C.d)), """
                 SELECT "c".*, "d".* \
                 FROM "c" \
@@ -98,7 +90,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfTwoIncludingIncluding() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -114,8 +106,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid" \
                 LEFT JOIN "c" ON "c"."bid" = "b"."id"
                 """)
-            
-            
             try assertEqualSQL(db, A.including(optional: A.b.including(optional: B.c)), """
                 SELECT "a".*, "b".*, "c".* \
                 FROM "a" \
@@ -134,8 +124,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
             try assertEqualSQL(db, B.including(optional: B.c.including(optional: C.d)), """
                 SELECT "b".*, "c".*, "d".* \
                 FROM "b" \
@@ -144,7 +132,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfTwoIncludingIncludingIncludingSameAssociation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -172,10 +160,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid" \
                 LEFT JOIN "c" ON "c"."bid" = "b"."id"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.including(optional: A.b.including(optional: B.c).including(optional: B.c)), """
                 SELECT "a".*, "b".*, "c".* \
                 FROM "a" \
@@ -206,10 +190,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, B.including(optional: B.c.including(optional: C.d).including(optional: C.d)), """
                 SELECT "b".*, "c".*, "d".* \
                 FROM "b" \
@@ -246,10 +226,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid" \
                 LEFT JOIN "c" ON "c"."bid" = "b"."id"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.including(optional: A.b.including(optional: B.c).joining(optional: B.c)), """
                 SELECT "a".*, "b".*, "c".* \
                 FROM "a" \
@@ -280,10 +256,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, B.including(optional: B.c.including(optional: C.d).joining(optional: C.d)), """
                 SELECT "b".*, "c".*, "d".* \
                 FROM "b" \
@@ -292,11 +264,10 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfTwoRequestForJoining() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
             try assertEqualSQL(db, A().request(for: A.b.joining(required: B.c)), """
                 SELECT "b".* \
                 FROM "b" \
@@ -309,8 +280,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "c" ON "c"."bid" = "b"."id" \
                 WHERE "b"."id" = 1
                 """)
-            
-            
             try assertEqualSQL(db, A().request(for: A.b.joining(required: B.d)), """
                 SELECT "b".* \
                 FROM "b" \
@@ -325,8 +294,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "d" ON "d"."id" = "c"."did" \
                 WHERE "b"."id" = 1
                 """)
-            
-            
             try assertEqualSQL(db, A().request(for: A.c.joining(required: C.d)), """
                 SELECT "c".* \
                 FROM "c" \
@@ -341,7 +308,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfTwoIncludingJoining() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -357,8 +324,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid" \
                 LEFT JOIN "c" ON "c"."bid" = "b"."id"
                 """)
-            
-            
             try assertEqualSQL(db, A.including(optional: A.b.joining(optional: B.c)), """
                 SELECT "a".*, "b".* \
                 FROM "a" \
@@ -377,8 +342,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
             try assertEqualSQL(db, B.including(optional: B.c.joining(optional: C.d)), """
                 SELECT "b".*, "c".* \
                 FROM "b" \
@@ -387,7 +350,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfTwoIncludingJoiningIncludingSameAssociation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -415,10 +378,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid" \
                 LEFT JOIN "c" ON "c"."bid" = "b"."id"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.including(optional: A.b.joining(optional: B.c).including(optional: B.c)), """
                 SELECT "a".*, "b".*, "c".* \
                 FROM "a" \
@@ -449,10 +408,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, B.including(optional: B.c.joining(optional: C.d).including(optional: C.d)), """
                 SELECT "b".*, "c".*, "d".* \
                 FROM "b" \
@@ -489,10 +444,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid" \
                 LEFT JOIN "c" ON "c"."bid" = "b"."id"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.including(optional: A.b.joining(optional: B.c).joining(optional: B.c)), """
                 SELECT "a".*, "b".* \
                 FROM "a" \
@@ -523,10 +474,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, B.including(optional: B.c.joining(optional: C.d).joining(optional: C.d)), """
                 SELECT "b".*, "c".* \
                 FROM "b" \
@@ -535,7 +482,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfTwoJoiningIncluding() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -551,8 +498,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid" \
                 LEFT JOIN "c" ON "c"."bid" = "b"."id"
                 """)
-            
-            
             try assertEqualSQL(db, A.joining(optional: A.b.including(optional: B.c)), """
                 SELECT "a".*, "c".* \
                 FROM "a" \
@@ -571,8 +516,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
             try assertEqualSQL(db, B.joining(optional: B.c.including(optional: C.d)), """
                 SELECT "b".*, "d".* \
                 FROM "b" \
@@ -581,7 +524,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfTwoJoiningIncludingIncludingSameAssociation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -609,10 +552,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid" \
                 LEFT JOIN "c" ON "c"."bid" = "b"."id"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.joining(optional: A.b.including(optional: B.c).including(optional: B.c)), """
                 SELECT "a".*, "c".* \
                 FROM "a" \
@@ -643,10 +582,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, B.joining(optional: B.c.including(optional: C.d).including(optional: C.d)), """
                 SELECT "b".*, "d".* \
                 FROM "b" \
@@ -655,7 +590,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfTwoJoiningIncludingJoiningSameAssociation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -683,10 +618,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid" \
                 LEFT JOIN "c" ON "c"."bid" = "b"."id"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.joining(optional: A.b.including(optional: B.c).joining(optional: B.c)), """
                 SELECT "a".*, "c".* \
                 FROM "a" \
@@ -717,10 +648,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, B.joining(optional: B.c.including(optional: C.d).joining(optional: C.d)), """
                 SELECT "b".*, "d".* \
                 FROM "b" \
@@ -745,8 +672,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid" \
                 LEFT JOIN "c" ON "c"."bid" = "b"."id"
                 """)
-            
-            
             try assertEqualSQL(db, A.joining(optional: A.b.joining(optional: B.c)), """
                 SELECT "a".* \
                 FROM "a" \
@@ -765,8 +690,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
             try assertEqualSQL(db, B.joining(optional: B.c.joining(optional: C.d)), """
                 SELECT "b".* \
                 FROM "b" \
@@ -775,7 +698,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfTwoJoiningJoiningIncludingSameAssociation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -803,10 +726,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid" \
                 LEFT JOIN "c" ON "c"."bid" = "b"."id"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.joining(optional: A.b.joining(optional: B.c).including(optional: B.c)), """
                 SELECT "a".*, "c".* \
                 FROM "a" \
@@ -837,10 +756,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, B.joining(optional: B.c.joining(optional: C.d).including(optional: C.d)), """
                 SELECT "b".*, "d".* \
                 FROM "b" \
@@ -877,10 +792,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid" \
                 LEFT JOIN "c" ON "c"."bid" = "b"."id"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.joining(optional: A.b.joining(optional: B.c).joining(optional: B.c)), """
                 SELECT "a".* \
                 FROM "a" \
@@ -911,10 +822,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, B.joining(optional: B.c.joining(optional: C.d).joining(optional: C.d)), """
                 SELECT "b".* \
                 FROM "b" \
@@ -923,7 +830,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfThreeRequestForIncludingIncluding() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -941,8 +848,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "d" ON "d"."id" = "c"."did" \
                 WHERE "b"."id" = 1
                 """)
-            
-            
             try assertEqualSQL(db, A().request(for: A.b.including(optional: B.c.including(optional: C.d))), """
                 SELECT "b".*, "c".*, "d".* \
                 FROM "b" \
@@ -952,7 +857,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfThreeIncludingIncludingIncluding() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -970,8 +875,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
             try assertEqualSQL(db, A.including(required: A.b.including(optional: B.c.including(optional: C.d))), """
                 SELECT "a".*, "b".*, "c".*, "d".* \
                 FROM "a" \
@@ -979,10 +882,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.including(optional: A.b.including(optional: B.c.including(optional: C.d))), """
                 SELECT "a".*, "b".*, "c".*, "d".* \
                 FROM "a" \
@@ -992,7 +891,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfThreeIncludingIncludingJoining() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -1010,8 +909,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
             try assertEqualSQL(db, A.including(required: A.b.including(optional: B.c.joining(optional: C.d))), """
                 SELECT "a".*, "b".*, "c".* \
                 FROM "a" \
@@ -1019,10 +916,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.including(optional: A.b.including(optional: B.c.joining(optional: C.d))), """
                 SELECT "a".*, "b".*, "c".* \
                 FROM "a" \
@@ -1032,7 +925,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfThreeIncludingJoiningIncluding() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -1050,8 +943,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
             try assertEqualSQL(db, A.including(required: A.b.joining(optional: B.c.including(optional: C.d))), """
                 SELECT "a".*, "b".*, "d".* \
                 FROM "a" \
@@ -1059,10 +950,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.including(optional: A.b.joining(optional: B.c.including(optional: C.d))), """
                 SELECT "a".*, "b".*, "d".* \
                 FROM "a" \
@@ -1072,7 +959,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfThreeIncludingJoiningJoining() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -1090,8 +977,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
             try assertEqualSQL(db, A.including(required: A.b.joining(optional: B.c.joining(optional: C.d))), """
                 SELECT "a".*, "b".* \
                 FROM "a" \
@@ -1099,10 +984,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.including(optional: A.b.joining(optional: B.c.joining(optional: C.d))), """
                 SELECT "a".*, "b".* \
                 FROM "a" \
@@ -1112,7 +993,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfThreeJoiningIncludingIncluding() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -1130,8 +1011,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
             try assertEqualSQL(db, A.joining(required: A.b.including(optional: B.c.including(optional: C.d))), """
                 SELECT "a".*, "c".*, "d".* \
                 FROM "a" \
@@ -1139,10 +1018,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.joining(optional: A.b.including(optional: B.c.including(optional: C.d))), """
                 SELECT "a".*, "c".*, "d".* \
                 FROM "a" \
@@ -1152,7 +1027,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfThreeJoiningIncludingJoining() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -1170,8 +1045,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
             try assertEqualSQL(db, A.joining(required: A.b.including(optional: B.c.joining(optional: C.d))), """
                 SELECT "a".*, "c".* \
                 FROM "a" \
@@ -1179,10 +1052,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.joining(optional: A.b.including(optional: B.c.joining(optional: C.d))), """
                 SELECT "a".*, "c".* \
                 FROM "a" \
@@ -1192,7 +1061,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfThreeJoiningJoiningIncluding() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -1210,8 +1079,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
             try assertEqualSQL(db, A.joining(required: A.b.joining(optional: B.c.including(optional: C.d))), """
                 SELECT "a".*, "d".* \
                 FROM "a" \
@@ -1219,10 +1086,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.joining(optional: A.b.joining(optional: B.c.including(optional: C.d))), """
                 SELECT "a".*, "d".* \
                 FROM "a" \
@@ -1232,7 +1095,7 @@ class AssociationChainSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testChainOfThreeJoiningJoiningJoining() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -1250,8 +1113,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
             try assertEqualSQL(db, A.joining(required: A.b.joining(optional: B.c.joining(optional: C.d))), """
                 SELECT "a".* \
                 FROM "a" \
@@ -1259,10 +1120,6 @@ class AssociationChainSQLTests: GRDBTestCase {
                 LEFT JOIN "c" ON "c"."bid" = "b"."id" \
                 LEFT JOIN "d" ON "d"."id" = "c"."did"
                 """)
-            
-            
-            
-            
             try assertEqualSQL(db, A.joining(optional: A.b.joining(optional: B.c.joining(optional: C.d))), """
                 SELECT "a".* \
                 FROM "a" \

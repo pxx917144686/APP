@@ -1,8 +1,6 @@
 import XCTest
 import GRDB
 
-
-
 private enum SQLiteStorageClass {
     case null
     case integer
@@ -26,13 +24,12 @@ private extension DatabaseValue {
 private let emojiString = "'fooéı👨👨🏿🇫🇷🇨🇮'"
 private let emojiData = emojiString.data(using: .utf8)
 private let nonUTF8Data = Data([0x80])
-private let invalidString = "\u{FFFD}" 
+private let invalidString = "\u{FFFD}" // decoded from nonUTF8Data
 private let jpegData = try! Data(contentsOf: testBundle.url(forResource: "Betty", withExtension: "jpeg")!)
-private let nulString = "foo\u{0}bar" 
+private let nulString = "foo\u{0}bar" // https://sqlite.org/nulinstr.html
 private let nulStringData = nulString.data(using: .utf8)
 
 class DatabaseValueConversionTests : GRDBTestCase {
-    
     private func assertDecoding<T: DatabaseValueConvertible & StatementColumnConvertible & Equatable>(
         _ db: Database,
         _ sql: String,
@@ -46,36 +43,32 @@ class DatabaseValueConversionTests : GRDBTestCase {
             guard let value else { return "nil" }
             return String(reflecting: value)
         }
-        
+
         do {
-            
             let sqliteConversion = try T.fetchOne(db, sql: sql)
             XCTAssert(
                 sqliteConversion == expectedSQLiteConversion,
                 "unexpected SQLite conversion: \(stringRepresentation(sqliteConversion)) instead of \(stringRepresentation(expectedSQLiteConversion))",
                 file: file, line: line)
         }
-        
+
         do {
-            
             let sqliteConversion = try Row.fetchCursor(db, sql: sql).map { $0[0] as T? }.next()!
             XCTAssert(
                 sqliteConversion == expectedSQLiteConversion,
                 "unexpected SQLite conversion: \(stringRepresentation(sqliteConversion)) instead of \(stringRepresentation(expectedSQLiteConversion))",
                 file: file, line: line)
         }
-        
+
         do {
-            
             let sqliteConversion = try Row.fetchCursor(db, sql: sql).map { $0.hasNull(atIndex: 0) ? nil : ($0[0] as T) }.next()!
             XCTAssert(
                 sqliteConversion == expectedSQLiteConversion,
                 "unexpected SQLite conversion: \(stringRepresentation(sqliteConversion)) instead of \(stringRepresentation(expectedSQLiteConversion))",
                 file: file, line: line)
         }
-        
+
         do {
-            
             let dbValue = try DatabaseValue.fetchOne(db, sql: sql)!
             let dbValueConversion = T.fromDatabaseValue(dbValue)
             XCTAssert(
@@ -84,7 +77,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
                 file: file, line: line)
         }
     }
-    
+
     private func assertFailedDecoding<T: DatabaseValueConvertible>(
         _ db: Database,
         _ sql: String,
@@ -92,15 +85,10 @@ class DatabaseValueConversionTests : GRDBTestCase {
         file: StaticString = #file,
         line: UInt = #line) throws
     {
-        
-        
-        
         let dbValue = try DatabaseValue.fetchOne(db, sql: sql)!
         XCTAssertNil(T.fromDatabaseValue(dbValue), file: file, line: line)
     }
-    
-    
-    
+
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("createPersons") { db in
@@ -115,19 +103,10 @@ class DatabaseValueConversionTests : GRDBTestCase {
         }
         try migrator.migrate(dbWriter)
     }
-    
+
     func testTextAffinity() throws {
-        
-        
-        
-        
-        
-        
-        
         let dbQueue = try makeDatabaseQueue()
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (NULL)")
             let sql = "SELECT textAffinity FROM `values`"
@@ -141,9 +120,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nil, expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (?)", arguments: [0 as Int])
             let sql = "SELECT textAffinity FROM `values`"
@@ -157,9 +134,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0".data(using: .utf8), expectedDatabaseValueConversion: "0".data(using: .utf8))
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (?)", arguments: [0 as Int64])
             let sql = "SELECT textAffinity FROM `values`"
@@ -173,9 +148,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0".data(using: .utf8), expectedDatabaseValueConversion: "0".data(using: .utf8))
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (?)", arguments: [0 as Int32])
             let sql = "SELECT textAffinity FROM `values`"
@@ -189,9 +162,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0".data(using: .utf8), expectedDatabaseValueConversion: "0".data(using: .utf8))
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (?)", arguments: [0.0])
             let sql = "SELECT textAffinity FROM `values`"
@@ -206,9 +177,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
 
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (?)", arguments: [""])
             let sql = "SELECT textAffinity FROM `values`"
@@ -222,9 +191,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: Data(), expectedDatabaseValueConversion: Data())
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (?)", arguments: ["3.0e+5"])
             let sql = "SELECT textAffinity FROM `values`"
@@ -238,9 +205,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "3.0e+5".data(using: .utf8), expectedDatabaseValueConversion: "3.0e+5".data(using: .utf8))
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (?)", arguments: [emojiString])
             let sql = "SELECT textAffinity FROM `values`"
@@ -254,9 +219,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: emojiData, expectedDatabaseValueConversion: emojiData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (?)", arguments: [nulString])
             let sql = "SELECT textAffinity FROM `values`"
@@ -270,9 +233,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nulStringData, expectedDatabaseValueConversion: nulStringData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (?)", arguments: [emojiData])
             let sql = "SELECT textAffinity FROM `values`"
@@ -286,9 +247,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: emojiData, expectedDatabaseValueConversion: emojiData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (?)", arguments: [nulStringData])
             let sql = "SELECT textAffinity FROM `values`"
@@ -302,9 +261,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nulStringData, expectedDatabaseValueConversion: nulStringData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (?)", arguments: [nonUTF8Data])
             let sql = "SELECT textAffinity FROM `values`"
@@ -318,9 +275,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nonUTF8Data, expectedDatabaseValueConversion: nonUTF8Data)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (textAffinity) VALUES (?)", arguments: [jpegData])
             let sql = "SELECT textAffinity FROM `values`"
@@ -330,7 +285,6 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Int32.self, expectedSQLiteConversion: 0, expectedDatabaseValueConversion: nil)
             try assertDecoding(db, sql, Int64.self, expectedSQLiteConversion: 0, expectedDatabaseValueConversion: nil)
             try assertDecoding(db, sql, Double.self, expectedSQLiteConversion: 0, expectedDatabaseValueConversion: nil)
-            
             try assertFailedDecoding(db, sql, String.self)
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: jpegData, expectedDatabaseValueConversion: jpegData)
             return .rollback
@@ -338,56 +292,16 @@ class DatabaseValueConversionTests : GRDBTestCase {
     }
 
     func testNumericAffinity() throws {
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
         try testNumericAffinity("numericAffinity")
     }
-    
+
     func testIntegerAffinity() throws {
-        
-        
-        
-        
-        
-        
         try testNumericAffinity("integerAffinity")
     }
-    
+
     func testRealAffinity() throws {
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
         let dbQueue = try makeDatabaseQueue()
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (NULL)")
             let sql = "SELECT realAffinity FROM `values`"
@@ -401,9 +315,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nil, expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: [0 as Int])
             let sql = "SELECT realAffinity FROM `values`"
@@ -417,9 +329,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0.0".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: [0 as Int64])
             let sql = "SELECT realAffinity FROM `values`"
@@ -433,9 +343,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0.0".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: [0 as Int32])
             let sql = "SELECT realAffinity FROM `values`"
@@ -449,9 +357,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0.0".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: [3.0e5])
             let sql = "SELECT realAffinity FROM `values`"
@@ -465,9 +371,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "300000.0".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: [1.0e20])
             let sql = "SELECT realAffinity FROM `values`"
@@ -481,9 +385,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "1.0e+20".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: [""])
             let sql = "SELECT realAffinity FROM `values`"
@@ -497,9 +399,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: Data(), expectedDatabaseValueConversion: Data())
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: ["3.0e+5"])
             let sql = "SELECT realAffinity FROM `values`"
@@ -513,9 +413,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "300000.0".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: ["1.0e+20"])
             let sql = "SELECT realAffinity FROM `values`"
@@ -529,9 +427,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "1.0e+20".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: [emojiString])
             let sql = "SELECT realAffinity FROM `values`"
@@ -545,9 +441,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: emojiData, expectedDatabaseValueConversion: emojiData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: [nulString])
             let sql = "SELECT realAffinity FROM `values`"
@@ -561,9 +455,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nulStringData, expectedDatabaseValueConversion: nulStringData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: [emojiData])
             let sql = "SELECT realAffinity FROM `values`"
@@ -577,9 +469,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: emojiData, expectedDatabaseValueConversion: emojiData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: [nulStringData])
             let sql = "SELECT realAffinity FROM `values`"
@@ -593,9 +483,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nulStringData, expectedDatabaseValueConversion: nulStringData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: [nonUTF8Data])
             let sql = "SELECT realAffinity FROM `values`"
@@ -609,9 +497,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nonUTF8Data, expectedDatabaseValueConversion: nonUTF8Data)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (realAffinity) VALUES (?)", arguments: [jpegData])
             let sql = "SELECT realAffinity FROM `values`"
@@ -621,24 +507,15 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Int32.self, expectedSQLiteConversion: 0, expectedDatabaseValueConversion: nil)
             try assertDecoding(db, sql, Int64.self, expectedSQLiteConversion: 0, expectedDatabaseValueConversion: nil)
             try assertDecoding(db, sql, Double.self, expectedSQLiteConversion: 0, expectedDatabaseValueConversion: nil)
-            
             try assertFailedDecoding(db, sql, String.self)
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: jpegData, expectedDatabaseValueConversion: jpegData)
             return .rollback
         }
     }
-    
+
     func testNoneAffinity() throws {
-        
-        
-        
-        
-        
-        
         let dbQueue = try makeDatabaseQueue()
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (NULL)")
             let sql = "SELECT noneAffinity FROM `values`"
@@ -652,9 +529,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nil, expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (?)", arguments: [0 as Int])
             let sql = "SELECT noneAffinity FROM `values`"
@@ -668,9 +543,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (?)", arguments: [0 as Int64])
             let sql = "SELECT noneAffinity FROM `values`"
@@ -684,9 +557,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (?)", arguments: [0 as Int32])
             let sql = "SELECT noneAffinity FROM `values`"
@@ -700,9 +571,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (?)", arguments: [0.0])
             let sql = "SELECT noneAffinity FROM `values`"
@@ -716,9 +585,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0.0".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (?)", arguments: [""])
             let sql = "SELECT noneAffinity FROM `values`"
@@ -732,9 +599,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: Data(), expectedDatabaseValueConversion: Data())
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (?)", arguments: ["3.0e+5"])
             let sql = "SELECT noneAffinity FROM `values`"
@@ -748,9 +613,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "3.0e+5".data(using: .utf8), expectedDatabaseValueConversion: "3.0e+5".data(using: .utf8))
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (?)", arguments: [emojiString])
             let sql = "SELECT noneAffinity FROM `values`"
@@ -764,9 +627,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: emojiData, expectedDatabaseValueConversion: emojiData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (?)", arguments: [nulString])
             let sql = "SELECT noneAffinity FROM `values`"
@@ -780,9 +641,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nulStringData, expectedDatabaseValueConversion: nulStringData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (?)", arguments: [emojiData])
             let sql = "SELECT noneAffinity FROM `values`"
@@ -796,9 +655,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: emojiData, expectedDatabaseValueConversion: emojiData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (?)", arguments: [nulStringData])
             let sql = "SELECT noneAffinity FROM `values`"
@@ -812,9 +669,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nulStringData, expectedDatabaseValueConversion: nulStringData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (?)", arguments: [nonUTF8Data])
             let sql = "SELECT noneAffinity FROM `values`"
@@ -828,9 +683,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nonUTF8Data, expectedDatabaseValueConversion: nonUTF8Data)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (noneAffinity) VALUES (?)", arguments: [jpegData])
             let sql = "SELECT noneAffinity FROM `values`"
@@ -840,38 +693,15 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Int32.self, expectedSQLiteConversion: 0, expectedDatabaseValueConversion: nil)
             try assertDecoding(db, sql, Int64.self, expectedSQLiteConversion: 0, expectedDatabaseValueConversion: nil)
             try assertDecoding(db, sql, Double.self, expectedSQLiteConversion: 0, expectedDatabaseValueConversion: nil)
-            
             try assertFailedDecoding(db, sql, String.self)
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: jpegData, expectedDatabaseValueConversion: jpegData)
             return .rollback
         }
     }
-    
+
     func testNumericAffinity(_ columnName: String) throws {
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
         let dbQueue = try makeDatabaseQueue()
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (NULL)")
             let sql = "SELECT \(columnName) FROM `values`"
@@ -885,9 +715,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nil, expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: [0 as Int])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -901,9 +729,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: [0 as Int64])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -917,9 +743,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: [0 as Int32])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -933,9 +757,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "0".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: [3.0e5])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -949,9 +771,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "300000".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: [1.0e20])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -965,9 +785,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "1.0e+20".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: [""])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -981,9 +799,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: Data(), expectedDatabaseValueConversion: Data())
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: ["3.0e+5"])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -997,9 +813,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "300000".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: ["1.0e+20"])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -1013,9 +827,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: "1.0e+20".data(using: .utf8), expectedDatabaseValueConversion: nil)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: [emojiString])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -1029,9 +841,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: emojiData, expectedDatabaseValueConversion: emojiData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: [nulString])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -1045,9 +855,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nulStringData, expectedDatabaseValueConversion: nulStringData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: [emojiData])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -1061,9 +869,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: emojiData, expectedDatabaseValueConversion: emojiData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: [nulStringData])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -1077,9 +883,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nulStringData, expectedDatabaseValueConversion: nulStringData)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: [nonUTF8Data])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -1093,9 +897,7 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: nonUTF8Data, expectedDatabaseValueConversion: nonUTF8Data)
             return .rollback
         }
-        
-        
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "INSERT INTO `values` (\(columnName)) VALUES (?)", arguments: [jpegData])
             let sql = "SELECT \(columnName) FROM `values`"
@@ -1105,7 +907,6 @@ class DatabaseValueConversionTests : GRDBTestCase {
             try assertDecoding(db, sql, Int32.self, expectedSQLiteConversion: 0, expectedDatabaseValueConversion: nil)
             try assertDecoding(db, sql, Int64.self, expectedSQLiteConversion: 0, expectedDatabaseValueConversion: nil)
             try assertDecoding(db, sql, Double.self, expectedSQLiteConversion: 0, expectedDatabaseValueConversion: nil)
-            
             try assertFailedDecoding(db, sql, String.self)
             try assertDecoding(db, sql, Data.self, expectedSQLiteConversion: jpegData, expectedDatabaseValueConversion: jpegData)
             return .rollback

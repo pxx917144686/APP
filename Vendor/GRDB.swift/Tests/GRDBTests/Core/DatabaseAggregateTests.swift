@@ -12,9 +12,6 @@ private struct CustomValueType : DatabaseValueConvertible {
 }
 
 class DatabaseAggregateTests: GRDBTestCase {
-    
-    
-
     func testAggregateReturningNull() throws {
         struct Aggregate : DatabaseAggregate {
             func step(_ values: [DatabaseValue]) { }
@@ -95,8 +92,6 @@ class DatabaseAggregateTests: GRDBTestCase {
         }
     }
 
-    
-    
     func testAggregateArgumentNil() throws {
         struct Aggregate : DatabaseAggregate {
             var result: (any DatabaseValueConvertible)?
@@ -206,8 +201,6 @@ class DatabaseAggregateTests: GRDBTestCase {
         }
     }
 
-    
-    
     func testAggregateWithoutArgument() throws {
         struct Aggregate : DatabaseAggregate {
             func step(_ dbValues: [DatabaseValue]) { }
@@ -301,8 +294,6 @@ class DatabaseAggregateTests: GRDBTestCase {
         }
     }
 
-    
-
     func testAggregateStepThrowingDatabaseErrorWithMessage() throws {
         struct Aggregate : DatabaseAggregate {
             func step(_ dbValues: [DatabaseValue]) throws {
@@ -388,9 +379,7 @@ class DatabaseAggregateTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func testAggregateResultThrowingDatabaseErrorWithMessage() throws {
         struct Aggregate : DatabaseAggregate {
             func step(_ dbValues: [DatabaseValue]) { }
@@ -411,7 +400,7 @@ class DatabaseAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testAggregateResultThrowingDatabaseErrorWithCode() throws {
         struct Aggregate : DatabaseAggregate {
             func step(_ dbValues: [DatabaseValue]) { }
@@ -432,7 +421,7 @@ class DatabaseAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testAggregateResultThrowingDatabaseErrorWithMessageAndCode() throws {
         struct Aggregate : DatabaseAggregate {
             func step(_ dbValues: [DatabaseValue]) { }
@@ -453,7 +442,7 @@ class DatabaseAggregateTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testAggregateResultThrowingCustomError() throws {
         struct Aggregate : DatabaseAggregate {
             func step(_ dbValues: [DatabaseValue]) { }
@@ -476,9 +465,7 @@ class DatabaseAggregateTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func testAggregation() throws {
         struct Aggregate : DatabaseAggregate {
             var sum: Int?
@@ -496,7 +483,7 @@ class DatabaseAggregateTests: GRDBTestCase {
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT f(a) FROM (SELECT 1 AS a UNION ALL SELECT 2 UNION ALL SELECT 3)")!, 6)
         }
     }
-    
+
     func testParallelAggregation() throws {
         struct Aggregate : DatabaseAggregate {
             var sum: Int?
@@ -516,9 +503,7 @@ class DatabaseAggregateTests: GRDBTestCase {
             XCTAssertEqual(row[1], 12)
         }
     }
-    
-    
-    
+
     func testDeallocationAfterSuccess() throws {
         final class Aggregate : DatabaseAggregate {
             static var onInit: (() -> ())?
@@ -537,7 +522,7 @@ class DatabaseAggregateTests: GRDBTestCase {
         Aggregate.onDeinit = {
             aliveCount -= 1
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let fn = DatabaseFunction("f", argumentCount: 0, aggregate: Aggregate.self)
@@ -549,7 +534,7 @@ class DatabaseAggregateTests: GRDBTestCase {
             XCTAssertEqual(aliveCount, 0)
         }
     }
-    
+
     func testDeallocationAfterStepError() throws {
         final class Aggregate : DatabaseAggregate {
             static var onInit: (() -> ())?
@@ -570,7 +555,7 @@ class DatabaseAggregateTests: GRDBTestCase {
         Aggregate.onDeinit = {
             aliveCount -= 1
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         dbQueue.inDatabase { db in
             let fn = DatabaseFunction("f", argumentCount: 0, aggregate: Aggregate.self)
@@ -582,7 +567,7 @@ class DatabaseAggregateTests: GRDBTestCase {
             XCTAssertEqual(aliveCount, 0)
         }
     }
-    
+
     func testDeallocationAfterResultError() throws {
         final class Aggregate : DatabaseAggregate {
             static var onInit: (() -> ())?
@@ -594,7 +579,7 @@ class DatabaseAggregateTests: GRDBTestCase {
                 throw DatabaseError(message: "boo")
             }
         }
-        
+
         var allocationCount = 0
         var aliveCount = 0
         Aggregate.onInit = {
@@ -604,7 +589,7 @@ class DatabaseAggregateTests: GRDBTestCase {
         Aggregate.onDeinit = {
             aliveCount -= 1
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         dbQueue.inDatabase { db in
             let fn = DatabaseFunction("f", argumentCount: 0, aggregate: Aggregate.self)

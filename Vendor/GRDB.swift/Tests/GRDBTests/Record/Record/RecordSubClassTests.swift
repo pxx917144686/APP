@@ -6,7 +6,7 @@ private class Person : Record {
     var name: String!
     var age: Int?
     var creationDate: Date!
-    
+
     init(id: Int64? = nil, name: String? = nil, age: Int? = nil, creationDate: Date? = nil) {
         self.id = id
         self.name = name
@@ -14,7 +14,7 @@ private class Person : Record {
         self.creationDate = creationDate
         super.init()
     }
-    
+
     static func setup(_ db: Database) throws {
         try db.execute(sql: """
             CREATE TABLE persons (
@@ -24,13 +24,11 @@ private class Person : Record {
                 age INT)
             """)
     }
-    
-    
-    
+
     override class var databaseTableName: String {
         "persons"
     }
-    
+
     required init(row: Row) throws {
         id = row["id"]
         age = row["age"]
@@ -38,21 +36,21 @@ private class Person : Record {
         creationDate = row["creationDate"]
         try super.init(row: row)
     }
-    
+
     override func encode(to container: inout PersistenceContainer) throws {
         container["id"] = id
         container["name"] = name
         container["age"] = age
         container["creationDate"] = creationDate
     }
-    
+
     override func willInsert(_ db: Database) throws {
         if creationDate == nil {
             creationDate = Date()
         }
         try super.willInsert(db)
     }
-    
+
     override func didInsert(_ inserted: InsertionSuccess) {
         super.didInsert(inserted)
         id = inserted.rowID
@@ -61,9 +59,7 @@ private class Person : Record {
 
 private class MinimalPersonWithOverrides : Person {
     var extra: Int!
-    
-    
-    
+
     required init(row: Row) throws {
         extra = row["extra"]
         try super.init(row: row)
@@ -75,26 +71,24 @@ private class PersonWithOverrides : Person {
         case insert
         case update
     }
-    
+
     var extra: Int!
     var lastSavingMethod: SavingMethod?
-    
+
     override init(id: Int64? = nil, name: String? = nil, age: Int? = nil, creationDate: Date? = nil) {
         super.init(id: id, name: name, age: age, creationDate: creationDate)
     }
-    
-    
-    
+
     required init(row: Row) throws {
         extra = row["extra"]
         try super.init(row: row)
     }
-    
+
     override func willInsert(_ db: Database) throws {
         lastSavingMethod = .insert
         try super.willInsert(db)
     }
-    
+
     override func willUpdate(_ db: Database, columns: Set<String>) throws {
         lastSavingMethod = .update
         try super.willUpdate(db, columns: columns)
@@ -102,7 +96,6 @@ private class PersonWithOverrides : Person {
 }
 
 class RecordSubClassTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("createPerson") {
@@ -110,10 +103,7 @@ class RecordSubClassTests: GRDBTestCase {
         }
         try migrator.migrate(dbWriter)
     }
-    
-    
-    
-    
+
     func testSaveWithNilPrimaryKeyCallsInsertMethod() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -122,7 +112,7 @@ class RecordSubClassTests: GRDBTestCase {
             XCTAssertEqual(record.lastSavingMethod!, PersonWithOverrides.SavingMethod.insert)
         }
     }
-    
+
     func testSaveWithNotNilPrimaryKeyThatDoesNotMatchAnyRowCallsInsertMethod() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -131,8 +121,7 @@ class RecordSubClassTests: GRDBTestCase {
             XCTAssertEqual(record.lastSavingMethod!, PersonWithOverrides.SavingMethod.insert)
         }
     }
-    
-    
+
     func testSaveWithNotNilPrimaryKeyThatMatchesARowCallsUpdateMethod() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -143,7 +132,7 @@ class RecordSubClassTests: GRDBTestCase {
             XCTAssertEqual(record.lastSavingMethod!, PersonWithOverrides.SavingMethod.update)
         }
     }
-    
+
     func testSaveAfterDeleteCallsInsertMethod() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -154,31 +143,28 @@ class RecordSubClassTests: GRDBTestCase {
             XCTAssertEqual(record.lastSavingMethod!, PersonWithOverrides.SavingMethod.insert)
         }
     }
-    
-    
-    
-    
+
     func testSelect() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let record = Person(name: "Arthur", age: 41)
             try record.insert(db)
-            
+
             do {
                 let fetchedRecord = try PersonWithOverrides.fetchOne(db, sql: "SELECT *, 123 as extra FROM persons")!
                 XCTAssertTrue(fetchedRecord.id == record.id)
                 XCTAssertTrue(fetchedRecord.name == record.name)
                 XCTAssertTrue(fetchedRecord.age == record.age)
-                XCTAssertTrue(abs(fetchedRecord.creationDate.timeIntervalSince(record.creationDate)) < 1e-3)    
+                XCTAssertTrue(abs(fetchedRecord.creationDate.timeIntervalSince(record.creationDate)) < 1e-3)    // ISO-8601 is precise to the millisecond.
                 XCTAssertTrue(fetchedRecord.extra == 123)
             }
-            
+
             do {
                 let fetchedRecord = try MinimalPersonWithOverrides.fetchOne(db, sql: "SELECT *, 123 as extra FROM persons")!
                 XCTAssertTrue(fetchedRecord.id == record.id)
                 XCTAssertTrue(fetchedRecord.name == record.name)
                 XCTAssertTrue(fetchedRecord.age == record.age)
-                XCTAssertTrue(abs(fetchedRecord.creationDate.timeIntervalSince(record.creationDate)) < 1e-3)    
+                XCTAssertTrue(abs(fetchedRecord.creationDate.timeIntervalSince(record.creationDate)) < 1e-3)    // ISO-8601 is precise to the millisecond.
                 XCTAssertTrue(fetchedRecord.extra == 123)
             }
         }

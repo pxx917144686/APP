@@ -4,7 +4,6 @@ import GRDB
 private struct TestError : Error { }
 
 class PrefixWhileCursorTests: GRDBTestCase {
-    
     func testPrefixWhileCursorFromCursor() throws {
         do {
             let base = AnyCursor([1, 2, 3, 1, 5])
@@ -41,7 +40,7 @@ class PrefixWhileCursorTests: GRDBTestCase {
             XCTFail()
         }
     }
-    
+
     func testPrefixWhileCursorFromThrowingCursor() throws {
         var i = 1
         let base: AnyCursor<Int> = AnyCursor {

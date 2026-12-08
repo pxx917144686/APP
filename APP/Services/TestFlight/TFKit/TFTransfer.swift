@@ -302,7 +302,6 @@ final class TFBackgroundSessionHub: NSObject, URLSessionDownloadDelegate, @unche
 }
 
 public enum TFTransfer {
-
     public static var backgroundSessionIdentifier: String {
         (Bundle.main.bundleIdentifier ?? "app.local") + ".background.tf.downloads"
     }

@@ -14,7 +14,6 @@ struct AccountView: View {
     var body: some View {
         NavigationView {
             List {
-
                 Section {
                     if let account = appStore.selectedAccount {
                         Button {

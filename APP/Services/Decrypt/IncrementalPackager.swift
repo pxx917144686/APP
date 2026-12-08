@@ -1,7 +1,6 @@
 import Foundation
 import ZIPFoundation
 
-
 enum IncrementalPackager {
     enum PackError: LocalizedError {
         case unsupportedArchive

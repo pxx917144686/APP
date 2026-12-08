@@ -13,42 +13,41 @@ func fetchAllItemNames(_ dbReader: some DatabaseReader) throws -> [String] {
 
 private class Observer : TransactionObserver {
     var allRecordedEvents: [DatabaseEvent] = []
-    
+
     func reset() {
         allRecordedEvents.removeAll()
         #if SQLITE_ENABLE_PREUPDATE_HOOK
             allRecordedPreUpdateEvents.removeAll()
         #endif
     }
-    
+
     #if SQLITE_ENABLE_PREUPDATE_HOOK
     var allRecordedPreUpdateEvents: [DatabasePreUpdateEvent] = []
     func databaseWillChange(with event: DatabasePreUpdateEvent) {
         allRecordedPreUpdateEvents.append(event.copy())
     }
     #endif
-    
+
     func observes(eventsOfKind eventKind: DatabaseEventKind) -> Bool { true }
-    
+
     func databaseDidChange(with event: DatabaseEvent) {
         allRecordedEvents.append(event.copy())
     }
-    
+
     func databaseDidCommit(_ db: Database) {
     }
-    
+
     func databaseDidRollback(_ db: Database) {
     }
 }
 
 class DatabaseSavepointTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.execute(sql: "CREATE TABLE items (name TEXT)")
         }
     }
-    
+
     func testIsInsideTransaction() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.writeWithoutTransaction { db in
@@ -58,22 +57,22 @@ class DatabaseSavepointTests: GRDBTestCase {
                 return .commit
             }
             XCTAssertFalse(db.isInsideTransaction)
-            
+
             try db.execute(sql: "BEGIN DEFERRED TRANSACTION")
             XCTAssertTrue(db.isInsideTransaction)
             try db.execute(sql: "COMMIT")    
             XCTAssertFalse(db.isInsideTransaction)
-            
+
             try db.execute(sql: "BEGIN DEFERRED TRANSACTION")
             XCTAssertTrue(db.isInsideTransaction)
             try db.execute(sql: "ROLLBACK")  
             XCTAssertFalse(db.isInsideTransaction)
-            
+
             try db.execute(sql: "BEGIN IMMEDIATE TRANSACTION")
             XCTAssertTrue(db.isInsideTransaction)
             try db.execute(sql: "COMMIT")    
             XCTAssertFalse(db.isInsideTransaction)
-            
+
             try db.execute(sql: "BEGIN IMMEDIATE TRANSACTION")
             XCTAssertTrue(db.isInsideTransaction)
             try db.execute(sql: "ROLLBACK")
@@ -96,7 +95,7 @@ class DatabaseSavepointTests: GRDBTestCase {
             XCTAssertThrowsError(try db.execute(sql: "COMMIT"))
         }
     }
-    
+
     func testReleaseTopLevelSavepoint() throws {
         let dbQueue = try makeDatabaseQueue()
         let observer = Observer()
@@ -195,7 +194,7 @@ class DatabaseSavepointTests: GRDBTestCase {
         #endif
         try dbQueue.inDatabase { db in try db.execute(sql: "DELETE FROM items") }
         observer.reset()
-        
+
         clearSQLQueries()
         try dbQueue.writeWithoutTransaction { db in
             try insertItem(db, name: "item1")
@@ -232,7 +231,7 @@ class DatabaseSavepointTests: GRDBTestCase {
         #endif
         try dbQueue.inDatabase { db in try db.execute(sql: "DELETE FROM items") }
         observer.reset()
-        
+
         clearSQLQueries()
         try dbQueue.writeWithoutTransaction { db in
             try insertItem(db, name: "item1")
@@ -270,7 +269,7 @@ class DatabaseSavepointTests: GRDBTestCase {
         #endif
         try dbQueue.inDatabase { db in try db.execute(sql: "DELETE FROM items") }
         observer.reset()
-        
+
         clearSQLQueries()
         try dbQueue.writeWithoutTransaction { db in
             try insertItem(db, name: "item1")
@@ -319,12 +318,12 @@ class DatabaseSavepointTests: GRDBTestCase {
                 try insertItem(db, name: "item1")
                 return .rollback
             }
-            
+
             try db.inSavepoint {
                 try insertItem(db, name: "item2")
                 return .commit
             }
-            
+
             return .commit
         }
         XCTAssertEqual(try fetchAllItemNames(dbQueue), ["item2"])
@@ -348,12 +347,12 @@ class DatabaseSavepointTests: GRDBTestCase {
             } catch let error as DatabaseError {
                 XCTAssertEqual(error.resultCode.rawValue, 123)
             }
-            
+
             try db.inSavepoint {
                 try insertItem(db, name: "item2")
                 return .commit
             }
-            
+
             return .commit
         }
         XCTAssertEqual(try fetchAllItemNames(dbQueue), ["item2"])

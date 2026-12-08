@@ -5,10 +5,8 @@ import UIKit
 
 extension AppStoreDownloadManager {
     func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
-
         if let appDelegate = UIApplication.shared.delegate as? AppDelegate {
             if let completionHandler = appDelegate.backgroundSessionCompletionHandler {
-
                 DispatchQueue.main.async {
                     completionHandler()
                     appDelegate.backgroundSessionCompletionHandler = nil
@@ -49,7 +47,6 @@ class IPAProcessor: @unchecked Sendable {
         withSinfs sinfs: [Any],
         completion: @escaping (Result<URL, Error>) -> Void
     ) {
-
         DispatchQueue.global(qos: .userInitiated).async {
             do {
                 let startTime = Date()
@@ -67,7 +64,6 @@ class IPAProcessor: @unchecked Sendable {
     }
 
     nonisolated private func processIPAFast(at ipaPath: URL, withSinfs sinfs: [Any]) throws -> URL {
-
         guard let reader = ZipReader(url: ipaPath) else {
             throw NSError(domain: "IPAProcessing", code: 10, userInfo: [NSLocalizedDescriptionKey: "dl_err_ipa_no_central_dir".localized])
         }
@@ -485,7 +481,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
             }
 
             if restoredCount > 0 {
-
             }
         }
     }
@@ -505,7 +500,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         let downloadId = downloadId ?? UUID().uuidString
 
         if hasActiveDownload(for: downloadId) || startingDownloads.contains(downloadId) {
-
             attachHandlers(for: downloadId, progressHandler: progressHandler, completion: completion)
             return
         }
@@ -519,7 +513,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
                 startingDownloads.remove(downloadId)
             }
             do {
-
                 let dsPersonId = account.dsPersonId
                 let passwordToken = account.passwordToken
                 let storeFront = account.storeResponse.storeFront
@@ -544,7 +537,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
 
                     downloadStoreItem = convertToDownloadStoreItem(from: firstSongItem)
                 } else {
-
                     let failureType = plistResponse["failureType"] as? String ?? ""
                     let customerMessage = plistResponse["customerMessage"] as? String ?? ""
                     if !failureType.isEmpty {
@@ -591,9 +583,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
     }
 
     private func convertToDownloadStoreItem(from storeItem: Any) -> DownloadStoreItem {
-
         if let dict = storeItem as? [String: Any] {
-
             let url = dict["URL"] as? String ?? ""
             let md5 = dict["md5"] as? String ?? ""
 
@@ -616,13 +606,10 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
 
             var sinfs: [DownloadSinfInfo] = []
             if let sinfsArray = dict["sinfs"] as? [[String: Any]] {
-
                 for (index, sinfDict) in sinfsArray.enumerated() {
-
                     let sinfId = sinfDict["id"] as? Int ?? index
 
                     if let sinfData = sinfDict["sinf"] {
-
                         var finalSinfData: String = ""
 
                         if let stringData = sinfData as? String {
@@ -632,7 +619,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
                             finalSinfData = dataData.base64EncodedString()
 
                         } else {
-
                             finalSinfData = "\(sinfData)"
 
                         }
@@ -791,7 +777,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
 
         let existingTasks = await foregroundSession.allTasks
         if let existingTask = existingTasks.first(where: { $0.taskDescription == downloadId }) as? URLSessionDataTask {
-
             locked {
                 directDownloadTasks[downloadId] = existingTask
             }
@@ -857,7 +842,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         storeItem: DownloadStoreItem,
         destinationURL: URL
     ) {
-
         let tempDir = NSTemporaryDirectory()
         let tempFileURL = URL(fileURLWithPath: tempDir).appendingPathComponent("\(downloadId).tmp")
 
@@ -1134,7 +1118,6 @@ extension AppStoreDownloadManager {
         downloadTask: URLSessionDownloadTask,
         didFinishDownloadingTo location: URL
     ) {
-
         guard let downloadId: String = locked({ self.downloadId(for: downloadTask) }) else { return }
 
         let resolved: (destination: URL, storeItem: DownloadStoreItem)? = locked {
@@ -1156,7 +1139,6 @@ extension AppStoreDownloadManager {
 
         var actualLocation = location
         if !FileManager.default.fileExists(atPath: location.path) {
-
             let tempDownloadPath = destinationURL.path + ".download"
             if FileManager.default.fileExists(atPath: tempDownloadPath) {
                 actualLocation = URL(fileURLWithPath: tempDownloadPath)
@@ -1188,7 +1170,6 @@ extension AppStoreDownloadManager {
         }
 
         do {
-
             let targetDirectory = destinationURL.deletingLastPathComponent()
             if !FileManager.default.fileExists(atPath: targetDirectory.path) {
                 try FileManager.default.createDirectory(at: targetDirectory, withIntermediateDirectories: true, attributes: nil)
@@ -1252,7 +1233,6 @@ extension AppStoreDownloadManager {
 
                     Task {
                         do {
-
                             guard let metadata = result.metadata else {
                                 self.safeComplete(downloadId: downloadId, result: .success(result))
                                 return
@@ -1298,7 +1278,6 @@ extension AppStoreDownloadManager {
         totalBytesWritten: Int64,
         totalBytesExpectedToWrite: Int64
     ) {
-
         let captured: WriteCapture? = locked {
             guard let downloadId = self.downloadId(for: downloadTask),
                   let progressHandler = progressHandlers[downloadId],
@@ -1705,7 +1684,6 @@ extension AppStoreDownloadManager {
                     fileHandle.write(data)
                     directDownloadBytesWritten[downloadId] = (directDownloadBytesWritten[downloadId] ?? 0) + Int64(data.count)
                 } catch {
-
                 }
             }
 
@@ -1747,7 +1725,6 @@ extension AppStoreDownloadManager {
         let storeItem = captured.storeItem
 
         if let error = error {
-
             if let resumeData = (error as NSError).userInfo[NSURLSessionDownloadTaskResumeData] as? Data {
                 locked { resumeDataStore[downloadId] = resumeData }
             }
@@ -1800,9 +1777,7 @@ extension AppStoreDownloadManager {
             }
 
             if let nsError = error as NSError? {
-
                 if nsError.domain == NSURLErrorDomain {
-
                     switch nsError.code {
                     case NSURLErrorNotConnectedToInternet:
                         safeComplete(downloadId: downloadId, result: .failure(.networkError(NSError(domain: "DownloadManager", code: -1, userInfo: [NSLocalizedDescriptionKey: "dl_err_offline".localized]))))
@@ -1822,14 +1797,11 @@ extension AppStoreDownloadManager {
                         safeComplete(downloadId: downloadId, result: .failure(.networkError(NSError(domain: "DownloadManager", code: nsError.code, userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (NSURLError \(nsError.code), \(responseDetail(downloadTask)))"]))))
                     }
                 } else if nsError.domain == "NSCocoaErrorDomain" {
-
                     safeComplete(downloadId: downloadId, result: .failure(.fileSystemError("dl_err_file_operation".localized)))
                 } else {
-
                     safeComplete(downloadId: downloadId, result: .failure(.unknownError("dl_err_unknown_during".localized)))
                 }
             } else {
-
                 safeComplete(downloadId: downloadId, result: .failure(.unknownError("dl_err_failed_detail".localized(error.localizedDescription))))
             }
         }
@@ -2223,7 +2195,6 @@ struct UnifiedDownloadRequest: Identifiable, Codable {
 }
 
 extension AppStoreDownloadManager {
-
     private func generateiTunesMetadata(
         for ipaPath: String,
         bundleId: String,
@@ -2232,7 +2203,6 @@ extension AppStoreDownloadManager {
         externalVersionId: Int,
         externalVersionIds: [Int]?
     ) async throws -> String {
-
         let metadataDict: [String: Any] = [
             "appleId": bundleId,
             "artistId": 0,

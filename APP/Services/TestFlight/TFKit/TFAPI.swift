@@ -3,7 +3,6 @@ import Foundation
 import AppleAuth
 
 public enum TFAPI {
-
     public static func authenticate(context: TFContext,
                                     log: @escaping @Sendable (String) -> Void) async throws -> TFSession {
         let path = "/v1/session/authenticate"

@@ -1,7 +1,6 @@
 import GRDB
 
 class MigrationCrashTests: GRDBCrashTestCase {
-    
     func testMigrationNamesMustBeUnique() {
         assertCrash("already registered migration: \"foo\"") {
             var migrator = DatabaseMigrator()
@@ -9,5 +8,5 @@ class MigrationCrashTests: GRDBCrashTestCase {
             migrator.registerMigration("foo") { db in }
         }
     }
-    
+
 }

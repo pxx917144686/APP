@@ -1,7 +1,6 @@
 import XCTest
 import GRDB
 
-
 private struct Team: Codable, FetchableRecord, PersistableRecord, Equatable {
     static let players = hasMany(Player.self).order(Column("position"))
     var id: Int64
@@ -25,9 +24,7 @@ private struct TeamWithOptionalPlayers: Decodable, FetchableRecord, Equatable {
     var players: [Player]?
 }
 
-
 class AssociationHasManyOrderingTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "team") { t in
@@ -40,7 +37,7 @@ class AssociationHasManyOrderingTests: GRDBTestCase {
                 t.column("name", .text).notNull()
                 t.column("position", .integer).notNull()
             }
-            
+
             try Team(id: 1, name: "Red").insert(db)
             try Team(id: 2, name: "Blue").insert(db)
             try Player(id: 1, teamId: 1, name: "Arthur", position: 1).insert(db)
@@ -51,7 +48,7 @@ class AssociationHasManyOrderingTests: GRDBTestCase {
             try Player(id: 6, teamId: 2, name: "Fiona", position: 1).insert(db)
         }
     }
-    
+
     func testRequestFor() throws {
         try makeDatabaseQueue().read { db in
             let team = try Team.fetchOne(db, key: 2)!
@@ -66,7 +63,7 @@ class AssociationHasManyOrderingTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testReorderedRequestFor() throws {
         try makeDatabaseQueue().read { db in
             let team = try Team.fetchOne(db, key: 2)!
@@ -81,7 +78,7 @@ class AssociationHasManyOrderingTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testIncludingAll() throws {
         try makeDatabaseQueue().read { db in
             let teamInfos = try Team
@@ -115,7 +112,7 @@ class AssociationHasManyOrderingTests: GRDBTestCase {
                 ])])
         }
     }
-    
+
     func testIncludingAllDecodedAsOptional() throws {
         try makeDatabaseQueue().read { db in
             do {

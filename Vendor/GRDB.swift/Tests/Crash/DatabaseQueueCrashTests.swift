@@ -2,11 +2,6 @@ import XCTest
 import GRDB
 
 class DatabaseQueueCrashTests: GRDBCrashTestCase {
-    
-    
-    
-    
-    
     func testInDatabaseIsNotReentrant() {
         assertCrash("Database methods are not reentrant.") {
             dbQueue.inDatabase { db in
@@ -15,7 +10,7 @@ class DatabaseQueueCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testInTransactionInsideInDatabaseIsNotReentrant() {
         assertCrash("Database methods are not reentrant.") {
             try dbQueue.inDatabase { db in
@@ -25,7 +20,7 @@ class DatabaseQueueCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
+
     func testInTransactionIsNotReentrant() {
         assertCrash("Database methods are not reentrant.") {
             try dbQueue.inTransaction { db in
@@ -36,11 +31,7 @@ class DatabaseQueueCrashTests: GRDBCrashTestCase {
             }
         }
     }
-    
-    
-    
-    
-    
+
     func testRowSequenceCanNotBeGeneratedOutsideOfDatabaseQueue() {
         assertCrash("Database was not used on the correct thread: execute your statements inside DatabaseQueue.inDatabase() or DatabaseQueue.inTransaction(). If you get this error while iterating the result of a fetch() method, consider using the array returned by fetchAll() instead.") {
             var rows: DatabaseSequence<Row>?
@@ -51,7 +42,7 @@ class DatabaseQueueCrashTests: GRDBCrashTestCase {
             _ = rows!.makeIterator()
         }
     }
-    
+
     func testRowSequenceCanNotBeIteratedOutsideOfDatabaseQueue() {
         assertCrash("Database was not used on the correct thread: execute your statements inside DatabaseQueue.inDatabase() or DatabaseQueue.inTransaction(). If you get this error while iterating the result of a fetch() method, consider using the array returned by fetchAll() instead.") {
             var iterator: DatabaseIterator<Row>?
@@ -62,20 +53,16 @@ class DatabaseQueueCrashTests: GRDBCrashTestCase {
             _ = iterator!.next()
         }
     }
-    
 
-    
-    
-    
     func testReaderCrashDuringExclusiveTransaction() {
         assertCrash("SQLite error 5 with statement `SELECT * FROM stuffs`: database is locked") {
             let dbQueue1 = try! makeDatabaseQueue(path: dbQueuepath, configuration: dbConfiguration)
             let dbQueue2 = try! makeDatabaseQueue(path: dbQueuepath, configuration: dbConfiguration)
-            
+
             try! dbQueue1.inDatabase { db in
                 try db.execute(sql: "CREATE TABLE stuffs (id INTEGER PRIMARY KEY)")
             }
-            
+
             let queue = NSOperationQueue()
             queue.maxConcurrentOperationCount = 2
             queue.addOperation(NSBlockOperation {
@@ -91,14 +78,14 @@ class DatabaseQueueCrashTests: GRDBCrashTestCase {
                     XCTFail("\(error)")
                 }
                 })
-            
+
             queue.addOperation(NSBlockOperation {
                 dbQueue2.inDatabase { db in
                     sleep(1)    
                     _ = try Row.fetch(db, "SELECT * FROM stuffs")   
                 }
                 })
-            
+
             queue.waitUntilAllOperationsAreFinished()
         }
     }

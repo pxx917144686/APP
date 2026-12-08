@@ -3,11 +3,11 @@ import GRDB
 
 private final class TestStream: TextOutputStream {
     var output: String
-    
+
     init() {
         output = ""
     }
-    
+
     func write(_ string: String) {
         output.append(string)
     }
@@ -18,11 +18,11 @@ private struct Player: Codable, MutablePersistableRecord {
     var id: Int64?
     var name: String
     var teamId: String?
-    
+
     mutating func didInsert(_ inserted: InsertionSuccess) {
         id = inserted.rowID
     }
-    
+
     enum Columns {
         static let name = Column(CodingKeys.name)
         static let teamId = Column(CodingKeys.teamId)
@@ -37,8 +37,6 @@ private struct Team: Codable, PersistableRecord {
 }
 
 final class DatabaseDumpTests: GRDBTestCase {
-    
-    
     func test_debug_value_formatting() throws {
         try makeValuesDatabase().read { db in
             let stream = TestStream()
@@ -81,28 +79,25 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_debug_empty_results() throws {
         try makeDatabaseQueue().write { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT NULL WHERE NULL", format: .debug(), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("CREATE TABLE t(a)", format: .debug(), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
         }
     }
-    
+
     func test_debug_headers() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .debug(header: true), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -114,13 +109,11 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player WHERE 0", format: .debug(header: true), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .debug(header: false), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -131,14 +124,13 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player WHERE 0", format: .debug(header: false), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
         }
     }
-    
+
     func test_debug_duplicate_columns() throws {
         try makeDatabaseQueue().read { db in
             let stream = TestStream()
@@ -150,7 +142,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_debug_multiple_statements() throws {
         try makeDatabaseQueue().write { db in
             let stream = TestStream()
@@ -174,11 +166,10 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_debug_separator() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .debug(header: true), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -190,7 +181,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .debug(header: true, separator: "---"), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -203,11 +193,10 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
+
     func test_debug_nullValue() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .debug(), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -218,7 +207,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .debug(nullValue: "NULL"), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -230,9 +218,7 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func test_json_value_formatting() throws {
         try makeValuesDatabase().read { db in
             let stream = TestStream()
@@ -273,11 +259,10 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_json_empty_results() throws {
         try makeDatabaseQueue().write { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT NULL WHERE NULL", format: .json(), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -286,14 +271,13 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("CREATE TABLE t(a)", format: .json(), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
         }
     }
-    
+
     func test_json_duplicate_columns() throws {
         try makeDatabaseQueue().read { db in
             let stream = TestStream()
@@ -304,7 +288,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_json_multiple_statements() throws {
         try makeDatabaseQueue().write { db in
             let stream = TestStream()
@@ -329,7 +313,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_json_custom_encoder() throws {
         try makeDatabaseQueue().write { db in
             try db.execute(literal: """
@@ -343,7 +327,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 positiveInfinity: "much too much",
                 negativeInfinity: "whoops",
                 nan: "")
-            encoder.outputFormatting = [.prettyPrinted, .sortedKeys ]
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys /* ignored */]
             let stream = TestStream()
             try db.dumpSQL("SELECT * FROM t ORDER BY id", format: .json(encoder: encoder), to: stream)
             XCTAssertEqual(stream.output, """
@@ -368,9 +352,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
-    
-    
+
     func test_line_value_formatting() throws {
         try makeValuesDatabase().read { db in
             let stream = TestStream()
@@ -474,24 +456,22 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_line_empty_results() throws {
         try makeDatabaseQueue().write { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT NULL WHERE NULL", format: .line(), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("CREATE TABLE t(a)", format: .line(), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
         }
     }
-    
+
     func test_line_duplicate_columns() throws {
         try makeDatabaseQueue().read { db in
             let stream = TestStream()
@@ -503,7 +483,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_line_multiple_statements() throws {
         try makeDatabaseQueue().write { db in
             let stream = TestStream()
@@ -532,11 +512,10 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_line_nullValue() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .line(), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -555,7 +534,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .line(nullValue: "NULL"), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -575,9 +553,7 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func test_list_value_formatting() throws {
         try makeValuesDatabase().read { db in
             let stream = TestStream()
@@ -620,28 +596,25 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_list_empty_results() throws {
         try makeDatabaseQueue().write { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT NULL WHERE NULL", format: .list(), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("CREATE TABLE t(a)", format: .list(), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
         }
     }
-    
+
     func test_list_headers() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .list(header: true), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -653,13 +626,11 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player WHERE 0", format: .list(header: true), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .list(header: false), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -670,14 +641,13 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player WHERE 0", format: .list(header: false), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
         }
     }
-    
+
     func test_list_duplicate_columns() throws {
         try makeDatabaseQueue().read { db in
             let stream = TestStream()
@@ -689,7 +659,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_list_multiple_statements() throws {
         try makeDatabaseQueue().write { db in
             let stream = TestStream()
@@ -713,11 +683,10 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_list_separator() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .list(header: true), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -729,7 +698,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .list(header: true, separator: "---"), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -742,11 +710,10 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
+
     func test_list_nullValue() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .list(), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -757,7 +724,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .list(nullValue: "NULL"), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -769,9 +735,7 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func test_quote_value_formatting() throws {
         try makeValuesDatabase().read { db in
             let stream = TestStream()
@@ -813,28 +777,25 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_quote_empty_results() throws {
         try makeDatabaseQueue().write { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT NULL WHERE NULL", format: .quote(), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("CREATE TABLE t(a)", format: .quote(), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
         }
     }
-    
+
     func test_quote_headers() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .quote(header: true), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -846,13 +807,11 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player WHERE 0", format: .quote(header: true), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .quote(header: false), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -863,14 +822,13 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player WHERE 0", format: .quote(header: false), to: stream)
                 XCTAssertEqual(stream.output, "")
             }
         }
     }
-    
+
     func test_quote_duplicate_columns() throws {
         try makeDatabaseQueue().read { db in
             let stream = TestStream()
@@ -882,7 +840,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_quote_multiple_statements() throws {
         try makeDatabaseQueue().write { db in
             let stream = TestStream()
@@ -906,11 +864,10 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_quote_separator() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .quote(header: true), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -922,7 +879,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpSQL("SELECT * FROM player ORDER BY id", format: .quote(header: true, separator: "---"), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -935,9 +891,7 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func test_dumpError() throws {
         try makeDatabaseQueue().read { db in
             let stream = TestStream()
@@ -957,13 +911,10 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func test_dumpRequest() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpRequest(Player.orderByPrimaryKey(), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -974,7 +925,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpRequest(Player.orderByPrimaryKey(), format: .json(), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -986,13 +936,12 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
+
     func test_dumpRequest_association_to_one() throws {
         try makeRugbyDatabase().read { db in
             let request = Player.orderByPrimaryKey().including(required: Player.team)
-            
+
             do {
-                
                 let stream = TestStream()
                 try db.dumpRequest(request, to: stream)
                 XCTAssertEqual(stream.output, """
@@ -1002,7 +951,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpRequest(request, format: .json(), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -1013,13 +961,12 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
+
     func test_dumpRequest_association_to_many() throws {
         try makeRugbyDatabase().read { db in
             let request = Team.orderByPrimaryKey().including(all: Team.players.orderByPrimaryKey())
-            
+
             do {
-                
                 let stream = TestStream()
                 try db.dumpRequest(request, to: stream)
                 XCTAssertEqual(stream.output, """
@@ -1033,7 +980,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpRequest(request, format: .json(), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -1048,9 +994,7 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func test_dumpTables_zero() throws {
         try makeRugbyDatabase().read { db in
             let stream = TestStream()
@@ -1058,11 +1002,10 @@ final class DatabaseDumpTests: GRDBTestCase {
             XCTAssertEqual(stream.output, "")
         }
     }
-    
+
     func test_dumpTables_single_table() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpTables(["player"], to: stream)
                 XCTAssertEqual(stream.output, """
@@ -1073,7 +1016,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpTables(["player"], format: .json(), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -1085,17 +1027,15 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
+
     func test_dumpTables_single_view() throws {
         try makeRugbyDatabase().write { db in
             try db.create(view: "playerName", as: Player
                 .orderByPrimaryKey()
                 .select(Column("name")))
-            
+
             do {
-                
                 do {
-                    
                     let stream = TestStream()
                     try db.dumpTables(["playerName"], to: stream)
                     XCTAssertEqual(stream.output, """
@@ -1106,7 +1046,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
                 }
                 do {
-                    
                     let stream = TestStream()
                     try db.dumpTables(["playerName"], format: .json(), to: stream)
                     XCTAssertEqual(stream.output, """
@@ -1117,11 +1056,9 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
                 }
             }
-            
+
             do {
-                
                 do {
-                    
                     let stream = TestStream()
                     try db.dumpTables(["playerName"], stableOrder: true, to: stream)
                     XCTAssertEqual(stream.output, """
@@ -1132,7 +1069,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
                 }
                 do {
-                    
                     let stream = TestStream()
                     try db.dumpTables(["playerName"], format: .json(), stableOrder: true, to: stream)
                     XCTAssertEqual(stream.output, """
@@ -1145,7 +1081,7 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
+
     func test_dumpTables_single_view_with_schema_source() throws {
         struct SchemaSource: DatabaseSchemaSource {
             func columnsForPrimaryKey(_ db: Database, inView view: DatabaseObjectID) throws -> [String]? {
@@ -1153,17 +1089,15 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
         dbConfiguration.schemaSource = SchemaSource()
-        
+
         try makeRugbyDatabase().write { db in
             try db.create(view: "playerName", as: Player
                 .orderByPrimaryKey()
                 .filter { $0.teamId != nil }
                 .select { [$0.teamId, $0.name] })
-            
+
             do {
-                
                 do {
-                    
                     let stream = TestStream()
                     try db.dumpTables(["playerName"], to: stream)
                     XCTAssertEqual(stream.output, """
@@ -1173,7 +1107,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
                 }
                 do {
-                    
                     let stream = TestStream()
                     try db.dumpTables(["playerName"], format: .json(), to: stream)
                     XCTAssertEqual(stream.output, """
@@ -1183,11 +1116,9 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
                 }
             }
-            
+
             do {
-                
                 do {
-                    
                     let stream = TestStream()
                     try db.dumpTables(["playerName"], stableOrder: true, to: stream)
                     XCTAssertEqual(stream.output, """
@@ -1197,7 +1128,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
                 }
                 do {
-                    
                     let stream = TestStream()
                     try db.dumpTables(["playerName"], format: .json(), stableOrder: true, to: stream)
                     XCTAssertEqual(stream.output, """
@@ -1213,7 +1143,6 @@ final class DatabaseDumpTests: GRDBTestCase {
     func test_dumpTables_multiple() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpTables(["player", "team"], to: stream)
                 XCTAssertEqual(stream.output, """
@@ -1229,7 +1158,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpTables(["team", "player"], format: .json(), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -1246,9 +1174,7 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func test_dumpSchema() throws {
         try makeRugbyDatabase().read { db in
             let stream = TestStream()
@@ -1262,7 +1188,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_dumpSchema_empty_database() throws {
         try makeDatabaseQueue().read { db in
             let stream = TestStream()
@@ -1273,7 +1199,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_dumpSchema_empty_tables() throws {
         try makeDatabaseQueue().write { db in
             try db.execute(literal: """
@@ -1293,7 +1219,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_dumpSchema_sqlite_master_ordering() throws {
         try makeDatabaseQueue().write { db in
             try db.execute(literal: """
@@ -1340,25 +1266,25 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_dumpSchema_ignores_shadow_tables() throws {
         guard Database.sqliteLibVersionNumber >= 3037000 else {
             throw XCTSkip("Can't detect shadow tables")
         }
-        
+
         try makeDatabaseQueue().write { db in
             try db.create(table: "document") { t in
                 t.autoIncrementedPrimaryKey("id")
                 t.column("body")
             }
-            
+
             try db.execute(sql: "INSERT INTO document VALUES (1, 'Hello world!')")
-            
+
             try db.create(virtualTable: "document_ft", using: FTS4()) { t in
                 t.synchronize(withTable: "document")
                 t.column("body")
             }
-            
+
             let stream = TestStream()
             try db.dumpSchema(to: stream)
             print(stream.output)
@@ -1382,7 +1308,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_dumpSchema_ignores_GRDB_internal_tables() throws {
         let dbQueue = try makeDatabaseQueue()
         var migrator = DatabaseMigrator()
@@ -1392,7 +1318,7 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
         try migrator.migrate(dbQueue)
-        
+
         try dbQueue.read { db in
             let stream = TestStream()
             try db.dumpSchema(to: stream)
@@ -1405,12 +1331,9 @@ final class DatabaseDumpTests: GRDBTestCase {
         }
     }
 
-    
-    
     func test_dumpContent() throws {
         try makeRugbyDatabase().read { db in
             do {
-                
                 let stream = TestStream()
                 try db.dumpContent(to: stream)
                 XCTAssertEqual(stream.output, """
@@ -1431,7 +1354,6 @@ final class DatabaseDumpTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let stream = TestStream()
                 try db.dumpContent(format: .json(), to: stream)
                 XCTAssertEqual(stream.output, """
@@ -1453,7 +1375,7 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
     }
-    
+
     func test_dumpContent_empty_database() throws {
         try makeDatabaseQueue().read { db in
             let stream = TestStream()
@@ -1464,7 +1386,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_dumpContent_empty_tables() throws {
         try makeDatabaseQueue().write { db in
             try db.execute(literal: """
@@ -1491,7 +1413,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_dumpContent_sqlite_master_ordering() throws {
         try makeDatabaseQueue().write { db in
             try db.execute(literal: """
@@ -1544,25 +1466,25 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_dumpContent_ignores_shadow_tables() throws {
         guard Database.sqliteLibVersionNumber >= 3037000 else {
             throw XCTSkip("Can't detect shadow tables")
         }
-        
+
         try makeDatabaseQueue().write { db in
             try db.create(table: "document") { t in
                 t.autoIncrementedPrimaryKey("id")
                 t.column("body")
             }
-            
+
             try db.execute(sql: "INSERT INTO document VALUES (1, 'Hello world!')")
-            
+
             try db.create(virtualTable: "document_ft", using: FTS4()) { t in
                 t.synchronize(withTable: "document")
                 t.column("body")
             }
-            
+
             let stream = TestStream()
             try db.dumpContent(to: stream)
             print(stream.output)
@@ -1592,7 +1514,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_dumpContent_ignores_GRDB_internal_tables() throws {
         let dbQueue = try makeDatabaseQueue()
         var migrator = DatabaseMigrator()
@@ -1602,7 +1524,7 @@ final class DatabaseDumpTests: GRDBTestCase {
             }
         }
         try migrator.migrate(dbQueue)
-        
+
         try dbQueue.read { db in
             let stream = TestStream()
             try db.dumpContent(to: stream)
@@ -1616,9 +1538,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
-    
-    
+
     private func makeValuesDatabase() throws -> DatabaseQueue {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -1664,7 +1584,7 @@ final class DatabaseDumpTests: GRDBTestCase {
         }
         return dbQueue
     }
-    
+
     private func makeRugbyDatabase() throws -> DatabaseQueue {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -1673,19 +1593,19 @@ final class DatabaseDumpTests: GRDBTestCase {
                 t.column("name", .text).notNull()
                 t.column("color", .text).notNull()
             }
-            
+
             try db.create(table: "player") { t in
                 t.autoIncrementedPrimaryKey("id")
                 t.belongsTo("team")
                 t.column("name", .text).notNull()
             }
-            
+
             let england = Team(id: "ENG", name: "England Rugby", color: "white")
             let france = Team(id: "FRA", name: "XV de France", color: "blue")
-            
+
             try england.insert(db)
             try france.insert(db)
-            
+
             _ = try Player(name: "Antoine Dupond", teamId: france.id).inserted(db)
             _ = try Player(name: "Owen Farrell", teamId: england.id).inserted(db)
             _ = try Player(name: "Gwendal Roué", teamId: nil).inserted(db)

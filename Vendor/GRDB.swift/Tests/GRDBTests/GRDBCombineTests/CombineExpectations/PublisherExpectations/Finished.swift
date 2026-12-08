@@ -1,64 +1,14 @@
 #if canImport(Combine)
 import XCTest
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 extension PublisherExpectations {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public struct Finished<Input, Failure: Error>: PublisherExpectation {
         let recorder: Recorder<Input, Failure>
-        
+
         public func _setup(_ expectation: XCTestExpectation) {
             recorder.fulfillOnCompletion(expectation)
         }
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
         public func get() throws {
             try recorder.value { (_, completion, remainingElements, consume) in
                 guard let completion else {
@@ -70,21 +20,7 @@ extension PublisherExpectations {
                 }
             }
         }
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
         public var inverted: Inverted<Self> {
             return Inverted(base: self)
         }

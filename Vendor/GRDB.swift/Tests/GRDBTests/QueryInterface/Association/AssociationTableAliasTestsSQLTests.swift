@@ -1,16 +1,13 @@
 import XCTest
 import GRDB
 
-
-
-
 private struct A : TableRecord {
     static let databaseTableName = "a"
     static let parent = belongsTo(A.self)
     static let child = hasOne(A.self)
     static let b1 = belongsTo(B.self, key: "b1", using: ForeignKey(["bid1"]))
     static let b2 = belongsTo(B.self, key: "b2", using: ForeignKey(["bid2"]))
-    
+
     enum Columns {
         static let id = Column("id")
         static let bid1 = Column("bid1")
@@ -23,16 +20,13 @@ private struct B : TableRecord {
     static let databaseTableName = "b"
     static let a1 = hasOne(A.self, key: "a1", using: ForeignKey(["bid1"]))
     static let a2 = hasOne(A.self, key: "a1", using: ForeignKey(["bid2"]))
-    
+
     enum Columns {
         static let id = Column("id")
     }
 }
 
-
-
 class AssociationTableAliasTestsSQLTests : GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "b") { t in
@@ -47,17 +41,14 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testTableAliasBasics() throws {
-        
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             do {
                 let alias = TableAlias()
                 let name = Column("name")
                 let condition = name != nil && alias[name] == "foo"
-                
                 let expectedSQL = """
                     SELECT "name" \
                     FROM "a" \
@@ -66,7 +57,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                     HAVING "name" \
                     ORDER BY "name"
                     """
-                
+
                 do {
                     let request = A
                         .aliased(alias)
@@ -94,7 +85,6 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                 let alias = TableAlias(name: "customA")
                 let name = Column("name")
                 let condition = name != nil && alias[name] == "foo"
-                
                 let expectedSQL = """
                     SELECT "customA"."name" \
                     FROM "a" "customA" \
@@ -103,7 +93,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                     HAVING "customA"."name" \
                     ORDER BY "customA"."name"
                     """
-                
+
                 do {
                     let request = A
                         .aliased(alias)
@@ -129,15 +119,12 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testTableAliasBasics_swift61() throws {
-        
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             do {
                 let alias = TableAlias<A>()
-                
                 let expectedSQL = """
                     SELECT "name" \
                     FROM "a" \
@@ -146,7 +133,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                     HAVING "name" \
                     ORDER BY "name"
                     """
-                
+
                 do {
                     let request: QueryInterfaceRequest<A> = A
                         .aliased(alias)
@@ -172,7 +159,6 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
             }
             do {
                 let alias = TableAlias<A>(name: "customA")
-                
                 let expectedSQL = """
                     SELECT "customA"."name" \
                     FROM "a" "customA" \
@@ -181,7 +167,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                     HAVING "customA"."name" \
                     ORDER BY "customA"."name"
                     """
-                
+
                 do {
                     let request: QueryInterfaceRequest<A> = A
                         .aliased(alias)
@@ -207,11 +193,8 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testRecursiveRelationDepth1() throws {
-        
-        
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try assertEqualSQL(db, A.including(required: A.parent), """
@@ -228,8 +211,6 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
 
     func testRecursiveRelationDepth2() throws {
-        
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let request = A
@@ -245,10 +226,6 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
 
     func testMultipleForeignKeys() throws {
-        
-        
-        
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let request = A
@@ -264,10 +241,6 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
 
     func testRecursiveThroughMultipleForeignKeys() throws {
-        
-        
-        
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let request = A
@@ -285,26 +258,21 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                 """)
         }
     }
-    
+
     func testUserDefinedAlias() throws {
-        
-        
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            let aAlias1 = TableAlias(name: "customA1")  
-            let bAlias = TableAlias(name: "customB")    
-            let aAlias2 = TableAlias(name: "customA2")  
-            
+            let aAlias1 = TableAlias(name: "customA1")  // On TableMapping and QueryInterfaceRequest
+            let bAlias = TableAlias(name: "customB")    // On BelongsToAssociation
+            let aAlias2 = TableAlias(name: "customA2")  // On HasOneAssociation
             let expectedSQL = """
                 SELECT "customA1".*, "customB".*, "customA2".* \
                 FROM "a" "customA1" \
                 JOIN "b" "customB" ON "customB"."id" = "customA1"."bid1" \
                 JOIN "a" "customA2" ON "customA2"."bid2" = "customB"."id"
                 """
-            
+
             do {
-                
                 let request = A
                     .aliased(aAlias1)
                     .including(required: A.b1
@@ -313,9 +281,8 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                             .aliased(aAlias2)))
                 try assertEqualSQL(db, request, expectedSQL)
             }
-            
+
             do {
-                
                 let request = A
                     .including(required: A.b1
                         .including(required: B.a2
@@ -328,9 +295,6 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     }
 
     func testUserInducedNameConflict() throws {
-        
-        
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             do {
@@ -371,21 +335,16 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testCrossTableExpressions() throws {
-        
-        
-        
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let rootA = TableAlias()
             let A1 = TableAlias()
             let A2 = TableAlias()
             let name = Column("name")
-            
+
             let condition = name != nil && rootA[name] > A1[name] && A2[name] == "foo"
-            
             let expectedSQL = """
                 SELECT "a1".*, "b1".*, "a2".*, "b2".*, "a3".* \
                 FROM "a" "a1" \
@@ -395,9 +354,8 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                 JOIN "a" "a3" ON "a3"."bid1" = "b2"."id" \
                 WHERE ("a1"."name" IS NOT NULL) AND ("a1"."name" > "a3"."name") AND ("a2"."name" = 'foo')
                 """
-            
+
             do {
-                
                 let request = A
                     .filter(condition)
                     .aliased(rootA)
@@ -407,9 +365,8 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                         .including(required: B.a1.aliased(A1)))
                 try assertEqualSQL(db, request, expectedSQL)
             }
-            
+
             do {
-                
                 let request = A
                     .aliased(rootA)
                     .including(required: A.b1
@@ -421,7 +378,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testAssociationRewrite() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -433,7 +390,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                         .joining(required: A.parent.aliased(parentAlias))
                         .filter(parentAlias[name] == "foo")
                 }()
-                
+
                 let request2: QueryInterfaceRequest<A> = {
                     let parentAlias = TableAlias()
                     let name = Column("name")
@@ -441,9 +398,8 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                         .joining(optional: A.parent.aliased(parentAlias))
                         .order(parentAlias[name])
                 }()
-                
+
                 let request3 = request2.including(optional: A.parent)
-                
                 try assertEqualSQL(db, request3, """
                     SELECT "a1".*, "a2".* \
                     FROM "a" "a1" \
@@ -460,7 +416,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                         .joining(required: A.parent.aliased(parentAlias))
                         .filter(parentAlias[name] == "foo")
                 }()
-                
+
                 let request2: QueryInterfaceRequest<A> = {
                     let parentAlias = TableAlias()
                     let name = Column("name")
@@ -468,9 +424,8 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                         .joining(optional: A.parent.aliased(parentAlias))
                         .order(parentAlias[name])
                 }()
-                
+
                 let request3 = request2.including(optional: A.parent)
-                
                 try assertEqualSQL(db, request3, """
                     SELECT "a".*, "parent".* \
                     FROM "a" \
@@ -487,7 +442,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                         .joining(required: A.parent.aliased(parentAlias))
                         .filter(parentAlias[name] == "foo")
                 }()
-                
+
                 let request2: QueryInterfaceRequest<A> = {
                     let parentAlias = TableAlias(name: "parent")
                     let name = Column("name")
@@ -495,9 +450,8 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                         .joining(optional: A.parent.aliased(parentAlias))
                         .order(parentAlias[name])
                 }()
-                
+
                 let request3 = request2.including(optional: A.parent)
-                
                 try assertEqualSQL(db, request3, """
                     SELECT "a".*, "parent".* \
                     FROM "a" \
@@ -514,7 +468,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                         .joining(required: A.parent.aliased(parentAlias))
                         .filter(parentAlias[name] == "foo")
                 }()
-                
+
                 let request2: QueryInterfaceRequest<A> = {
                     let parentAlias = TableAlias(name: "parent")
                     let name = Column("name")
@@ -522,9 +476,8 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                         .joining(optional: A.parent.aliased(parentAlias))
                         .order(parentAlias[name])
                 }()
-                
+
                 let request3 = request2.including(optional: A.parent)
-                
                 try assertEqualSQL(db, request3, """
                     SELECT "a".*, "parent".* \
                     FROM "a" \
@@ -541,7 +494,7 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                         .joining(required: A.parent.aliased(parentAlias))
                         .filter(parentAlias[name] == "foo")
                 }()
-                
+
                 let request2: QueryInterfaceRequest<A> = {
                     let parentAlias = TableAlias()
                     let name = Column("name")
@@ -549,10 +502,9 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
                         .joining(optional: A.parent.aliased(parentAlias))
                         .order(parentAlias[name])
                 }()
-                
+
                 let parentAlias = TableAlias(name: "parent")
                 let request3 = request2.including(optional: A.parent.aliased(parentAlias))
-                
                 try assertEqualSQL(db, request3, """
                     SELECT "a".*, "parent".* \
                     FROM "a" \

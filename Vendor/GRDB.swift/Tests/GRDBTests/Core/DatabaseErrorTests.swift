@@ -2,15 +2,13 @@ import XCTest
 import GRDB
 
 class DatabaseErrorTests: GRDBTestCase {
-    
     func testDatabaseErrorMessage() {
-        
         XCTAssertEqual(DatabaseError().resultCode, .SQLITE_ERROR)
         XCTAssertNotNil(DatabaseError().message)
         XCTAssertNotNil(DatabaseError(resultCode: .SQLITE_BUSY).message)
         XCTAssertNotEqual(DatabaseError().message, DatabaseError(resultCode: .SQLITE_BUSY).message)
     }
-    
+
     func testDatabaseErrorInTransaction() throws {
         let dbQueue = try makeDatabaseQueue()
         do {
@@ -71,8 +69,7 @@ class DatabaseErrorTests: GRDBTestCase {
             try db.execute(sql: "CREATE TABLE persons (id INTEGER PRIMARY KEY)")
             try db.execute(sql: "CREATE TABLE pets (masterId INTEGER NOT NULL REFERENCES persons(id), name TEXT)")
         }
-        
-        
+
         try dbQueue.inDatabase { db in
             do {
                 try db.execute(sql: "INSERT INTO pets (masterId, name) VALUES (?, ?)", arguments: [1, "Bobby"])
@@ -86,8 +83,7 @@ class DatabaseErrorTests: GRDBTestCase {
                 XCTAssertEqual(error.expandedDescription.lowercased(), "sqlite error 19: foreign key constraint failed - while executing `insert into pets (masterid, name) values (?, ?)` with arguments [1, \"bobby\"]")
             }
         }
-        
-        
+
         try dbQueue.inDatabase { db in
             do {
                 let statement = try db.makeStatement(sql: "INSERT INTO pets (masterId, name) VALUES (?, ?)")
@@ -102,8 +98,7 @@ class DatabaseErrorTests: GRDBTestCase {
                 XCTAssertEqual(error.expandedDescription.lowercased(), "sqlite error 19: foreign key constraint failed - while executing `insert into pets (masterid, name) values (?, ?)` with arguments [1, \"bobby\"]")
             }
         }
-        
-        
+
         try dbQueue.inDatabase { db in
             do {
                 let statement = try db.makeStatement(sql: "INSERT INTO pets (masterId, name) VALUES (?, ?)")
@@ -122,16 +117,14 @@ class DatabaseErrorTests: GRDBTestCase {
     }
 
     func testDatabaseErrorThrownByUpdateStatementContainSQLAndPublicArguments() throws {
-        
         dbConfiguration.publicStatementArguments = true
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE persons (id INTEGER PRIMARY KEY)")
             try db.execute(sql: "CREATE TABLE pets (masterId INTEGER NOT NULL REFERENCES persons(id), name TEXT)")
         }
-        
-        
+
         try dbQueue.inDatabase { db in
             do {
                 try db.execute(sql: "INSERT INTO pets (masterId, name) VALUES (?, ?)", arguments: [1, "Bobby"])
@@ -145,8 +138,7 @@ class DatabaseErrorTests: GRDBTestCase {
                 XCTAssertEqual(error.expandedDescription.lowercased(), "sqlite error 19: foreign key constraint failed - while executing `insert into pets (masterid, name) values (?, ?)` with arguments [1, \"bobby\"]")
             }
         }
-        
-        
+
         try dbQueue.inDatabase { db in
             do {
                 let statement = try db.makeStatement(sql: "INSERT INTO pets (masterId, name) VALUES (?, ?)")
@@ -161,8 +153,7 @@ class DatabaseErrorTests: GRDBTestCase {
                 XCTAssertEqual(error.expandedDescription.lowercased(), "sqlite error 19: foreign key constraint failed - while executing `insert into pets (masterid, name) values (?, ?)` with arguments [1, \"bobby\"]")
             }
         }
-        
-        
+
         try dbQueue.inDatabase { db in
             do {
                 let statement = try db.makeStatement(sql: "INSERT INTO pets (masterId, name) VALUES (?, ?)")
@@ -188,7 +179,7 @@ class DatabaseErrorTests: GRDBTestCase {
                     CREATE TABLE persons (id INTEGER PRIMARY KEY, name TEXT, age INT);
                     CREATE TABLE pets (masterId INTEGER NOT NULL REFERENCES persons(id), name TEXT);
                     INSERT INTO pets (masterId, name) VALUES (1, 'Bobby')
-                    """)
+                """)
                 XCTFail()
             } catch let error as DatabaseError {
                 XCTAssert(error.extendedResultCode == .SQLITE_CONSTRAINT_FOREIGNKEY)
@@ -214,7 +205,7 @@ class DatabaseErrorTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testNSErrorBridging() throws {
 #if !canImport(Darwin)
         throw XCTSkip("NSError bridging not available on non-Darwin platforms")

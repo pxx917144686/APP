@@ -1,9 +1,8 @@
 import SwiftUI
 
-
 struct PlayerListView: View {
     @Bindable var model: PlayerListModel
-    
+
     var body: some View {
         List {
             ForEach(model.players, id: \.id) { player in
@@ -25,7 +24,7 @@ struct PlayerListView: View {
 
 struct PlayerRow: View {
     var player: Player
-    
+
     var body: some View {
         HStack {
             Group {
@@ -36,7 +35,7 @@ struct PlayerRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            
+
             Text("\(player.score) points")
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
@@ -44,22 +43,18 @@ struct PlayerRow: View {
     }
 }
 
-
-
 #Preview {
     struct Preview: View {
         @Environment(\.appDatabase) var appDatabase
-        
+
         var body: some View {
-            
-            
             ContentView(appDatabase: appDatabase)
         }
     }
-    
+
     struct ContentView: View {
         @State var model: PlayerListModel
-        
+
         init(appDatabase: AppDatabase) {
             _model = State(initialValue: PlayerListModel(appDatabase: appDatabase))
         }
@@ -71,6 +66,6 @@ struct PlayerRow: View {
             .onAppear { model.observePlayers() }
         }
     }
-    
+
     return Preview().appDatabase(.random())
 }

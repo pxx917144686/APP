@@ -2,12 +2,9 @@ import XCTest
 import GRDB
 
 class DatabaseAfterNextTransactionCommitTests: GRDBTestCase {
-    
     func testTransactionCompletions() throws {
-        
         try assertTransaction(start: "", end: "CREATE TABLE t(a)", isNotifiedAs: .commit)
-        
-        
+
         try assertTransaction(start: "BEGIN DEFERRED TRANSACTION", end: "COMMIT", isNotifiedAs: .commit)
         try assertTransaction(start: "BEGIN DEFERRED TRANSACTION; CREATE TABLE t(a)", end: "COMMIT", isNotifiedAs: .commit)
         try assertTransaction(start: "BEGIN IMMEDIATE TRANSACTION", end: "COMMIT", isNotifiedAs: .commit)
@@ -20,8 +17,7 @@ class DatabaseAfterNextTransactionCommitTests: GRDBTestCase {
         try assertTransaction(start: "SAVEPOINT test; CREATE TABLE t(a); ROLLBACK TRANSACTION TO SAVEPOINT test", end: "RELEASE SAVEPOINT test", isNotifiedAs: .commit)
         try assertTransaction(start: "SAVEPOINT test", end: "RELEASE SAVEPOINT test", isNotifiedAs: .commit)
         try assertTransaction(start: "SAVEPOINT test; CREATE TABLE t(a)", end: "RELEASE SAVEPOINT test", isNotifiedAs: .commit)
-        
-        
+
         try assertTransaction(start: "BEGIN DEFERRED TRANSACTION", end: "ROLLBACK", isNotifiedAs: .rollback)
         try assertTransaction(start: "BEGIN DEFERRED TRANSACTION; CREATE TABLE t(a)", end: "ROLLBACK", isNotifiedAs: .rollback)
         try assertTransaction(start: "BEGIN IMMEDIATE TRANSACTION", end: "ROLLBACK", isNotifiedAs: .rollback)
@@ -31,15 +27,15 @@ class DatabaseAfterNextTransactionCommitTests: GRDBTestCase {
         try assertTransaction(start: "SAVEPOINT test", end: "ROLLBACK", isNotifiedAs: .rollback)
         try assertTransaction(start: "SAVEPOINT test; CREATE TABLE t(a)", end: "ROLLBACK", isNotifiedAs: .rollback)
     }
-    
+
     func assertTransaction(start startSQL: String, end endSQL: String, isNotifiedAs expectedCompletion: Database.TransactionCompletion) throws {
         try assertTransaction_registerBefore(start: startSQL, end: endSQL, isNotifiedAs: expectedCompletion)
         try assertTransaction_registerBetween(start: startSQL, end: endSQL, isNotifiedAs: expectedCompletion)
     }
-    
+
     func assertTransaction_registerBefore(start startSQL: String, end endSQL: String, isNotifiedAs expectedCompletion: Database.TransactionCompletion) throws {
         class Witness { }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.writeWithoutTransaction { db in
             let commitCountMutex = Mutex(0)
@@ -47,14 +43,14 @@ class DatabaseAfterNextTransactionCommitTests: GRDBTestCase {
             do {
                 let witness = Witness()
                 deallocationWitness = witness
-                
+
                 db.afterNextTransaction { _ in
-                    
+
                     withExtendedLifetime(witness, { })
                     commitCountMutex.increment()
                 }
             }
-            
+
             XCTAssertNotNil(deallocationWitness)
             XCTAssertEqual(commitCountMutex.load(), 0)
             try db.execute(sql: startSQL)
@@ -66,7 +62,7 @@ class DatabaseAfterNextTransactionCommitTests: GRDBTestCase {
                 XCTAssertEqual(commitCountMutex.load(), 0, "\(startSQL); \(endSQL)")
             }
             XCTAssertNil(deallocationWitness)
-            
+
             try db.inTransaction {
                 try db.execute(sql: "DROP TABLE IF EXISTS t; CREATE TABLE t(a); ")
                 return .commit
@@ -79,34 +75,34 @@ class DatabaseAfterNextTransactionCommitTests: GRDBTestCase {
             }
         }
     }
-    
+
     func assertTransaction_registerBetween(start startSQL: String, end endSQL: String, isNotifiedAs expectedCompletion: Database.TransactionCompletion) throws {
         class Witness { }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.writeWithoutTransaction { db in
             let commitCountMutex = Mutex(0)
             let rollbackCountMutex = Mutex(0)
             try db.execute(sql: startSQL)
-            
+
             weak var deallocationWitness: Witness? = nil
             do {
                 let witness = Witness()
                 deallocationWitness = witness
-                
+
                 db.afterNextTransaction(
                     onCommit: { _ in
-                        
+
                         withExtendedLifetime(witness, { })
                         commitCountMutex.increment()
                     },
                     onRollback: { _ in
-                        
+
                         withExtendedLifetime(witness, { })
                         rollbackCountMutex.increment()
                     })
             }
-            
+
             XCTAssertNotNil(deallocationWitness)
             XCTAssertEqual(commitCountMutex.load(), 0)
             try db.execute(sql: endSQL)
@@ -119,7 +115,7 @@ class DatabaseAfterNextTransactionCommitTests: GRDBTestCase {
                 XCTAssertEqual(rollbackCountMutex.load(), 1, "\(startSQL); \(endSQL)")
             }
             XCTAssertNil(deallocationWitness)
-            
+
             try db.inTransaction {
                 try db.execute(sql: "DROP TABLE IF EXISTS t; CREATE TABLE t(a); ")
                 return .commit

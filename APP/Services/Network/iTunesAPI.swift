@@ -379,7 +379,6 @@ class iTunesClient: @unchecked Sendable {
     }
 
     struct AppVersionInfo: Codable, Identifiable, Hashable {
-
         let version: String
 
         let releaseDate: Date
@@ -635,6 +634,5 @@ class iTunesClient: @unchecked Sendable {
 }
 
 extension iTunesSearchResult {
-
     var name: String { trackName }
 }

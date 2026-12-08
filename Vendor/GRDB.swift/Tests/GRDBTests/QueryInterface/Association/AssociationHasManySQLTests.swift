@@ -1,14 +1,12 @@
 import XCTest
 import GRDB
 
-
 class AssociationHasManySQLTests: GRDBTestCase {
-    
     func testSingleColumnNoForeignKeyNoPrimaryKey() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             var id: Int?
@@ -18,7 +16,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 container["rowid"] = rowid
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -28,7 +26,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 t.column("parentId", .integer)
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasMany(Child.self,
@@ -56,7 +54,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON "children"."parentId" = "parents"."rowid"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1, rowid: 2).request(for: association), """
                     SELECT * FROM "children" WHERE "parentId" = 2
                     """)
@@ -64,7 +61,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parentId")], to: [Column("id")])),
@@ -91,7 +88,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON "children"."parentId" = "parents"."id"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1, rowid: 2).request(for: association), """
                     SELECT * FROM "children" WHERE "parentId" = 1
                     """)
@@ -101,12 +97,12 @@ class AssociationHasManySQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testSingleColumnNoForeignKey() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             var id: Int?
@@ -114,7 +110,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 container["id"] = id
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -124,7 +120,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 t.column("parentId", .integer)
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasMany(Child.self,
@@ -152,7 +148,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON "children"."parentId" = "parents"."id"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1).request(for: association), """
                     SELECT * FROM "children" WHERE "parentId" = 1
                     """)
@@ -160,7 +155,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parentId")], to: [Column("id")])),
@@ -187,7 +182,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON "children"."parentId" = "parents"."id"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1).request(for: association), """
                     SELECT * FROM "children" WHERE "parentId" = 1
                     """)
@@ -197,12 +191,12 @@ class AssociationHasManySQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testSingleColumnSingleForeignKey() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             var id: Int?
@@ -210,7 +204,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 container["id"] = id
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -220,7 +214,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 t.belongsTo("parent")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasMany(Child.self),
@@ -246,7 +240,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON "children"."parentId" = "parents"."id"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1).request(for: association), """
                     SELECT * FROM "children" WHERE "parentId" = 1
                     """)
@@ -254,7 +247,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parentId")])),
@@ -281,7 +274,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON "children"."parentId" = "parents"."id"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1).request(for: association), """
                     SELECT * FROM "children" WHERE "parentId" = 1
                     """)
@@ -289,7 +281,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parentId")], to: [Column("id")])),
@@ -316,7 +308,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON "children"."parentId" = "parents"."id"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1).request(for: association), """
                     SELECT * FROM "children" WHERE "parentId" = 1
                     """)
@@ -326,12 +317,12 @@ class AssociationHasManySQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testSingleColumnSeveralForeignKeys() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             var id: Int?
@@ -339,7 +330,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 container["id"] = id
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -350,7 +341,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 t.belongsTo("parent2", inTable: "parents")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasMany(Child.self,
@@ -378,7 +369,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON "children"."parent1Id" = "parents"."id"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1).request(for: association), """
                     SELECT * FROM "children" WHERE "parent1Id" = 1
                     """)
@@ -386,7 +376,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parent1Id")], to: [Column("id")])),
@@ -413,7 +403,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON "children"."parent1Id" = "parents"."id"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1).request(for: association), """
                     SELECT * FROM "children" WHERE "parent1Id" = 1
                     """)
@@ -421,7 +410,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parent2Id")])),
@@ -448,7 +437,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON "children"."parent2Id" = "parents"."id"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1).request(for: association), """
                     SELECT * FROM "children" WHERE "parent2Id" = 1
                     """)
@@ -456,7 +444,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parent2Id")], to: [Column("id")])),
@@ -483,7 +471,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON "children"."parent2Id" = "parents"."id"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1).request(for: association), """
                     SELECT * FROM "children" WHERE "parent2Id" = 1
                     """)
@@ -493,12 +480,12 @@ class AssociationHasManySQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCompoundColumnNoForeignKeyNoPrimaryKey() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             var a: Int?
@@ -508,7 +495,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 container["b"] = b
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -520,7 +507,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 t.column("parentB", .integer)
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasMany(Child.self,
@@ -548,7 +535,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON ("children"."parentA" = "parents"."a") AND ("children"."parentB" = "parents"."b")
                     """)
-                
                 try assertEqualSQL(db, Parent(a: 1, b: 2).request(for: association), """
                     SELECT * FROM "children" WHERE ("parentA" = 1) AND ("parentB" = 2)
                     """)
@@ -564,12 +550,12 @@ class AssociationHasManySQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCompoundColumnNoForeignKey() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             var a: Int?
@@ -579,7 +565,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 container["b"] = b
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -592,7 +578,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 t.column("parentB", .integer)
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasMany(Child.self,
@@ -620,7 +606,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON ("children"."parentA" = "parents"."a") AND ("children"."parentB" = "parents"."b")
                     """)
-                
                 try assertEqualSQL(db, Parent(a: 1, b: 2).request(for: association), """
                     SELECT * FROM "children" WHERE ("parentA" = 1) AND ("parentB" = 2)
                     """)
@@ -634,7 +619,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parentA"), Column("parentB")], to: [Column("a"), Column("b")])),
@@ -661,7 +646,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON ("children"."parentA" = "parents"."a") AND ("children"."parentB" = "parents"."b")
                     """)
-                
                 try assertEqualSQL(db, Parent(a: 1, b: 2).request(for: association), """
                     SELECT * FROM "children" WHERE ("parentA" = 1) AND ("parentB" = 2)
                     """)
@@ -677,12 +661,12 @@ class AssociationHasManySQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCompoundColumnSingleForeignKey() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             var a: Int?
@@ -692,7 +676,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 container["b"] = b
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -706,7 +690,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 t.foreignKey(["parentA", "parentB"], references: "parents")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasMany(Child.self),
@@ -732,7 +716,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON ("children"."parentA" = "parents"."a") AND ("children"."parentB" = "parents"."b")
                     """)
-                
                 try assertEqualSQL(db, Parent(a: 1, b: 2).request(for: association), """
                     SELECT * FROM "children" WHERE ("parentA" = 1) AND ("parentB" = 2)
                     """)
@@ -746,7 +729,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parentA"), Column("parentB")])),
@@ -773,7 +756,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON ("children"."parentA" = "parents"."a") AND ("children"."parentB" = "parents"."b")
                     """)
-                
                 try assertEqualSQL(db, Parent(a: 1, b: 2).request(for: association), """
                     SELECT * FROM "children" WHERE ("parentA" = 1) AND ("parentB" = 2)
                     """)
@@ -787,7 +769,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parentA"), Column("parentB")], to: [Column("a"), Column("b")])),
@@ -814,7 +796,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON ("children"."parentA" = "parents"."a") AND ("children"."parentB" = "parents"."b")
                     """)
-                
                 try assertEqualSQL(db, Parent(a: 1, b: 2).request(for: association), """
                     SELECT * FROM "children" WHERE ("parentA" = 1) AND ("parentB" = 2)
                     """)
@@ -830,12 +811,12 @@ class AssociationHasManySQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCompoundColumnSeveralForeignKeys() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             var a: Int?
@@ -845,7 +826,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 container["b"] = b
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -862,7 +843,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 t.foreignKey(["parent2A", "parent2B"], references: "parents")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasMany(Child.self,
@@ -890,7 +871,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON ("children"."parent1A" = "parents"."a") AND ("children"."parent1B" = "parents"."b")
                     """)
-                
                 try assertEqualSQL(db, Parent(a: 1, b: 2).request(for: association), """
                     SELECT * FROM "children" WHERE ("parent1A" = 1) AND ("parent1B" = 2)
                     """)
@@ -904,7 +884,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parent1A"), Column("parent1B")], to: [Column("a"), Column("b")])),
@@ -931,7 +911,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON ("children"."parent1A" = "parents"."a") AND ("children"."parent1B" = "parents"."b")
                     """)
-                
                 try assertEqualSQL(db, Parent(a: 1, b: 2).request(for: association), """
                     SELECT * FROM "children" WHERE ("parent1A" = 1) AND ("parent1B" = 2)
                     """)
@@ -945,7 +924,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parent2A"), Column("parent2B")])),
@@ -972,7 +951,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON ("children"."parent2A" = "parents"."a") AND ("children"."parent2B" = "parents"."b")
                     """)
-                
                 try assertEqualSQL(db, Parent(a: 1, b: 2).request(for: association), """
                     SELECT * FROM "children" WHERE ("parent2A" = 1) AND ("parent2B" = 2)
                     """)
@@ -986,7 +964,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     SELECT * FROM "children" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Parent.hasMany(Child.self,
                                using: ForeignKey([Column("parent2A"), Column("parent2B")], to: [Column("a"), Column("b")])),
@@ -1013,7 +991,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     FROM "parents" \
                     LEFT JOIN "children" ON ("children"."parent2A" = "parents"."a") AND ("children"."parent2B" = "parents"."b")
                     """)
-                
                 try assertEqualSQL(db, Parent(a: 1, b: 2).request(for: association), """
                     SELECT * FROM "children" WHERE ("parent2A" = 1) AND ("parent2B" = 2)
                     """)
@@ -1029,9 +1006,8 @@ class AssociationHasManySQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testForeignKeyDefinitionFromColumn() {
-        
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
             enum Columns {
@@ -1040,7 +1016,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
             static let child1 = hasMany(Child.self, using: Child.ForeignKeys.parent1)
             static let child2 = hasMany(Child.self, using: Child.ForeignKeys.parent2)
         }
-        
+
         struct Child : TableRecord {
             static let databaseTableName = "children"
             enum Columns {
@@ -1052,7 +1028,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testAssociationFilteredByOtherAssociation() throws {
         struct Toy: TableRecord { }
         struct Child: TableRecord {
@@ -1066,7 +1042,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 container["id"] = id
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
@@ -1080,7 +1056,7 @@ class AssociationHasManySQLTests: GRDBTestCase {
                 t.belongsTo("child")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             do {
                 let association = Parent.children.joining(required: Child.toy)
@@ -1094,7 +1070,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     JOIN "child" ON "child"."parentId" = "parent"."id" \
                     JOIN "toy" ON "toy"."childId" = "child"."id"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1).request(for: association), """
                     SELECT "child".* \
                     FROM "child" \
@@ -1109,7 +1084,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     """)
             }
             do {
-                
                 let association = Parent.children.joining(required: Child.parent)
                 try assertEqualSQL(db, Parent.all().including(required: association), """
                     SELECT "parent1".*, "child".* \
@@ -1123,7 +1097,6 @@ class AssociationHasManySQLTests: GRDBTestCase {
                     JOIN "child" ON "child"."parentId" = "parent1"."id" \
                     JOIN "parent" "parent2" ON "parent2"."id" = "child"."parentId"
                     """)
-                
                 try assertEqualSQL(db, Parent(id: 1).request(for: association), """
                     SELECT "child".* \
                     FROM "child" \

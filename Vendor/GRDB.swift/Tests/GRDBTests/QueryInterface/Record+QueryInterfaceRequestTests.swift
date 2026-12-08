@@ -5,40 +5,38 @@ private class Reader : Record {
     var id: Int64?
     let name: String
     let age: Int?
-    
+
     init(id: Int64?, name: String, age: Int?) {
         self.id = id
         self.name = name
         self.age = age
         super.init()
     }
-    
+
     required init(row: Row) throws {
         self.id = row["id"]
         self.name = row["name"]
         self.age = row["age"]
         try super.init(row: row)
     }
-    
+
     override class var databaseTableName: String {
         "readers"
     }
-    
+
     override func encode(to container: inout PersistenceContainer) throws {
         container["id"] = id
         container["name"] = name
         container["age"] = age
     }
-    
+
     override func didInsert(_ inserted: InsertionSuccess) {
         super.didInsert(inserted)
         id = inserted.rowID
     }
 }
 
-
 class RecordQueryInterfaceRequestTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("createReaders") { db in
@@ -51,10 +49,7 @@ class RecordQueryInterfaceRequestTests: GRDBTestCase {
         }
         try migrator.migrate(dbWriter)
     }
-    
-    
-    
-    
+
     func testFetch() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -62,9 +57,9 @@ class RecordQueryInterfaceRequestTests: GRDBTestCase {
             try arthur.insert(db)
             let barbara = Reader(id: nil, name: "Barbara", age: 36)
             try barbara.insert(db)
-            
+
             let request = Reader.all()
-            
+
             do {
                 let readers = try request.fetchAll(db)
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
@@ -76,7 +71,7 @@ class RecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(readers[1].name, barbara.name)
                 XCTAssertEqual(readers[1].age, barbara.age)
             }
-            
+
             do {
                 let reader = try request.fetchOne(db)!
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\" LIMIT 1")
@@ -84,15 +79,14 @@ class RecordQueryInterfaceRequestTests: GRDBTestCase {
                 XCTAssertEqual(reader.name, arthur.name)
                 XCTAssertEqual(reader.age, arthur.age)
             }
-            
+
             do {
                 let cursor = try request.fetchCursor(db)
                 let names = cursor.map(\.name)
                 XCTAssertEqual(try names.next()!, arthur.name)
                 XCTAssertEqual(try names.next()!, barbara.name)
                 XCTAssertTrue(try names.next() == nil)
-                
-                
+
                 XCTAssertEqual(lastSQLQuery, "SELECT * FROM \"readers\"")
             }
         }

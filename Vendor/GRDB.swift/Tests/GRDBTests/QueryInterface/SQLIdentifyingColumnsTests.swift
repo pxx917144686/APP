@@ -9,7 +9,7 @@ class SQLIdentifyingColumnsTests: GRDBTestCase {
             }
             let alias = TableAlias(tableName: "t")
             let otherAlias = TableAlias()
-            
+
             try XCTAssertEqual((alias[Column("a")] == 1).identifyingColums(db, for: alias), ["a"])
             try XCTAssertEqual((alias[Column("a")] === 1).identifyingColums(db, for: alias), ["a"])
             try XCTAssertEqual((alias[Column("a")] == nil).identifyingColums(db, for: alias), ["a"])
@@ -19,7 +19,7 @@ class SQLIdentifyingColumnsTests: GRDBTestCase {
             try XCTAssertEqual((alias[Column("a")] == 1 && alias[Column("b")] == 1).identifyingColums(db, for: alias), ["a", "b"])
             try XCTAssertEqual((alias[Column("a")] == 1 && alias[Column("b")] > 1).identifyingColums(db, for: alias), ["a"])
             try XCTAssertEqual((otherAlias[Column("a")] == 1 && alias[Column("b")] == 1).identifyingColums(db, for: alias), ["b"])
-            
+
             try XCTAssertEqual((otherAlias[Column("a")]).identifyingColums(db, for: alias), [])
             try XCTAssertEqual((alias[Column("a")] == 1 || alias[Column("a")] == 2).identifyingColums(db, for: alias), [])
             try XCTAssertEqual((alias[Column("a")] == alias[Column("b")]).identifyingColums(db, for: alias), [])

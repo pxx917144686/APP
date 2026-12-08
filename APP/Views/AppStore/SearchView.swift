@@ -289,7 +289,6 @@ final class ScrollVelocityTracker: ObservableObject {
 }
 
 struct SearchView: SwiftUI.View {
-
     @AppStorage("searchKey") var searchKey = ""
     @AppStorage("searchHistory") var searchHistoryData = Data()
     @FocusState var searchKeyFocused
@@ -345,7 +344,6 @@ struct SearchView: SwiftUI.View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
-
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack(spacing: 0) {
                             searchResultsSection
@@ -433,7 +431,6 @@ struct SearchView: SwiftUI.View {
             }
         }
         .onDisappear {
-
             scrollTracker.reset()
             sessionManager.stopSessionMonitoring()
         }
@@ -529,7 +526,6 @@ struct SearchView: SwiftUI.View {
 
             ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-
                 Menu {
                     ForEach(DeviceFamily.allCases, id: \.self) { type in
                         Button {
@@ -612,7 +608,6 @@ struct SearchView: SwiftUI.View {
     var searchResultsSection: some SwiftUI.View {
         VStack(spacing: 16) {
             if !searchResult.isEmpty {
-
                 currentAccountIndicator
 
                 HStack {
@@ -980,7 +975,6 @@ struct SearchView: SwiftUI.View {
 
     var searchingIndicator: some SwiftUI.View {
         VStack(spacing: 24) {
-
             ZStack {
                 Circle()
                     .stroke(themeManager.accentColor.opacity(0.2), lineWidth: 4)
@@ -1017,7 +1011,6 @@ struct SearchView: SwiftUI.View {
 
     var emptyStateView: some SwiftUI.View {
         VStack(spacing: 24) {
-
             Image("AppLogo")
                 .resizable()
                 .scaledToFit()
@@ -1160,7 +1153,6 @@ struct SearchView: SwiftUI.View {
 
     func searchErrorView(error: String) -> some SwiftUI.View {
         VStack(spacing: 24) {
-
             ZStack {
                 Circle()
                     .fill(
@@ -1222,7 +1214,6 @@ struct SearchView: SwiftUI.View {
 
     var searchResultsGrid: some SwiftUI.View {
         Group {
-
             LazyVStack(spacing: 16) {
                 ForEach(searchResult, id: \.trackId) { item in
                     resultCardView(item: item)
@@ -1236,7 +1227,6 @@ struct SearchView: SwiftUI.View {
         AppSearchResultCardView(app: item, onTap: {
             handleDownloadApp(item)
         }, onGetAction: {
-
             handleDownloadApp(item)
         }, isDownloading: purchasingTrackId == item.trackId,
            isOwned: purchasedTrackIds.contains(item.trackId) ? true : nil)
@@ -1495,7 +1485,6 @@ struct SearchView: SwiftUI.View {
 
     @MainActor
     func loadVersionsForApp(_ app: iTunesSearchResult, allowRetry: Bool = true) {
-
         let isRetry = !allowRetry
         if !isRetry {
             selectedApp = app
@@ -1754,7 +1743,6 @@ struct SearchView: SwiftUI.View {
 
     var versionPickerSheet: some SwiftUI.View {
         ZStack {
-
             LinearGradient(
                 colors: [themeManager.backgroundPrimary, themeManager.backgroundSecondary],
                 startPoint: .topLeading,
@@ -1763,7 +1751,6 @@ struct SearchView: SwiftUI.View {
             .ignoresSafeArea()
 
             VStack(spacing: 0) {
-
                 HStack {
                     Spacer()
 
@@ -1778,7 +1765,6 @@ struct SearchView: SwiftUI.View {
                 .padding(.bottom, 10)
 
                 VStack(spacing: 0) {
-
                     versionPickerAccountIndicator
                         .padding(.top, 10)
 
@@ -1836,9 +1822,7 @@ struct SearchView: SwiftUI.View {
     private var versionsListView: some SwiftUI.View {
         ScrollView {
             LazyVStack(spacing: 16) {
-
                 VStack(spacing: 16) {
-
                     ResourceImage(
                         url: URL(string: selectedApp?.artworkUrl512 ?? ""),
                         pointSize: CGSize(width: 100, height: 100),
@@ -1892,11 +1876,8 @@ struct SearchView: SwiftUI.View {
     }
     private func createModernVersionRow(version: StoreAppVersion) -> some SwiftUI.View {
         HStack(spacing: 16) {
-
             VStack(alignment: .leading, spacing: 8) {
-
                 VStack(alignment: .leading, spacing: 4) {
-
                     Text(getVersionNumber(version: version))
                         .font(.app(size: 17, weight: .bold))
                         .foregroundColor(themeManager.accentColor)
@@ -2056,7 +2037,6 @@ struct SearchView: SwiftUI.View {
 
     private var currentAccountIndicator: some SwiftUI.View {
         HStack(spacing: 12) {
-
             VStack(alignment: .leading, spacing: 2) {
                 if let account = appStore.selectedAccount {
                     Text("current_account".localized)
@@ -2104,7 +2084,6 @@ struct SearchView: SwiftUI.View {
 
     private var versionPickerAccountIndicator: some SwiftUI.View {
         HStack(spacing: 12) {
-
             VStack(alignment: .leading, spacing: 2) {
                 if let account = appStore.selectedAccount {
                     Text("use_account".localized)

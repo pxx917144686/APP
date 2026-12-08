@@ -1,5 +1,3 @@
-
-
 import GRDB
 
 var configuration = Configuration()
@@ -12,7 +10,7 @@ struct Player: Codable, FetchableRecord, MutablePersistableRecord {
     var id: Int64?
     var name: String
     var score: Int
-    
+
     mutating func didInsert(_ inserted: InsertionSuccess) {
         id = inserted.rowID
     }
@@ -24,21 +22,21 @@ try dbQueue.write { db in
         t.column("name", .text).notNull()
         t.column("score", .integer).notNull()
     }
-    
+
     do {
         var player = Player(id: nil, name: "Arthur", score: 100)
         try player.insert(db)
         player = Player(id: nil, name: "Barbara", score: 100)
         try player.insert(db)
     }
-    
+
     do {
         let players = try Player.fetchAll(db)
         for player in players {
             print(player)
         }
     }
-    
+
     do {
         let count = try Player.fetchCount(db)
         print(count)

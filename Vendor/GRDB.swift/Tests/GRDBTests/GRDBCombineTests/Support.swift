@@ -4,20 +4,19 @@ import Foundation
 import XCTest
 
 final class Test<Context> {
-    
     private let repeatCount: Int
     private let test: (Context, Int) throws -> ()
-    
+
     init(repeatCount: Int = 1, _ test: @escaping (Context) throws -> ()) {
         self.repeatCount = repeatCount
         self.test = { context, _ in try test(context) }
     }
-    
+
     init(repeatCount: Int, _ test: @escaping (Context, Int) throws -> ()) {
         self.repeatCount = repeatCount
         self.test = test
     }
-    
+
     @discardableResult
     func run(context: () throws -> Context) throws -> Self {
         for i in 1...repeatCount {
@@ -25,24 +24,24 @@ final class Test<Context> {
         }
         return self
     }
-    
+
     @discardableResult
     func runInTemporaryDirectory(context: (_ directoryURL: URL) throws -> Context) throws -> Self {
         for i in 1...repeatCount {
             let directoryURL = URL(fileURLWithPath: NSTemporaryDirectory())
                 .appendingPathComponent("GRDB", isDirectory: true)
                 .appendingPathComponent(ProcessInfo.processInfo.globallyUniqueString, isDirectory: true)
-            
+
             try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
             defer {
                 try! FileManager.default.removeItem(at: directoryURL)
             }
-            
+
             try test(context(directoryURL), i)
         }
         return self
     }
-    
+
     @discardableResult
     func runAtTemporaryDatabasePath(context: (_ path: String) throws -> Context) throws -> Self {
         try runInTemporaryDirectory { url in
@@ -52,20 +51,19 @@ final class Test<Context> {
 }
 
 final class AsyncTest<Context> {
-    
     private let repeatCount: Int
     private let test: (Context, Int) async throws -> ()
-    
+
     init(repeatCount: Int = 1, _ test: @escaping (Context) async throws -> ()) {
         self.repeatCount = repeatCount
         self.test = { context, _ in try await test(context) }
     }
-    
+
     init(repeatCount: Int, _ test: @escaping (Context, Int) async throws -> ()) {
         self.repeatCount = repeatCount
         self.test = test
     }
-    
+
     @discardableResult
     func run(context: () async throws -> Context) async throws -> Self {
         for i in 1...repeatCount {
@@ -73,24 +71,24 @@ final class AsyncTest<Context> {
         }
         return self
     }
-    
+
     @discardableResult
     func runInTemporaryDirectory(context: (_ directoryURL: URL) async throws -> Context) async throws -> Self {
         for i in 1...repeatCount {
             let directoryURL = URL(fileURLWithPath: NSTemporaryDirectory())
                 .appendingPathComponent("GRDB", isDirectory: true)
                 .appendingPathComponent(ProcessInfo.processInfo.globallyUniqueString, isDirectory: true)
-            
+
             try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
             defer {
                 try! FileManager.default.removeItem(at: directoryURL)
             }
-            
+
             try await test(context(directoryURL), i)
         }
         return self
     }
-    
+
     @discardableResult
     func runAtTemporaryDatabasePath(context: (_ path: String) async throws -> Context) async throws -> Self {
         try await runInTemporaryDirectory { url in
@@ -122,4 +120,3 @@ public func assertFailure<Failure, ExpectedFailure>(
     }
 }
 #endif
-

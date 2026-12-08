@@ -7,8 +7,6 @@ private struct Node: TableRecord {
 
 private struct NotARecord { }
 
-
-
 class QueryInterfacePromiseTests: GRDBTestCase {
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
@@ -18,7 +16,7 @@ class QueryInterfacePromiseTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFilterKeyCapturesTableName() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -59,7 +57,7 @@ class QueryInterfacePromiseTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testOrderByPrimaryKeyCapturesTableName() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -84,7 +82,7 @@ class QueryInterfacePromiseTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testGroupByPrimaryKeyCapturesTableName() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
@@ -96,7 +94,7 @@ class QueryInterfacePromiseTests: GRDBTestCase {
             try assertEqualSQL(db, request.asRequest(of: Row.self), sql)
         }
     }
-    
+
     func testSourceTableIsCapturedInTheRequestAndNotInTheTypeOfTheFetchedRecord() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in

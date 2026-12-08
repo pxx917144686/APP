@@ -481,7 +481,6 @@ struct ColorPreset: Identifiable {
     }
 }
 
-
 enum AppTheme: Int, CaseIterable {
     case light = 1
     case dark = 2
@@ -844,12 +843,10 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     private var lastAppliedAccentHex: String?
 
     private init() {
-
         let initialTheme: AppTheme
         if let theme = Self.storedTheme() {
             initialTheme = theme
         } else {
-
             initialTheme = .dark
         }
 
@@ -870,14 +867,12 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     }
 
     deinit {
-
         if let observer = notificationObserver {
             NotificationCenter.default.removeObserver(observer)
         }
     }
 
     private func updateAccentColor() {
-
         let savedColorHex = UserDefaults.standard.string(forKey: "APP.userTintColor") ?? "#007AFF"
         guard savedColorHex != lastAppliedAccentHex else { return }
         let newColor = Color(hex: savedColorHex)
@@ -1088,7 +1083,6 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     }
 
     func updateUserInterfaceStyle() {
-
         let target: UIUserInterfaceStyle
         switch selectedTheme {
         case .light: target = .light
@@ -1109,7 +1103,6 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             self?.applyActivePresetColors()
         }
     }
-
 
     func systemColorSchemeDidChange() {
         objectWillChange.send()
@@ -1418,9 +1411,7 @@ struct FloatingThemeSelector: View {
                     Spacer()
 
                     VStack(spacing: Spacing.lg) {
-
                         HStack(spacing: Spacing.xl) {
-
                             FloatingThemeOption(
                                 mode: .light,
                                 isSelected: themeManager.selectedTheme == .light,
@@ -1461,19 +1452,16 @@ struct FloatingThemeOption: View {
     let isCompactDevice = false
 
     private var cardSize: CGSize {
-
         return CGSize(width: 100, height: 120)
     }
 
     private var fontSize: CGFloat {
-
         return 12
     }
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: Spacing.md) {
-
                 ZStack {
                     RoundedRectangle(cornerRadius: AppCorner.r(16))
                         .fill(themeBackgroundColor)
@@ -1485,7 +1473,6 @@ struct FloatingThemeOption: View {
                         .shadow(color: isSelected ? ThemeManager.shared.accentColor.hdrGlow.opacity(0.4) : Color.black.opacity(0.15), radius: isSelected ? 12 : 6, x: 0, y: 4)
 
                     VStack(spacing: 8) {
-
                         HStack {
                             Text("9:41")
                                 .font(.app(size: fontSize - 2, weight: .medium))
@@ -1521,7 +1508,6 @@ struct FloatingThemeOption: View {
 
                         VStack(spacing: 4) {
                             HStack(spacing: 4) {
-
                                 RoundedRectangle(cornerRadius: 6)
                                     .fill(Color.blue)
                                     .frame(width: fontSize + 3, height: fontSize + 3)
@@ -1535,7 +1521,6 @@ struct FloatingThemeOption: View {
                                     .frame(width: fontSize + 3, height: fontSize + 3)
                             }
                             HStack(spacing: 4) {
-
                                 RoundedRectangle(cornerRadius: 6)
                                     .fill(Color.purple)
                                     .frame(width: fontSize + 3, height: fontSize + 3)

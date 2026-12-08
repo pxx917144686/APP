@@ -2,33 +2,30 @@ import XCTest
 @testable import GRDB
 
 class BackupTestCase: GRDBTestCase {
-    
-    
     private struct AbandonBackupError: Error {}
-    
+
     private func setupBackupSource(_ writer: some DatabaseWriter) throws -> Int {
         try writer.write { db in
             try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
             try db.execute(sql: "INSERT INTO items (id) VALUES (0)")
         }
-        
+
         let pageCount: Int = try writer.read { db in
             try Int.fetchOne(db, sql: "PRAGMA page_count")!
         }
-        
-        
+
         XCTAssertGreaterThan(pageCount, 1)
-        
+
         return pageCount
     }
-    
+
     private func setupBackupDestination(_ writer: some DatabaseWriter) throws {
         try writer.write { db in
             try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
             try db.execute(sql: "INSERT INTO items (id) VALUES (1)")
         }
     }
-    
+
     func testDatabaseWriterBackup(from source: some DatabaseWriter, to destination: some DatabaseWriter) throws {
         let sourceDbPageCount = try setupBackupSource(source)
         try setupBackupDestination(destination)
@@ -56,30 +53,30 @@ class BackupTestCase: GRDBTestCase {
             }
             if progress.isCompleted {
                 isCompleted = true
-                
+
                 throw AbandonBackupError()
             }
         }
-        
+
         XCTAssertEqual(sourceDbPageCount, progressCount)
         XCTAssertTrue(isCompleted)
-        
+
         try destination.read { db in
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM items")!, 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT id FROM items")!, 0)
         }
-        
+
         try source.write { db in
             try db.execute(sql: "DROP TABLE items")
         }
-        
+
         try source.backup(to: destination)
-        
+
         try destination.read { db in
             XCTAssertFalse(try db.tableExists("items"))
         }
     }
-    
+
     func testDatabaseBackup(from source: some DatabaseWriter, to destination: some DatabaseWriter) throws {
         let sourceDbPageCount = try setupBackupSource(source)
         try setupBackupDestination(destination)
@@ -95,8 +92,6 @@ class BackupTestCase: GRDBTestCase {
             }
         }
 
-        
-        
         try destination.read { db in
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM items")!, 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT id FROM items")!, 1)
@@ -114,34 +109,32 @@ class BackupTestCase: GRDBTestCase {
                     }
                     if progress.isCompleted {
                         isCompleted = true
-                        
+
                         throw AbandonBackupError()
                     }
                 }
-                
+
                 XCTAssertEqual(sourceDbPageCount, progressCount)
                 XCTAssertTrue(isCompleted)
             }
         }
-        
+
         try destination.read { db in
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM items")!, 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT id FROM items")!, 0)
         }
-        
+
         try source.write { db in
             try db.execute(sql: "DROP TABLE items")
         }
-        
+
         try source.backup(to: destination)
-        
+
         try destination.read { db in
             XCTAssertFalse(try db.tableExists("items"))
         }
     }
-    
-    
-    
+
     func testBackupToAnyDatabaseWriter(
         _ reader: some DatabaseReader,
         destination: any DatabaseWriter

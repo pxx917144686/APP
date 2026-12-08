@@ -1,8 +1,6 @@
 import XCTest
 import GRDB
 
-
-
 private struct A: Codable, FetchableRecord, PersistableRecord {
     static let databaseTableName = "a"
     static let b = belongsTo(B.self)
@@ -43,7 +41,6 @@ private struct AWithOptionalBD: Decodable, FetchableRecord {
     static let d = A.d.forKey(CodingKeys.d)
 }
 
-
 class AssociationParallelDecodableRecordTests: GRDBTestCase {
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
@@ -61,7 +58,7 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
                 t.column("did", .integer).references("d")
                 t.column("name", .text)
             }
-            
+
             try B(id: 1, name: "b1").insert(db)
             try B(id: 2, name: "b2").insert(db)
             try B(id: 3, name: "b3").insert(db)
@@ -74,7 +71,7 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
             try A(id: 6, bid: nil, did: nil, name: "a6").insert(db)
         }
     }
-    
+
     func testParallelTwoIncludingRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = A
@@ -83,9 +80,9 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
             .order(sql: "a.id, b.id, d.id")
             .asRequest(of: AWithRequiredBD.self)
         let records = try dbQueue.inDatabase { try request.fetchAll($0) }
-        
+
         XCTAssertEqual(records.count, 2)
-        
+
         XCTAssertEqual(records[0].a.id, 1)
         XCTAssertEqual(records[0].a.bid, 1)
         XCTAssertEqual(records[0].a.did, 1)
@@ -94,7 +91,7 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[0].b.name, "b1")
         XCTAssertEqual(records[0].d.id, 1)
         XCTAssertEqual(records[0].d.name, "d1")
-        
+
         XCTAssertEqual(records[1].a.id, 3)
         XCTAssertEqual(records[1].a.bid, 2)
         XCTAssertEqual(records[1].a.did, 1)
@@ -104,7 +101,7 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[1].d.id, 1)
         XCTAssertEqual(records[1].d.name, "d1")
     }
-    
+
     func testParallelTwoIncludingOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = A
@@ -115,7 +112,7 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
         let records = try dbQueue.inDatabase { try request.fetchAll($0) }
 
         XCTAssertEqual(records.count, 6)
-        
+
         XCTAssertEqual(records[0].a.id, 1)
         XCTAssertEqual(records[0].a.bid, 1)
         XCTAssertEqual(records[0].a.did, 1)
@@ -124,7 +121,7 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[0].b!.name, "b1")
         XCTAssertEqual(records[0].d!.id, 1)
         XCTAssertEqual(records[0].d!.name, "d1")
-        
+
         XCTAssertEqual(records[1].a.id, 2)
         XCTAssertEqual(records[1].a.bid, 1)
         XCTAssertEqual(records[1].a.did, nil)
@@ -132,7 +129,7 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[1].b!.id, 1)
         XCTAssertEqual(records[1].b!.name, "b1")
         XCTAssertNil(records[1].d)
-        
+
         XCTAssertEqual(records[2].a.id, 3)
         XCTAssertEqual(records[2].a.bid, 2)
         XCTAssertEqual(records[2].a.did, 1)
@@ -141,7 +138,7 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[2].b!.name, "b2")
         XCTAssertEqual(records[2].d!.id, 1)
         XCTAssertEqual(records[2].d!.name, "d1")
-        
+
         XCTAssertEqual(records[3].a.id, 4)
         XCTAssertEqual(records[3].a.bid, 2)
         XCTAssertEqual(records[3].a.did, nil)
@@ -149,7 +146,7 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[3].b!.id, 2)
         XCTAssertEqual(records[3].b!.name, "b2")
         XCTAssertNil(records[3].d)
-        
+
         XCTAssertEqual(records[4].a.id, 5)
         XCTAssertEqual(records[4].a.bid, nil)
         XCTAssertEqual(records[4].a.did, 1)
@@ -157,7 +154,7 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
         XCTAssertNil(records[4].b)
         XCTAssertEqual(records[4].d!.id, 1)
         XCTAssertEqual(records[4].d!.name, "d1")
-        
+
         XCTAssertEqual(records[5].a.id, 6)
         XCTAssertEqual(records[5].a.bid, nil)
         XCTAssertEqual(records[5].a.did, nil)
@@ -165,7 +162,7 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
         XCTAssertNil(records[5].b)
         XCTAssertNil(records[5].d)
     }
-    
+
     func testParallelTwoJoiningRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = A
@@ -173,20 +170,20 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
             .joining(required: A.d)
             .order(sql: "a.id, b.id, d.id")
         let records = try dbQueue.inDatabase { try request.fetchAll($0) }
-        
+
         XCTAssertEqual(records.count, 2)
-        
+
         XCTAssertEqual(records[0].id, 1)
         XCTAssertEqual(records[0].bid, 1)
         XCTAssertEqual(records[0].did, 1)
         XCTAssertEqual(records[0].name, "a1")
-        
+
         XCTAssertEqual(records[1].id, 3)
         XCTAssertEqual(records[1].bid, 2)
         XCTAssertEqual(records[1].did, 1)
         XCTAssertEqual(records[1].name, "a3")
     }
-    
+
     func testParallelTwoJoiningOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = A
@@ -194,38 +191,37 @@ class AssociationParallelDecodableRecordTests: GRDBTestCase {
             .joining(optional: A.d)
             .order(sql: "a.id, b.id, d.id")
         let records = try dbQueue.inDatabase { try request.fetchAll($0) }
-        
+
         XCTAssertEqual(records.count, 6)
-        
+
         XCTAssertEqual(records[0].id, 1)
         XCTAssertEqual(records[0].bid, 1)
         XCTAssertEqual(records[0].did, 1)
         XCTAssertEqual(records[0].name, "a1")
-        
+
         XCTAssertEqual(records[1].id, 2)
         XCTAssertEqual(records[1].bid, 1)
         XCTAssertEqual(records[1].did, nil)
         XCTAssertEqual(records[1].name, "a2")
-        
+
         XCTAssertEqual(records[2].id, 3)
         XCTAssertEqual(records[2].bid, 2)
         XCTAssertEqual(records[2].did, 1)
         XCTAssertEqual(records[2].name, "a3")
-        
+
         XCTAssertEqual(records[3].id, 4)
         XCTAssertEqual(records[3].bid, 2)
         XCTAssertEqual(records[3].did, nil)
         XCTAssertEqual(records[3].name, "a4")
-        
+
         XCTAssertEqual(records[4].id, 5)
         XCTAssertEqual(records[4].bid, nil)
         XCTAssertEqual(records[4].did, 1)
         XCTAssertEqual(records[4].name, "a5")
-        
+
         XCTAssertEqual(records[5].id, 6)
         XCTAssertEqual(records[5].bid, nil)
         XCTAssertEqual(records[5].did, nil)
         XCTAssertEqual(records[5].name, "a6")
     }
 }
-

@@ -36,7 +36,7 @@ enum SigningDatabase {
                 SELECT payload FROM signing_item
                 WHERE collection = ?
                 ORDER BY sort DESC
-                """
+            """
             if let limit {
                 sql += " LIMIT \(max(0, limit))"
             }

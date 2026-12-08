@@ -1,7 +1,6 @@
 import Foundation
 
 enum FairPlayDecryptor {
-
     static var candidateGroups: [String] {
         AppGroupDiagnostics.candidateGroups()
     }

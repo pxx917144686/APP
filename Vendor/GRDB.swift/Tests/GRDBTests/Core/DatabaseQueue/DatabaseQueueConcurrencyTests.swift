@@ -3,23 +3,22 @@ import GRDB
 
 class ConcurrencyTests: GRDBTestCase {
     var busyCallback: Database.BusyCallback?
-    
+
     override func setUp() {
         super.setUp()
-        
+
         self.busyCallback = nil
         let busyCallback: Database.BusyCallback = { numberOfTries in
             if let busyCallback = self.busyCallback {
                 return busyCallback(numberOfTries)
             } else {
-                
                 return false
             }
         }
-        
+
         dbConfiguration.busyMode = .callback(busyCallback)
     }
-    
+
     func testWrappedReadWrite() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -35,35 +34,28 @@ class ConcurrencyTests: GRDBTestCase {
     func testDeferredTransactionConcurrency() throws {
         let dbQueue1 = try makeDatabaseQueue(filename: "test.sqlite")
         #if GRDBCIPHER_USE_ENCRYPTION
-            
-            
-            
+
             try dbQueue1.inDatabase { db in
                 try db.execute(sql: "CREATE TABLE SQLCipherWorkAround (foo INTEGER)")
             }
         #endif
         let dbQueue2 = try makeDatabaseQueue(filename: "test.sqlite")
-        
-        
-        
+
         let s1 = DispatchSemaphore(value: 0)
-        
+
         let s2 = DispatchSemaphore(value: 0)
-        
+
         let s3 = DispatchSemaphore(value: 0)
-        
-        
+
         let s4 = DispatchSemaphore(value: 0)
-        
-        
+
         try dbQueue1.inDatabase { db in
             try db.execute(sql: "CREATE TABLE stuffs (id INTEGER PRIMARY KEY)")
         }
-        
+
         let queue = DispatchQueue(label: "GRDB", attributes: [.concurrent])
         let group = DispatchGroup()
-        
-        
+
         queue.async(group: group) {
             do {
                 try dbQueue1.inTransaction(.deferred) { db in
@@ -79,8 +71,7 @@ class ConcurrencyTests: GRDBTestCase {
                 XCTFail("\(error)")
             }
         }
-        
-        
+
         var concurrencyError: DatabaseError? = nil
         queue.async(group: group) {
             do {
@@ -100,9 +91,9 @@ class ConcurrencyTests: GRDBTestCase {
                 XCTFail("\(error)")
             }
         }
-        
+
         _ = group.wait(timeout: .distantFuture)
-        
+
         if let concurrencyError {
             XCTAssertEqual(concurrencyError.resultCode, .SQLITE_BUSY)
             XCTAssertEqual(concurrencyError.sql, "INSERT INTO stuffs (id) VALUES (NULL)")
@@ -114,18 +105,14 @@ class ConcurrencyTests: GRDBTestCase {
     func testExclusiveTransactionConcurrency() throws {
         let dbQueue1 = try makeDatabaseQueue(filename: "test.sqlite")
         let dbQueue2 = try makeDatabaseQueue(filename: "test.sqlite")
-        
-        
-        
+
         let s1 = DispatchSemaphore(value: 0)
-        
+
         let s2 = DispatchSemaphore(value: 0)
-        
-        
+
         let queue = DispatchQueue(label: "GRDB", attributes: [.concurrent])
         let group = DispatchGroup()
-        
-        
+
         queue.async(group: group) {
             do {
                 try dbQueue1.inTransaction(.exclusive) { db in
@@ -138,8 +125,7 @@ class ConcurrencyTests: GRDBTestCase {
                 XCTFail("\(error)")
             }
         }
-        
-        
+
         var concurrencyError: DatabaseError? = nil
         queue.async(group: group) {
             do {
@@ -156,9 +142,9 @@ class ConcurrencyTests: GRDBTestCase {
                 XCTFail("\(error)")
             }
         }
-        
+
         _ = group.wait(timeout: .distantFuture)
-        
+
         if let concurrencyError {
             XCTAssertEqual(concurrencyError.resultCode, .SQLITE_BUSY)
             XCTAssertEqual(concurrencyError.sql, "BEGIN EXCLUSIVE TRANSACTION")
@@ -170,18 +156,14 @@ class ConcurrencyTests: GRDBTestCase {
     func testImmediateTransactionConcurrency() throws {
         let dbQueue1 = try makeDatabaseQueue(filename: "test.sqlite")
         let dbQueue2 = try makeDatabaseQueue(filename: "test.sqlite")
-        
-        
-        
+
         let s1 = DispatchSemaphore(value: 0)
-        
+
         let s2 = DispatchSemaphore(value: 0)
-        
-        
+
         let queue = DispatchQueue(label: "GRDB", attributes: [.concurrent])
         let group = DispatchGroup()
-        
-        
+
         queue.async(group: group) {
             do {
                 try dbQueue1.inTransaction(.immediate) { db in
@@ -194,8 +176,7 @@ class ConcurrencyTests: GRDBTestCase {
                 XCTFail("\(error)")
             }
         }
-        
-        
+
         var concurrencyError: DatabaseError? = nil
         queue.async(group: group) {
             do {
@@ -212,9 +193,9 @@ class ConcurrencyTests: GRDBTestCase {
                 XCTFail("\(error)")
             }
         }
-        
+
         _ = group.wait(timeout: .distantFuture)
-        
+
         if let concurrencyError {
             XCTAssertEqual(concurrencyError.resultCode, .SQLITE_BUSY)
             XCTAssertEqual(concurrencyError.sql, "BEGIN IMMEDIATE TRANSACTION")
@@ -226,35 +207,27 @@ class ConcurrencyTests: GRDBTestCase {
     func testBusyCallback() throws {
         let dbQueue1 = try makeDatabaseQueue(filename: "test.sqlite")
         #if GRDBCIPHER_USE_ENCRYPTION
-            
-            
-            
+
             try dbQueue1.inDatabase { db in
                 try db.execute(sql: "CREATE TABLE SQLCipherWorkAround (foo INTEGER)")
             }
         #endif
         let dbQueue2 = try makeDatabaseQueue(filename: "test.sqlite")
-        
-        
-        
+
         let s1 = DispatchSemaphore(value: 0)
-        
+
         let s2 = DispatchSemaphore(value: 0)
-        
-        
-        
-        
+
         let busyCallbackCalledMutex = Mutex(false)
         self.busyCallback = { n in
             busyCallbackCalledMutex.store(true)
             s2.signal()
             return true
         }
-        
+
         let queue = DispatchQueue(label: "GRDB", attributes: [.concurrent])
         let group = DispatchGroup()
-        
-        
+
         queue.async(group: group) {
             do {
                 try dbQueue1.inTransaction(.exclusive) { db in
@@ -267,8 +240,7 @@ class ConcurrencyTests: GRDBTestCase {
                 XCTFail("\(error)")
             }
         }
-        
-        
+
         queue.async(group: group) {
             do {
                 _ = s1.wait(timeout: .distantFuture)
@@ -280,44 +252,35 @@ class ConcurrencyTests: GRDBTestCase {
                 XCTFail("\(error)")
             }
         }
-        
+
         _ = group.wait(timeout: .distantFuture)
-        
+
         XCTAssertTrue(busyCallbackCalledMutex.load())
     }
 
     func testReaderDuringDefaultTransaction() throws {
         let dbQueue1 = try makeDatabaseQueue(filename: "test.sqlite")
         #if GRDBCIPHER_USE_ENCRYPTION
-            
-            
-            
+
             try dbQueue1.inDatabase { db in
                 try db.execute(sql: "CREATE TABLE SQLCipherWorkAround (foo INTEGER)")
             }
         #endif
         let dbQueue2 = try makeDatabaseQueue(filename: "test.sqlite")
-        
-        
-        
-        
-        
-        
+
         let s1 = DispatchSemaphore(value: 0)
-        
+
         let s2 = DispatchSemaphore(value: 0)
-        
+
         let s3 = DispatchSemaphore(value: 0)
-        
-        
+
         try dbQueue1.inDatabase { db in
             try db.execute(sql: "CREATE TABLE stuffs (id INTEGER PRIMARY KEY)")
         }
-        
+
         let queue = DispatchQueue(label: "GRDB", attributes: [.concurrent])
         let group = DispatchGroup()
-        
-        
+
         queue.async(group: group) {
             do {
                 try dbQueue1.inTransaction { db in
@@ -332,8 +295,7 @@ class ConcurrencyTests: GRDBTestCase {
             }
             s3.signal()
         }
-        
-        
+
         var count1: Int?
         var count2: Int?
         queue.async(group: group) {
@@ -345,9 +307,9 @@ class ConcurrencyTests: GRDBTestCase {
                 count2 = try Row.fetchAll(db, sql: "SELECT * FROM stuffs").count
             }
         }
-        
+
         _ = group.wait(timeout: .distantFuture)
-        
+
         XCTAssertEqual(count1, 0) 
         XCTAssertEqual(count2, 1) 
     }
@@ -355,50 +317,33 @@ class ConcurrencyTests: GRDBTestCase {
     func testReaderInDeferredTransactionDuringDefaultTransaction() throws {
         let dbQueue1 = try makeDatabaseQueue(filename: "test.sqlite")
         #if GRDBCIPHER_USE_ENCRYPTION
-            
-            
-            
+
             try dbQueue1.inDatabase { db in
                 try db.execute(sql: "CREATE TABLE SQLCipherWorkAround (foo INTEGER)")
             }
         #endif
         let dbQueue2 = try makeDatabaseQueue(filename: "test.sqlite")
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
         let s1 = DispatchSemaphore(value: 0)
-        
-        
+
         let s2 = DispatchSemaphore(value: 0)
-        
+
         let s3 = DispatchSemaphore(value: 0)
-        
-        
-        
+
         let busyCallbackCalledMutex = Mutex(false)
         self.busyCallback = { n in
             busyCallbackCalledMutex.store(true)
             s3.signal()
             return true
         }
-        
+
         try dbQueue1.inDatabase { db in
             try db.execute(sql: "CREATE TABLE stuffs (id INTEGER PRIMARY KEY)")
         }
-        
+
         let queue = DispatchQueue(label: "GRDB", attributes: [.concurrent])
         let group = DispatchGroup()
-        
-        
+
         queue.async(group: group) {
             do {
                 try dbQueue1.inTransaction { db in
@@ -412,8 +357,7 @@ class ConcurrencyTests: GRDBTestCase {
                 XCTFail("\(error)")
             }
         }
-        
-        
+
         queue.async(group: group) {
             do {
                 _ = s1.wait(timeout: .distantFuture)
@@ -428,9 +372,9 @@ class ConcurrencyTests: GRDBTestCase {
                 XCTFail("\(error)")
             }
         }
-        
+
         _ = group.wait(timeout: .distantFuture)
-        
+
         XCTAssertTrue(busyCallbackCalledMutex.load())
     }
 }

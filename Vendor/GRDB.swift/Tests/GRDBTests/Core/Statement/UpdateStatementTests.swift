@@ -1,12 +1,11 @@
-
-#if GRDBCIPHER 
+#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
 import SQLCipher
-#elseif GRDBFRAMEWORK 
+#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
 import SQLite3
-#elseif GRDBCUSTOMSQLITE 
+#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
 #elseif SQLCipher
 import SQLCipher
-#else 
+#else // Default SPM trait must be the default. It impossible to detect from Xcode.
 import GRDBSQLite
 #endif
 
@@ -14,7 +13,6 @@ import XCTest
 import GRDB
 
 class UpdateStatementTests : GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("createPersons") { db in
@@ -28,7 +26,7 @@ class UpdateStatementTests : GRDBTestCase {
         }
         try migrator.migrate(dbWriter)
     }
-    
+
     func testTrailingSemicolonAndWhiteSpaceIsAcceptedAndOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
@@ -37,7 +35,7 @@ class UpdateStatementTests : GRDBTestCase {
             try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Craig'); ; ;").execute()
             try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Daniel');\n \t").execute()
             try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Eugene')\r\n").execute()
-            try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Fiona')\u{000C}" ).execute()
+            try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Fiona')\u{000C}" /* \f */).execute()
             return .commit
         }
         try dbQueue.inDatabase { db in
@@ -45,7 +43,7 @@ class UpdateStatementTests : GRDBTestCase {
             XCTAssertEqual(names, ["Arthur", "Barbara", "Craig", "Daniel", "Eugene", "Fiona"])
         }
     }
-    
+
     func testStatementSQL() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -54,15 +52,15 @@ class UpdateStatementTests : GRDBTestCase {
             try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\r\n").sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
             try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\t").sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
             try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\n").sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
-            try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\u{000C}" ).sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
+            try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\u{000C}" /* \f */).sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
         }
     }
-    
+
     func testArrayStatementArguments() throws {
         let dbQueue = try makeDatabaseQueue()
-        
+
         try dbQueue.inTransaction { db in
-            
+
             let statement = try db.makeStatement(sql: "INSERT INTO persons (name, age) VALUES (?, ?)")
             let persons: [[(any DatabaseValueConvertible)?]] = [
                 ["Arthur", 41],
@@ -71,10 +69,10 @@ class UpdateStatementTests : GRDBTestCase {
             for person in persons {
                 try statement.execute(arguments: StatementArguments(person))
             }
-            
+
             return .commit
         }
-        
+
         try dbQueue.inDatabase { db in
             let rows = try Row.fetchAll(db, sql: "SELECT * FROM persons ORDER BY name")
             XCTAssertEqual(rows.count, 2)
@@ -87,9 +85,9 @@ class UpdateStatementTests : GRDBTestCase {
 
     func testStatementArgumentsSetterWithArray() throws {
         let dbQueue = try makeDatabaseQueue()
-        
+
         try dbQueue.inTransaction { db in
-            
+
             let statement = try db.makeStatement(sql: "INSERT INTO persons (name, age) VALUES (?, ?)")
             let persons: [[(any DatabaseValueConvertible)?]] = [
                 ["Arthur", 41],
@@ -99,10 +97,10 @@ class UpdateStatementTests : GRDBTestCase {
                 statement.arguments = StatementArguments(person)
                 try statement.execute()
             }
-            
+
             return .commit
         }
-        
+
         try dbQueue.inDatabase { db in
             let rows = try Row.fetchAll(db, sql: "SELECT * FROM persons ORDER BY name")
             XCTAssertEqual(rows.count, 2)
@@ -115,9 +113,9 @@ class UpdateStatementTests : GRDBTestCase {
 
     func testDictionaryStatementArguments() throws {
         let dbQueue = try makeDatabaseQueue()
-        
+
         try dbQueue.inTransaction { db in
-            
+
             let statement = try db.makeStatement(sql: "INSERT INTO persons (name, age) VALUES (:name, :age)")
             let persons: [[String: (any DatabaseValueConvertible)?]] = [
                 ["name": "Arthur", "age": 41],
@@ -126,10 +124,10 @@ class UpdateStatementTests : GRDBTestCase {
             for person in persons {
                 try statement.execute(arguments: StatementArguments(person))
             }
-            
+
             return .commit
         }
-        
+
         try dbQueue.inDatabase { db in
             let rows = try Row.fetchAll(db, sql: "SELECT * FROM persons ORDER BY name")
             XCTAssertEqual(rows.count, 2)
@@ -142,9 +140,9 @@ class UpdateStatementTests : GRDBTestCase {
 
     func testStatementArgumentsSetterWithDictionary() throws {
         let dbQueue = try makeDatabaseQueue()
-        
+
         try dbQueue.inTransaction { db in
-            
+
             let statement = try db.makeStatement(sql: "INSERT INTO persons (name, age) VALUES (:name, :age)")
             let persons: [[String: (any DatabaseValueConvertible)?]] = [
                 ["name": "Arthur", "age": 41],
@@ -154,10 +152,10 @@ class UpdateStatementTests : GRDBTestCase {
                 statement.arguments = StatementArguments(person)
                 try statement.execute()
             }
-            
+
             return .commit
         }
-        
+
         try dbQueue.inDatabase { db in
             let rows = try Row.fetchAll(db, sql: "SELECT * FROM persons ORDER BY name")
             XCTAssertEqual(rows.count, 2)
@@ -169,8 +167,6 @@ class UpdateStatementTests : GRDBTestCase {
     }
 
     func testUpdateStatementAcceptsSelectQueries() throws {
-        
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.execute(sql: "SELECT 1")
@@ -178,7 +174,7 @@ class UpdateStatementTests : GRDBTestCase {
             try statement.execute()
         }
     }
-    
+
     func testUpdateStatementAcceptsSelectQueriesAndConsumeAllRows() throws {
         let dbQueue = try makeDatabaseQueue()
         let indexMutex = Mutex(0)
@@ -202,12 +198,12 @@ class UpdateStatementTests : GRDBTestCase {
             try db.execute(sql: ";;")
             try db.execute(sql: " \n;\t; ")
             try db.execute(sql: "\r\n")
-            try db.execute(sql: "\u{000C}") 
+            try db.execute(sql: "\u{000C}") // \f
             try db.execute(sql: "-- comment")
             try db.execute(sql: "-- comment\\n; -----ignored")
         }
     }
-    
+
     func testExecuteMultipleStatement() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -252,7 +248,7 @@ class UpdateStatementTests : GRDBTestCase {
             XCTAssertTrue(try db.tableExists("books"))
         }
     }
-    
+
     func testExecuteMultipleStatementWithNamedArguments() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
@@ -263,7 +259,7 @@ class UpdateStatementTests : GRDBTestCase {
             XCTAssertEqual(try Int.fetchAll(db, sql: "SELECT age FROM persons ORDER BY age"), [32, 41])
             return .rollback
         }
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: """
                 INSERT INTO persons (name, age) VALUES ('Arthur', :age1);
@@ -284,7 +280,7 @@ class UpdateStatementTests : GRDBTestCase {
             XCTAssertEqual(try Int.fetchAll(db, sql: "SELECT age FROM persons"), [41, 41])
             return .rollback
         }
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: """
                 INSERT INTO persons (name, age) VALUES ('Arthur', :age);
@@ -294,7 +290,7 @@ class UpdateStatementTests : GRDBTestCase {
             return .rollback
         }
     }
-    
+
     func testExecuteMultipleStatementWithPositionalArguments() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
@@ -306,7 +302,7 @@ class UpdateStatementTests : GRDBTestCase {
             return .rollback
         }
     }
-    
+
     func testExecuteMultipleStatementWithTooManyArguments() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
@@ -320,7 +316,7 @@ class UpdateStatementTests : GRDBTestCase {
             }
             return .rollback
         }
-        
+
         try dbQueue.inTransaction { db in
             do {
                 try db.execute(sql: """
@@ -333,15 +329,14 @@ class UpdateStatementTests : GRDBTestCase {
                 XCTAssertEqual(error.message!, "wrong number of statement arguments: 3")
                 XCTAssertEqual(error.description, "SQLite error 21: wrong number of statement arguments: 3")
             }
-            
-            
+
             let count = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM persons")!
             XCTAssertEqual(count, 2)
-            
+
             return .rollback
         }
     }
-    
+
     func testExecuteMultipleStatementWithTooFewArguments() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
@@ -359,11 +354,10 @@ class UpdateStatementTests : GRDBTestCase {
                     - while executing `INSERT INTO persons (name, age) VALUES ('Arthur', ?)`
                     """)
             }
-            
-            
+
             let count = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM persons")!
             XCTAssertEqual(count, 1)
-            
+
             return .rollback
         }
     }
@@ -382,7 +376,7 @@ class UpdateStatementTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testMultipleValidStatementsError() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -426,7 +420,7 @@ class UpdateStatementTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testExecuteSQLLiteral() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -439,7 +433,7 @@ class UpdateStatementTests : GRDBTestCase {
             XCTAssertEqual(value, 3)
         }
     }
-    
+
     func testExecuteSQLLiteralWithInterpolation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -452,40 +446,33 @@ class UpdateStatementTests : GRDBTestCase {
             XCTAssertEqual(value, 3)
         }
     }
-    
-    
-    
+
     func test_SQLITE_STATIC_then_SQLITE_TRANSIENT() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.execute(sql: """
                 CREATE TABLE t(a);
                 """)
-            
+
             func test(value: some DatabaseValueConvertible) throws {
                 defer { try! db.execute(sql: "DELETE FROM t") }
-                
-                
+
                 let statement = try db.makeStatement(sql: "INSERT INTO t VALUES (?)")
                 try statement.execute(arguments: [value])
-                
-                
+
                 try statement.execute()
-                
-                
-                
+
                 sqlite3_reset(statement.sqliteStatement)
                 sqlite3_step(statement.sqliteStatement)
                 sqlite3_reset(statement.sqliteStatement)
-                
-                
+
                 try XCTAssertEqual(
                     DatabaseValue.fetchSet(db, sql: "SELECT a FROM t"),
                     [value.databaseValue])
             }
-            
+
             try test(value: "Foo")
-            try test(value: "foo\u{0}bar") 
+            try test(value: "foo\u{0}bar") // https://sqlite.org/nulinstr.html
             try test(value: "")
             try test(value: "Hello".data(using: .utf8)!)
             try test(value: Data())
@@ -493,34 +480,31 @@ class UpdateStatementTests : GRDBTestCase {
             try test(value: 1.23)
         }
     }
-    
+
     func test_SQLITE_STATIC() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.execute(sql: """
                 CREATE TABLE t(a);
                 """)
-            
+
             func test(value: some DatabaseValueConvertible) throws {
                 defer { try! db.execute(sql: "DELETE FROM t") }
-                
-                
+
                 let statement = try db.makeStatement(sql: "INSERT INTO t VALUES (?)")
                 try statement.execute(arguments: [value])
-                
-                
+
                 sqlite3_reset(statement.sqliteStatement)
                 sqlite3_step(statement.sqliteStatement)
                 sqlite3_reset(statement.sqliteStatement)
-                
-                
+
                 try XCTAssertEqual(
                     DatabaseValue.fetchSet(db, sql: "SELECT a FROM t"),
                     [value.databaseValue, .null])
             }
-            
+
             try test(value: "Foo")
-            try test(value: "foo\u{0}bar") 
+            try test(value: "foo\u{0}bar") // https://sqlite.org/nulinstr.html
             try test(value: "")
             try test(value: "Hello".data(using: .utf8)!)
             try test(value: Data())
@@ -528,41 +512,34 @@ class UpdateStatementTests : GRDBTestCase {
             try test(value: 1.23)
         }
     }
-    
+
     func test_SQLITE_TRANSIENT_due_to_high_number_of_arguments() throws {
-        
         let argumentCount = 21
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             let columns = (0..<argumentCount).map { "a\($0)" }.joined(separator: ",")
             try db.execute(sql: """
                 CREATE TABLE t(\(columns));
                 """)
-            
+
             func test(value: some DatabaseValueConvertible) throws {
                 defer { try! db.execute(sql: "DELETE FROM t") }
-                
-                
-                
+
                 let statement = try db.makeStatement(sql: "INSERT INTO t VALUES (\(databaseQuestionMarks(count: argumentCount)))")
                 try statement.execute(arguments: StatementArguments(Array(repeating: value, count: argumentCount)))
-                
-                
-                
+
                 sqlite3_reset(statement.sqliteStatement)
                 sqlite3_step(statement.sqliteStatement)
                 sqlite3_reset(statement.sqliteStatement)
-                
-                
+
                 try XCTAssertEqual(
                     DatabaseValue.fetchSet(db, sql: "SELECT a0 FROM t"),
                     [value.databaseValue])
             }
-            
+
             try test(value: "Foo")
-            try test(value: "foo\u{0}bar") 
+            try test(value: "foo\u{0}bar") // https://sqlite.org/nulinstr.html
             try test(value: "")
             try test(value: "Hello".data(using: .utf8)!)
             try test(value: Data())
@@ -570,36 +547,32 @@ class UpdateStatementTests : GRDBTestCase {
             try test(value: 1.23)
         }
     }
-    
+
     func test_SQLITE_TRANSIENT() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.execute(sql: """
                 CREATE TABLE t(a);
                 """)
-            
+
             func test(value: some DatabaseValueConvertible) throws {
                 defer { try! db.execute(sql: "DELETE FROM t") }
-                
-                
+
                 let statement = try db.makeStatement(sql: "INSERT INTO t VALUES (?)")
                 try statement.setArguments([value])
                 try statement.execute()
-                
-                
-                
+
                 sqlite3_reset(statement.sqliteStatement)
                 sqlite3_step(statement.sqliteStatement)
                 sqlite3_reset(statement.sqliteStatement)
-                
-                
+
                 try XCTAssertEqual(
                     DatabaseValue.fetchSet(db, sql: "SELECT a FROM t"),
                     [value.databaseValue])
             }
-            
+
             try test(value: "Foo")
-            try test(value: "foo\u{0}bar") 
+            try test(value: "foo\u{0}bar") // https://sqlite.org/nulinstr.html
             try test(value: "")
             try test(value: "Hello".data(using: .utf8)!)
             try test(value: Data())

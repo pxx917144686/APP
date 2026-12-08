@@ -1,7 +1,6 @@
 import Foundation
 
 public enum StoreContextBuilder {
-
     public static func allowedNames(dsid: String) -> [String] {
         [
             "X-Dsid", "hsaccnt", "itspod",

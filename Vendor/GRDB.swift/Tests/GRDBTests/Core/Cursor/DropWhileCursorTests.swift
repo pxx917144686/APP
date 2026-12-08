@@ -4,7 +4,6 @@ import GRDB
 private struct TestError : Error { }
 
 class DropWhileCursorTests: GRDBTestCase {
-    
     func testDropWhileCursorFromCursor() throws {
         do {
             let base = AnyCursor([1, 2, 3, 1, 5])
@@ -42,7 +41,7 @@ class DropWhileCursorTests: GRDBTestCase {
             XCTFail()
         }
     }
-    
+
     func testDropWhileCursorFromThrowingCursor() throws {
         var i = 0
         let base: AnyCursor<Int> = AnyCursor {

@@ -7,37 +7,33 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "parent") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "country") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "teams") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "people") { t in
                 t.column("name", .text)
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent")
-                
                 t.belongsTo("COUNTRY")
-                
                 t.belongsTo("team")
-                
                 t.belongsTo("people")
-                
                 t.belongsTo("customParent", inTable: "parent")
                 t.belongsTo("customCountry", inTable: "country")
                 t.belongsTo("customTeam", inTable: "teams")
                 t.belongsTo("customPerson", inTable: "people")
                 t.column("b")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(9), [
                 """
                 CREATE TABLE "child" (\
@@ -80,34 +76,31 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_hiddenRowID_ifNotExists() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "country") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "teams") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "people") { t in
                 t.column("name", .text)
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child", options: .ifNotExists) { t in
                 t.column("a")
                 t.belongsTo("parent")
-                
                 t.belongsTo("COUNTRY")
-                
                 t.belongsTo("team")
-                
                 t.belongsTo("people")
                 t.column("b")
             }
@@ -136,34 +129,31 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_hiddenRowID_unique() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "country") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "teams") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "people") { t in
                 t.column("name", .text)
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent").unique()
-                
                 t.belongsTo("COUNTRY").unique()
-                
                 t.belongsTo("team").unique()
-                
                 t.belongsTo("people").unique()
                 t.column("b")
             }
@@ -178,34 +168,31 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testTable_belongsTo_hiddenRowID_notIndexed() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "country") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "teams") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "people") { t in
                 t.column("name", .text)
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent", indexed: false)
-                
                 t.belongsTo("COUNTRY", indexed: false)
-                
                 t.belongsTo("team", indexed: false)
-                
                 t.belongsTo("people", indexed: false)
                 t.column("b")
             }
@@ -220,34 +207,31 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testTable_belongsTo_hiddenRowID_notNull() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "country") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "teams") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "people") { t in
                 t.column("name", .text)
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent").notNull()
-                
                 t.belongsTo("COUNTRY").notNull()
-                
                 t.belongsTo("team").notNull()
-                
                 t.belongsTo("people").notNull()
                 t.column("b")
             }
@@ -276,34 +260,31 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_hiddenRowID_foreignKeyOptions() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "country") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "teams") { t in
                 t.column("name", .text)
             }
-            
+
             try db.create(table: "people") { t in
                 t.column("name", .text)
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                
                 t.belongsTo("COUNTRY", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                
                 t.belongsTo("team", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                
                 t.belongsTo("people", onDelete: .cascade, onUpdate: .setNull, deferred: true)
                 t.column("b")
             }
@@ -332,7 +313,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_hiddenRowID_autoreference_singular() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.create(table: "employee") { t in
@@ -341,7 +322,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 t.belongsTo("custom", inTable: "employee")
                 t.column("b")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(3), [
                 """
                 CREATE TABLE "employee" (\
@@ -360,7 +341,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_hiddenRowID_autoreference_plural() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.create(table: "employees") { t in
@@ -369,7 +350,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 t.belongsTo("custom", inTable: "employees")
                 t.column("b")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(3), [
                 """
                 CREATE TABLE "employees" (\
@@ -388,47 +369,40 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_singleColumnPrimaryKey_plain() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.primaryKey("primaryKey", .text)
             }
-            
-            
+
             try db.create(table: "country") { t in
                 t.primaryKey("code", .init(rawValue: "CUSTOM TYPE"))
             }
-            
-            
+
             try db.create(table: "teams") { t in
                 t.primaryKey("primaryKey", .integer)
             }
-            
-            
+
             try db.create(table: "people") { t in
                 t.primaryKey("id", .integer)
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent")
-                
                 t.belongsTo("COUNTRY")
-                
                 t.belongsTo("team")
-                
                 t.belongsTo("people")
-                
                 t.belongsTo("customParent", inTable: "parent")
                 t.belongsTo("customCountry", inTable: "country")
                 t.belongsTo("customTeam", inTable: "teams")
                 t.belongsTo("customPerson", inTable: "people")
                 t.column("e")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(9), [
                 """
                 CREATE TABLE "child" (\
@@ -471,42 +445,36 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_singleColumnPrimaryKey_ifNotExists() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.primaryKey("primaryKey", .text)
             }
-            
-            
+
             try db.create(table: "country") { t in
                 t.primaryKey("code", .init(rawValue: "CUSTOM TYPE"))
             }
-            
-            
+
             try db.create(table: "teams") { t in
                 t.primaryKey("primaryKey", .integer)
             }
-            
-            
+
             try db.create(table: "people") { t in
                 t.primaryKey("id", .integer)
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child", options: .ifNotExists) { t in
                 t.column("a")
                 t.belongsTo("parent")
-                
                 t.belongsTo("COUNTRY")
-                
                 t.belongsTo("team")
-                
                 t.belongsTo("people")
                 t.column("e")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(5), [
                 """
                 CREATE TABLE IF NOT EXISTS "child" (\
@@ -533,42 +501,35 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_singleColumnPrimaryKey_unique() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.primaryKey("primaryKey", .text)
             }
-            
-            
+
             try db.create(table: "country") { t in
                 t.primaryKey("code", .init(rawValue: "CUSTOM TYPE"))
             }
-            
-            
+
             try db.create(table: "teams") { t in
                 t.primaryKey("primaryKey", .integer)
             }
-            
-            
+
             try db.create(table: "people") { t in
                 t.primaryKey("id", .integer)
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent").unique()
-                
                 t.belongsTo("COUNTRY").unique()
-                
                 t.belongsTo("team").unique()
-                
                 t.belongsTo("people").unique()
                 t.column("e")
             }
-            
             XCTAssertEqual(lastSQLQuery, """
                 CREATE TABLE "child" (\
                 "a", \
@@ -581,42 +542,35 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testTable_belongsTo_singleColumnPrimaryKey_notIndexed() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.primaryKey("primaryKey", .text)
             }
-            
-            
+
             try db.create(table: "country") { t in
                 t.primaryKey("code", .init(rawValue: "CUSTOM TYPE"))
             }
-            
-            
+
             try db.create(table: "teams") { t in
                 t.primaryKey("primaryKey", .integer)
             }
-            
-            
+
             try db.create(table: "people") { t in
                 t.primaryKey("id", .integer)
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent", indexed: false)
-                
                 t.belongsTo("COUNTRY", indexed: false)
-                
                 t.belongsTo("team", indexed: false)
-                
                 t.belongsTo("people", indexed: false)
                 t.column("e")
             }
-            
             XCTAssertEqual(lastSQLQuery, """
                 CREATE TABLE "child" (\
                 "a", \
@@ -629,42 +583,36 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testTable_belongsTo_singleColumnPrimaryKey_notNull() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.primaryKey("primaryKey", .text)
             }
-            
-            
+
             try db.create(table: "country") { t in
                 t.primaryKey("code", .init(rawValue: "CUSTOM TYPE"))
             }
-            
-            
+
             try db.create(table: "teams") { t in
                 t.primaryKey("primaryKey", .integer)
             }
-            
-            
+
             try db.create(table: "people") { t in
                 t.primaryKey("id", .integer)
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent").notNull()
-                
                 t.belongsTo("COUNTRY").notNull()
-                
                 t.belongsTo("team").notNull()
-                
                 t.belongsTo("people").notNull()
                 t.column("e")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(5), [
                 """
                 CREATE TABLE "child" (\
@@ -691,42 +639,36 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_singleColumnPrimaryKey_foreignKeyOptions() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.primaryKey("primaryKey", .text)
             }
-            
-            
+
             try db.create(table: "country") { t in
                 t.primaryKey("code", .init(rawValue: "CUSTOM TYPE"))
             }
-            
-            
+
             try db.create(table: "teams") { t in
                 t.primaryKey("primaryKey", .integer)
             }
-            
-            
+
             try db.create(table: "people") { t in
                 t.primaryKey("id", .integer)
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                
                 t.belongsTo("COUNTRY", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                
                 t.belongsTo("team", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                
                 t.belongsTo("people", onDelete: .cascade, onUpdate: .setNull, deferred: true)
                 t.column("e")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(5), [
                 """
                 CREATE TABLE "child" (\
@@ -753,7 +695,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_singleColumnPrimaryKey_autoreference_singular() throws {
         try makeDatabaseQueue().inDatabase { db in
             do {
@@ -765,7 +707,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                     t.belongsTo("custom", inTable: "employee")
                     t.column("b")
                 }
-                
+
                 XCTAssertEqual(sqlQueries.suffix(3), [
                     """
                     CREATE TABLE "employee" (\
@@ -784,7 +726,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                     """
                 ])
             }
-            
+
             do {
                 clearSQLQueries()
                 try db.create(table: "node") { t in
@@ -794,7 +736,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                     t.belongsTo("custom", inTable: "node")
                     t.column("b")
                 }
-                
+
                 XCTAssertEqual(sqlQueries.suffix(3), [
                     """
                     CREATE TABLE "node" (\
@@ -816,7 +758,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testTable_belongsTo_singleColumnPrimaryKey_autoreference_plural() throws {
         try makeDatabaseQueue().inDatabase { db in
             do {
@@ -828,7 +770,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                     t.belongsTo("custom", inTable: "employees")
                     t.column("b")
                 }
-                
+
                 XCTAssertEqual(sqlQueries.suffix(3), [
                     """
                     CREATE TABLE "employees" (\
@@ -847,7 +789,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                     """
                 ])
             }
-            
+
             do {
                 clearSQLQueries()
                 try db.create(table: "nodes") { t in
@@ -857,7 +799,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                     t.belongsTo("custom", inTable: "nodes")
                     t.column("b")
                 }
-                
+
                 XCTAssertEqual(sqlQueries.suffix(3), [
                     """
                     CREATE TABLE "nodes" (\
@@ -879,58 +821,52 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testTable_belongsTo_compositePrimaryKey_plain() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) 
-                t.column("c") 
+                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
+                t.column("c") // No declared type
                 t.primaryKey(["a", "b", "c"])
             }
-            
+
             try db.create(table: "country") { t in
                 t.primaryKey {
                     t.column("left", .text)
                     t.column("right", .integer)
                 }
             }
-            
-            
+
             try db.create(table: "teams") { t in
                 t.primaryKey {
                     t.column("top", .text)
                     t.column("bottom", .integer)
                 }
             }
-            
-            
+
             try db.create(table: "people") { t in
                 t.primaryKey {
                     t.column("min", .text)
                     t.column("max", .integer)
                 }
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent")
-                
                 t.belongsTo("COUNTRY")
-                
                 t.belongsTo("team")
-                
                 t.belongsTo("people")
-                
                 t.belongsTo("customParent", inTable: "parent")
                 t.belongsTo("customCountry", inTable: "country")
                 t.belongsTo("customTeam", inTable: "teams")
                 t.belongsTo("customPerson", inTable: "people")
                 t.column("e")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(9), [
                 """
                 CREATE TABLE "child" (\
@@ -991,53 +927,48 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_compositePrimaryKey_ifNotExists() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) 
-                t.column("c") 
+                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
+                t.column("c") // No declared type
                 t.primaryKey(["a", "b", "c"])
             }
-            
+
             try db.create(table: "country") { t in
                 t.primaryKey {
                     t.column("left", .text)
                     t.column("right", .integer)
                 }
             }
-            
-            
+
             try db.create(table: "teams") { t in
                 t.primaryKey {
                     t.column("top", .text)
                     t.column("bottom", .integer)
                 }
             }
-            
-            
+
             try db.create(table: "people") { t in
                 t.primaryKey {
                     t.column("min", .text)
                     t.column("max", .integer)
                 }
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child", options: .ifNotExists) { t in
                 t.column("a")
                 t.belongsTo("parent")
-                
                 t.belongsTo("COUNTRY")
-                
                 t.belongsTo("team")
-                
                 t.belongsTo("people")
                 t.column("e")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(5), [
                 """
                 CREATE TABLE IF NOT EXISTS "child" (\
@@ -1073,53 +1004,48 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_compositePrimaryKey_unique() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) 
-                t.column("c") 
+                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
+                t.column("c") // No declared type
                 t.primaryKey(["a", "b", "c"])
             }
-            
+
             try db.create(table: "country") { t in
                 t.primaryKey {
                     t.column("left", .text)
                     t.column("right", .integer)
                 }
             }
-            
-            
+
             try db.create(table: "teams") { t in
                 t.primaryKey {
                     t.column("top", .text)
                     t.column("bottom", .integer)
                 }
             }
-            
-            
+
             try db.create(table: "people") { t in
                 t.primaryKey {
                     t.column("min", .text)
                     t.column("max", .integer)
                 }
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent").unique()
-                
                 t.belongsTo("COUNTRY").unique()
-                
                 t.belongsTo("team").unique()
-                
                 t.belongsTo("people").unique()
                 t.column("e")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(5), [
                 """
                 CREATE TABLE "child" (\
@@ -1155,53 +1081,47 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_compositePrimaryKey_notIndexed() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) 
-                t.column("c") 
+                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
+                t.column("c") // No declared type
                 t.primaryKey(["a", "b", "c"])
             }
-            
+
             try db.create(table: "country") { t in
                 t.primaryKey {
                     t.column("left", .text)
                     t.column("right", .integer)
                 }
             }
-            
-            
+
             try db.create(table: "teams") { t in
                 t.primaryKey {
                     t.column("top", .text)
                     t.column("bottom", .integer)
                 }
             }
-            
-            
+
             try db.create(table: "people") { t in
                 t.primaryKey {
                     t.column("min", .text)
                     t.column("max", .integer)
                 }
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent", indexed: false)
-                
                 t.belongsTo("COUNTRY", indexed: false)
-                
                 t.belongsTo("team", indexed: false)
-                
                 t.belongsTo("people", indexed: false)
                 t.column("e")
             }
-            
             XCTAssertEqual(lastSQLQuery, """
                 CREATE TABLE "child" (\
                 "a", \
@@ -1223,53 +1143,48 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testTable_belongsTo_compositePrimaryKey_notNull() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) 
-                t.column("c") 
+                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
+                t.column("c") // No declared type
                 t.primaryKey(["a", "b", "c"])
             }
-            
+
             try db.create(table: "country") { t in
                 t.primaryKey {
                     t.column("left", .text)
                     t.column("right", .integer)
                 }
             }
-            
-            
+
             try db.create(table: "teams") { t in
                 t.primaryKey {
                     t.column("top", .text)
                     t.column("bottom", .integer)
                 }
             }
-            
-            
+
             try db.create(table: "people") { t in
                 t.primaryKey {
                     t.column("min", .text)
                     t.column("max", .integer)
                 }
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent").notNull()
-                
                 t.belongsTo("COUNTRY").notNull()
-                
                 t.belongsTo("team").notNull()
-                
                 t.belongsTo("people").notNull()
                 t.column("e")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(5), [
                 """
                 CREATE TABLE "child" (\
@@ -1305,53 +1220,48 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_compositePrimaryKey_foreignKeyOptions() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) 
-                t.column("c") 
+                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
+                t.column("c") // No declared type
                 t.primaryKey(["a", "b", "c"])
             }
-            
+
             try db.create(table: "country") { t in
                 t.primaryKey {
                     t.column("left", .text)
                     t.column("right", .integer)
                 }
             }
-            
-            
+
             try db.create(table: "teams") { t in
                 t.primaryKey {
                     t.column("top", .text)
                     t.column("bottom", .integer)
                 }
             }
-            
-            
+
             try db.create(table: "people") { t in
                 t.primaryKey {
                     t.column("min", .text)
                     t.column("max", .integer)
                 }
             }
-            
+
             clearSQLQueries()
             try db.create(table: "child") { t in
                 t.column("a")
                 t.belongsTo("parent", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                
                 t.belongsTo("COUNTRY", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                
                 t.belongsTo("team", onDelete: .cascade, onUpdate: .setNull, deferred: true)
-                
                 t.belongsTo("people", onDelete: .cascade, onUpdate: .setNull, deferred: true)
                 t.column("e")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(5), [
                 """
                 CREATE TABLE "child" (\
@@ -1387,7 +1297,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_compositePrimaryKey_autoreference_singular() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.create(table: "employee") { t in
@@ -1400,7 +1310,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 t.belongsTo("custom", inTable: "employee")
                 t.column("b")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(3), [
                 """
                 CREATE TABLE "employee" (\
@@ -1426,7 +1336,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_compositePrimaryKey_autoreference_plural() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.create(table: "employees") { t in
@@ -1439,7 +1349,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                 t.belongsTo("custom", inTable: "employees")
                 t.column("b")
             }
-            
+
             XCTAssertEqual(sqlQueries.suffix(3), [
                 """
                 CREATE TABLE "employees" (\
@@ -1466,7 +1376,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             ])
         }
     }
-    
+
     func testTable_belongsTo_as_primary_key() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -1479,7 +1389,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             try db.create(table: "simple") { t in
                 t.autoIncrementedPrimaryKey("id")
             }
-            
+
             do {
                 try db.create(table: "compositeChild") { t in
                     t.primaryKey {
@@ -1495,7 +1405,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                     )
                     """)
             }
-            
+
             do {
                 try db.create(table: "simpleChild") { t in
                     t.primaryKey {
@@ -1509,7 +1419,7 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
                     )
                     """)
             }
-            
+
             do {
                 try db.create(table: "complex") { t in
                     t.primaryKey {
@@ -1533,11 +1443,10 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testTable_invalid_belongsTo_as_primary_key() throws {
         try makeDatabaseQueue().inDatabase { db in
             do {
-                
                 try db.create(table: "player") { t in
                     t.primaryKey {
                         t.belongsTo("player")

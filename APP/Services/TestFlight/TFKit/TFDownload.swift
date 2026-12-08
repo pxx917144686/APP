@@ -2,7 +2,6 @@ import Foundation
 import AppleAuth
 
 public enum TFDownload {
-
     public struct Report: Sendable {
         public var bundle: String
         public var declaredSize: Int?

@@ -1,9 +1,7 @@
 import XCTest
 import GRDB
 
-
 class AssociationBelongsToSQLTests: GRDBTestCase {
-    
     func testSingleColumnNoForeignKeyNoPrimaryKey() throws {
         struct Child : TableRecord, EncodableRecord {
             static let databaseTableName = "children"
@@ -12,11 +10,11 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 container["parentId"] = parentID
             }
         }
-        
+
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -27,7 +25,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 t.column("parentId", .integer)
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Child.belongsTo(Parent.self,
@@ -60,7 +58,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."rowid" = "children"."parentId") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -86,14 +83,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON "parents"."rowid" = "children"."parentId"
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association), """
                     SELECT * FROM "parents" WHERE "rowid" = 1
                     """)
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE "custom"."rowid" = 1
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -101,7 +96,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parentId")], to: [Column("id")])),
@@ -133,7 +128,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."id" = "children"."parentId") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -159,14 +153,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON "parents"."id" = "children"."parentId"
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association), """
                     SELECT * FROM "parents" WHERE "id" = 1
                     """)
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE "custom"."id" = 1
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -176,7 +168,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testSingleColumnNoForeignKey() throws {
         struct Child : TableRecord, EncodableRecord {
             static let databaseTableName = "children"
@@ -185,11 +177,11 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 container["parentId"] = parentID
             }
         }
-        
+
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -200,7 +192,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 t.column("parentId", .integer)
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Child.belongsTo(Parent.self,
@@ -233,7 +225,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."id" = "children"."parentId") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -259,14 +250,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON "parents"."id" = "children"."parentId"
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association), """
                     SELECT * FROM "parents" WHERE "id" = 1
                     """)
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE "custom"."id" = 1
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -274,7 +263,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parentId")], to: [Column("id")])),
@@ -306,7 +295,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."id" = "children"."parentId") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -332,14 +320,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON "parents"."id" = "children"."parentId"
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association), """
                     SELECT * FROM "parents" WHERE "id" = 1
                     """)
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE "custom"."id" = 1
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -349,7 +335,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testSingleColumnSingleForeignKey() throws {
         struct Child : TableRecord, EncodableRecord {
             static let databaseTableName = "children"
@@ -358,11 +344,11 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 container["parentId"] = parentID
             }
         }
-        
+
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -373,7 +359,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 t.belongsTo("parent")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Child.belongsTo(Parent.self),
@@ -404,7 +390,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."id" = "children"."parentId") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -430,14 +415,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON "parents"."id" = "children"."parentId"
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association), """
                     SELECT * FROM "parents" WHERE "id" = 1
                     """)
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE "custom"."id" = 1
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -445,7 +428,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parentId")])),
@@ -477,7 +460,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."id" = "children"."parentId") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -503,14 +485,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON "parents"."id" = "children"."parentId"
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association), """
                     SELECT * FROM "parents" WHERE "id" = 1
                     """)
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE "custom"."id" = 1
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -518,7 +498,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parentId")], to: [Column("id")])),
@@ -550,7 +530,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."id" = "children"."parentId") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -576,14 +555,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON "parents"."id" = "children"."parentId"
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association), """
                     SELECT * FROM "parents" WHERE "id" = 1
                     """)
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE "custom"."id" = 1
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -593,7 +570,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testSingleColumnSeveralForeignKeys() throws {
         struct Child : TableRecord, EncodableRecord {
             static let databaseTableName = "children"
@@ -604,11 +581,11 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 container["parent2Id"] = parent2ID
             }
         }
-        
+
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -620,7 +597,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 t.belongsTo("parent2", inTable: "parents")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Child.belongsTo(Parent.self,
@@ -653,7 +630,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."id" = "children"."parent1Id") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -679,14 +655,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON "parents"."id" = "children"."parent1Id"
                     """)
-                
                 try assertEqualSQL(db, Child(parent1ID: 1, parent2ID: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE "id" = 1
                     """)
                 try assertEqualSQL(db, Child(parent1ID: 1, parent2ID: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE "custom"."id" = 1
                     """)
-                
                 try assertEqualSQL(db, Child(parent1ID: nil, parent2ID: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -694,7 +668,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parent1Id")], to: [Column("id")])),
@@ -726,7 +700,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."id" = "children"."parent1Id") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -752,14 +725,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON "parents"."id" = "children"."parent1Id"
                     """)
-                
                 try assertEqualSQL(db, Child(parent1ID: 1, parent2ID: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE "id" = 1
                     """)
                 try assertEqualSQL(db, Child(parent1ID: 1, parent2ID: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE "custom"."id" = 1
                     """)
-                
                 try assertEqualSQL(db, Child(parent1ID: nil, parent2ID: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -767,7 +738,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parent2Id")])),
@@ -799,7 +770,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."id" = "children"."parent2Id") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -825,14 +795,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON "parents"."id" = "children"."parent2Id"
                     """)
-                
                 try assertEqualSQL(db, Child(parent1ID: 1, parent2ID: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE "id" = 2
                     """)
                 try assertEqualSQL(db, Child(parent1ID: 1, parent2ID: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE "custom"."id" = 2
                     """)
-                
                 try assertEqualSQL(db, Child(parent1ID: nil, parent2ID: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -840,7 +808,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parent2Id")], to: [Column("id")])),
@@ -872,7 +840,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."id" = "children"."parent2Id") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -898,14 +865,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON "parents"."id" = "children"."parent2Id"
                     """)
-                
                 try assertEqualSQL(db, Child(parent1ID: 1, parent2ID: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE "id" = 2
                     """)
                 try assertEqualSQL(db, Child(parent1ID: 1, parent2ID: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE "custom"."id" = 2
                     """)
-                
                 try assertEqualSQL(db, Child(parent1ID: nil, parent2ID: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -915,7 +880,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCompoundColumnNoForeignKeyNoPrimaryKey() throws {
         struct Child : TableRecord, EncodableRecord {
             static let databaseTableName = "children"
@@ -926,11 +891,11 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 container["parentB"] = parentB
             }
         }
-        
+
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -943,7 +908,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 t.column("parentB", .integer)
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Child.belongsTo(Parent.self,
@@ -976,7 +941,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parentA") AND ("parents"."b" = "children"."parentB") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -997,28 +961,24 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parentA") AND ("parents"."b" = "children"."parentB")
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: 1, parentB: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE ("a" = 1) AND ("b" = 2)
                     """)
                 try assertEqualSQL(db, Child(parentA: 1, parentB: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE ("custom"."a" = 1) AND ("custom"."b" = 2)
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: 1, parentB: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parentA: 1, parentB: nil).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: nil, parentB: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parentA: nil, parentB: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: nil, parentB: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -1028,7 +988,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCompoundColumnNoForeignKey() throws {
         struct Child : TableRecord, EncodableRecord {
             static let databaseTableName = "children"
@@ -1039,11 +999,11 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 container["parentB"] = parentB
             }
         }
-        
+
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -1057,7 +1017,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 t.column("parentB", .integer)
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Child.belongsTo(Parent.self,
@@ -1090,7 +1050,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parentA") AND ("parents"."b" = "children"."parentB") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -1111,28 +1070,24 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parentA") AND ("parents"."b" = "children"."parentB")
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: 1, parentB: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE ("a" = 1) AND ("b" = 2)
                     """)
                 try assertEqualSQL(db, Child(parentA: 1, parentB: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE ("custom"."a" = 1) AND ("custom"."b" = 2)
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: 1, parentB: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parentA: 1, parentB: nil).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: nil, parentB: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parentA: nil, parentB: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: nil, parentB: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -1140,7 +1095,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parentA"), Column("parentB")], to: [Column("a"), Column("b")])),
@@ -1172,7 +1127,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parentA") AND ("parents"."b" = "children"."parentB") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -1193,28 +1147,24 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parentA") AND ("parents"."b" = "children"."parentB")
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: 1, parentB: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE ("a" = 1) AND ("b" = 2)
                     """)
                 try assertEqualSQL(db, Child(parentA: 1, parentB: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE ("custom"."a" = 1) AND ("custom"."b" = 2)
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: 1, parentB: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parentA: 1, parentB: nil).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: nil, parentB: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parentA: nil, parentB: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: nil, parentB: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -1224,7 +1174,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCompoundColumnSingleForeignKey() throws {
         struct Child : TableRecord, EncodableRecord {
             static let databaseTableName = "children"
@@ -1235,11 +1185,11 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 container["parentB"] = parentB
             }
         }
-        
+
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -1254,7 +1204,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 t.foreignKey(["parentA", "parentB"], references: "parents")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Child.belongsTo(Parent.self),
@@ -1285,7 +1235,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parentA") AND ("parents"."b" = "children"."parentB") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -1306,28 +1255,24 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parentA") AND ("parents"."b" = "children"."parentB")
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: 1, parentB: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE ("a" = 1) AND ("b" = 2)
                     """)
                 try assertEqualSQL(db, Child(parentA: 1, parentB: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE ("custom"."a" = 1) AND ("custom"."b" = 2)
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: 1, parentB: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parentA: 2, parentB: nil).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: nil, parentB: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parentA: nil, parentB: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: nil, parentB: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -1335,7 +1280,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parentA"), Column("parentB")])),
@@ -1367,7 +1312,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parentA") AND ("parents"."b" = "children"."parentB") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -1388,28 +1332,24 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parentA") AND ("parents"."b" = "children"."parentB")
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: 1, parentB: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE ("a" = 1) AND ("b" = 2)
                     """)
                 try assertEqualSQL(db, Child(parentA: 1, parentB: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE ("custom"."a" = 1) AND ("custom"."b" = 2)
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: 1, parentB: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parentA: 1, parentB: nil).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: nil, parentB: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parentA: nil, parentB: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: nil, parentB: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -1417,7 +1357,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parentA"), Column("parentB")], to: [Column("a"), Column("b")])),
@@ -1449,7 +1389,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parentA") AND ("parents"."b" = "children"."parentB") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -1470,28 +1409,24 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parentA") AND ("parents"."b" = "children"."parentB")
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: 1, parentB: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE ("a" = 1) AND ("b" = 2)
                     """)
                 try assertEqualSQL(db, Child(parentA: 1, parentB: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE ("custom"."a" = 1) AND ("custom"."b" = 2)
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: 1, parentB: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parentA: 1, parentB: nil).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: nil, parentB: 2).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parentA: nil, parentB: 2).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parentA: nil, parentB: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -1501,7 +1436,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCompoundColumnSeveralForeignKeys() throws {
         struct Child : TableRecord, EncodableRecord {
             static let databaseTableName = "children"
@@ -1516,11 +1451,11 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 container["parent2B"] = parent2B
             }
         }
-        
+
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -1538,7 +1473,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 t.foreignKey(["parent2A", "parent2B"], references: "parents")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Child.belongsTo(Parent.self,
@@ -1571,7 +1506,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parent1A") AND ("parents"."b" = "children"."parent1B") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -1592,28 +1526,24 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parent1A") AND ("parents"."b" = "children"."parent1B")
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: 3, parent2B: 4).request(for: association), """
                     SELECT * FROM "parents" WHERE ("a" = 1) AND ("b" = 2)
                     """)
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: 3, parent2B: 4).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE ("custom"."a" = 1) AND ("custom"."b" = 2)
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: nil, parent2A: 3, parent2B: 4).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: nil, parent2A: 3, parent2B: 4).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: nil, parent1B: 2, parent2A: 3, parent2B: 4).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parent1A: nil, parent1B: 2, parent2A: 3, parent2B: 4).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: nil, parent1B: nil, parent2A: 3, parent2B: 4).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -1621,7 +1551,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parent1A"), Column("parent1B")], to: [Column("a"), Column("b")])),
@@ -1653,7 +1583,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parent1A") AND ("parents"."b" = "children"."parent1B") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -1674,28 +1603,24 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parent1A") AND ("parents"."b" = "children"."parent1B")
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: 3, parent2B: 4).request(for: association), """
                     SELECT * FROM "parents" WHERE ("a" = 1) AND ("b" = 2)
                     """)
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: 3, parent2B: 4).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE ("custom"."a" = 1) AND ("custom"."b" = 2)
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: nil, parent2A: 3, parent2B: 4).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: nil, parent2A: 3, parent2B: 4).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: nil, parent1B: 2, parent2A: 3, parent2B: 4).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parent1A: nil, parent1B: 2, parent2A: 3, parent2B: 4).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: nil, parent1B: nil, parent2A: 3, parent2B: 4).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -1703,7 +1628,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parent2A"), Column("parent2B")])),
@@ -1735,7 +1660,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parent2A") AND ("parents"."b" = "children"."parent2B") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -1756,28 +1680,24 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parent2A") AND ("parents"."b" = "children"."parent2B")
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: 3, parent2B: 4).request(for: association), """
                     SELECT * FROM "parents" WHERE ("a" = 3) AND ("b" = 4)
                     """)
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: 3, parent2B: 4).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE ("custom"."a" = 3) AND ("custom"."b" = 4)
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: 3, parent2B: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: 3, parent2B: nil).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: nil, parent2B: 4).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: nil, parent2B: 4).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: nil, parent2B: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -1785,7 +1705,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("parent2A"), Column("parent2B")], to: [Column("a"), Column("b")])),
@@ -1817,7 +1737,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parent2A") AND ("parents"."b" = "children"."parent2B") AND ("parents"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "children".*, "parents".* \
                     FROM "children" \
@@ -1838,28 +1757,24 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "children" \
                     LEFT JOIN "parents" ON ("parents"."a" = "children"."parent2A") AND ("parents"."b" = "children"."parent2B")
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: 3, parent2B: 4).request(for: association), """
                     SELECT * FROM "parents" WHERE ("a" = 3) AND ("b" = 4)
                     """)
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: 3, parent2B: 4).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE ("custom"."a" = 3) AND ("custom"."b" = 4)
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: 3, parent2B: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: 3, parent2B: nil).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: nil, parent2B: 4).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: nil, parent2B: 4).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "parents" "custom" WHERE 0
                     """)
-                
                 try assertEqualSQL(db, Child(parent1A: 1, parent1B: 2, parent2A: nil, parent2B: nil).request(for: association), """
                     SELECT * FROM "parents" WHERE 0
                     """)
@@ -1869,16 +1784,15 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testForeignKeyDefinitionFromColumn() {
-        
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
             enum Columns {
                 static let id = Column("id")
             }
         }
-        
+
         struct Child : TableRecord {
             static let databaseTableName = "children"
             enum Columns {
@@ -1892,19 +1806,18 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
             static let parent2 = belongsTo(Parent.self, using: ForeignKeys.parent2)
         }
     }
-    
+
     func testTableBelongsToView() throws {
         try makeDatabaseQueue().write { db in
             try db.execute(sql: """
                 CREATE TABLE child (foo);
                 CREATE VIEW parent AS SELECT 1 AS bar;
                 """)
-            
+
             let child = Table("child")
             let parent = Table("parent")
             let foreignKey = ForeignKey(["foo"], to: ["bar"])
             let association = child.belongsTo(parent, using: foreignKey)
-            
             try assertEqualSQL(db, child.joining(required: association), """
                 SELECT "child".* \
                 FROM "child" \
@@ -1917,19 +1830,18 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testViewBelongsToTable() throws {
         try makeDatabaseQueue().write { db in
             try db.execute(sql: """
                 CREATE VIEW child AS SELECT 1 AS foo;
                 CREATE TABLE parent(id INTEGER PRIMARY KEY);
                 """)
-            
+
             let child = Table("child")
             let parent = Table("parent")
             let foreignKey = ForeignKey(["foo"])
             let association = child.belongsTo(parent, using: foreignKey)
-            
             try assertEqualSQL(db, child.joining(required: association), """
                 SELECT "child".* \
                 FROM "child" \
@@ -1942,19 +1854,18 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testViewBelongsToView() throws {
         try makeDatabaseQueue().write { db in
             try db.execute(sql: """
                 CREATE VIEW child AS SELECT 1 AS foo;
                 CREATE VIEW parent AS SELECT 1 AS bar;
                 """)
-            
+
             let child = Table("child")
             let parent = Table("parent")
             let foreignKey = ForeignKey(["foo"], to: ["bar"])
             let association = child.belongsTo(parent, using: foreignKey)
-            
             try assertEqualSQL(db, child.joining(required: association), """
                 SELECT "child".* \
                 FROM "child" \
@@ -1967,8 +1878,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
-    
+
     func testFetchCount() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -1985,7 +1895,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
             let _ = try request.fetchCount(db)
         }
     }
-    
+
     func testCaseInsensitivity() throws {
         struct Child : TableRecord, EncodableRecord {
             static let databaseTableName = "CHILDREN"
@@ -1994,11 +1904,11 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 container["PaReNtId"] = parentID
             }
         }
-        
+
         struct Parent : TableRecord {
             static let databaseTableName = "PARENTS"
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -2009,7 +1919,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 t.belongsTo("parent")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Child.belongsTo(Parent.self),
@@ -2040,7 +1950,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "CHILDREN" \
                     LEFT JOIN "PARENTS" ON ("PARENTS"."id" = "CHILDREN"."parentId") AND ("PARENTS"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "CHILDREN".*, "PARENTS".* \
                     FROM "CHILDREN" \
@@ -2061,14 +1970,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "CHILDREN" \
                     LEFT JOIN "PARENTS" ON "PARENTS"."id" = "CHILDREN"."parentId"
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association), """
                     SELECT * FROM "PARENTS" WHERE "id" = 1
                     """)
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "PARENTS" "custom" WHERE "custom"."id" = 1
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: nil).request(for: association), """
                     SELECT * FROM "PARENTS" WHERE 0
                     """)
@@ -2076,7 +1983,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "PARENTS" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("PARENTID")])),
@@ -2108,7 +2015,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "CHILDREN" \
                     LEFT JOIN "PARENTS" ON ("PARENTS"."id" = "CHILDREN"."parentId") AND ("PARENTS"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "CHILDREN".*, "PARENTS".* \
                     FROM "CHILDREN" \
@@ -2129,14 +2035,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "CHILDREN" \
                     LEFT JOIN "PARENTS" ON "PARENTS"."id" = "CHILDREN"."parentId"
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association), """
                     SELECT * FROM "PARENTS" WHERE "id" = 1
                     """)
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "PARENTS" "custom" WHERE "custom"."id" = 1
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: nil).request(for: association), """
                     SELECT * FROM "PARENTS" WHERE 0
                     """)
@@ -2144,7 +2048,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     SELECT "custom".* FROM "PARENTS" "custom" WHERE 0
                     """)
             }
-            
+
             for association in [
                 Child.belongsTo(Parent.self,
                                 using: ForeignKey([Column("PARENTID")], to: [Column("ID")])),
@@ -2176,7 +2080,6 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "CHILDREN" \
                     LEFT JOIN "PARENTS" ON ("PARENTS"."ID" = "CHILDREN"."PARENTID") AND ("PARENTS"."name" = 'foo')
                     """)
-                
                 try assertEqualSQL(db, Child.annotated(withRequired: association), """
                     SELECT "CHILDREN".*, "PARENTS".* \
                     FROM "CHILDREN" \
@@ -2197,14 +2100,12 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     FROM "CHILDREN" \
                     LEFT JOIN "PARENTS" ON "PARENTS"."ID" = "CHILDREN"."PARENTID"
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association), """
                     SELECT * FROM "PARENTS" WHERE "ID" = 1
                     """)
                 try assertEqualSQL(db, Child(parentID: 1).request(for: association).aliased(TableAlias(name: "custom")), """
                     SELECT "custom".* FROM "PARENTS" "custom" WHERE "custom"."ID" = 1
                     """)
-                
                 try assertEqualSQL(db, Child(parentID: nil).request(for: association), """
                     SELECT * FROM "PARENTS" WHERE 0
                     """)
@@ -2214,17 +2115,15 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func testRecordsFilteredByExistingAssociatedRecord() throws {
         struct Book: TableRecord {
             static let author = belongsTo(Author.self)
         }
-        
+
         struct Author: TableRecord {
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "author") { t in
@@ -2234,7 +2133,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 t.autoIncrementedPrimaryKey("id")
                 t.column("authorID", .integer).references("author")
             }
-            
+
             let request = Book.joining(required: Book.author)
             try assertEqualSQL(db, request, """
                 SELECT "book".* FROM "book" \
@@ -2242,19 +2141,15 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
-    
-    
+
     func testRecordsFilteredByNonExistingAssociatedRecord() throws {
         struct Book: TableRecord {
             static let author = belongsTo(Author.self)
         }
-        
+
         struct Author: TableRecord { }
-        
+
         do {
-            
-            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
                 try db.create(table: "author") { t in
@@ -2264,7 +2159,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     t.autoIncrementedPrimaryKey("id")
                     t.column("authorID", .integer).references("author")
                 }
-                
+
                 let authorAlias = TableAlias()
                 let request = Book
                     .joining(optional: Book.author.aliased(authorAlias))
@@ -2276,10 +2171,8 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     """)
             }
         }
-        
+
         do {
-            
-            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
                 try db.create(table: "author") { t in
@@ -2289,7 +2182,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     t.autoIncrementedPrimaryKey("id")
                     t.column("authorID", .text).references("author")
                 }
-                
+
                 let authorAlias = TableAlias()
                 let request = Book
                     .joining(optional: Book.author.aliased(authorAlias))
@@ -2301,10 +2194,8 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     """)
             }
         }
-        
+
         do {
-            
-            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
                 try db.create(table: "author", options: [.withoutRowID]) { t in
@@ -2318,7 +2209,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     t.column("authorB", .text)
                     t.foreignKey(["authorA", "authorB"], references: "author")
                 }
-                
+
                 let authorAlias = TableAlias()
                 let request = Book
                     .joining(optional: Book.author.aliased(authorAlias))
@@ -2330,9 +2221,8 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     """)
             }
         }
-        
+
         do {
-            
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
                 try db.create(table: "author") { t in
@@ -2346,7 +2236,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 try db.execute(sql: """
                     CREATE VIEW authorView AS SELECT * FROM author
                     """)
-                
+
                 let association = Book.belongsTo(Table("authorView"), using: ForeignKey(["authorId"], to: ["id"]))
                 let authorAlias = TableAlias()
                 let request = Book
@@ -2359,10 +2249,8 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                     """)
             }
         }
-        
+
         do {
-            
-            
             struct SchemaSource: DatabaseSchemaSource {
                 func columnsForPrimaryKey(_ db: Database, inView view: DatabaseObjectID) throws -> [String]? {
                     ["id"]
@@ -2382,7 +2270,7 @@ class AssociationBelongsToSQLTests: GRDBTestCase {
                 try db.execute(sql: """
                     CREATE VIEW authorView AS SELECT * FROM author
                     """)
-                
+
                 let association = Book.belongsTo(Table("authorView"), using: ForeignKey(["authorId"], to: ["id"]))
                 let authorAlias = TableAlias()
                 let request = Book

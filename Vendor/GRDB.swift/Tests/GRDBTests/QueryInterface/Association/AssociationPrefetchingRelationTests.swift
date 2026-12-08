@@ -60,13 +60,13 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
             XCTAssertEqual(key.name(singular: false), "players")
         }
     }
-    
+
     func testOneStep() {
         let cardinalities: [SQLAssociationCardinality] = [
             .toOne,
             .toMany,
         ]
-        
+
         let keys: [SQLAssociationKey] = [
             .inflected("player"),
             .fixedSingular("player"),
@@ -75,18 +75,17 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
             .fixedPlural("players"),
             .fixed("player"),
         ]
-        
+
         for cardinality in cardinalities {
             for key in keys {
-                
                 let relation = SQLRelation.all(fromTable: "ignored")
-                
+
                 let association = _SQLAssociation(
                     key: key,
                     condition: .none,
                     relation: .all(fromTable: "ignored"),
                     cardinality: cardinality)
-                
+
                 for relation in [
                     relation._joining(optional: association),
                     relation._including(optional: association),
@@ -129,7 +128,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
                         XCTAssertEqual(relation.children[1].value.kind, .all)
                     }
                 }
-                
+
                 for relation in [
                     relation._joining(required: association),
                     relation._including(required: association),
@@ -172,7 +171,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
                         XCTAssertEqual(relation.children[1].value.kind, .all)
                     }
                 }
-                
+
                 do {
                     let relation = relation._including(all: association)
                     do {
@@ -222,13 +221,13 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testTwoSteps() {
         let cardinalities: [SQLAssociationCardinality] = [
             .toOne,
             .toMany,
         ]
-        
+
         let keys1: [SQLAssociationKey] = [
             .inflected("player"),
             .fixedSingular("player"),
@@ -237,7 +236,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
             .fixedPlural("players"),
             .fixed("player"),
         ]
-        
+
         let keys2: [SQLAssociationKey] = [
             .inflected("award"),
             .fixedSingular("award"),
@@ -246,27 +245,27 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
             .fixedPlural("awards"),
             .fixed("award"),
         ]
-        
+
         for cardinality1 in cardinalities {
             for key1 in keys1 {
                 for cardinality2 in cardinalities {
                     for key2 in keys2 {
                         let relation = SQLRelation.all(fromTable: "ignored")
-                        
+
                         let association1 = _SQLAssociation(
                             key: key1,
                             condition: .none,
                             relation: .all(fromTable: "ignored"),
                             cardinality: cardinality1)
-                        
+
                         let association2 = _SQLAssociation(
                             key: key2,
                             condition: .none,
                             relation: .all(fromTable: "ignored"),
                             cardinality: cardinality2)
-                        
+
                         let association = association2.through(association1)
-                        
+
                         for relation in [
                             relation._joining(optional: association),
                             relation._including(optional: association),
@@ -382,7 +381,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
                                 }
                             }
                         }
-                        
+
                         for relation in [
                             relation._joining(required: association),
                             relation._including(required: association),
@@ -498,7 +497,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
                                 }
                             }
                         }
-                        
+
                         do {
                             let relation = relation._including(all: association)
                             do {
@@ -509,8 +508,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
                                 XCTAssertEqual(relation.children[0].value.relation.children[0].key, key2.name(singular: false))
                                 XCTAssertEqual(relation.children[0].value.relation.children[0].value.kind, .all)
                             }
-                            
-                            
+
                             if !cardinality1.isSingular && key1.name(singular: true) != key1.name(singular: false) {
                                 let relation = relation._joining(optional: association1)
                                 XCTAssertEqual(relation.children.count, 2)
@@ -529,13 +527,13 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testThreeSteps() {
         let cardinalities: [SQLAssociationCardinality] = [
             .toOne,
             .toMany,
         ]
-        
+
         let keys1: [SQLAssociationKey] = [
             .inflected("player"),
             .fixedSingular("player"),
@@ -544,7 +542,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
             .fixedPlural("players"),
             .fixed("player"),
         ]
-        
+
         let keys2: [SQLAssociationKey] = [
             .inflected("award"),
             .fixedSingular("award"),
@@ -553,7 +551,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
             .fixedPlural("awards"),
             .fixed("award"),
         ]
-        
+
         let keys3: [SQLAssociationKey] = [
             .inflected("sponsor"),
             .fixedSingular("sponsor"),
@@ -562,7 +560,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
             .fixedPlural("sponsors"),
             .fixed("sponsor"),
         ]
-        
+
         for cardinality1 in cardinalities {
             for key1 in keys1 {
                 for cardinality2 in cardinalities {
@@ -570,30 +568,29 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
                         for cardinality3 in cardinalities {
                             for key3 in keys3 {
                                 let relation = SQLRelation.all(fromTable: "ignored")
-                                
+
                                 let association1 = _SQLAssociation(
                                     key: key1,
                                     condition: .none,
                                     relation: .all(fromTable: "ignored"),
                                     cardinality: cardinality1)
-                                
+
                                 let association2 = _SQLAssociation(
                                     key: key2,
                                     condition: .none,
                                     relation: .all(fromTable: "ignored"),
                                     cardinality: cardinality2)
-                                
+
                                 let association3 = _SQLAssociation(
                                     key: key3,
                                     condition: .none,
                                     relation: .all(fromTable: "ignored"),
                                     cardinality: cardinality3)
-                                
+
                                 for association in [
                                     association3.through(association2.through(association1)),
                                     association3.through(association2).through(association1),
                                 ] {
-                                    
                                     for relation in [
                                         relation._joining(optional: association),
                                         relation._including(optional: association),
@@ -622,7 +619,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
                                             XCTAssertEqual(relation.children[0].value.relation.children[0].value.relation.children[0].value.kind, .oneOptional)
                                         }
                                     }
-                                    
+
                                     for relation in [
                                         relation._joining(required: association),
                                         relation._including(required: association),
@@ -651,7 +648,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
                                             XCTAssertEqual(relation.children[0].value.relation.children[0].value.relation.children[0].value.kind, .oneRequired)
                                         }
                                     }
-                                    
+
                                     do {
                                         let relation = relation._including(all: association)
                                         do {
@@ -665,7 +662,6 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
                                             XCTAssertEqual(relation.children[0].value.relation.children[0].value.relation.children[0].key, key3.name(singular: false))
                                             XCTAssertEqual(relation.children[0].value.relation.children[0].value.relation.children[0].value.kind, .all)
                                         }
-                                        
                                         if !cardinality1.isSingular && key1.name(singular: true) != key1.name(singular: false) {
                                             let relation = relation._joining(optional: association1)
                                             XCTAssertEqual(relation.children.count, 2)
@@ -690,8 +686,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
             }
         }
     }
-    
-    
+
     func testIssue1315() throws {
         struct A: TableRecord {
             static let b = belongsTo(B.self)
@@ -708,7 +703,7 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
             static let fs = hasMany(F.self)
         }
         struct F: TableRecord { }
-        
+
         try DatabaseQueue().write { db in
             try db.execute(sql: """
                 CREATE TABLE b (id INTEGER PRIMARY KEY);
@@ -718,13 +713,13 @@ class AssociationPrefetchingRelationTests: GRDBTestCase {
                 CREATE TABLE e (id INTEGER PRIMARY KEY, bId INTEGER REFERENCES b(id));
                 CREATE TABLE f (id INTEGER PRIMARY KEY, eId INTEGER REFERENCES e(id));
                 """)
-            
+
             let region = try A
                 .including(required: A.b
                     .including(optional: B.c.including(all: C.ds))
                     .including(optional: B.e.including(all: E.fs)))
                 .databaseRegion(db)
-            
+
             XCTAssertTrue(region.isModified(byEventsOfKind: .insert(tableName: "a")))
             XCTAssertTrue(region.isModified(byEventsOfKind: .insert(tableName: "b")))
             XCTAssertTrue(region.isModified(byEventsOfKind: .insert(tableName: "c")))

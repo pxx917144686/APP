@@ -3,11 +3,11 @@ import GRDB
 
 private final class TestStream: TextOutputStream {
     var output: String
-    
+
     init() {
         output = ""
     }
-    
+
     func write(_ string: String) {
         output.append(string)
     }
@@ -17,7 +17,7 @@ private struct Player: Codable, MutablePersistableRecord {
     var id: Int64?
     var name: String
     var teamId: String?
-    
+
     mutating func didInsert(_ inserted: InsertionSuccess) {
         id = inserted.rowID
     }
@@ -32,7 +32,6 @@ private struct Team: Codable, PersistableRecord {
 final class DatabaseReaderDumpTests: GRDBTestCase {
     func test_dumpSQL() throws {
         do {
-            
             let stream = TestStream()
             try makeDatabaseQueue().dumpSQL(
                 """
@@ -53,7 +52,6 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 """)
         }
         do {
-            
             let stream = TestStream()
             try makeDatabaseQueue().dumpSQL(
                 """
@@ -76,10 +74,9 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_dumpRequest() throws {
         do {
-            
             let stream = TestStream()
             try makeRugbyDatabase().dumpRequest(Player.orderByPrimaryKey(), to: stream)
             XCTAssertEqual(stream.output, """
@@ -90,7 +87,6 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 """)
         }
         do {
-            
             let stream = TestStream()
             try makeRugbyDatabase().dumpRequest(Player.orderByPrimaryKey(), format: .json(), to: stream)
             XCTAssertEqual(stream.output, """
@@ -101,10 +97,9 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_dumpTables() throws {
         do {
-            
             let stream = TestStream()
             try makeRugbyDatabase().dumpTables(["player", "team"], to: stream)
             XCTAssertEqual(stream.output, """
@@ -120,7 +115,6 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 """)
         }
         do {
-            
             let stream = TestStream()
             try makeRugbyDatabase().dumpTables(["team", "player"], format: .json(), to: stream)
             XCTAssertEqual(stream.output, """
@@ -136,10 +130,9 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func test_dumpContent() throws {
         do {
-            
             let stream = TestStream()
             try makeRugbyDatabase().dumpContent(to: stream)
             XCTAssertEqual(stream.output, """
@@ -160,7 +153,6 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 """)
         }
         do {
-            
             let stream = TestStream()
             try makeRugbyDatabase().dumpContent(format: .json(), to: stream)
             XCTAssertEqual(stream.output, """
@@ -181,7 +173,7 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     private func makeRugbyDatabase() throws -> DatabaseQueue {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -190,19 +182,19 @@ final class DatabaseReaderDumpTests: GRDBTestCase {
                 t.column("name", .text).notNull()
                 t.column("color", .text).notNull()
             }
-            
+
             try db.create(table: "player") { t in
                 t.autoIncrementedPrimaryKey("id")
                 t.belongsTo("team")
                 t.column("name", .text).notNull()
             }
-            
+
             let england = Team(id: "ENG", name: "England Rugby", color: "white")
             let france = Team(id: "FRA", name: "XV de France", color: "blue")
-            
+
             try england.insert(db)
             try france.insert(db)
-            
+
             _ = try Player(name: "Antoine Dupond", teamId: france.id).inserted(db)
             _ = try Player(name: "Owen Farrell", teamId: england.id).inserted(db)
             _ = try Player(name: "Gwendal Roué", teamId: nil).inserted(db)

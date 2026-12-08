@@ -1,7 +1,6 @@
 import Foundation
 
 public enum TFProducts {
-
     public struct Product {
         public let buildID: String
         public let ipa: URL

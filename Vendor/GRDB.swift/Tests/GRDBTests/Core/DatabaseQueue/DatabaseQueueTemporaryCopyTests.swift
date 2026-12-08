@@ -3,11 +3,11 @@ import GRDB
 
 private final class TestStream: TextOutputStream {
     var output: String
-    
+
     init() {
         output = ""
     }
-    
+
     func write(_ string: String) {
         output.append(string)
     }
@@ -27,14 +27,13 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
         }
         return dbQueue
     }
-    
+
     func test_temporaryCopy() throws {
         let source = try makeSourceDatabase()
         let dbQueue = try DatabaseQueue.temporaryCopy(
             fromPath: source.path,
             configuration: dbConfiguration)
-        
-        
+
         let stream = TestStream()
         try dbQueue.dumpContent(format: .quote(), to: stream)
         XCTAssertEqual(stream.output, """
@@ -47,14 +46,13 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
             
             """)
     }
-    
+
     func test_temporaryCopy_write() throws {
         let source = try makeSourceDatabase()
         let dbQueue = try DatabaseQueue.temporaryCopy(
             fromPath: source.path,
             configuration: dbConfiguration)
-        
-        
+
         try dbQueue.write { db in
             try db.execute(sql: "INSERT INTO player VALUES (NULL, 'Craig', 200)")
         }
@@ -71,14 +69,13 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
             
             """)
     }
-    
+
     func test_temporaryCopy_readOnly() throws {
         let source = try makeSourceDatabase()
         var config = dbConfiguration!
         config.readonly = true
         let dbQueue = try DatabaseQueue.temporaryCopy(fromPath: source.path, configuration: config)
-        
-        
+
         XCTAssertThrowsError(try dbQueue.write { try $0.execute(sql: "DROP TABLE player") }) { error in
             guard let dbError = error as? DatabaseError else {
                 XCTFail("Expected DatabaseError")
@@ -86,8 +83,7 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
             }
             XCTAssertEqual(dbError.message, "attempt to write a readonly database")
         }
-        
-        
+
         try dbQueue.read { _ in }
         XCTAssertThrowsError(try dbQueue.write { try $0.execute(sql: "DROP TABLE player") }) { error in
             guard let dbError = error as? DatabaseError else {
@@ -96,8 +92,7 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
             }
             XCTAssertEqual(dbError.message, "attempt to write a readonly database")
         }
-        
-        
+
         let stream = TestStream()
         try dbQueue.dumpContent(format: .quote(), to: stream)
         XCTAssertEqual(stream.output, """
@@ -110,20 +105,18 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
             
             """)
     }
-    
+
     func test_migrations_are_testable() throws {
-        
         var migrator = DatabaseMigrator()
         migrator.registerMigration("v1") { try $0.create(table: "team") { $0.autoIncrementedPrimaryKey("id") } }
         migrator.registerMigration("v2") { try $0.create(table: "match") { $0.autoIncrementedPrimaryKey("id") } }
         migrator.registerMigration("v3") { try $0.drop(table: "match") }
-        
-        
+
         let source = try makeSourceDatabase()
         let dbQueue = try DatabaseQueue.temporaryCopy(
             fromPath: source.path,
             configuration: dbConfiguration)
-        
+
         try migrator.migrate(dbQueue, upTo: "v2")
         do {
             let stream = TestStream()
@@ -144,7 +137,7 @@ final class DatabaseQueueTemporaryCopyTests: GRDBTestCase {
                 
                 """)
         }
-        
+
         try migrator.migrate(dbQueue, upTo: "v3")
         do {
             let stream = TestStream()

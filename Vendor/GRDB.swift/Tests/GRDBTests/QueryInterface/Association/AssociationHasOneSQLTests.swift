@@ -1,14 +1,12 @@
 import XCTest
 import GRDB
 
-
 class AssociationHasOneSQLTests: GRDBTestCase {
-    
     func testSingleColumnNoForeignKeyNoPrimaryKey() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             func encode(to container: inout PersistenceContainer) {
@@ -16,7 +14,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 container["rowid"] = 2
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -26,7 +24,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 t.column("parentId", .integer)
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasOne(Child.self,
@@ -56,7 +54,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE \"parentId\" = 2")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parentId")], to: [Column("id")])),
@@ -87,19 +85,19 @@ class AssociationHasOneSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testSingleColumnNoForeignKey() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             func encode(to container: inout PersistenceContainer) {
                 container["id"] = 1
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -109,7 +107,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 t.column("parentId", .integer)
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasOne(Child.self,
@@ -139,7 +137,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE \"parentId\" = 1")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parentId")], to: [Column("id")])),
@@ -170,19 +168,19 @@ class AssociationHasOneSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testSingleColumnSingleForeignKey() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             func encode(to container: inout PersistenceContainer) {
                 container["id"] = 1
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -192,7 +190,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 t.belongsTo("parent")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasOne(Child.self),
@@ -220,7 +218,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE \"parentId\" = 1")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parentId")])),
@@ -249,7 +247,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE \"parentId\" = 1")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parentId")], to: [Column("id")])),
@@ -280,19 +278,19 @@ class AssociationHasOneSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testSingleColumnSeveralForeignKeys() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             func encode(to container: inout PersistenceContainer) {
                 container["id"] = 1
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -303,7 +301,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 t.belongsTo("parent2", inTable: "parents")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasOne(Child.self,
@@ -333,7 +331,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE \"parent1Id\" = 1")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parent1Id")], to: [Column("id")])),
@@ -362,7 +360,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE \"parent1Id\" = 1")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parent2Id")])),
@@ -391,7 +389,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE \"parent2Id\" = 1")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parent2Id")], to: [Column("id")])),
@@ -422,12 +420,12 @@ class AssociationHasOneSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCompoundColumnNoForeignKeyNoPrimaryKey() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             func encode(to container: inout PersistenceContainer) {
@@ -435,7 +433,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 container["b"] = 2
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -447,7 +445,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 t.column("parentB", .integer)
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasOne(Child.self,
@@ -479,12 +477,12 @@ class AssociationHasOneSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCompoundColumnNoForeignKey() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             func encode(to container: inout PersistenceContainer) {
@@ -492,7 +490,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 container["b"] = 2
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -505,7 +503,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 t.column("parentB", .integer)
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasOne(Child.self,
@@ -535,7 +533,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE (\"parentA\" = 1) AND (\"parentB\" = 2)")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parentA"), Column("parentB")], to: [Column("a"), Column("b")])),
@@ -566,12 +564,12 @@ class AssociationHasOneSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCompoundColumnSingleForeignKey() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             func encode(to container: inout PersistenceContainer) {
@@ -579,7 +577,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 container["b"] = 2
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -593,7 +591,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 t.foreignKey(["parentA", "parentB"], references: "parents")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasOne(Child.self),
@@ -621,7 +619,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE (\"parentA\" = 1) AND (\"parentB\" = 2)")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parentA"), Column("parentB")])),
@@ -650,7 +648,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE (\"parentA\" = 1) AND (\"parentB\" = 2)")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parentA"), Column("parentB")], to: [Column("a"), Column("b")])),
@@ -681,12 +679,12 @@ class AssociationHasOneSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCompoundColumnSeveralForeignKeys() throws {
         struct Child : TableRecord {
             static let databaseTableName = "children"
         }
-        
+
         struct Parent : TableRecord, EncodableRecord {
             static let databaseTableName = "parents"
             func encode(to container: inout PersistenceContainer) {
@@ -694,7 +692,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 container["b"] = 2
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parents") { t in
@@ -711,7 +709,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                 t.foreignKey(["parent2A", "parent2B"], references: "parents")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             for association in [
                 Parent.hasOne(Child.self,
@@ -741,7 +739,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE (\"parent1A\" = 1) AND (\"parent1B\" = 2)")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parent1A"), Column("parent1B")], to: [Column("a"), Column("b")])),
@@ -770,7 +768,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE (\"parent1A\" = 1) AND (\"parent1B\" = 2)")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parent2A"), Column("parent2B")])),
@@ -799,7 +797,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
                     """)
                 try assertEqualSQL(db, Parent().request(for: association), "SELECT * FROM \"children\" WHERE (\"parent2A\" = 1) AND (\"parent2B\" = 2)")
             }
-            
+
             for association in [
                 Parent.hasOne(Child.self,
                               using: ForeignKey([Column("parent2A"), Column("parent2B")], to: [Column("a"), Column("b")])),
@@ -830,9 +828,8 @@ class AssociationHasOneSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testForeignKeyDefinitionFromColumn() {
-        
         struct Parent : TableRecord {
             static let databaseTableName = "parents"
             enum Columns {
@@ -841,7 +838,7 @@ class AssociationHasOneSQLTests: GRDBTestCase {
             static let child1 = hasOne(Child.self, using: Child.ForeignKeys.parent1)
             static let child2 = hasOne(Child.self, using: Child.ForeignKeys.parent2)
         }
-        
+
         struct Child : TableRecord {
             static let databaseTableName = "children"
             enum Columns {

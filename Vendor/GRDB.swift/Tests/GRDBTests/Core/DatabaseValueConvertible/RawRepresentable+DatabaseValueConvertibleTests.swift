@@ -39,7 +39,6 @@ private struct FastWrapper<RawValue>: RawRepresentable {
     var rawValue: RawValue
 }
 
-
 extension Color32 : DatabaseValueConvertible { }
 extension Color64 : DatabaseValueConvertible { }
 extension Color : DatabaseValueConvertible { }
@@ -59,7 +58,6 @@ extension FastWrapper: DatabaseValueConvertible where RawValue: DatabaseValueCon
 extension FastWrapper: StatementColumnConvertible where RawValue: StatementColumnConvertible { }
 
 class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("createPersons") { db in
@@ -67,18 +65,18 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
         }
         try migrator.migrate(dbWriter)
     }
-    
+
     func testColor32() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
-            
+
             do {
                 for color in [Color32.red, Color32.white, Color32.rose] {
                     try db.execute(sql: "INSERT INTO wines (color) VALUES (?)", arguments: [color])
                 }
                 try db.execute(sql: "INSERT INTO wines (color) VALUES (NULL)")
             }
-            
+
             do {
                 let rows = try Row.fetchAll(db, sql: "SELECT color FROM wines ORDER BY color")
                 let colors = rows.map { $0[0] as Color32? }
@@ -87,7 +85,7 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(colors[2]!, Color32.white)
                 XCTAssertEqual(colors[3]!, Color32.rose)
             }
-            
+
             do {
                 let colors = try Optional<Color32>.fetchAll(db, sql: "SELECT color FROM wines ORDER BY color")
                 XCTAssertTrue(colors[0] == nil)
@@ -95,22 +93,22 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(colors[2]!, Color32.white)
                 XCTAssertEqual(colors[3]!, Color32.rose)
             }
-            
+
             return .rollback
         }
     }
-    
+
     func testColor64() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
-            
+
             do {
                 for color in [Color64.red, Color64.white, Color64.rose] {
                     try db.execute(sql: "INSERT INTO wines (color) VALUES (?)", arguments: [color])
                 }
                 try db.execute(sql: "INSERT INTO wines (color) VALUES (NULL)")
             }
-            
+
             do {
                 let rows = try Row.fetchAll(db, sql: "SELECT color FROM wines ORDER BY color")
                 let colors = rows.map { $0[0] as Color64? }
@@ -119,7 +117,7 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(colors[2]!, Color64.white)
                 XCTAssertEqual(colors[3]!, Color64.rose)
             }
-            
+
             do {
                 let colors = try Optional<Color64>.fetchAll(db, sql: "SELECT color FROM wines ORDER BY color")
                 XCTAssertTrue(colors[0] == nil)
@@ -127,22 +125,22 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(colors[2]!, Color64.white)
                 XCTAssertEqual(colors[3]!, Color64.rose)
             }
-            
+
             return .rollback
         }
     }
-    
+
     func testColor() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
-            
+
             do {
                 for color in [Color.red, Color.white, Color.rose] {
                     try db.execute(sql: "INSERT INTO wines (color) VALUES (?)", arguments: [color])
                 }
                 try db.execute(sql: "INSERT INTO wines (color) VALUES (NULL)")
             }
-            
+
             do {
                 let rows = try Row.fetchAll(db, sql: "SELECT color FROM wines ORDER BY color")
                 let colors = rows.map { $0[0] as Color? }
@@ -151,7 +149,7 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(colors[2]!, Color.white)
                 XCTAssertEqual(colors[3]!, Color.rose)
             }
-            
+
             do {
                 let colors = try Optional<Color>.fetchAll(db, sql: "SELECT color FROM wines ORDER BY color")
                 XCTAssertTrue(colors[0] == nil)
@@ -159,22 +157,22 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(colors[2]!, Color.white)
                 XCTAssertEqual(colors[3]!, Color.rose)
             }
-            
+
             return .rollback
         }
     }
-    
+
     func testGrape() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
-            
+
             do {
                 for grape in [Grape.chardonnay, Grape.merlot, Grape.riesling] {
                     try db.execute(sql: "INSERT INTO wines (grape) VALUES (?)", arguments: [grape])
                 }
                 try db.execute(sql: "INSERT INTO wines (grape) VALUES (NULL)")
             }
-            
+
             do {
                 let rows = try Row.fetchAll(db, sql: "SELECT grape FROM wines ORDER BY grape")
                 let grapes = rows.map { $0[0] as Grape? }
@@ -183,7 +181,7 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(grapes[2]!, Grape.merlot)
                 XCTAssertEqual(grapes[3]!, Grape.riesling)
             }
-            
+
             do {
                 let grapes = try Optional<Grape>.fetchAll(db, sql: "SELECT grape FROM wines ORDER BY grape")
                 XCTAssertTrue(grapes[0] == nil)
@@ -191,22 +189,22 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(grapes[2]!, Grape.merlot)
                 XCTAssertEqual(grapes[3]!, Grape.riesling)
             }
-            
+
             return .rollback
         }
     }
-    
+
     func testFastGrape() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
-            
+
             do {
                 for grape in [FastGrape.chardonnay, FastGrape.merlot, FastGrape.riesling] {
                     try db.execute(sql: "INSERT INTO wines (grape) VALUES (?)", arguments: [grape])
                 }
                 try db.execute(sql: "INSERT INTO wines (grape) VALUES (NULL)")
             }
-            
+
             do {
                 let rows = try Row.fetchAll(db, sql: "SELECT grape FROM wines ORDER BY grape")
                 let grapes = rows.map { $0[0] as FastGrape? }
@@ -215,7 +213,7 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(grapes[2]!, FastGrape.merlot)
                 XCTAssertEqual(grapes[3]!, FastGrape.riesling)
             }
-            
+
             do {
                 let grapes = try Optional<FastGrape>.fetchAll(db, sql: "SELECT grape FROM wines ORDER BY grape")
                 XCTAssertTrue(grapes[0] == nil)
@@ -223,22 +221,22 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(grapes[2]!, FastGrape.merlot)
                 XCTAssertEqual(grapes[3]!, FastGrape.riesling)
             }
-            
+
             return .rollback
         }
     }
-    
+
     func testWrapper() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
-            
+
             do {
                 for color in [Wrapper(rawValue: 0), Wrapper(rawValue: 1), Wrapper(rawValue: 2)] {
                     try db.execute(sql: "INSERT INTO wines (color) VALUES (?)", arguments: [color])
                 }
                 try db.execute(sql: "INSERT INTO wines (color) VALUES (NULL)")
             }
-            
+
             do {
                 let rows = try Row.fetchAll(db, sql: "SELECT color FROM wines ORDER BY color")
                 let values = rows.map { $0[0] as Wrapper<Int>? }
@@ -247,7 +245,7 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(values[2]!.rawValue, 1)
                 XCTAssertEqual(values[3]!.rawValue, 2)
             }
-            
+
             do {
                 let values = try Optional<Wrapper<Int>>.fetchAll(db, sql: "SELECT color FROM wines ORDER BY color")
                 XCTAssertTrue(values[0] == nil)
@@ -255,22 +253,22 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(values[2]!.rawValue, 1)
                 XCTAssertEqual(values[3]!.rawValue, 2)
             }
-            
+
             return .rollback
         }
     }
-    
+
     func testFastWrapper() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inTransaction { db in
-            
+
             do {
                 for color in [FastWrapper(rawValue: 0), FastWrapper(rawValue: 1), FastWrapper(rawValue: 2)] {
                     try db.execute(sql: "INSERT INTO wines (color) VALUES (?)", arguments: [color])
                 }
                 try db.execute(sql: "INSERT INTO wines (color) VALUES (NULL)")
             }
-            
+
             do {
                 let rows = try Row.fetchAll(db, sql: "SELECT color FROM wines ORDER BY color")
                 let values = rows.map { $0[0] as FastWrapper<Int>? }
@@ -279,7 +277,7 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(values[2]!.rawValue, 1)
                 XCTAssertEqual(values[3]!.rawValue, 2)
             }
-            
+
             do {
                 let values = try Optional<FastWrapper<Int>>.fetchAll(db, sql: "SELECT color FROM wines ORDER BY color")
                 XCTAssertTrue(values[0] == nil)
@@ -287,7 +285,7 @@ class RawRepresentableDatabaseValueConvertibleTests: GRDBTestCase {
                 XCTAssertEqual(values[2]!.rawValue, 1)
                 XCTAssertEqual(values[3]!.rawValue, 2)
             }
-            
+
             return .rollback
         }
     }

@@ -4,7 +4,6 @@ import GRDB
 private struct TestError : Error { }
 
 class PrefixCursorTests: GRDBTestCase {
-    
     func testPrefixCursorFromCursor() throws {
         do {
             let base = AnyCursor([1, 2, 3, 4, 5])
@@ -32,7 +31,7 @@ class PrefixCursorTests: GRDBTestCase {
             XCTAssertTrue(try cursor.next() == nil) 
         }
     }
-    
+
     func testPrefixCursorFromThrowingCursor() throws {
         var i = 1
         let base: AnyCursor<Int> = AnyCursor {
@@ -40,7 +39,7 @@ class PrefixCursorTests: GRDBTestCase {
             defer { i += 1 }
             return i
         }
-        
+
         let cursor = base.prefix(3)
         try XCTAssertEqual(cursor.next()!, 1)
         try XCTAssertEqual(cursor.next()!, 2)
@@ -52,7 +51,7 @@ class PrefixCursorTests: GRDBTestCase {
             XCTFail()
         }
     }
-    
+
     func testPrefixCursorChain() throws {
         let base = AnyCursor([1, 2, 3, 4, 5])
         let cursor = base.prefix(2).prefix(1)

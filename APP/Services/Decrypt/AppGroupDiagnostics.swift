@@ -2,7 +2,6 @@ import Foundation
 import MachOKit
 
 enum AppGroupDiagnostics {
-
     struct Report {
         let bundleIdentifier: String
         let applicationIdentifier: String?

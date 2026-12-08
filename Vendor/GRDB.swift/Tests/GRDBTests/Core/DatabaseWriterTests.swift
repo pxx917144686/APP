@@ -4,7 +4,6 @@ import GRDB
 @TaskLocal private var localUUID = UUID()
 
 class DatabaseWriterTests : GRDBTestCase {
-    
     func testDatabaseQueueUnsafeReentrantWrite() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.unsafeReentrantWrite { db1 in
@@ -13,7 +12,7 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             try dbQueue.unsafeReentrantWrite { db2 in
                 try db2.execute(sql: "INSERT INTO table1 (id) VALUES (NULL)")
-                
+
                 try dbQueue.unsafeReentrantWrite { db3 in
                     try XCTAssertEqual(Int.fetchOne(db3, sql: "SELECT * FROM table1"), 1)
                     XCTAssertTrue(db1 === db2)
@@ -22,7 +21,7 @@ class DatabaseWriterTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testDatabasePoolUnsafeReentrantWrite() throws {
         let dbPool = try makeDatabasePool()
         try dbPool.unsafeReentrantWrite { db1 in
@@ -31,7 +30,7 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             try dbPool.unsafeReentrantWrite { db2 in
                 try db2.execute(sql: "INSERT INTO table1 (id) VALUES (NULL)")
-                
+
                 try dbPool.unsafeReentrantWrite { db3 in
                     try XCTAssertEqual(Int.fetchOne(db3, sql: "SELECT * FROM table1"), 1)
                     XCTAssertTrue(db1 === db2)
@@ -40,13 +39,12 @@ class DatabaseWriterTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testAsyncWriteWithoutTransactionSuccess() throws {
         func test(_ dbWriter: some DatabaseWriter) throws {
             let expectation = self.expectation(description: "updates")
             let semaphore = DispatchSemaphore(value: 0)
             dbWriter.asyncWriteWithoutTransaction { db in
-                
                 semaphore.wait()
                 do {
                     try db.execute(sql: "CREATE TABLE testAsyncWriteWithoutTransaction (a)")
@@ -61,17 +59,16 @@ class DatabaseWriterTests : GRDBTestCase {
             let tableExists = try dbWriter.read { try $0.tableExists("testAsyncWriteWithoutTransaction") }
             XCTAssertTrue(tableExists)
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
     }
-    
+
     func testAsyncWriteWithoutTransactionError() throws {
         func test(_ dbWriter: some DatabaseWriter) throws {
             let expectation = self.expectation(description: "updates")
             let semaphore = DispatchSemaphore(value: 0)
             dbWriter.asyncWriteWithoutTransaction { db in
-                
                 semaphore.wait()
                 do {
                     try db.execute(sql: "This is not SQL")
@@ -86,17 +83,16 @@ class DatabaseWriterTests : GRDBTestCase {
             semaphore.signal()
             waitForExpectations(timeout: 2, handler: nil)
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
     }
-    
+
     func testAsyncWriteSuccess() throws {
         func test(_ dbWriter: some DatabaseWriter) throws {
             let expectation = self.expectation(description: "updates")
             let semaphore = DispatchSemaphore(value: 0)
             dbWriter.asyncWrite({ db in
-                
                 semaphore.wait()
                 try db.execute(sql: "CREATE TABLE testAsyncWrite (a)")
             }, completion: { db, result in
@@ -110,22 +106,21 @@ class DatabaseWriterTests : GRDBTestCase {
                 expectation.fulfill()
             })
             semaphore.signal()
-            
+
             waitForExpectations(timeout: 2, handler: nil)
             let tableExists = try dbWriter.read { try $0.tableExists("testAsyncWrite") }
             XCTAssertTrue(tableExists)
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
     }
-    
+
     func testAsyncWriteError() throws {
         func test(_ dbWriter: some DatabaseWriter) throws {
             let expectation = self.expectation(description: "updates")
             let semaphore = DispatchSemaphore(value: 0)
             dbWriter.asyncWrite({ db in
-                
                 semaphore.wait()
                 try db.execute(sql: "This is not SQL")
             }, completion: { db, result in
@@ -145,17 +140,16 @@ class DatabaseWriterTests : GRDBTestCase {
             semaphore.signal()
             waitForExpectations(timeout: 2, handler: nil)
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
     }
-    
+
     func testAnyDatabaseWriter() throws {
-        
         let dbQueue = try DatabaseQueue()
         let _: any DatabaseWriter = AnyDatabaseWriter(dbQueue)
     }
-    
+
     func testEraseAndVacuum() throws {
         try testEraseAndVacuum(writer: makeDatabaseQueue())
         try testEraseAndVacuum(writer: makeDatabasePool())
@@ -164,8 +158,6 @@ class DatabaseWriterTests : GRDBTestCase {
     private func testEraseAndVacuum(writer: some DatabaseWriter) throws {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("init") { db in
-            
-            
             try db.execute(sql: """
                 CREATE TABLE t1 (id INTEGER PRIMARY KEY AUTOINCREMENT, b UNIQUE, c REFERENCES t2(id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED);
                 CREATE TABLE t2 (id INTEGER PRIMARY KEY AUTOINCREMENT, b UNIQUE, c REFERENCES t1(id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED);
@@ -176,9 +168,9 @@ class DatabaseWriterTests : GRDBTestCase {
                 INSERT INTO t1 (id, b, c) VALUES (1, 1, 1)
                 """)
         }
-        
+
         try migrator.migrate(writer)
-        
+
         try writer.read { db in
             try XCTAssertTrue(db.tableExists("t1"))
             try XCTAssertTrue(db.tableExists("t2"))
@@ -187,10 +179,10 @@ class DatabaseWriterTests : GRDBTestCase {
             try XCTAssertTrue(db.triggerExists("tr"))
             try XCTAssertEqual(db.indexes(on: "t1").count, 2)
         }
-        
+
         try writer.erase()
         try writer.vacuum()
-        
+
         try writer.read { db in
             try XCTAssertNil(Row.fetchOne(db, sql: "SELECT * FROM sqlite_master"))
         }
@@ -200,11 +192,10 @@ class DatabaseWriterTests : GRDBTestCase {
         guard #available(iOS 14, macOS 10.16, tvOS 14, *) else {
             throw XCTSkip("VACUUM INTO is not available")
         }
-        
         guard Database.sqliteLibVersionNumber >= 3027000 else {
             throw XCTSkip("VACUUM INTO is not available")
         }
-        
+
         func testVacuumInto(writer: some DatabaseWriter) throws {
             var migrator = DatabaseMigrator()
             migrator.registerMigration("init") { db in
@@ -214,31 +205,28 @@ class DatabaseWriterTests : GRDBTestCase {
                     INSERT INTO t1 (b, c) VALUES (2, 2);
                     """)
             }
-            
+
             try migrator.migrate(writer)
-            
+
             try writer.read { db in
                 try XCTAssertTrue(db.tableExists("t1"))
                 XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT count(*) from t1"), 2)
             }
-            
+
             let intoPath = NSTemporaryDirectory().appending(ProcessInfo.processInfo.globallyUniqueString).appending("-vacuum-into-db.sqlite")
             try writer.vacuum(into: intoPath)
-            
-            
-            
+
             let newWriter = try DatabaseQueue(path: intoPath, configuration: writer.configuration)
             try newWriter.read { db in
                 try XCTAssertTrue(db.tableExists("t1"))
                 XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT count(*) from t1"), 2)
             }
         }
-        
+
         try testVacuumInto(writer: makeDatabaseQueue())
         try testVacuumInto(writer: makeDatabasePool())
     }
-    
-    
+
     func testIssue424() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -252,10 +240,8 @@ class DatabaseWriterTests : GRDBTestCase {
         }
         try dbQueue.erase()
     }
-    
-    
+
     func testIssue424Minimal() throws {
-        
         let dbQueue = try makeDatabaseQueue(configuration: Configuration())
         try dbQueue.inDatabase { db in
             try db.execute(sql: """
@@ -267,7 +253,7 @@ class DatabaseWriterTests : GRDBTestCase {
         }
         try DatabaseQueue().backup(to: dbQueue)
     }
-    
+
     func testAsyncAwait_write() async throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -282,11 +268,11 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             XCTAssertEqual(count, 1)
         }
-        
+
         try await test(setup(makeDatabaseQueue()))
         try await test(setup(makeDatabasePool()))
     }
-    
+
     func testAsyncAwait_writeWithoutTransaction() async throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -304,11 +290,11 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             XCTAssertEqual(count, 1)
         }
-        
+
         try await test(setup(makeDatabaseQueue()))
         try await test(setup(makeDatabasePool()))
     }
-    
+
     func testAsyncAwait_barrierWriteWithoutTransaction() async throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -326,11 +312,11 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             XCTAssertEqual(count, 1)
         }
-        
+
         try await test(setup(makeDatabaseQueue()))
         try await test(setup(makeDatabasePool()))
     }
-    
+
     func testAsyncAwait_erase() async throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -343,11 +329,11 @@ class DatabaseWriterTests : GRDBTestCase {
             let tableExists = try await dbWriter.read { try $0.tableExists("t") }
             XCTAssertFalse(tableExists)
         }
-        
+
         try await test(setup(makeDatabaseQueue()))
         try await test(setup(makeDatabasePool()))
     }
-    
+
     func testAsyncAwait_vacuum() async throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -358,18 +344,17 @@ class DatabaseWriterTests : GRDBTestCase {
         func test<T: DatabaseWriter>(_ dbWriter: T) async throws {
             try await dbWriter.vacuum()
         }
-        
+
         try await test(setup(makeDatabaseQueue()))
         try await test(setup(makeDatabasePool()))
     }
-    
-    @available(iOS 14, macOS 10.16, tvOS 14, *) 
+
+    @available(iOS 14, macOS 10.16, tvOS 14, *) // async + vacuum into
     func testAsyncAwait_vacuumInto() async throws {
-        
         guard Database.sqliteLibVersionNumber >= 3027000 else {
             throw XCTSkip("VACUUM INTO is not available")
         }
-        
+
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
                 try db.execute(sql: "CREATE TABLE t (id INTEGER PRIMARY KEY)")
@@ -380,22 +365,18 @@ class DatabaseWriterTests : GRDBTestCase {
             let intoPath = NSTemporaryDirectory().appending(ProcessInfo.processInfo.globallyUniqueString).appending("-vacuum-into-db.sqlite")
             try await dbWriter.vacuum(into: intoPath)
             do {
-                
-                
                 let dbQueue = try DatabaseQueue(path: intoPath, configuration: dbWriter.configuration)
                 let tableExists = try await dbQueue.read { try $0.tableExists("t") }
                 XCTAssertTrue(tableExists)
             }
             try FileManager().removeItem(atPath: intoPath)
         }
-        
+
         try await test(setup(makeDatabaseQueue()))
         try await test(setup(makeDatabasePool()))
     }
-    
-    
+
     func testAsyncWriteThenRead() async throws {
-        
         func test(_ dbWriter: some DatabaseWriter) async throws {
             try await dbWriter.write { db in
                 try db.execute(sql: """
@@ -403,20 +384,18 @@ class DatabaseWriterTests : GRDBTestCase {
                     INSERT INTO t VALUES (1);
                     """)
             }
-            
+
             let count = try await dbWriter.read { db in
                 try Table("t").fetchCount(db)
             }
-            
+
             XCTAssertEqual(count, 1)
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
     }
-    
-    
-    
+
     func test_write_can_access_task_local() async throws {
         func test<T: DatabaseWriter>(_ dbWriter: T) async throws {
             let expectedUUID = UUID()
@@ -425,11 +404,11 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             XCTAssertEqual(dbUUID, expectedUUID)
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
     }
-    
+
     func test_writeWithoutTransaction_can_access_task_local() async throws {
         func test<T: DatabaseWriter>(_ dbWriter: T) async throws {
             let expectedUUID = UUID()
@@ -438,11 +417,11 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             XCTAssertEqual(dbUUID, expectedUUID)
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
     }
-    
+
     func test_barrierWriteWithoutTransaction_can_access_task_local() async throws {
         func test<T: DatabaseWriter>(_ dbWriter: T) async throws {
             let expectedUUID = UUID()
@@ -451,65 +430,38 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             XCTAssertEqual(dbUUID, expectedUUID)
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
     }
 
-    
-    
-    
-    
     func test_write_is_possible_after_read_cancelled_after_database_access() async throws {
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
             let cancelledTaskMutex = Mutex<Task<Void, any Error>?>(nil)
             let task = Task {
                 await semaphore.wait()
-                
-                
-                
+
                 try await dbWriter.read { db in }
-                
-                
+
                 try await dbWriter.read { db in
                     try XCTUnwrap(cancelledTaskMutex.load()).cancel()
                 }
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
             try? await task.value
-            
-            
+
             try await dbWriter.write { db in
                 try db.execute(sql: "CREATE TABLE test(a)")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_writeWithoutTransaction_is_cancelled_by_Task_cancellation_performed_before_database_access() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -521,25 +473,24 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             task.cancel()
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbWriter.writeWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_successful_writeWithoutTransaction_is_not_cancelled_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -553,21 +504,19 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
-            
+
             try await task.value
-            
-            
+
             try await dbWriter.writeWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_statement_execution_from_writeWithoutTransaction_is_cancelled_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -582,25 +531,24 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbWriter.writeWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_cursor_iteration_from_writeWithoutTransaction_is_interrupted_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -619,25 +567,24 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbWriter.writeWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_write_is_cancelled_by_Task_cancellation_performed_before_database_access() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -649,25 +596,24 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             task.cancel()
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbWriter.write { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_write_is_cancelled_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -680,25 +626,24 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbWriter.write { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_statement_execution_from_write_is_cancelled_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -713,25 +658,24 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbWriter.write { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_cursor_iteration_from_write_is_interrupted_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -750,25 +694,24 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbWriter.write { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_barrierWriteWithoutTransaction_is_cancelled_by_Task_cancellation_performed_before_database_access() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -780,25 +723,24 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             task.cancel()
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbWriter.barrierWriteWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_successful_barrierWriteWithoutTransaction_is_not_cancelled_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -812,21 +754,19 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
-            
+
             try await task.value
-            
-            
+
             try await dbWriter.barrierWriteWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_statement_execution_from_barrierWriteWithoutTransaction_is_cancelled_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -841,25 +781,24 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbWriter.barrierWriteWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
+
     func test_cursor_iteration_from_barrierWriteWithoutTransaction_is_interrupted_by_Task_cancellation_performed_after_database_access() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
             let semaphore = AsyncSemaphore(value: 0)
@@ -878,31 +817,26 @@ class DatabaseWriterTests : GRDBTestCase {
             }
             cancelledTaskMutex.store(task)
             semaphore.signal()
-            
+
             do {
                 try await task.value
                 XCTFail("Expected error")
             } catch {
                 XCTAssert(error is CancellationError)
             }
-            
-            
+
             try await dbWriter.barrierWriteWithoutTransaction { db in
                 try db.execute(sql: "SELECT 0")
             }
         }
-        
+
         try await test(makeDatabaseQueue())
         try await test(makeDatabasePool())
         try await test(AnyDatabaseWriter(makeDatabaseQueue()))
     }
-    
-    
+
     func test_cancellation_does_not_prevent_rollback() async throws {
         func test(_ dbWriter: some DatabaseWriter) async throws {
-            
-            
-            
             let repeatCount = 400
             let taskCount = 50
             for _ in 0..<repeatCount {
@@ -916,12 +850,8 @@ class DatabaseWriterTests : GRDBTestCase {
                         }
                         group.addTask {
                             Task {
-                                
-                                
-                                
                                 task.cancel()
                             }
-                            
                             try? await task.value
                         }
                     }

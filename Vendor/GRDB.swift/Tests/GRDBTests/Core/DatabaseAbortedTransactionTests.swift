@@ -2,12 +2,11 @@ import XCTest
 import GRDB
 
 class DatabaseAbortedTransactionTests : GRDBTestCase {
-    
     func testReadTransactionAbortedByInterrupt() throws {
         func test(_ dbReader: some DatabaseReader) throws {
             let semaphore1 = DispatchSemaphore(value: 0)
             let semaphore2 = DispatchSemaphore(value: 0)
-            
+
             let block1 = {
                 do {
                     try dbReader.read { db in
@@ -35,7 +34,7 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                 blocks[index]()
             }
         }
-        
+
         try test(DatabaseQueue())
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
@@ -44,12 +43,12 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
         try test(makeDatabasePool().makeSnapshotPool())
 #endif
     }
-    
+
     func testReadTransactionAbortedByInterruptDoesNotPreventFurtherRead() throws {
         func test(_ dbReader: some DatabaseReader) throws {
             let semaphore1 = DispatchSemaphore(value: 0)
             let semaphore2 = DispatchSemaphore(value: 0)
-            
+
             let block1 = {
                 try! dbReader.read { db in
                     db.add(function: DatabaseFunction("wait", argumentCount: 0, pure: true) { _ in
@@ -80,7 +79,7 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                 blocks[index]()
             }
         }
-        
+
         try test(DatabaseQueue())
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
@@ -89,7 +88,7 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
         try test(makeDatabasePool().makeSnapshotPool())
 #endif
     }
-    
+
     func testWriteTransactionAbortedByInterrupt() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -100,7 +99,7 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
         func test(_ dbWriter: some DatabaseWriter) throws {
             let semaphore1 = DispatchSemaphore(value: 0)
             let semaphore2 = DispatchSemaphore(value: 0)
-            
+
             let block1 = {
                 do {
                     try dbWriter.write { db in
@@ -113,7 +112,6 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                     }
                     XCTFail("Expected error")
                 } catch let error as DatabaseError {
-                    
                     XCTAssertEqual(error.resultCode, .SQLITE_INTERRUPT)
                     XCTAssertEqual(error.message, "interrupted")
                     XCTAssertEqual(error.sql, "INSERT INTO t SELECT wait()")
@@ -131,12 +129,12 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                 blocks[index]()
             }
         }
-        
+
         try test(setup(DatabaseQueue()))
         try test(setup(makeDatabaseQueue()))
         try test(setup(makeDatabasePool()))
     }
-    
+
     func testWriteTransactionAbortedByInterruptPreventsFurtherDatabaseAccess() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -147,7 +145,7 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
         func test(_ dbWriter: some DatabaseWriter) throws {
             let semaphore1 = DispatchSemaphore(value: 0)
             let semaphore2 = DispatchSemaphore(value: 0)
-            
+
             let block1 = {
                 do {
                     try dbWriter.write { db in
@@ -164,9 +162,9 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                         } catch {
                             XCTFail("Unexpected error: \(error)")
                         }
-                        
+
                         XCTAssertFalse(db.isInsideTransaction)
-                        
+
                         do {
                             _ = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM t")
                             XCTFail("Expected error")
@@ -177,7 +175,7 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                         } catch {
                             XCTFail("Unexpected error: \(error)")
                         }
-                        
+
                         do {
                             try db.execute(sql: "INSERT INTO t (a) VALUES (0)")
                             XCTFail("Expected error")
@@ -191,8 +189,6 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                     }
                     XCTFail("Expected error")
                 } catch let error as DatabaseError {
-                    
-                    
                     XCTAssertEqual(error.resultCode, .SQLITE_ABORT)
                     XCTAssertEqual(error.message, "Transaction was aborted")
                 } catch {
@@ -209,12 +205,12 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                 blocks[index]()
             }
         }
-        
+
         try test(setup(DatabaseQueue()))
         try test(setup(makeDatabaseQueue()))
         try test(setup(makeDatabasePool()))
     }
-    
+
     func testWriteTransactionAbortedByInterruptDoesNotPreventRollback() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -225,7 +221,7 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
         func test(_ dbWriter: some DatabaseWriter) throws {
             let semaphore1 = DispatchSemaphore(value: 0)
             let semaphore2 = DispatchSemaphore(value: 0)
-            
+
             let block1 = {
                 try! dbWriter.writeWithoutTransaction { db in
                     db.add(function: DatabaseFunction("wait", argumentCount: 0, pure: true) { _ in
@@ -242,7 +238,7 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                         } catch {
                             XCTFail("Unexpected error: \(error)")
                         }
-                        
+
                         XCTAssertFalse(db.isInsideTransaction)
                         return .rollback
                     }
@@ -258,12 +254,12 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                 blocks[index]()
             }
         }
-        
+
         try test(setup(DatabaseQueue()))
         try test(setup(makeDatabaseQueue()))
         try test(setup(makeDatabasePool()))
     }
-    
+
     func testTransactionAbortedByConflictPreventsFurtherDatabaseAccess() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -289,9 +285,9 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                     } catch {
                         XCTFail("Unexpected error: \(error)")
                     }
-                    
+
                     XCTAssertFalse(db.isInsideTransaction)
-                    
+
                     try db.execute(sql: "INSERT INTO t (a) VALUES (2)")
                 }
                 XCTFail("Expected error")
@@ -303,12 +299,12 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                 XCTFail("Unexpected error: \(error)")
             }
         }
-        
+
         try test(setup(DatabaseQueue()))
         try test(setup(makeDatabaseQueue()))
         try test(setup(makeDatabasePool()))
     }
-    
+
     func testTransactionAbortedByUser() throws {
         func setup<T: DatabaseWriter>(_ dbWriter: T) throws -> T {
             try dbWriter.write { db in
@@ -337,19 +333,13 @@ class DatabaseAbortedTransactionTests : GRDBTestCase {
                 XCTFail("Unexpected error: \(error)")
             }
         }
-        
+
         try test(setup(DatabaseQueue()))
         try test(setup(makeDatabaseQueue()))
         try test(setup(makeDatabasePool()))
     }
-    
+
     func testReadTransactionRestartHack() throws {
-        
-        
-        
-        
-        
-        
         let dbPool = try makeDatabasePool()
         try dbPool.write { db in
             try db.execute(sql: "CREATE TABLE t(a);")

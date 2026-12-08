@@ -8,7 +8,6 @@ private enum CustomValue : Int, DatabaseValueConvertible, Equatable {
 }
 
 class RowFromStatementTests : RowTestCase {
-    
     func testRowAsSequence() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -26,7 +25,7 @@ class RowFromStatementTests : RowTestCase {
                     ints.append(Int.fromDatabaseValue(dbValue)!)
                     bools.append(Bool.fromDatabaseValue(dbValue)!)
                 }
-                
+
                 XCTAssertEqual(columnNames, ["a", "b", "c"])
                 XCTAssertEqual(ints, [0, 1, 2])
                 XCTAssertEqual(bools, [false, true, true])
@@ -44,26 +43,19 @@ class RowFromStatementTests : RowTestCase {
             let rows = try Row.fetchCursor(db, sql: "SELECT * FROM ints")
             while let row = try rows.next() {
                 rowFetched = true
-                
-                
+
                 assertRowRawValueEqual(row, index: 0, value: 0 as Int64)
                 assertRowRawValueEqual(row, index: 1, value: 1 as Int64)
                 assertRowRawValueEqual(row, index: 2, value: 2 as Int64)
-                
-                
+
                 try assertRowConvertedValueEqual(row, index: 0, value: 0 as Int)
                 try assertRowConvertedValueEqual(row, index: 1, value: 1 as Int)
                 try assertRowConvertedValueEqual(row, index: 2, value: 2 as Int)
-                
-                
+
                 try assertRowConvertedValueEqual(row, index: 0, value: CustomValue.a)
                 try assertRowConvertedValueEqual(row, index: 1, value: CustomValue.b)
                 try assertRowConvertedValueEqual(row, index: 2, value: CustomValue.c)
-                
-                
-                
-                
-                
+
             }
             XCTAssertTrue(rowFetched)
         }
@@ -78,18 +70,15 @@ class RowFromStatementTests : RowTestCase {
             let rows = try Row.fetchCursor(db, sql: "SELECT * FROM ints")
             while let row = try rows.next() {
                 rowFetched = true
-                
-                
+
                 assertRowRawValueEqual(row, name: "a", value: 0 as Int64)
                 assertRowRawValueEqual(row, name: "b", value: 1 as Int64)
                 assertRowRawValueEqual(row, name: "c", value: 2 as Int64)
-                
-                
+
                 try assertRowConvertedValueEqual(row, name: "a", value: 0 as Int)
                 try assertRowConvertedValueEqual(row, name: "b", value: 1 as Int)
                 try assertRowConvertedValueEqual(row, name: "c", value: 2 as Int)
-                
-                
+
                 try assertRowConvertedValueEqual(row, name: "a", value: CustomValue.a)
                 try assertRowConvertedValueEqual(row, name: "b", value: CustomValue.b)
                 try assertRowConvertedValueEqual(row, name: "c", value: CustomValue.c)
@@ -107,18 +96,15 @@ class RowFromStatementTests : RowTestCase {
             let rows = try Row.fetchCursor(db, sql: "SELECT * FROM ints")
             while let row = try rows.next() {
                 rowFetched = true
-                
-                
+
                 assertRowRawValueEqual(row, column: Column("a"), value: 0 as Int64)
                 assertRowRawValueEqual(row, column: Column("b"), value: 1 as Int64)
                 assertRowRawValueEqual(row, column: Column("c"), value: 2 as Int64)
-                
-                
+
                 try assertRowConvertedValueEqual(row, column: Column("a"), value: 0 as Int)
                 try assertRowConvertedValueEqual(row, column: Column("b"), value: 1 as Int)
                 try assertRowConvertedValueEqual(row, column: Column("c"), value: 2 as Int)
-                
-                
+
                 try assertRowConvertedValueEqual(row, column: Column("a"), value: CustomValue.a)
                 try assertRowConvertedValueEqual(row, column: Column("b"), value: CustomValue.b)
                 try assertRowConvertedValueEqual(row, column: Column("c"), value: CustomValue.c)
@@ -136,11 +122,11 @@ class RowFromStatementTests : RowTestCase {
             let rows = try Row.fetchCursor(db, sql: "SELECT ? AS a, ? AS b, ? AS c", arguments: [data, emptyData, nil])
             while let row = try rows.next() {
                 rowFetched = true
-                
+
                 try row.withUnsafeData(atIndex: 0) { XCTAssertEqual($0, data) }
                 try row.withUnsafeData(named: "a") { XCTAssertEqual($0, data) }
                 try row.withUnsafeData(at: Column("a")) { XCTAssertEqual($0, data) }
-                
+
                 try row.withUnsafeData(atIndex: 1) { XCTAssertEqual($0, emptyData) }
                 try row.withUnsafeData(named: "b") { XCTAssertEqual($0, emptyData) }
                 try row.withUnsafeData(at: Column("b")) { XCTAssertEqual($0, emptyData) }
@@ -148,7 +134,7 @@ class RowFromStatementTests : RowTestCase {
                 try row.withUnsafeData(atIndex: 2) { XCTAssertNil($0) }
                 try row.withUnsafeData(named: "c") { XCTAssertNil($0) }
                 try row.withUnsafeData(at: Column("c")) { XCTAssertNil($0) }
-                
+
                 try row.withUnsafeData(named: "missing") { XCTAssertNil($0) }
                 try row.withUnsafeData(at: Column("missing")) { XCTAssertNil($0) }
             }
@@ -366,7 +352,7 @@ class RowFromStatementTests : RowTestCase {
             XCTAssertTrue(try values.next() == nil)
         }
     }
-    
+
     func testDescription() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -380,7 +366,7 @@ class RowFromStatementTests : RowTestCase {
             XCTAssertTrue(rowFetched)
         }
     }
-    
+
     func testCoalesce() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -405,10 +391,8 @@ class RowFromStatementTests : RowTestCase {
             ])
         }
     }
-    
+
     func testRowsAfterSchemaChange() throws {
-        
-        
         try makeDatabaseQueue().inDatabase { db in
             try db.execute(sql: """
                 CREATE TABLE t(a);
@@ -416,11 +400,9 @@ class RowFromStatementTests : RowTestCase {
                 """)
             let statement = try db.makeStatement(sql: "SELECT * FROM t")
             XCTAssertEqual(try Row.fetchAll(statement), [["a": 1]])
-            
+
             try db.execute(sql: "ALTER TABLE t ADD COLUMN b DEFAULT 2")
-            
-            
-            
+
             let rows = try Row.fetchCursor(statement)
             let row = try XCTUnwrap(rows.next())
             XCTAssertEqual(row.count, 2)
@@ -428,7 +410,7 @@ class RowFromStatementTests : RowTestCase {
             XCTAssertEqual(row["b"], 2)
             XCTAssertEqual(row.copy(), ["a": 1, "b": 2])
             XCTAssertNil(try rows.next())
-            
+
             XCTAssertEqual(try Row.fetchAll(statement), [["a": 1, "b": 2]])
         }
     }

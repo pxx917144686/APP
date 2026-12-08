@@ -1,8 +1,6 @@
 import XCTest
 import GRDB
 
-
-
 private struct A: TableRecord {
     static let databaseTableName = "a"
     static let b = belongsTo(B.self)
@@ -25,9 +23,7 @@ private struct D: TableRecord {
     static let databaseTableName = "d"
 }
 
-
 class AssociationParallelSQLTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "b") { t in
@@ -47,7 +43,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testParallelTwoIncludingIncluding() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -101,7 +97,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testParallelTwoIncludingIncludingOtherKey() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -255,7 +251,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testParallelTwoIncludingJoiningSameAssociation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -301,7 +297,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testParallelTwoJoiningIncluding() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -355,7 +351,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testParallelTwoJoiningIncludingSameAssociation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -501,7 +497,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testRequestRefiningFilter() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -537,7 +533,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testRequestRefiningOrder() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -576,11 +572,10 @@ class AssociationParallelSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testRequestRefiningSelection() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
             do {
                 let request = A
                     .joining(required: A.b.select(Column("id"), 1.databaseValue))
@@ -611,8 +606,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid"
                 """)
             }
-            
-            
+
             do {
                 let request = A
                     .joining(required: A.b.select(Column("id"), 1.databaseValue))
@@ -643,8 +637,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid"
                 """)
             }
-            
-            
+
             do {
                 let request = A
                     .including(required: A.b.select(Column("id"), 1.databaseValue))
@@ -675,8 +668,7 @@ class AssociationParallelSQLTests: GRDBTestCase {
                 JOIN "b" ON "b"."id" = "a"."bid"
                 """)
             }
-            
-            
+
             do {
                 let request = A
                     .including(required: A.b.select(Column("id"), 1.databaseValue))

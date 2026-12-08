@@ -2,19 +2,18 @@ import XCTest
 @testable import GRDB
 
 class SchedulingWatchdogTests: GRDBTestCase {
-    
     func testSchedulingWatchdog() throws {
         let dbQueue1 = try makeDatabaseQueue()
         let dbQueue2 = try makeDatabaseQueue()
         let dbQueue3 = try makeDatabaseQueue()
-        
+
         var db1: Database! = nil
         var db2: Database! = nil
         var db3: Database! = nil
         dbQueue1.inDatabase { db1 = $0 }
         dbQueue2.inDatabase { db2 = $0 }
         dbQueue3.inDatabase { db3 = $0 }
-        
+
         XCTAssertNil(SchedulingWatchdog.current)
         dbQueue1.inDatabase { _ in
             XCTAssertTrue(SchedulingWatchdog.current!.allows(db1))

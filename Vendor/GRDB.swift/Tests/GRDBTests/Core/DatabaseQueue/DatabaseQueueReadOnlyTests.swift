@@ -2,7 +2,6 @@ import XCTest
 import GRDB
 
 class DatabaseQueueReadOnlyTests : GRDBTestCase {
-    
     func testOpenReadOnlyMissingDatabase() throws {
         dbConfiguration.readonly = true
         do {
@@ -11,14 +10,12 @@ class DatabaseQueueReadOnlyTests : GRDBTestCase {
             XCTAssertEqual(error.resultCode, .SQLITE_CANTOPEN)
         }
     }
-    
+
     func testReadOnlyDatabaseCanNotBeModified() throws {
-        
         do {
             _ = try makeDatabaseQueue(filename: "test.sqlite")
         }
-        
-        
+
         dbConfiguration.readonly = true
         let dbQueue = try makeDatabaseQueue(filename: "test.sqlite")
         let statement = try dbQueue.inDatabase { db in

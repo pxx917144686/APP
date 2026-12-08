@@ -15,12 +15,11 @@ private func foo() {
 
 private struct PlayerRepository {
     var writer: any DatabaseWriter
-    
+
     func fetchPlayers() throws -> [Player] {
         try writer.read(Player.fetchAll)
     }
 }
-
 
 private func bar() {
     let repository = try! PlayerRepository(writer: DatabaseQueue())

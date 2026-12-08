@@ -11,7 +11,6 @@ struct AccountDetailView: View {
 
     var body: some View {
         List {
-
             Section {
                 accountHeader
                     .listRowBackground(Color.clear)

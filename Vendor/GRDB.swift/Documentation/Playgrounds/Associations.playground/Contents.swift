@@ -1,22 +1,10 @@
-
-
-
-
-
-
-
-
 import GRDB
-
-
 
 var configuration = Configuration()
 configuration.prepareDatabase { db in
     db.trace { print("SQL> \($0)") }
 }
 let dbQueue = try DatabaseQueue(configuration: configuration)
-
-
 
 var migrator = DatabaseMigrator()
 
@@ -25,7 +13,7 @@ migrator.registerMigration("createLibrary") { db in
         t.autoIncrementedPrimaryKey("id")
         t.column("name", .text).notNull()
     }
-    
+
     try db.create(table: "book") { t in
         t.autoIncrementedPrimaryKey("id")
         t.column("title", .text).notNull()
@@ -35,12 +23,10 @@ migrator.registerMigration("createLibrary") { db in
 
 try migrator.migrate(dbQueue)
 
-
-
 struct Author: Codable, FetchableRecord, MutablePersistableRecord {
     var id: Int64?
     var name: String
-    
+
     mutating func didInsert(_ inserted: InsertionSuccess) {
         id = inserted.rowID
     }
@@ -50,13 +36,11 @@ struct Book: Codable, FetchableRecord, MutablePersistableRecord {
     var id: Int64?
     var authorId: Int64
     var title: String
-    
+
     mutating func didInsert(_ inserted: InsertionSuccess) {
         id = inserted.rowID
     }
 }
-
-
 
 extension Author {
     static let books = hasMany(Book.self)
@@ -67,8 +51,6 @@ extension Book {
     static let author = belongsTo(Author.self)
     var author: QueryInterfaceRequest<Author> { request(for: Book.author) }
 }
-
-
 
 print("----------")
 print("Populate the database")
@@ -85,8 +67,6 @@ try dbQueue.write { db in
     var lesBonnes = Book(id: nil, authorId: genet.id!, title: "Les Bonnes")
     try lesBonnes.insert(db)
 }
-
-
 
 print("----------")
 print("Fetch author information")
@@ -107,9 +87,6 @@ if let authorInfo {
     }
 }
 
-
-
-
 print("----------")
 print("Fetch book information")
 struct BookInfo: FetchableRecord, Codable {
@@ -126,8 +103,6 @@ let bookInfo: BookInfo? = try dbQueue.read { db in
 if let bookInfo {
     print("\(bookInfo.book.title) was written by \(bookInfo.author.name)")
 }
-
-
 
 print("----------")
 print("Fetch all authorships")

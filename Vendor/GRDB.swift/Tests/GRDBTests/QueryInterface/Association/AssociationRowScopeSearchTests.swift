@@ -1,9 +1,6 @@
 import XCTest
 @testable import GRDB
 
-
-
-
 private struct A: TableRecord, FetchableRecord, Decodable {
     static let databaseTableName = "a"
     static let b = hasOne(B.self)
@@ -32,7 +29,7 @@ private struct D: TableRecord, FetchableRecord, Decodable {
 class AssociationRowScopeSearchTests: GRDBTestCase {
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
-            
+
             try db.create(table: "a") { t in
                 t.primaryKey("id", .integer)
             }
@@ -56,23 +53,22 @@ class AssociationRowScopeSearchTests: GRDBTestCase {
             try db.execute(sql: "INSERT INTO d (id, bid) VALUES (5, 2)")
         }
     }
-    
+
     private let testedRequest = A
         .including(required: A.b
             .including(required: B.c)
             .including(required: B.d)
         )
         .including(required: A.c)
-    
+
     func testTestedRequest() throws {
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let rows = try testedRequest.asRequest(of: Row.self).fetchAll(db)
-            
+
             XCTAssertEqual(rows.count, 1)
             let row = rows[0]
-            
+
             XCTAssertEqual(row.unscoped, ["id": 1])
             XCTAssertEqual(row.scopes["b"]!.unscoped, ["id": 2, "aid": 1])
             XCTAssertEqual(row.scopes["b"]!.scopes["c"]!, ["id": 3, "aid": nil, "bid": 2])
@@ -80,7 +76,7 @@ class AssociationRowScopeSearchTests: GRDBTestCase {
             XCTAssertEqual(row.scopes["c"]!, ["id": 4, "aid": 1, "bid": nil])
         }
     }
-            
+
     func testBreadthFirstScopeLookup() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -90,7 +86,7 @@ class AssociationRowScopeSearchTests: GRDBTestCase {
             XCTAssertEqual(row.scopesTree["d"]!, ["id": 5, "bid": 2])
         }
     }
-    
+
     func testFetchableRecordDecoding() throws {
         struct Record: FetchableRecord {
             var a: A
@@ -104,7 +100,7 @@ class AssociationRowScopeSearchTests: GRDBTestCase {
                 d = row["d"]
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let record = try testedRequest.asRequest(of: Record.self).fetchOne(db)!
@@ -118,7 +114,7 @@ class AssociationRowScopeSearchTests: GRDBTestCase {
             XCTAssertEqual(record.d.bid, 2)
         }
     }
-    
+
     func testFlatDecodableRecordDecoding() throws {
         struct Record: FetchableRecord, Decodable {
             var a: A
@@ -126,7 +122,7 @@ class AssociationRowScopeSearchTests: GRDBTestCase {
             var c: C
             var d: D
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let record = try testedRequest.asRequest(of: Record.self).fetchOne(db)!
@@ -140,7 +136,7 @@ class AssociationRowScopeSearchTests: GRDBTestCase {
             XCTAssertEqual(record.d.bid, 2)
         }
     }
-    
+
     func testNestedDecodableRecordDecoding() throws {
         struct NestedB: Decodable {
             var b: B
@@ -152,7 +148,7 @@ class AssociationRowScopeSearchTests: GRDBTestCase {
             var b: NestedB
             var c: C
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let record = try testedRequest.asRequest(of: Record.self).fetchOne(db)!
@@ -169,7 +165,7 @@ class AssociationRowScopeSearchTests: GRDBTestCase {
             XCTAssertNil(record.c.bid)
         }
     }
-    
+
     func testDecodableWithCustomRowDecoding() throws {
         struct CustomA: FetchableRecord, Decodable {
             var id: Int64
@@ -217,7 +213,7 @@ class AssociationRowScopeSearchTests: GRDBTestCase {
             var c: CustomC
             var d: CustomD
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let record = try testedRequest.asRequest(of: Record.self).fetchOne(db)!

@@ -2,7 +2,6 @@ import Foundation
 import CryptoKit
 
 enum AppCache {
-
     static let memoryCapacity = 50 * 1024 * 1024
     static let diskCapacity = 256 * 1024 * 1024
 
@@ -19,7 +18,6 @@ enum AppCache {
 }
 
 final class DiskCache {
-
     static let shared = DiskCache()
 
     private let directory: URL

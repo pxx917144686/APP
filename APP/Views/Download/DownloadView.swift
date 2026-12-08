@@ -270,7 +270,6 @@ struct SafariWebView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {
-
     }
 
     func makeCoordinator() -> Coordinator {
@@ -372,7 +371,6 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
 
     private func startSimpleServer() async {
         do {
-
             let config = Environment(name: "development", arguments: ["serve"])
             app = try await Application.make(config)
 
@@ -510,7 +508,6 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
 
             let localManifestURL = "https://\(installServerHost):\(self.port)/plist/\(self.appInfo.bundleIdentifier)"
             let localInstallURL = "itms-services://?action=download-manifest&url=\(queryEncoded(localManifestURL))"
-
             let installPage = """
             <!DOCTYPE html>
             <html>
@@ -743,7 +740,6 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
             </body>
             </html>
             """
-
             let response = Response(status: .ok)
             response.headers.add(name: "Content-Type", value: "text/html")
             response.body = .init(string: installPage)
@@ -784,7 +780,6 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
     }
 
     func stop() {
-
         serverQueue.async { [weak self] in
             self?.app?.shutdown()
             DispatchQueue.main.async { self?.isRunning = false }
@@ -828,22 +823,18 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
     }
 
     private func signIPAIfNeeded() throws -> String {
-
         return ipaPath
     }
 
     private func getDisplayImageURL() -> String {
-
         return "https://\(installServerHost):\(port)/icon/display"
     }
 
     private func getFullSizeImageURL() -> String {
-
         return "https://\(installServerHost):\(port)/icon/fullsize"
     }
 
     private func getDefaultIconData() -> Data {
-
         #if canImport(UIKit)
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: 57, height: 57))
         let image = renderer.image { ctx in
@@ -1469,6 +1460,7 @@ struct DownloadView: SwiftUI.View {
 
     private func deleteDownload(_ request: DownloadRequest) {
         SoundEffects.play(.swipe)
+        IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14)
         expandedRequestIDs.remove(request.id)
 
         if case .details(let current)? = activeSheet, current.id == request.id {
@@ -1491,7 +1483,6 @@ struct DownloadView: SwiftUI.View {
     }
 
 }
-
 
 struct DownloadCardView: SwiftUI.View {
     @ObservedObject var request: DownloadRequest
@@ -1631,6 +1622,11 @@ struct DownloadCardView: SwiftUI.View {
         .onChange(of: request.localFilePath) { _ in
             fileSizeText = request.localFilePath.flatMap { getFileSize(path: $0) }
         }
+        .onChange(of: status) { newValue in
+            if newValue == .completed {
+                IslandGenie.pulse()
+            }
+        }
         .onChange(of: isRowExpanded) { _ in
             syncExpansionState()
         }
@@ -1646,6 +1642,7 @@ struct DownloadCardView: SwiftUI.View {
             }
         }
         .id(request.id)
+        .islandGenieAnchor("download-\(request.id)", cornerRadius: 14)
     }
 
     private func syncExpansionState() {
@@ -2512,7 +2509,6 @@ struct DownloadCardView: SwiftUI.View {
         keepServer: Bool = false,
         failureReason: String? = nil
     ) {
-
         Task {
             await MainActor.run {
                 isInstalling = false
@@ -2526,9 +2522,7 @@ struct DownloadCardView: SwiftUI.View {
                 if !keepServer {
                     HTTPServerManager.shared.stopServer(for: requestId)
                 } else {
-
                     DispatchQueue.global(qos: .background).asyncAfter(deadline: .now() + 600) {
-
                         Task {
                             await MainActor.run {
                                 HTTPServerManager.shared.stopServer(for: requestId)

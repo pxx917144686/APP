@@ -1,7 +1,6 @@
 import Foundation
 
 public enum TFBundleName {
-
     public struct Resolution {
         public let name: String
         public let source: String

@@ -1,6 +1,5 @@
 import XCTest
 import GRDB
-
 let expectedSQL = """
     SELECT
         "t1".*,
@@ -17,7 +16,6 @@ let expectedSQL = """
     GROUP BY t1.id
     ORDER BY t1.id
     """
-
 let testedLiteral: SQL = """
     SELECT
         \(columnsOf: T1.self),
@@ -83,7 +81,7 @@ private struct FlatModel: FetchableRecord {
     var t2Right: T2?
     var t3: T3?
     var t5count: Int
-    
+
     init(row: Row) {
         self.t1 = row[Scopes.t1]
         self.t2Left = row[Scopes.t2Left]
@@ -91,11 +89,11 @@ private struct FlatModel: FetchableRecord {
         self.t3 = row[Scopes.t3]
         self.t5count = row.scopes[Scopes.suffix]!["t5count"]
     }
-    
+
     static func modernAll() -> some FetchRequest<FlatModel> {
         all()
     }
-    
+
     static func all() -> AdaptedFetchRequest<SQLRequest<FlatModel>> {
         SQLRequest<FlatModel>(literal: testedLiteral).adapted { db in
             let adapters = try splittingRowAdapters(columnCounts: [
@@ -111,7 +109,7 @@ private struct FlatModel: FetchableRecord {
                 Scopes.suffix: adapters[4]])
         }
     }
-    
+
     static func hierarchicalAll() -> AdaptedFetchRequest<SQLRequest<FlatModel>> {
         SQLRequest<FlatModel>(literal: testedLiteral).adapted { db in
             let adapters = try splittingRowAdapters(columnCounts: [
@@ -136,11 +134,11 @@ private struct CodableFlatModel: FetchableRecord, Codable {
     var t2Right: T2?
     var t3: T3?
     var t5count: Int
-    
+
     static func modernAll() -> some FetchRequest<CodableFlatModel> {
         all()
     }
-    
+
     static func all() -> AdaptedFetchRequest<SQLRequest<CodableFlatModel>> {
         SQLRequest<CodableFlatModel>(literal: testedLiteral).adapted { db in
             let adapters = try splittingRowAdapters(columnCounts: [
@@ -155,7 +153,7 @@ private struct CodableFlatModel: FetchableRecord, Codable {
                 CodingKeys.t3.stringValue: adapters[3]])
         }
     }
-    
+
     static func hierarchicalAll() -> AdaptedFetchRequest<SQLRequest<CodableFlatModel>> {
         SQLRequest<CodableFlatModel>(literal: testedLiteral).adapted { db in
             let adapters = try splittingRowAdapters(columnCounts: [
@@ -183,11 +181,11 @@ private struct CodableNestedModel: FetchableRecord, Codable {
     var t2Pair: T2Pair
     var t3: T3?
     var t5count: Int
-    
+
     static func modernAll() -> some FetchRequest<CodableNestedModel> {
         all()
     }
-    
+
     static func all() -> AdaptedFetchRequest<SQLRequest<CodableNestedModel>> {
         SQLRequest<CodableNestedModel>(literal: testedLiteral).adapted { db in
             let adapters = try splittingRowAdapters(columnCounts: [
@@ -197,7 +195,7 @@ private struct CodableNestedModel: FetchableRecord, Codable {
                 T3.numberOfSelectedColumns(db)])
             return ScopeAdapter([
                 CodingKeys.t1.stringValue: adapters[0],
-                CodingKeys.optionalT2Pair.stringValue: ScopeAdapter(base: EmptyRowAdapter(), scopes: [ 
+                CodingKeys.optionalT2Pair.stringValue: ScopeAdapter(base: EmptyRowAdapter(), scopes: [ // EmptyRowAdapter base so that optionalT2Pair only instantiates when its scopes contain non-null values
                     "left": adapters[1],
                     "right": adapters[2]]),
                 CodingKeys.t2Pair.stringValue: ScopeAdapter([
@@ -209,7 +207,6 @@ private struct CodableNestedModel: FetchableRecord, Codable {
 }
 
 class JoinSupportTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "t1") { t in
@@ -238,9 +235,6 @@ class JoinSupportTests: GRDBTestCase {
                 t.column("name", .text).notNull()
                 t.check(sql: "(t3id IS NOT NULL) + (t4id IS NOT NULL) = 1")
             }
-            
-            
-            
             try db.execute(sql: """
                 INSERT INTO t1 (id, name) VALUES (1, 'A1');
                 INSERT INTO t1 (id, name) VALUES (2, 'A2');
@@ -261,37 +255,37 @@ class JoinSupportTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testNumberOfSelectedColumns() throws {
         struct T: TableRecord { }
         let dbQueue = try makeDatabaseQueue()
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "CREATE TABLE t (a)")
             try XCTAssertEqual(T.numberOfSelectedColumns(db), 1)
             return .rollback
         }
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "CREATE TABLE t (a, b)")
             try XCTAssertEqual(T.numberOfSelectedColumns(db), 2)
             return .rollback
         }
     }
-    
+
     func testNumberOfSelectedColumnsIncludeGeneratedColumns() throws {
         #if !GRDBCUSTOMSQLITE
         throw XCTSkip("Generated columns are not available")
         #else
         struct T: TableRecord { }
         let dbQueue = try makeDatabaseQueue()
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "CREATE TABLE t (a, b ALWAYS GENERATED AS (a) VIRTUAL)")
             try XCTAssertEqual(T.numberOfSelectedColumns(db), 2)
             return .rollback
         }
-        
+
         try dbQueue.inTransaction { db in
             try db.execute(sql: "CREATE TABLE t (a, b ALWAYS GENERATED AS (a) STORED)")
             try XCTAssertEqual(T.numberOfSelectedColumns(db), 2)
@@ -299,48 +293,33 @@ class JoinSupportTests: GRDBTestCase {
         }
         #endif
     }
-    
+
     func testSampleData() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let rows = try SQLRequest<Row>(literal: testedLiteral).fetchAll(db)
             XCTAssertEqual(rows.count, 3)
             XCTAssertEqual(rows[0], [
-                
                 "id": 1, "name": "A1",
-                
                 "id": 1, "t1id": 1, "name": "left",
-                
                 "id": 2, "t1id": 1, "name": "right",
-                
                 "t1id": 1, "name": "A3",
-                
                 "t5count": 5])
             XCTAssertEqual(rows[1], [
-                
                 "id": 2, "name": "A2",
-                
                 "id": 3, "t1id": 2, "name": "left",
-                
                 "id": nil, "t1id": nil, "name": nil,
-                
                 "t1id": nil, "name": nil,
-                
                 "t5count": 2])
             XCTAssertEqual(rows[2], [
-                
                 "id": 3, "name": "A3",
-                
                 "id": nil, "t1id": nil, "name": nil,
-                
                 "id": nil, "t1id": nil, "name": nil,
-                
                 "t1id": nil, "name": nil,
-                
                 "t5count": 0])
         }
     }
-    
+
     func testTestedSQL() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -348,7 +327,7 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(testedSQL, expectedSQL)
         }
     }
-    
+
     func testSplittingRowAdapters() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -368,51 +347,36 @@ class JoinSupportTests: GRDBTestCase {
             }
             let rows = try request.fetchAll(db)
             XCTAssertEqual(rows.count, 3)
-            
+
             XCTAssertEqual(rows[0].unscoped, [
-                
                 "id": 1, "name": "A1",
-                
                 "id": 1, "t1id": 1, "name": "left",
-                
                 "id": 2, "t1id": 1, "name": "right",
-                
                 "t1id": 1, "name": "A3",
-                
                 "t5count": 5])
             XCTAssertEqual(rows[0].scopes["t1"]!, ["id": 1, "name": "A1"])
             XCTAssertEqual(rows[0].scopes["t2Left"]!, ["id": 1, "t1id": 1, "name": "left"])
             XCTAssertEqual(rows[0].scopes["t2Right"]!, ["id": 2, "t1id": 1, "name": "right"])
             XCTAssertEqual(rows[0].scopes["t3"]!, ["t1id": 1, "name": "A3"])
             XCTAssertEqual(rows[0].scopes["suffix"]!, ["t5count": 5])
-            
+
             XCTAssertEqual(rows[1].unscoped, [
-                
                 "id": 2, "name": "A2",
-                
                 "id": 3, "t1id": 2, "name": "left",
-                
                 "id": nil, "t1id": nil, "name": nil,
-                
                 "t1id": nil, "name": nil,
-                
                 "t5count": 2])
             XCTAssertEqual(rows[1].scopes["t1"]!, ["id": 2, "name": "A2"])
             XCTAssertEqual(rows[1].scopes["t2Left"]!, ["id": 3, "t1id": 2, "name": "left"])
             XCTAssertEqual(rows[1].scopes["t2Right"]!, ["id": nil, "t1id": nil, "name": nil])
             XCTAssertEqual(rows[1].scopes["t3"]!, ["t1id": nil, "name": nil])
             XCTAssertEqual(rows[1].scopes["suffix"]!, ["t5count": 2])
-            
+
             XCTAssertEqual(rows[2].unscoped, [
-                
                 "id": 3, "name": "A3",
-                
                 "id": nil, "t1id": nil, "name": nil,
-                
                 "id": nil, "t1id": nil, "name": nil,
-                
                 "t1id": nil, "name": nil,
-                
                 "t5count": 0])
             XCTAssertEqual(rows[2].scopes["t1"]!, ["id": 3, "name": "A3"])
             XCTAssertEqual(rows[2].scopes["t2Left"]!, ["id": nil, "t1id": nil, "name": nil])
@@ -421,7 +385,7 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(rows[2].scopes["suffix"]!, ["t5count": 0])
         }
     }
-    
+
     func testFlatModel() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -439,7 +403,7 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(models[0].t3!.t1id, 1)
             XCTAssertEqual(models[0].t3!.name, "A3")
             XCTAssertEqual(models[0].t5count, 5)
-            
+
             XCTAssertEqual(models[1].t1.id, 2)
             XCTAssertEqual(models[1].t1.name, "A2")
             XCTAssertEqual(models[1].t2Left!.id, 3)
@@ -448,7 +412,7 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertNil(models[1].t2Right)
             XCTAssertNil(models[1].t3)
             XCTAssertEqual(models[1].t5count, 2)
-            
+
             XCTAssertEqual(models[2].t1.id, 3)
             XCTAssertEqual(models[2].t1.name, "A3")
             XCTAssertNil(models[2].t2Left)
@@ -457,13 +421,13 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(models[2].t5count, 0)
         }
     }
-    
+
     func testFlatModelFromHierarchicalRequest() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let models = try FlatModel.hierarchicalAll().fetchAll(db)
             XCTAssertEqual(models.count, 3)
-            
+
             XCTAssertEqual(models[0].t1.id, 1)
             XCTAssertEqual(models[0].t1.name, "A1")
             XCTAssertEqual(models[0].t2Left!.id, 1)
@@ -475,7 +439,7 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(models[0].t3!.t1id, 1)
             XCTAssertEqual(models[0].t3!.name, "A3")
             XCTAssertEqual(models[0].t5count, 5)
-            
+
             XCTAssertEqual(models[1].t1.id, 2)
             XCTAssertEqual(models[1].t1.name, "A2")
             XCTAssertEqual(models[1].t2Left!.id, 3)
@@ -484,7 +448,7 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertNil(models[1].t2Right)
             XCTAssertNil(models[1].t3)
             XCTAssertEqual(models[1].t5count, 2)
-            
+
             XCTAssertEqual(models[2].t1.id, 3)
             XCTAssertEqual(models[2].t1.name, "A3")
             XCTAssertNil(models[2].t2Left)
@@ -493,13 +457,13 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(models[2].t5count, 0)
         }
     }
-    
+
     func testCodableFlatModel() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let models = try CodableFlatModel.all().fetchAll(db)
             XCTAssertEqual(models.count, 3)
-            
+
             XCTAssertEqual(models[0].t1.id, 1)
             XCTAssertEqual(models[0].t1.name, "A1")
             XCTAssertEqual(models[0].t2Left!.id, 1)
@@ -511,7 +475,7 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(models[0].t3!.t1id, 1)
             XCTAssertEqual(models[0].t3!.name, "A3")
             XCTAssertEqual(models[0].t5count, 5)
-            
+
             XCTAssertEqual(models[1].t1.id, 2)
             XCTAssertEqual(models[1].t1.name, "A2")
             XCTAssertEqual(models[1].t2Left!.id, 3)
@@ -520,7 +484,7 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertNil(models[1].t2Right)
             XCTAssertNil(models[1].t3)
             XCTAssertEqual(models[1].t5count, 2)
-            
+
             XCTAssertEqual(models[2].t1.id, 3)
             XCTAssertEqual(models[2].t1.name, "A3")
             XCTAssertNil(models[2].t2Left)
@@ -529,13 +493,13 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(models[2].t5count, 0)
         }
     }
-    
+
     func testCodableFlatModelFromHierarchicalRequest() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let models = try CodableFlatModel.hierarchicalAll().fetchAll(db)
             XCTAssertEqual(models.count, 3)
-            
+
             XCTAssertEqual(models[0].t1.id, 1)
             XCTAssertEqual(models[0].t1.name, "A1")
             XCTAssertEqual(models[0].t2Left!.id, 1)
@@ -547,7 +511,7 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(models[0].t3!.t1id, 1)
             XCTAssertEqual(models[0].t3!.name, "A3")
             XCTAssertEqual(models[0].t5count, 5)
-            
+
             XCTAssertEqual(models[1].t1.id, 2)
             XCTAssertEqual(models[1].t1.name, "A2")
             XCTAssertEqual(models[1].t2Left!.id, 3)
@@ -556,7 +520,7 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertNil(models[1].t2Right)
             XCTAssertNil(models[1].t3)
             XCTAssertEqual(models[1].t5count, 2)
-            
+
             XCTAssertEqual(models[2].t1.id, 3)
             XCTAssertEqual(models[2].t1.name, "A3")
             XCTAssertNil(models[2].t2Left)
@@ -565,13 +529,13 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(models[2].t5count, 0)
         }
     }
-    
+
     func testCodableNestedModel() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let models = try CodableNestedModel.all().fetchAll(db)
             XCTAssertEqual(models.count, 3)
-            
+
             XCTAssertEqual(models[0].t1.id, 1)
             XCTAssertEqual(models[0].t1.name, "A1")
             XCTAssertEqual(models[0].optionalT2Pair!.left!.id, 1)
@@ -589,7 +553,7 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertEqual(models[0].t3!.t1id, 1)
             XCTAssertEqual(models[0].t3!.name, "A3")
             XCTAssertEqual(models[0].t5count, 5)
-            
+
             XCTAssertEqual(models[1].t1.id, 2)
             XCTAssertEqual(models[1].t1.name, "A2")
             XCTAssertEqual(models[1].optionalT2Pair!.left!.id, 3)
@@ -602,7 +566,7 @@ class JoinSupportTests: GRDBTestCase {
             XCTAssertNil(models[1].t2Pair.right)
             XCTAssertNil(models[1].t3)
             XCTAssertEqual(models[1].t5count, 2)
-            
+
             XCTAssertEqual(models[2].t1.id, 3)
             XCTAssertEqual(models[2].t1.name, "A3")
             XCTAssertNil(models[2].optionalT2Pair)

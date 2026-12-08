@@ -1,7 +1,6 @@
 import Foundation
 
 public enum TFInvariants {
-
     public static let expectedUserAgent =
         "MacAppStore/3.0 TestFlight/4.4.0 (Macintosh; OS X 15.6; 24G84) AppleWebKit/8614.3.7.1.5 AMS/1 (dt:1)"
     public static let expectedClientInfo =

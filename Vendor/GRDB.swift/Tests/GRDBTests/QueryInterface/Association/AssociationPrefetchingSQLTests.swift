@@ -8,12 +8,6 @@ private struct D: TableRecord { }
 
 class AssociationPrefetchingSQLTests: GRDBTestCase {
     override func setup(_ dbWriter: some DatabaseWriter) throws {
-        
-        
-        
-        
-        
-        
         try dbWriter.write { db in
             try db.create(table: "a") { t in
                 t.autoIncrementedPrimaryKey("cola1")
@@ -68,21 +62,20 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                 ])
         }
     }
-    
+
     func testIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            
             do {
                 let request = A
                     .including(all: A
                         .hasMany(B.self)
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -95,8 +88,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     ORDER BY "colb1"
                     """])
             }
-            
-            
+
             do {
                 let request = A
                     .none()
@@ -104,18 +96,17 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                         .hasMany(B.self)
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT * FROM \"a\" WHERE 0 ORDER BY \"cola1\"
                     """])
             }
-            
-            
+
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -130,10 +121,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                         .orderByPrimaryKey()
                         .forKey("bs2"))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -156,11 +147,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingAllHasManyScalar() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            
             do {
                 let request = A
                     .including(all: A
@@ -169,10 +159,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                                 .distinct()
                                 .order(Column("colb2")))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -187,9 +177,8 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingAllHasManyWithCompoundForeignKey() throws {
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "parent") { t in
@@ -210,20 +199,19 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                 INSERT INTO child (pA, pB, name) VALUES ('foo', 'bar', 'foobar2');
                 INSERT INTO child (pA, pB, name) VALUES ('baz', 'qux', 'bazqux1');
                 """)
-            
+
             struct Parent: TableRecord { }
             struct Child: TableRecord { }
-            
-            
+
             do {
                 let request = Parent
                     .including(all: Parent
                         .hasMany(Child.self))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -235,8 +223,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     FROM "child" WHERE ("pA", "pB") IN "grdb_base"
                     """])
             }
-            
-            
+
             do {
                 let request = Parent
                     .none()
@@ -246,15 +233,14 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
 
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT * FROM "parent" WHERE 0 ORDER BY "parentA", "parentB"
                     """])
             }
-            
-            
+
             do {
                 let request = Parent
                     .including(all: Parent
@@ -265,7 +251,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
 
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -279,7 +265,6 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
 
-            
             do {
                 let request = Parent
                     .including(all: Parent.hasMany(Child.self))
@@ -303,11 +288,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingAllHasManyIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            
             do {
                 let request = A
                     .including(all: A
@@ -317,10 +301,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .orderByPrimaryKey())
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -339,8 +323,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     ORDER BY "cold1"
                     """])
             }
-            
-            
+
             do {
                 let request = A
                     .including(all: A
@@ -351,10 +334,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .orderByPrimaryKey())
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -367,8 +350,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     ORDER BY "colc1"
                     """])
             }
-            
-            
+
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -403,10 +385,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                         .orderByPrimaryKey()
                         .forKey("cs2"))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -454,7 +436,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingAllHasManyIncludingAllHasManyWithCompoundForeignKey() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -490,21 +472,20 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                 INSERT INTO grandchild (cA, cB, name) VALUES ('c', 'd', 'cat');
                 INSERT INTO grandchild (cA, cB, name) VALUES ('e', 'f', 'dog');
                 """)
-            
+
             struct Parent: TableRecord { }
             struct Child: TableRecord { }
             struct GrandChild: TableRecord { }
-            
-            
+
             do {
                 let request = Parent
                     .including(all: Parent.hasMany(Child.self)
                                 .including(all: Child.hasMany(GrandChild.self)))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -525,8 +506,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     FROM "grandChild" WHERE ("cA", "cB") IN "grdb_base"
                     """])
             }
-            
-            
+
             do {
                 let request = Parent
                     .none()
@@ -536,7 +516,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
 
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -552,7 +532,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
 
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -566,7 +546,6 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
 
-            
             do {
                 let request = Parent
                     .including(all: Parent.hasMany(Child.self)
@@ -578,7 +557,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
 
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -602,11 +581,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingAllHasManyIncludingRequiredOrOptionalHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            
             do {
                 let request = A
                     .including(all: A
@@ -616,10 +594,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .orderByPrimaryKey())
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -633,8 +611,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     ORDER BY "c"."colc1", "d"."cold1"
                     """])
             }
-            
-            
+
             do {
                 let request = A
                     .including(all: A
@@ -645,10 +622,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .orderByPrimaryKey())
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -662,8 +639,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     ORDER BY "c"."colc1", "d"."cold1"
                     """])
             }
-            
-            
+
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -698,10 +674,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                         .orderByPrimaryKey()
                         .forKey("cs2"))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -729,21 +705,20 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingAllHasManyThroughHasManyUsingHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            
             do {
                 let request = A
                     .including(all: A
                         .hasMany(D.self, through: A.hasMany(C.self), using: C.hasMany(D.self))
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -756,8 +731,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     ORDER BY "d"."cold1"
                     """])
             }
-            
-            
+
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -776,10 +750,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                         .orderByPrimaryKey()
                         .forKey("ds3"))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -810,20 +784,19 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingAllHasManyThroughBelongsToUsingHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = B
                     .including(all: B.hasMany(C.self, through: B.belongsTo(A.self), using: A.hasMany(C.self))
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -835,12 +808,8 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     ORDER BY "c"."colc1"
                     """])
             }
-            
-            
+
             do {
-                
-                
-                
                 let request = B
                     .including(all: B
                         .hasMany(
@@ -855,10 +824,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             using: A.hasMany(C.self))
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -871,12 +840,8 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     ORDER BY "c"."colc1"
                     """])
             }
-            
-            
+
             do {
-                
-                
-                
                 let request = B
                     .including(all: B
                         .hasMany(
@@ -893,10 +858,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                         .forKey("nota1")
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -916,11 +881,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
 
-            
             do {
-                
-                
-                
                 let request = B
                     .including(all: B
                         .hasMany(
@@ -935,10 +896,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             using: A.hasMany(C.self))
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -959,20 +920,19 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingAllHasManyThroughHasOneUsingHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = A
                     .including(all: A.hasMany(D.self, through: A.hasOne(C.self), using: C.hasMany(D.self))
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -985,15 +945,8 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     ORDER BY "d"."cold1"
                     """])
             }
-            
-            
+
             do {
-                
-                
-                
-                
-                
-                
                 let request = A
                     .including(all: A
                         .hasMany(
@@ -1009,10 +962,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .including(all: A.hasMany(C.self))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -1028,12 +981,8 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     SELECT *, "colc2" AS "grdb_colc2" FROM "c" WHERE "colc2" IN (1, 2, 3)
                     """])
             }
-            
-            
+
             do {
-                
-                
-                
                 let request = A
                     .including(all: A
                         .hasMany(
@@ -1051,10 +1000,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .including(all: A.hasMany(C.self))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -1077,11 +1026,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
 
-            
             do {
-                
-                
-                
                 let request = A
                     .including(all: A
                         .hasMany(
@@ -1097,10 +1042,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .including(all: A.hasMany(C.self))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -1128,7 +1073,6 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingOptionalBelongsToIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = B
                     .including(optional: B
@@ -1138,10 +1082,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .orderByPrimaryKey())
                     )
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -1157,8 +1101,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     ORDER BY "c"."colc1"
                     """])
             }
-            
-            
+
             do {
                 let request = B
                     .including(optional: B
@@ -1190,10 +1133,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .forKey("cs2"))
                         .forKey("a2"))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -1238,7 +1181,6 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testIncludingOptionalHasOneIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = A
                     .including(optional: A
@@ -1248,10 +1190,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .orderByPrimaryKey())
                     )
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -1268,7 +1210,6 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     """])
             }
 
-            
             do {
                 let request = A
                     .including(optional: A
@@ -1344,11 +1285,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingOptionalBelongsToIncludingOptionalBelongsToIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = D
                     .including(optional: D
@@ -1360,10 +1300,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                                 .orderByPrimaryKey())))
                     .orderByPrimaryKey()
                     .filter(Column("cold2") != 8)
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -1384,11 +1324,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingOptionalHasOneThroughIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = D
                     .including(optional: D
@@ -1398,10 +1337,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .orderByPrimaryKey()))
                     .orderByPrimaryKey()
                     .filter(Column("cold2") != 8)
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -1426,7 +1365,6 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
     func testJoiningOptionalBelongsToIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = B
                     .joining(optional: B
@@ -1436,14 +1374,11 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .orderByPrimaryKey())
                     )
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
-                
-                
-                
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT "b".* \
@@ -1458,8 +1393,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     ORDER BY "c"."colc1"
                     """])
             }
-            
-            
+
             do {
                 let request = B
                     .joining(optional: B
@@ -1491,14 +1425,11 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .forKey("cs2"))
                         .forKey("a2"))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
-                
-                
-                
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT "b".* \
@@ -1538,11 +1469,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testJoiningOptionalHasOneIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = A
                     .joining(optional: A
@@ -1552,14 +1482,11 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .orderByPrimaryKey())
                     )
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
-                
-                
-                
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT "a".* \
@@ -1574,8 +1501,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     ORDER BY "d"."cold1"
                     """])
             }
-            
-            
+
             do {
                 let request = A
                     .joining(optional: A
@@ -1607,14 +1533,11 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .forKey("ds2"))
                         .forKey("c2"))
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
-                
-                
-                
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT "a".* \
@@ -1654,11 +1577,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testJoiningOptionalBelongsToJoiningOptionalBelongsToIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = D
                     .joining(optional: D
@@ -1670,14 +1592,11 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                                 .orderByPrimaryKey())))
                     .orderByPrimaryKey()
                     .filter(Column("cold2") != 8)
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
-                
-                
-                
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT "d".* \
@@ -1697,11 +1616,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testJoiningOptionalHasOneThroughIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = D
                     .joining(optional: D
@@ -1711,14 +1629,11 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                             .orderByPrimaryKey()))
                     .orderByPrimaryKey()
                     .filter(Column("cold2") != 8)
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
-                
-                
-                
                 XCTAssertEqual(selectQueries, [
                     """
                     SELECT "d".* \
@@ -1738,11 +1653,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testAssociationFilteredByOtherAssociation() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = A
                     .including(all: A
@@ -1754,10 +1668,10 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                         .orderByPrimaryKey())
                     .filter(sql: "1 + 1")
                     .orderByPrimaryKey()
-                
+
                 clearSQLQueries()
                 _ = try Row.fetchAll(db, request)
-                
+
                 let selectQueries = sqlQueries.filter(isSelectQuery)
                 XCTAssertEqual(selectQueries, [
                     """
@@ -1773,7 +1687,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testAggregate() throws {
         struct Award: TableRecord { }
         struct Player: TableRecord {
@@ -1782,7 +1696,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
         struct Team: TableRecord {
             static let players = hasMany(Player.self)
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "team") { t in
@@ -1799,9 +1713,8 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                 t.column("playerId", .integer).references("player")
             }
             try db.execute(sql: "INSERT INTO team DEFAULT VALUES")
-            
+
             do {
-                
                 clearSQLQueries()
                 let association = Team.players.select(max(Column("score"))).group(Column("category"))
                 let request = Team.including(all: association)
@@ -1818,9 +1731,8 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     GROUP BY "category"
                     """])
             }
-            
+
             do {
-                
                 clearSQLQueries()
                 let association = Team.players.having(Player.awards.isEmpty)
                 let request = Team.including(all: association)
@@ -1839,9 +1751,8 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                     HAVING COUNT(DISTINCT "award"."awardId") = 0
                     """])
             }
-            
+
             do {
-                
                 clearSQLQueries()
                 let association = Team.players.annotated(with: Player.awards.count)
                 let request = Team.including(all: association)
@@ -1861,13 +1772,13 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testDistinct() throws {
         struct Player: TableRecord { }
         struct Team: TableRecord {
             static let players = hasMany(Player.self)
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "team") { t in
@@ -1878,7 +1789,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                 t.column("parentId", .integer).references("team")
             }
             try db.execute(sql: "INSERT INTO team DEFAULT VALUES")
-            
+
             do {
                 clearSQLQueries()
                 let association = Team.players.distinct()
@@ -1897,13 +1808,13 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testCTE() throws {
         struct Player: TableRecord { }
         struct Team: TableRecord {
             static let players = hasMany(Player.self)
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "team") { t in
@@ -1914,7 +1825,7 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
                 t.column("parentId", .integer).references("team")
             }
             try db.execute(sql: "INSERT INTO team DEFAULT VALUES")
-            
+
             do {
                 clearSQLQueries()
                 let cte = CommonTableExpression(named: "cte", sql: "SELECT 42")
@@ -1936,7 +1847,6 @@ class AssociationPrefetchingSQLTests: GRDBTestCase {
         }
     }
 
-    
     private func isSelectQuery(_ query: String) -> Bool {
         return query.contains("SELECT") && !query.contains("sqlite_") && !query.contains("pragma_table_xinfo")
     }

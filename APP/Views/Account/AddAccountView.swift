@@ -34,7 +34,6 @@ struct AddAccountView: View {
 
                     ScrollView(.vertical, showsIndicators: false) {
                             VStack(spacing: 0) {
-
                             VStack(spacing: 20) {
                                 Image("AppLogo")
                                     .resizable()
@@ -312,7 +311,6 @@ struct AddAccountView: View {
                 focusTag = 2
             }
         } else {
-
             errorMessage = ""
             infoMessage = "two_factor_code_intro".localized
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {

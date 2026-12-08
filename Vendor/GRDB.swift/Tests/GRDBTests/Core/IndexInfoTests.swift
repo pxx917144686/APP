@@ -2,7 +2,6 @@ import XCTest
 import GRDB
 
 class IndexInfoTests: GRDBTestCase {
-    
     func testIndexes() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -13,23 +12,23 @@ class IndexInfoTests: GRDBTestCase {
                 XCTAssertEqual(error.resultCode, .SQLITE_ERROR)
                 XCTAssertEqual(error.message, "no such table: missing")
             }
-            
+
             do {
                 try db.execute(sql: "CREATE TABLE persons (id INTEGER PRIMARY KEY, name TEXT, email TEXT UNIQUE)")
                 let indexes = try db.indexes(on: "persons")
-                
+
                 XCTAssertEqual(indexes.count, 1)
                 XCTAssertEqual(indexes[0].name, "sqlite_autoindex_persons_1")
                 XCTAssertEqual(indexes[0].origin, .uniqueConstraint)
                 XCTAssertEqual(indexes[0].columns, ["email"])
                 XCTAssertTrue(indexes[0].isUnique)
             }
-            
+
             do {
                 try db.execute(sql: "CREATE TABLE citizenships (year INTEGER, personId INTEGER NOT NULL, countryIsoCode TEXT NOT NULL, PRIMARY KEY (personId, countryIsoCode))")
                 try db.execute(sql: "CREATE INDEX citizenshipsOnYear ON citizenships(year)")
                 let indexes = try db.indexes(on: "citizenships")
-                
+
                 XCTAssertEqual(indexes.count, 2)
                 if let i = indexes.firstIndex(where: { $0.columns == ["year"] }) {
                     XCTAssertEqual(indexes[i].name, "citizenshipsOnYear")
@@ -61,7 +60,7 @@ class IndexInfoTests: GRDBTestCase {
             try XCTAssertFalse(db.table("persons", hasUniqueKey: []))
             try XCTAssertFalse(db.table("persons", hasUniqueKey: ["name"]))
             try XCTAssertTrue(db.table("persons", hasUniqueKey: ["id", "email"]))
-            
+
             try db.execute(sql: "CREATE TABLE citizenships (year INTEGER, personId INTEGER NOT NULL, countryIsoCode TEXT NOT NULL, PRIMARY KEY (personId, countryIsoCode))")
             try db.execute(sql: "CREATE INDEX citizenshipsOnYear ON citizenships(year)")
             try XCTAssertTrue(db.table("citizenships", hasUniqueKey: ["rowid"]))
@@ -71,7 +70,7 @@ class IndexInfoTests: GRDBTestCase {
             try XCTAssertFalse(db.table("citizenships", hasUniqueKey: ["year"]))
             try XCTAssertFalse(db.table("citizenships", hasUniqueKey: ["personId"]))
             try XCTAssertFalse(db.table("citizenships", hasUniqueKey: ["countryIsoCode"]))
-            
+
             try db.execute(sql: "CREATE VIEW personView AS SELECT * FROM persons")
             try XCTAssertFalse(db.table("personView", hasUniqueKey: ["rowid"]))
             try XCTAssertFalse(db.table("personView", hasUniqueKey: ["id"]))
@@ -81,14 +80,14 @@ class IndexInfoTests: GRDBTestCase {
             try XCTAssertFalse(db.table("personView", hasUniqueKey: ["id", "email"]))
         }
     }
-    
+
     func testColumnsThatUniquelyIdentityRows_with_view_and_schema_source() throws {
         struct MySchemaSource: DatabaseSchemaSource {
             func columnsForPrimaryKey(_ db: Database, inView view: DatabaseObjectID) throws -> [String]? {
                 ["id"]
             }
         }
-        
+
         dbConfiguration.schemaSource = MySchemaSource()
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -102,7 +101,6 @@ class IndexInfoTests: GRDBTestCase {
         }
     }
 
-    
     func testIndexOnExpressionIsExcluded() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -121,7 +119,7 @@ class IndexInfoTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testUnknownSchema() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -139,7 +137,7 @@ class IndexInfoTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testSpecifiedMainSchema() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -152,14 +150,12 @@ class IndexInfoTests: GRDBTestCase {
             XCTAssertEqual(indexes[0].name, "columnIndex")
         }
     }
-    
+
     func testSpecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        
-        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
-        
+
         let attached = try makeDatabaseQueue(filename: "attached1")
         try attached.inDatabase { db in
             try db.execute(sql: """
@@ -177,23 +173,18 @@ class IndexInfoTests: GRDBTestCase {
             let mainIndexes = try db.indexes(on: "player", in: "main")
             XCTAssertEqual(mainIndexes.count, 1)
             XCTAssertEqual(mainIndexes[0].name, "columnIndex")
-            
+
             let attachedIndexes = try db.indexes(on: "player", in: "attached")
             XCTAssertEqual(attachedIndexes.count, 1)
             XCTAssertEqual(attachedIndexes[0].name, "columnIndexAttached")
         }
     }
-    
-    
-    
-    
+
     func testUnspecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        
-        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
-        
+
         let attached = try makeDatabaseQueue(filename: "attached1")
         try attached.inDatabase { db in
             try db.execute(sql: """
@@ -213,14 +204,12 @@ class IndexInfoTests: GRDBTestCase {
             XCTAssertEqual(mainIndexes[0].name, "columnIndex")
         }
     }
-    
+
     func testUnspecifiedSchemaFindsAttachedDatabase() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        
-        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
-        
+
         let attached = try makeDatabaseQueue(filename: "attached1")
         try attached.inDatabase { db in
             try db.execute(sql: """

@@ -15,9 +15,9 @@ class QueryInterfaceExtensibilityTests: GRDBTestCase {
             struct Record : TableRecord {
                 static let databaseTableName = "records"
             }
-            
+
             try db.execute(sql: "INSERT INTO records (text) VALUES (?)", arguments: ["foo"])
-            
+
             do {
                 let request = Record.select(myCast(Column("text"), as: .blob))
                 let dbValue = try DatabaseValue.fetchOne(db, request)!

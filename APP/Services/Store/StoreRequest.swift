@@ -271,7 +271,6 @@ class StoreRequest {
     }
 
     private func parseDownloadResponse(plist: [String: Any]) throws -> StoreDownloadResponse {
-
         let failureType = plist["failureType"] as? String ?? ""
         if !failureType.isEmpty {
             throw StoreError.fromFailureType(failureType)
@@ -350,7 +349,6 @@ class StoreRequest {
     }
 
     private func parsePurchaseResponse(plist: [String: Any]) throws -> StorePurchaseResponse {
-
         let failureType = plist["failureType"] as? String ?? ""
         let customerMessage = plist["customerMessage"] as? String ?? ""
         if !failureType.isEmpty {

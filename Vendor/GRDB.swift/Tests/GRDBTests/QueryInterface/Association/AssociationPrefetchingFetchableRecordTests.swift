@@ -4,7 +4,7 @@ import GRDB
 private struct A: TableRecord, FetchableRecord, Equatable {
     var cola1: Int64
     var cola2: String
-    
+
     init(row: Row) {
         cola1 = row["cola1"]
         cola2 = row["cola2"]
@@ -14,7 +14,7 @@ private struct B: TableRecord, FetchableRecord, Hashable {
     var colb1: Int64
     var colb2: Int64?
     var colb3: String
-    
+
     init(row: Row) {
         colb1 = row["colb1"]
         colb2 = row["colb2"]
@@ -24,7 +24,7 @@ private struct B: TableRecord, FetchableRecord, Hashable {
 private struct C: TableRecord, FetchableRecord, Equatable {
     var colc1: Int64
     var colc2: Int64
-    
+
     init(row: Row) {
         colc1 = row["colc1"]
         colc2 = row["colc2"]
@@ -34,7 +34,7 @@ private struct D: TableRecord, FetchableRecord, Equatable {
     var cold1: Int64
     var cold2: Int64?
     var cold3: String
-    
+
     init(row: Row) {
         cold1 = row["cold1"]
         cold2 = row["cold2"]
@@ -100,35 +100,32 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                 ])
         }
     }
-    
+
     func testIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            
             do {
                 let request = A
                     .including(all: A
                         .hasMany(B.self)
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
-                
+
                 do {
                     struct Record: FetchableRecord, Equatable {
                         var a: A
                         var bs: [B]
-                        
+
                         init(a: A, bs: [B]) {
                             self.a = a
                             self.bs = bs
                         }
-                        
+
                         init(row: Row) {
                             self.init(a: A(row: row), bs: row["bs"])
                         }
                     }
-                    
-                    
+
                     do {
                         let records = try Record.fetchAll(db, request)
                         XCTAssertEqual(records, [
@@ -148,8 +145,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                                 bs: []),
                             ])
                     }
-                    
-                    
+
                     do {
                         let record = try Record.fetchOne(db, request)!
                         XCTAssertEqual(record, Record(
@@ -160,24 +156,22 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             ]))
                     }
                 }
-                
-                
+
                 do {
                     struct Record: FetchableRecord, Equatable {
                         var a: A
                         var bs: Set<B>
-                        
+
                         init(a: A, bs: Set<B>) {
                             self.a = a
                             self.bs = bs
                         }
-                        
+
                         init(row: Row) {
                             self.init(a: A(row: row), bs: row["bs"])
                         }
                     }
-                    
-                    
+
                     do {
                         let records = try Record.fetchAll(db, request)
                         XCTAssertEqual(records, [
@@ -197,8 +191,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                                 bs: []),
                             ])
                     }
-                    
-                    
+
                     do {
                         let record = try Record.fetchOne(db, request)!
                         XCTAssertEqual(record, Record(
@@ -210,8 +203,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
             }
-            
-            
+
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -226,24 +218,23 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         .orderByPrimaryKey()
                         .forKey("bs2"))
                     .orderByPrimaryKey()
-                
+
                 struct Record: FetchableRecord, Equatable {
                     var a: A
                     var bs1: [B]
                     var bs2: [B]
-                    
+
                     init(a: A, bs1: [B], bs2: [B]) {
                         self.a = a
                         self.bs1 = bs1
                         self.bs2 = bs2
                     }
-                    
+
                     init(row: Row) {
                         self.init(a: A(row: row), bs1: row["bs1"], bs2: row["bs2"])
                     }
                 }
-                
-                
+
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -263,8 +254,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             ]),
                         ])
                 }
-                
-                
+
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -279,11 +269,10 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingAllHasManyIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            
             do {
                 let request = A
                     .including(all: A
@@ -293,35 +282,34 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             .orderByPrimaryKey())
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 struct Record: FetchableRecord, Equatable {
                     struct CInfo: FetchableRecord, Equatable {
                         var c: C
                         var ds: [D]
-                        
+
                         init(c: C, ds: [D]) {
                             self.c = c
                             self.ds = ds
                         }
-                        
+
                         init(row: Row) {
                             self.init(c: C(row: row), ds: row["ds"])
                         }
                     }
                     var a: A
                     var cs: [CInfo]
-                    
+
                     init(a: A, cs: [CInfo]) {
                         self.a = a
                         self.cs = cs
                     }
-                    
+
                     init(row: Row) {
                         self.init(a: A(row: row), cs: row["cs"])
                     }
                 }
-                
-                
+
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -354,8 +342,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             cs: []),
                         ])
                 }
-                
-                
+
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -369,8 +356,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ]))
                 }
             }
-            
-            
+
             do {
                 let request = A
                     .including(all: A
@@ -381,35 +367,34 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             .orderByPrimaryKey())
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 struct Record: FetchableRecord, Equatable {
                     struct CInfo: FetchableRecord, Equatable {
                         var c: C
                         var ds: [D]
-                        
+
                         init(c: C, ds: [D]) {
                             self.c = c
                             self.ds = ds
                         }
-                        
+
                         init(row: Row) {
                             self.init(c: C(row: row), ds: row["ds"])
                         }
                     }
                     var a: A
                     var cs: [CInfo]
-                    
+
                     init(a: A, cs: [CInfo]) {
                         self.a = a
                         self.cs = cs
                     }
-                    
+
                     init(row: Row) {
                         self.init(a: A(row: row), cs: row["cs"])
                     }
                 }
-                
-                
+
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -424,8 +409,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             cs: []),
                         ])
                 }
-                
-                
+
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -433,8 +417,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         cs: []))
                 }
             }
-            
-            
+
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -469,19 +452,19 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         .orderByPrimaryKey()
                         .forKey("cs2"))
                     .orderByPrimaryKey()
-                
+
                 struct Record: FetchableRecord, Equatable {
                     struct CInfo: FetchableRecord, Equatable {
                         var c: C
                         var ds1: [D]
                         var ds2: [D]
-                        
+
                         init(c: C, ds1: [D], ds2: [D]) {
                             self.c = c
                             self.ds1 = ds1
                             self.ds2 = ds2
                         }
-                        
+
                         init(row: Row) {
                             self.init(c: C(row: row), ds1: row["ds1"], ds2: row["ds2"])
                         }
@@ -489,19 +472,18 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     var a: A
                     var cs1: [CInfo]
                     var cs2: [CInfo]
-                    
+
                     init(a: A, cs1: [CInfo], cs2: [CInfo]) {
                         self.a = a
                         self.cs1 = cs1
                         self.cs2 = cs2
                     }
-                    
+
                     init(row: Row) {
                         self.init(a: A(row: row), cs1: row["cs1"], cs2: row["cs2"])
                     }
                 }
-                
-                
+
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -546,8 +528,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             ]),
                         ])
                 }
-                
-                
+
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -565,11 +546,10 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingAllHasManyIncludingRequiredOrOptionalHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            
             do {
                 let request = A
                     .including(all: A
@@ -579,35 +559,34 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             .orderByPrimaryKey())
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 struct Record: FetchableRecord, Equatable {
                     struct CInfo: FetchableRecord, Equatable {
                         var c: C
                         var d: D
-                        
+
                         init(c: C, d: D) {
                             self.c = c
                             self.d = d
                         }
-                        
+
                         init(row: Row) {
                             self.init(c: C(row: row), d: row["d"])
                         }
                     }
                     var a: A
                     var cs: [CInfo]
-                    
+
                     init(a: A, cs: [CInfo]) {
                         self.a = a
                         self.cs = cs
                     }
-                    
+
                     init(row: Row) {
                         self.init(a: A(row: row), cs: row["cs"])
                     }
                 }
-                
-                
+
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -636,8 +615,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             cs: []),
                         ])
                 }
-                
-                
+
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -649,8 +627,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ]))
                 }
             }
-            
-            
+
             do {
                 let request = A
                     .including(all: A
@@ -661,35 +638,34 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             .orderByPrimaryKey())
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 struct Record: FetchableRecord, Equatable {
                     struct CInfo: FetchableRecord, Equatable {
                         var c: C
                         var d: D
-                        
+
                         init(c: C, d: D) {
                             self.c = c
                             self.d = d
                         }
-                        
+
                         init(row: Row) {
                             self.init(c: C(row: row), d: row["d"])
                         }
                     }
                     var a: A
                     var cs: [CInfo]
-                    
+
                     init(a: A, cs: [CInfo]) {
                         self.a = a
                         self.cs = cs
                     }
-                    
+
                     init(row: Row) {
                         self.init(a: A(row: row), cs: row["cs"])
                     }
                 }
-                
-                
+
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -704,8 +680,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             cs: []),
                         ])
                 }
-                
-                
+
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -713,8 +688,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         cs: []))
                 }
             }
-            
-            
+
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -749,19 +723,19 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         .orderByPrimaryKey()
                         .forKey("cs2"))
                     .orderByPrimaryKey()
-                
+
                 struct Record: FetchableRecord, Equatable {
                     struct CInfo: FetchableRecord, Equatable {
                         var c: C
                         var d1: D?
                         var d2: D
-                        
+
                         init(c: C, d1: D?, d2: D) {
                             self.c = c
                             self.d1 = d1
                             self.d2 = d2
                         }
-                        
+
                         init(row: Row) {
                             self.init(c: C(row: row), d1: row["d1"], d2: row["d2"])
                         }
@@ -769,19 +743,18 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     var a: A
                     var cs1: [CInfo]
                     var cs2: [CInfo]
-                    
+
                     init(a: A, cs1: [CInfo], cs2: [CInfo]) {
                         self.a = a
                         self.cs1 = cs1
                         self.cs2 = cs2
                     }
-                    
+
                     init(row: Row) {
                         self.init(a: A(row: row), cs1: row["cs1"], cs2: row["cs2"])
                     }
                 }
-                
-                
+
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -814,8 +787,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             ]),
                         ])
                 }
-                
-                
+
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -831,33 +803,31 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingAllHasManyThroughHasManyUsingHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.read { db in
-            
             do {
                 let request = A
                     .including(all: A
                         .hasMany(D.self, through: A.hasMany(C.self), using: C.hasMany(D.self))
                         .orderByPrimaryKey())
                     .orderByPrimaryKey()
-                
+
                 struct Record: FetchableRecord, Equatable {
                     var a: A
                     var ds: [D]
-                    
+
                     init(a: A, ds: [D]) {
                         self.a = a
                         self.ds = ds
                     }
-                    
+
                     init(row: Row) {
                         self.init(a: A(row: row), ds: row["ds"])
                     }
                 }
-                
-                
+
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -878,8 +848,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             ds: []),
                         ])
                 }
-                
-                
+
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -889,8 +858,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         ]))
                 }
             }
-            
-            
+
             do {
                 let request = A
                     .filter(Column("cola1") != 3)
@@ -909,26 +877,25 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                         .orderByPrimaryKey()
                         .forKey("ds3"))
                     .orderByPrimaryKey()
-                
+
                 struct Record: FetchableRecord, Equatable {
                     var a: A
                     var ds1: [D]
                     var ds2: [D]
                     var ds3: [D]
-                    
+
                     init(a: A, ds1: [D], ds2: [D], ds3: [D]) {
                         self.a = a
                         self.ds1 = ds1
                         self.ds2 = ds2
                         self.ds3 = ds3
                     }
-                    
+
                     init(row: Row) {
                         self.init(a: A(row: row), ds1: row["ds1"], ds2: row["ds2"], ds3: row["ds3"])
                     }
                 }
-                
-                
+
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -954,8 +921,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             ]),
                         ])
                 }
-                
-                
+
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -969,11 +935,10 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testIncludingOptionalBelongsToIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = B
                     .including(optional: B
@@ -983,37 +948,35 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             .orderByPrimaryKey())
                     )
                     .orderByPrimaryKey()
-                
-                
+
                 do {
                     struct Record: FetchableRecord, Equatable {
                         struct AInfo: FetchableRecord, Equatable {
                             var a: A
                             var cs: [C]
-                            
+
                             init(a: A, cs: [C]) {
                                 self.a = a
                                 self.cs = cs
                             }
-                            
+
                             init(row: Row) {
                                 self.init(a: A(row: row), cs: row["cs"])
                             }
                         }
                         var b: B
                         var a: AInfo?
-                        
+
                         init(b: B, a: AInfo?) {
                             self.b = b
                             self.a = a
                         }
-                        
+
                         init(row: Row) {
                             self.init(b: B(row: row), a: row["a"])
                         }
                     }
-                    
-                    
+
                     do {
                         let records = try Record.fetchAll(db, request)
                         XCTAssertEqual(records, [
@@ -1044,8 +1007,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                                 a: nil),
                             ])
                     }
-                    
-                    
+
                     do {
                         let record = try Record.fetchOne(db, request)!
                         XCTAssertEqual(record, Record(
@@ -1057,26 +1019,24 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                                 ])))
                     }
                 }
-                
-                
+
                 do {
                     struct Record: FetchableRecord, Equatable {
                         var b: B
                         var a: A?
-                        var cs: [C] 
-                        
+                        var cs: [C] // not optional
+
                         init(b: B, a: A?, cs: [C]) {
                             self.b = b
                             self.a = a
                             self.cs = cs
                         }
-                        
+
                         init(row: Row) {
                             self.init(b: B(row: row), a: row["a"], cs: row["cs"])
                         }
                     }
-                    
-                    
+
                     do {
                         let records = try Record.fetchAll(db, request)
                         XCTAssertEqual(records, [
@@ -1105,8 +1065,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                                 cs: []),
                             ])
                     }
-                    
-                    
+
                     do {
                         let record = try Record.fetchOne(db, request)!
                         XCTAssertEqual(record, Record(
@@ -1118,8 +1077,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     }
                 }
             }
-            
-            
+
             do {
                 let request = B
                     .including(optional: B
@@ -1151,19 +1109,19 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             .forKey("cs2"))
                         .forKey("a2"))
                     .orderByPrimaryKey()
-                
+
                 struct Record: FetchableRecord, Equatable {
                     struct AInfo: FetchableRecord, Equatable {
                         var a: A
                         var cs1: [C]
                         var cs2: [C]
-                        
+
                         init(a: A, cs1: [C], cs2: [C]) {
                             self.a = a
                             self.cs1 = cs1
                             self.cs2 = cs2
                         }
-                        
+
                         init(row: Row) {
                             self.init(a: A(row: row), cs1: row["cs1"], cs2: row["cs2"])
                         }
@@ -1171,19 +1129,18 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     var b: B
                     var a1: AInfo?
                     var a2: AInfo?
-                    
+
                     init(b: B, a1: AInfo?, a2: AInfo?) {
                         self.b = b
                         self.a1 = a1
                         self.a2 = a2
                     }
-                    
+
                     init(row: Row) {
                         self.init(b: B(row: row), a1: row["a1"], a2: row["a2"])
                     }
                 }
-                
-                
+
                 do {
                     let records = try Record.fetchAll(db, request)
                     XCTAssertEqual(records, [
@@ -1222,8 +1179,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             a2: nil),
                         ])
                 }
-                
-                
+
                 do {
                     let record = try Record.fetchOne(db, request)!
                     XCTAssertEqual(record, Record(
@@ -1239,11 +1195,10 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testJoiningOptionalHasOneThroughIncludingAllHasMany() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
-            
             do {
                 let request = D
                     .joining(optional: D
@@ -1252,24 +1207,22 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                             .hasMany(B.self)
                             .orderByPrimaryKey()))
                     .orderByPrimaryKey()
-                
-                
+
                 do {
                     struct Record: FetchableRecord, Equatable {
                         var d: D
-                        var bs: [B] 
-                        
+                        var bs: [B] // not optional
+
                         init(d: D, bs: [B]) {
                             self.d = d
                             self.bs = bs
                         }
-                        
+
                         init(row: Row) {
                             self.init(d: D(row: row), bs: row["bs"])
                         }
                     }
-                    
-                    
+
                     do {
                         let records = try Record.fetchAll(db, request)
                         XCTAssertEqual(records, [
@@ -1299,8 +1252,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                                 bs: []),
                             ])
                     }
-                    
-                    
+
                     do {
                         let record = try Record.fetchOne(db, request)!
                         XCTAssertEqual(record, Record(

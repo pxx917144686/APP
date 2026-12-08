@@ -2,7 +2,6 @@ import XCTest
 import GRDB
 
 class DatabaseCollationTests: GRDBTestCase {
-    
     func testDefaultCollations() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -19,10 +18,8 @@ class DatabaseCollationTests: GRDBTestCase {
                 INSERT INTO strings VALUES (9, '');
                 INSERT INTO strings VALUES (10, NULL);
                 INSERT INTO strings VALUES (11, x'42FF'); -- Invalid UTF8 "B�"
-                """)
-            
-            
-            
+
+            """)
             XCTAssertEqual(
                 try Int.fetchAll(db, sql: "SELECT id FROM strings ORDER BY name COLLATE \(DatabaseCollation.unicodeCompare.name), id"),
                 [10,9,1,3,2,6,7,4,8,5,11])
@@ -54,7 +51,7 @@ class DatabaseCollationTests: GRDBTestCase {
                 return .orderedDescending
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             db.add(collation: collation)
             try db.execute(sql: "CREATE TABLE strings (id INTEGER PRIMARY KEY, name TEXT COLLATE LOCALIZED_STANDARD)")
@@ -67,7 +64,7 @@ class DatabaseCollationTests: GRDBTestCase {
             try db.execute(sql: "INSERT INTO strings VALUES (7, 'c')")
             try db.execute(sql: "INSERT INTO strings VALUES (8, 'cc')")
             try db.execute(sql: "INSERT INTO strings VALUES (9, 'ccc')")
-            
+
             let ids = try Int.fetchAll(db, sql: "SELECT id FROM strings ORDER BY NAME")
             XCTAssertEqual(ids, [1,4,7,2,5,8,3,6,9])
         }

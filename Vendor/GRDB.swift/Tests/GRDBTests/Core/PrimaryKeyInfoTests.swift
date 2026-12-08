@@ -2,7 +2,6 @@ import XCTest
 @testable import GRDB
 
 class PrimaryKeyInfoTests: GRDBTestCase {
-    
     func testMissingTable() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -16,7 +15,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testView() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -35,7 +34,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testHiddenRowID() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -48,7 +47,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertTrue(primaryKey.tableHasRowID)
         }
     }
-    
+
     func testIntegerPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -62,7 +61,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertTrue(primaryKey.tableHasRowID)
         }
     }
-    
+
     func testIntegerPrimaryKey2() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -76,7 +75,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertTrue(primaryKey.tableHasRowID)
         }
     }
-    
+
     func testNonRowIDPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -90,7 +89,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertTrue(primaryKey.tableHasRowID)
         }
     }
-    
+
     func testCompoundPrimaryKey() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -104,7 +103,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertTrue(primaryKey.tableHasRowID)
         }
     }
-    
+
     func testIntegerPrimaryKeyWithoutRowID() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -113,14 +112,12 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertEqual(primaryKey.columnInfos?.map(\.name), ["id"])
             XCTAssertEqual(primaryKey.columnInfos?.map(\.type), ["INTEGER"])
             XCTAssertEqual(primaryKey.columns, ["id"])
-            
-            
             XCTAssertNil(primaryKey.rowIDColumn)
             XCTAssertFalse(primaryKey.isRowID)
             XCTAssertFalse(primaryKey.tableHasRowID)
         }
     }
-    
+
     func testIntegerPrimaryKeyWithoutRowID2() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -134,7 +131,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertFalse(primaryKey.tableHasRowID)
         }
     }
-    
+
     func testNonRowIDPrimaryKeyWithoutRowID() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -148,7 +145,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertFalse(primaryKey.tableHasRowID)
         }
     }
-    
+
     func testCompoundPrimaryKeyWithoutRowID() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -162,7 +159,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertFalse(primaryKey.tableHasRowID)
         }
     }
-    
+
     func testUnknownSchema() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -177,7 +174,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testSpecifiedMainSchema() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -190,14 +187,12 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertTrue(primaryKey.tableHasRowID)
         }
     }
-    
+
     func testSpecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        
-        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
-        
+
         let attached = try makeDatabaseQueue(filename: "attached1")
         try attached.inDatabase { db in
             try db.execute(sql: "CREATE TABLE items (id2 INTEGER PRIMARY KEY)")
@@ -206,7 +201,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
         try main.inDatabase { db in
             try db.execute(sql: "CREATE TABLE items (id1 INTEGER PRIMARY KEY)")
             try db.execute(literal: "ATTACH DATABASE \(attached.path) AS attached")
-            
+
             let primaryKeyMain = try db.primaryKey("items", in: "main")
             XCTAssertEqual(primaryKeyMain.columnInfos?.map(\.name), ["id1"])
             XCTAssertEqual(primaryKeyMain.columnInfos?.map(\.type), ["INTEGER"])
@@ -214,7 +209,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertEqual(primaryKeyMain.rowIDColumn, "id1")
             XCTAssertTrue(primaryKeyMain.isRowID)
             XCTAssertTrue(primaryKeyMain.tableHasRowID)
-            
+
             let primaryKeyAttached = try db.primaryKey("items", in: "attached")
             XCTAssertEqual(primaryKeyAttached.columnInfos?.map(\.name), ["id2"])
             XCTAssertEqual(primaryKeyAttached.columnInfos?.map(\.type), ["INTEGER"])
@@ -224,17 +219,12 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertTrue(primaryKeyAttached.tableHasRowID)
         }
     }
-    
-    
-    
-    
+
     func testUnspecifiedSchemaWithTableNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        
-        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
-        
+
         let attached = try makeDatabaseQueue(filename: "attached1")
         try attached.inDatabase { db in
             try db.execute(sql: "CREATE TABLE items (id2 INTEGER PRIMARY KEY)")
@@ -252,14 +242,12 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertTrue(primaryKey.tableHasRowID)
         }
     }
-    
+
     func testUnspecifiedSchemaFindsAttachedDatabase() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        
-        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
-        
+
         let attached = try makeDatabaseQueue(filename: "attached1")
         try attached.inDatabase { db in
             try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
@@ -276,22 +264,20 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             XCTAssertTrue(primaryKey.tableHasRowID)
         }
     }
-    
-    
-    
+
     func test_custom_schemaSource_nil_result() throws {
         struct MySchemaSource: DatabaseSchemaSource {
             func columnsForPrimaryKey(_ db: Database, inView view: DatabaseObjectID) throws -> [String]? {
                 nil
             }
         }
-        
+
         dbConfiguration.schemaSource = MySchemaSource()
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE player (id INTEGER PRIMARY KEY, name TEXT, score INTEGER)")
             try db.execute(sql: "CREATE VIEW playerView as SELECT id AS playerId, name FROM player")
-            
+
             do {
                 let primaryKey = try db.primaryKey("player")
                 XCTAssertEqual(primaryKey.columnInfos?.map(\.name), ["id"])
@@ -301,7 +287,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
                 XCTAssertTrue(primaryKey.isRowID)
                 XCTAssertTrue(primaryKey.tableHasRowID)
             }
-            
+
             do {
                 _ = try db.primaryKey("playerView")
                 XCTFail("Expected Error")
@@ -316,20 +302,20 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             }
         }
     }
-    
+
     func test_custom_schemaSource_empty_result() throws {
         struct MySchemaSource: DatabaseSchemaSource {
             func columnsForPrimaryKey(_ db: Database, inView view: DatabaseObjectID) throws -> [String]? {
                 []
             }
         }
-        
+
         dbConfiguration.schemaSource = MySchemaSource()
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE player (id INTEGER PRIMARY KEY, name TEXT, score INTEGER)")
             try db.execute(sql: "CREATE VIEW playerView as SELECT id AS playerId, name FROM player")
-            
+
             do {
                 let primaryKey = try db.primaryKey("player")
                 XCTAssertEqual(primaryKey.columnInfos?.map(\.name), ["id"])
@@ -339,7 +325,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
                 XCTAssertTrue(primaryKey.isRowID)
                 XCTAssertTrue(primaryKey.tableHasRowID)
             }
-            
+
             do {
                 _ = try db.primaryKey("playerView")
                 XCTFail("Expected Error")
@@ -354,20 +340,20 @@ class PrimaryKeyInfoTests: GRDBTestCase {
             }
         }
     }
-    
+
     func test_custom_schemaSource_custom_primary_key() throws {
         struct MySchemaSource: DatabaseSchemaSource {
             func columnsForPrimaryKey(_ db: Database, inView view: DatabaseObjectID) throws -> [String]? {
                 ["playerId"]
             }
         }
-        
+
         dbConfiguration.schemaSource = MySchemaSource()
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE player (id INTEGER PRIMARY KEY, name TEXT, score INTEGER)")
             try db.execute(sql: "CREATE VIEW playerView as SELECT id AS playerId, name FROM player")
-            
+
             do {
                 let primaryKey = try db.primaryKey("player")
                 XCTAssertEqual(primaryKey.columnInfos?.map(\.name), ["id"])
@@ -377,7 +363,7 @@ class PrimaryKeyInfoTests: GRDBTestCase {
                 XCTAssertTrue(primaryKey.isRowID)
                 XCTAssertTrue(primaryKey.tableHasRowID)
             }
-            
+
             do {
                 let primaryKey = try db.primaryKey("playerView")
                 XCTAssertEqual(primaryKey.columnInfos?.map(\.name), ["playerId"])

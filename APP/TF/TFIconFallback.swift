@@ -125,7 +125,6 @@ final class TFIconFallback: NSObject, WKScriptMessageHandler {
     private nonisolated static func upgrade(_ url: String) -> String {
         url.replacingOccurrences(of: "100x100bb", with: "200x200bb")
     }
-
     static let script = """
     (function () {
         if (location.hostname !== 'departures.to') { return; }

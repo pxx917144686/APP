@@ -1,10 +1,7 @@
 import XCTest
 import GRDB
 
-
-
 class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
-    
     func testBelongsToHasManySingularTable() throws {
         struct Parent: TableRecord {
             static let child = belongsTo(Child.self)
@@ -15,7 +12,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
         }
         struct GrandChild: TableRecord {
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "child") { t in
@@ -34,7 +31,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
                 INSERT INTO parent (id, childId) VALUES (2, 1);
                 INSERT INTO grandChild (id, childId) VALUES (3, 1);
                 """)
-            
+
             let request = Parent.including(required: Parent.grandChildren)
             let row = try Row.fetchOne(db, request)!
             XCTAssertEqual(row.unscoped, ["id": 2, "childId": 1])
@@ -42,7 +39,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
             XCTAssertEqual(row.scopesTree["grandChild"], ["id": 3, "childId": 1])
         }
     }
-    
+
     func testBelongsToHasManyPluralTable() throws {
         struct Parent: TableRecord {
             static let databaseTableName = "parents"
@@ -56,7 +53,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
         struct GrandChild: TableRecord {
             static let databaseTableName = "grandChildren"
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "children") { t in
@@ -75,7 +72,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
                 INSERT INTO parents (id, childId) VALUES (2, 1);
                 INSERT INTO grandChildren (id, childId) VALUES (3, 1);
                 """)
-            
+
             let request = Parent.including(required: Parent.grandChildren)
             let row = try Row.fetchOne(db, request)!
             XCTAssertEqual(row.unscoped, ["id": 2, "childId": 1])
@@ -83,7 +80,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
             XCTAssertEqual(row.scopesTree["grandChild"], ["id": 3, "childId": 1])
         }
     }
-    
+
     func testBelongsToHasManyCustomKey() throws {
         struct Parent: TableRecord {
             static let databaseTableName = "parents"
@@ -98,7 +95,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
         struct GrandChild: TableRecord {
             static let databaseTableName = "grandChildren"
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "children") { t in
@@ -117,7 +114,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
                 INSERT INTO parents (id, childId) VALUES (2, 1);
                 INSERT INTO grandChildren (id, childId) VALUES (3, 1);
                 """)
-            
+
             do {
                 let request = Parent.including(required: Parent.littlePuppies)
                 let row = try Row.fetchOne(db, request)!
@@ -125,7 +122,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
                 XCTAssertEqual(Set(row.scopes.names), ["child"])
                 XCTAssertEqual(row.scopesTree["littlePuppy"], ["id": 3, "childId": 1])
             }
-            
+
             do {
                 let request = Parent.including(required: Parent.kittens)
                 let row = try Row.fetchOne(db, request)!
@@ -135,7 +132,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testHasManyBelongsToSingularTable() throws {
         struct Parent: TableRecord {
             static let children = hasMany(Child.self)
@@ -146,7 +143,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
         }
         struct GrandChild: TableRecord {
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "parent") { t in
@@ -165,7 +162,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
                 INSERT INTO grandChild (id) VALUES (2);
                 INSERT INTO child (id, parentId, grandChildId) VALUES (3, 1, 2);
                 """)
-            
+
             let request = Parent.including(required: Parent.grandChildren)
             let row = try Row.fetchOne(db, request)!
             XCTAssertEqual(row.unscoped, ["id": 1])
@@ -173,7 +170,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
             XCTAssertEqual(row.scopesTree["grandChild"], ["id": 2])
         }
     }
-    
+
     func testHasManyBelongsToPluralTable() throws {
         struct Parent: TableRecord {
             static let databaseTableName = "parents"
@@ -187,7 +184,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
         struct GrandChild: TableRecord {
             static let databaseTableName = "grandChildren"
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "parents") { t in
@@ -206,7 +203,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
                 INSERT INTO grandChildren (id) VALUES (2);
                 INSERT INTO children (id, parentId, grandChildId) VALUES (3, 1, 2);
                 """)
-            
+
             let request = Parent.including(required: Parent.grandChildren)
             let row = try Row.fetchOne(db, request)!
             XCTAssertEqual(row.unscoped, ["id": 1])
@@ -214,7 +211,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
             XCTAssertEqual(row.scopesTree["grandChild"], ["id": 2])
         }
     }
-    
+
     func testHasManyBelongsToCustomKey() throws {
         struct Parent: TableRecord {
             static let children = hasMany(Child.self)
@@ -226,7 +223,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
         }
         struct GrandChild: TableRecord {
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "parent") { t in
@@ -245,7 +242,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
                 INSERT INTO grandChild (id) VALUES (2);
                 INSERT INTO child (id, parentId, grandChildId) VALUES (3, 1, 2);
                 """)
-            
+
             do {
                 let request = Parent.including(required: Parent.littlePuppies)
                 let row = try Row.fetchOne(db, request)!
@@ -253,7 +250,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
                 XCTAssertEqual(Set(row.scopes.names), ["child"])
                 XCTAssertEqual(row.scopesTree["littlePuppy"], ["id": 2])
             }
-            
+
             do {
                 let request = Parent.including(required: Parent.kittens)
                 let row = try Row.fetchOne(db, request)!
@@ -263,12 +260,11 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
             }
         }
     }
-    
-    
+
     func testDiscussion1274() throws {
         struct MuscleGroup: Codable, Equatable, FetchableRecord, TableRecord {
             var id: String
-          
+
             static let primaryMuscleGroups = hasMany(PrimaryMuscleGroup.self)
             static let primaryExercises = hasMany(
                   Exercise.self,
@@ -279,12 +275,9 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
 
         struct Exercise: Codable, Equatable, FetchableRecord, TableRecord {
             var id: String
-          
-            
+
             static let primaryMuscleGroups = hasMany(
                 MuscleGroup.self,
-                
-                
                 through: Exercise.hasMany(PrimaryMuscleGroup.self),
                 using: PrimaryMuscleGroup.muscleGroup
             )
@@ -294,7 +287,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
         struct PrimaryMuscleGroup: Codable, FetchableRecord, TableRecord {
             var muscleGroupId: String
             var exerciseId: String
-          
+
             static let muscleGroup = belongsTo(MuscleGroup.self)
             static let exercise = belongsTo(Exercise.self)
         }
@@ -303,7 +296,7 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
             var exercise: Exercise
             var primaryMuscleGroups: [MuscleGroup]
         }
-        
+
         dbConfiguration.prepareDatabase { db in
             db.trace { print("SQL > \($0)") }
         }
@@ -320,17 +313,15 @@ class AssociationHasManyThroughRowScopeTests: GRDBTestCase {
                 table.column("exerciseId", .text).notNull().references("exercise", onDelete: .cascade)
                 table.primaryKey(["muscleGroupId", "exerciseId"])
             }
-            
             try db.execute(sql: """
                 INSERT INTO muscleGroup (id) VALUES ('1');
                 INSERT INTO exercise (id) VALUES ('2');
                 INSERT INTO primaryMuscleGroup (muscleGroupId, exerciseId) VALUES ('1', '2');
                 """)
-            
+
             let request = Exercise.including(all: Exercise.primaryMuscleGroups)
-            
+
             do {
-                
                 let results = try request
                     .asRequest(of: CompleteExercise.self)
                     .fetchAll(db)

@@ -134,7 +134,6 @@ struct LaunchScreenView: View {
 }
 
 class AppDelegate: NSObject, UIApplicationDelegate {
-
     var backgroundSessionCompletionHandler: (() -> Void)?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
@@ -147,7 +146,6 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
 
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
-
         self.backgroundSessionCompletionHandler = completionHandler
 
         let _ = AppStoreDownloadManager.shared

@@ -1,10 +1,7 @@
 import XCTest
 import GRDB
 
-
-
 class AssociationHasManyThroughSQLTests: GRDBTestCase {
-    
     func testBelongsToHasMany() throws {
         struct A: TableRecord, EncodableRecord {
             static let b = belongsTo(B.self)
@@ -18,7 +15,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
         }
         struct C: TableRecord {
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "b") { t in
@@ -32,19 +29,18 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 t.autoIncrementedPrimaryKey("id")
                 t.belongsTo("b")
             }
-            
+
             try testHasManyWithTwoSteps(
                 db, ab: A.b, ac: A.c,
                 bCondition: "\"b\".\"id\" = \"a\".\"bId\"",
                 cCondition: "\"c\".\"bId\" = \"b\".\"id\"")
-            
             try assertEqualSQL(db, A().request(for: A.c), """
                 SELECT "c".* FROM "c" \
                 JOIN "b" ON ("b"."id" = "c"."bId") AND ("b"."id" = 1)
                 """)
         }
     }
-    
+
     func testHasOneHasMany() throws {
         struct A: TableRecord, EncodableRecord {
             static let b = hasOne(B.self)
@@ -58,7 +54,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
         }
         struct C: TableRecord {
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "a") { t in
@@ -72,19 +68,18 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 t.autoIncrementedPrimaryKey("id")
                 t.belongsTo("b")
             }
-            
+
             try testHasManyWithTwoSteps(
                 db, ab: A.b, ac: A.c,
                 bCondition: "\"b\".\"aId\" = \"a\".\"id\"",
                 cCondition: "\"c\".\"bId\" = \"b\".\"id\"")
-            
             try assertEqualSQL(db, A().request(for: A.c), """
                 SELECT "c".* FROM "c" \
                 JOIN "b" ON ("b"."id" = "c"."bId") AND ("b"."aId" = 1)
                 """)
         }
     }
-    
+
     func testHasManyBelongsTo() throws {
         struct A: TableRecord, EncodableRecord {
             static let b = hasMany(B.self)
@@ -98,7 +93,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
         }
         struct C: TableRecord {
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "a") { t in
@@ -112,19 +107,18 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 t.belongsTo("c")
                 t.belongsTo("a")
             }
-            
+
             try testHasManyWithTwoSteps(
                 db, ab: A.b, ac: A.c,
                 bCondition: "\"b\".\"aId\" = \"a\".\"id\"",
                 cCondition: "\"c\".\"id\" = \"b\".\"cId\"")
-            
             try assertEqualSQL(db, A().request(for: A.c), """
                 SELECT "c".* FROM "c" \
                 JOIN "b" ON ("b"."cId" = "c"."id") AND ("b"."aId" = 1)
                 """)
         }
     }
-    
+
     func testHasManyHasOne() throws {
         struct A: TableRecord, EncodableRecord {
             static let b = hasMany(B.self)
@@ -138,7 +132,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
         }
         struct C: TableRecord {
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "a") { t in
@@ -152,19 +146,18 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 t.autoIncrementedPrimaryKey("id")
                 t.belongsTo("b")
             }
-            
+
             try testHasManyWithTwoSteps(
                 db, ab: A.b, ac: A.c,
                 bCondition: "\"b\".\"aId\" = \"a\".\"id\"",
                 cCondition: "\"c\".\"bId\" = \"b\".\"id\"")
-            
             try assertEqualSQL(db, A().request(for: A.c), """
                 SELECT "c".* FROM "c" \
                 JOIN "b" ON ("b"."id" = "c"."bId") AND ("b"."aId" = 1)
                 """)
         }
     }
-    
+
     private func testHasManyWithTwoSteps<BAssociation, CAssociation>(
         _ db: Database,
         ab: BAssociation,
@@ -178,7 +171,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
         BAssociation.OriginRowDecoder == CAssociation.OriginRowDecoder
     {
         let A = BAssociation.OriginRowDecoder.self
-        
+
         do {
             try assertEqualSQL(db, A.including(optional: ac), """
                 SELECT "a".*, "c".* \
@@ -310,7 +303,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testAssociationFilteredByOtherAssociation() throws {
         struct Pet: TableRecord {
             static let child = belongsTo(Child.self)
@@ -326,7 +319,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 container["id"] = 1
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
@@ -343,7 +336,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 t.belongsTo("child")
             }
         }
-        
+
         try dbQueue.inDatabase { db in
             do {
                 let association = Parent.hasMany(
@@ -432,9 +425,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func testHasManyHasManyHasMany() throws {
         struct A: TableRecord, EncodableRecord {
             static let bs = hasMany(B.self)
@@ -472,13 +463,12 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 t.autoIncrementedPrimaryKey("id")
                 t.belongsTo("c")
             }
-            
+
             try testHasManyWithThreeSteps(
                 db, bs: A.bs, cs: A.cs, dsThroughCs: A.dsThroughCs, dsThroughBs: A.dsThroughBs,
                 bsCondition: "\"b\".\"aId\" = \"a\".\"id\"",
                 csCondition: "\"c\".\"bId\" = \"b\".\"id\"",
                 dsCondition: "\"d\".\"cId\" = \"c\".\"id\"")
-
             try assertEqualSQL(db, A().request(for: A.dsThroughCs), """
                 SELECT "d".* \
                 FROM "d" \
@@ -493,7 +483,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testBelongsToHasManyHasMany() throws {
         struct A: TableRecord, EncodableRecord {
             static let b = belongsTo(B.self)
@@ -513,7 +503,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
         }
         struct D: TableRecord {
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "b") { t in
@@ -531,13 +521,12 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 t.autoIncrementedPrimaryKey("id")
                 t.belongsTo("b")
             }
-            
+
             try testHasManyWithThreeSteps(
                 db, bs: A.b, cs: A.cs, dsThroughCs: A.dsThroughCs, dsThroughBs: A.dsThroughB,
                 bsCondition: "\"b\".\"id\" = \"a\".\"bId\"",
                 csCondition: "\"c\".\"bId\" = \"b\".\"id\"",
                 dsCondition: "\"d\".\"cId\" = \"c\".\"id\"")
-            
             try assertEqualSQL(db, A().request(for: A.dsThroughCs), """
                 SELECT "d".* FROM "d" \
                 JOIN "c" ON "c"."id" = "d"."cId" \
@@ -550,7 +539,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testHasManyHasManyBelongsTo() throws {
         struct A: TableRecord, EncodableRecord {
             static let bs = hasMany(B.self)
@@ -570,7 +559,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
         }
         struct D: TableRecord {
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.create(table: "a") { t in
@@ -588,13 +577,12 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 t.belongsTo("b")
                 t.belongsTo("d")
             }
-            
+
             try testHasManyWithThreeSteps(
                 db, bs: A.bs, cs: A.cs, dsThroughCs: A.dsThroughCs, dsThroughBs: A.dsThroughBs,
                 bsCondition: "\"b\".\"aId\" = \"a\".\"id\"",
                 csCondition: "\"c\".\"bId\" = \"b\".\"id\"",
                 dsCondition: "\"d\".\"id\" = \"c\".\"dId\"")
-            
             try assertEqualSQL(db, A().request(for: A.dsThroughCs), """
                 SELECT "d".* FROM "d" \
                 JOIN "c" ON "c"."dId" = "d"."id" \
@@ -607,7 +595,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     private func testHasManyWithThreeSteps<BsAssociation, CsAssociation, DsCsAssociation, DsBsAssociation>(
         _ db: Database,
         bs: BsAssociation,
@@ -628,7 +616,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
         BsAssociation.OriginRowDecoder == DsBsAssociation.OriginRowDecoder
     {
         let A = CsAssociation.OriginRowDecoder.self
-        
+
         do {
             for request in [
                 A.including(optional: dsThroughCs),
@@ -679,7 +667,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                     """)
             }
         }
-        
+
         do {
             do {
                 for request in [
@@ -731,7 +719,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                         """)
                 }
             }
-            
+
             do {
                 for request in [
                     A.including(optional: dsThroughCs).including(required: bs),
@@ -782,7 +770,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                         """)
                 }
             }
-            
+
             do {
                 for request in [
                     A.including(optional: dsThroughCs).joining(optional: bs),
@@ -833,7 +821,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                         """)
                 }
             }
-            
+
             do {
                 for request in [
                     A.including(optional: dsThroughCs).joining(required: bs),
@@ -937,7 +925,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                         """)
                 }
             }
-            
+
             do {
                 for request in [
                     A.including(optional: dsThroughCs).including(required: cs),
@@ -988,7 +976,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                         """)
                 }
             }
-            
+
             do {
                 for request in [
                     A.including(optional: dsThroughCs).joining(optional: cs),
@@ -1039,7 +1027,7 @@ class AssociationHasManyThroughSQLTests: GRDBTestCase {
                         """)
                 }
             }
-            
+
             do {
                 for request in [
                     A.including(optional: dsThroughCs).joining(required: cs),

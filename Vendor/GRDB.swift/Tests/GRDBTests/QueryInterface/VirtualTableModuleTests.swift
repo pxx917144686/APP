@@ -3,36 +3,36 @@ import GRDB
 
 private struct FTS3TokenizeModule : VirtualTableModule {
     let moduleName = "fts3tokenize"
-    
+
     func makeTableDefinition(configuration: VirtualTableConfiguration) -> FTS3TokenizeTableDefinition {
         FTS3TokenizeTableDefinition()
     }
-    
+
     func moduleArguments(for definition: FTS3TokenizeTableDefinition, in db: Database) -> [String] {
         guard let tokenizer = definition.tokenizer else {
             return []
         }
         return [tokenizer]
     }
-    
+
     func database(_ db: Database, didCreate tableName: String, using definition: FTS3TokenizeTableDefinition) throws {
     }
 }
 
 private struct ThrowingFTS3TokenizeModule : VirtualTableModule {
     let moduleName = "fts3tokenize"
-    
+
     func makeTableDefinition(configuration: VirtualTableConfiguration) -> FTS3TokenizeTableDefinition {
         FTS3TokenizeTableDefinition()
     }
-    
+
     func moduleArguments(for definition: FTS3TokenizeTableDefinition, in db: Database) -> [String] {
         guard let tokenizer = definition.tokenizer else {
             return []
         }
         return [tokenizer]
     }
-    
+
     func database(_ db: Database, didCreate tableName: String, using definition: FTS3TokenizeTableDefinition) throws {
         throw DatabaseError(resultCode: ResultCode(rawValue: 123))
     }
@@ -43,7 +43,6 @@ private final class FTS3TokenizeTableDefinition {
 }
 
 class VirtualTableModuleTests: GRDBTestCase {
-    
     func testCustomVirtualTableModule() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in

@@ -73,7 +73,11 @@ private struct TopBannerHost: ViewModifier {
                     .padding(.vertical, 10)
                     .background(Capsule().fill(banner.tint.opacity(0.92)))
                     .transition(.move(edge: .top).combined(with: .opacity))
-                    .onTapGesture { presenter.dismiss(banner.id) }
+                    .islandGenieAnchor("banner-\(banner.id)", cornerRadius: 22)
+                    .onTapGesture {
+                        IslandGenie.swallow(id: "banner-\(banner.id)", cornerRadius: 22)
+                        presenter.dismiss(banner.id)
+                    }
                 }
             }
             .padding(.horizontal, 20)

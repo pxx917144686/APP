@@ -204,7 +204,10 @@ struct DecryptView: SwiftUI.View {
                     job: job,
                     onStart: { store.start(job) },
                     onCancel: { store.cancel(job) },
-                    onRemove: { store.remove(job) },
+                    onRemove: {
+                        IslandGenie.swallow(id: "decrypt-\(job.id)", cornerRadius: AppCorner.r(14))
+                        store.remove(job)
+                    },
                     onShare: { url in shareItem = ShareFile(url: url) },
                     onSign: { url in
                         NotificationCenter.default.post(name: NSNotification.Name("CloseDecryptSheet"), object: nil)
@@ -284,6 +287,12 @@ private struct DecryptJobCard: SwiftUI.View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .themedGlassCard(cornerRadius: AppCorner.r(14))
+        .onChange(of: job.state) { newValue in
+            if newValue == .completed {
+                IslandGenie.pulse()
+            }
+        }
+        .islandGenieAnchor("decrypt-\(job.id)", cornerRadius: AppCorner.r(14))
     }
 
     private var header: some SwiftUI.View {

@@ -2,7 +2,6 @@ import XCTest
 import GRDB
 
 class DatabasePoolReadOnlyTests: GRDBTestCase {
-    
     func testOpenReadOnlyMissingDatabase() throws {
         dbConfiguration.readonly = true
         do {
@@ -11,11 +10,10 @@ class DatabasePoolReadOnlyTests: GRDBTestCase {
             XCTAssertEqual(error.resultCode, .SQLITE_CANTOPEN)
         }
     }
-    
+
     func testConcurrentRead() throws {
         let databaseFileName = "db.sqlite"
-        
-        
+
         do {
             let dbQueue = try makeDatabaseQueue(filename: databaseFileName)
             try dbQueue.inDatabase { db in
@@ -25,29 +23,19 @@ class DatabasePoolReadOnlyTests: GRDBTestCase {
                 }
             }
         }
-        
-        
+
         dbConfiguration.readonly = true
         let dbPool = try makeDatabasePool(filename: databaseFileName)
-        
-        
+
         let mode = try dbPool.read { db in
             try String.fetchOne(db, sql: "PRAGMA journal_mode")!
         }
         XCTAssertNotEqual(mode.lowercased(), "wal")
-        
-        
-        
-        
-        
+
         let s1 = DispatchSemaphore(value: 0)
-        
-        
+
         let s2 = DispatchSemaphore(value: 0)
-        
-        
-        
-        
+
         let block1 = { () in
             try! dbPool.read { db in
                 let cursor = try Row.fetchCursor(db, sql: "SELECT * FROM items")

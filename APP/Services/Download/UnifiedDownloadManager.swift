@@ -93,12 +93,10 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     }
 
     private init() {
-
         configureSessionMonitoring()
     }
 
     private func configureSessionMonitoring() {
-
         Task { @MainActor in
             restoreDownloadTasks()
             restoreBackgroundDownloadHandlers()
@@ -337,7 +335,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         currency: String? = nil,
         isTestFlight: Bool = false
     ) -> UUID {
-
         if let existing = downloadRequests.first(where: {
             $0.bundleIdentifier == bundleIdentifier
                 && $0.version == version
@@ -1335,7 +1332,6 @@ class DownloadRequest: Identifiable, ObservableObject, Equatable, @unchecked Sen
 }
 
 extension UnifiedDownloadManager {
-
     nonisolated private static let persistenceQueue = DispatchQueue(label: "download.persistence", qos: .utility)
     nonisolated(unsafe) private static var lastPersistedSequence = 0
 
@@ -1457,7 +1453,6 @@ extension UnifiedDownloadManager {
     }
 
     func restoreDownloadTasks() {
-
         guard let data = Self.loadPersistedTasksData(),
               let saveData = try? JSONDecoder().decode(DownloadTasksSaveData.self, from: data) else {
             hasRestoredTasks = true
@@ -1640,7 +1635,6 @@ extension UnifiedDownloadManager {
     }
 
     func syncDownloadStatus() {
-
         Task { @MainActor in
             let activeIds = await downloadManager.activeDownloadIds
 
@@ -1676,7 +1670,6 @@ extension UnifiedDownloadManager {
     }
 
     func pauseAllDownloads() {
-
         for request in downloadRequests {
             if request.runtime.status == DownloadStatus.downloading {
                 downloadManager.pauseDownload(downloadId: request.id.uuidString)
@@ -1701,7 +1694,6 @@ extension UnifiedDownloadManager {
     }
 
     func resumeAllDownloads() {
-
         let pausedRequests = downloadRequests.filter {
             $0.runtime.status == DownloadStatus.paused
         }

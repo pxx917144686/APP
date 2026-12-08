@@ -29,7 +29,6 @@ extension Image {
 }
 
 extension AppIconView {
-
 	static func loadIcon(_ name: String?) -> UIImage {
 		guard let iconName = name else {
 			if let logo = UIImage(named: "AppLogo") {
@@ -79,7 +78,6 @@ struct AppIconView: View {
 	var body: some View {
 		ScrollView {
 			VStack(spacing: 20) {
-
 				LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 16) {
 					ForEach(allIcons) { icon in
 						_icon(icon: icon)

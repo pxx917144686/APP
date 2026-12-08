@@ -10,7 +10,6 @@ struct MachineIdentity: Equatable, Sendable {
 }
 
 enum MachineIdentityProvider {
-
     private static let invalidGUIDs: Set<String> = [
         "000000000000",
         "020000000000",
@@ -36,7 +35,6 @@ enum MachineIdentityProvider {
 
     #if os(iOS)
     private static func persistentWiFiAddress() -> [UInt8]? {
-
         if let cached = UserDefaults.standard.string(forKey: "sap_mac_address_v2") {
             return parseMAC(cached)
         }

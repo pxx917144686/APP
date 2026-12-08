@@ -19,7 +19,7 @@ private struct Player: Codable, FetchableRecord, PersistableRecord {
 private struct PlayerWithRequiredTeam: FetchableRecord {
     var player: Player
     var team: Team
-    
+
     init(row: Row) throws {
         player = try Player(row: row)
         let subscriptTeam: Team = row[Player.teamScope]
@@ -32,7 +32,7 @@ private struct PlayerWithRequiredTeam: FetchableRecord {
 private struct PlayerWithOptionalTeam: FetchableRecord {
     var player: Player
     var team: Team?
-    
+
     init(row: Row) throws {
         player = try Player(row: row)
         let subscriptTeam: Team? = row[Player.teamScope]
@@ -45,16 +45,14 @@ private struct PlayerWithOptionalTeam: FetchableRecord {
 private struct PlayerWithTeamName: FetchableRecord {
     var player: Player
     var teamName: String?
-    
+
     init(row: Row) throws {
         player = try Player(row: row)
         teamName = row["teamName"]
     }
 }
 
-
 class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(table: "teams") { t in
@@ -66,13 +64,13 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
                 t.belongsTo("team")
                 t.column("name", .text)
             }
-            
+
             try Team(id: 1, name: "Reds").insert(db)
             try Player(id: 1, teamId: 1, name: "Arthur").insert(db)
             try Player(id: 2, teamId: nil, name: "Barbara").insert(db)
         }
     }
-    
+
     func testIncludingRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player
@@ -86,7 +84,7 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[0].team.id, 1)
         XCTAssertEqual(records[0].team.name, "Reds")
     }
-    
+
     func testAnnotatedWithRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player
@@ -99,7 +97,7 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[0].player.name, "Arthur")
         XCTAssertEqual(records[0].teamName, "Reds")
     }
-    
+
     func testIncludingOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player
@@ -117,7 +115,7 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[1].player.name, "Barbara")
         XCTAssertNil(records[1].team)
     }
-    
+
     func testAnnotatedWithOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player
@@ -133,7 +131,7 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
         XCTAssertEqual(records[1].player.name, "Barbara")
         XCTAssertNil(records[1].teamName)
     }
-    
+
     func testJoiningRequired() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.joining(required: Player.team)
@@ -143,7 +141,7 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
         XCTAssertEqual(players[0].teamId, 1)
         XCTAssertEqual(players[0].name, "Arthur")
     }
-    
+
     func testJoiningOptional() throws {
         let dbQueue = try makeDatabaseQueue()
         let request = Player.joining(optional: Player.team)
@@ -156,7 +154,7 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
         XCTAssertNil(players[1].teamId)
         XCTAssertEqual(players[1].name, "Barbara")
     }
-    
+
     func testIncludingRequired_ColumnDecodingStrategy() throws {
         struct AnyKey: CodingKey {
             var stringValue: String
@@ -164,7 +162,7 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
             init(stringValue: String) { self.stringValue = stringValue }
             init?(intValue: Int) { nil }
         }
-        
+
         struct XTeam: Decodable, FetchableRecord, TableRecord {
             static let databaseTableName = "teams"
             static let databaseColumnDecodingStrategy = DatabaseColumnDecodingStrategy.custom { column in
@@ -173,7 +171,7 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
             var xid: Int64
             var xname: String
         }
-        
+
         struct XPlayer: Decodable, FetchableRecord, TableRecord {
             static let databaseTableName = "players"
             static let databaseColumnDecodingStrategy = DatabaseColumnDecodingStrategy.custom { column in
@@ -185,13 +183,13 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
             var xteamId: Int64?
             var xname: String
         }
-        
+
         do {
             struct XPlayerWithRequiredXTeam: Decodable, FetchableRecord {
                 var xplayer: XPlayer
                 var xteam: XTeam
             }
-            
+
             let dbQueue = try makeDatabaseQueue()
             let request = XPlayer
                 .including(required: XPlayer.xteam)
@@ -204,13 +202,13 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
             XCTAssertEqual(records[0].xteam.xid, 1)
             XCTAssertEqual(records[0].xteam.xname, "Reds")
         }
-        
+
         do {
             struct XPlayerWithRequiredTeam: Decodable, FetchableRecord {
                 var xplayer: XPlayer
                 var team: Team
             }
-            
+
             let dbQueue = try makeDatabaseQueue()
             let request = XPlayer
                 .including(required: XPlayer.team)
@@ -223,13 +221,13 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
             XCTAssertEqual(records[0].team.id, 1)
             XCTAssertEqual(records[0].team.name, "Reds")
         }
-        
+
         do {
             struct PlayerWithRequiredXTeam: Decodable, FetchableRecord {
                 var player: Player
                 var xteam: XTeam
             }
-            
+
             let dbQueue = try makeDatabaseQueue()
             let request = Player
                 .including(required: Player.belongsTo(XTeam.self, key: "xteam"))
@@ -243,7 +241,7 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
             XCTAssertEqual(records[0].xteam.xname, "Reds")
         }
     }
-    
+
     func testIncludingOptional_ColumnDecodingStrategy() throws {
         struct AnyKey: CodingKey {
             var stringValue: String
@@ -251,7 +249,7 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
             init(stringValue: String) { self.stringValue = stringValue }
             init?(intValue: Int) { nil }
         }
-        
+
         struct XTeam: Decodable, FetchableRecord, TableRecord {
             static let databaseTableName = "teams"
             static let databaseColumnDecodingStrategy = DatabaseColumnDecodingStrategy.custom { column in
@@ -260,7 +258,7 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
             var xid: Int64
             var xname: String
         }
-        
+
         struct XPlayer: Decodable, FetchableRecord, TableRecord {
             static let databaseTableName = "players"
             static let databaseColumnDecodingStrategy = DatabaseColumnDecodingStrategy.custom { column in
@@ -272,13 +270,13 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
             var xteamId: Int64?
             var xname: String
         }
-        
+
         do {
             struct XPlayerWithOptionalXTeam: Decodable, FetchableRecord {
                 var xplayer: XPlayer
                 var xteam: XTeam?
             }
-            
+
             let dbQueue = try makeDatabaseQueue()
             let request = XPlayer
                 .including(optional: XPlayer.xteam)
@@ -295,13 +293,13 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
             XCTAssertEqual(records[1].xplayer.xname, "Barbara")
             XCTAssertNil(records[1].xteam)
         }
-        
+
         do {
             struct XPlayerWithOptionalTeam: Decodable, FetchableRecord {
                 var xplayer: XPlayer
                 var team: Team?
             }
-            
+
             let dbQueue = try makeDatabaseQueue()
             let request = XPlayer
                 .including(optional: XPlayer.team)
@@ -318,13 +316,13 @@ class AssociationBelongsToFetchableRecordTests: GRDBTestCase {
             XCTAssertEqual(records[1].xplayer.xname, "Barbara")
             XCTAssertNil(records[1].team)
         }
-        
+
         do {
             struct PlayerWithOptionalXTeam: Decodable, FetchableRecord {
                 var player: Player
                 var xteam: XTeam?
             }
-            
+
             let dbQueue = try makeDatabaseQueue()
             let request = Player
                 .including(optional: Player.belongsTo(XTeam.self, key: "xteam"))

@@ -2,7 +2,6 @@ import XCTest
 @testable import GRDB
 
 class SelectStatementTests : GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("createPersons") { db in
@@ -13,35 +12,34 @@ class SelectStatementTests : GRDBTestCase {
                     name TEXT NOT NULL,
                     age INT)
                 """)
-            
+
             try db.execute(sql: "INSERT INTO persons (name, age) VALUES (?,?)", arguments: ["Arthur", 41])
             try db.execute(sql: "INSERT INTO persons (name, age) VALUES (?,?)", arguments: ["Barbara", 26])
             try db.execute(sql: "INSERT INTO persons (name, age) VALUES (?,?)", arguments: ["Craig", 13])
         }
         try migrator.migrate(dbWriter)
     }
-    
+
     func testStatementCursor() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let sql = "SELECT 'Arthur' AS firstName, 'Martin' AS lastName UNION ALL SELECT 'Barbara', 'Gourde'"
             let statement = try db.makeStatement(sql: sql)
             let cursor = try statement.makeCursor()
-            
-            
+
             XCTAssertEqual(cursor.sql, sql)
             XCTAssertEqual(cursor.arguments, [])
             XCTAssertEqual(cursor.columnCount, 2)
             XCTAssertEqual(cursor.columnNames, ["firstName", "lastName"])
             XCTAssertEqual(cursor.databaseRegion.description, "empty")
-            
+
             XCTAssertFalse(try cursor.next() == nil)
             XCTAssertFalse(try cursor.next() == nil)
-            XCTAssertTrue(try cursor.next() == nil) 
-            XCTAssertTrue(try cursor.next() == nil) 
+            XCTAssertTrue(try cursor.next() == nil) // end
+            XCTAssertTrue(try cursor.next() == nil) // past the end
         }
     }
-    
+
     func testStatementCursorStepFailure() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -62,15 +60,13 @@ class SelectStatementTests : GRDBTestCase {
                     _ = try cursor.next()
                     XCTFail()
                 } catch is DatabaseError {
-                    
-                    
                 }
             }
             try test(db.makeStatement(sql: "SELECT throw(), NULL").makeCursor())
             try test(db.makeStatement(sql: "SELECT 0, throw(), NULL").makeCursor())
         }
     }
-    
+
     func testArrayStatementArguments() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -100,7 +96,6 @@ class SelectStatementTests : GRDBTestCase {
             let statement = try db.makeStatement(sql: "SELECT COUNT(*) FROM persons WHERE age < :age")
             let ageDicts: [[String: (any DatabaseValueConvertible)?]] = [["age": 20], ["age": 30], ["age": 40], ["age": 50]]
             let counts = try ageDicts.map { dic -> Int in
-                
                 let arguments: StatementArguments = StatementArguments(dic)
                 return try Int.fetchOne(statement, arguments: arguments)!
             }
@@ -147,10 +142,10 @@ class SelectStatementTests : GRDBTestCase {
                 return "success"
             })
             let sql = "SELECT bomb()"
-            
+
             needsThrowMutex.store(false)
             XCTAssertEqual(try String.fetchAll(db.cachedStatement(sql: sql)), ["success"])
-            
+
             do {
                 needsThrowMutex.store(true)
                 _ = try String.fetchAll(db.cachedStatement(sql: sql))
@@ -161,17 +156,16 @@ class SelectStatementTests : GRDBTestCase {
                 XCTAssertEqual(error.sql!, sql)
                 XCTAssertEqual(error.description, "SQLite error 1: boom - while executing `\(sql)`")
             }
-            
+
             needsThrowMutex.store(false)
             XCTAssertEqual(try String.fetchAll(db.cachedStatement(sql: sql)), ["success"])
         }
     }
-    
+
     func testConsumeMultipleStatements() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.writeWithoutTransaction { db in
             do {
-                
                 let statements = try db.allStatements(sql: """
                     SELECT age FROM persons ORDER BY age;
                     SELECT age FROM persons ORDER BY age DESC;
@@ -180,7 +174,6 @@ class SelectStatementTests : GRDBTestCase {
                 XCTAssertEqual(ages, [13, 26, 41, 41, 26, 13])
             }
             do {
-                
                 let statements = try db.allStatements(literal: """
                     SELECT age FROM persons ORDER BY age;
                     SELECT age FROM persons ORDER BY age DESC;
@@ -188,9 +181,8 @@ class SelectStatementTests : GRDBTestCase {
                 let ages = try Array(statements.flatMap { try Int.fetchCursor($0) })
                 XCTAssertEqual(ages, [13, 26, 41, 41, 26, 13])
             }
-            
+
             do {
-                
                 let statements = try db.allStatements(sql: """
                     SELECT count(*) FROM persons WHERE age > ?;
                     SELECT count(*) FROM persons WHERE age < ?;
@@ -201,7 +193,6 @@ class SelectStatementTests : GRDBTestCase {
                 XCTAssertEqual(counts, [1, 2])
             }
             do {
-                
                 let statements = try db.allStatements(literal: """
                     SELECT count(*) FROM persons WHERE age > ?;
                     SELECT count(*) FROM persons WHERE age < ?;
@@ -211,9 +202,8 @@ class SelectStatementTests : GRDBTestCase {
                 })
                 XCTAssertEqual(counts, [1, 2])
             }
-            
+
             do {
-                
                 let statements = try db.allStatements(sql: """
                     SELECT name FROM persons WHERE name = ?;
                     SELECT name FROM persons WHERE age > ? ORDER BY name;
@@ -222,7 +212,6 @@ class SelectStatementTests : GRDBTestCase {
                 XCTAssertEqual(names, [["Arthur"], ["Arthur", "Barbara"]])
             }
             do {
-                
                 let statements = try db.allStatements(literal: """
                     SELECT name FROM persons WHERE name = \("Arthur");
                     SELECT name FROM persons WHERE age > \(20) ORDER BY name;
@@ -230,9 +219,8 @@ class SelectStatementTests : GRDBTestCase {
                 let names = try Array(statements.map { try String.fetchAll($0) })
                 XCTAssertEqual(names, [["Arthur"], ["Arthur", "Barbara"]])
             }
-            
+
             do {
-                
                 let statements = try db.allStatements(sql: """
                     SELECT name FROM persons WHERE name = ?;
                     SELECT name FROM persons WHERE age > ? ORDER BY name;
@@ -240,10 +228,8 @@ class SelectStatementTests : GRDBTestCase {
                 _ = try Array(statements.map { try String.fetchAll($0) })
                 XCTFail("Expected Error")
             } catch DatabaseError.SQLITE_MISUSE {
-                
             }
             do {
-                
                 let statements = try db.allStatements(literal: """
                     SELECT name FROM persons WHERE name = \("Arthur");
                     SELECT name FROM persons WHERE age > ? ORDER BY name;
@@ -251,11 +237,9 @@ class SelectStatementTests : GRDBTestCase {
                 _ = try Array(statements.map { try String.fetchAll($0) })
                 XCTFail("Expected Error")
             } catch DatabaseError.SQLITE_MISUSE {
-                
             }
-            
+
             do {
-                
                 let statements = try db.allStatements(sql: """
                     SELECT name FROM persons WHERE name = ?;
                     SELECT name FROM persons WHERE age > ? ORDER BY name;
@@ -263,11 +247,9 @@ class SelectStatementTests : GRDBTestCase {
                 _ = try Array(statements.map { try String.fetchAll($0) })
                 XCTFail("Expected Error")
             } catch DatabaseError.SQLITE_MISUSE {
-                
             }
-            
+
             do {
-                
                 let statements = try db.allStatements(literal: """
                     CREATE TABLE t(a);
                     INSERT INTO t VALUES (0);
@@ -280,7 +262,7 @@ class SelectStatementTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testRegion() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.writeWithoutTransaction { db in
@@ -288,29 +270,29 @@ class SelectStatementTests : GRDBTestCase {
                 private var didChange = false
                 var triggered = false
                 let region: DatabaseRegion
-                
+
                 init(region: DatabaseRegion) {
                     self.region = region
                 }
-                
+
                 func observes(eventsOfKind eventKind: DatabaseEventKind) -> Bool {
                     region.isModified(byEventsOfKind: eventKind)
                 }
-                
+
                 func databaseDidChange(with event: DatabaseEvent) {
                     didChange = true
                 }
-                
+
                 func databaseDidCommit(_ db: Database) {
                     triggered = didChange
                     didChange = false
                 }
-                
+
                 func databaseDidRollback(_ db: Database) {
                     didChange = false
                 }
             }
-            
+
             try db.create(table: "table1") { t in
                 t.primaryKey("id", .integer)
                 t.column("id3", .integer).references("table3", column: "id", onDelete: .cascade, onUpdate: .cascade)
@@ -333,65 +315,63 @@ class SelectStatementTests : GRDBTestCase {
                 t.primaryKey("id", .integer)
             }
             try db.execute(sql: "CREATE TRIGGER table5trigger AFTER INSERT ON table5 BEGIN INSERT INTO table1 (id3, id4, a, b) VALUES (NULL, NULL, 0, 0); END")
-            
+
             let statements = try [
                 db.makeStatement(sql: "SELECT * FROM table1"),
                 db.makeStatement(sql: "SELECT id, id3, a FROM table1"),
                 db.makeStatement(sql: "SELECT table1.id, table1.a, table2.a FROM table1 JOIN table2 ON table1.id = table2.id"),
                 db.makeStatement(sql: "SELECT COUNT(*) FROM table1"),
             ]
-            
+
             let observers = statements.map { Observer(region: $0.databaseRegion) }
             XCTAssertEqual(observers.map { $0.region.description }, ["table1(a,b,id,id3,id4)","table1(a,id,id3)", "table1(a,id),table2(a,id)", "table1(*)"])
-            
+
             for observer in observers {
                 db.add(transactionObserver: observer)
             }
-            
+
             try db.execute(sql: "INSERT INTO table3 (id) VALUES (1)")
             try db.execute(sql: "INSERT INTO table4 (id) VALUES (1)")
             try db.execute(sql: "INSERT INTO table1 (id, a, b, id3, id4) VALUES (NULL, 0, 0, 1, 1)")
             XCTAssertEqual(observers.map(\.triggered), [true, true, true, true])
-            
+
             try db.execute(sql: "INSERT INTO table2 (id, a, b) VALUES (NULL, 0, 0)")
             XCTAssertEqual(observers.map(\.triggered), [false, false, true, false])
-            
+
             try db.execute(sql: "UPDATE table1 SET a = 1")
             XCTAssertEqual(observers.map(\.triggered), [true, true, true, true])
-            
+
             try db.execute(sql: "UPDATE table1 SET b = 1")
             XCTAssertEqual(observers.map(\.triggered), [true, false, false, true])
-            
+
             try db.execute(sql: "UPDATE table2 SET a = 1")
             XCTAssertEqual(observers.map(\.triggered), [false, false, true, false])
-            
+
             try db.execute(sql: "UPDATE table2 SET b = 1")
             XCTAssertEqual(observers.map(\.triggered), [false, false, false, false])
-            
+
             try db.execute(sql: "UPDATE table3 SET id = 2 WHERE id = 1")
             XCTAssertEqual(observers.map(\.triggered), [true, true, false, true])
-            
+
             try db.execute(sql: "UPDATE table4 SET id = 2 WHERE id = 1")
             XCTAssertEqual(observers.map(\.triggered), [true, false, false, true])
-            
+
             try db.execute(sql: "DELETE FROM table4")
             XCTAssertEqual(observers.map(\.triggered), [true, false, false, true])
-            
+
             try db.execute(sql: "INSERT INTO table4 (id) VALUES (1)")
             try db.execute(sql: "DELETE FROM table4")
             XCTAssertEqual(observers.map(\.triggered), [false, false, false, false])
-            
+
             try db.execute(sql: "DELETE FROM table3")
             XCTAssertEqual(observers.map(\.triggered), [true, true, true, true])
-            
+
             try db.execute(sql: "INSERT INTO table5 (id) VALUES (NULL)")
             XCTAssertEqual(observers.map(\.triggered), [true, true, true, true])
         }
     }
-    
+
     func testColumnsAfterSchemaChange() throws {
-        
-        
         try makeDatabaseQueue().inDatabase { db in
             try db.execute(sql: """
                 CREATE TABLE t(a);
@@ -401,9 +381,9 @@ class SelectStatementTests : GRDBTestCase {
             XCTAssertEqual(statement.columnNames, ["a"])
             XCTAssertEqual(statement.index(ofColumn: "a"), 0)
             XCTAssertNil(statement.index(ofColumn: "b"))
-            
+
             try db.execute(sql: "ALTER TABLE t ADD COLUMN b")
-            try statement.execute() 
+            try statement.execute() // Recompile
             XCTAssertEqual(statement.columnCount, 2)
             XCTAssertEqual(statement.columnNames, ["a", "b"])
             XCTAssertEqual(statement.index(ofColumn: "a"), 0)

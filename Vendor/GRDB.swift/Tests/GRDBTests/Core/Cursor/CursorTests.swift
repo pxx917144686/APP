@@ -4,18 +4,17 @@ import GRDB
 private struct TestError : Error { }
 
 class CursorTests: GRDBTestCase {
-    
     func testIsEmpty() {
         XCTAssertTrue(try AnyCursor([Int]()).isEmpty)
         XCTAssertFalse(try AnyCursor([1]).isEmpty)
     }
-    
+
     func testContainsEquatable() {
         XCTAssertTrue(try AnyCursor([1, 2]).contains(1))
         XCTAssertTrue(try AnyCursor([1, 2]).contains(2))
         XCTAssertFalse(try AnyCursor([1, 2]).contains(3))
     }
-    
+
     func testContainsClosure() {
         XCTAssertTrue(try AnyCursor([1, 2]).contains { $0 == 1 })
         XCTAssertTrue(try AnyCursor([1, 2]).contains { $0 == 2 })
@@ -28,14 +27,14 @@ class CursorTests: GRDBTestCase {
             XCTFail()
         }
     }
-    
+
     func testDropLast() {
         XCTAssertTrue(try AnyCursor([1, 2, 3, 4, 5]).dropLast(0) == [1, 2, 3, 4, 5])
         XCTAssertTrue(try AnyCursor([1, 2, 3, 4, 5]).dropLast(2) == [1, 2, 3])
         XCTAssertTrue(try AnyCursor([1, 2, 3, 4, 5]).dropLast(10) == [])
         XCTAssertTrue(try AnyCursor([1, 2, 3, 4, 5]).dropLast() == [1, 2, 3, 4])
     }
-    
+
     func testContainsIsLazy() {
         func makeCursor() -> AnyCursor<Int> {
             var i = 0
@@ -54,12 +53,12 @@ class CursorTests: GRDBTestCase {
             XCTFail()
         }
     }
-    
+
     func testFirst() {
         XCTAssertEqual(try AnyCursor([1, 2]).first { $0 == 1 }!, 1)
         XCTAssertTrue(try AnyCursor([1, 2]).first { $0 == 3 } == nil)
     }
-    
+
     func testFirstIsLazy() {
         func makeCursor() -> AnyCursor<Int> {
             var i = 0
@@ -78,21 +77,21 @@ class CursorTests: GRDBTestCase {
             XCTFail()
         }
     }
-    
+
     func testCompactMap() {
         let cursor = AnyCursor(["1", "foo", "2"]).compactMap { Int($0) }
         XCTAssertEqual(try cursor.next()!, 1)
         XCTAssertEqual(try cursor.next()!, 2)
         XCTAssertTrue(try cursor.next() == nil) 
     }
-    
+
     func testForEach() throws {
         let cursor = AnyCursor([1, 2])
         var ints: [Int] = []
         try cursor.forEach { ints.append($0) }
         XCTAssertEqual(ints, [1, 2])
     }
-    
+
     func testThrowingForEach() {
         var i = 0
         let cursor: AnyCursor<Int> = AnyCursor {
@@ -110,7 +109,7 @@ class CursorTests: GRDBTestCase {
             XCTFail()
         }
     }
-    
+
     func testJoinedWithSeparator() throws {
         do {
             let x = try AnyCursor([String]()).joined()
@@ -137,7 +136,7 @@ class CursorTests: GRDBTestCase {
             XCTAssertEqual(x, "foo><bar><baz")
         }
     }
-    
+
     func testMax() {
         XCTAssertEqual(try AnyCursor([1, 2, 3]).max(), 3)
         XCTAssertEqual(try AnyCursor([1, 2, 3]).max(by: >), 1)
@@ -147,13 +146,13 @@ class CursorTests: GRDBTestCase {
         XCTAssertEqual(try AnyCursor([1, 2, 3]).min(), 1)
         XCTAssertEqual(try AnyCursor([1, 2, 3]).min(by: >), 3)
     }
-    
+
     func testReduce() throws {
         let cursor = AnyCursor([1, 2])
         let squareSum = try cursor.reduce(0) { (acc, int) in acc + int * int }
         XCTAssertEqual(squareSum, 5)
     }
-    
+
     func testReduceInto() throws {
         let cursor = AnyCursor([1, 2])
         let squareSum = try cursor.reduce(into: 0) { (acc, int) in acc += int * int }
@@ -177,32 +176,32 @@ class CursorTests: GRDBTestCase {
             XCTAssertTrue(suffix == [1, 2, 3, 4, 5])
         }
     }
-    
+
     func testRangeReplaceableCollection() throws {
         func collect<Col, Cur>(_ cursor: Cur) throws -> Col
         where Col: RangeReplaceableCollection, Cur: Cursor, Col.Element == Cur.Element
         {
             try Col(cursor)
         }
-        
+
         func collect<Col, Cur>(_ cursor: Cur, minimumCapacity: Int) throws -> Col
         where Col: RangeReplaceableCollection, Cur: Cursor, Col.Element == Cur.Element
         {
             try Col(cursor, minimumCapacity: minimumCapacity)
         }
-        
+
         do {
             let cursor = AnyCursor([1, 2, 1, 3])
             let collection: [Int] = try collect(cursor)
             XCTAssertEqual(collection, [1, 2, 1, 3])
         }
-        
+
         do {
             let cursor = AnyCursor([1, 2, 1, 3])
             let collection: [Int] = try collect(cursor, minimumCapacity: 100)
             XCTAssertEqual(collection, [1, 2, 1, 3])
         }
-        
+
         do {
             let cursor = AnyCursor([1, 2, 1, 3])
             var collection = [0, 4]
@@ -210,39 +209,39 @@ class CursorTests: GRDBTestCase {
             XCTAssertEqual(collection, [0, 4, 1, 2, 1, 3])
         }
     }
-    
+
     func testSet() throws {
         do {
             let cursor = AnyCursor([1, 2, 1, 3])
             let set = try Set(cursor)
             XCTAssertEqual(set, [1, 2, 3])
         }
-        
+
         do {
             let cursor = AnyCursor([1, 2, 1, 3])
             let set = try Set(cursor, minimumCapacity: 100)
             XCTAssertEqual(set, [1, 2, 3])
         }
-        
+
         do {
             let cursor = AnyCursor([1, 2, 1, 3])
             let set: Set<Int> = [1, 4]
             try XCTAssertEqual(set.union(cursor), [1, 2, 3, 4])
         }
-        
+
         do {
             let cursor = AnyCursor([1, 2, 1, 3])
             var set: Set<Int> = [1, 4]
             try set.formUnion(cursor)
             XCTAssertEqual(set, [1, 2, 3, 4])
         }
-        
+
         do {
             let cursor = AnyCursor([1, 2, 1, 3])
             let set: Set<Int> = [1, 3, 4]
             try XCTAssertEqual(set.intersection(cursor), [1, 3])
         }
-        
+
         do {
             let cursor = AnyCursor([1, 2, 1, 3])
             var set: Set<Int> = [1, 3, 4]
@@ -250,7 +249,7 @@ class CursorTests: GRDBTestCase {
             XCTAssertEqual(set, [1, 3])
         }
     }
-    
+
     func testDictionaryGrouping() throws {
         do {
             let cursor = AnyCursor<Int>([])
@@ -273,7 +272,7 @@ class CursorTests: GRDBTestCase {
             XCTAssertEqual(dictionary, [0: [2, 4], 1: [1, 3, 5]])
         }
     }
-    
+
     func testDictionaryUniqueKeysWithValues() throws {
         do {
             let cursor = AnyCursor([(1, "a"), (2, "b"), (3, "a")])
@@ -286,22 +285,19 @@ class CursorTests: GRDBTestCase {
             XCTAssertEqual(dictionary, [1: "a", 2: "b", 3: "a"])
         }
     }
-    
+
     func testArrayInitializer() throws {
-        
-        
-        
         class TestCursor: Cursor {
             func next() -> Int? {
                 fatalError("Must not be called during Array creation")
             }
-            
+
             func forEach(_ body: (Int) throws -> Void) throws {
                 try body(0)
                 try body(1)
             }
         }
-        
+
         let cursor = TestCursor()
         let elements = try Array(cursor)
         XCTAssertEqual(elements, [0, 1])

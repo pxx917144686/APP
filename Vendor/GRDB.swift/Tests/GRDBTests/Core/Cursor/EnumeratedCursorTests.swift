@@ -4,7 +4,6 @@ import GRDB
 private struct TestError : Error { }
 
 class EnumeratedCursorTests: GRDBTestCase {
-    
     func testEnumeratedCursorFromCursor() throws {
         let base = AnyCursor(["foo", "bar"])
         let cursor = base.enumerated()
@@ -17,22 +16,19 @@ class EnumeratedCursorTests: GRDBTestCase {
         XCTAssertTrue(try cursor.next() == nil) 
         XCTAssertTrue(try cursor.next() == nil) 
     }
-    
+
     func testEnumeratedCursorForEach() throws {
-        
-        
-        
         class TestCursor: Cursor {
             func next() -> String? {
                 fatalError("Must not be called during forEach")
             }
-            
+
             func forEach(_ body: (String) throws -> Void) throws {
                 try body("foo")
                 try body("bar")
             }
         }
-        
+
         let base = TestCursor()
         let cursor = base.enumerated()
         let elements = try Array(cursor)
@@ -42,7 +38,7 @@ class EnumeratedCursorTests: GRDBTestCase {
         XCTAssertEqual(elements[1].0, 1)
         XCTAssertEqual(elements[1].1, "bar")
     }
-    
+
     func testEnumeratedCursorFromThrowingCursor() throws {
         var i = 0
         let strings = ["foo", "bar"]

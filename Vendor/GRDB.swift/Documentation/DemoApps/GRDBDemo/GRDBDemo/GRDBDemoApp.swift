@@ -9,8 +9,6 @@ struct GRDBDemoApp: App {
     }
 }
 
-
-
 extension EnvironmentValues {
     @Entry var appDatabase = AppDatabase.empty()
 }
