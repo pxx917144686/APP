@@ -1,13 +1,3 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 #if canImport(Android)
 import Android
@@ -21,17 +11,6 @@ extension Archive {
 
     typealias EndOfCentralDirectoryStructure = (EndOfCentralDirectoryRecord, ZIP64EndOfCentralDirectory?)
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func addEntry(with path: String, relativeTo baseURL: URL,
                          compressionMethod: CompressionMethod = .none,
                          bufferSize: Int = defaultWriteChunkSize, progress: Progress? = nil) throws {
@@ -41,16 +20,6 @@ extension Archive {
                           bufferSize: bufferSize, progress: progress)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func addEntry(with path: String, fileURL: URL, compressionMethod: CompressionMethod = .none,
                          bufferSize: Int = defaultWriteChunkSize, progress: Progress? = nil) throws {
         let fileManager = FileManager()
@@ -58,7 +27,7 @@ extension Archive {
             throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: fileURL.path])
         }
         let type = try FileManager.typeForItem(at: fileURL)
-        
+
         guard type == .symlink || fileManager.isReadableFile(atPath: fileURL.path) else {
             throw CocoaError(.fileReadNoPermission, userInfo: [NSFilePathErrorKey: fileURL.path])
         }
@@ -100,32 +69,15 @@ extension Archive {
         }
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func addEntry(with path: String, type: Entry.EntryType, uncompressedSize: Int64,
                          modificationDate: Date = Date(), permissions: UInt16? = nil,
                          compressionMethod: CompressionMethod = .none, bufferSize: Int = defaultWriteChunkSize,
                          progress: Progress? = nil, provider: Provider) throws {
         guard self.accessMode != .read else { throw ArchiveError.unwritableArchive }
-        
-        
+
         let linkData = type == .symlink ? try Self.readLinkDestination(size: uncompressedSize, from: provider) : nil
         let uncompressedSize = linkData.map { Int64($0.count) } ?? uncompressedSize
-        
+
         let compressionMethod = type == .file ? compressionMethod : .none
         progress?.totalUnitCount = type == .directory ? defaultDirectoryUnitCount : uncompressedSize
         let (eocdRecord, zip64EOCD) = (self.endOfCentralDirectoryRecord, self.zip64EndOfCentralDirectory)
@@ -142,11 +94,10 @@ extension Archive {
         let modDateTime = modificationDate.fileModificationDateTime
         defer { fflush(self.archiveFile) }
         do {
-            
             var localFileHeader = try self.writeLocalFileHeader(path: path, compressionMethod: compressionMethod,
                                                                 size: (UInt64(uncompressedSize), 0), checksum: 0,
                                                                 modificationDateTime: modDateTime)
-            
+
             let (written, checksum) = try self.writeEntry(uncompressedSize: uncompressedSize, type: type,
                                                           compressionMethod: compressionMethod, bufferSize: bufferSize,
                                                           progress: progress) { position, size in
@@ -155,12 +106,11 @@ extension Archive {
             startOfCD = Int64(ftello(self.archiveFile))
             guard startOfCD >= 0 else { throw ArchiveError.unwritableArchive }
 
-            
             fseeko(self.archiveFile, zip_off_t(fileHeaderStart), SEEK_SET)
             localFileHeader = try self.writeLocalFileHeader(path: path, compressionMethod: compressionMethod,
                                                             size: (UInt64(uncompressedSize), UInt64(written)),
                                                             checksum: checksum, modificationDateTime: modDateTime)
-            
+
             fseeko(self.archiveFile, zip_off_t(startOfCD), SEEK_SET)
             _ = try Data.writeLargeChunk(existingData, size: existingSize, bufferSize: bufferSize, to: archiveFile)
             let permissions = permissions ?? (type == .directory ? defaultDirectoryPermissions : defaultFilePermissions)
@@ -168,7 +118,7 @@ extension Archive {
             let centralDir = try self.writeCentralDirectoryStructure(localFileHeader: localFileHeader,
                                                                      relativeOffset: UInt64(fileHeaderStart),
                                                                      externalFileAttributes: externalAttributes)
-            
+
             let startOfEOCD = Int64(ftello(self.archiveFile))
             guard startOfEOCD >= 0 else { throw ArchiveError.unwritableArchive }
 
@@ -183,13 +133,6 @@ extension Archive {
         }
     }
 
-    
-    
-    
-    
-    
-    
-    
     public func remove(_ entry: Entry, bufferSize: Int = defaultReadChunkSize, progress: Progress? = nil) throws {
         guard self.accessMode != .read else { throw ArchiveError.unwritableArchive }
         let (tempArchive, tempDir) = try self.makeTempArchive()
@@ -200,9 +143,7 @@ extension Archive {
             let cds = currentEntry.centralDirectoryStructure
             let entryStart = cds.effectiveRelativeOffsetOfLocalHeader
             guard entryStart <= Int64.max else { throw ArchiveError.invalidLocalHeaderDataOffset }
-            
-            
-            
+
             let updatedOffset = Int64(ftello(tempArchive.archiveFile))
             guard updatedOffset >= 0 else { throw ArchiveError.unwritableArchive }
             fseeko(self.archiveFile, zip_off_t(entryStart), SEEK_SET)
@@ -275,20 +216,12 @@ extension Archive {
     }
 }
 
-
-
 private extension Archive {
-
     static func readLinkDestination(size: Int64, from provider: Provider) throws -> Data {
         guard size >= 0, let count = Int(exactly: size) else { throw ArchiveError.invalidEntrySize }
         return try provider(0, count)
     }
 
-    
-    
-    
-    
-    
     func readCentralDirectoryData(at offset: Int64, size: UInt64) throws -> Data {
         fseeko(self.archiveFile, 0, SEEK_END)
         let archiveLength = Int64(ftello(self.archiveFile))
@@ -306,7 +239,7 @@ private extension Archive {
                                         updatedOffset: UInt64) throws -> CentralDirectoryStructure {
         let updatedStructure = CentralDirectoryStructure(centralDirectoryStructure: centralDirectoryStructure,
                                                          updatedOffset: updatedOffset)
-        
+
         guard let updatedStructure = updatedStructure else { throw ArchiveError.invalidCentralDirectorySize }
         return updatedStructure
     }

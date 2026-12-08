@@ -1,13 +1,3 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 import XCTest
@@ -16,15 +6,13 @@ import XCTest
 #if swift(>=5.0) && (os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS) || os(Linux))
 
 extension ZIPFoundationTests {
-
     func testExtractUncompressedFolderEntriesFromMemory() {
         let archive = self.memoryArchive(for: #function, mode: .read)
         for entry in archive {
             do {
-                
                 var checksum = try archive.extract(entry, bufferSize: 32, consumer: { _ in })
                 XCTAssert(entry.checksum == checksum)
-                
+
                 var fileURL = self.createDirectory(for: #function)
                 fileURL.appendPathComponent(entry.path)
                 checksum = try archive.extract(entry, to: fileURL)
@@ -47,10 +35,9 @@ extension ZIPFoundationTests {
         let archive = self.memoryArchive(for: #function, mode: .read)
         for entry in archive {
             do {
-                
                 var checksum = try archive.extract(entry, bufferSize: 128, consumer: { _ in })
                 XCTAssert(entry.checksum == checksum)
-                
+
                 var fileURL = self.createDirectory(for: #function)
                 fileURL.appendPathComponent(entry.path)
                 checksum = try archive.extract(entry, to: fileURL)
@@ -111,7 +98,6 @@ extension ZIPFoundationTests {
     }
 
     func testMemoryArchiveWithInvalidLocalHeaderOffset() {
-        
         let archive = self.memoryArchive(for: #function, mode: .read)
         XCTAssertTrue(Array(archive).isEmpty)
     }
@@ -186,7 +172,7 @@ extension ZIPFoundationTests {
         XCTAssertEqual(fwrite("face", 1, 4, file), 4)
         XCTAssertEqual(fflush(file), 0)
         XCTAssertEqual(mem.data, Data("watchface".utf8))
-        
+
         XCTAssertEqual(fseek(file, 10, SEEK_SET), 0)
         XCTAssertEqual(fwrite("x", 1, 1, file), 1)
         XCTAssertEqual(fseek(file, 2, SEEK_SET), 0)
@@ -196,10 +182,7 @@ extension ZIPFoundationTests {
     }
 }
 
-
-
 extension ZIPFoundationTests {
-
     func memoryArchive(for testFunction: String, mode: Archive.AccessMode,
                        pathEncoding: String.Encoding? = nil) -> Archive {
         var sourceArchiveURL = ZIPFoundationTests.resourceDirectoryURL

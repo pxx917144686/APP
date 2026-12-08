@@ -11,55 +11,23 @@ import SQLCipher
 import GRDBSQLite
 #endif
 
-
-
-
-
 public protocol FTS5CustomTokenizer: FTS5Tokenizer {
-    
-    
-    
-    
     static var name: String { get }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     init(db: Database, arguments: [String]) throws
 }
 
 extension FTS5CustomTokenizer {
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static func tokenizerDescriptor(arguments: [String] = []) -> FTS5TokenizerDescriptor {
         FTS5TokenizerDescriptor(components: [name] + arguments)
     }
 }
 
 extension Database {
-    
-    
-    
     private class FTS5TokenizerConstructor {
         let db: Database
         let constructor: (Database, [String], UnsafeMutablePointer<OpaquePointer?>?) -> CInt
-        
+
         init(
             db: Database,
             constructor: @escaping (Database, [String], UnsafeMutablePointer<OpaquePointer?>?) -> CInt)
@@ -68,19 +36,10 @@ extension Database {
             self.constructor = constructor
         }
     }
-    
-    
-    
-    
-    
+
     public func add(tokenizer: (some FTS5CustomTokenizer).Type) {
         let api = FTS5.api(self)
-        
-        
-        
-        
-        
-        
+
         let constructor = FTS5TokenizerConstructor(
             db: self,
             constructor: { (db, arguments, tokenizerHandle) in
@@ -89,11 +48,9 @@ extension Database {
                 }
                 do {
                     let tokenizer = try tokenizer.init(db: db, arguments: arguments)
-                    
-                    
-                    
+
                     let tokenizerPointer = OpaquePointer(Unmanaged.passRetained(tokenizer).toOpaque())
-                    
+
                     tokenizerHandle.pointee = tokenizerPointer
                     return SQLITE_OK
                 } catch let error as DatabaseError {
@@ -102,16 +59,14 @@ extension Database {
                     return SQLITE_ERROR
                 }
             })
-        
-        
-        
+
         let constructorPointer = Unmanaged.passRetained(constructor).toOpaque()
-        
+
         func deleteConstructor(constructorPointer: UnsafeMutableRawPointer?) {
             guard let constructorPointer else { return }
             Unmanaged<AnyObject>.fromOpaque(constructorPointer).release()
         }
-        
+
         func xCreateTokenizer(
             constructorPointer: UnsafeMutableRawPointer?,
             azArg: UnsafeMutablePointer<UnsafePointer<Int8>?>?,
@@ -133,19 +88,19 @@ extension Database {
             }
             return constructor.constructor(constructor.db, arguments, tokenizerHandle)
         }
-        
+
         func xDeleteTokenizer(tokenizerPointer: OpaquePointer?) {
             guard let tokenizerPointer else { return }
             Unmanaged<AnyObject>.fromOpaque(UnsafeMutableRawPointer(tokenizerPointer)).release()
         }
-        
+
         func xTokenize(
             tokenizerPointer: OpaquePointer?,
             context: UnsafeMutableRawPointer?,
             flags: CInt,
             pText: UnsafePointer<CChar>?,
             nText: CInt,
-            
+
             tokenCallback: (@convention(c) (UnsafeMutableRawPointer?, CInt, UnsafePointer<CChar>?, CInt, CInt, CInt) -> CInt)?)
         -> CInt
         {
@@ -165,7 +120,7 @@ extension Database {
                 nText: nText,
                 tokenCallback: tokenCallback!)
         }
-        
+
         var xTokenizer = fts5_tokenizer(xCreate: xCreateTokenizer, xDelete: xDeleteTokenizer, xTokenize: xTokenize)
         let code = withUnsafeMutablePointer(to: &xTokenizer) { xTokenizerPointer in
             api.pointee.xCreateTokenizer(
@@ -176,7 +131,6 @@ extension Database {
                 deleteConstructor)
         }
         guard code == SQLITE_OK else {
-            
             fatalError(DatabaseError(resultCode: code, message: lastErrorMessage))
         }
     }

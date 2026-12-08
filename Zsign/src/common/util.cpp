@@ -152,8 +152,6 @@ const char* ZUtil::GetBaseName(const char* path)
 
 int ZUtil::builtin_clzll(uint64_t x)
 {
-	
-
 	if (x == 0) {
 		return 64;
 	}

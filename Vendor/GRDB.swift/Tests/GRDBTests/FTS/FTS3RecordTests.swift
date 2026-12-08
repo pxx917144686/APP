@@ -20,14 +20,14 @@ extension Book : FetchableRecord {
 extension Book : MutablePersistableRecord {
     static let databaseTableName = "books"
     static var databaseSelection: [any SQLSelectable] { [.allColumns, .rowID] }
-    
+
     func encode(to container: inout PersistenceContainer) {
         container[.rowID] = id
         container["title"] = title
         container["author"] = author
         container["body"] =  body
     }
-    
+
     mutating func didInsert(_ inserted: InsertionSuccess) {
         id = inserted.rowID
     }
@@ -43,16 +43,14 @@ class FTS3RecordTests: GRDBTestCase {
             }
         }
     }
-    
-    
-    
+
     func testRowIdIsSelectedByDefault() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             var book = Book(id: nil, title: "Moby Dick", author: "Herman Melville", body: "Call me Ishmael.")
             try book.insert(db)
             XCTAssertTrue(book.id != nil)
-            
+
             let fetchedBook = try Book.matching(FTS3Pattern(rawPattern: "Herman Melville")).fetchOne(db)!
             XCTAssertEqual(fetchedBook.id, book.id)
             XCTAssertEqual(fetchedBook.title, book.title)
@@ -68,7 +66,7 @@ class FTS3RecordTests: GRDBTestCase {
                 var book = Book(id: nil, title: "Moby Dick", author: "Herman Melville", body: "Call me Ishmael.")
                 try book.insert(db)
             }
-            
+
             let pattern = try FTS3Pattern(rawPattern: "Herman Melville")
             XCTAssertEqual(try Book.matching(pattern).fetchCount(db), 1)
             XCTAssertEqual(try Book.filter(Column("books").match(pattern)).fetchCount(db), 1)
@@ -84,7 +82,7 @@ class FTS3RecordTests: GRDBTestCase {
                 var book = Book(id: nil, title: "Moby Dick", author: "Herman Melville", body: "Call me Ishmael.")
                 try book.insert(db)
             }
-            
+
             let pattern: FTS3Pattern? = nil
             XCTAssertEqual(try Book.matching(pattern).fetchCount(db), 0)
             XCTAssertEqual(try Book.filter(Column("books").match(pattern)).fetchCount(db), 0)
@@ -100,14 +98,14 @@ class FTS3RecordTests: GRDBTestCase {
                 var book = Book(id: nil, title: "Moby Dick", author: "Herman Melville", body: "Call me Ishmael.")
                 try book.insert(db)
             }
-            
+
             do {
                 clearSQLQueries()
                 let pattern = try FTS3Pattern(rawPattern: "Herman Melville")
                 XCTAssertEqual(try Book.matching(pattern).fetchCount(db), 1)
                 XCTAssertTrue(sqlQueries.contains("SELECT COUNT(*) FROM \"books\" WHERE \"books\" MATCH 'Herman Melville'"))
             }
-            
+
             do {
                 clearSQLQueries()
                 XCTAssertEqual(try Book.fetchCount(db), 1)

@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -12,87 +11,23 @@ import GRDBSQLite
 
 import Foundation
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public struct DatabaseValue: Hashable {
-    
     public let storage: Storage
-    
-    
+
     public static let null = DatabaseValue(storage: .null)
-    
-    
-    
-    
-    
+
     @frozen
     public enum Storage {
-        
         case null
-        
-        
+
         case int64(Int64)
-        
-        
+
         case double(Double)
-        
-        
+
         case string(String)
-        
-        
+
         case blob(Data)
-        
-        
+
         public var value: (any DatabaseValueConvertible)? {
             switch self {
             case .null:
@@ -108,20 +43,14 @@ public struct DatabaseValue: Hashable {
             }
         }
     }
-    
-    
-    
-    
+
     public init?(value: Any) {
         guard let convertible = value as? any DatabaseValueConvertible else {
             return nil
         }
         self = convertible.databaseValue
     }
-    
-    
-    
-    
+
     public var isNull: Bool {
         switch storage {
         case .null:
@@ -130,14 +59,11 @@ public struct DatabaseValue: Hashable {
             return false
         }
     }
-    
-    
-    
+
     init(storage: Storage) {
         self.storage = storage
     }
-    
-    
+
     init(sqliteValue: SQLiteValue) {
         switch sqlite3_value_type(sqliteValue) {
         case SQLITE_NULL:
@@ -159,12 +85,11 @@ public struct DatabaseValue: Hashable {
                 storage = .blob(Data())
             }
         case let type:
-            
+
             fatalError("Unexpected SQLite value type: \(type)")
         }
     }
-    
-    
+
     public init(sqliteStatement: SQLiteStatement, index: CInt) {
         switch sqlite3_column_type(sqliteStatement, index) {
         case SQLITE_NULL:
@@ -184,7 +109,7 @@ public struct DatabaseValue: Hashable {
                 storage = .blob(Data())
             }
         case let type:
-            
+
             fatalError("Unexpected SQLite column type: \(type)")
         }
     }
@@ -205,14 +130,7 @@ extension DatabaseValue: StatementBinding {
             return data.bind(to: sqliteStatement, at: index)
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
+
     func withBinding<T>(to sqliteStatement: SQLiteStatement, at index: CInt, do body: () throws -> T) throws -> T {
         switch storage {
         case .null:
@@ -237,17 +155,9 @@ extension DatabaseValue: StatementBinding {
 
 extension DatabaseValue: Sendable { }
 
-
 extension DatabaseValue.Storage: @unchecked Sendable { }
 
-
-
 extension DatabaseValue.Storage: Equatable {
-    
-    
-    
-    
-    
     public static func == (_ lhs: Self, _ rhs: Self) -> Bool {
         switch (lhs, rhs) {
         case (.null, .null): return true
@@ -261,29 +171,6 @@ extension DatabaseValue.Storage: Equatable {
 }
 
 extension DatabaseValue: Equatable {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static func == (lhs: DatabaseValue, rhs: DatabaseValue) -> Bool {
         switch (lhs.storage, rhs.storage) {
         case (.null, .null):
@@ -312,7 +199,7 @@ extension DatabaseValue {
         case .null:
             hasher.combine(0)
         case .int64(let int64):
-            
+
             hasher.combine(Double(int64))
         case .double(let double):
             hasher.combine(double)
@@ -325,12 +212,10 @@ extension DatabaseValue {
 }
 
 extension DatabaseValue: DatabaseValueConvertible {
-    
     public var databaseValue: DatabaseValue {
         self
     }
-    
-    
+
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> DatabaseValue? {
         dbValue
     }
@@ -358,15 +243,6 @@ extension DatabaseValue: CustomStringConvertible {
         }
     }
 }
-
-
-
-
-
-
-
-
-
 
 func < (lhs: DatabaseValue, rhs: DatabaseValue) -> Bool {
     switch (lhs.storage, rhs.storage) {

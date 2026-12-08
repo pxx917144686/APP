@@ -1,18 +1,7 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     private enum StoreType {
         case memory
         case file
@@ -54,13 +43,11 @@ extension ZIPFoundationTests {
         } catch {
             XCTFail("\(error)")
         }
-        
+
         let archive = self.archive(for: #function, mode: .read)
         XCTAssertNotNil(archive["simple.data"]?.zip64DataDescriptor)
         XCTAssertEqual(archive["simple.data"]?.localSize, archive.offsetToStartOfCentralDirectory)
     }
-
-    
 
     private func extractEntryFromZIP64Archive(for testFunction: String, reservedFileName: String? = nil) throws {
         let archive = self.archive(for: testFunction, mode: .read)
@@ -69,14 +56,12 @@ extension ZIPFoundationTests {
             throw ZIP64ReadingTestsError.failedToReadEntry(name: fileName)
         }
         do {
-            
             let checksum = try archive.extract(entry, bufferSize: 32, consumer: { _ in })
             XCTAssert(entry.checksum == checksum)
         } catch {
             throw ZIP64ReadingTestsError.failedToExtractEntry(type: .memory)
         }
         do {
-            
             var fileURL = self.createDirectory(for: testFunction)
             fileURL.appendPathComponent(entry.path)
             let checksum = try archive.extract(entry, to: fileURL)
@@ -94,7 +79,6 @@ extension ZIPFoundationTests {
     }
 
     func testIterateZIP64EntryWithDefaultDataDescriptor() throws {
-        
         let archive = self.archive(for: #function, mode: .read)
         let entry = try XCTUnwrap(archive["a.txt"])
         XCTAssertTrue(entry.centralDirectoryStructure.isZIP64)
@@ -106,7 +90,6 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryNextToDefaultDataDescriptor() throws {
-        
         let archive = self.archive(for: #function, mode: .update)
         XCTAssertEqual(archive["a.txt"]?.uncompressedSize, 240)
         try archive.remove(XCTUnwrap(archive["pad.txt"]))
@@ -120,8 +103,6 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryNextToWrongDefaultDataDescriptor() throws {
-        
-        
         let archive = self.archive(for: #function, mode: .update)
         let entry = try XCTUnwrap(archive["a.txt"])
         XCTAssertTrue(entry.centralDirectoryStructure.isZIP64)
@@ -131,7 +112,7 @@ extension ZIPFoundationTests {
         let reopenedArchive = try Archive(url: archive.url, accessMode: .read)
         XCTAssertEqual(reopenedArchive.map { $0.path }, ["a.txt", "c.txt"])
         XCTAssert(reopenedArchive.checkIntegrity())
-        
+
         let entryA = try XCTUnwrap(reopenedArchive["a.txt"])
         let entryC = try XCTUnwrap(reopenedArchive["c.txt"])
         XCTAssertEqual(entryC.centralDirectoryStructure.effectiveRelativeOffsetOfLocalHeader,
@@ -145,9 +126,6 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryNextToWrongZIP64DataDescriptor() throws {
-        
-        
-        
         let archive = self.archive(for: #function, mode: .update)
         let entry = try XCTUnwrap(archive["a.txt"])
         XCTAssertTrue(entry.centralDirectoryStructure.isZIP64)
@@ -157,7 +135,7 @@ extension ZIPFoundationTests {
         let reopenedArchive = try Archive(url: archive.url, accessMode: .read)
         XCTAssertEqual(reopenedArchive.map { $0.path }, ["a.txt", "c.txt"])
         XCTAssert(reopenedArchive.checkIntegrity())
-        
+
         let entryA = try XCTUnwrap(reopenedArchive["a.txt"])
         let entryC = try XCTUnwrap(reopenedArchive["c.txt"])
         XCTAssertEqual(entryC.centralDirectoryStructure.effectiveRelativeOffsetOfLocalHeader,

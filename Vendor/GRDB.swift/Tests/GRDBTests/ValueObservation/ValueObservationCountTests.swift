@@ -4,7 +4,7 @@ import GRDB
 class ValueObservationCountTests: GRDBTestCase {
     func testCount() throws {
         struct T: TableRecord { }
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(T.fetchCount),
             records: [0, 1, 1, 2, 3, 4],
@@ -24,10 +24,10 @@ class ValueObservationCountTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
     }
-    
+
     func testCountWithRemoveDuplicates() throws {
         struct T: TableRecord { }
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(T.fetchCount).removeDuplicates(),
             records: [0, 1, 2, 3, 4],

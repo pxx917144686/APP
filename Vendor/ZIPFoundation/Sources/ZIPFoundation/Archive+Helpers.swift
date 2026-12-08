@@ -1,24 +1,8 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 extension Archive {
-
-    
-
     func readUncompressed(entry: Entry, bufferSize: Int, skipCRC32: Bool,
                           progress: Progress? = nil, with consumer: Consumer) throws -> CRC32 {
-        
-        
-        
         let size = entry.compressedSize
         return try self.readUncompressed(size: size, bufferSize: bufferSize, skipCRC32: skipCRC32,
                                          progress: progress, with: consumer)
@@ -50,8 +34,6 @@ extension Archive {
                                     progress?.completedUnitCount += Int64(data.count)
                                    })
     }
-
-    
 
     func writeEntry(uncompressedSize: Int64, type: Entry.EntryType,
                     compressionMethod: CompressionMethod, bufferSize: Int, progress: Progress? = nil,
@@ -85,14 +67,13 @@ extension Archive {
     func writeLocalFileHeader(path: String, compressionMethod: CompressionMethod,
                               size: (uncompressed: UInt64, compressed: UInt64), checksum: CRC32,
                               modificationDateTime: (UInt16, UInt16)) throws -> LocalFileHeader {
-        
         let fileNameData = Data(path.utf8)
         var uncompressedSizeOfLFH = UInt32(0)
         var compressedSizeOfLFH = UInt32(0)
         var extraFieldLength = UInt16(0)
         var zip64ExtendedInformation: Entry.ZIP64ExtendedInformation?
         var versionNeededToExtract = Version.v20.rawValue
-        
+
         if size.uncompressed >= maxUncompressedSize || size.compressed >= maxCompressedSize {
             uncompressedSizeOfLFH = .max
             compressedSizeOfLFH = .max
@@ -146,7 +127,6 @@ extension Archive {
             .compactMap { $0 }
             .reduce(UInt16(0), { $0 + UInt16(MemoryLayout.size(ofValue: $1)) })
         if extraFieldLength > 0 {
-            
             zip64ExtendedInformation = Entry.ZIP64ExtendedInformation(dataSize: extraFieldLength,
                                                                       uncompressedSize: extraUncompressedSize ?? 0,
                                                                       compressedSize: extraCompressedSize ?? 0,
@@ -186,9 +166,7 @@ extension Archive {
                 }
                 return (sizeOfCD + UInt64(cdDataLengthChange), numberOfTotalEntries + UInt64(countChange))
             case .remove:
-                
-                
-                
+
                 guard startOfEndOfCentralDirectory >= startOfCentralDirectory else {
                     throw ArchiveError.invalidCentralDirectorySize
                 }
@@ -206,7 +184,7 @@ extension Archive {
         let offsetOfCDForEOCD = startOfCentralDirectory >= maxOffsetOfCentralDirectory
             ? UInt32.max
             : UInt32(startOfCentralDirectory)
-        
+
         var zip64EOCD: ZIP64EndOfCentralDirectory?
         if numberOfTotalEntriesForEOCD == .max || offsetOfCDForEOCD == .max || sizeOfCDForEOCD == .max {
             zip64EOCD = try self.writeZIP64EOCD(totalNumberOfEntries: updatedNumberOfEntries,
@@ -254,7 +232,6 @@ extension Archive {
     }
 
     func writeSymbolicLink(size: Int, provider: Provider) throws -> (sizeWritten: Int, checksum: CRC32) {
-        
         let linkData = try provider(0, size)
         let checksum = linkData.crc32(checksum: 0)
         let sizeWritten = try Data.write(chunk: linkData, to: self.archiveFile)
@@ -266,7 +243,6 @@ extension Archive {
                         offsetOfCentralDirectory: UInt64,
                         offsetOfEndOfCentralDirectory: UInt64) throws -> ZIP64EndOfCentralDirectory {
         var zip64EOCD: ZIP64EndOfCentralDirectory = self.zip64EndOfCentralDirectory ?? {
-            
             let record = ZIP64EndOfCentralDirectoryRecord(sizeOfZIP64EndOfCentralDirectoryRecord: UInt64(44),
                                                           versionMadeBy: UInt16(789),
                                                           versionNeededToExtract: Version.v45.rawValue,
@@ -296,9 +272,6 @@ extension Archive {
 }
 
 extension Archive {
-
-    
-
     static func scanForEndOfCentralDirectoryRecord(in file: FILEPointer)
     -> EndOfCentralDirectoryStructure? {
         var eocdOffset: UInt64 = 0
@@ -317,8 +290,7 @@ extension Archive {
             }
             index += 1
         }
-        
-        
+
         guard let offset = self.scanForEndOfCentralDirectorySignature(in: file,
                                                                       before: archiveLength - index + 1) else {
             return nil
@@ -335,13 +307,12 @@ extension Archive {
         return (eocd, zip64EOCD)
     }
 
-    
     static func scanForEndOfCentralDirectorySignature(in file: FILEPointer, before endOffset: Int64)
     -> UInt64? {
         var signature = UInt32(endOfCentralDirectoryStructSignature).littleEndian
         let signatureData = Data(bytes: &signature, count: MemoryLayout<UInt32>.size)
         let chunkSize = Int64(defaultReadChunkSize)
-        
+
         var end = endOffset + Int64(signatureData.count - 1)
         while end >= Int64(signatureData.count) {
             let start = Swift.max(0, end - chunkSize)
@@ -352,7 +323,7 @@ extension Archive {
                 return UInt64(start) + UInt64(range.lowerBound - chunk.startIndex)
             }
             guard start > 0 else { return nil }
-            
+
             end = start + Int64(signatureData.count - 1)
         }
         return nil

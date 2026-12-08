@@ -1,41 +1,20 @@
-
-
 extension MutablePersistableRecord {
     @inline(__always)
     @inlinable
     public mutating func willInsert(_ db: Database) throws { }
-    
+
     @inline(__always)
     @inlinable
     public func aroundInsert(_ db: Database, insert: () throws -> InsertionSuccess) throws {
         _ = try insert()
     }
-    
+
     @inline(__always)
     @inlinable
     public mutating func didInsert(_ inserted: InsertionSuccess) { }
 }
 
-
-
 extension MutablePersistableRecord {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @inlinable 
     public mutating func insert(
         _ db: Database,
@@ -43,38 +22,20 @@ extension MutablePersistableRecord {
     throws
     {
         try willSave(db)
-        
+
         var saved: PersistenceSuccess?
         try aroundSave(db) {
             let inserted = try insertWithCallbacks(db, onConflict: conflictResolution)
             saved = PersistenceSuccess(inserted)
             return saved!
         }
-        
+
         guard let saved else {
             try persistenceCallbackMisuse("aroundSave")
         }
         didSave(saved)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public func inserted(
         _ db: Database,
@@ -87,31 +48,9 @@ extension MutablePersistableRecord {
     }
 }
 
-
-
 extension MutablePersistableRecord {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public func insertAndFetch(
         _ db: Database,
@@ -122,61 +61,7 @@ extension MutablePersistableRecord {
         var result = self
         return try result.insertAndFetch(db, onConflict: conflictResolution, as: Self.self)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public mutating func insertAndFetch<T: FetchableRecord & TableRecord>(
         _ db: Database,
@@ -192,55 +77,7 @@ extension MutablePersistableRecord {
             throw record.recordNotFound(db)
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public mutating func insertAndFetch<T>(
         _ db: Database,
@@ -250,9 +87,9 @@ extension MutablePersistableRecord {
     throws -> T
     {
         GRDBPrecondition(!selection.isEmpty, "Invalid empty selection")
-        
+
         try willSave(db)
-        
+
         var success: (inserted: InsertionSuccess, returned: T)?
         try aroundSave(db) {
             success = try insertAndFetchWithCallbacks(
@@ -261,69 +98,14 @@ extension MutablePersistableRecord {
                 fetch: fetch)
             return PersistenceSuccess(success!.inserted)
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundSave")
         }
         didSave(PersistenceSuccess(success.inserted))
         return success.returned
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public mutating func insertAndFetch<T>(
         _ db: Database,
@@ -336,27 +118,7 @@ extension MutablePersistableRecord {
         try insertAndFetch(db, onConflict: conflictResolution, selection: select(Self.databaseComponents), fetch: fetch)
     }
 #else
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public func insertAndFetch(
@@ -368,61 +130,7 @@ extension MutablePersistableRecord {
         var result = self
         return try result.insertAndFetch(db, onConflict: conflictResolution, as: Self.self)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public mutating func insertAndFetch<T: FetchableRecord & TableRecord>(
@@ -439,55 +147,7 @@ extension MutablePersistableRecord {
             throw record.recordNotFound(db)
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public mutating func insertAndFetch<T>(
@@ -498,9 +158,9 @@ extension MutablePersistableRecord {
     throws -> T
     {
         GRDBPrecondition(!selection.isEmpty, "Invalid empty selection")
-        
+
         try willSave(db)
-        
+
         var success: (inserted: InsertionSuccess, returned: T)?
         try aroundSave(db) {
             success = try insertAndFetchWithCallbacks(
@@ -509,69 +169,14 @@ extension MutablePersistableRecord {
                 fetch: fetch)
             return PersistenceSuccess(success!.inserted)
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundSave")
         }
         didSave(PersistenceSuccess(success.inserted))
         return success.returned
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public mutating func insertAndFetch<T>(
@@ -591,10 +196,7 @@ extension MutablePersistableRecord {
 #endif
 }
 
-
-
 extension MutablePersistableRecord {
-    
     @inlinable 
     mutating func insertWithCallbacks(
         _ db: Database,
@@ -602,14 +204,11 @@ extension MutablePersistableRecord {
     throws -> InsertionSuccess
     {
         let (inserted, _) = try insertAndFetchWithCallbacks(db, onConflict: conflictResolution, selection: []) {
-            
             try $0.execute()
         }
         return inserted
     }
-    
-    
-    
+
     @inlinable 
     mutating func insertAndFetchWithCallbacks<T>(
         _ db: Database,
@@ -619,7 +218,7 @@ extension MutablePersistableRecord {
     throws -> (InsertionSuccess, T)
     {
         try willInsert(db)
-        
+
         var success: (inserted: InsertionSuccess, returned: T)?
         try aroundInsert(db) {
             success = try insertAndFetchWithoutCallbacks(
@@ -628,16 +227,14 @@ extension MutablePersistableRecord {
                 fetch: fetch)
             return success!.inserted
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundInsert")
         }
         didInsert(success.inserted)
         return success
     }
-    
-    
-    
+
     @usableFromInline
     func insertAndFetchWithoutCallbacks<T>(
         _ db: Database,
@@ -655,18 +252,15 @@ extension MutablePersistableRecord {
             onConflict: conflictResolution,
             returning: selection)
         let returned = try fetch(statement)
-        
+
         let rowIDColumn = dao.primaryKey.rowIDColumn
         let rowid = db.lastInsertedRowID
-        
-        
-        
-        
+
         var persistenceContainer = dao.persistenceContainer
         if let rowIDColumn {
             persistenceContainer[rowIDColumn] = rowid
         }
-        
+
         let inserted = InsertionSuccess(
             rowID: rowid,
             rowIDColumn: rowIDColumn,

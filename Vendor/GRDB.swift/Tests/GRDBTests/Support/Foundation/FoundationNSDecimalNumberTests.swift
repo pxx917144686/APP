@@ -2,14 +2,12 @@ import XCTest
 import GRDB
 
 class FoundationNSDecimalNumberTests: GRDBTestCase {
-
     func testNSDecimalNumberPreservesIntegerValues() {
-        
         enum Storage {
             case integer
             case double
         }
-        
+
         func storage(_ n: NSDecimalNumber) -> Storage? {
             switch n.databaseValue.storage {
             case .int64:
@@ -20,42 +18,31 @@ class FoundationNSDecimalNumberTests: GRDBTestCase {
                 return nil
             }
         }
-        
-        
+
         XCTAssertEqual(storage(NSDecimalNumber(string: "9223372036854775808")), .double)
-        
-        
+
         XCTAssertEqual(storage(NSDecimalNumber(string: "9223372036854775807")), .integer)
 
-        
         XCTAssertEqual(storage(NSDecimalNumber(string: "9223372036854775806.5")), .double)
-        
-        
+
         XCTAssertEqual(storage(NSDecimalNumber(string: "9223372036854775806")), .integer)
-        
-        
+
         XCTAssertEqual(storage(NSDecimalNumber.zero), .integer)
-        
-        
+
         XCTAssertEqual(storage(NSDecimalNumber(string: "1")), .integer)
         XCTAssertEqual(storage(NSDecimalNumber(string: "1.0")), .integer)
-        
-        
+
         XCTAssertEqual(storage(NSDecimalNumber(string: "1.5")), .double)
-        
-        
+
         XCTAssertEqual(storage(NSDecimalNumber(string: "-9223372036854775807")), .integer)
-        
-        
+
         XCTAssertEqual(storage(NSDecimalNumber(string: "-9223372036854775807.5")), .double)
-        
-        
+
         XCTAssertEqual(storage(NSDecimalNumber(string: "-9223372036854775808")), .integer)
-        
-        
+
         XCTAssertEqual(storage(NSDecimalNumber(string: "-9223372036854775809")), .double)
     }
-    
+
     func testNSDecimalNumberDatabaseRoundTrip() throws {
         let dbQueue = try makeDatabaseQueue()
         func roundTrip(_ value: NSDecimalNumber) throws -> Bool {
@@ -65,11 +52,11 @@ class FoundationNSDecimalNumberTests: GRDBTestCase {
             }
             return back == value
         }
-        
+
         XCTAssertTrue(try roundTrip(NSDecimalNumber(value: Int32.min + 1)))
         XCTAssertTrue(try roundTrip(NSDecimalNumber(value: Double(10000000.01))))
     }
-    
+
     func testNSDecimalNumberDatabaseValueRoundTrip() {
         func roundTrip(_ value: NSDecimalNumber) -> Bool
         {
@@ -81,11 +68,11 @@ class FoundationNSDecimalNumberTests: GRDBTestCase {
             }
             return back.isEqual(to: value)
         }
-        
+
         XCTAssertTrue(roundTrip(NSDecimalNumber(value: Int32.min + 1)))
         XCTAssertTrue(roundTrip(NSDecimalNumber(value: Double(10000000.01))))
     }
-    
+
     func testNSDecimalNumberFromDatabaseValueFailure() {
         let databaseValue_Null = DatabaseValue.null
         let databaseValue_String = "foo".databaseValue
@@ -94,14 +81,14 @@ class FoundationNSDecimalNumberTests: GRDBTestCase {
         XCTAssertNil(NSDecimalNumber.fromDatabaseValue(databaseValue_String))
         XCTAssertNil(NSDecimalNumber.fromDatabaseValue(databaseValue_Blob))
     }
-    
+
     func testNSDecimalNumberDecodingFromInt64() throws {
         func test(_ value: Int64, isDecodedAs number: NSDecimalNumber) throws {
             XCTAssertEqual(NSDecimalNumber(value: value), number)
-            
+
             let decodedFromDatabaseValue = NSDecimalNumber.fromDatabaseValue(value.databaseValue)
             XCTAssertEqual(decodedFromDatabaseValue, number)
-            
+
             let decodedFromDatabase = try DatabaseQueue().read { db in
                 try NSDecimalNumber.fetchOne(db, sql: "SELECT ?", arguments: [value])
             }
@@ -115,14 +102,14 @@ class FoundationNSDecimalNumberTests: GRDBTestCase {
         try test(-9223372036854775807, isDecodedAs: NSDecimalNumber(string: "-9223372036854775807"))
         try test(-9223372036854775808, isDecodedAs: NSDecimalNumber(string: "-9223372036854775808"))
     }
-    
+
     func testNSDecimalNumberDecodingFromDouble() throws {
         func test(_ value: Double, isDecodedAs number: NSDecimalNumber) throws {
             XCTAssertEqual(NSDecimalNumber(value: value), number)
-            
+
             let decodedFromDatabaseValue = NSDecimalNumber.fromDatabaseValue(value.databaseValue)
             XCTAssertEqual(decodedFromDatabaseValue, number)
-            
+
             let decodedFromDatabase = try DatabaseQueue().read { db in
                 try NSDecimalNumber.fetchOne(db, sql: "SELECT ?", arguments: [value])
             }
@@ -133,7 +120,7 @@ class FoundationNSDecimalNumberTests: GRDBTestCase {
         try test(1, isDecodedAs: NSDecimalNumber(string: "1"))
         try test(-1, isDecodedAs: NSDecimalNumber(string: "-1"))
     }
-    
+
     func testNSDecimalNumberDecodingFromText() throws {
         func test(_ value: String, isDecodedAs number: NSDecimalNumber) throws {
             XCTAssertEqual(NSDecimalNumber(string: value), number)

@@ -1,21 +1,8 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     func testUnzipChainedSymlinkTraversal() throws {
-        
-        
         let fileManager = FileManager()
         let destinationURL = self.createDirectory(for: #function)
         let escapedURL = destinationURL.deletingLastPathComponent().appendingPathComponent("chained-escaped.txt")
@@ -27,7 +14,7 @@ extension ZIPFoundationTests {
                             throws: Archive.ArchiveError.uncontainedSymlink)
         XCTAssertFalse(fileManager.itemExists(at: escapedURL))
         XCTAssertFalse(fileManager.itemExists(at: destinationURL.appendingPathComponent("link01")))
-        
+
         let nestedArchive = self.archive(for: #function, mode: .create)
         try self.addEntry(with: "new/link01", type: .symlink, content: "../link00/..", to: nestedArchive)
         XCTAssertSwiftError(try fileManager.unzipItem(at: nestedArchive.url, to: destinationURL),
@@ -36,8 +23,6 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipDeferredSymlinkTraversal() throws {
-        
-        
         let fileManager = FileManager()
         let destinationURL = self.createDirectory(for: #function)
         let escapedURL = destinationURL.deletingLastPathComponent().appendingPathComponent("deferred-escaped.txt")
@@ -51,8 +36,6 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipEntryPathTraversalThroughSymlink() throws {
-        
-        
         let fileManager = FileManager()
         let destinationURL = self.createDirectory(for: #function)
         let escapedURL = destinationURL.deletingLastPathComponent().appendingPathComponent("path-escaped.txt")
@@ -65,8 +48,6 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipEntryThroughUncontainedSymlink() throws {
-        
-        
         let fileManager = FileManager()
         let destinationURL = self.createDirectory(for: #function)
         let outsideURL = self.createDirectory(for: #function + "Outside")
@@ -78,7 +59,7 @@ extension ZIPFoundationTests {
                             throwsErrorWithCode: .fileReadInvalidFileName)
         XCTAssert(fileManager.itemExists(at: destinationURL.appendingPathComponent("link")))
         XCTAssertFalse(fileManager.itemExists(at: outsideURL.appendingPathComponent("escaped.txt")))
-        
+
         let directoryArchive = self.archive(for: #function, mode: .create)
         try self.addEntry(with: "link/", type: .directory, to: directoryArchive)
         XCTAssertCocoaError(try fileManager.unzipItem(at: directoryArchive.url, to: destinationURL,
@@ -96,7 +77,7 @@ extension ZIPFoundationTests {
         try self.addEntry(with: "dangling", type: .symlink, content: "missing/file.txt", to: archive)
         try self.addEntry(with: "dir/deep/", type: .directory, to: archive)
         try self.addEntry(with: "deep", type: .symlink, content: "dir/deep", to: archive)
-        
+
         try self.addEntry(with: "resolved", type: .symlink, content: "deep/../../dir", to: archive)
         try self.addEntry(with: "resolved/third.txt", type: .file, content: "contained", to: archive)
         try self.addEntry(with: "link/file.txt", type: .file, content: "contained", to: archive)
@@ -111,7 +92,6 @@ extension ZIPFoundationTests {
     }
 
     func testExtractCompressedSymlinkWithSmallBufferSize() throws {
-        
         let archive = self.archive(for: #function, mode: .read)
         let destinationURL = self.createDirectory(for: #function)
         let linkURL = destinationURL.appendingPathComponent("link")
@@ -121,9 +101,6 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipSymlinkToNotYetExistingSymlink() throws {
-        
-        
-        
         let fileManager = FileManager()
         let destinationURL = self.createDirectory(for: #function)
         let archive = self.archive(for: #function, mode: .create)
@@ -143,7 +120,7 @@ extension ZIPFoundationTests {
         let loopURL = directoryURL.appendingPathComponent("loop")
         try fileManager.createSymbolicLink(atPath: loopURL.path, withDestinationPath: "loop")
         XCTAssertNil(URL.resolvedPathComponents(ofPath: loopURL.path))
-        
+
         XCTAssertFalse(URL.isSymlinkDestination("file", ofSymlinkIn: directoryURL, containedIn: loopURL))
         XCTAssertFalse(URL.isSymlinkDestination("file", ofSymlinkIn: loopURL, containedIn: directoryURL))
         XCTAssertFalse(URL.isSymlinkDestination("loop", ofSymlinkIn: directoryURL, containedIn: directoryURL))
@@ -169,7 +146,7 @@ extension ZIPFoundationTests {
         let siblingURL = URL(fileURLWithPath: directoryURL.path + "Sibling/file.txt")
         XCTAssertFalse(siblingURL.isContained(in: directoryURL, resolvedTo: components))
         XCTAssertFalse(directoryURL.deletingLastPathComponent().isContained(in: directoryURL, resolvedTo: components))
-        
+
         let rootEntryURL = URL.rootFS.appendingPathComponent("zipfoundation-missing/../file.txt")
         XCTAssertTrue(rootEntryURL.isContained(in: .rootFS, resolvedTo: []))
     }
@@ -178,7 +155,7 @@ extension ZIPFoundationTests {
         let fileManager = FileManager()
         let directoryURL = self.createDirectory(for: #function)
         let destinationURL = directoryURL.appendingPathComponent("destination")
-        
+
         let archive = self.archive(for: #function, mode: .create)
         try self.addEntry(with: "missing/../file.txt", type: .file, content: "contained", to: archive)
         try self.addEntry(with: "a/b/../../c/../other.txt", type: .file, content: "contained", to: archive)
@@ -190,7 +167,7 @@ extension ZIPFoundationTests {
         XCTAssertCocoaError(try fileManager.unzipItem(at: escapingArchive.url, to: destinationURL),
                             throwsErrorWithCode: .fileReadInvalidFileName)
         XCTAssertFalse(fileManager.itemExists(at: directoryURL.appendingPathComponent("escaped.txt")))
-        
+
         let outsideURL = directoryURL.appendingPathComponent("outside")
         try fileManager.createDirectory(at: outsideURL, withIntermediateDirectories: true, attributes: nil)
         try fileManager.createSymbolicLink(atPath: destinationURL.appendingPathComponent("link").path,
@@ -200,7 +177,7 @@ extension ZIPFoundationTests {
         XCTAssertCocoaError(try fileManager.unzipItem(at: linkArchive.url, to: destinationURL),
                             throwsErrorWithCode: .fileReadInvalidFileName)
         XCTAssertFalse(fileManager.itemExists(at: outsideURL.appendingPathComponent("escaped.txt")))
-        
+
         let returningArchive = self.archive(for: #function, mode: .create)
         try self.addEntry(with: "../created-outside/../destination/escaped.txt", type: .file, content: "escaped",
                           to: returningArchive)
@@ -208,14 +185,14 @@ extension ZIPFoundationTests {
                             throwsErrorWithCode: .fileReadInvalidFileName)
         XCTAssertFalse(fileManager.itemExists(at: directoryURL.appendingPathComponent("created-outside")))
         XCTAssertFalse(fileManager.itemExists(at: destinationURL.appendingPathComponent("escaped.txt")))
-        
+
         let symlinkArchive = self.archive(for: #function, mode: .create)
         try self.addEntry(with: "target.txt", type: .file, content: "contained", to: symlinkArchive)
         try self.addEntry(with: "vacant/../alias", type: .symlink, content: "target.txt", to: symlinkArchive)
         XCTAssertNoThrow(try fileManager.unzipItem(at: symlinkArchive.url, to: destinationURL))
         let aliasURL = destinationURL.appendingPathComponent("alias")
         XCTAssertEqual(try? fileManager.destinationOfSymbolicLink(atPath: aliasURL.path), "target.txt")
-        
+
         let indirectURL = directoryURL.appendingPathComponent("vacant/../indirect")
         XCTAssertNoThrow(try fileManager.unzipItem(at: symlinkArchive.url, to: indirectURL))
         let indirectAliasURL = directoryURL.appendingPathComponent("indirect/alias")
@@ -253,7 +230,7 @@ extension ZIPFoundationTests {
         let symlinkArchive = self.archive(for: #function, mode: .create)
         try self.addEntry(with: "link", type: .symlink, content: "../" + siblingName, to: symlinkArchive)
 #if canImport(Darwin)
-        
+
         var info = stat()
         if lstat(siblingURL.path, &info) == 0 {
             XCTAssertNoThrow(try fileManager.unzipItem(at: entryArchive.url, to: destinationURL))
@@ -274,7 +251,7 @@ extension ZIPFoundationTests {
     func testUnzipEntryWithoutName() throws {
         let fileManager = FileManager()
         let destinationURL = self.createDirectory(for: #function).appendingPathComponent("destination")
-        
+
         for (path, type) in [("", Entry.EntryType.file), ("/", .directory)] {
             let archive = self.archive(for: #function, mode: .create)
             try self.addEntry(with: path, type: type, content: type == .file ? "file" : "", to: archive)
@@ -293,19 +270,19 @@ extension ZIPFoundationTests {
         XCTAssertSwiftError(try fileManager.unzipItem(at: emptyArchive.url, to: destinationURL),
                             throws: Archive.ArchiveError.uncontainedSymlink)
         XCTAssertFalse(fileManager.itemExists(at: linkURL))
-        
+
         let nulArchive = self.archive(for: #function, mode: .create)
         try self.addEntry(with: "link", type: .symlink, content: "tar\0get", to: nulArchive)
         XCTAssertSwiftError(try fileManager.unzipItem(at: nulArchive.url, to: destinationURL),
                             throws: Archive.ArchiveError.invalidEntryPath)
         XCTAssertFalse(fileManager.itemExists(at: linkURL))
-        
+
         let longArchive = self.archive(for: #function, mode: .create)
         let longDestination = String(repeating: "a", count: maxSymbolicLinkDestinationSize + 1)
         try self.addEntry(with: "link", type: .symlink, content: longDestination, to: longArchive)
         XCTAssertSwiftError(try fileManager.unzipItem(at: longArchive.url, to: destinationURL),
                             throws: Archive.ArchiveError.invalidEntryPath)
-        
+
         let compressedArchive = self.archive(for: #function, mode: .update)
         let entry = try XCTUnwrap(compressedArchive["link"])
         XCTAssertGreaterThan(entry.uncompressedSize, UInt64(maxSymbolicLinkDestinationSize))
@@ -316,7 +293,6 @@ extension ZIPFoundationTests {
     }
 
     func testExtractStoredSymlinkWithOversizedLocalHeader() throws {
-        
         let archive = self.archive(for: #function, mode: .read)
         let entry = try XCTUnwrap(archive["link"])
         XCTAssertEqual(entry.localFileHeader.compressedSize, UInt32.max)
@@ -333,7 +309,6 @@ extension ZIPFoundationTests {
     }
 
     func testExtractStoredZIP64Symlink() throws {
-        
         let archive = self.archive(for: #function, mode: .read)
         let entry = try XCTUnwrap(archive["link"])
         XCTAssertEqual(entry.centralDirectoryStructure.compressedSize, UInt32.max)
@@ -345,7 +320,6 @@ extension ZIPFoundationTests {
     }
 
     func testExtractStoredSymlinkWithWrongUncompressedSize() throws {
-        
         let archive = self.archive(for: #function, mode: .create)
         try self.addEntry(with: "link", type: .symlink, content: "target", to: archive)
         let reportedSize = UInt32(maxSymbolicLinkDestinationSize + 1)
@@ -365,14 +339,11 @@ extension ZIPFoundationTests {
         let directoryURL = self.createDirectory(for: #function)
         XCTAssertTrue(directoryURL.appendingPathComponent("file.txt").isContained(in: directoryURL))
         XCTAssertFalse(directoryURL.appendingPathComponent("../file.txt").isContained(in: directoryURL))
-        
+
         let unresolvableURL = directoryURL.appendingPathComponent("missing/../directory")
         XCTAssertFalse(unresolvableURL.appendingPathComponent("file.txt").isContained(in: unresolvableURL))
     }
 
-    
-
-    
     private func entry(_ entry: Entry, withUncompressedSize size: UInt32) -> Entry? {
         var data = entry.centralDirectoryStructure.data
         withUnsafeBytes(of: size.littleEndian) { data.replaceSubrange(24..<28, with: $0) }

@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -12,29 +11,11 @@ import GRDBSQLite
 
 import Foundation
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 public struct LineDumpFormat: Sendable {
-    
     public var nullValue: String
-    
+
     var firstRow = true
-    
-    
-    
-    
-    
+
     public init(
         nullValue: String = "")
     {
@@ -51,23 +32,22 @@ extension LineDumpFormat: DumpFormat {
         var lines: [(column: String, value: String)] = []
         let sqliteStatement = statement.sqliteStatement
         for index in 0..<sqlite3_column_count(sqliteStatement) {
-            
             let column = String(cString: sqlite3_column_name(sqliteStatement, index))
             if column.starts(with: "grdb_") { continue }
-            
+
             lines.append((
                 column: column,
                 value: formattedValue(db, in: sqliteStatement, at: index)))
         }
-        
+
         if lines.isEmpty { return }
-        
+
         if firstRow {
             firstRow = false
         } else {
             stream.write("\n")
         }
-        
+
         let columnWidth = lines.map(\.column.count).max()!
         for line in lines {
             stream.write(line.column.leftPadding(toLength: columnWidth, withPad: " "))
@@ -75,7 +55,7 @@ extension LineDumpFormat: DumpFormat {
             stream.writeln(line.value)
         }
     }
-    
+
     public mutating func finalize(
         _ db: Database,
         statement: Statement,
@@ -86,7 +66,7 @@ extension LineDumpFormat: DumpFormat {
         }
         firstRow = true
     }
-    
+
     func formattedValue(
         _ db: Database,
         in sqliteStatement: SQLiteStatement,
@@ -96,16 +76,16 @@ extension LineDumpFormat: DumpFormat {
         switch sqlite3_column_type(sqliteStatement, index) {
         case SQLITE_NULL:
             return nullValue
-            
+
         case SQLITE_INTEGER:
             return Int64(sqliteStatement: sqliteStatement, index: index).description
-            
+
         case SQLITE_FLOAT:
             return Double(sqliteStatement: sqliteStatement, index: index).description
-            
+
         case SQLITE_BLOB, SQLITE_TEXT:
             return String(sqliteStatement: sqliteStatement, index: index)
-            
+
         default:
             return ""
         }
@@ -113,25 +93,6 @@ extension LineDumpFormat: DumpFormat {
 }
 
 extension DumpFormat where Self == LineDumpFormat {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static func line(
         nullValue: String = "")
     -> Self

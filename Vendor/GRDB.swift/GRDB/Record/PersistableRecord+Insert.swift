@@ -1,35 +1,14 @@
-
-
 extension PersistableRecord {
     @inline(__always)
     @inlinable
     public func willInsert(_ db: Database) throws { }
-    
+
     @inline(__always)
     @inlinable
     public func didInsert(_ inserted: InsertionSuccess) { }
 }
 
-
-
 extension PersistableRecord {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @inlinable 
     public func insert(
         _ db: Database,
@@ -37,14 +16,14 @@ extension PersistableRecord {
     throws
     {
         try willSave(db)
-        
+
         var saved: PersistenceSuccess?
         try aroundSave(db) {
             let inserted = try insertWithCallbacks(db, onConflict: conflictResolution)
             saved = PersistenceSuccess(inserted)
             return saved!
         }
-        
+
         guard let saved else {
             try persistenceCallbackMisuse("aroundSave")
         }
@@ -52,64 +31,9 @@ extension PersistableRecord {
     }
 }
 
-
-
 extension PersistableRecord {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public func insertAndFetch<T: FetchableRecord & TableRecord>(
         _ db: Database,
@@ -124,55 +48,7 @@ extension PersistableRecord {
             throw recordNotFound(db)
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public func insertAndFetch<T>(
         _ db: Database,
@@ -182,9 +58,9 @@ extension PersistableRecord {
     throws -> T
     {
         GRDBPrecondition(!selection.isEmpty, "Invalid empty selection")
-        
+
         try willSave(db)
-        
+
         var success: (inserted: InsertionSuccess, returned: T)?
         try aroundSave(db) {
             success = try insertAndFetchWithCallbacks(
@@ -193,69 +69,14 @@ extension PersistableRecord {
                 fetch: fetch)
             return PersistenceSuccess(success!.inserted)
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundSave")
         }
         didSave(PersistenceSuccess(success.inserted))
         return success.returned
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public func insertAndFetch<T>(
         _ db: Database,
@@ -268,60 +89,7 @@ extension PersistableRecord {
         try insertAndFetch(db, onConflict: conflictResolution, selection: select(Self.databaseComponents), fetch: fetch)
     }
 #else
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public func insertAndFetch<T: FetchableRecord & TableRecord>(
@@ -337,55 +105,7 @@ extension PersistableRecord {
             throw recordNotFound(db)
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public func insertAndFetch<T>(
@@ -396,9 +116,9 @@ extension PersistableRecord {
     throws -> T
     {
         GRDBPrecondition(!selection.isEmpty, "Invalid empty selection")
-        
+
         try willSave(db)
-        
+
         var success: (inserted: InsertionSuccess, returned: T)?
         try aroundSave(db) {
             success = try insertAndFetchWithCallbacks(
@@ -407,69 +127,14 @@ extension PersistableRecord {
                 fetch: fetch)
             return PersistenceSuccess(success!.inserted)
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundSave")
         }
         didSave(PersistenceSuccess(success.inserted))
         return success.returned
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public func insertAndFetch<T>(
@@ -489,10 +154,7 @@ extension PersistableRecord {
 #endif
 }
 
-
-
 extension PersistableRecord {
-    
     @inlinable 
     func insertWithCallbacks(
         _ db: Database,
@@ -500,14 +162,11 @@ extension PersistableRecord {
     throws -> InsertionSuccess
     {
         let (inserted, _) = try insertAndFetchWithCallbacks(db, onConflict: conflictResolution, selection: []) {
-            
             try $0.execute()
         }
         return inserted
     }
-    
-    
-    
+
     @inlinable 
     func insertAndFetchWithCallbacks<T>(
         _ db: Database,
@@ -517,7 +176,7 @@ extension PersistableRecord {
     throws -> (InsertionSuccess, T)
     {
         try willInsert(db)
-        
+
         var success: (inserted: InsertionSuccess, returned: T)?
         try aroundInsert(db) {
             success = try insertAndFetchWithoutCallbacks(
@@ -526,7 +185,7 @@ extension PersistableRecord {
                 fetch: fetch)
             return success!.inserted
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundInsert")
         }

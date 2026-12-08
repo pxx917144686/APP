@@ -1,13 +1,3 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 protocol ExtensibleDataField {
@@ -15,26 +5,16 @@ protocol ExtensibleDataField {
     var dataSize: UInt16 { get }
 }
 
-
 struct ExtraField {
-    
     static let headerSize = 4
     let headerID: UInt16
-    
+
     let data: Data
 }
 
-
-
-
 struct ExtraFields: Sequence, IteratorProtocol {
-
-    
-    
-    
     private(set) var remainingData: Data
 
-    
     init(_ data: Data) {
         self.remainingData = data
     }
@@ -52,7 +32,6 @@ struct ExtraFields: Sequence, IteratorProtocol {
 }
 
 extension Entry {
-
     enum EntryError: Error {
         case missingPermissionsAttributeError
         case missingModificationDateAttributeError
@@ -81,7 +60,7 @@ extension Entry.LocalFileHeader {
         if self.compressedSize == .max { fields.append(.compressedSize) }
         return fields
     }
-    
+
     var hasZIP64ExtendedInformation: Bool {
         let zip64FieldID = Archive.ExtraFieldHeaderID.zip64ExtendedInformation.rawValue
         return ExtraFields(self.extraFieldData).contains { $0.headerID == zip64FieldID }
@@ -103,7 +82,6 @@ extension Entry.CentralDirectoryStructure {
 }
 
 extension Entry.ZIP64ExtendedInformation {
-
     enum Field {
         case uncompressedSize
         case compressedSize
@@ -121,7 +99,6 @@ extension Entry.ZIP64ExtendedInformation {
     }
 
     var data: Data {
-        
         var fields: [Field] = []
         if self.uncompressedSize != 0 || self.compressedSize != 0 { fields += [.uncompressedSize, .compressedSize] }
         if self.relativeOffsetOfLocalHeader != 0 { fields.append(.relativeOffsetOfLocalHeader) }
@@ -152,11 +129,6 @@ extension Entry.ZIP64ExtendedInformation {
         self.diskNumberStart = value(of: .diskNumberStart)
     }
 
-    
-    
-    
-    
-    
     func data(containing fields: [Field], relativeOffsetOfLocalHeader: UInt64? = nil) -> Data {
         return self.data(containing: fields, dataSize: UInt16(fields.reduce(0, { $0 + $1.size })),
                          relativeOffsetOfLocalHeader: relativeOffsetOfLocalHeader ?? self.relativeOffsetOfLocalHeader)
@@ -172,7 +144,7 @@ extension Entry.ZIP64ExtendedInformation {
         var data = Data()
         withUnsafePointer(to: &headerID, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
         withUnsafePointer(to: &dataSize, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        
+
         if fields.contains(.uncompressedSize) {
             withUnsafePointer(to: &uncompressedSize, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
         }
@@ -188,21 +160,15 @@ extension Entry.ZIP64ExtendedInformation {
         return data
     }
 
-    
-    
-    
-    
-    
     static func extraFieldData(replacingZIP64FieldIn data: Data, with zip64FieldData: Data?) -> Data {
         var updatedData = Data()
         var replacement = zip64FieldData
-        
+
         var fields = ExtraFields(data)
         while let field = fields.next() {
             if field.headerID != Archive.ExtraFieldHeaderID.zip64ExtendedInformation.rawValue {
                 updatedData.append(field.data)
             } else if let zip64FieldData = replacement {
-                
                 updatedData.append(zip64FieldData)
                 replacement = nil
             }
@@ -211,9 +177,6 @@ extension Entry.ZIP64ExtendedInformation {
         return updatedData
     }
 
-    
-    
-    
     static func scanForZIP64Field(in data: Data, fields: [Field]) -> Entry.ZIP64ExtendedInformation? {
         let zip64FieldID = Archive.ExtraFieldHeaderID.zip64ExtendedInformation.rawValue
         guard let zip64Field = ExtraFields(data).first(where: { $0.headerID == zip64FieldID }) else { return nil }

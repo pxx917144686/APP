@@ -1,17 +1,6 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 extension String.Encoding {
-
     #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
     static let codepage437: Self = {
         let dosLatinUS = 0x400
@@ -20,24 +9,14 @@ extension String.Encoding {
         return String.Encoding(rawValue: dosLatinUSStringEncoding)
     }()
     #else
-    
-    
-    
-    
+
     static let codepage437 = String.Encoding(rawValue: 0x400)
-    
+
     static let coreFoundationCodepage437 = String.Encoding(rawValue: 0x80000400)
     #endif
 }
 
 extension String {
-
-    
-    
-    
-    
-    
-    
     init(pathData: Data, encoding: String.Encoding) {
         #if os(Linux) || os(Windows) || os(Android)
         if encoding == .codepage437 || encoding == .coreFoundationCodepage437 {

@@ -3,7 +3,6 @@ import XCTest
 import GRDB
 
 class FTS5PatternTests: GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         try dbWriter.write { db in
             try db.create(virtualTable: "books", using: FTS5()) { t in
@@ -17,29 +16,28 @@ class FTS5PatternTests: GRDBTestCase {
             try db.execute(sql: "INSERT INTO books (title, author, body) VALUES (?, ?, ?)", arguments: ["Éden, Éden, Éden", "Pierre Guyotat", "/ Les soldats, casqués, jambes ouvertes, foulent, muscles retenus, les nouveau-nés emmaillotés dans les châles écarlates, violets : les bébés roulent hors des bras des femmes accroupies sur les tôles mitraillées des G. M. C. ;"])
         }
     }
-    
+
     func testValidFTS5Pattern() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             let validRawPatterns: [(String, Int)] = [
-                
+
                 ("Moby", 1),
                 ("écarlates", 1),
                 ("fooéı👨👨🏿🇫🇷🇨🇮", 0),
-                
-                
+
                 ("Robin*", 1),
-                
+
                 ("\"foulent muscles\"", 1),
                 ("\"Kim Stan* Robin*\"", 0),
-                
+
                 ("NEAR(\"history\" \"evolution\")", 1),
-                
+
                 ("years NOT months", 1),
                 ("years AND months", 1),
                 ("years OR months", 2),
-                
+
                 ("title:brest", 1)
             ]
             for (rawPattern, expectedCount) in validRawPatterns {
@@ -56,7 +54,7 @@ class FTS5PatternTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testInvalidFTS5Pattern() throws {
         let dbQueue = try makeDatabaseQueue()
         dbQueue.inDatabase { db in
@@ -69,7 +67,7 @@ class FTS5PatternTests: GRDBTestCase {
                 } catch {
                     XCTFail("Expected DatabaseError, not \(error)")
                 }
-                
+
                 do {
                     _ = try db.makeFTS5Pattern(rawPattern: rawPattern, forTable: "books")
                     XCTFail("Expected pattern to be invalid: \(String(reflecting: rawPattern))")
@@ -80,7 +78,7 @@ class FTS5PatternTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFTS5PatternWithAnyToken() throws {
         let wrongInputs = ["", "*", "^", " ", "(", "()", "\"", "?!"]
         for string in wrongInputs {
@@ -89,10 +87,10 @@ class FTS5PatternTests: GRDBTestCase {
                 XCTFail("Unexpected raw pattern \(String(reflecting: rawPattern)) from string \(String(reflecting: string))")
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             let cases = [
                 ("écarlates", "écarlates", 1),
                 ("^Moby*", "moby", 1),
@@ -110,7 +108,7 @@ class FTS5PatternTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFTS5PatternWithAllTokens() throws {
         let wrongInputs = ["", "*", "^", " ", "(", "()", "\"", "?!"]
         for string in wrongInputs {
@@ -119,10 +117,10 @@ class FTS5PatternTests: GRDBTestCase {
                 XCTFail("Unexpected raw pattern \(String(reflecting: rawPattern)) from string \(String(reflecting: string))")
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             let cases = [
                 ("écarlates", "écarlates", 1),
                 ("^Moby*", "moby", 1),
@@ -140,7 +138,7 @@ class FTS5PatternTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFTS5PatternWithAllPrefixes() throws {
         let wrongInputs = ["", "*", "^", " ", "(", "()", "\"", "?!"]
         for string in wrongInputs {
@@ -149,10 +147,10 @@ class FTS5PatternTests: GRDBTestCase {
                 XCTFail("Unexpected raw pattern \(String(reflecting: rawPattern)) from string \(String(reflecting: string))")
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             let cases = [
                 ("écarlate", "écarlate*", 1),
                 ("^Mob*", "mob*", 1),
@@ -170,7 +168,7 @@ class FTS5PatternTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFTS5PatternWithPhrase() throws {
         let wrongInputs = ["", "*", "^", " ", "(", "()", "\"", "?!"]
         for string in wrongInputs {
@@ -179,10 +177,10 @@ class FTS5PatternTests: GRDBTestCase {
                 XCTFail("Unexpected raw pattern \(String(reflecting: rawPattern)) from string \(String(reflecting: string))")
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             let cases = [
                 ("écarlates", "\"écarlates\"", 1),
                 ("^Moby*", "\"moby\"", 1),
@@ -200,7 +198,7 @@ class FTS5PatternTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testFTS5PatternWithPrefixPhrase() throws {
         let wrongInputs = ["", "*", "^", " ", "(", "()", "\"", "?!"]
         for string in wrongInputs {
@@ -209,10 +207,10 @@ class FTS5PatternTests: GRDBTestCase {
                 XCTFail("Unexpected raw pattern \(String(reflecting: rawPattern)) from string \(String(reflecting: string))")
             }
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             let cases = [
                 ("écarlates", "^\"écarlates\"", 0),
                 ("^Moby-dick*", "^\"moby dick\"", 1),

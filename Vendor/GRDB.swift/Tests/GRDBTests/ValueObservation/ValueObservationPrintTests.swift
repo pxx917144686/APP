@@ -10,8 +10,7 @@ class ValueObservationPrintTests: GRDBTestCase {
             stringsMutex.withLock { $0.append(string) }
         }
     }
-    
-    
+
     private func region(sql: String, in dbReader: some DatabaseReader) throws -> String {
         try dbReader.read { db in
             try db
@@ -20,21 +19,19 @@ class ValueObservationPrintTests: GRDBTestCase {
                 .description
         }
     }
-    
-    
-    
+
     func test_readonly_success_asynchronousScheduling() throws {
         let dbPool = try makeDatabasePool(filename: "test")
         try dbPool.write { db in
             try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
         }
-        
+
         func test(_ dbReader: some DatabaseReader) throws {
             let logger = TestStream()
             let observation = ValueObservation
                 .trackingConstantRegion { try Int.fetchOne($0, sql: "SELECT MAX(id) FROM player") }
                 .print(to: logger)
-            
+
             let expectation = self.expectation(description: "")
             let cancellable = observation.start(
                 in: dbReader,
@@ -49,7 +46,7 @@ class ValueObservationPrintTests: GRDBTestCase {
                     "value: nil"])
             }
         }
-        
+
         var config = dbConfiguration!
         config.readonly = true
         try test(makeDatabaseQueue(filename: "test", configuration: config))
@@ -59,19 +56,19 @@ class ValueObservationPrintTests: GRDBTestCase {
         try test(makeDatabasePool(filename: "test", configuration: config).makeSnapshotPool())
 #endif
     }
-    
+
     func test_readonly_success_immediateScheduling() throws {
         let dbPool = try makeDatabasePool(filename: "test")
         try dbPool.write { db in
             try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
         }
-        
+
         func test(_ dbReader: some DatabaseReader) throws {
             let logger = TestStream()
             let observation = ValueObservation
                 .trackingConstantRegion { try Int.fetchOne($0, sql: "SELECT MAX(id) FROM player") }
                 .print(to: logger)
-            
+
             let expectation = self.expectation(description: "")
             let cancellable = observation.start(
                 in: dbReader,
@@ -86,7 +83,7 @@ class ValueObservationPrintTests: GRDBTestCase {
                     "value: nil"])
             }
         }
-        
+
         var config = dbConfiguration!
         config.readonly = true
         try test(makeDatabaseQueue(filename: "test", configuration: config))
@@ -96,20 +93,18 @@ class ValueObservationPrintTests: GRDBTestCase {
         try test(makeDatabasePool(filename: "test", configuration: config).makeSnapshotPool())
 #endif
     }
-    
+
     func test_readonly_failure_asynchronousScheduling() throws {
         struct TestError: Error { }
         let dbPool = try makeDatabasePool(filename: "test")
-        
-        
         try dbPool.write { _ in }
-        
+
         func test(_ dbReader: some DatabaseReader) throws {
             let logger = TestStream()
             let observation = ValueObservation
                 .trackingConstantRegion { _ in throw TestError() }
                 .print(to: logger)
-            
+
             let expectation = self.expectation(description: "")
             let cancellable = observation.start(
                 in: dbReader,
@@ -124,7 +119,7 @@ class ValueObservationPrintTests: GRDBTestCase {
                     "failure: TestError()"])
             }
         }
-        
+
         var config = dbConfiguration!
         config.readonly = true
         try test(makeDatabaseQueue(filename: "test", configuration: config))
@@ -134,20 +129,18 @@ class ValueObservationPrintTests: GRDBTestCase {
         try test(makeDatabasePool(filename: "test", configuration: config).makeSnapshotPool())
 #endif
     }
-    
+
     func test_readonly_failure_immediateScheduling() throws {
         struct TestError: Error { }
         let dbPool = try makeDatabasePool(filename: "test")
-        
-        
         try dbPool.write { _ in }
-        
+
         func test(_ dbReader: some DatabaseReader) throws {
             let logger = TestStream()
             let observation = ValueObservation
                 .trackingConstantRegion { _ in throw TestError() }
                 .print(to: logger)
-            
+
             let expectation = self.expectation(description: "")
             let cancellable = observation.start(
                 in: dbReader,
@@ -162,7 +155,7 @@ class ValueObservationPrintTests: GRDBTestCase {
                     "failure: TestError()"])
             }
         }
-        
+
         var config = dbConfiguration!
         config.readonly = true
         try test(makeDatabaseQueue(filename: "test", configuration: config))
@@ -172,21 +165,19 @@ class ValueObservationPrintTests: GRDBTestCase {
         try test(makeDatabasePool(filename: "test", configuration: config).makeSnapshotPool())
 #endif
     }
-    
-    
-    
+
     func test_writeonly_success_asynchronousScheduling() throws {
         func test(_ dbWriter: some DatabaseWriter) throws {
             try dbWriter.write { db in
                 try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
             }
-            
+
             let logger = TestStream()
             var observation = ValueObservation
                 .trackingConstantRegion { try Int.fetchOne($0, sql: "SELECT MAX(id) FROM player") }
                 .print(to: logger)
             observation.requiresWriteAccess = true
-            
+
             let expectedRegion = try region(sql: "SELECT MAX(id) FROM player", in: dbWriter)
             let expectation = self.expectation(description: "")
             expectation.expectedFulfillmentCount = 2
@@ -212,23 +203,23 @@ class ValueObservationPrintTests: GRDBTestCase {
                     "value: Optional(1)"])
             }
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
     }
-    
+
     func test_writeonly_success_immediateScheduling() throws {
         func test(_ dbWriter: some DatabaseWriter) throws {
             try dbWriter.write { db in
                 try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
             }
-            
+
             let logger = TestStream()
             var observation = ValueObservation
                 .trackingConstantRegion { try Int.fetchOne($0, sql: "SELECT MAX(id) FROM player") }
                 .print(to: logger)
             observation.requiresWriteAccess = true
-            
+
             let expectedRegion = try region(sql: "SELECT MAX(id) FROM player", in: dbWriter)
             let expectation = self.expectation(description: "")
             expectation.expectedFulfillmentCount = 2
@@ -254,11 +245,11 @@ class ValueObservationPrintTests: GRDBTestCase {
                     "value: Optional(1)"])
             }
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
     }
-    
+
     func test_writeonly_immediateFailure_asynchronousScheduling() throws {
         func test(_ dbWriter: some DatabaseWriter) throws {
             let logger = TestStream()
@@ -266,7 +257,7 @@ class ValueObservationPrintTests: GRDBTestCase {
                 .trackingConstantRegion { try Int.fetchOne($0, sql: "SELECT MAX(id) FROM player") }
                 .print(to: logger)
             observation.requiresWriteAccess = true
-            
+
             let expectation = self.expectation(description: "")
             let cancellable = observation.start(
                 in: dbWriter,
@@ -281,11 +272,11 @@ class ValueObservationPrintTests: GRDBTestCase {
                     "failure: SQLite error 1: no such table: player - while executing `SELECT MAX(id) FROM player`"])
             }
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
     }
-    
+
     func test_writeonly_immediateFailure_immediateScheduling() throws {
         func test(_ dbWriter: some DatabaseWriter) throws {
             let logger = TestStream()
@@ -293,7 +284,7 @@ class ValueObservationPrintTests: GRDBTestCase {
                 .trackingConstantRegion { try Int.fetchOne($0, sql: "SELECT MAX(id) FROM player") }
                 .print(to: logger)
             observation.requiresWriteAccess = true
-            
+
             let expectation = self.expectation(description: "")
             let cancellable = observation.start(
                 in: dbWriter,
@@ -308,23 +299,23 @@ class ValueObservationPrintTests: GRDBTestCase {
                     "failure: SQLite error 1: no such table: player - while executing `SELECT MAX(id) FROM player`"])
             }
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
     }
-    
+
     func test_writeonly_lateFailure_asynchronousScheduling() throws {
         func test(_ dbWriter: some DatabaseWriter) throws {
             try dbWriter.write { db in
                 try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
             }
-            
+
             let logger = TestStream()
             var observation = ValueObservation
                 .trackingConstantRegion { try Int.fetchOne($0, sql: "SELECT MAX(id) FROM player") }
                 .print(to: logger)
             observation.requiresWriteAccess = true
-            
+
             let expectedRegion = try region(sql: "SELECT MAX(id) FROM player", in: dbWriter)
             let expectation = self.expectation(description: "")
             let cancellable = observation.start(
@@ -351,23 +342,23 @@ class ValueObservationPrintTests: GRDBTestCase {
                     "failure: SQLite error 1: no such table: player - while executing `SELECT MAX(id) FROM player`"])
             }
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
     }
-    
+
     func test_writeonly_lateFailure_immediateScheduling() throws {
         func test(_ dbWriter: some DatabaseWriter) throws {
             try dbWriter.write { db in
                 try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
             }
-            
+
             let logger = TestStream()
             var observation = ValueObservation
                 .trackingConstantRegion { try Int.fetchOne($0, sql: "SELECT MAX(id) FROM player") }
                 .print(to: logger)
             observation.requiresWriteAccess = true
-            
+
             let expectedRegion = try region(sql: "SELECT MAX(id) FROM player", in: dbWriter)
             let expectation = self.expectation(description: "")
             let cancellable = observation.start(
@@ -394,23 +385,18 @@ class ValueObservationPrintTests: GRDBTestCase {
                     "failure: SQLite error 1: no such table: player - while executing `SELECT MAX(id) FROM player`"])
             }
         }
-        
+
         try test(makeDatabaseQueue())
         try test(makeDatabasePool())
     }
-    
-    
-    
+
     func test_concurrent_success_asynchronousScheduling() throws {
         let dbPool = try makeDatabasePool()
         try dbPool.write { db in
             try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
         }
-        
+
         let logger = TestStream()
-        
-        
-        
         let needsChangeMutex = Mutex(true)
         let observation = ValueObservation
             .trackingConstantRegion { db -> Int? in
@@ -430,7 +416,7 @@ class ValueObservationPrintTests: GRDBTestCase {
                 return try Int.fetchOne(db, sql: "SELECT MAX(id) FROM player")
             }
             .print(to: logger)
-        
+
         let expectedRegion = try region(sql: "SELECT MAX(id) FROM player", in: dbPool)
         let expectation = self.expectation(description: "")
         expectation.expectedFulfillmentCount = 2
@@ -441,10 +427,6 @@ class ValueObservationPrintTests: GRDBTestCase {
             onChange: { _ in expectation.fulfill() })
         withExtendedLifetime(cancellable) {
             waitForExpectations(timeout: 1, handler: nil)
-            
-            
-            
-            
             XCTAssertEqual(logger.strings.sorted(), [
                 "database did change",
                 "fetch",
@@ -455,17 +437,14 @@ class ValueObservationPrintTests: GRDBTestCase {
                 "value: nil"])
         }
     }
-    
+
     func test_concurrent_success_immediateScheduling() throws {
         let dbPool = try makeDatabasePool()
         try dbPool.write { db in
             try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
         }
-        
+
         let logger = TestStream()
-        
-        
-        
         let needsChangeMutex = Mutex(true)
         let observation = ValueObservation
             .trackingConstantRegion { db -> Int? in
@@ -485,7 +464,7 @@ class ValueObservationPrintTests: GRDBTestCase {
                 return try Int.fetchOne(db, sql: "SELECT MAX(id) FROM player")
             }
             .print(to: logger)
-        
+
         let expectedRegion = try region(sql: "SELECT MAX(id) FROM player", in: dbPool)
         let expectation = self.expectation(description: "")
         expectation.expectedFulfillmentCount = 2
@@ -506,9 +485,7 @@ class ValueObservationPrintTests: GRDBTestCase {
                 "value: nil"])
         }
     }
-    
-    
-    
+
     func test_varyingRegion() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
@@ -519,7 +496,7 @@ class ValueObservationPrintTests: GRDBTestCase {
                 INSERT INTO choice (t) VALUES ('a');
                 """)
         }
-        
+
         let logger = TestStream()
         let observation = ValueObservation
             .tracking { db -> Int? in
@@ -527,7 +504,7 @@ class ValueObservationPrintTests: GRDBTestCase {
                 return try Int.fetchOne(db, sql: "SELECT MAX(id) FROM \(table)")
             }
             .print(to: logger)
-        
+
         let expectedRegionA = try region(sql: "SELECT MAX(id) FROM a", in: dbQueue)
         let expectedRegionB = try region(sql: "SELECT MAX(id) FROM b", in: dbQueue)
         let expectation = self.expectation(description: "")
@@ -562,22 +539,20 @@ class ValueObservationPrintTests: GRDBTestCase {
                 "value: Optional(2)"])
         }
     }
-    
-    
-    
+
     func test_prefix() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
         }
-        
+
         let logger1 = TestStream()
         let logger2 = TestStream()
         let observation = ValueObservation
             .trackingConstantRegion { try Int.fetchOne($0, sql: "SELECT MAX(id) FROM player") }
             .print("", to: logger1)
             .print("log", to: logger2)
-        
+
         let expectation = self.expectation(description: "")
         let cancellable = observation.start(
             in: dbQueue,
@@ -604,7 +579,7 @@ class ValueObservationPrintTests: GRDBTestCase {
         try dbQueue.write { db in
             try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
         }
-        
+
         let logger1 = TestStream()
         let logger2 = TestStream()
         let observation = ValueObservation
@@ -613,7 +588,7 @@ class ValueObservationPrintTests: GRDBTestCase {
             .removeDuplicates()
             .map { _ in "foo" }
             .print(to: logger2)
-        
+
         let expectation = self.expectation(description: "")
         let cancellable = observation.start(
             in: dbQueue,
@@ -634,14 +609,14 @@ class ValueObservationPrintTests: GRDBTestCase {
                 "value: foo"])
         }
     }
-    
+
     func test_handleEvents() throws {
         func waitFor<R: ValueReducer>(_ observation: ValueObservation<R>) throws {
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
                 try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
             }
-            
+
             let expectation = self.expectation(description: "")
             expectation.expectedFulfillmentCount = 2
             let cancellable = observation.start(
@@ -658,13 +633,13 @@ class ValueObservationPrintTests: GRDBTestCase {
                 waitForExpectations(timeout: 1, handler: nil)
             }
         }
-        
+
         func waitForError<R: ValueReducer>(_ observation: ValueObservation<R>) throws {
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
                 try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
             }
-            
+
             let expectation = self.expectation(description: "")
             let cancellable = observation.start(
                 in: dbQueue,
@@ -682,13 +657,13 @@ class ValueObservationPrintTests: GRDBTestCase {
                 waitForExpectations(timeout: 1, handler: nil)
             }
         }
-        
+
         func waitForCancel<R: ValueReducer>(_ observation: ValueObservation<R>) throws {
             let dbQueue = try makeDatabaseQueue()
             try dbQueue.write { db in
                 try db.execute(sql: "CREATE TABLE player(id INTEGER PRIMARY KEY)")
             }
-            
+
             let expectation = self.expectation(description: "")
             let cancellable = observation.start(
                 in: dbQueue,
@@ -702,11 +677,11 @@ class ValueObservationPrintTests: GRDBTestCase {
                 cancellable.cancel()
             }
         }
-        
+
         let observation = ValueObservation.trackingConstantRegion {
             try Int.fetchOne($0, sql: "SELECT MAX(id) FROM player")
         }
-        
+
         do {
             let logger = TestStream()
             try waitFor(observation.handleEvents(willStart: { logger.write("start") }))

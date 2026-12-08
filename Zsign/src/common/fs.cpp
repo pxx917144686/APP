@@ -48,7 +48,7 @@ void* ZFile::MapFile(const char* path, size_t offset, size_t size, size_t* psize
 			fd = open(path, ro ? O_RDONLY : O_RDWR);
 		}
 	}
-	
+
 	if (fd > 0) {
 		if (size <= 0) {
 			struct stat st = { 0 };
@@ -519,7 +519,7 @@ bool ZFile::EnumFolder(const char* szFolder, bool bRecursive, enum_folder_callba
 	if (NULL == dir) {
 		return false;
 	}
-	
+
 	dirent* ptr = readdir(dir);
 	while (NULL != ptr) {
 		if (0 == strcmp(ptr->d_name, ".") || 0 == strcmp(ptr->d_name, "..")) {

@@ -1,18 +1,7 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     func testCreateArchiveAddUncompressedEntry() {
         let archive = self.archive(for: #function, mode: .create)
         let assetURL = self.resourceURL(for: #function, pathExtension: "png")
@@ -107,7 +96,6 @@ extension ZIPFoundationTests {
         let nonExistantBaseURL = nonExistantURL.deletingLastPathComponent()
         XCTAssertCocoaError(try archive.addEntry(with: nonExistantRelativePath, relativeTo: nonExistantBaseURL),
                             throwsErrorWithCode: .fileReadNoSuchFile)
-        
         let assetURL = self.resourceURL(for: #function, pathExtension: "txt")
         let entryAddition = {
             let relativePath = assetURL.lastPathComponent
@@ -234,8 +222,6 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryWithReorderedCentralDirectory() throws {
-        
-        
         let paths = ["b.txt", "d.txt", "a.txt", "c.txt"]
         for path in paths {
             let archive = self.archive(for: #function, mode: .update)
@@ -247,7 +233,6 @@ extension ZIPFoundationTests {
             XCTAssertEqual(reopenedArchive.map { $0.path }, paths.filter { $0 != path })
             XCTAssert(reopenedArchive.checkIntegrity())
         }
-        
         let archive = self.archive(for: #function, mode: .read)
         let structure = try XCTUnwrap(archive["a.txt"]).centralDirectoryStructure
         XCTAssertNil(structure.zip64ExtendedInformation)
@@ -257,7 +242,6 @@ extension ZIPFoundationTests {
         XCTAssertEqual(movedStructure.relativeOffsetOfLocalHeader, .max)
         XCTAssertEqual(movedStructure.effectiveRelativeOffsetOfLocalHeader, offset)
         XCTAssertEqual(movedStructure.versionNeededToExtract & 0xff, Archive.Version.v45.rawValue)
-        
         XCTAssertEqual(movedStructure.extraFieldData.suffix(structure.extraFieldData.count), structure.extraFieldData)
         XCTAssertEqual(Int(movedStructure.extraFieldLength), structure.extraFieldData.count + 12)
     }
@@ -282,9 +266,6 @@ extension ZIPFoundationTests {
             XCTFail("Failed to find entry to remove in uncompressed folder")
             return
         }
-        
-        
-        
         XCTAssertNoThrow(try self.runWithFileDescriptorLimit(0) {
             XCTAssertCocoaError(try archive.remove(entryToRemove), throwsErrorWithCode: .fileWriteUnknown)
         })
@@ -375,7 +356,6 @@ extension ZIPFoundationTests {
 
 #if os(macOS)
 extension NSUserScriptTask {
-
     static func makeVolumeCreationTask(at tempDir: URL, volumeName: String) throws -> NSUserScriptTask {
         let scriptURL = tempDir.appendingPathComponent("createVol.sh", isDirectory: false)
         let dmgURL = tempDir.appendingPathComponent(volumeName).appendingPathExtension("dmg")

@@ -2,30 +2,22 @@ import XCTest
 @testable import GRDB
 
 class DatabaseQueueSchemaCacheTests : GRDBTestCase {
-    
     func testCache() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
 
-            
             XCTAssertTrue(db.schemaCache[.main].primaryKey("items") == nil)
 
-            
             let primaryKey = try db.primaryKey("items")
             XCTAssertEqual(primaryKey.rowIDColumn, "id")
-            
-            
+
             XCTAssertTrue(db.schemaCache[.main].primaryKey("items") != nil)
 
-            
             try db.execute(sql: "DROP TABLE items")
-            
-            
+
             XCTAssertTrue(db.schemaCache[.main].primaryKey("items") == nil)
 
             do {
-                
-                
                 _ = try db.primaryKey("items")
                 XCTFail()
             } catch let error as DatabaseError {
@@ -35,66 +27,54 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testCacheInvalidationWithCursor() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
-            
-            
+
             XCTAssertTrue(db.schemaCache[.main].primaryKey("items") == nil)
-            
-            
+
             let primaryKey = try db.primaryKey("items")
             XCTAssertEqual(primaryKey.rowIDColumn, "id")
-            
-            
+
             XCTAssertTrue(db.schemaCache[.main].primaryKey("items") != nil)
-            
-            
+
             let statement = try db.makeStatement(sql: "DROP TABLE items")
             XCTAssertTrue(db.schemaCache[.main].primaryKey("items") != nil)
             let cursor = try Row.fetchCursor(statement)
             XCTAssertTrue(db.schemaCache[.main].primaryKey("items") != nil)
             _ = try cursor.next()
 
-            
             XCTAssertTrue(db.schemaCache[.main].primaryKey("items") == nil)
         }
     }
-    
+
     func testTempCache() throws {
         let dbQueue = try makeDatabaseQueue()
-        
+
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TEMPORARY TABLE items (id INTEGER PRIMARY KEY)")
         }
-        
+
         dbQueue.inDatabase { db in
-            
             XCTAssertTrue(db.schemaCache[.temp].primaryKey("items") == nil)
         }
-        
+
         try dbQueue.inDatabase { db in
-            
             let primaryKey = try db.primaryKey("items")
             XCTAssertEqual(primaryKey.rowIDColumn, "id")
-            
-            
+
             XCTAssertTrue(db.schemaCache[.temp].primaryKey("items") != nil)
         }
-        
+
         try dbQueue.inDatabase { db in
-            
             try db.execute(sql: "DROP TABLE items")
-            
-            
+
             XCTAssertTrue(db.schemaCache[.temp].primaryKey("items") == nil)
         }
-        
+
         try dbQueue.inDatabase { db in
             do {
-                
-                
                 _ = try db.primaryKey("items")
                 XCTFail()
             } catch let error as DatabaseError {
@@ -104,16 +84,16 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testMainShadowedByTemp() throws {
         let dbQueue = try makeDatabaseQueue()
-        
+
         try dbQueue.inDatabase { db in
             do {
                 XCTAssertTrue(db.schemaCache[.main].primaryKey("items") == nil)
                 XCTAssertTrue(db.schemaCache[.temp].primaryKey("items") == nil)
             }
-            
+
             do {
                 try db.execute(sql: """
                     CREATE TABLE items (id INTEGER PRIMARY KEY);
@@ -125,7 +105,7 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
                 XCTAssertTrue(db.schemaCache[.temp].primaryKey("items") == nil)
                 try XCTAssertEqual(Int.fetchOne(db, sql: "SELECT id FROM items"), 1)
             }
-            
+
             do {
                 try db.execute(sql: """
                     CREATE TEMPORARY TABLE items (otherID INTEGER PRIMARY KEY);
@@ -137,7 +117,7 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
                 XCTAssertTrue(db.schemaCache[.temp].primaryKey("items")!.value != nil)
                 try XCTAssertEqual(Int.fetchOne(db, sql: "SELECT otherID FROM items"), 2)
             }
-            
+
             do {
                 try db.execute(sql: "DROP TABLE items")
                 let primaryKey = try db.primaryKey("items")
@@ -148,14 +128,12 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testMainShadowedByAttachedDatabase() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        
-        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
-        
+
         let attached1 = try makeDatabaseQueue(filename: "attached1")
         try attached1.write { db in
             try db.execute(sql: """
@@ -165,7 +143,7 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             try XCTAssertEqual(String.fetchOne(db, sql: "SELECT * FROM item"), "attached1")
             try XCTAssertEqual(db.columns(in: "item").first?.name, "attached1Column")
         }
-        
+
         let attached2 = try makeDatabaseQueue(filename: "attached2")
         try attached2.write { db in
             try db.execute(sql: """
@@ -175,19 +153,17 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             try XCTAssertEqual(String.fetchOne(db, sql: "SELECT * FROM item"), "attached2")
             try XCTAssertEqual(db.columns(in: "item").first?.name, "attached2Column")
         }
-        
+
         let main = try makeDatabaseQueue(filename: "main")
         try main.writeWithoutTransaction { db in
             try XCTAssertFalse(db.tableExists("item"))
-            
+
             try db.execute(literal: "ATTACH DATABASE \(attached1.path) AS attached1")
             try XCTAssertEqual(String.fetchOne(db, sql: "SELECT * FROM item"), "attached1")
             try XCTAssertEqual(Row.fetchOne(db, sql: "PRAGMA table_info(item)")?["name"], "attached1Column")
             try XCTAssertEqual(Row.fetchOne(db, sql: "PRAGMA attached1.table_info(item)")?["name"], "attached1Column")
             try XCTAssertTrue(db.tableExists("item"))
             try XCTAssertEqual(db.columns(in: "item").first?.name, "attached1Column")
-            
-            
             try db.execute(sql: """
                 CREATE TABLE item (mainColumn TEXT);
                 INSERT INTO item VALUES('main');
@@ -198,16 +174,14 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             try XCTAssertEqual(Row.fetchOne(db, sql: "PRAGMA table_info(item)")?["name"], "mainColumn")
             try XCTAssertTrue(db.tableExists("item"))
             try XCTAssertEqual(db.columns(in: "item").first?.name, "mainColumn")
-            
-            
+
             try db.execute(sql: "DROP TABLE item")
             try XCTAssertEqual(String.fetchOne(db, sql: "SELECT * FROM item"), "attached1")
             try XCTAssertEqual(Row.fetchOne(db, sql: "PRAGMA attached1.table_info(item)")?["name"], "attached1Column")
             try XCTAssertEqual(Row.fetchOne(db, sql: "PRAGMA table_info(item)")?["name"], "attached1Column")
             try XCTAssertTrue(db.tableExists("item"))
             try XCTAssertEqual(db.columns(in: "item").first?.name, "attached1Column")
-            
-            
+
             try db.execute(literal: "ATTACH DATABASE \(attached2.path) AS attached2")
             try XCTAssertEqual(String.fetchOne(db, sql: "SELECT * FROM item"), "attached1")
             try XCTAssertEqual(Row.fetchOne(db, sql: "PRAGMA attached1.table_info(item)")?["name"], "attached1Column")
@@ -215,21 +189,19 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             try XCTAssertEqual(Row.fetchOne(db, sql: "PRAGMA table_info(item)")?["name"], "attached1Column")
             try XCTAssertTrue(db.tableExists("item"))
             try XCTAssertEqual(db.columns(in: "item").first?.name, "attached1Column")
-            
-            
+
             try db.execute(sql: "DETACH DATABASE attached1")
             try XCTAssertEqual(String.fetchOne(db, sql: "SELECT * FROM item"), "attached2")
             try XCTAssertEqual(Row.fetchOne(db, sql: "PRAGMA attached2.table_info(item)")?["name"], "attached2Column")
             try XCTAssertEqual(Row.fetchOne(db, sql: "PRAGMA table_info(item)")?["name"], "attached2Column")
             try XCTAssertTrue(db.tableExists("item"))
             try XCTAssertEqual(db.columns(in: "item").first?.name, "attached2Column")
-            
-            
+
             try db.execute(sql: "DETACH DATABASE attached2")
             try XCTAssertFalse(db.tableExists("item"))
         }
     }
-    
+
     func testTableExistsThrowsWhenUnknownSchema() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -264,7 +236,7 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testExistsWithSpecifiedMainSchema() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -281,7 +253,7 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             XCTAssertTrue(triggerExists)
         }
     }
-    
+
     func testNotExistsWithSpecifiedMainSchema() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -293,14 +265,12 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             XCTAssertFalse(triggerExists)
         }
     }
-    
+
     func testExistsWithSpecifiedSchemaWithEntityNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        
-        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
-        
+
         let attached = try makeDatabaseQueue(filename: "attached")
         try attached.inDatabase { db in
             try db.execute(sql: """
@@ -317,14 +287,14 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
                CREATE TRIGGER tr AFTER INSERT ON t BEGIN SELECT 1; END;
                """)
             try db.execute(literal: "ATTACH DATABASE \(attached.path) AS attached")
-            
+
             let tableExistsInMain = try db.tableExists("t", in: "main")
             let viewExistsInMain = try db.viewExists("v", in: "main")
             let triggerExistsInMain = try db.triggerExists("tr", in: "main")
             XCTAssertTrue(tableExistsInMain)
             XCTAssertTrue(viewExistsInMain)
             XCTAssertTrue(triggerExistsInMain)
-            
+
             let tableExistsInAttached = try db.tableExists("t", in: "attached")
             let viewExistsInAttached = try db.viewExists("v", in: "attached")
             let triggerExistsInAttached = try db.triggerExists("tr", in: "attached")
@@ -333,14 +303,12 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             XCTAssertTrue(triggerExistsInAttached)
         }
     }
-    
+
     func testExistsWithUnspecifiedSchemaWithEntityNameCollisions() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        
-        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
-        
+
         let attached = try makeDatabaseQueue(filename: "attached")
         try attached.inDatabase { db in
             try db.execute(sql: """
@@ -357,9 +325,7 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
                CREATE TRIGGER tr AFTER INSERT ON t BEGIN SELECT 1; END;
                """)
             try db.execute(literal: "ATTACH DATABASE \(attached.path) AS attached")
-            
-            
-            
+
             let tableExists = try db.tableExists("t")
             let viewExists = try db.viewExists("v")
             let triggerExists = try db.triggerExists("tr")
@@ -368,14 +334,12 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             XCTAssertTrue(triggerExists)
         }
     }
-    
+
     func testExistsWithUnspecifiedSchemaFindsAttachedDatabase() throws {
         #if GRDBCIPHER_USE_ENCRYPTION
-        
-        
         throw XCTSkip("This test does not support encrypted databases")
         #endif
-        
+
         let attached = try makeDatabaseQueue(filename: "attached")
         try attached.inDatabase { db in
             try db.execute(sql: """
@@ -387,7 +351,7 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
         let main = try makeDatabaseQueue(filename: "main")
         try main.inDatabase { db in
             try db.execute(literal: "ATTACH DATABASE \(attached.path) AS attached")
-            
+
             try XCTAssertTrue(db.tableExists("t"))
             try XCTAssertTrue(db.viewExists("v"))
             try XCTAssertTrue(db.triggerExists("tr"))
@@ -401,20 +365,20 @@ class DatabaseQueueSchemaCacheTests : GRDBTestCase {
             try XCTAssertTrue(db.triggerExists("tr", in: "attached"))
         }
     }
-    
+
     func testExistsWithUnspecifiedSchemaFindsTempSchema() throws {
         try makeDatabaseQueue().inDatabase { db in
             try db.execute(sql: """
                CREATE TEMPORARY TABLE t (id INTEGER);
                CREATE TEMPORARY VIEW v AS SELECT * FROM t;
                """)
-            
+
             try XCTAssertTrue(db.tableExists("t"))
             try XCTAssertTrue(db.viewExists("v"))
-            
+
             try XCTAssertTrue(db.tableExists("t", in: "temp"))
             try XCTAssertTrue(db.viewExists("v", in: "temp"))
-            
+
             try XCTAssertFalse(db.tableExists("t", in: "main"))
             try XCTAssertFalse(db.viewExists("v", in: "main"))
         }

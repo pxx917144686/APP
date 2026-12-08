@@ -1,18 +1,7 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     func testWriteEOCDWithTooLargeSizeOfCentralDirectory() {
         let archive = self.archive(for: #function, mode: .create)
         archive.zip64EndOfCentralDirectory = makeMockZIP64EndOfCentralDirectory(sizeOfCentralDirectory: .max,
@@ -39,7 +28,7 @@ extension ZIPFoundationTests {
 
     func testWriteEOCDWithTooSmallCentralDirectory() {
         let archive = self.archive(for: #function, mode: .create)
-        
+
         XCTAssertSwiftError(
             try archive.writeEndOfCentralDirectory(centralDirectoryStructure: makeMockCentralDirectory()!,
                                                    startOfCentralDirectory: 1,
@@ -68,7 +57,7 @@ extension ZIPFoundationTests {
         archive.zip64EndOfCentralDirectory = makeMockZIP64EndOfCentralDirectory(sizeOfCentralDirectory: .max,
                                                                                 numberOfEntries: 0)
         XCTAssertSwiftError(try addEntry(), throws: Archive.ArchiveError.invalidCentralDirectorySize)
-        
+
         let archiveSize = try? FileManager().attributesOfItem(atPath: archive.url.path)[.size] as? UInt64
         archive.zip64EndOfCentralDirectory = makeMockZIP64EndOfCentralDirectory(sizeOfCentralDirectory: 1 << 26,
                                                                                 numberOfEntries: 0)
@@ -85,13 +74,11 @@ extension ZIPFoundationTests {
     }
 
     func testIterateEntryWithOverflowingZIP64DataDescriptor() {
-        
         let archive = self.archive(for: #function, mode: .read)
         XCTAssertEqual(archive.map { $0.path }, ["a"])
     }
 
     func testExtractEntryWithInvalidZIP64Size() throws {
-        
         let archive = self.archive(for: #function, mode: .read)
         let entry = try XCTUnwrap(archive["a"])
         XCTAssertEqual(archive.totalUnitCountForReading(entry), .max)
@@ -100,7 +87,6 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipItemWithInvalidZIP64SizeProgress() {
-        
         let archive = self.archive(for: #function, mode: .read)
         let destinationURL = self.createDirectory(for: #function)
         let progress = Progress(totalUnitCount: 0)
@@ -110,20 +96,18 @@ extension ZIPFoundationTests {
     }
 
     func testExtractEntryWithZIP64SizeExceedingArchive() throws {
-        
         let archive = self.archive(for: #function, mode: .read)
         XCTAssertSwiftError(try archive.extract(XCTUnwrap(archive["a"]), consumer: { _ in }),
                             throws: Data.DataError.unreadableFile)
     }
 
     func testRemoveEntryWithInvalidZIP64Size() throws {
-        
         let archive = self.archive(for: #function, mode: .update)
         let entryA = try XCTUnwrap(archive["a"])
         let entryB = try XCTUnwrap(archive["b"])
         XCTAssertEqual(archive.totalUnitCountForRemoving(entryA), 0)
         XCTAssertSwiftError(try archive.remove(entryB), throws: Archive.ArchiveError.invalidLocalHeaderSize)
-        
+
         XCTAssertNoThrow(try archive.remove(entryA))
         XCTAssertEqual(archive.map { $0.path }, ["b"])
     }
@@ -133,7 +117,7 @@ extension ZIPFoundationTests {
         try archive.addEntry(with: "a", type: .file, uncompressedSize: Int64(1), compressionMethod: .deflate,
                              provider: { _, _ in Data([0]) })
         let original = try XCTUnwrap(archive["a"])
-        
+
         let zip64Information = ZIP64ExtendedInformation(dataSize: 16, uncompressedSize: 1,
                                                         compressedSize: UInt64(Int64.max) + 1,
                                                         relativeOffsetOfLocalHeader: 0, diskNumberStart: 0)
@@ -154,7 +138,7 @@ extension ZIPFoundationTests {
         let archive = self.archive(for: #function, mode: .create)
         try archive.addEntry(with: "a", type: .file, uncompressedSize: Int64(0), provider: { _, _ in Data() })
         let original = try XCTUnwrap(archive["a"])
-        
+
         let zip64Information = ZIP64ExtendedInformation(dataSize: 8, uncompressedSize: 0, compressedSize: 0,
                                                         relativeOffsetOfLocalHeader: UInt64(Int64.max),
                                                         diskNumberStart: 0)
@@ -168,10 +152,6 @@ extension ZIPFoundationTests {
         }), throws: Archive.ArchiveError.invalidLocalHeaderDataOffset)
     }
 
-    
-
-    
-    
     private func makeZIP64CentralDirectory(from structure: Entry.CentralDirectoryStructure,
                                            placeholderOffsets: [Int],
                                            zip64Information: Entry.ZIP64ExtendedInformation) throws

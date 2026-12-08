@@ -28,7 +28,6 @@ using namespace std;
 
 #endif
 
-
 const jvalue jvalue::null;
 const string jvalue::null_data;
 
@@ -1185,9 +1184,6 @@ string jvalue::write_to_html() const
 	return strdoc;
 }
 
-
-
-
 jreader::jreader()
 {
 	m_pbegin = NULL;
@@ -1437,7 +1433,6 @@ bool jreader::_read_object(jvalue& jval)
 	return _add_error("missing '}' or object member name", token_name.pbegin);
 }
 
-
 bool jreader::_read_array(jvalue& jval)
 {
 	jval = jvalue(jvalue::E_ARRAY);
@@ -1545,7 +1540,6 @@ bool jreader::_decode_string(jtoken& token, string& strdec)
 					break;
 				case 'u':
 				{
-
 					string strUnic;
 					strUnic.append(pcur, 4);
 
@@ -1635,8 +1629,6 @@ jwriter::jwriter()
 	m_tab = "\t";
 	m_add_child = false;
 }
-
-
 
 void jwriter::write(const jvalue& jval, string& strdoc)
 {
@@ -1959,7 +1951,6 @@ void jwriter::write_to_html(const jvalue& jval, string& strdoc)
 
 void jwriter::_write_value_to_html(const jvalue& jval, string& strdoc)
 {
-
 	switch (jval.type()) {
 	case jvalue::E_NULL:
 		strdoc += "null";
@@ -2029,7 +2020,6 @@ string jwriter::vstring2s(const char* pstr)
 
 string jwriter::vstring2html(const char* pstr)
 {
-
 	if (NULL != strpbrk(pstr, "<>\"")) {
 		string ret;
 		ret.reserve(strlen(pstr) * 2 + 3);
@@ -2045,7 +2035,7 @@ string jwriter::vstring2html(const char* pstr)
 			case '\"':
 				ret += "&quot;";
 				break;
-				
+
 			default:
 				ret += *c;
 				break;
@@ -2059,16 +2049,13 @@ string jwriter::vstring2html(const char* pstr)
 
 }
 
-
 jpreader::jpreader()
 {
-	
 	m_pbegin = NULL;
 	m_pend = NULL;
 	m_pcursor = NULL;
 	m_perror = NULL;
 
-	
 	m_ptrailer = NULL;
 	m_num_objects = 0;
 	m_offset_table_offset_size = 0;
@@ -2488,7 +2475,6 @@ void jpreader::error(string& strmsg) const
 	strmsg += msg + m_strerr + "\n";
 }
 
-
 uint32_t jpreader::_get_uint24_from_be(const char* v)
 {
 	uint32_t ret = 0;
@@ -2761,7 +2747,6 @@ bool jpreader::_read_binary_value(const char*& pcursor, jvalue& pv)
 	break;
 	case BPLIST_FILL:
 	{
-
 	}
 	break;
 	default:
@@ -2800,7 +2785,6 @@ jpwriter::jpwriter()
 	m_tab = "\t";
 	m_line = "\n";
 }
-
 
 void jpwriter::write(const jvalue& pval, string& strdoc)
 {
@@ -2923,7 +2907,6 @@ void jpwriter::write_to_binary(const jvalue& pval, string& strdoc)
 	vector<uint64_t> array_offset_indexes;
 	_write_value_to_binary(pval, array_objects, array_offset_indexes);
 
-	
 	uint8_t object_ref_size = 1;
 	uint64_t offset_table_size = array_offset_indexes.size();
 	if (offset_table_size < (1 << 8)) {
@@ -2936,15 +2919,11 @@ void jpwriter::write_to_binary(const jvalue& pval, string& strdoc)
 		object_ref_size = 8;
 	}
 
-	
 	uint64_t start_address = 0x08;
 	vector<uint64_t> array_offset_addresses;
 	for (size_t i = 0; i < array_objects.size(); i++) {
-
-		
 		bplist_object& object = array_objects[i];
 		if (jpreader::NS_DICTIONARY == object.type || jpreader::NS_ARRAY == object.type) {
-
 			object.data.clear();
 			if (jpreader::NS_ARRAY == object.type) {
 				_serialize_object_size(object.data, jpreader::NS_ARRAY, object.indexes.size());
@@ -2969,22 +2948,18 @@ void jpwriter::write_to_binary(const jvalue& pval, string& strdoc)
 
 		}
 
-		
 		array_offset_addresses.push_back(start_address);
 		start_address += object.data.size();
 	}
 
-	
 	strdoc.append("bplist00", 8);
 
-	
 	for (size_t i = 0; i < array_objects.size(); i++) {
 		strdoc.append(array_objects[i].data);
 	}
 
 	uint64_t offset_table_start = strdoc.size();
 
-	
 	uint8_t offset_table_offset_size = 1;
 	if (start_address < (1 << 8)) {
 		offset_table_offset_size = 1;
@@ -3030,7 +3005,6 @@ void jpwriter::write_to_binary(const jvalue& pval, string& strdoc)
 		}
 	}
 
-	
 	strdoc.append(6, '\0');
 
 	uint8_t val[2] = { 0 };
@@ -3363,9 +3337,7 @@ void jpwriter::_xml_escape(string& str)
 {
 	_string_replace(str, "&", "&amp;");
 	_string_replace(str, "<", "&lt;");
-	
-	
-	
+
 }
 
 string& jpwriter::_string_replace(string& context, const string& from, const string& to)

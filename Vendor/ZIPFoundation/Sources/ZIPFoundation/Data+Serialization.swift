@@ -1,20 +1,7 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 #if canImport(Android)
 import Android
 #endif
-
-
-
 
 #if os(Android)
 public typealias FILEPointer = OpaquePointer
@@ -68,7 +55,7 @@ extension Data {
             let remainingSize = size - bytesRead
             chunkSize = remainingSize < chunkSize ? Int(remainingSize) : chunkSize
             let data = try provider(bytesRead, chunkSize)
-            
+
             guard data.isEmpty == false else { throw DataError.unreadableFile }
             try consumer(data)
             if !skipCRC32 {

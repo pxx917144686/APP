@@ -1,70 +1,9 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public final class ColumnDefinition {
     enum Indexing {
         case index
         case unique(Database.ConflictResolution)
     }
-    
+
     struct ForeignKeyConstraint {
         var destinationTable: String
         var destinationColumn: String?
@@ -72,22 +11,18 @@ public final class ColumnDefinition {
         var updateAction: Database.ForeignKeyAction?
         var isDeferred: Bool
     }
-    
-    
-    
-    
+
     public enum GeneratedColumnQualification: Sendable {
-        
         case virtual
-        
+
         case stored
     }
-    
+
     struct GeneratedColumnConstraint {
         var expression: SQLExpression
         var qualification: GeneratedColumnQualification
     }
-    
+
     let name: String
     let type: Database.ColumnType?
     var primaryKey: (conflictResolution: Database.ConflictResolution?, autoincrement: Bool)?
@@ -98,39 +33,12 @@ public final class ColumnDefinition {
     var defaultExpression: SQLExpression?
     var collationName: String?
     var generatedColumnConstraint: GeneratedColumnConstraint?
-    
+
     init(name: String, type: Database.ColumnType?) {
         self.name = name
         self.type = type
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func primaryKey(
         onConflict conflictResolution: Database.ConflictResolution? = nil,
@@ -140,72 +48,19 @@ public final class ColumnDefinition {
         primaryKey = (conflictResolution: conflictResolution, autoincrement: autoincrement)
         return self
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func notNull(onConflict conflictResolution: Database.ConflictResolution? = nil) -> Self {
         notNullConflictResolution = conflictResolution ?? .abort
         return self
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func unique(onConflict conflictResolution: Database.ConflictResolution? = nil) -> Self {
         indexing = .unique(conflictResolution ?? .abort)
         return self
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func indexed() -> Self {
         if case .none = indexing {
@@ -213,196 +68,45 @@ public final class ColumnDefinition {
         }
         return self
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func check(_ condition: (Column) -> any SQLExpressible) -> Self {
         checkConstraints.append(condition(Column(name)).sqlExpression)
         return self
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func check(sql: String) -> Self {
         checkConstraints.append(SQL(sql: sql).sqlExpression)
         return self
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func defaults(to value: some DatabaseValueConvertible) -> Self {
         defaultExpression = value.sqlExpression
         return self
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func defaults(sql: String) -> Self {
         defaultExpression = SQL(sql: sql).sqlExpression
         return self
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func collate(_ collation: Database.CollationName) -> Self {
         collationName = collation.rawValue
         return self
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func collate(_ collation: DatabaseCollation) -> Self {
         collationName = collation.name
         return self
     }
-    
+
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func generatedAs(
         sql: String,
@@ -415,59 +119,7 @@ public final class ColumnDefinition {
             qualification: qualification)
         return self
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func generatedAs(
         _ expression: some SQLExpressible,
@@ -480,58 +132,7 @@ public final class ColumnDefinition {
         return self
     }
 #else
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     @discardableResult
     public func generatedAs(
@@ -545,59 +146,7 @@ public final class ColumnDefinition {
             qualification: qualification)
         return self
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     @discardableResult
     public func generatedAs(
@@ -611,33 +160,7 @@ public final class ColumnDefinition {
         return self
     }
 #endif
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func references(
         _ table: String,
@@ -654,7 +177,7 @@ public final class ColumnDefinition {
             isDeferred: isDeferred))
         return self
     }
-    
+
     func indexDefinition(in table: String, options: IndexOptions = []) -> IndexDefinition? {
         switch indexing {
         case .none: return nil
@@ -669,8 +192,6 @@ public final class ColumnDefinition {
         }
     }
 }
-
-
 
 @available(*, unavailable)
 extension ColumnDefinition: Sendable { }

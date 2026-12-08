@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -12,48 +11,8 @@ import GRDBSQLite
 
 import Foundation
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public struct JSONDumpFormat: Sendable {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static var defaultEncoder: JSONEncoder {
-        
         let encoder = JSONEncoder()
         encoder.outputFormatting = .withoutEscapingSlashes
         encoder.nonConformingFloatEncodingStrategy = .convertToString(
@@ -63,17 +22,11 @@ public struct JSONDumpFormat: Sendable {
         encoder.dataEncodingStrategy = .base64
         return encoder
     }
-    
-    
+
     public var encoder: JSONEncoder
-    
+
     var firstRow = true
-    
-    
-    
-    
-    
-    
+
     public init(encoder: JSONEncoder = JSONDumpFormat.defaultEncoder) {
         self.encoder = encoder
     }
@@ -94,7 +47,7 @@ extension JSONDumpFormat: DumpFormat {
         } else {
             stream.write(",\n")
         }
-        
+
         if encoder.outputFormatting.contains(.prettyPrinted) {
             stream.write("  ")
         }
@@ -102,18 +55,17 @@ extension JSONDumpFormat: DumpFormat {
         let sqliteStatement = statement.sqliteStatement
         var first = true
         for index in 0..<sqlite3_column_count(sqliteStatement) {
-            
             let column = String(cString: sqlite3_column_name(sqliteStatement, index))
             if column.starts(with: "grdb_") {
                 continue
             }
-            
+
             if first {
                 first = false
             } else {
                 stream.write(",")
             }
-            
+
             if encoder.outputFormatting.contains(.prettyPrinted) {
                 stream.write("\n    ")
             }
@@ -126,7 +78,7 @@ extension JSONDumpFormat: DumpFormat {
         }
         stream.write("}")
     }
-    
+
     public mutating func finalize(
         _ db: Database,
         statement: Statement,
@@ -144,29 +96,29 @@ extension JSONDumpFormat: DumpFormat {
         }
         firstRow = true
     }
-    
+
     private func formattedValue(_ db: Database, in sqliteStatement: SQLiteStatement, at index: CInt) throws -> String {
         switch sqlite3_column_type(sqliteStatement, index) {
         case SQLITE_NULL:
             return "null"
-            
+
         case SQLITE_INTEGER:
             return try formattedValue(Int64(sqliteStatement: sqliteStatement, index: index))
-            
+
         case SQLITE_FLOAT:
             return try formattedValue(Double(sqliteStatement: sqliteStatement, index: index))
-            
+
         case SQLITE_BLOB:
             return try formattedValue(Data(sqliteStatement: sqliteStatement, index: index))
-            
+
         case SQLITE_TEXT:
             return try formattedValue(String(sqliteStatement: sqliteStatement, index: index))
-            
+
         default:
             return ""
         }
     }
-    
+
     private func formattedValue(_ value: some Encodable) throws -> String {
         let data = try encoder.encode(value)
         return String(decoding: data, as: UTF8.self)
@@ -174,37 +126,6 @@ extension JSONDumpFormat: DumpFormat {
 }
 
 extension DumpFormat where Self == JSONDumpFormat {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static func json(encoder: JSONEncoder = JSONDumpFormat.defaultEncoder) -> Self {
         JSONDumpFormat(encoder: encoder)
     }

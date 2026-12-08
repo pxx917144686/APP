@@ -1,20 +1,4 @@
 extension DatabaseReader {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func dumpSQL(
         _ sql: SQL,
         format: some DumpFormat = .debug(),
@@ -25,23 +9,7 @@ extension DatabaseReader {
             try db.dumpSQL(sql, format: format, to: stream)
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func dumpRequest(
         _ request: some FetchRequest,
         format: some DumpFormat = .debug(),
@@ -52,34 +20,7 @@ extension DatabaseReader {
             try db.dumpRequest(request, format: format, to: stream)
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func dumpTables(
         _ tables: [String],
         format: some DumpFormat = .debug(),
@@ -97,37 +38,7 @@ extension DatabaseReader {
                 to: stream)
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func dumpContent(
         format: some DumpFormat = .debug(),
         to stream: (any TextOutputStream)? = nil)
@@ -137,31 +48,7 @@ extension DatabaseReader {
             try db.dumpContent(format: format, to: stream)
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func dumpSchema(
         to stream: (any TextOutputStream)? = nil)
     throws

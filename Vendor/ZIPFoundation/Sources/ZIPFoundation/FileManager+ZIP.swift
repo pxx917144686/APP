@@ -1,38 +1,11 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 #if canImport(Android)
 import Android
 #endif
 
 extension FileManager {
-
     typealias CentralDirectoryStructure = Entry.CentralDirectoryStructure
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func zipItem(at sourceURL: URL, to destinationURL: URL,
                         shouldKeepParent: Bool = true, compressionMethod: CompressionMethod = .none,
                         progress: Progress? = nil) throws {
@@ -47,7 +20,7 @@ extension FileManager {
         let isDirectory = try FileManager.typeForItem(at: sourceURL) == .directory
         if isDirectory {
             var subPaths = try self.subpathsOfDirectory(atPath: sourceURL.path)
-            
+
             if shouldKeepParent { subPaths.append("") }
             var totalUnitCount = Int64(0)
             if let progress = progress {
@@ -60,11 +33,8 @@ extension FileManager {
                 progress.totalUnitCount = totalUnitCount
             }
 
-            
-            
             let directoryPrefix = sourceURL.lastPathComponent
             for entryPath in subPaths {
-                
                 try autoreleasepool {
                     let finalEntryPath = shouldKeepParent ? directoryPrefix + "/" + entryPath : entryPath
                     let finalBaseURL = shouldKeepParent ? sourceURL.deletingLastPathComponent() : sourceURL
@@ -88,17 +58,6 @@ extension FileManager {
         }
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func unzipItem(at sourceURL: URL, to destinationURL: URL,
                           skipCRC32: Bool = false, symlinksValidWithin: URL? = nil,
                           progress: Progress? = nil, pathEncoding: String.Encoding? = nil) throws {
@@ -119,7 +78,7 @@ extension FileManager {
         func extractEntry(_ entry: Entry) throws {
             let path = pathEncoding == nil ? entry.path : entry.path(using: pathEncoding!)
             let entryURL = destinationURL.appendingPathComponent(path)
-            
+
             guard let destinationComponents = destinationComponents, path.contains(where: { $0 != "/" }),
                   entryURL.isContained(in: destinationURL, resolvedTo: destinationComponents) else {
                 throw CocoaError(.fileReadInvalidFileName, userInfo: [NSFilePathErrorKey: entryURL.path])
@@ -137,22 +96,11 @@ extension FileManager {
             guard skipCRC32 || crc32 == entry.checksum else { throw Archive.ArchiveError.invalidCRC32 }
         }
         for entry in archive {
-            
             try autoreleasepool { try extractEntry(entry) }
         }
     }
 
-    
-
     func itemExists(at url: URL) -> Bool {
-        
-        
-        
-        
-        
-        
-        
-        
         return (try? url.checkResourceIsReachable()) == true
     }
 
@@ -172,10 +120,6 @@ extension FileManager {
     }
 
     func setAttributes(_ attributes: [FileAttributeKey: Any], ofItemAtURL url: URL, traverseLink: Bool = true) throws {
-        
-        
-        
-        
         guard traverseLink == false else {
             try self.setAttributes(attributes, ofItemAtPath: url.path)
             return
@@ -194,33 +138,20 @@ extension FileManager {
 
         try self.setSymlinkModificationDate(modificationDate, ofItemAtURL: url)
 #elseif os(Linux)
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
         guard let modificationDate = attributes[.modificationDate] as? Date else {
             throw Entry.EntryError.missingModificationDateAttributeError
         }
 
         try? self.setSymlinkModificationDate(modificationDate, ofItemAtURL: url)
 #else
-        
-        
+
         return
 #endif
     }
 
 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
-    
-    
-    
-    
+
     func setSymlinkPermissions(_ posixPermissions: NSNumber, ofItemAtURL url: URL) throws {
         let fileSystemRepresentation = self.fileSystemRepresentation(withPath: url.path)
         let modeT = posixPermissions.uint16Value
@@ -274,7 +205,7 @@ extension FileManager {
         guard osType == .unix || osType == .osx else { return defaultPermissions }
 
         let mode = mode_t(externalFileAttributes >> 16)
-        
+
         let isMarkedAsFile = entryType == .directory && mode & S_IFMT == S_IFREG
         let permissions = (mode & ~S_IFMT) | (isMarkedAsFile ? (mode & 0o444) >> 2 : 0)
         return permissions == 0 ? defaultPermissions : UInt16(permissions)
@@ -335,7 +266,6 @@ extension FileManager {
         lstat(entryFileSystemRepresentation, &stats)
         guard stats.st_size >= 0 else { throw CocoaError(.fileReadTooLarge, userInfo: [NSFilePathErrorKey: url.path]) }
 
-        
         return Int64(stats.st_size)
     }
 
@@ -350,11 +280,6 @@ extension FileManager {
         return Entry.EntryType(mode: mode_t(fileStat.st_mode))
     }
 #elseif os(Windows)
-    
-    
-    
-    
-    
 
     class func permissionsForItem(at URL: URL) throws -> UInt16 {
         let fileManager = FileManager()

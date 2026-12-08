@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -12,7 +11,6 @@ import GRDBSQLite
 
 import Foundation
 
-
 extension Data: DatabaseValueConvertible, StatementColumnConvertible {
     public init(sqliteStatement: SQLiteStatement, index: CInt) {
         if let bytes = sqlite3_column_blob(sqliteStatement, index) {
@@ -22,46 +20,29 @@ extension Data: DatabaseValueConvertible, StatementColumnConvertible {
             self.init()
         }
     }
-    
-    
+
     public var databaseValue: DatabaseValue {
         DatabaseValue(storage: .blob(self))
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Data? {
         switch dbValue.storage {
         case .blob(let data):
             return data
         case .string(let string):
-            
-            
+
             return string.data(using: .utf8)
         default:
             return nil
         }
     }
-    
+
     public func bind(to sqliteStatement: SQLiteStatement, at index: CInt) -> CInt {
         withUnsafeBytes {
             sqlite3_bind_blob(sqliteStatement, index, $0.baseAddress, CInt($0.count), SQLITE_TRANSIENT)
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
+
     func withBinding<T>(to sqliteStatement: SQLiteStatement, at index: CInt, do body: () throws -> T) throws -> T {
         try withUnsafeBytes {
             let code = sqlite3_bind_blob(
@@ -72,8 +53,6 @@ extension Data: DatabaseValueConvertible, StatementColumnConvertible {
         }
     }
 }
-
-
 
 extension Data {
     static func fastDecodeNoCopy(

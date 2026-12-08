@@ -193,12 +193,11 @@ bool ZSignAsset::GenerateCMS(void* pscert, void* pspkey, const string& strCDHash
 	}
 
 	CMS_SignerInfo* si = CMS_add1_signer(cms, scert, spkey, EVP_sha256(), nFlags);
-	
+
 	if (!si) {
 		return CMSError();
 	}
 
-	
 	ASN1_OBJECT* obj = OBJ_txt2obj("1.2.840.113635.100.9.1", 1);
 	if (!obj) {
 		return CMSError();
@@ -210,7 +209,6 @@ bool ZSignAsset::GenerateCMS(void* pscert, void* pspkey, const string& strCDHash
 		return CMSError();
 	}
 
-	
 	string sha256;
 	char buf[16] = { 0 };
 	for (size_t i = 0; i < strAltnateCodeDirectorySlot256.size(); i++) {
@@ -244,7 +242,6 @@ bool ZSignAsset::GenerateCMS(void* pscert, void* pspkey, const string& strCDHash
 		return CMSError();
 	}
 
-	
 	if (!i2d_CMS_bio(out, cms)) {
 		return CMSError();
 	}
@@ -446,7 +443,6 @@ bool ZSignAsset::GetCMSInfo(uint8_t * pCMSData, uint32_t uCMSLength, jvalue & jv
 	STACK_OF(CMS_SignerInfo)* sis = CMS_get0_SignerInfos(cms);
 	for (int i = 0; i < sk_CMS_SignerInfo_num(sis); i++) {
 		CMS_SignerInfo* si = sk_CMS_SignerInfo_value(sis, i);
-		
 
 		int nSignedAttsCount = CMS_signed_get_attr_count(si);
 		for (int j = 0; j < nSignedAttsCount; j++) {

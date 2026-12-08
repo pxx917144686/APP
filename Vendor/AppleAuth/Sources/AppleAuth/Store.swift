@@ -85,7 +85,6 @@ public struct StoreSession: Sendable, CustomStringConvertible {
     }
 }
 
-
 internal final class StoreRunner: @unchecked Sendable {
     private let queue = DispatchQueue(label: "apple-auth.store")
     let bridge: NativeBridge
@@ -192,7 +191,6 @@ public final class StoreClient: Sendable {
     }
 
     public func login(email: String, password: String, verification: Verification? = nil) async throws -> StoreSession {
-        
         let email = try checkedString(email), password = try checkedString(password)
         return try await runner.perform { handle, bridge in
             bridge.verification = verification
@@ -461,7 +459,6 @@ public enum StoreSupport {
         }
     }
 
-    
     public static func unwrapTestFlight(source: URL, destination: URL, hardware20: Data, dpInfo88: Data) throws -> Data {
         try unwrap(source: source, destination: destination, hardware: hardware20, dpInfo: dpInfo88, mac: false)
     }

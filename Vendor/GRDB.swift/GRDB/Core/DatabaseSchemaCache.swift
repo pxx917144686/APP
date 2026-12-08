@@ -1,17 +1,9 @@
-
 struct DatabaseSchemaCache {
-    
-    
-    
-    
-    
     enum Presence<T> {
-        
         case missing
-        
-        
+
         case value(T)
-        
+
         var value: T? {
             switch self {
             case .missing: return nil
@@ -19,14 +11,14 @@ struct DatabaseSchemaCache {
             }
         }
     }
-    
+
     var schemaInfo: SchemaInfo?
     private var tables: [String: Presence<TableInfo>] = [:]
     private var primaryKeys: [String: Presence<PrimaryKeyInfo>] = [:]
     private var columns: [String: Presence<[ColumnInfo]>] = [:]
     private var indexes: [String: Presence<[IndexInfo]>] = [:]
     private var foreignKeys: [String: Presence<[ForeignKeyInfo]>] = [:]
-    
+
     mutating func clear() {
         tables = [:]
         primaryKeys = [:]
@@ -35,43 +27,43 @@ struct DatabaseSchemaCache {
         foreignKeys = [:]
         schemaInfo = nil
     }
-    
+
     func table(_ table: String) -> Presence<TableInfo>? {
         tables[table]
     }
-    
+
     mutating func set(tableInfo: Presence<TableInfo>, forTable table: String) {
         tables[table] = tableInfo
     }
-    
+
     func primaryKey(_ table: String) -> Presence<PrimaryKeyInfo>? {
         primaryKeys[table]
     }
-    
+
     mutating func set(primaryKey: Presence<PrimaryKeyInfo>, forTable table: String) {
         primaryKeys[table] = primaryKey
     }
-    
+
     func columns(in table: String) -> Presence<[ColumnInfo]>? {
         columns[table]
     }
-    
+
     mutating func set(columns: Presence<[ColumnInfo]>, forTable table: String) {
         self.columns[table] = columns
     }
-    
+
     func indexes(on table: String) -> Presence<[IndexInfo]>? {
         indexes[table]
     }
-    
+
     mutating func set(indexes: Presence<[IndexInfo]>, forTable table: String) {
         self.indexes[table] = indexes
     }
-    
+
     func foreignKeys(on table: String) -> Presence<[ForeignKeyInfo]>? {
         foreignKeys[table]
     }
-    
+
     mutating func set(foreignKeys: Presence<[ForeignKeyInfo]>, forTable table: String) {
         self.foreignKeys[table] = foreignKeys
     }

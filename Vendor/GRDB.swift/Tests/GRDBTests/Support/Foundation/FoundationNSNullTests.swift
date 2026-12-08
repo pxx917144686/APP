@@ -2,18 +2,16 @@ import XCTest
 import GRDB
 
 class FoundationNSNullTests: GRDBTestCase {
-    
     func testNSNullDatabaseValue() {
         let dbValue = NSNull().databaseValue
         XCTAssert(dbValue.isNull)
     }
-    
+
     func testNSNullFromDatabaseValue() {
-        
         let dbValue = DatabaseValue.null
         XCTAssertNil(NSNull.fromDatabaseValue(dbValue))
     }
-    
+
     func testNSNullFromDatabaseValueFailure() {
         let databaseValue_Int64 = Int64(1).databaseValue
         let databaseValue_Double = Double(100000.1).databaseValue
@@ -24,5 +22,5 @@ class FoundationNSNullTests: GRDBTestCase {
         XCTAssertNil(NSNull.fromDatabaseValue(databaseValue_String))
         XCTAssertNil(NSNull.fromDatabaseValue(databaseValue_Blob))
     }
-    
+
 }

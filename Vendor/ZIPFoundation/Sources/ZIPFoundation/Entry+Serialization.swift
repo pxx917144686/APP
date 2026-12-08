@@ -1,13 +1,3 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 extension Entry.LocalFileHeader {
@@ -154,7 +144,7 @@ extension Entry.DataDescriptor {
     init?(data: Data, additionalDataProvider provider: (Int) throws -> Data) {
         guard data.count == Self.size else { return nil }
         let signature: UInt32 = data.scanValue(start: 0)
-        
+
         self.hasSignature = signature == self.dataDescriptorSignature
         var readOffset = self.hasSignature ? 4 : 0
         self.crc32 = data.scanValue(start: readOffset)
@@ -162,14 +152,10 @@ extension Entry.DataDescriptor {
         self.compressedSize = data.scanValue(start: readOffset)
         readOffset += Self.memoryLengthOfSize
         self.uncompressedSize = data.scanValue(start: readOffset)
-        
-        
-        
-        
+
         self.data = Data()
     }
 
-    
     func matchesSizes(of centralDirectoryStructure: Entry.CentralDirectoryStructure) -> Bool {
         return UInt64(self.compressedSize) == centralDirectoryStructure.effectiveCompressedSize
             && UInt64(self.uncompressedSize) == centralDirectoryStructure.effectiveUncompressedSize

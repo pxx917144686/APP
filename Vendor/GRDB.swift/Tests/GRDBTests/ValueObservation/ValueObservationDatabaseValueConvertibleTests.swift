@@ -3,23 +3,23 @@ import XCTest
 
 private struct Name: DatabaseValueConvertible, Equatable, CustomDebugStringConvertible {
     var rawValue: String
-    
+
     var databaseValue: DatabaseValue { rawValue.databaseValue }
-    
+
     static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Name? {
         guard let rawValue = String.fromDatabaseValue(dbValue) else {
             return nil
         }
         return Name(rawValue: rawValue)
     }
-    
+
     var debugDescription: String { rawValue }
 }
 
 class ValueObservationDatabaseValueConvertibleTests: GRDBTestCase {
     func testAll() throws {
         let request = SQLRequest<Name>(sql: "SELECT name FROM t ORDER BY id")
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchAll),
             records: [
@@ -42,7 +42,7 @@ class ValueObservationDatabaseValueConvertibleTests: GRDBTestCase {
                 }
                 try db.execute(sql: "DELETE FROM t WHERE id = 1")
         })
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchAll).removeDuplicates(),
             records: [
@@ -65,10 +65,10 @@ class ValueObservationDatabaseValueConvertibleTests: GRDBTestCase {
                 try db.execute(sql: "DELETE FROM t WHERE id = 1")
         })
     }
-    
+
     func testOne() throws {
         let request = SQLRequest<Name>(sql: "SELECT name FROM t ORDER BY id DESC")
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchOne),
             records: [
@@ -101,7 +101,7 @@ class ValueObservationDatabaseValueConvertibleTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t (id, name) VALUES (1, NULL)")
                 try db.execute(sql: "UPDATE t SET name = 'qux'")
         })
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchOne).removeDuplicates(),
             records: [
@@ -132,10 +132,10 @@ class ValueObservationDatabaseValueConvertibleTests: GRDBTestCase {
                 try db.execute(sql: "UPDATE t SET name = 'qux'")
         })
     }
-    
+
     func testAllOptional() throws {
         let request = SQLRequest<Name?>(sql: "SELECT name FROM t ORDER BY id")
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchAll),
             records: [
@@ -158,7 +158,7 @@ class ValueObservationDatabaseValueConvertibleTests: GRDBTestCase {
                 }
                 try db.execute(sql: "DELETE FROM t WHERE id = 1")
         })
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchAll).removeDuplicates(),
             records: [
@@ -181,10 +181,10 @@ class ValueObservationDatabaseValueConvertibleTests: GRDBTestCase {
                 try db.execute(sql: "DELETE FROM t WHERE id = 1")
         })
     }
-    
+
     func testOneOptional() throws {
         let request = SQLRequest<Name?>(sql: "SELECT name FROM t ORDER BY id DESC")
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchOne),
             records: [
@@ -219,7 +219,7 @@ class ValueObservationDatabaseValueConvertibleTests: GRDBTestCase {
                 try db.execute(sql: "UPDATE t SET name = NULL")
                 try db.execute(sql: "UPDATE t SET name = 'qux'")
         })
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchOne).removeDuplicates(),
             records: [

@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -10,33 +9,13 @@ import SQLCipher
 import GRDBSQLite
 #endif
 
-
-
-
-
-
-
-
-
-
-
-
 public struct QuoteDumpFormat: Sendable {
-    
-    
     public var header: Bool
-    
-    
+
     public var separator: String
-    
+
     var firstRow = true
-    
-    
-    
-    
-    
-    
-    
+
     public init(
         header: Bool = false,
         separator: String = ",")
@@ -60,27 +39,26 @@ extension QuoteDumpFormat: DumpFormat {
                     .joined(separator: separator))
             }
         }
-        
+
         let sqliteStatement = statement.sqliteStatement
         var first = true
         for index in 0..<sqlite3_column_count(sqliteStatement) {
-            
             let column = String(cString: sqlite3_column_name(sqliteStatement, index))
             if column.starts(with: "grdb_") { continue }
-            
+
             if first {
                 first = false
             } else {
                 stream.write(separator)
             }
-            
+
             let dbValue = DatabaseValue(sqliteStatement: sqliteStatement, index: index)
             try! stream.write(dbValue.sqlExpression.quotedSQL(db))
         }
-        
+
         stream.write("\n")
     }
-    
+
     public mutating func finalize(
         _ db: Database,
         statement: Statement,
@@ -91,22 +69,6 @@ extension QuoteDumpFormat: DumpFormat {
 }
 
 extension DumpFormat where Self == QuoteDumpFormat {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static func quote(header: Bool = false, separator: String = ",") -> Self {
         QuoteDumpFormat(header: header, separator: separator)
     }

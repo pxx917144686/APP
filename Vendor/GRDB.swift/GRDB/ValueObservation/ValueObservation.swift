@@ -6,33 +6,13 @@ import Foundation
 
 public struct ValueObservation<Reducer: ValueReducer>: Sendable {
     var events = ValueObservationEvents()
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public var requiresWriteAccess = false
-    
+
     var trackingMode: ValueObservationTrackingMode
-    
-    
-    
+
     var makeReducer: @Sendable () -> Reducer
-    
-    
+
     func mapReducer<R>(_ transform: @escaping @Sendable (Reducer) -> R) -> ValueObservation<R> {
         let makeReducer = self.makeReducer
         return ValueObservation<R>(
@@ -43,33 +23,11 @@ public struct ValueObservation<Reducer: ValueReducer>: Sendable {
     }
 }
 
-
 enum ValueObservationTrackingMode {
-    
-    
-    
-    
-    
-    
     case constantRegion([any DatabaseRegionConvertible])
-    
-    
-    
-    
-    
-    
-    
+
     case constantRegionRecordedFromSelection
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     case nonConstantRegionRecordedFromSelection
 }
 
@@ -87,38 +45,6 @@ typealias ValueObservationStart<T> = @Sendable (
 -> AnyDatabaseCancellable
 
 extension ValueObservation: Refinable {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @preconcurrency public func start(
         in reader: any DatabaseReader,
         scheduling scheduler: some ValueObservationScheduler,
@@ -136,49 +62,7 @@ extension ValueObservation: Refinable {
             scheduling: scheduler,
             onChange: onChange)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @preconcurrency @MainActor public func start(
         in reader: any DatabaseReader,
         scheduling scheduler: some ValueObservationMainActorScheduler = .mainActor,
@@ -202,28 +86,7 @@ extension ValueObservation: Refinable {
                 }
             })
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func handleEvents(
         willStart: (@Sendable () -> Void)? = nil,
         willFetch: (@Sendable () -> Void)? = nil,
@@ -238,11 +101,9 @@ extension ValueObservation: Refinable {
             .mapReducer { reducer in
                 ValueReducers.Trace(
                     base: reducer,
-                    
-                    
+
                     willFetch: willFetch ?? { },
-                    
-                    
+
                     didReceiveValue: didReceiveValue ?? { _ in })
             }
             .with {
@@ -253,32 +114,7 @@ extension ValueObservation: Refinable {
                 $0.events.didCancel = concat($0.events.didCancel, didCancel)
             }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func print(
         _ prefix: String = "",
         to stream: sending TextOutputStream? = nil)
@@ -309,10 +145,7 @@ extension ValueObservation: Refinable {
                 streamMutex.withLock { $0.write("\(prefix)cancel") }
             })
     }
-    
-    
-    
-    
+
     func fetchInitialValue(_ db: Database) throws -> Reducer.Value
     where Reducer: ValueReducer
     {
@@ -327,26 +160,6 @@ extension ValueObservation: Refinable {
 }
 
 extension ValueObservation {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func values(
         in reader: any DatabaseReader,
         scheduling scheduler: some ValueObservationScheduler = .task,
@@ -360,52 +173,24 @@ extension ValueObservation {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public struct AsyncValueObservation<Element: Sendable>: AsyncSequence, Sendable {
     public typealias BufferingPolicy = AsyncThrowingStream<Element, Error>.Continuation.BufferingPolicy
     public typealias AsyncIterator = Iterator
-    
-    
-    
+
     nonisolated(unsafe) var bufferingPolicy: BufferingPolicy
     var start: ValueObservationStart<Element>
-    
+
     public func makeAsyncIterator() -> Iterator {
-        
-        
-        
-        
-        
-        
         var cancellable: AnyDatabaseCancellable?
         let stream = AsyncThrowingStream(Element.self, bufferingPolicy: bufferingPolicy) { continuation in
             cancellable = start(
-                
+
                 { error in
                     continuation.finish(throwing: error)
                 },
-                
+
                 { [weak cancellable] element in
                     if case .terminated = continuation.yield(element) {
-                        
                         cancellable?.cancel()
                     }
                 })
@@ -413,22 +198,21 @@ public struct AsyncValueObservation<Element: Sendable>: AsyncSequence, Sendable 
                 cancellable?.cancel()
             }
         }
-        
+
         let iterator = stream.makeAsyncIterator()
         if let cancellable {
             return Iterator(
                 iterator: iterator,
                 cancellable: cancellable)
         } else {
-            
             fatalError("Expected AsyncThrowingStream to have started the observation already")
         }
     }
-    
+
     public struct Iterator: AsyncIteratorProtocol {
         var iterator: AsyncThrowingStream<Element, Error>.AsyncIterator
         let cancellable: AnyDatabaseCancellable
-        
+
         public mutating func next() async throws -> Element? {
             try await iterator.next()
         }
@@ -437,51 +221,6 @@ public struct AsyncValueObservation<Element: Sendable>: AsyncSequence, Sendable 
 
 #if canImport(Combine)
 extension ValueObservation {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func publisher(
         in reader: any DatabaseReader,
         scheduling scheduler: some ValueObservationScheduler = .async(onQueue: .main))
@@ -499,18 +238,14 @@ extension ValueObservation {
 }
 
 extension DatabasePublishers {
-    
-    
-    
-    
     public struct Value<Output>: Publisher {
         public typealias Failure = Error
         private let start: ValueObservationStart<Output>
-        
+
         init(start: @escaping ValueObservationStart<Output>) {
             self.start = start
         }
-        
+
         public func receive<S>(subscriber: S)
         where S: Subscriber & GRDBSendableMetatype,
               Failure == S.Failure,
@@ -522,42 +257,34 @@ extension DatabasePublishers {
             subscriber.receive(subscription: subscription)
         }
     }
-    
+
     private class ValueSubscription<Downstream>:
         Subscription, @unchecked Sendable
     where Downstream: Subscriber & GRDBSendableMetatype,
           Downstream.Failure == Error
     {
-        
-        
         private struct WaitingForDemand {
             let downstream: Downstream
             let start: ValueObservationStart<Downstream.Input>
         }
-        
+
         private struct Observing {
             let downstream: Downstream
             var remainingDemand: Subscribers.Demand
         }
-        
+
         private enum State {
-            
             case waitingForDemand(WaitingForDemand)
-            
-            
+
             case observing(Observing)
-            
-            
+
             case finished
         }
-        
-        
-        
-        
+
         private var cancellable: AnyDatabaseCancellable?
         private var state: State
         private var lock = NSRecursiveLock() 
-        
+
         init(
             start: @escaping ValueObservationStart<Downstream.Input>,
             downstream: Downstream)
@@ -566,7 +293,7 @@ extension DatabasePublishers {
                 downstream: downstream,
                 start: start))
         }
-        
+
         func request(_ demand: Subscribers.Demand) {
             lock.synchronized {
                 switch state {
@@ -580,8 +307,7 @@ extension DatabasePublishers {
                     let cancellable = info.start(
                         { [weak self] error in self?.receiveCompletion(.failure(error)) },
                         { [weak self] value in self?.receive(value) })
-                    
-                    
+
                     switch state {
                     case .waitingForDemand:
                         preconditionFailure()
@@ -590,17 +316,17 @@ extension DatabasePublishers {
                     case .finished:
                         cancellable.cancel()
                     }
-                    
+
                 case var .observing(info):
                     info.remainingDemand += demand
                     state = .observing(info)
-                    
+
                 case .finished:
                     break
                 }
             }
         }
-        
+
         func cancel() {
             lock.synchronized { sideEffect in
                 let cancellable = self.cancellable
@@ -611,7 +337,7 @@ extension DatabasePublishers {
                 }
             }
         }
-        
+
         private func receive(_ value: Downstream.Input) {
             lock.synchronized {
                 if case let .observing(info) = state,
@@ -626,7 +352,7 @@ extension DatabasePublishers {
                 }
             }
         }
-        
+
         private func receiveCompletion(_ completion: Subscribers.Completion<Error>) {
             lock.synchronized { sideEffect in
                 if case let .observing(info) = state {
@@ -643,146 +369,6 @@ extension DatabasePublishers {
 #endif
 
 extension ValueObservation {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @preconcurrency public static func trackingConstantRegion<Value>(
         _ fetch: @escaping @Sendable (Database) throws -> Value)
     -> Self
@@ -792,69 +378,7 @@ extension ValueObservation {
             trackingMode: .constantRegionRecordedFromSelection,
             makeReducer: { ValueReducers.Fetch(fetch: fetch) })
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @preconcurrency public static func tracking<Value>(
         region: any DatabaseRegionConvertible,
         _ otherRegions: any DatabaseRegionConvertible...,
@@ -864,67 +388,7 @@ extension ValueObservation {
     {
         tracking(regions: [region] + otherRegions, fetch: fetch)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @preconcurrency public static func tracking<Value>(
         regions: [any DatabaseRegionConvertible],
         fetch: @escaping @Sendable (Database) throws -> Value)
@@ -935,54 +399,7 @@ extension ValueObservation {
             trackingMode: .constantRegion(regions),
             makeReducer: { ValueReducers.Fetch(fetch: fetch) })
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @preconcurrency public static func tracking<Value>(
         _ fetch: @escaping @Sendable (Database) throws -> Value)
     -> Self

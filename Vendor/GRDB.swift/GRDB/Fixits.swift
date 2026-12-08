@@ -1,6 +1,3 @@
-
-
-
 extension Configuration {
     @available(*, unavailable, message: "The default transaction kind is now automatically managed.")
     public var defaultTransactionKind: Database.TransactionKind {
@@ -16,5 +13,3 @@ extension DatabasePool {
     @available(*, unavailable, message: "concurrentRead has been removed. Use `asyncConcurrentRead` instead.")
     public func concurrentRead<T>(_ value: @escaping (Database) throws -> T) -> DatabaseFuture<T> { preconditionFailure() }
 }
-
-

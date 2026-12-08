@@ -3,21 +3,11 @@
 #endif
 import Foundation
 
-
-
 extension String {
-    
-    
-    
-    
     public var quotedDatabaseIdentifier: String {
-        
         return "\"\(self)\""
     }
 }
-
-
-
 
 public func databaseQuestionMarks(count: Int) -> String {
     repeatElement("?", count: count).joined(separator: ",")
@@ -25,16 +15,11 @@ public func databaseQuestionMarks(count: Int) -> String {
 
 #if compiler(>=6.2)
 
-
 public typealias GRDBSendableMetatype = SendableMetatype
 #else
 
-
 public typealias GRDBSendableMetatype = Any
 #endif
-
-
-
 
 @inline(__always)
 @inlinable
@@ -44,9 +29,6 @@ func GRDBPrecondition(
     file: StaticString = #file,
     line: UInt = #line)
 {
-    
-    
-    
     if !condition() {
         fatalError(message(), file: file, line: line)
     }
@@ -56,13 +38,11 @@ func fatalError<E: Error>(_ error: E) -> Never {
     try! { throw error }()
 }
 
-
 func cast<T, U>(_ value: T) -> U? {
     value as? U
 }
 
 extension RangeReplaceableCollection {
-    
     mutating func removeFirst(where predicate: (Element) throws -> Bool) rethrows {
         if let index = try firstIndex(where: predicate) {
             remove(at: index)
@@ -71,7 +51,6 @@ extension RangeReplaceableCollection {
 }
 
 extension Dictionary {
-    
     mutating func removeFirst(where predicate: (Element) throws -> Bool) rethrows {
         if let index = try firstIndex(where: predicate) {
             remove(at: index)
@@ -85,7 +64,7 @@ extension DispatchQueue {
         DispatchQueue.main.setSpecific(key: key, value: ())
         return key
     }()
-    
+
     static var isMain: Bool {
         DispatchQueue.getSpecific(key: mainKey) != nil
     }
@@ -100,15 +79,6 @@ extension Sequence {
         return count
     }
 }
-
-
-
-
-
-
-
-
-
 
 func throwingFirstError<T>(execute: () throws -> T, finally: () throws -> Void) throws -> T {
     var result: T?
@@ -137,18 +107,13 @@ struct PrintOutputStream: TextOutputStream, Sendable {
     }
 }
 
-
-
-
-
 final class StrongReference<Value: AnyObject>: @unchecked Sendable {
     private let value: Value
-    
+
     init(_ value: Value) {
         self.value = value
     }
 }
-
 
 func concat(
     _ rhs: (@Sendable () -> Void)?,
@@ -166,7 +131,6 @@ func concat(
         }
     }
 }
-
 
 func concat<T>(
     _ rhs: (@Sendable (T) -> Void)?,
@@ -195,23 +159,7 @@ extension NSLocking {
         defer { unlock() }
         return try block()
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     func synchronized(
         _ message: @autoclosure () -> String = #function,
         _ block: (inout (() -> Void)?) -> Void)

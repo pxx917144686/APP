@@ -1,17 +1,6 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 extension POSIXError {
-
     init(_ code: Int32, path: String) {
         let errorCode = POSIXError.Code(rawValue: code) ?? .EPERM
         self = .init(errorCode, userInfo: [NSFilePathErrorKey: path])
@@ -19,16 +8,11 @@ extension POSIXError {
 }
 
 extension CocoaError {
-
 #if swift(>=4.2)
 #else
 
 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
 #else
-
-    
-    
-    
 
     public static func error(_ code: CocoaError.Code, userInfo: [AnyHashable: Any]? = nil, url: URL? = nil) -> Error {
         var info: [String: Any] = userInfo as? [String: Any] ?? [:]

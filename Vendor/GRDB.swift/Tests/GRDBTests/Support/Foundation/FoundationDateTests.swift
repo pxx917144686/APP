@@ -2,7 +2,6 @@ import XCTest
 import GRDB
 
 class FoundationDateTests : GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("createDates") { db in
@@ -18,7 +17,7 @@ class FoundationDateTests : GRDBTestCase {
     func testDate() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             let calendar = Calendar(identifier: .gregorian)
             var dateComponents = DateComponents()
             dateComponents.year = 1973
@@ -28,15 +27,14 @@ class FoundationDateTests : GRDBTestCase {
             dateComponents.minute = 11
             dateComponents.second = 12
             dateComponents.nanosecond = 123_456_789
-            
+
             do {
                 let date = calendar.date(from: dateComponents)!
                 try db.execute(sql: "INSERT INTO dates (creationDate) VALUES (?)", arguments: [date])
             }
-            
+
             do {
                 let date = try Date.fetchOne(db, sql: "SELECT creationDate FROM dates")!
-                
                 XCTAssertEqual(calendar.component(.year, from: date), dateComponents.year)
                 XCTAssertEqual(calendar.component(.month, from: date), dateComponents.month)
                 XCTAssertEqual(calendar.component(.day, from: date), dateComponents.day)
@@ -54,15 +52,15 @@ class FoundationDateTests : GRDBTestCase {
             try db.execute(
                 sql: "INSERT INTO dates (id, creationDate) VALUES (?,?)",
                 arguments: [1, Date().addingTimeInterval(-1)])
-            
+
             try db.execute(
                 sql: "INSERT INTO dates (id) VALUES (?)",
                 arguments: [2])
-            
+
             try db.execute(
                 sql: "INSERT INTO dates (id, creationDate) VALUES (?,?)",
                 arguments: [3, Date().addingTimeInterval(1)])
-            
+
             let ids = try Int.fetchAll(db, sql: "SELECT id FROM dates ORDER BY creationDate")
             XCTAssertEqual(ids, [1,2,3])
         }
@@ -71,21 +69,20 @@ class FoundationDateTests : GRDBTestCase {
     func testDateFromUnparsableString() {
         XCTAssertTrue(Date.fromDatabaseValue("foo".databaseValue) == nil)
     }
-    
+
     func testDateDoesNotAcceptFormatHM() {
         XCTAssertTrue(Date.fromDatabaseValue("01:02".databaseValue) == nil)
     }
-    
+
     func testDateDoesNotAcceptFormatHMS() {
         XCTAssertTrue(Date.fromDatabaseValue("01:02:03".databaseValue) == nil)
     }
-    
+
     func testDateDoesNotAcceptFormatHMSS() {
         XCTAssertTrue(Date.fromDatabaseValue("01:02:03.00456".databaseValue) == nil)
     }
-    
+
     func testDateFromJulianDayNumber() throws {
-        
         let jdn = 2_456_293.520833
         guard let date = Date(julianDay: jdn) else {
             XCTFail()
@@ -97,10 +94,10 @@ class FoundationDateTests : GRDBTestCase {
         XCTAssertEqual(calendar.component(.month, from: date), 1)
         XCTAssertEqual(calendar.component(.day, from: date), 1)
         XCTAssertEqual(calendar.component(.hour, from: date), 0)
-        XCTAssertEqual(calendar.component(.minute, from: date), 29) 
-        XCTAssertEqual(calendar.component(.second, from: date), 59) 
+        XCTAssertEqual(calendar.component(.minute, from: date), 29) // actual SQLite result
+        XCTAssertEqual(calendar.component(.second, from: date), 59) // actual SQLite result
     }
-    
+
     func testDateAcceptsFormatYMD() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -211,7 +208,7 @@ class FoundationDateTests : GRDBTestCase {
             XCTAssertEqual(calendar.component(.hour, from: date), 1)
             XCTAssertEqual(calendar.component(.minute, from: date), 2)
             XCTAssertEqual(calendar.component(.second, from: date), 3)
-            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  
+            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  // We actually get 4_000_008. Some precision is lost during the DateComponents -> Date conversion. Not a big deal.
         }
     }
 
@@ -230,7 +227,7 @@ class FoundationDateTests : GRDBTestCase {
             XCTAssertEqual(calendar.component(.hour, from: date), 23)
             XCTAssertEqual(calendar.component(.minute, from: date), 47)
             XCTAssertEqual(calendar.component(.second, from: date), 3)
-            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  
+            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  // We actually get 4_000_008. Some precision is lost during the DateComponents -> Date conversion. Not a big deal.
         }
     }
 
@@ -240,10 +237,10 @@ class FoundationDateTests : GRDBTestCase {
             try db.execute(
                 sql: "INSERT INTO dates (creationDate) VALUES (?)",
                 arguments: [1437526920])
-            
+
             let string = try String.fetchOne(db, sql: "SELECT datetime(creationDate, 'unixepoch') from dates")!
             XCTAssertEqual(string, "2015-07-22 01:02:00")
-            
+
             let date = try Date.fetchOne(db, sql: "SELECT creationDate from dates")!
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = TimeZone(secondsFromGMT: 0)!
@@ -310,18 +307,17 @@ class FoundationDateTests : GRDBTestCase {
             XCTAssertEqual(calendar.component(.hour, from: date), 1)
             XCTAssertEqual(calendar.component(.minute, from: date), 2)
             XCTAssertEqual(calendar.component(.second, from: date), 3)
-            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  
+            XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  // We actually get 4_000_008. Some precision is lost during the DateComponents -> Date conversion. Not a big deal.
         }
     }
-    
+
     func testJulianDaySQLFunction() throws {
-        
         let jdn = 2_456_293.520833
         guard let date = Date(julianDay: jdn) else {
             XCTFail()
             return
         }
-        
+
         func assert(
             _ db: Database,
             _ expression: SQLExpression,
@@ -338,7 +334,7 @@ class FoundationDateTests : GRDBTestCase {
             let expectedInterval = expectedDate.timeIntervalSince(date)
             XCTAssertEqual(shiftedInterval, expectedInterval, accuracy: 0.1, file: file, line: line)
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let dbDate = date.databaseValue
@@ -362,15 +358,14 @@ class FoundationDateTests : GRDBTestCase {
             try assert(db, julianDay(dbDate, .startOfMonth, .month(+1), .day(-1)), equal: date.addingTimeInterval(2590200))
         }
     }
-    
+
     func testDateTimeSQLFunction() throws {
-        
         let jdn = 2_456_293.520833
         guard let date = Date(julianDay: jdn) else {
             XCTFail()
             return
         }
-        
+
         func assert(
             _ db: Database,
             _ expression: SQLExpression,
@@ -385,7 +380,7 @@ class FoundationDateTests : GRDBTestCase {
             }
             XCTAssertEqual(shiftedDate, expectedDate, file: file, line: line)
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             let dbDate = date.databaseValue

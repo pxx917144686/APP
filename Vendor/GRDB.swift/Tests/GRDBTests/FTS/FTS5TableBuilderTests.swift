@@ -10,7 +10,7 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 t.column("content")
             }
             assertDidExecute(sql: "CREATE VIRTUAL TABLE \"documents\" USING fts5(content)")
-            
+
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["abc"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["abc"])!, 1)
         }
@@ -23,7 +23,7 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 t.column("content")
             }
             assertDidExecute(sql: "CREATE VIRTUAL TABLE IF NOT EXISTS \"documents\" USING fts5(content)")
-            
+
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["abc"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["abc"])!, 1)
         }
@@ -36,7 +36,7 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 t.column("content")
             }
             assertDidExecute(sql: "CREATE VIRTUAL TABLE temp.\"documents\" USING fts5(content)")
-            
+
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["abc"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["abc"])!, 1)
         }
@@ -49,7 +49,7 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 t.column("content")
             }
             assertDidExecute(sql: "CREATE VIRTUAL TABLE IF NOT EXISTS \"documents\" USING fts5(content)")
-            
+
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["abc"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["abc"])!, 1)
         }
@@ -162,7 +162,7 @@ class FTS5TableBuilderTests: GRDBTestCase {
         guard #available(iOS 14, macOS 10.16, tvOS 14, *) else {
             throw XCTSkip("remove_diacritics=2 is not available")
         }
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.create(virtualTable: "documents", using: FTS5()) { t in
@@ -205,7 +205,7 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 t.column("body")
             }
             assertDidExecute(sql: "CREATE VIRTUAL TABLE \"books\" USING fts5(author, title, body)")
-            
+
             try db.execute(sql: "INSERT INTO books VALUES (?, ?, ?)", arguments: ["Melville", "Moby Dick", "Call me Ishmael."])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM books WHERE books MATCH ?", arguments: ["Melville"])!, 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM books WHERE books MATCH ?", arguments: ["title:Melville"])!, 0)
@@ -222,7 +222,7 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 t.column("body").notIndexed()
             }
             assertDidExecute(sql: "CREATE VIRTUAL TABLE \"books\" USING fts5(author UNINDEXED, title, body UNINDEXED)")
-            
+
             try db.execute(sql: "INSERT INTO books VALUES (?, ?, ?)", arguments: ["Melville", "Moby Dick", "Call me Ishmael."])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM books WHERE books MATCH ?", arguments: ["Dick"])!, 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM books WHERE books MATCH ?", arguments: ["title:Dick"])!, 1)
@@ -259,28 +259,24 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 t.synchronize(withTable: "documents")
                 t.column("content")
             }
-            
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["foo"])!, 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["bar"])!, 0)
-            
-            
+
             try db.execute(sql: "UPDATE documents SET content = ?", arguments: ["bar"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["foo"])!, 0)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["bar"])!, 1)
-            
-            
+
             try db.execute(sql: "INSERT INTO documents (content) VALUES (?)", arguments: ["foo"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["foo"])!, 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["bar"])!, 1)
-            
-            
+
             try db.execute(sql: "DELETE FROM documents WHERE content = ?", arguments: ["foo"])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["foo"])!, 0)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ft_documents WHERE ft_documents MATCH ?", arguments: ["bar"])!, 1)
         }
     }
-    
+
     func testFTS5Synchronization_with_ifNotExists_option() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.writeWithoutTransaction { db in
@@ -293,7 +289,6 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 t.synchronize(withTable: "documents")
                 t.column("content")
             }
-            
             assertDidExecute(sql: """
                 CREATE VIRTUAL TABLE IF NOT EXISTS "ft_documents" USING fts5(content, content='documents', content_rowid='id')
                 """)
@@ -304,7 +299,7 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 """)
         }
     }
-    
+
     func testFTS5SynchronizationCleanup() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -317,16 +312,14 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 t.synchronize(withTable: "documents")
                 t.column("content")
             }
-            
+
             try db.drop(table: "ft_documents")
             try db.dropFTS5SynchronizationTriggers(forTable: "ft_documents")
-            
-            
+
             try db.execute(sql: "UPDATE documents SET content = ?", arguments: ["bar"])
             try db.execute(sql: "INSERT INTO documents (content) VALUES (?)", arguments: ["foo"])
             try db.execute(sql: "DELETE FROM documents WHERE content = ?", arguments: ["foo"])
-            
-            
+
             try db.create(virtualTable: "ft_documents", using: FTS5()) { t in
                 t.synchronize(withTable: "documents")
                 t.column("content")
@@ -346,25 +339,22 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 t.synchronize(withTable: "documents")
                 t.column("content")
             }
-            
+
             try db.drop(table: "ft_documents")
-            try db.dropFTS5SynchronizationTriggers(forTable: "documents") 
+            try db.dropFTS5SynchronizationTriggers(forTable: "documents") // legacy GRDB <= 2.3.1
             try db.dropFTS5SynchronizationTriggers(forTable: "ft_documents")
-            
-            
+
             try db.execute(sql: "UPDATE documents SET content = ?", arguments: ["bar"])
             try db.execute(sql: "INSERT INTO documents (content) VALUES (?)", arguments: ["foo"])
             try db.execute(sql: "DELETE FROM documents WHERE content = ?", arguments: ["foo"])
-            
-            
+
             try db.create(virtualTable: "ft_documents", using: FTS5()) { t in
                 t.synchronize(withTable: "documents")
                 t.column("content")
             }
         }
     }
-    
-    
+
     func testIssue1390() throws {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
         guard Database.sqliteLibVersionNumber >= 3035000 else {
@@ -375,14 +365,14 @@ class FTS5TableBuilderTests: GRDBTestCase {
             throw XCTSkip("UPSERT is not available")
         }
 #endif
-        
+
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             struct Content: Codable, Hashable, PersistableRecord {
                 var id: String
                 var text: String
             }
-            
+
             try db.create(table: "content") { t in
                 t.primaryKey("id", .text)
                 t.column("text", .text)
@@ -394,7 +384,7 @@ class FTS5TableBuilderTests: GRDBTestCase {
                 t.column("id").notIndexed()
                 t.column("text")
             }
-            
+
             try db.inTransaction {
                 try Content(id: "foobar", text: "baz").upsert(db)
                 return .commit

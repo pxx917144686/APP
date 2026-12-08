@@ -1,20 +1,9 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 #if canImport(Android)
 import Android
 #endif
 
 extension Date {
-
     var fileModificationDateTime: (UInt16, UInt16) {
         return (self.fileModificationDate, self.fileModificationTime)
     }
@@ -25,7 +14,7 @@ extension Date {
             return 0
         }
         var year = unixTime.pointee.tm_year + 1900 
-        
+
         year = year >= 1980 ? year : 1980
         year = year <= 2099 ? year : 2099
         let month = unixTime.pointee.tm_mon + 1 
@@ -72,7 +61,6 @@ extension Date {
 }
 
 private extension Date {
-
     enum Constants {
 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
         static let absoluteTimeIntervalSince1970 = kCFAbsoluteTimeIntervalSince1970
@@ -84,7 +72,6 @@ private extension Date {
 
 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS) || os(Linux) || os(Android)
 extension stat {
-
     var lastAccessDate: Date {
 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
         return Date(timespec: st_atimespec)
@@ -95,7 +82,6 @@ extension stat {
 }
 
 extension timeval {
-
     init(timeIntervalSince1970: TimeInterval) {
         let (integral, fractional) = modf(timeIntervalSince1970)
         self.init(tv_sec: time_t(integral), tv_usec: suseconds_t(1.0e6 * fractional))

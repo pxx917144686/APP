@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -12,27 +11,11 @@ import GRDBSQLite
 
 import Foundation
 
-
-
 extension NSDate: DatabaseValueConvertible {
-    
-    
     public var databaseValue: DatabaseValue {
         (self as Date).databaseValue
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Self? {
         guard let date = Date.fromDatabaseValue(dbValue) else {
             return nil
@@ -41,27 +24,11 @@ extension NSDate: DatabaseValueConvertible {
     }
 }
 
-
-
 extension Date: DatabaseValueConvertible {
-    
-    
     public var databaseValue: DatabaseValue {
         storageDateFormatter.string(from: self).databaseValue
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Date? {
         if let databaseDateComponents = DatabaseDateComponents.fromDatabaseValue(dbValue) {
             return Date(databaseDateComponents: databaseDateComponents)
@@ -71,11 +38,10 @@ extension Date: DatabaseValueConvertible {
         }
         return nil
     }
-    
+
     @usableFromInline
     init?(databaseDateComponents: DatabaseDateComponents) {
         guard databaseDateComponents.format.hasYMDComponents else {
-            
             return nil
         }
         guard let date = UTCCalendar.date(from: databaseDateComponents.dateComponents) else {
@@ -83,11 +49,8 @@ extension Date: DatabaseValueConvertible {
         }
         self.init(timeIntervalSinceReferenceDate: date.timeIntervalSinceReferenceDate)
     }
-    
-    
+
     public init?(julianDay: Double) {
-        
-        
         let JD = Int64(julianDay * 86400000)
         let Z = Int(((JD + 43200000)/86400000))
         var A = Int(((Double(Z) - 1867216.25)/36524.25))
@@ -108,7 +71,7 @@ extension Date: DatabaseValueConvertible {
         s -= hour*3600
         let minute = s/60
         second += Double(s - minute*60)
-        
+
         var dateComponents = DateComponents()
         dateComponents.year = year
         dateComponents.month = month
@@ -117,7 +80,7 @@ extension Date: DatabaseValueConvertible {
         dateComponents.minute = minute
         dateComponents.second = Int(second)
         dateComponents.nanosecond = Int((second - Double(Int(second))) * 1.0e9)
-        
+
         guard let date = UTCCalendar.date(from: dateComponents) else {
             return nil
         }
@@ -126,12 +89,6 @@ extension Date: DatabaseValueConvertible {
 }
 
 extension Date: StatementColumnConvertible {
-    
-    
-    
-    
-    
-    
     @inline(__always)
     @inlinable
     public init?(sqliteStatement: SQLiteStatement, index: CInt) {
@@ -151,7 +108,6 @@ extension Date: StatementColumnConvertible {
     }
 }
 
-
 private let storageDateFormatter: DateFormatter = {
     let formatter = DateFormatter()
     formatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
@@ -159,7 +115,6 @@ private let storageDateFormatter: DateFormatter = {
     formatter.timeZone = TimeZone(secondsFromGMT: 0)
     return formatter
 }()
-
 
 private let UTCCalendar: Calendar = {
     var calendar = Calendar(identifier: .gregorian)

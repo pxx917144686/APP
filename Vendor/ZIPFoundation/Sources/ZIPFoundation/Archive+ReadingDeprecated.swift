@@ -1,17 +1,6 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 public extension Archive {
-
     @available(*, deprecated,
                 message: "Please use `Int` for `bufferSize`.")
     func extract(_ entry: Entry, to url: URL, bufferSize: UInt32, skipCRC32: Bool = false,

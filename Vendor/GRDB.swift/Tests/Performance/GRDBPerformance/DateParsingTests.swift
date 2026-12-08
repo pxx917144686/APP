@@ -2,8 +2,6 @@ import XCTest
 import GRDB
 
 class DateParsingTests: XCTestCase {
-    
-    
     let request = """
         WITH RECURSIVE
             cnt(x) AS (
@@ -14,7 +12,7 @@ class DateParsingTests: XCTestCase {
             )
         SELECT '2018-04-20 14:47:12.345' FROM cnt;
         """
-    
+
     func testParseDateComponents() {
         measure {
             try! DatabaseQueue().inDatabase { db in
@@ -23,7 +21,7 @@ class DateParsingTests: XCTestCase {
             }
         }
     }
-    
+
     func testParseDate() {
         measure {
             try! DatabaseQueue().inDatabase { db in

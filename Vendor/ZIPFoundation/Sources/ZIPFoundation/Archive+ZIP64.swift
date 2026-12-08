@@ -1,13 +1,3 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 let zip64EOCDRecordStructSignature = 0x06064b50
@@ -76,9 +66,7 @@ extension Archive.ZIP64EndOfCentralDirectoryRecord {
         self.sizeOfZIP64EndOfCentralDirectoryRecord = data.scanValue(start: 4)
         self.versionMadeBy = data.scanValue(start: 12)
         self.versionNeededToExtract = data.scanValue(start: 14)
-        
-        
-        
+
         self.numberOfDisk = data.scanValue(start: 16)
         self.numberOfDiskStart = data.scanValue(start: 20)
         self.totalNumberOfEntriesOnDisk = data.scanValue(start: 24)
@@ -138,7 +126,6 @@ extension Archive.ZIP64EndOfCentralDirectoryLocator {
 extension Archive.ZIP64EndOfCentralDirectory {
     var data: Data { record.data + locator.data }
 }
-
 
 let maxUInt32 = UInt32.max
 let maxUInt16 = UInt16.max

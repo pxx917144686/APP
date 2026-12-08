@@ -1,24 +1,22 @@
 struct JSONRequiredError: Error { }
 
-
 struct JSONRequiredEncoder: Encoder {
     var codingPath: [any CodingKey]
     var userInfo: [CodingUserInfoKey: Any] { Record.databaseEncodingUserInfo }
-    
+
     func container<Key>(keyedBy type: Key.Type) -> KeyedEncodingContainer<Key> where Key: CodingKey {
         let container = KeyedContainer<Key>(codingPath: codingPath)
         return KeyedEncodingContainer(container)
     }
-    
+
     func unkeyedContainer() -> UnkeyedEncodingContainer { self }
-    
+
     func singleValueContainer() -> SingleValueEncodingContainer { self }
-    
+
     struct KeyedContainer<KeyType: CodingKey>: KeyedEncodingContainerProtocol {
         var codingPath: [any CodingKey]
         var userInfo: [CodingUserInfoKey: Any] { Record.databaseEncodingUserInfo }
-        
-        
+
         func encodeNil(forKey key: KeyType) throws { throw JSONRequiredError() }
         func encode(_ value: Bool,   forKey key: KeyType) throws { throw JSONRequiredError() }
         func encode(_ value: Int,    forKey key: KeyType) throws { throw JSONRequiredError() }
@@ -35,8 +33,7 @@ struct JSONRequiredEncoder: Encoder {
         func encode(_ value: Double, forKey key: KeyType) throws { throw JSONRequiredError() }
         func encode(_ value: String, forKey key: KeyType) throws { throw JSONRequiredError() }
         func encode<T>(_ value: T, forKey key: KeyType) throws where T: Encodable { throw JSONRequiredError() }
-        
-        
+
         func nestedContainer<NestedKey>(
             keyedBy keyType: NestedKey.Type,
             forKey key: KeyType)
@@ -46,15 +43,15 @@ struct JSONRequiredEncoder: Encoder {
             let container = KeyedContainer<NestedKey>(codingPath: codingPath + [key])
             return KeyedEncodingContainer(container)
         }
-        
+
         func nestedUnkeyedContainer(forKey key: KeyType) -> UnkeyedEncodingContainer {
             JSONRequiredEncoder(codingPath: codingPath)
         }
-        
+
         func superEncoder() -> Encoder {
             JSONRequiredEncoder(codingPath: codingPath)
         }
-        
+
         func superEncoder(forKey key: KeyType) -> Encoder {
             JSONRequiredEncoder(codingPath: codingPath)
         }
@@ -82,7 +79,7 @@ extension JSONRequiredEncoder: SingleValueEncodingContainer {
 
 extension JSONRequiredEncoder: UnkeyedEncodingContainer {
     var count: Int { 0 }
-    
+
     mutating func nestedContainer<NestedKey>(keyedBy keyType: NestedKey.Type)
     -> KeyedEncodingContainer<NestedKey>
     where NestedKey: CodingKey
@@ -90,8 +87,8 @@ extension JSONRequiredEncoder: UnkeyedEncodingContainer {
         let container = KeyedContainer<NestedKey>(codingPath: codingPath)
         return KeyedEncodingContainer(container)
     }
-    
+
     mutating func nestedUnkeyedContainer() -> UnkeyedEncodingContainer { self }
-    
+
     mutating func superEncoder() -> Encoder { self }
 }

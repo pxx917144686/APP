@@ -1,12 +1,10 @@
 import XCTest
 import GRDB
 
-
-
 class FetchStringTests: XCTestCase {
     static let shortString = "foo"
     static let longString = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus consectetur felis eget nibh aliquet ullamcorper. Nam sodales, tellus a cursus tincidunt, arcu purus suscipit elit, nec congue erat ipsum a purus."
-    
+
     static let expectedRowCount = 200_000
     static let personRowCount = 100_000
     static let recordFetchesPerIteration = 5
@@ -38,7 +36,7 @@ class FetchStringTests: XCTestCase {
     func test_longString_databaseValue_performance() throws {
         try measureFetch(of: DatabaseValue.self, from: "long")
     }
-    
+
     func test_shortString_as_argument() throws {
         let dbQueue = try DatabaseQueue()
         try dbQueue.write { db in

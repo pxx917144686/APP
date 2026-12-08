@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -65,20 +64,17 @@ extension Optional: DatabaseValueConvertible where Wrapped: DatabaseValueConvert
             return value.databaseValue
         }
     }
-    
+
     public static func fromMissingColumn() -> Self? {
         .some(.none) 
     }
-    
+
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Self? {
         if let value = Wrapped.fromDatabaseValue(dbValue) {
-            
             return value
         } else if dbValue.isNull {
-            
             return .some(.none)
         } else {
-            
             return .none
         }
     }
@@ -89,17 +85,14 @@ extension Optional: StatementColumnConvertible where Wrapped: StatementColumnCon
     @inlinable
     public static func fromStatement(_ sqliteStatement: SQLiteStatement, atUncheckedIndex index: CInt) -> Self? {
         if let value = Wrapped.fromStatement(sqliteStatement, atUncheckedIndex: index) {
-            
             return value
         } else if sqlite3_column_type(sqliteStatement, index) == SQLITE_NULL {
-            
             return .some(.none)
         } else {
-            
             return .none
         }
     }
-    
+
     public init?(sqliteStatement: SQLiteStatement, index: CInt) {
         guard let value = Wrapped(sqliteStatement: sqliteStatement, index: index) else {
             return nil

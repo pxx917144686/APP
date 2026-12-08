@@ -7,13 +7,8 @@ import RealmSwift
 
 private let expectedRowCount = 200_000
 
-
-
 class FetchRecordClassTests: XCTestCase {
-
     func testGRDB() throws {
-        
-        
         class Item: Record {
             var i0: Int
             var i1: Int
@@ -25,11 +20,11 @@ class FetchRecordClassTests: XCTestCase {
             var i7: Int
             var i8: Int
             var i9: Int
-            
+
             override class var databaseTableName: String {
                 "item"
             }
-            
+
             required init(row: GRDB.Row) throws {
                 i0 = row["i0"]
                 i1 = row["i1"]
@@ -44,11 +39,11 @@ class FetchRecordClassTests: XCTestCase {
                 try super.init(row: row)
             }
         }
-        
+
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         let dbQueue = try DatabaseQueue(path: url.path)
-        
+
         measure {
             let items = try! dbQueue.inDatabase { db in
                 try Item.fetchAll(db)
@@ -59,7 +54,7 @@ class FetchRecordClassTests: XCTestCase {
             XCTAssertEqual(items[expectedRowCount-1].i9, expectedRowCount-1)
         }
     }
-    
+
     #if GRDB_COMPARE
     func testCoreData() throws {
         let modelURL = Bundle(for: type(of: self)).url(forResource: "PerformanceModel", withExtension: "momd")!
@@ -70,7 +65,7 @@ class FetchRecordClassTests: XCTestCase {
         try psc.addPersistentStore(ofType: NSSQLiteStoreType, configurationName: nil, at: url, options: nil)
         let moc = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
         moc.persistentStoreCoordinator = psc
-        
+
         measure {
             let request = NSFetchRequest<NSFetchRequestResult>(entityName: "Item")
             let items = try! moc.fetch(request)
@@ -90,12 +85,12 @@ class FetchRecordClassTests: XCTestCase {
             XCTAssertEqual(items.count, expectedRowCount)
         }
     }
-    
+
     func testRealm() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBRealmPerformanceTests.realm")
         try generateRealmDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         let realm = try Realm(fileURL: url)
-        
+
         measure {
             let items = realm.objects(RealmItem.self)
             var count = 0

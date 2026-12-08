@@ -5,7 +5,7 @@
 class Zip
 {
 public:
-	
+
 	static bool Archive(const string& strFolder, const string& strZipFile, int nZipLevel);
 	static bool Extract(const char* zip_file, const char* output_folder);
 

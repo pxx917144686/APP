@@ -1,18 +1,7 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     func testEntryWrongDataLengthErrorConditions() {
         let emptyCDS = Entry.CentralDirectoryStructure(data: Data(),
                                                        additionalDataProvider: {_ -> Data in
@@ -83,8 +72,6 @@ extension ZIPFoundationTests {
     }
 
     func testEntryInvalidPathEncodingErrorConditions() {
-        
-        
         let invalidPathBytes: [UInt8] = [0xFF]
         let cdsBytes: [UInt8] = [0x50, 0x4b, 0x01, 0x02, 0x1e, 0x03, 0x14, 0x00,
                                  0x08, 0x08, 0x08, 0x00, 0xab, 0x85, 0x77, 0x47,
@@ -150,8 +137,6 @@ extension ZIPFoundationTests {
     }
 
     func testEntryTypeDetectionHeuristics() {
-        
-        
         let cdsBytes: [UInt8] = [0x50, 0x4b, 0x01, 0x02, 0x1e, 0x15, 0x14, 0x00,
                                  0x08, 0x08, 0x08, 0x00, 0xab, 0x85, 0x77, 0x47,
                                  0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
@@ -192,7 +177,7 @@ extension ZIPFoundationTests {
         XCTAssertEqual(dataDescriptor?.uncompressedSize, 10)
         XCTAssertEqual(dataDescriptor?.compressedSize, 10)
         XCTAssertEqual(dataDescriptor?.encodedSize, 16)
-        
+
         let ddBytesWithoutSignature: [UInt8] = [0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00,
                                                 0x0a, 0x00, 0x00, 0x00, 0x50, 0x4b, 0x07, 0x08]
         let dataDescriptorWithoutSignature = Entry.DefaultDataDescriptor(data: Data(ddBytesWithoutSignature),
@@ -210,9 +195,6 @@ extension ZIPFoundationTests {
     }
 
     func testRemoveEntryPreservesExtraFields() throws {
-        
-        
-        
         let archive = self.archive(for: #function, mode: .update)
         let paths = archive.map { $0.path }
         let extraFieldData = archive.map { $0.centralDirectoryStructure.extraFieldData }

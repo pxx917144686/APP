@@ -3,33 +3,25 @@ import XCTest
 import Foundation
 import GRDB
 
-
 private final class StopWordsTokenizer : FTS5CustomTokenizer {
     static let name = "stopWords"
     let wrappedTokenizer: any FTS5Tokenizer
     let ignoredTokens: [String]
-    
+
     init(db: Database, arguments: [String]) throws {
         if arguments.isEmpty {
             wrappedTokenizer = try db.makeTokenizer(.unicode61())
         } else {
             wrappedTokenizer = try db.makeTokenizer(FTS5TokenizerDescriptor(components: arguments))
         }
-        
+
         ignoredTokens = ["bar"]
     }
-    
+
     deinit {
-        
     }
-    
+
     func tokenize(context: UnsafeMutableRawPointer?, tokenization: FTS5Tokenization, pText: UnsafePointer<CChar>?, nText: Int32, tokenCallback: @escaping FTS5TokenCallback) -> Int32 {
-        
-        
-        
-        
-        
-        
         struct CustomContext {
             let ignoredTokens: [String]
             let context: UnsafeMutableRawPointer
@@ -37,33 +29,29 @@ private final class StopWordsTokenizer : FTS5CustomTokenizer {
         }
         var customContext = CustomContext(ignoredTokens: ignoredTokens, context: context!, tokenCallback: tokenCallback)
         return withUnsafeMutablePointer(to: &customContext) { customContextPointer in
-            
+
             return wrappedTokenizer.tokenize(context: customContextPointer, tokenization: tokenization, pText: pText, nText: nText) { (customContextPointer, flags, pToken, nToken, iStart, iEnd) in
-                
+
                 let customContext = customContextPointer!.assumingMemoryBound(to: CustomContext.self).pointee
-                
-                
+
                 guard let token = pToken.flatMap({ String(data: Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: $0), count: Int(nToken), deallocator: .none), encoding: .utf8) }) else {
                     return 0 
                 }
-                
-                
+
                 if customContext.ignoredTokens.contains(token) {
                     return 0 
                 }
-                
-                
+
                 return customContext.tokenCallback(customContext.context, flags, pToken, nToken, iStart, iEnd)
             }
         }
     }
 }
 
-
 private final class NFKCTokenizer : FTS5CustomTokenizer {
     static let name = "nfkc"
     let wrappedTokenizer: any FTS5Tokenizer
-    
+
     init(db: Database, arguments: [String]) throws {
         if arguments.isEmpty {
             wrappedTokenizer = try db.makeTokenizer(.unicode61())
@@ -71,38 +59,28 @@ private final class NFKCTokenizer : FTS5CustomTokenizer {
             wrappedTokenizer = try db.makeTokenizer(FTS5TokenizerDescriptor(components: arguments))
         }
     }
-    
+
     deinit {
-        
     }
-    
+
     func tokenize(context: UnsafeMutableRawPointer?, tokenization: FTS5Tokenization, pText: UnsafePointer<CChar>?, nText: Int32, tokenCallback: @escaping FTS5TokenCallback) -> Int32 {
-        
-        
-        
-        
-        
-        
         struct CustomContext {
             let context: UnsafeMutableRawPointer
             let tokenCallback: FTS5TokenCallback
         }
         var customContext = CustomContext(context: context!, tokenCallback: tokenCallback)
         return withUnsafeMutablePointer(to: &customContext) { customContextPointer in
-            
+
             return wrappedTokenizer.tokenize(context: customContextPointer, tokenization: tokenization, pText: pText, nText: nText) { (customContextPointer, flags, pToken, nToken, iStart, iEnd) in
-                
+
                 let customContext = customContextPointer!.assumingMemoryBound(to: CustomContext.self).pointee
-                
-                
+
                 guard let token = pToken.flatMap({ String(data: Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: $0), count: Int(nToken), deallocator: .none), encoding: .utf8) }) else {
                     return 0 
                 }
-                
-                
+
                 let nfkc = token.precomposedStringWithCompatibilityMapping
-                
-                
+
                 return ContiguousArray(nfkc.utf8).withUnsafeBufferPointer { buffer in
                     guard let addr = buffer.baseAddress else {
                         return 0 
@@ -116,12 +94,11 @@ private final class NFKCTokenizer : FTS5CustomTokenizer {
     }
 }
 
-
 private final class SynonymsTokenizer : FTS5CustomTokenizer {
     static let name = "synonyms"
     let wrappedTokenizer: any FTS5Tokenizer
     let synonyms: [Set<String>]
-    
+
     init(db: Database, arguments: [String]) throws {
         if arguments.isEmpty {
             wrappedTokenizer = try db.makeTokenizer(.unicode61())
@@ -130,47 +107,36 @@ private final class SynonymsTokenizer : FTS5CustomTokenizer {
         }
         synonyms = [["first", "1st"]]
     }
-    
+
     deinit {
-        
     }
-    
+
     func tokenize(context: UnsafeMutableRawPointer?, tokenization: FTS5Tokenization, pText: UnsafePointer<CChar>?, nText: Int32, tokenCallback: @escaping FTS5TokenCallback) -> Int32 {
-        
-        
         if tokenization.contains(.query) {
             return wrappedTokenizer.tokenize(context: context, tokenization: tokenization, pText: pText, nText: nText, tokenCallback: tokenCallback)
         }
-        
-        
-        
-        
-        
-        
+
         struct CustomContext {
             let synonyms: [Set<String>]
             let context: UnsafeMutableRawPointer
             let tokenCallback: FTS5TokenCallback
         }
         var customContext = CustomContext(synonyms: synonyms, context: context!, tokenCallback: tokenCallback)
-        
+
         return withUnsafeMutablePointer(to: &customContext) { customContextPointer in
-            
+
             return wrappedTokenizer.tokenize(context: customContextPointer, tokenization: tokenization, pText: pText, nText: nText) { (customContextPointer, flags, pToken, nToken, iStart, iEnd) in
-                
+
                 let customContext = customContextPointer!.assumingMemoryBound(to: CustomContext.self).pointee
-                
-                
+
                 guard let token = pToken.flatMap({ String(data: Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: $0), count: Int(nToken), deallocator: .none), encoding: .utf8) }) else {
                     return 0 
                 }
-                
+
                 guard let synonyms = customContext.synonyms.first(where: { $0.contains(token) })?.sorted() else {
-                    
                     return customContext.tokenCallback(customContext.context, flags, pToken, nToken, iStart, iEnd)
                 }
-                
-                
+
                 for (index, synonym) in synonyms.enumerated() {
                     let code = ContiguousArray(synonym.utf8).withUnsafeBufferPointer { buffer -> Int32 in
                         guard let addr = buffer.baseAddress else {
@@ -178,7 +144,7 @@ private final class SynonymsTokenizer : FTS5CustomTokenizer {
                         }
                         let pToken = UnsafeMutableRawPointer(mutating: addr).assumingMemoryBound(to: CChar.self)
                         let nToken = Int32(buffer.count)
-                        
+
                         let synonymFlags = (index == 0) ? flags : flags | 1 
                         return customContext.tokenCallback(customContext.context, synonymFlags, pToken, nToken, iStart, iEnd)
                     }
@@ -193,7 +159,6 @@ private final class SynonymsTokenizer : FTS5CustomTokenizer {
 }
 
 class FTS5CustomTokenizerTests: GRDBTestCase {
-    
     func testStopWordsTokenizerDatabaseQueue() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -202,19 +167,18 @@ class FTS5CustomTokenizerTests: GRDBTestCase {
                 t.tokenizer = StopWordsTokenizer.tokenizerDescriptor()
                 t.column("content")
             }
-            
+
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["foo bar"])
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["foo baz"])
-            
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["foo"]), 2)
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["bar"]), 0)
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["\"foo bar baz\""]), 1)
         }
     }
-    
+
     func testStopWordsTokenizerDatabasePool() throws {
         dbConfiguration.prepareDatabase { db in
             db.add(tokenizer: StopWordsTokenizer.self)
@@ -225,28 +189,27 @@ class FTS5CustomTokenizerTests: GRDBTestCase {
                 t.tokenizer = StopWordsTokenizer.tokenizerDescriptor()
                 t.column("content")
             }
-            
+
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["foo bar"])
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["foo baz"])
-            
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["foo"]), 2)
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["bar"]), 0)
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["\"foo bar baz\""]), 1)
         }
-        
+
         try dbPool.read { db in
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["foo"]), 2)
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["bar"]), 0)
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["\"foo bar baz\""]), 1)
         }
     }
-    
+
     func testStopWordsTokenizer_tokenize() throws {
         try makeDatabaseQueue().inDatabase { db in
             db.add(tokenizer: StopWordsTokenizer.self)
@@ -254,64 +217,61 @@ class FTS5CustomTokenizerTests: GRDBTestCase {
             try XCTAssertEqual(tokenizer.tokenize(query: "foo bar baz").map(\.token), ["foo", "baz"])
         }
     }
-    
+
     func testNFKCTokenizer() throws {
         let dbQueue = try makeDatabaseQueue()
-        
-        
+
         try dbQueue.inDatabase { db in
             db.add(tokenizer: NFKCTokenizer.self)
             try db.create(virtualTable: "documents", using: FTS5()) { t in
                 t.tokenizer = .unicode61()
                 t.column("content")
             }
-            
+
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["aimé\u{FB01}"]) 
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["aimé\u{FB01}"]), 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["aimefi"]), 0)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["aim\u{00E9}fi"]), 0)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["aime\u{0301}\u{FB01}"]), 1)
-            
+
             try db.drop(table: "documents")
         }
-        
-        
+
         try dbQueue.inDatabase { db in
             try db.create(virtualTable: "documents", using: FTS5()) { t in
                 t.tokenizer = NFKCTokenizer.tokenizerDescriptor()
                 t.column("content")
             }
-            
+
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["aimé\u{FB01}"]) 
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["aimé\u{FB01}"]), 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["aimefi"]), 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["aim\u{00E9}fi"]), 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["aime\u{0301}\u{FB01}"]), 1)
-            
+
             try db.drop(table: "documents")
         }
-        
-        
+
         try dbQueue.inDatabase { db in
             try db.create(virtualTable: "documents", using: FTS5()) { t in
                 let ascii = FTS5TokenizerDescriptor.ascii()
                 t.tokenizer = NFKCTokenizer.tokenizerDescriptor(arguments: ascii.components)
                 t.column("content")
             }
-            
+
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["aimé\u{FB01}"]) 
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["aimé\u{FB01}"]), 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["aimefi"]), 0)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["aim\u{00E9}fi"]), 1)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["aime\u{0301}\u{FB01}"]), 1)
-            
+
             try db.drop(table: "documents")
         }
     }
-    
+
     func testNFKCTokenizer_tokenize() throws {
         try makeDatabaseQueue().inDatabase { db in
             db.add(tokenizer: NFKCTokenizer.self)
@@ -319,20 +279,20 @@ class FTS5CustomTokenizerTests: GRDBTestCase {
             try XCTAssertEqual(tokenizer.tokenize(query: "foo aimé\u{FB01}").map(\.token), ["foo", "aimefi"]) 
         }
     }
-    
+
     func testSynonymTokenizer() throws {
         let dbQueue = try makeDatabaseQueue()
-        
+
         try dbQueue.inDatabase { db in
             db.add(tokenizer: SynonymsTokenizer.self)
             try db.create(virtualTable: "documents", using: FTS5()) { t in
                 t.tokenizer = SynonymsTokenizer.tokenizerDescriptor()
                 t.column("content")
             }
-            
+
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["first foo"])
             try db.execute(sql: "INSERT INTO documents VALUES (?)", arguments: ["1st bar"])
-            
+
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["first"]), 2)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["1st"]), 2)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["\"first foo\""]), 1)
@@ -343,15 +303,15 @@ class FTS5CustomTokenizerTests: GRDBTestCase {
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM documents WHERE documents MATCH ?", arguments: ["1s*"]), 2)
         }
     }
-    
+
     func testSynonymsTokenizer_tokenize() throws {
         try makeDatabaseQueue().inDatabase { db in
             db.add(tokenizer: SynonymsTokenizer.self)
             let tokenizer = try db.makeTokenizer(SynonymsTokenizer.tokenizerDescriptor())
-            
+
             try XCTAssertEqual(tokenizer.tokenize(query: "foo first 1st").map(\.token), ["foo", "first", "1st"])
             try XCTAssertEqual(tokenizer.tokenize(query: "foo first 1st").map(\.flags), [[], [], []])
-            
+
             try XCTAssertEqual(tokenizer.tokenize(document: "foo first 1st").map(\.token), ["foo", "1st", "first", "1st", "first"])
             try XCTAssertEqual(tokenizer.tokenize(document: "foo first 1st").map(\.flags), [[], [], .colocated, [], .colocated])
         }

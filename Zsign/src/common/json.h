@@ -117,7 +117,6 @@ public:
 	bool		is_data_string()	const;
 	bool		is_date_string()	const;
 
-
 	operator int()			const;
 	operator bool()			const;
 	operator double()		const;
@@ -217,7 +216,6 @@ public:
 	const char*		write(string& strdoc) const;
 
 	string			write_to_html() const;
-
 
 	string			style_write() const;
 	const char*		style_write(string& strdoc) const;
@@ -350,9 +348,6 @@ private:
 	vector<string>	m_child_values;
 };
 
-
-
-
 class jpreader
 {
 public:
@@ -445,7 +440,6 @@ private:
 	void	_skip_spaces();
 	bool	_add_error(const string& message, const char* ploc);
 
-
 public:
 	bool	parse_binary(const char* pbdoc, size_t len, jvalue& pv);
 
@@ -481,7 +475,7 @@ public:
 	void			write(const jvalue& pval, string& strdoc);
 	void			write_to_binary(const jvalue& pval, string& strdoc);
 	const string&	style_write(const jvalue& pval);
-	
+
 private:
 	struct bplist_object
 	{

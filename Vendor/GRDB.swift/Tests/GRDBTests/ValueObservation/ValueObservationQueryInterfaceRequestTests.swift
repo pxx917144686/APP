@@ -30,7 +30,7 @@ class ValueObservationQueryInterfaceRequestTests: GRDBTestCase {
             t.column("name", .text)
         }
     }
-    
+
     private func performDatabaseModifications(_ db: Database) throws {
         try db.inTransaction {
             try db.execute(sql: """
@@ -68,7 +68,7 @@ class ValueObservationQueryInterfaceRequestTests: GRDBTestCase {
             return .commit
         }
     }
-    
+
     func testOneRowWithPrefetchedRows() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write(setup)
@@ -77,35 +77,35 @@ class ValueObservationQueryInterfaceRequestTests: GRDBTestCase {
             .orderByPrimaryKey()
             .asRequest(of: Row.self)
         let observation = ValueObservation.trackingConstantRegion(request.fetchOne)
-        
+
         let recorder = observation.record(in: dbQueue)
         try dbQueue.writeWithoutTransaction(performDatabaseModifications)
         let results = try wait(for: recorder.next(6), timeout: 5)
-        
+
         XCTAssertNil(results[0])
-        
+
         XCTAssertEqual(results[1]!.unscoped, ["id": 1, "name": "foo"])
         XCTAssertEqual(results[1]!.prefetchedRows["children"], [])
-        
+
         XCTAssertEqual(results[2]!.unscoped, ["id": 1, "name": "foo"])
         XCTAssertEqual(results[2]!.prefetchedRows["children"], [
             ["id": 1, "parentId": 1, "name": "fooA", "grdb_parentId": 1],
             ["id": 2, "parentId": 1, "name": "fooB", "grdb_parentId": 1]])
-        
+
         XCTAssertEqual(results[3]!.unscoped, ["id": 1, "name": "foo"])
         XCTAssertEqual(results[3]!.prefetchedRows["children"], [
             ["id": 1, "parentId": 1, "name": "fooA2", "grdb_parentId": 1],
             ["id": 2, "parentId": 1, "name": "fooB", "grdb_parentId": 1]])
-        
+
         XCTAssertEqual(results[4]!.unscoped, ["id": 1, "name": "foo"])
         XCTAssertEqual(results[4]!.prefetchedRows["children"], [
             ["id": 1, "parentId": 1, "name": "fooA2", "grdb_parentId": 1],
             ["id": 2, "parentId": 1, "name": "fooB", "grdb_parentId": 1]])
-        
+
         XCTAssertEqual(results[5]!.unscoped, ["id": 2, "name": "bar"])
         XCTAssertEqual(results[5]!.prefetchedRows["children"], [])
     }
-    
+
     func testAllRowsWithPrefetchedRows() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write(setup)
@@ -114,19 +114,19 @@ class ValueObservationQueryInterfaceRequestTests: GRDBTestCase {
             .orderByPrimaryKey()
             .asRequest(of: Row.self)
         let observation = ValueObservation.trackingConstantRegion(request.fetchAll)
-        
+
         let recorder = observation.record(in: dbQueue)
         try dbQueue.writeWithoutTransaction(performDatabaseModifications)
         let results = try wait(for: recorder.next(6), timeout: 5)
-        
+
         XCTAssertEqual(results[0].count, 0)
-        
+
         XCTAssertEqual(results[1].count, 2)
         XCTAssertEqual(results[1][0].unscoped, ["id": 1, "name": "foo"])
         XCTAssertEqual(results[1][0].prefetchedRows["children"], [])
         XCTAssertEqual(results[1][1].unscoped, ["id": 2, "name": "bar"])
         XCTAssertEqual(results[1][1].prefetchedRows["children"], [])
-        
+
         XCTAssertEqual(results[2].count, 2)
         XCTAssertEqual(results[2][0].unscoped, ["id": 1, "name": "foo"])
         XCTAssertEqual(results[2][0].prefetchedRows["children"], [
@@ -135,7 +135,7 @@ class ValueObservationQueryInterfaceRequestTests: GRDBTestCase {
         XCTAssertEqual(results[2][1].unscoped, ["id": 2, "name": "bar"])
         XCTAssertEqual(results[2][1].prefetchedRows["children"], [
             ["id": 3, "parentId": 2, "name": "barA", "grdb_parentId": 2]])
-        
+
         XCTAssertEqual(results[3].count, 2)
         XCTAssertEqual(results[3][0].unscoped, ["id": 1, "name": "foo"])
         XCTAssertEqual(results[3][0].prefetchedRows["children"], [
@@ -144,7 +144,7 @@ class ValueObservationQueryInterfaceRequestTests: GRDBTestCase {
         XCTAssertEqual(results[3][1].unscoped, ["id": 2, "name": "bar"])
         XCTAssertEqual(results[3][1].prefetchedRows["children"], [
             ["id": 3, "parentId": 2, "name": "barA", "grdb_parentId": 2]])
-        
+
         XCTAssertEqual(results[4].count, 3)
         XCTAssertEqual(results[4][0].unscoped, ["id": 1, "name": "foo"])
         XCTAssertEqual(results[4][0].prefetchedRows["children"], [
@@ -156,20 +156,20 @@ class ValueObservationQueryInterfaceRequestTests: GRDBTestCase {
         XCTAssertEqual(results[4][2].unscoped, ["id": 3, "name": "baz"])
         XCTAssertEqual(results[4][2].prefetchedRows["children"], [
             ["id": 4, "parentId": 3, "name": "bazA", "grdb_parentId": 3]])
-        
+
         XCTAssertEqual(results[5].count, 2)
         XCTAssertEqual(results[5][0].unscoped, ["id": 2, "name": "bar"])
         XCTAssertEqual(results[5][0].prefetchedRows["children"], [])
         XCTAssertEqual(results[5][1].unscoped, ["id": 3, "name": "baz"])
         XCTAssertEqual(results[5][1].prefetchedRows["children"], [])
     }
-    
+
     func testOneRecordWithPrefetchedRows() throws {
         let request = Parent
             .including(all: Parent.children.orderByPrimaryKey())
             .orderByPrimaryKey()
             .asRequest(of: ParentInfo.self)
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchOne),
             records: [
@@ -201,8 +201,7 @@ class ValueObservationQueryInterfaceRequestTests: GRDBTestCase {
             ],
             setup: setup,
             recordedUpdates: performDatabaseModifications)
-        
-        
+
         try assertValueObservation(
             ValueObservation
                 .trackingConstantRegion { db in try Row.fetchOne(db, request) }
@@ -232,13 +231,13 @@ class ValueObservationQueryInterfaceRequestTests: GRDBTestCase {
             setup: setup,
             recordedUpdates: performDatabaseModifications)
     }
-    
+
     func testAllRecordsWithPrefetchedRows() throws {
         let request = Parent
             .including(all: Parent.children.orderByPrimaryKey())
             .orderByPrimaryKey()
             .asRequest(of: ParentInfo.self)
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchAll),
             records: [
@@ -306,8 +305,7 @@ class ValueObservationQueryInterfaceRequestTests: GRDBTestCase {
             ],
             setup: setup,
             recordedUpdates: performDatabaseModifications)
-        
-        
+
         try assertValueObservation(
             ValueObservation
                 .trackingConstantRegion { db in try Row.fetchAll(db, request) }

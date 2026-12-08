@@ -1,9 +1,6 @@
-
-
 public struct JoinAssociation<Origin, Destination> {
     public var _sqlAssociation: _SQLAssociation
-    
-    
+
     init(
         to relation: SQLRelation,
         condition: SQLAssociationCondition)

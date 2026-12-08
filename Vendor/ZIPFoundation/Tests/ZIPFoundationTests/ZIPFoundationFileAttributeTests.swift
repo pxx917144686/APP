@@ -1,13 +1,3 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 #if canImport(Android)
 import Android
@@ -15,7 +5,6 @@ import Android
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     func testFileAttributeHelperMethods() {
         let cdsBytes: [UInt8] = [0x50, 0x4b, 0x01, 0x02, 0x1e, 0x15, 0x14, 0x00,
                                  0x08, 0x08, 0x08, 0x00, 0xab, 0x85, 0x77, 0x47,
@@ -51,7 +40,6 @@ extension ZIPFoundationTests {
     }
 
     func testSymlinkPermissionsTransferErrorConditions() {
-        
 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
         let fileManager = FileManager()
         let assetURL = self.resourceURL(for: #function, pathExtension: "png")
@@ -82,7 +70,7 @@ extension ZIPFoundationTests {
                             throwsErrorWithCode: .ENOENT)
         let attributes: [FileAttributeKey: Any] = [.posixPermissions: providedPermissions, .modificationDate: Date()]
 #if os(Linux)
-        
+
         XCTAssertNoThrow(try fileManager.setAttributes(attributes, ofItemAtURL: nonExistentURL, traverseLink: false))
 #else
         XCTAssertPOSIXError(try fileManager.setAttributes(attributes, ofItemAtURL: nonExistentURL,
@@ -110,7 +98,7 @@ extension ZIPFoundationTests {
         XCTAssert(permissions == defaultFilePermissions)
         permissions = FileManager.permissions(for: UInt32(0), osType: .msdos, entryType: .directory)
         XCTAssert(permissions == defaultDirectoryPermissions)
-        
+
         let regularFileType = UInt32(S_IFREG) << 16
         permissions = FileManager.permissions(for: regularFileType | 0o644 << 16, osType: .unix, entryType: .directory)
         XCTAssertEqual(permissions, 0o755)
@@ -121,7 +109,7 @@ extension ZIPFoundationTests {
         let directoryType = UInt32(S_IFDIR) << 16
         permissions = FileManager.permissions(for: directoryType | 0o644 << 16, osType: .unix, entryType: .directory)
         XCTAssertEqual(permissions, 0o644)
-        
+
         permissions = FileManager.permissions(for: 0o744 << 16, osType: .unix, entryType: .directory)
         XCTAssertEqual(permissions, 0o744)
     }
@@ -207,8 +195,7 @@ extension ZIPFoundationTests {
             }
             let currentTimeInterval = testDate.timeIntervalSinceReferenceDate
             let fileTimeInterval = fileDate.timeIntervalSinceReferenceDate
-            
-            
+
             XCTAssertEqual(currentTimeInterval, fileTimeInterval, accuracy: 2.0)
         } catch { XCTFail("Failed to test last file modification date") }
     }

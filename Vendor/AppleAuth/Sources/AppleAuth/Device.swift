@@ -187,8 +187,6 @@ public final class Device: @unchecked Sendable {
         }
     }
 
-    
-    
     public func serializeState() async throws -> Data {
         try await perform {
             let data = try clientData { aauth_client_state(self.handle, $0) }

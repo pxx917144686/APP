@@ -21,11 +21,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         try! insertCodables()
         try! insertRecords()
     }
-    
-    
-    
+
     func parseDateComponents() throws {
-        
         let request = """
             WITH RECURSIVE
                 cnt(x) AS (
@@ -36,15 +33,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 )
             SELECT '2018-04-20 14:47:12.345' FROM cnt;
             """
-        
+
         try DatabaseQueue().inDatabase { db in
             let cursor = try DatabaseDateComponents.fetchCursor(db, sql: request)
             while try cursor.next() != nil { }
         }
     }
-    
+
     func parseDates() throws {
-        
         let request = """
             WITH RECURSIVE
                 cnt(x) AS (
@@ -55,43 +51,39 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 )
             SELECT '2018-04-20 14:47:12.345' FROM cnt;
             """
-        
+
         try DatabaseQueue().inDatabase { db in
             let cursor = try Date.fetchCursor(db, sql: request)
             while try cursor.next() != nil { }
         }
     }
-    
-    
-    
+
     func fetchValues() throws {
         let databasePath = Bundle(for: type(of: self)).path(forResource: "ProfilingDatabase", ofType: "sqlite")!
         let dbQueue = try DatabaseQueue(path: databasePath)
         try dbQueue.read(_fetchValues)
     }
-    
+
     func _fetchValues(_ db: Database) throws {
         var count = 0
-        
+
         let cursor = try Int.fetchCursor(db, sql: "SELECT i0 FROM items")
         while try cursor.next() != nil {
             count += 1
         }
-        
+
         assert(count == expectedRowCount)
     }
-    
-    
-    
+
     func fetchPositionalValues() throws {
         let databasePath = Bundle(for: type(of: self)).path(forResource: "ProfilingDatabase", ofType: "sqlite")!
         let dbQueue = try DatabaseQueue(path: databasePath)
         try dbQueue.read(_fetchPositionalValues)
     }
-    
+
     func _fetchPositionalValues(_ db: Database) throws {
         var count = 0
-        
+
         let rows = try Row.fetchCursor(db, sql: "SELECT * FROM items")
         while let row = try rows.next() {
             let _: Int = row[0]
@@ -106,21 +98,19 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             let _: Int = row[9]
             count += 1
         }
-        
+
         assert(count == expectedRowCount)
     }
-    
-    
-    
+
     func fetchNamedValues() throws {
         let databasePath = Bundle(for: type(of: self)).path(forResource: "ProfilingDatabase", ofType: "sqlite")!
         let dbQueue = try DatabaseQueue(path: databasePath)
         try dbQueue.read(_fetchNamedValues)
     }
-    
+
     func _fetchNamedValues(_ db: Database) throws {
         var count = 0
-        
+
         let rows = try Row.fetchCursor(db, sql: "SELECT * FROM items")
         while let row = try rows.next() {
             let _: Int = row["i0"]
@@ -133,15 +123,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             let _: Int = row["i7"]
             let _: Int = row["i8"]
             let _: Int = row["i9"]
-            
+
             count += 1
         }
-        
+
         assert(count == expectedRowCount)
     }
-    
-    
-    
+
     func fetchStructs() throws {
         let databasePath = Bundle(for: type(of: self)).path(forResource: "ProfilingDatabase", ofType: "sqlite")!
         let dbQueue = try DatabaseQueue(path: databasePath)
@@ -151,13 +139,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         assert(items[1].i1 == 1)
         assert(items[expectedRowCount-1].i9 == expectedRowCount-1)
     }
-    
+
     func _fetchStructs(_ db: Database) throws -> [ItemStruct] {
         try ItemStruct.fetchAll(db)
     }
-    
-    
-    
+
     func fetchCodables() throws {
         let databasePath = Bundle(for: type(of: self)).path(forResource: "ProfilingDatabase", ofType: "sqlite")!
         let dbQueue = try DatabaseQueue(path: databasePath)
@@ -167,13 +153,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         assert(items[1].i1 == 1)
         assert(items[expectedRowCount-1].i9 == expectedRowCount-1)
     }
-    
+
     func _fetchCodables(_ db: Database) throws -> [ItemCodable] {
         try ItemCodable.fetchAll(db)
     }
 
-    
-    
     func fetchRecords() throws {
         let databasePath = Bundle(for: type(of: self)).path(forResource: "ProfilingDatabase", ofType: "sqlite")!
         let dbQueue = try DatabaseQueue(path: databasePath)
@@ -183,25 +167,23 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         assert(items[1].i1 == 1)
         assert(items[expectedRowCount-1].i9 == expectedRowCount-1)
     }
-    
+
     func _fetchRecords(_ db: Database) throws -> [ItemRecord] {
         try ItemRecord.fetchAll(db)
     }
-    
-    
-    
+
     func insertPositionalValues() throws {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"
         let databasePath = (NSTemporaryDirectory() as NSString).appendingPathComponent(databaseFileName)
         _ = try? FileManager.default.removeItem(atPath: databasePath)
-        
+
         let dbQueue = try DatabaseQueue(path: databasePath)
         try dbQueue.write { db in
             try db.execute(sql: "CREATE TABLE items (i0 INT, i1 INT, i2 INT, i3 INT, i4 INT, i5 INT, i6 INT, i7 INT, i8 INT, i9 INT)")
         }
-        
+
         try dbQueue.write(_insertPositionalValues)
-        
+
         try dbQueue.read { db in
             assert(try! Int.fetchOne(db, sql: "SELECT COUNT(*) FROM items")! == insertedRowCount)
             assert(try! Int.fetchOne(db, sql: "SELECT MIN(i0) FROM items")! == 0)
@@ -209,28 +191,26 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         try FileManager.default.removeItem(atPath: databasePath)
     }
-    
+
     func _insertPositionalValues(_ db: Database) throws {
         let statement = try db.makeStatement(sql: "INSERT INTO items (i0, i1, i2, i3, i4, i5, i6, i7, i8, i9) VALUES (?,?,?,?,?,?,?,?,?,?)")
         for i in 0..<insertedRowCount {
             try statement.execute(arguments: [i, i, i, i, i, i, i, i, i, i])
         }
     }
-    
-    
-    
+
     func insertNamedValues() throws {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"
         let databasePath = (NSTemporaryDirectory() as NSString).appendingPathComponent(databaseFileName)
         _ = try? FileManager.default.removeItem(atPath: databasePath)
-        
+
         let dbQueue = try DatabaseQueue(path: databasePath)
         try dbQueue.write { db in
             try db.execute(sql: "CREATE TABLE items (i0 INT, i1 INT, i2 INT, i3 INT, i4 INT, i5 INT, i6 INT, i7 INT, i8 INT, i9 INT)")
         }
-        
+
         try dbQueue.write(_insertNamedValues)
-        
+
         try dbQueue.read { db in
             assert(try! Int.fetchOne(db, sql: "SELECT COUNT(*) FROM items")! == insertedRowCount)
             assert(try! Int.fetchOne(db, sql: "SELECT MIN(i0) FROM items")! == 0)
@@ -238,28 +218,26 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         try FileManager.default.removeItem(atPath: databasePath)
     }
-    
+
     func _insertNamedValues(_ db: Database) throws {
         let statement = try db.makeStatement(sql: "INSERT INTO items (i0, i1, i2, i3, i4, i5, i6, i7, i8, i9) VALUES (:i0, :i1, :i2, :i3, :i4, :i5, :i6, :i7, :i8, :i9)")
         for i in 0..<insertedRowCount {
             try statement.execute(arguments: ["i0": i, "i1": i, "i2": i, "i3": i, "i4": i, "i5": i, "i6": i, "i7": i, "i8": i, "i9": i])
         }
     }
-    
-    
-    
+
     func insertStructs() throws {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"
         let databasePath = (NSTemporaryDirectory() as NSString).appendingPathComponent(databaseFileName)
         _ = try? FileManager.default.removeItem(atPath: databasePath)
-        
+
         let dbQueue = try DatabaseQueue(path: databasePath)
         try dbQueue.write { db in
             try db.execute(sql: "CREATE TABLE items (i0 INT, i1 INT, i2 INT, i3 INT, i4 INT, i5 INT, i6 INT, i7 INT, i8 INT, i9 INT)")
         }
-        
+
         try dbQueue.write(_insertStructs)
-        
+
         try dbQueue.read { db in
             assert(try! Int.fetchOne(db, sql: "SELECT COUNT(*) FROM items")! == insertedRowCount)
             assert(try! Int.fetchOne(db, sql: "SELECT MIN(i0) FROM items")! == 0)
@@ -267,27 +245,25 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         try FileManager.default.removeItem(atPath: databasePath)
     }
-    
+
     func _insertStructs(_ db: Database) throws {
         for i in 0..<insertedRowCount {
             try ItemStruct(i0: i, i1: i, i2: i, i3: i, i4: i, i5: i, i6: i, i7: i, i8: i, i9: i).insert(db)
         }
     }
-    
-    
-    
+
     func insertCodables() throws {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"
         let databasePath = (NSTemporaryDirectory() as NSString).appendingPathComponent(databaseFileName)
         _ = try? FileManager.default.removeItem(atPath: databasePath)
-        
+
         let dbQueue = try DatabaseQueue(path: databasePath)
         try dbQueue.write { db in
             try db.execute(sql: "CREATE TABLE items (i0 INT, i1 INT, i2 INT, i3 INT, i4 INT, i5 INT, i6 INT, i7 INT, i8 INT, i9 INT)")
         }
-        
+
         try dbQueue.write(_insertCodables)
-        
+
         try dbQueue.read { db in
             assert(try! Int.fetchOne(db, sql: "SELECT COUNT(*) FROM items")! == insertedRowCount)
             assert(try! Int.fetchOne(db, sql: "SELECT MIN(i0) FROM items")! == 0)
@@ -295,27 +271,25 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         try FileManager.default.removeItem(atPath: databasePath)
     }
-    
+
     func _insertCodables(_ db: Database) throws {
         for i in 0..<insertedRowCount {
             try ItemCodable(i0: i, i1: i, i2: i, i3: i, i4: i, i5: i, i6: i, i7: i, i8: i, i9: i).insert(db)
         }
     }
 
-    
-    
     func insertRecords() throws {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"
         let databasePath = (NSTemporaryDirectory() as NSString).appendingPathComponent(databaseFileName)
         _ = try? FileManager.default.removeItem(atPath: databasePath)
-        
+
         let dbQueue = try DatabaseQueue(path: databasePath)
         try dbQueue.write { db in
             try db.execute(sql: "CREATE TABLE items (i0 INT, i1 INT, i2 INT, i3 INT, i4 INT, i5 INT, i6 INT, i7 INT, i8 INT, i9 INT)")
         }
-        
+
         try dbQueue.write(_insertRecords)
-        
+
         try dbQueue.read { db in
             assert(try! Int.fetchOne(db, sql: "SELECT COUNT(*) FROM items")! == insertedRowCount)
             assert(try! Int.fetchOne(db, sql: "SELECT MIN(i0) FROM items")! == 0)
@@ -323,7 +297,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         try FileManager.default.removeItem(atPath: databasePath)
     }
-    
+
     func _insertRecords(_ db: Database) throws {
         for i in 0..<insertedRowCount {
             try ItemRecord(i0: i, i1: i, i2: i, i3: i, i4: i, i5: i, i6: i, i7: i, i8: i, i9: i).insert(db)
@@ -342,7 +316,7 @@ class ItemRecord : Record {
     var i7: Int?
     var i8: Int?
     var i9: Int?
-    
+
     init(i0: Int?, i1: Int?, i2: Int?, i3: Int?, i4: Int?, i5: Int?, i6: Int?, i7: Int?, i8: Int?, i9: Int?) {
         self.i0 = i0
         self.i1 = i1
@@ -356,11 +330,11 @@ class ItemRecord : Record {
         self.i9 = i9
         super.init()
     }
-    
+
     override class var databaseTableName: String {
         "items"
     }
-    
+
     required init(row: GRDB.Row) throws {
         i0 = row["i0"]
         i1 = row["i1"]
@@ -374,7 +348,7 @@ class ItemRecord : Record {
         i9 = row["i9"]
         try super.init(row: row)
     }
-    
+
     override func encode(to container: inout PersistenceContainer) throws {
         container["i0"] = i0
         container["i1"] = i1
@@ -400,7 +374,7 @@ struct ItemStruct: FetchableRecord, PersistableRecord {
     var i7: Int?
     var i8: Int?
     var i9: Int?
-    
+
     init(i0: Int?, i1: Int?, i2: Int?, i3: Int?, i4: Int?, i5: Int?, i6: Int?, i7: Int?, i8: Int?, i9: Int?) {
         self.i0 = i0
         self.i1 = i1
@@ -413,9 +387,9 @@ struct ItemStruct: FetchableRecord, PersistableRecord {
         self.i8 = i8
         self.i9 = i9
     }
-    
+
     static let databaseTableName = "items"
-    
+
     init(row: GRDB.Row) {
         i0 = row["i0"]
         i1 = row["i1"]
@@ -428,7 +402,7 @@ struct ItemStruct: FetchableRecord, PersistableRecord {
         i8 = row["i8"]
         i9 = row["i9"]
     }
-    
+
     func encode(to container: inout PersistenceContainer) {
         container["i0"] = i0
         container["i1"] = i1
@@ -454,6 +428,6 @@ struct ItemCodable : Codable, FetchableRecord, PersistableRecord {
     var i7: Int?
     var i8: Int?
     var i9: Int?
-    
+
     static let databaseTableName = "items"
 }

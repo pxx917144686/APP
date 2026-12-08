@@ -1,61 +1,14 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public protocol DumpFormat {
-    
-    
-    
-    
-    
-    
     mutating func writeRow(
         _ db: Database,
         statement: Statement,
         to stream: inout DumpStream) throws
-    
-    
-    
-    
-    
-    
-    
+
     mutating func finalize(
         _ db: Database,
         statement: Statement,
         to stream: inout DumpStream)
 }
-
 
 struct StandardOutputStream: TextOutputStream {
     func write(_ string: String) {
@@ -63,18 +16,14 @@ struct StandardOutputStream: TextOutputStream {
     }
 }
 
-
-
-
 public struct DumpStream {
     var base: any TextOutputStream
     var needsMarginLine = false
-    
+
     init(_ base: (any TextOutputStream)?) {
         self.base = base ?? StandardOutputStream()
     }
-    
-    
+
     public mutating func margin() {
         needsMarginLine = true
     }

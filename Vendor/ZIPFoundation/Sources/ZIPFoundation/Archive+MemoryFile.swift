@@ -1,28 +1,13 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 extension Archive {
     var isMemoryArchive: Bool { return self.url.scheme == memoryURLScheme }
 }
 
-
-
-
 #if swift(>=5.0) && (os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS) || os(Linux))
 
 extension Archive {
-
     class MemoryFile {
-
         private(set) var data: Data
         private var offset = 0
 
@@ -46,7 +31,6 @@ extension Archive {
         }
     }
 
-    
     public var data: Data? { return self.memoryFile?.data }
 }
 
@@ -55,7 +39,6 @@ public enum MemoryFileError: Error {
 }
 
 private extension Archive.MemoryFile {
-
     func readData(buffer: UnsafeMutableRawBufferPointer) -> Int {
         guard offset >= 0, offset < data.count else { return 0 }
         let size = min(buffer.count, data.count-offset)
@@ -138,7 +121,6 @@ private func seekStub(_ cookie: UnsafeMutableRawPointer?,
 #else
 
 extension Archive.AccessMode {
-
     var posixMode: String {
         switch self {
         case .read: return "rb"

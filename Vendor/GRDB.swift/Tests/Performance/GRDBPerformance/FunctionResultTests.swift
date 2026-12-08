@@ -1,15 +1,13 @@
 import XCTest
 import GRDB
 
-
 class FunctionResultTests: XCTestCase {
-
     private let rowCount = 100_000
     private let queriesPerIteration = 20
 
     var dbDirectoryPath: String!
     var dbQueue: DatabaseQueue!
-    
+
     static let echo = DatabaseFunction("echo", argumentCount: 1, pure: true) { dbValues in
         String.fromDatabaseValue(dbValues[0])
     }

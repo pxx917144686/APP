@@ -1,13 +1,3 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 #if canImport(Android)
 import Android
@@ -27,7 +17,7 @@ class ZIPFoundationTests: XCTestCase {
     static var tempZipDirectoryURL: URL = {
         var tempZipDirectory = URL(fileURLWithPath: NSTemporaryDirectory())
         tempZipDirectory.appendPathComponent("ZipTempDirectory")
-        
+
         tempZipDirectory.appendPathComponent(ProcessInfo.processInfo.globallyUniqueString)
         return tempZipDirectory
     }()
@@ -62,8 +52,6 @@ class ZIPFoundationTests: XCTestCase {
         }
         super.tearDown()
     }
-
-    
 
     func archive(for testFunction: String, mode: Archive.AccessMode,
                  preferredEncoding: String.Encoding? = nil) -> Archive {

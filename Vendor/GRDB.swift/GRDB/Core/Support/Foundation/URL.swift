@@ -1,9 +1,6 @@
 import Foundation
 
-
 extension NSURL: DatabaseValueConvertible {
-    
-    
     public var databaseValue: DatabaseValue {
         #if !canImport(Darwin)
             absoluteString.databaseValue
@@ -11,7 +8,7 @@ extension NSURL: DatabaseValueConvertible {
             absoluteString?.databaseValue ?? .null
         #endif
     }
-    
+
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Self? {
         guard let string = String.fromDatabaseValue(dbValue) else {
             return nil
@@ -19,6 +16,5 @@ extension NSURL: DatabaseValueConvertible {
         return cast(URL(string: string))
     }
 }
-
 
 extension URL: DatabaseValueConvertible { }

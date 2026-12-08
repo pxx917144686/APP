@@ -1,18 +1,7 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     typealias ZIP64ExtendedInformation = Entry.ZIP64ExtendedInformation
 
     func testEntryZIP64ExtraField() {
@@ -30,7 +19,6 @@ extension ZIPFoundationTests {
     }
 
     func testEntryZIP64FieldOnlyHasUncompressedSize() {
-        
         let expectedZIP64ExtraFieldBytes: [UInt8] = [0x01, 0x00, 0x10, 0x00, 0x0a, 0x00, 0x00, 0x00,
                                                      0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                                      0x00, 0x00, 0x00, 0x00]
@@ -64,7 +52,6 @@ extension ZIPFoundationTests {
     }
 
     func testEntryWithZIP64ExtraField() {
-        
         let extraFieldBytesIncludingSizeFields: [UInt8] = [0x01, 0x00, 0x10, 0x00, 0x0a, 0x00, 0x00, 0x00,
                                                            0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00,
                                                            0x00, 0x00, 0x00, 0x00]
@@ -86,7 +73,7 @@ extension ZIPFoundationTests {
         XCTAssertNotNil(cds.extraFields)
         XCTAssertEqual(cds.effectiveCompressedSize, 10)
         XCTAssertEqual(cds.effectiveUncompressedSize, 10)
-        
+
         let lfhBytes: [UInt8] = [0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x08, 0x08,
                                  0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                  0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x0a, 0x00,
@@ -148,13 +135,13 @@ extension ZIPFoundationTests {
         let zip64Field2 = ZIP64ExtendedInformation.scanForZIP64Field(in: Data(extraFieldBytesWithZIP64Field2),
                                                                      fields: [.uncompressedSize, .compressedSize])
         XCTAssertNotNil(zip64Field2)
-        
+
         let emptyZIP64Field: [UInt8] = [0x01, 0x00, 0x00, 0x00]
         XCTAssertNotNil(ZIP64ExtendedInformation.scanForZIP64Field(in: Data(emptyZIP64Field + timestampField),
                                                                    fields: []))
         XCTAssertNotNil(ZIP64ExtendedInformation.scanForZIP64Field(in: Data(timestampField + emptyZIP64Field),
                                                                    fields: []))
-        
+
         let slice = Data([0xff, 0xff] + timestampField + extraFieldBytesWithZIP64Field).dropFirst(2)
         let zip64Field3 = ZIP64ExtendedInformation.scanForZIP64Field(in: slice,
                                                                      fields: [.uncompressedSize, .compressedSize])
@@ -171,25 +158,22 @@ extension ZIPFoundationTests {
         let noZIP64Field = ZIP64ExtendedInformation.scanForZIP64Field(in: Data(extraFieldBytesWithoutZIP64Field),
                                                                       fields: [])
         XCTAssertNil(noZIP64Field)
-        
+
         let truncatedField: [UInt8] = [0x98, 0x98, 0x08, 0x00, 0xcc]
         let zip64Field: [UInt8] = [0x01, 0x00, 0x08, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
         XCTAssertNil(ZIP64ExtendedInformation.scanForZIP64Field(in: Data(truncatedField + zip64Field),
                                                                 fields: [.relativeOffsetOfLocalHeader]))
-        
+
         XCTAssertNil(ZIP64ExtendedInformation.scanForZIP64Field(in: Data(zip64SizeField + zip64Field),
                                                                 fields: [.relativeOffsetOfLocalHeader]))
     }
 
-    
-
     func testUpdatedCentralDirectoryStructureKeepsOtherExtraFields() throws {
-        
         let structure = try self.makeCentralDirectoryStructure(sizes: .max, relativeOffset: 200,
                                                                extraField: timestampField + zip64SizeField
                                                                + [0x00, 0x00])
         let updatedStructure = try self.updatedCentralDirectoryStructure(structure, offset: 100)
-        
+
         XCTAssertEqual(updatedStructure.extraFieldData, structure.extraFieldData)
         XCTAssertEqual(updatedStructure.extraFieldLength, UInt16(updatedStructure.extraFieldData.count))
         XCTAssertEqual(updatedStructure.effectiveUncompressedSize, 10)
@@ -199,7 +183,6 @@ extension ZIPFoundationTests {
     }
 
     func testUpdatedCentralDirectoryStructureKeepsVersionNeededToExtract() throws {
-        
         for version: UInt16 in [20, 45, 63] {
             let structure = try self.makeCentralDirectoryStructure(version: version, relativeOffset: 200,
                                                                    extraField: timestampField)
@@ -207,36 +190,35 @@ extension ZIPFoundationTests {
             XCTAssertEqual(updatedStructure.versionNeededToExtract, version)
             XCTAssertEqual(updatedStructure.extraFieldData, Data(timestampField))
         }
-        
+
         var structure = try self.makeCentralDirectoryStructure(version: 20, sizes: .max, extraField: zip64SizeField)
         XCTAssertEqual(try self.updatedCentralDirectoryStructure(structure, offset: 100).versionNeededToExtract, 45)
         structure = try self.makeCentralDirectoryStructure(version: 63, sizes: .max, extraField: zip64SizeField)
         XCTAssertEqual(try self.updatedCentralDirectoryStructure(structure, offset: 100).versionNeededToExtract, 63)
-        
+
         structure = try self.makeCentralDirectoryStructure(version: 0x0314, sizes: .max, extraField: zip64SizeField)
         XCTAssertEqual(try self.updatedCentralDirectoryStructure(structure, offset: 100).versionNeededToExtract,
                        0x032d)
     }
 
     func testUpdatedCentralDirectoryStructureRemovesUnneededZIP64Field() throws {
-        
         let zip64OffsetField: [UInt8] = [0x01, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00]
         let structure = try self.makeCentralDirectoryStructure(relativeOffset: .max,
                                                                extraField: zip64OffsetField + timestampField)
         XCTAssertEqual(structure.effectiveRelativeOffsetOfLocalHeader, UInt64(UInt32.max) + 1)
-        
+
         let updatedStructure = try self.updatedCentralDirectoryStructure(structure, offset: 100)
         XCTAssertEqual(updatedStructure.extraFieldData, Data(timestampField))
         XCTAssertNil(updatedStructure.zip64ExtendedInformation)
         XCTAssertEqual(updatedStructure.effectiveRelativeOffsetOfLocalHeader, 100)
         XCTAssertEqual(updatedStructure.versionNeededToExtract, 45)
-        
+
         var lowVersionStructure = try self.makeCentralDirectoryStructure(version: 20, relativeOffset: .max,
                                                                          extraField: zip64OffsetField)
         var updatedLowVersionStructure = try self.updatedCentralDirectoryStructure(lowVersionStructure, offset: 100)
         XCTAssertEqual(updatedLowVersionStructure.extraFieldData, Data())
         XCTAssertEqual(updatedLowVersionStructure.versionNeededToExtract, 20)
-        
+
         lowVersionStructure = try self.makeCentralDirectoryStructure(version: 20, flags: 0x0808, relativeOffset: .max,
                                                                      extraField: zip64OffsetField)
         XCTAssertTrue(lowVersionStructure.usesDataDescriptor)
@@ -251,21 +233,21 @@ extension ZIPFoundationTests {
         let zip64Offset: [UInt8] = [0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00]
         let updatedOffset = UInt64(UInt32.max) + 1
         let updatedZIP64Offset: [UInt8] = [0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00]
-        
+
         let zeroSize = [UInt8](repeating: 0, count: 8)
         let nonZeroSize: [UInt8] = [0x0a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
         for zip64Sizes in [zeroSize + zeroSize, zeroSize + nonZeroSize, nonZeroSize + zeroSize] {
             let extraField = [0x01, 0x00, 0x18, 0x00] + zip64Sizes + zip64Offset
             let structure = try self.makeCentralDirectoryStructure(sizes: .max, relativeOffset: .max,
                                                                    extraField: extraField)
-            
+
             var updatedStructure = try self.updatedCentralDirectoryStructure(structure, offset: updatedOffset)
             XCTAssertEqual(updatedStructure.extraFieldData,
                            Data([0x01, 0x00, 0x18, 0x00] + zip64Sizes + updatedZIP64Offset))
             var reparsedStructure = try self.parseCentralDirectoryStructure(from: updatedStructure.data)
             XCTAssertEqual(reparsedStructure.effectiveRelativeOffsetOfLocalHeader, updatedOffset)
             XCTAssertEqual(reparsedStructure.effectiveUncompressedSize, structure.effectiveUncompressedSize)
-            
+
             updatedStructure = try self.updatedCentralDirectoryStructure(structure, offset: 100)
             XCTAssertEqual(updatedStructure.extraFieldData, Data([0x01, 0x00, 0x10, 0x00] + zip64Sizes))
             reparsedStructure = try self.parseCentralDirectoryStructure(from: updatedStructure.data)
@@ -276,7 +258,6 @@ extension ZIPFoundationTests {
     }
 
     func testUpdatedCentralDirectoryStructureWithExceedingExtraFieldLength() throws {
-        
         let otherField: [UInt8] = [0x99, 0x99, 0xe7, 0xff] + [UInt8](repeating: 0, count: 0xffe7)
         let structure = try self.makeCentralDirectoryStructure(sizes: .max, relativeOffset: 200,
                                                                extraField: zip64SizeField + otherField)
@@ -290,16 +271,16 @@ extension ZIPFoundationTests {
     func testExtraFieldDataReplacingZIP64Field() {
         let zip64Field: [UInt8] = [0x01, 0x00, 0x08, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
         let replacement = Data(zip64SizeField)
-        
+
         let truncatedField: [UInt8] = [0x98, 0x98, 0x08, 0x00, 0xcc]
         let data = Data(timestampField + zip64Field + timestampField + zip64Field + truncatedField)
-        
+
         XCTAssertEqual(ZIP64ExtendedInformation.extraFieldData(replacingZIP64FieldIn: data, with: replacement),
                        Data(timestampField + zip64SizeField + timestampField + truncatedField))
         XCTAssertEqual(ZIP64ExtendedInformation.extraFieldData(replacingZIP64FieldIn: data, with: nil),
                        Data(timestampField + timestampField + truncatedField))
         XCTAssertEqual(ZIP64ExtendedInformation.extraFieldData(replacingZIP64FieldIn: Data(), with: nil), Data())
-        
+
         let slice = Data([0xff, 0xff] + zip64Field + timestampField).dropFirst(2)
         XCTAssertEqual(ZIP64ExtendedInformation.extraFieldData(replacingZIP64FieldIn: slice, with: nil),
                        Data(timestampField))
@@ -308,7 +289,7 @@ extension ZIPFoundationTests {
     func testEntryZIP64FieldContainingFields() {
         let zip64Field = ZIP64ExtendedInformation(dataSize: 0, uncompressedSize: 10, compressedSize: 0,
                                                   relativeOffsetOfLocalHeader: 11, diskNumberStart: 12)
-        
+
         let sizeFieldBytes: [UInt8] = [0x01, 0x00, 0x10, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
         XCTAssertEqual(zip64Field.data(containing: [.uncompressedSize, .compressedSize]), Data(sizeFieldBytes))
@@ -316,13 +297,11 @@ extension ZIPFoundationTests {
                                         0x00, 0x00, 0x00, 0x00, 0x0c, 0x00, 0x00, 0x00]
         XCTAssertEqual(zip64Field.data(containing: [.diskNumberStart, .relativeOffsetOfLocalHeader]),
                        Data(otherFieldBytes))
-        
+
         let updatedOffsetFieldBytes: [UInt8] = [0x01, 0x00, 0x08, 0x00, 0x0d, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
         XCTAssertEqual(zip64Field.data(containing: [.relativeOffsetOfLocalHeader], relativeOffsetOfLocalHeader: 13),
                        Data(updatedOffsetFieldBytes))
     }
-
-    
 
     private var timestampField: [UInt8] { [0x55, 0x54, 0x05, 0x00, 0x01, 0xc0, 0xc2, 0x19, 0x69] }
     private var zip64SizeField: [UInt8] {

@@ -3,7 +3,6 @@ import GRDB
 
 class ValueObservationFetchTests: GRDBTestCase {
     func testFetch() throws {
-        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM t")!
@@ -17,8 +16,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "UPDATE t SET id = id")
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
-        
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchAll($0, sql: "SELECT id FROM t ORDER BY id")
@@ -32,8 +30,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "UPDATE t SET id = id")
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
-        
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try String.fetchAll($0, sql: "SELECT name FROM t ORDER BY name")
@@ -48,10 +45,8 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t (name) VALUES ('Barbara')")
         })
     }
-    
-    
+
     func testCaseInsensitivityForTable() throws {
-        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM t")!
@@ -65,8 +60,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "UPDATE t SET id = id")
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
-        
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchAll($0, sql: "SELECT id FROM t ORDER BY id")
@@ -80,8 +74,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "UPDATE t SET id = id")
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
-        
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try String.fetchAll($0, sql: "SELECT name FROM t ORDER BY name")
@@ -96,10 +89,8 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t (name) VALUES ('Barbara')")
         })
     }
-    
-    
+
     func testCaseInsensitivityForFetch() throws {
-        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM T")!
@@ -113,8 +104,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "UPDATE t SET id = id")
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
-        
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchAll($0, sql: "SELECT ID FROM T ORDER BY ID")
@@ -128,8 +118,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "UPDATE t SET id = id")
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
-        
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try String.fetchAll($0, sql: "SELECT NAME FROM T ORDER BY NAME")
@@ -144,10 +133,8 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t (name) VALUES ('Barbara')")
         })
     }
-    
-    
+
     func testCaseInsensitivityForUpdates() throws {
-        
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM t")!
@@ -161,8 +148,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "UPDATE T SET ID = ID")
                 try db.execute(sql: "INSERT INTO T DEFAULT VALUES")
         })
-        
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try Int.fetchAll($0, sql: "SELECT id FROM t ORDER BY id")
@@ -176,8 +162,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "UPDATE T SET ID = ID")
                 try db.execute(sql: "INSERT INTO T DEFAULT VALUES")
         })
-        
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
                 try String.fetchAll($0, sql: "SELECT name FROM t ORDER BY name")
@@ -192,7 +177,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO T (NAME) VALUES ('Barbara')")
         })
     }
-    
+
     func testRemoveDuplicates() throws {
         try assertValueObservation(
             ValueObservation
@@ -208,7 +193,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
     }
-    
+
     func testRemoveDuplicatesBy() throws {
         try assertValueObservation(
             ValueObservation
@@ -224,7 +209,7 @@ class ValueObservationFetchTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
     }
-    
+
     func testRemoveDuplicatesBy2() throws {
         try assertValueObservation(
             ValueObservation

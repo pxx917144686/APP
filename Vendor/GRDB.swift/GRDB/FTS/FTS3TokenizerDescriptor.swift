@@ -1,79 +1,16 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public struct FTS3TokenizerDescriptor: Sendable {
     let name: String
     let arguments: [String]
-    
+
     init(_ name: String, arguments: [String] = []) {
         self.name = name
         self.arguments = arguments
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static let simple = FTS3TokenizerDescriptor("simple")
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static let porter = FTS3TokenizerDescriptor("porter")
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func unicode61(
         diacritics: FTS3.Diacritics = .removeLegacy,
         separators: Set<Character> = [],
@@ -82,7 +19,7 @@ public struct FTS3TokenizerDescriptor: Sendable {
     {
         _unicode61(diacritics: diacritics, separators: separators, tokenCharacters: tokenCharacters)
     }
-    
+
     private static func _unicode61(
         diacritics: FTS3.Diacritics,
         separators: Set<Character> = [],
@@ -104,15 +41,9 @@ public struct FTS3TokenizerDescriptor: Sendable {
         #endif
         }
         if !separators.isEmpty {
-            
-            
-            
             arguments.append("separators=" + separators.sorted().map { String($0) }.joined())
         }
         if !tokenCharacters.isEmpty {
-            
-            
-            
             arguments.append("tokenchars=" + tokenCharacters.sorted().map { String($0) }.joined())
         }
         return FTS3TokenizerDescriptor("unicode61", arguments: arguments)

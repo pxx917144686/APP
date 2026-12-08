@@ -1,127 +1,23 @@
-
-
 extension PersistableRecord {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public func upsert(_ db: Database) throws {
         try willSave(db)
-        
+
         var saved: PersistenceSuccess?
         try aroundSave(db) {
             let inserted = try upsertWithCallbacks(db)
             saved = PersistenceSuccess(inserted)
             return saved!
         }
-        
+
         guard let saved else {
             try persistenceCallbackMisuse("aroundSave")
         }
         didSave(saved)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public func upsertAndFetch(
         _ db: Database,
@@ -135,30 +31,7 @@ extension PersistableRecord {
             db, as: Self.self, onConflict: conflictTarget,
             updating: strategy, doUpdate: assignments)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public func upsertAndFetch<T: FetchableRecord & TableRecord>(
         _ db: Database,
@@ -169,7 +42,7 @@ extension PersistableRecord {
     throws -> T
     {
         try willSave(db)
-        
+
         var success: (inserted: InsertionSuccess, returned: T)?
         try aroundSave(db) {
             success = try upsertAndFetchWithCallbacks(
@@ -179,7 +52,7 @@ extension PersistableRecord {
                 decode: { try T(row: $0) })
             return PersistenceSuccess(success!.inserted)
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundSave")
         }
@@ -187,126 +60,25 @@ extension PersistableRecord {
         return success.returned
     }
 #else
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public func upsert(_ db: Database) throws {
         try willSave(db)
-        
+
         var saved: PersistenceSuccess?
         try aroundSave(db) {
             let inserted = try upsertWithCallbacks(db)
             saved = PersistenceSuccess(inserted)
             return saved!
         }
-        
+
         guard let saved else {
             try persistenceCallbackMisuse("aroundSave")
         }
         didSave(saved)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public func upsertAndFetch(
@@ -321,30 +93,7 @@ extension PersistableRecord {
             db, as: Self.self, onConflict: conflictTarget,
             updating: strategy, doUpdate: assignments)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public func upsertAndFetch<T: FetchableRecord & TableRecord>(
@@ -356,7 +105,7 @@ extension PersistableRecord {
     throws -> T
     {
         try willSave(db)
-        
+
         var success: (inserted: InsertionSuccess, returned: T)?
         try aroundSave(db) {
             success = try upsertAndFetchWithCallbacks(
@@ -366,7 +115,7 @@ extension PersistableRecord {
                 decode: { try T(row: $0) })
             return PersistenceSuccess(success!.inserted)
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundSave")
         }
@@ -375,8 +124,6 @@ extension PersistableRecord {
     }
 #endif
 }
-
-
 
 extension PersistableRecord {
     @inlinable 
@@ -388,7 +135,7 @@ extension PersistableRecord {
             updating: .allColumns,
             doUpdate: nil)
     }
-    
+
     @inlinable 
     func upsertAndFetchWithCallbacks<T>(
         _ db: Database,
@@ -400,7 +147,7 @@ extension PersistableRecord {
     throws -> (InsertionSuccess, T)
     {
         try willInsert(db)
-        
+
         var success: (inserted: InsertionSuccess, returned: T)?
         try aroundInsert(db) {
             success = try upsertAndFetchWithoutCallbacks(
@@ -410,14 +157,14 @@ extension PersistableRecord {
                 decode: decode)
             return success!.inserted
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundInsert")
         }
         didInsert(success.inserted)
         return success
     }
-    
+
     @inlinable 
     func upsertWithCallbacks(
         _ db: Database,
@@ -426,7 +173,7 @@ extension PersistableRecord {
         doUpdate assignments: ((_ excluded: TableAlias<Self>) -> [ColumnAssignment])?
     ) throws -> InsertionSuccess {
         try willInsert(db)
-        
+
         var inserted: InsertionSuccess?
         try aroundInsert(db) {
             inserted = try upsertWithoutCallbacks(
@@ -434,7 +181,7 @@ extension PersistableRecord {
                 updating: strategy, doUpdate: assignments)
             return inserted!
         }
-        
+
         guard let inserted else {
             try persistenceCallbackMisuse("aroundInsert")
         }

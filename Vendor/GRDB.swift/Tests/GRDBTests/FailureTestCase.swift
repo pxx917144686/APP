@@ -2,11 +2,10 @@
 
 import XCTest
 
-
 class FailureTestCase: XCTestCase {
     private struct Failure: Hashable {
         let issue: XCTIssue
-        
+
         func issue(prefix: String = "") -> XCTIssue {
             if prefix.isEmpty {
                 return issue
@@ -20,23 +19,23 @@ class FailureTestCase: XCTestCase {
                     attachments: issue.attachments)
             }
         }
-        
+
         private var description: String {
             return issue.compactDescription
         }
-        
+
         func hash(into hasher: inout Hasher) {
             hasher.combine(0)
         }
-        
+
         static func == (lhs: Failure, rhs: Failure) -> Bool {
             lhs.description.hasPrefix(rhs.description) || rhs.description.hasPrefix(lhs.description)
         }
     }
-    
+
     private var recordedFailures: [Failure] = []
     private var isRecordingFailures = false
-    
+
     func assertFailure(_ prefixes: String..., file: StaticString = #file, line: UInt = #line, _ execute: () throws -> Void) rethrows {
         let recordedFailures = try recordingFailures(execute)
         if prefixes.isEmpty {
@@ -70,13 +69,13 @@ class FailureTestCase: XCTestCase {
                 expectedFailures: expectedFailures)
         }
     }
-    
+
     override func setUp() {
         super.setUp()
         isRecordingFailures = false
         recordedFailures = []
     }
-    
+
     override func record(_ issue: XCTIssue) {
         if isRecordingFailures {
             recordedFailures.append(Failure(issue: issue))
@@ -84,7 +83,7 @@ class FailureTestCase: XCTestCase {
             super.record(issue)
         }
     }
-    
+
     private func recordingFailures(_ execute: () throws -> Void) rethrows -> [Failure] {
         let oldRecordingFailures = isRecordingFailures
         let oldRecordedFailures = recordedFailures
@@ -98,11 +97,11 @@ class FailureTestCase: XCTestCase {
         let result = recordedFailures
         return result
     }
-    
+
     private func assertMatch(recordedFailures: [Failure], expectedFailures: [Failure]) {
         var recordedFailures = recordedFailures
         var expectedFailures = expectedFailures
-        
+
         while !recordedFailures.isEmpty {
             let failure = recordedFailures.removeFirst()
             if let index = expectedFailures.firstIndex(of: failure) {
@@ -111,7 +110,7 @@ class FailureTestCase: XCTestCase {
                 record(failure.issue())
             }
         }
-        
+
         while !expectedFailures.isEmpty {
             let failure = expectedFailures.removeFirst()
             if let index = recordedFailures.firstIndex(of: failure) {
@@ -123,12 +122,10 @@ class FailureTestCase: XCTestCase {
     }
 }
 
-
-
 class FailureTestCaseTests: FailureTestCase {
     func testEmptyTest() {
     }
-    
+
     func testExpectedAnyFailure() {
         assertFailure {
             XCTFail("foo")
@@ -138,26 +135,26 @@ class FailureTestCaseTests: FailureTestCase {
             XCTFail("bar")
         }
     }
-    
+
     func testMissingAnyFailure() {
         assertFailure("No failure did happen") {
             assertFailure {
             }
         }
     }
-    
+
     func testExpectedFailure() {
         assertFailure("failed - foo") {
             XCTFail("foo")
         }
     }
-    
+
     func testExpectedFailureMatchesOnPrefix() {
         assertFailure("failed - foo") {
             XCTFail("foobarbaz")
         }
     }
-    
+
     func testOrderOfExpectedFailureIsIgnored() {
         assertFailure("failed - foo", "failed - bar") {
             XCTFail("foo")
@@ -168,7 +165,7 @@ class FailureTestCaseTests: FailureTestCase {
             XCTFail("bar")
         }
     }
-    
+
     func testExpectedFailureCanBeRepeated() {
         assertFailure("failed - foo", "failed - foo", "failed - bar") {
             XCTFail("foo")
@@ -176,7 +173,7 @@ class FailureTestCaseTests: FailureTestCase {
             XCTFail("foo")
         }
     }
-    
+
     func testExactNumberOfRepetitionIsRequired() {
         assertFailure("Failure did not happen: failed - foo") {
             assertFailure("failed - foo", "failed - foo") {
@@ -191,14 +188,14 @@ class FailureTestCaseTests: FailureTestCase {
             }
         }
     }
-    
+
     func testUnexpectedFailure() {
         assertFailure("Failure did not happen: failed - foo") {
             assertFailure("failed - foo") {
             }
         }
     }
-    
+
     func testMissedFailure() {
         assertFailure("failed - bar") {
             assertFailure("failed - foo") {

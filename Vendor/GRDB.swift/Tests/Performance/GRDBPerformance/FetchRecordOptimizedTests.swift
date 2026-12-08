@@ -3,7 +3,6 @@ import GRDB
 
 private let expectedRowCount = 200_000
 
-
 private struct Item: Codable, FetchableRecord, PersistableRecord {
     var i0: Int
     var i1: Int
@@ -15,7 +14,7 @@ private struct Item: Codable, FetchableRecord, PersistableRecord {
     var i7: Int
     var i8: Int
     var i9: Int
-    
+
     init(row: Row) {
         i0 = row[0]
         i1 = row[1]
@@ -28,7 +27,7 @@ private struct Item: Codable, FetchableRecord, PersistableRecord {
         i8 = row[8]
         i9 = row[9]
     }
-    
+
     static var databaseSelection: [any SQLSelectable] {
         [
             Column("i0"),
@@ -45,13 +44,12 @@ private struct Item: Codable, FetchableRecord, PersistableRecord {
     }
 }
 
-
 class FetchRecordOptimizedTests: XCTestCase {
     func testGRDB() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         let dbQueue = try DatabaseQueue(path: url.path)
-        
+
         let options = XCTMeasureOptions()
         options.iterationCount = 50
         measure(options: options) {

@@ -126,7 +126,6 @@ typedef int	vm_prot_t;
 #define CPU_SUBTYPE_ARM64E 			2
 #define CPU_SUBTYPE_ARM64_32_V8		1
 
-
 #define FAT_MAGIC 		0xcafebabe
 #define FAT_CIGAM 		0xbebafeca
 
@@ -134,7 +133,6 @@ typedef int	vm_prot_t;
 #define MH_CIGAM 		0xcefaedfe
 #define MH_MAGIC_64 	0xfeedfacf
 #define MH_CIGAM_64 	0xcffaedfe
-
 
 /* Constants for the cmd field of new load commands, the type */
 
@@ -177,7 +175,6 @@ typedef int	vm_prot_t;
 #define MH_HAS_TLV_DESCRIPTORS      0x00800000
 #define MH_NO_HEAP_EXECUTION        0x01000000
 #define MH_APP_EXTENSION_SAFE       0x02000000
-
 
 /* Constants for the cmd field of all load commands, the type */
 #define LC_SEGMENT 					0x00000001		   /* segment of this file to be mapped */
@@ -242,7 +239,6 @@ typedef int	vm_prot_t;
 				   it maybe safely replaced without relocation*/
 #define SG_PROTECTED_VERSION_1  0x00000008  // Segment is encryption protected
 
-
 // Section flag masks
 #define SECTION_TYPE            0x000000ff  // Section type mask
 #define SECTION_ATTRIBUTES      0xffffff00  // Section attributes mask
@@ -284,7 +280,6 @@ typedef int	vm_prot_t;
 #define S_ATTR_SOME_INSTRUCTIONS    0x00000400  // Some machine instructions
 #define S_ATTR_EXT_RELOC            0x00000200  // Has external relocations
 #define S_ATTR_LOC_RELOC            0x00000100  // Has local relocations
-
 
 //struct define
 
@@ -574,7 +569,7 @@ struct CS_CodeDirectory {
 	uint32_t spare3;				/* unused (must be zero) */
 	uint64_t codeLimit64;			/* limit to main image signature range, 64 bits */
 	//char end_withCodeLimit64[0];
-	
+
 	/* Version 0x20400 */
 	uint64_t execSegBase;			/* offset of executable segment */
 	uint64_t execSegLimit;			/* limit of executable segment */

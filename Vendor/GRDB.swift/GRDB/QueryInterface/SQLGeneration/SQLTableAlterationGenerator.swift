@@ -5,13 +5,13 @@ struct SQLTableAlterationGenerator {
         case renameColumn(old: String, new: String)
         case dropColumn(String)
     }
-    
+
     private var name: String
     private var alterations: [TableAlterationKind] = []
-    
+
     func sql(_ db: Database) throws -> String {
         var statements: [String] = []
-        
+
         for alteration in alterations {
             switch alteration {
             case let .addColumn(column):
@@ -27,10 +27,10 @@ struct SQLTableAlterationGenerator {
                 chunks.append(sql)
                 let statement = chunks.joined(separator: " ")
                 statements.append(statement)
-                
+
             case let .addIndex(index):
                 try statements.append(index.sql(db))
-                
+
             case let .renameColumn(oldName, newName):
                 var chunks: [String] = []
                 chunks.append("ALTER TABLE")
@@ -41,7 +41,7 @@ struct SQLTableAlterationGenerator {
                 chunks.append(newName.quotedDatabaseIdentifier)
                 let statement = chunks.joined(separator: " ")
                 statements.append(statement)
-                
+
             case let .dropColumn(column):
                 var chunks: [String] = []
                 chunks.append("ALTER TABLE")
@@ -52,7 +52,7 @@ struct SQLTableAlterationGenerator {
                 statements.append(statement)
             }
         }
-        
+
         return statements.joined(separator: "; ")
     }
 }
@@ -61,7 +61,7 @@ extension SQLTableAlterationGenerator {
     init(_ tableAlteration: TableAlteration) {
         self.name = tableAlteration.name
         self.alterations = []
-        
+
         for alteration in tableAlteration.alterations {
             switch alteration {
             case let .add(column):
@@ -69,13 +69,13 @@ extension SQLTableAlterationGenerator {
                 if let indexDefinition = column.indexDefinition(in: name) {
                     alterations.append(.addIndex(SQLIndexGenerator(index: indexDefinition)))
                 }
-                
+
             case let .addColumnLiteral(sql):
                 alterations.append(.addColumn(.columnLiteral(sql)))
-                
+
             case let .rename(old: oldName, new: newName):
                 alterations.append(.renameColumn(old: oldName, new: newName))
-                
+
             case let .drop(column):
                 alterations.append(.dropColumn(column))
             }

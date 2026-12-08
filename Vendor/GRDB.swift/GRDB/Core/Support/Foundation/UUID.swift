@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -12,9 +11,7 @@ import GRDBSQLite
 
 import Foundation
 
-
 extension NSUUID: DatabaseValueConvertible {
-    
     public var databaseValue: DatabaseValue {
         var uuidBytes = ContiguousArray(repeating: UInt8(0), count: 16)
         return uuidBytes.withUnsafeMutableBufferPointer { buffer in
@@ -22,15 +19,7 @@ extension NSUUID: DatabaseValueConvertible {
             return Data(bytes: buffer.baseAddress!, count: 16).databaseValue
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Self? {
         switch dbValue.storage {
         case .blob(let data) where data.count == 16:
@@ -52,23 +41,13 @@ extension NSUUID: DatabaseValueConvertible {
     }
 }
 
-
 extension UUID: DatabaseValueConvertible {
-    
     public var databaseValue: DatabaseValue {
         withUnsafeBytes(of: uuid) {
             Data(bytes: $0.baseAddress!, count: $0.count).databaseValue
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> UUID? {
         switch dbValue.storage {
         case .blob(let data) where data.count == 16:

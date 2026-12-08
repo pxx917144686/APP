@@ -1,66 +1,40 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public struct SQLOrdering: Sendable {
     private var impl: Impl
-    
+
     private enum Impl {
-        
-        
-        
         case expression(SQLExpression)
-        
-        
-        
-        
+
         case asc(SQLExpression)
-        
-        
-        
-        
+
         case desc(SQLExpression)
-        
-        
+
         case ascNullsLast(SQLExpression)
-        
-        
+
         case descNullsFirst(SQLExpression)
-        
-        
+
         case literal(SQL)
     }
-    
+
     static func expression(_ expression: SQLExpression) -> SQLOrdering {
         self.init(impl: .expression(expression))
     }
-    
+
     static func asc(_ expression: SQLExpression) -> SQLOrdering {
         self.init(impl: .asc(expression))
     }
-    
+
     static func desc(_ expression: SQLExpression) -> SQLOrdering {
         self.init(impl: .desc(expression))
     }
-    
+
     static func ascNullsLast(_ expression: SQLExpression) -> SQLOrdering {
         self.init(impl: .ascNullsLast(expression))
     }
-    
+
     static func descNullsFirst(_ expression: SQLExpression) -> SQLOrdering {
         self.init(impl: .descNullsFirst(expression))
     }
-    
+
     static func literal(_ sqlLiteral: SQL) -> SQLOrdering {
         self.init(impl: .literal(sqlLiteral))
     }
@@ -127,24 +101,11 @@ extension SQLOrdering {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
 public protocol SQLOrderingTerm {
-    
     var sqlOrdering: SQLOrdering { get }
 }
 
 extension SQLOrdering: SQLOrderingTerm {
-    
     @available(*, deprecated, message: "Already QLOrdering:")
     public var sqlOrdering: SQLOrdering { self }
 }

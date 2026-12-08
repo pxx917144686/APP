@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -12,39 +11,22 @@ import GRDBSQLite
 
 import Foundation
 
-
 public struct DatabaseDateComponents: Sendable {
-    
-    
     public enum Format: String, Sendable {
-        
-        
         case YMD = "yyyy-MM-dd"
-        
-        
-        
-        
+
         case YMD_HM = "yyyy-MM-dd HH:mm"
-        
-        
-        
-        
+
         case YMD_HMS = "yyyy-MM-dd HH:mm:ss"
-        
-        
-        
-        
+
         case YMD_HMSS = "yyyy-MM-dd HH:mm:ss.SSS"
-        
-        
+
         case HM = "HH:mm"
-        
-        
+
         case HMS = "HH:mm:ss"
-        
-        
+
         case HMSS = "HH:mm:ss.SSS"
-        
+
         var hasYMDComponents: Bool {
             switch self {
             case .YMD, .YMD_HM, .YMD_HMS, .YMD_HMSS:
@@ -54,19 +36,11 @@ public struct DatabaseDateComponents: Sendable {
             }
         }
     }
-    
-    
+
     public let dateComponents: DateComponents
-    
-    
+
     public let format: Format
-    
-    
-    
-    
-    
-    
-    
+
     public init(_ dateComponents: DateComponents, format: Format) {
         self.format = format
         self.dateComponents = dateComponents
@@ -74,11 +48,6 @@ public struct DatabaseDateComponents: Sendable {
 }
 
 extension DatabaseDateComponents: StatementColumnConvertible {
-    
-    
-    
-    
-    
     @inline(__always)
     @inlinable
     public init?(sqliteStatement: SQLiteStatement, index: CInt) {
@@ -99,7 +68,6 @@ extension DatabaseDateComponents: StatementColumnConvertible {
 }
 
 extension DatabaseDateComponents: DatabaseValueConvertible {
-    
     public var databaseValue: DatabaseValue {
         let dateString: String?
         switch format {
@@ -111,7 +79,7 @@ extension DatabaseDateComponents: DatabaseValueConvertible {
         default:
             dateString = nil
         }
-        
+
         let timeString: String?
         switch format {
         case .YMD_HM, .HM:
@@ -134,31 +102,15 @@ extension DatabaseDateComponents: DatabaseValueConvertible {
         default:
             timeString = nil
         }
-        
+
         return [dateString, timeString].compactMap { $0 }.joined(separator: " ").databaseValue
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> DatabaseDateComponents? {
         guard let string = String.fromDatabaseValue(dbValue) else {
             return nil
         }
-        
+
         return SQLiteDateParser().components(from: string)
     }
 }

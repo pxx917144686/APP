@@ -3,7 +3,6 @@ import XCTest
 @testable import GRDB
 
 class SQLExpressionLiteralTests: GRDBTestCase {
-    
     func testWithArguments() throws {
         try DatabaseQueue().inDatabase { db in
             let expression = Column("foo").collating(.nocase) == "'fooéı👨👨🏿🇫🇷🇨🇮'" && Column("baz") >= 1
@@ -16,7 +15,7 @@ class SQLExpressionLiteralTests: GRDBTestCase {
             XCTAssertEqual(values[1], 1.databaseValue)
         }
     }
-    
+
     func testWithoutArguments() throws {
         try DatabaseQueue().inDatabase { db in
             let expression = Column("foo").collating(.nocase) == "'fooéı👨👨🏿🇫🇷🇨🇮'" && Column("baz") >= 1

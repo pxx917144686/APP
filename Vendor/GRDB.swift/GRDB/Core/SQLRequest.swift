@@ -1,68 +1,15 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public struct SQLRequest<RowDecoder> {
-    
-    
-    
-    
     enum Cache {
-        
         case `public`
-        
-        
+
         case `internal`
     }
-    
-    
+
     public var adapter: (any RowAdapter)?
-    
+
     private(set) var sqlLiteral: SQL
     let cache: Cache?
-    
+
     private init(
         literal sqlLiteral: SQL,
         adapter: (any RowAdapter)?,
@@ -76,23 +23,6 @@ public struct SQLRequest<RowDecoder> {
 }
 
 extension SQLRequest {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public init(
         sql: String,
         arguments: StatementArguments = StatementArguments(),
@@ -105,24 +35,7 @@ extension SQLRequest {
             fromCache: cached ? .public : nil,
             type: RowDecoder.self)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public init(literal sqlLiteral: SQL, adapter: (any RowAdapter)? = nil, cached: Bool = false) {
         self.init(
             literal: sqlLiteral,
@@ -133,20 +46,6 @@ extension SQLRequest {
 }
 
 extension SQLRequest<Row> {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public init(
         sql: String,
         arguments: StatementArguments = StatementArguments(),
@@ -159,24 +58,7 @@ extension SQLRequest<Row> {
             fromCache: cached ? .public : nil,
             type: Row.self)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public init(literal sqlLiteral: SQL, adapter: (any RowAdapter)? = nil, cached: Bool = false) {
         self.init(
             literal: sqlLiteral,
@@ -190,11 +72,11 @@ extension SQLRequest: FetchRequest {
     public var sqlSubquery: SQLSubquery {
         .literal(sqlLiteral)
     }
-    
+
     public func fetchCount(_ db: Database) throws -> Int {
         try SQLRequest<Int>("SELECT COUNT(*) FROM (\(self))").fetchOne(db)!
     }
-    
+
     public func makePreparedRequest(
         _ db: Database,
         forSingleResult singleResult: Bool = false)
@@ -220,16 +102,15 @@ extension SQLRequest: ExpressibleByStringInterpolation {
     public init(unicodeScalarLiteral: String) {
         self.init(sql: unicodeScalarLiteral)
     }
-    
+
     public init(extendedGraphemeClusterLiteral: String) {
         self.init(sql: extendedGraphemeClusterLiteral)
     }
-    
-    
+
     public init(stringLiteral: String) {
         self.init(sql: stringLiteral)
     }
-    
+
     public init(stringInterpolation sqlInterpolation: SQLInterpolation) {
         self.init(literal: SQL(stringInterpolation: sqlInterpolation))
     }

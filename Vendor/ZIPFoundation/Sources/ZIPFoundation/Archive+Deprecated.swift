@@ -1,17 +1,6 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 public extension Archive {
-
     @available(*, deprecated, message: "Please use the throwing initializer.")
     convenience init?(url: URL, accessMode mode: AccessMode, preferredEncoding: String.Encoding? = nil) {
         try? self.init(url: url, accessMode: mode, pathEncoding: preferredEncoding)

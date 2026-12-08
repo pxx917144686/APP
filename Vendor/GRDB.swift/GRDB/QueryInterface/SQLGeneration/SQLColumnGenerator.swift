@@ -1,12 +1,7 @@
 enum SQLColumnGenerator {
     case columnDefinition(ColumnDefinition)
     case columnLiteral(SQL)
-    
-    
-    
-    
-    
-    
+
     func sql(
         _ db: Database,
         tableName: String,
@@ -19,13 +14,13 @@ enum SQLColumnGenerator {
                 db, column: column,
                 tableName: tableName,
                 primaryKeyColumns: primaryKeyColumns)
-            
+
         case let .columnLiteral(sqlLiteral):
             let context = SQLGenerationContext(db, argumentsSink: .literalValues)
             return try sqlLiteral.sql(context)
         }
     }
-    
+
     private func columnSQL(
         _ db: Database,
         column: ColumnDefinition,
@@ -35,11 +30,11 @@ enum SQLColumnGenerator {
     {
         var chunks: [String] = []
         chunks.append(column.name.quotedDatabaseIdentifier)
-        
+
         if let type = column.type {
             chunks.append(type.rawValue)
         }
-        
+
         if let (conflictResolution, autoincrement) = column.primaryKey {
             chunks.append("PRIMARY KEY")
             if let conflictResolution {
@@ -50,7 +45,7 @@ enum SQLColumnGenerator {
                 chunks.append("AUTOINCREMENT")
             }
         }
-        
+
         switch column.notNullConflictResolution {
         case .none:
             break
@@ -60,7 +55,7 @@ enum SQLColumnGenerator {
             chunks.append("NOT NULL ON CONFLICT")
             chunks.append(conflictResolution.rawValue)
         }
-        
+
         switch column.indexing {
         case .none:
             break
@@ -75,46 +70,42 @@ enum SQLColumnGenerator {
         case .index:
             break
         }
-        
+
         for checkConstraint in column.checkConstraints {
             try chunks.append("CHECK (\(checkConstraint.quotedSQL(db)))")
         }
-        
+
         if let defaultExpression = column.defaultExpression {
             try chunks.append("DEFAULT \(defaultExpression.quotedSQL(db))")
         }
-        
+
         if let collationName = column.collationName {
             chunks.append("COLLATE")
             chunks.append(collationName)
         }
-        
+
         for constraint in column.foreignKeyConstraints {
             chunks.append("REFERENCES")
             if let column = constraint.destinationColumn {
-                
                 chunks.append("""
                     \(constraint.destinationTable.quotedDatabaseIdentifier)\
                     (\(column.quotedDatabaseIdentifier))
                     """)
             } else {
-                
                 let pkColumns: [String]
-                
+
                 if constraint.destinationTable.lowercased() == tableName.lowercased() {
-                    
                     let primaryKeyColumns = try primaryKeyColumns() ?? [.rowID]
                     pkColumns = primaryKeyColumns.map(\.name)
                 } else {
                     pkColumns = try db.primaryKey(constraint.destinationTable).columns
                 }
-                
                 chunks.append("""
                     \(constraint.destinationTable.quotedDatabaseIdentifier)\
                     (\(pkColumns.map(\.quotedDatabaseIdentifier).joined(separator: ", ")))
                     """)
             }
-            
+
             if let deleteAction = constraint.deleteAction {
                 chunks.append("ON DELETE")
                 chunks.append(deleteAction.rawValue)
@@ -127,7 +118,7 @@ enum SQLColumnGenerator {
                 chunks.append("DEFERRABLE INITIALLY DEFERRED")
             }
         }
-        
+
         if let constraint = column.generatedColumnConstraint {
             try chunks.append("GENERATED ALWAYS AS (\(constraint.expression.quotedSQL(db)))")
             let qualificationLiteral: String
@@ -139,7 +130,7 @@ enum SQLColumnGenerator {
             }
             chunks.append(qualificationLiteral)
         }
-        
+
         return chunks.joined(separator: " ")
     }
 }

@@ -16,7 +16,7 @@ extension Player: TableRecord, FetchableRecord {
 class ValueObservationRecordTests: GRDBTestCase {
     func testAll() throws {
         let request = SQLRequest<Player>(sql: "SELECT * FROM t ORDER BY id")
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchAll),
             records: [
@@ -39,8 +39,7 @@ class ValueObservationRecordTests: GRDBTestCase {
                 }
                 try db.execute(sql: "DELETE FROM t WHERE id = 1")
         })
-        
-        
+
         try assertValueObservation(
             ValueObservation
                 .trackingConstantRegion { try Row.fetchAll($0, request) }
@@ -66,10 +65,10 @@ class ValueObservationRecordTests: GRDBTestCase {
                 try db.execute(sql: "DELETE FROM t WHERE id = 1")
         })
     }
-    
+
     func testOne() throws {
         let request = SQLRequest<Player>(sql: "SELECT * FROM t ORDER BY id DESC")
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchOne),
             records: [
@@ -94,8 +93,7 @@ class ValueObservationRecordTests: GRDBTestCase {
                 try db.execute(sql: "DELETE FROM t")
                 try db.execute(sql: "INSERT INTO t (id, name) VALUES (3, 'toto')")
         })
-        
-        
+
         try assertValueObservation(
             ValueObservation
                 .trackingConstantRegion { try Row.fetchOne($0, request) }

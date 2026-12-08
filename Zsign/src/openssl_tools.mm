@@ -1,10 +1,3 @@
-
-
-
-
-
-
-
 #include "openssl_tools.hpp"
 #include "common.h"
 
@@ -134,23 +127,23 @@ NSData *p12_certificate_der(NSString *file, NSString *pass) {
 bool p12_password_check(NSString *file, NSString *pass) {
 	const std::string strFile = [file cStringUsingEncoding:NSUTF8StringEncoding];
 	const std::string strPass = [pass cStringUsingEncoding:NSUTF8StringEncoding];
-	
+
 	BIO *bio = BIO_new_file(strFile.c_str(), "rb");
 	if (!bio) {
 		NSLog(@"Failed to open .p12 file");
 		return false;
 	}
-	
+
 	OSSL_PROVIDER_load(NULL, "legacy");
-	
+
 	PKCS12 *p12 = d2i_PKCS12_bio(bio, NULL);
 	BIO_free(bio);
-	
+
 	if (!p12) {
 		NSLog(@"Failed to parse PKCS12");
 		return false;
 	}
-	
+
 	if( PKCS12_verify_mac(p12, NULL, 0) ) {
 		return true;
 	} else if( PKCS12_verify_mac(p12, strPass.c_str(), -1) ) {
@@ -158,24 +151,16 @@ bool p12_password_check(NSString *file, NSString *pass) {
 	} else {
 		return false;
 	}
-	
+
 	PKCS12_free(p12);
 	return false;
 }
-
-
-
-
-
-
-
-
 
 void password_check_fix_WHAT_THE_FUCK(NSString *path) {
 	string strProvisionFile = [path cStringUsingEncoding:NSUTF8StringEncoding];
 	string strProvisionData;
 	ZFile::ReadFile(strProvisionFile.c_str(), strProvisionData);
-	
+
 	BIO *in = BIO_new(BIO_s_mem());
 	OPENSSL_assert((size_t)BIO_write(in, strProvisionData.data(), (int)strProvisionData.size()) == strProvisionData.size());
 	d2i_CMS_bio(in, NULL);
@@ -185,17 +170,17 @@ void password_check_fix_WHAT_THE_FUCK_free(NSString *path) {
 	string strProvisionFile = [path cStringUsingEncoding:NSUTF8StringEncoding];
 	string strProvisionData;
 	ZFile::ReadFile(strProvisionFile.c_str(), strProvisionData);
-	
+
 	BIO *in = BIO_new(BIO_s_mem());
 	if (!in) return;
-	
+
 	if ((size_t)BIO_write(in, strProvisionData.data(), (int)strProvisionData.size()) != strProvisionData.size()) {
 		BIO_free(in);
 		return;
 	}
-	
+
 	CMS_ContentInfo *cms = d2i_CMS_bio(in, NULL);
 	if (cms) CMS_ContentInfo_free(cms);
-	
+
 	BIO_free(in);
 }

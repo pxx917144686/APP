@@ -1,10 +1,9 @@
 import XCTest
 import GRDB
 
-
 class StatementPreparationPerformanceTests: XCTestCase {
     let iterationCount = 10_000
-    
+
     func testStatementPreparationPerformance_wide() throws {
         let dbQueue = try makeTestDatabase()
         dbQueue.inDatabase { db in
@@ -15,7 +14,7 @@ class StatementPreparationPerformanceTests: XCTestCase {
             }
         }
     }
-    
+
     func testStatementPreparationPerformance_join() throws {
         let dbQueue = try makeTestDatabase()
         dbQueue.inDatabase { db in
@@ -31,7 +30,7 @@ class StatementPreparationPerformanceTests: XCTestCase {
             }
         }
     }
-    
+
     func testStatementPreparationPerformance_narrow() throws {
         let dbQueue = try makeTestDatabase()
         dbQueue.inDatabase { db in
@@ -42,7 +41,7 @@ class StatementPreparationPerformanceTests: XCTestCase {
             }
         }
     }
-    
+
     private func makeTestDatabase() throws -> DatabaseQueue {
         let dbQueue = try DatabaseQueue()
         try dbQueue.write { db in
@@ -61,14 +60,14 @@ class StatementPreparationPerformanceTests: XCTestCase {
                 columns: ["id INTEGER PRIMARY KEY", "bookId INTEGER"]
                 + integerColumns(count: 38)))
         }
-        
+
         return dbQueue
     }
-    
+
     private func createTableSQL(table: String, columns: [String]) -> String {
         "CREATE TABLE \(table) (\(columns.joined(separator: ", ")))"
     }
-    
+
     private func integerColumns(count: Int) -> [String] {
         (1...count).map { "column\($0) INTEGER" }
     }

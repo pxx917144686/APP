@@ -1,23 +1,8 @@
-
-
-
-
-
-
-
-
 public func abs(_ value: some SQLSpecificExpressible) -> SQLExpression {
     .function("ABS", [value.sqlExpression])
 }
 
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-
-
-
-
-
-
-
 
 public func average(
     _ value: some SQLSpecificExpressible,
@@ -26,13 +11,6 @@ public func average(
     .aggregateFunction("AVG", [value.sqlExpression], filter: filter?.sqlExpression)
 }
 #else
-
-
-
-
-
-
-
 
 @available(iOS 14, macOS 10.16, tvOS 14, *) 
 public func average(
@@ -44,49 +22,16 @@ public func average(
         filter: filter.sqlExpression)
 }
 
-
-
-
-
-
-
-
-
 public func average(_ value: some SQLSpecificExpressible) -> SQLExpression {
     .aggregateFunction("AVG", [value.sqlExpression])
 }
 #endif
 
-
-
-
-
-
-
-
-
-
-
 public func cast(_ expression: some SQLSpecificExpressible, as storageClass: Database.StorageClass) -> SQLExpression {
     .cast(expression.sqlExpression, as: storageClass)
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 public func coalesce(_ values: some Collection<any SQLSpecificExpressible>) -> SQLExpression {
-    
-    
     guard let value = values.first else {
         return .null
     }
@@ -97,63 +42,23 @@ public func coalesce(_ values: some Collection<any SQLSpecificExpressible>) -> S
     }
 }
 
-
-
-
-
-
-
-
-
 public func count(_ counted: some SQLSpecificExpressible) -> SQLExpression {
     .count(counted.sqlExpression)
 }
-
-
-
-
-
-
-
-
 
 public func count(distinct value: some SQLSpecificExpressible) -> SQLExpression {
     .countDistinct(value.sqlExpression)
 }
 
 extension SQLSpecificExpressible {
-    
-    
-    
-    
-    
-    
-    
-    
     public static func ?? (lhs: Self, rhs: some SQLExpressible) -> SQLExpression {
         .function("IFNULL", [lhs.sqlExpression, rhs.sqlExpression])
     }
 }
 
-
-
-
-
-
-
-
-
 public func length(_ value: some SQLSpecificExpressible) -> SQLExpression {
     .function("LENGTH", [value.sqlExpression])
 }
-
-
-
-
-
-
-
-
 
 public func max(
     _ value1: any SQLSpecificExpressible,
@@ -165,13 +70,6 @@ public func max(
 
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
 
-
-
-
-
-
-
-
 public func max(
     _ value: some SQLSpecificExpressible,
     filter: (any SQLSpecificExpressible)? = nil)
@@ -179,13 +77,6 @@ public func max(
     .aggregateFunction("MAX", [value.sqlExpression], filter: filter?.sqlExpression)
 }
 #else
-
-
-
-
-
-
-
 
 @available(iOS 14, macOS 10.16, tvOS 14, *) 
 public func max(
@@ -195,26 +86,10 @@ public func max(
     .aggregateFunction("MAX", [value.sqlExpression], filter: filter.sqlExpression)
 }
 
-
-
-
-
-
-
-
-
 public func max(_ value: some SQLSpecificExpressible) -> SQLExpression {
     .aggregateFunction("MAX", [value.sqlExpression])
 }
 #endif
-
-
-
-
-
-
-
-
 
 public func min(
     _ value1: any SQLSpecificExpressible,
@@ -226,13 +101,6 @@ public func min(
 
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
 
-
-
-
-
-
-
-
 public func min(
     _ value: some SQLSpecificExpressible,
     filter: (any SQLSpecificExpressible)? = nil) 
@@ -240,13 +108,6 @@ public func min(
     .aggregateFunction("MIN", [value.sqlExpression], filter: filter?.sqlExpression)
 }
 #else
-
-
-
-
-
-
-
 
 @available(iOS 14, macOS 10.16, tvOS 14, *) 
 public func min(
@@ -256,31 +117,12 @@ public func min(
     .aggregateFunction("MIN", [value.sqlExpression], filter: filter.sqlExpression)
 }
 
-
-
-
-
-
-
-
-
 public func min(_ value: some SQLSpecificExpressible) -> SQLExpression {
     .aggregateFunction("MIN", [value.sqlExpression])
 }
 #endif
 
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-
-
-
-
-
-
-
-
-
-
-
 
 public func sum(
     _ value: some SQLSpecificExpressible,
@@ -295,17 +137,6 @@ public func sum(
 }
 #else
 
-
-
-
-
-
-
-
-
-
-
-
 @available(iOS 14, macOS 10.16, tvOS 14, *) 
 public func sum(
     _ value: some SQLSpecificExpressible,
@@ -315,18 +146,6 @@ public func sum(
         "SUM", [value.sqlExpression],
         filter: filter.sqlExpression)
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 public func sum(_ value: some SQLSpecificExpressible) -> SQLExpression {
     .aggregateFunction("SUM", [value.sqlExpression])
@@ -335,17 +154,6 @@ public func sum(_ value: some SQLSpecificExpressible) -> SQLExpression {
 
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
 
-
-
-
-
-
-
-
-
-
-
-
 public func total(
     _ value: some SQLSpecificExpressible,
     orderBy ordering: (any SQLOrderingTerm)? = nil,
@@ -359,17 +167,6 @@ public func total(
 }
 #else
 
-
-
-
-
-
-
-
-
-
-
-
 @available(iOS 14, macOS 10.16, tvOS 14, *) 
 public func total(
     _ value: some SQLSpecificExpressible,
@@ -380,150 +177,70 @@ public func total(
         filter: filter.sqlExpression)
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 public func total(_ value: some SQLSpecificExpressible) -> SQLExpression {
     .aggregateFunction("TOTAL", [value.sqlExpression])
 }
 #endif
 
-
-
 extension SQLSpecificExpressible {
-    
-    
-    
-    
-    
-    
-    
-    
     public var capitalized: SQLExpression {
         DatabaseFunction.capitalize(sqlExpression)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public var lowercased: SQLExpression {
         DatabaseFunction.lowercase(sqlExpression)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public var uppercased: SQLExpression {
         DatabaseFunction.uppercase(sqlExpression)
     }
 }
 
 extension SQLSpecificExpressible {
-    
-    
-    
-    
-    
-    
-    
-    
     public var localizedCapitalized: SQLExpression {
         DatabaseFunction.localizedCapitalize(sqlExpression)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public var localizedLowercased: SQLExpression {
         DatabaseFunction.localizedLowercase(sqlExpression)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public var localizedUppercased: SQLExpression {
         DatabaseFunction.localizedUppercase(sqlExpression)
     }
 }
 
-
-
-
-
-
 public enum SQLDateModifier: SQLSpecificExpressible, Sendable {
-    
     case second(Double)
-    
-    
+
     case minute(Int)
-    
-    
+
     case hour(Int)
-    
-    
+
     case day(Int)
-    
-    
+
     case month(Int)
-    
-    
+
     case year(Int)
-    
-    
+
     case startOfDay
-    
-    
+
     case startOfMonth
-    
-    
+
     case startOfYear
-    
-    
+
     case weekday(Int)
-    
-    
+
     case unixEpoch
-    
-    
+
     case localTime
-    
-    
+
     case utc
-    
+
     public var sqlExpression: SQLExpression {
         rawValue.sqlExpression
     }
-    
+
     var rawValue: String {
         switch self {
         case let .day(value):
@@ -556,37 +273,9 @@ public enum SQLDateModifier: SQLSpecificExpressible, Sendable {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 public func julianDay(_ value: some SQLSpecificExpressible, _ modifiers: SQLDateModifier...) -> SQLExpression {
     .function("JULIANDAY", [value.sqlExpression] + modifiers.map(\.sqlExpression))
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 public func dateTime(_ value: some SQLSpecificExpressible, _ modifiers: SQLDateModifier...) -> SQLExpression {
     .function("DATETIME", [value.sqlExpression] + modifiers.map(\.sqlExpression))

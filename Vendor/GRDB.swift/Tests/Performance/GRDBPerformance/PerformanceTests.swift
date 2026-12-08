@@ -3,10 +3,7 @@ import SQLite
 import RealmSwift
 #endif
 
-
 #if GRDB_COMPARE
-
-
 
 let itemTable = Table("item")
 let i0Column = SQLite.Expression<Int>("i0")
@@ -19,9 +16,6 @@ let i6Column = SQLite.Expression<Int>("i6")
 let i7Column = SQLite.Expression<Int>("i7")
 let i8Column = SQLite.Expression<Int>("i8")
 let i9Column = SQLite.Expression<Int>("i9")
-
-
-
 
 class RealmItem: RealmSwift.Object {
     @objc dynamic var i0: Int = 0

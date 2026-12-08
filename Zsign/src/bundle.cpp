@@ -97,7 +97,7 @@ bool ZBundle::GetSignFolderInfo(const string& strFolder, jvalue& jvNode, bool bG
 bool ZBundle::GetObjectsToSign(const string& strFolder, jvalue& jvInfo)
 {
 	vector<string> allBundles;
-	
+
 	std::function<void(const string&)> findAllBundles = [&](const string& currentPath) {
 		ZFile::EnumFolder(currentPath.c_str(), false, NULL, [&](bool bFolder, const string& strPath) {
 			if (bFolder) {
@@ -114,30 +114,30 @@ bool ZBundle::GetObjectsToSign(const string& strFolder, jvalue& jvInfo)
 			return false;
 		});
 	};
-	
+
 	findAllBundles(strFolder);
-	
+
 	sort(allBundles.begin(), allBundles.end(), [](const string& a, const string& b) {
 		size_t depthA = count(a.begin(), a.end(), '/');
 		size_t depthB = count(b.begin(), b.end(), '/');
-		
+
 		return depthA > depthB;
 	});
-	
+
 	for (const string& bundlePath : allBundles) {
 		jvalue jvNode;
 		if (GetSignFolderInfo(bundlePath, jvNode)) {
 			jvInfo["folders"].push_back(jvNode);
 		}
 	}
-	
+
 	ZFile::EnumFolder(strFolder.c_str(), true, NULL, [&](bool bFolder, const string& strPath) {
 		if (!bFolder && ZFile::IsPathSuffix(strPath, ".dylib")) {
 			jvInfo["files"].push_back(strPath.substr(m_strAppFolder.size() + 1));
 		}
 		return false;
 	});
-	
+
 	return true;
 }
 
@@ -164,7 +164,7 @@ bool ZBundle::GenerateCodeResources(const string& strFolder, jvalue& jvCodeRes)
 
 	setFiles.erase("_CodeSignature/CodeResources");
 	setFiles.erase(strBundleExe);
-	
+
 	jvCodeRes.clear();
 	jvCodeRes["files"] = jvalue(jvalue::E_OBJECT);
 	jvCodeRes["files2"] = jvalue(jvalue::E_OBJECT);
@@ -268,7 +268,7 @@ void ZBundle::GetNodeChangedFiles(jvalue& jvNode, bool excludeProvisioning)
 	for (size_t i = 0; i < arrChangedFiles.size(); i++) {
 		jvNode["changed"].push_back(arrChangedFiles[i]);
 	}
-	
+
 	if (excludeProvisioning) {
 		if ("/" == jvNode["path"]) { 
 			jvNode["changed"].push_back("embedded.mobileprovision");
@@ -306,7 +306,7 @@ bool ZBundle::SignNode(jvalue& jvNode)
 			}
 		}
 	}
-	
+
 	if (jvNode.has("folders")) {
 		for (size_t i = 0; i < jvNode["folders"].size(); i++) {
 			if (!SignNode(jvNode["folders"][i])) {
@@ -487,7 +487,6 @@ bool ZBundle::ModifyBundleInfo(const string& strBundleId, const string& strBundl
 	}
 
 	if (!strDisplayName.empty()) {
-
 		string strNewDisplayName = strDisplayName;
 
 #ifdef _WIN32

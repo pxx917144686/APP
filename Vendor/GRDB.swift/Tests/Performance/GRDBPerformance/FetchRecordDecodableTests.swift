@@ -3,9 +3,7 @@ import GRDB
 
 private let expectedRowCount = 200_000
 
-
 class FetchRecordDecodableTests: XCTestCase {
-
     func testGRDB() throws {
         struct Item: Decodable, FetchableRecord, TableRecord {
             var i0: Int
@@ -19,11 +17,11 @@ class FetchRecordDecodableTests: XCTestCase {
             var i8: Int
             var i9: Int
         }
-        
+
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         let dbQueue = try DatabaseQueue(path: url.path)
-        
+
         measure {
             let items = try! dbQueue.inDatabase { db in
                 try Item.fetchAll(db)

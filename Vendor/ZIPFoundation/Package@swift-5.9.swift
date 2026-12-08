@@ -1,17 +1,9 @@
 // swift-tools-version:5.9
 
-
-
-
 import PackageDescription
 
 let zlibPlatforms: [Platform] = [.linux, .android, .windows]
 let unixZlibPlatforms: [Platform] = [.linux, .android]
-
-
-
-
-
 
 #if canImport(Darwin)
 let czlib: Target = .systemLibrary(name: "CZLib")

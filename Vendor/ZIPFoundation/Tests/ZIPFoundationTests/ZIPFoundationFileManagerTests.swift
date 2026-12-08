@@ -1,18 +1,7 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     func testZipItem() throws {
         let fileManager = FileManager()
         let assetURL = self.resourceURL(for: #function, pathExtension: "png")
@@ -54,7 +43,6 @@ extension ZIPFoundationTests {
     }
 
     func testZipItemErrorConditions() {
-        
 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
         let fileManager = FileManager()
         let nonExistingURL1 = URL(fileURLWithPath: "/nothing")
@@ -106,7 +94,6 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipItemToRelativeDestination() throws {
-        
         let fileManager = FileManager()
         let archive = self.archive(for: "testUnzipItem", mode: .read)
         let baseURL = self.createDirectory(for: #function)
@@ -175,7 +162,7 @@ extension ZIPFoundationTests {
         let linkURL = linkArchiveURL.deletingLastPathComponent()
         let linkTarget = linkURL.path
         let linkArchive = try XCTUnwrap(try? Archive(url: linkArchiveURL, accessMode: .create))
-        
+
         try linkArchive.addEntry(with: "link", type: .symlink, uncompressedSize: Int64(4),
                                  provider: { (_, _) -> Data in
             return Data(linkTarget.utf8)
@@ -188,8 +175,6 @@ extension ZIPFoundationTests {
         try fileManager.unzipItem(at: linkArchiveURL, to: destinationURL, symlinksValidWithin: URL.rootFS)
         XCTAssert(fileManager.itemExists(at: destinationURL.appendingPathComponent("link")))
 
-        
-        
         let unresolvableArchive = self.archive(for: #function, mode: .create)
         try unresolvableArchive.addEntry(with: "unresolvable", type: .symlink, uncompressedSize: Int64(17),
                                          provider: { (_, _) -> Data in
@@ -204,11 +189,7 @@ extension ZIPFoundationTests {
         XCTAssertEqual(try? fileManager.destinationOfSymbolicLink(atPath: unresolvableURL.path), "missing/../target")
     }
 
-    
-    
-    
     func testUnzipEntryThroughSymlinkToTildeDirectory() throws {
-        
         let fileManager = FileManager()
         let destinationURL = self.createDirectory(for: #function)
         let tildeURL = destinationURL.appendingPathComponent("~")
@@ -242,8 +223,7 @@ extension ZIPFoundationTests {
 
     func testConsistentBehaviorWithSystemZIPUtilities() {
 #if os(macOS)
-        
-        
+
         let testBundleURL = URL(fileURLWithPath: "/System/Library/Frameworks/Foundation.framework/", isDirectory: true)
         let fileManager = FileManager()
         let builtInZIPURL = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -276,11 +256,8 @@ extension ZIPFoundationTests {
     }
 }
 
-
-
 #if os(macOS)
 private struct ZIPInfo: Hashable {
-
     enum Mode {
         case directoryIteration
         case shellParsing
@@ -297,12 +274,6 @@ private struct ZIPInfo: Hashable {
     }
 
     init(logLine: String) {
-        
-        
-        
-        
-        
-        
         let fields = logLine
             .split(separator: " ", maxSplits: 8, omittingEmptySubsequences: true)
             .map { String($0) }
@@ -316,7 +287,6 @@ private struct ZIPInfo: Hashable {
     }
 
     static func makeZIPInfos(forArchiveAtURL url: URL, mode: Mode) -> [ZIPInfo] {
-
         func directoryZIPInfos(forArchiveAtURL url: URL) -> [ZIPInfo] {
             let fileManager = FileManager()
             let tempDirectoryURL = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -369,11 +339,10 @@ private struct ZIPInfo: Hashable {
 }
 
 extension ZIPInfo: Equatable {
-
     static func == (lhs: Self, rhs: Self) -> Bool {
         let hasSamePath = lhs.path == rhs.path
         let hasSameSize = lhs.size == rhs.size
-        
+
         let startDate = lhs.modificationDate.addingTimeInterval(-2)
         let endDate = lhs.modificationDate.addingTimeInterval(+2)
         let dateRange = startDate...endDate
@@ -385,7 +354,6 @@ extension ZIPInfo: Equatable {
 }
 
 private extension URL {
-
     static func makeRelativePath(fromPath path: String, relativeToPath basePath: String, isDirectory: Bool) -> String {
         let prefixRange = path.startIndex..<path.index(path.startIndex, offsetBy: 1)
         return URL(fileURLWithPath: path, isDirectory: isDirectory)

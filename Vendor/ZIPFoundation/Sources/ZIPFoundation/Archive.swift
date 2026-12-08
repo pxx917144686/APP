@@ -1,18 +1,7 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 #if canImport(Android)
 import Android
 #endif
-
 
 public let defaultReadChunkSize = Int(16*1024)
 
@@ -33,91 +22,57 @@ let dataDescriptorStructSignature = 0x08074b50
 let centralDirectoryStructSignature = 0x02014b50
 let memoryURLScheme = "memory"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public final class Archive: Sequence {
-
     typealias LocalFileHeader = Entry.LocalFileHeader
     typealias DataDescriptor = Entry.DefaultDataDescriptor
     typealias ZIP64DataDescriptor = Entry.ZIP64DataDescriptor
     typealias CentralDirectoryStructure = Entry.CentralDirectoryStructure
 
-    
     public enum ArchiveError: Error {
-        
         case unreadableArchive
-        
+
         case unwritableArchive
-        
+
         case invalidEntryPath
-        
+
         case invalidCompressionMethod
-        
+
         case invalidCRC32
-        
+
         case cancelledOperation
-        
+
         case invalidBufferSize
-        
+
         case invalidEntrySize
-        
+
         case invalidLocalHeaderDataOffset
-        
+
         case invalidLocalHeaderSize
-        
+
         case invalidCentralDirectoryOffset
-        
+
         case invalidCentralDirectorySize
-        
+
         case invalidCentralDirectoryEntryCount
-        
+
         case missingEndOfCentralDirectoryRecord
-        
+
         case uncontainedSymlink
     }
 
-    
     public enum AccessMode: UInt {
-        
         case create
-        
+
         case read
-        
+
         case update
 
-        
         var isWritable: Bool { self != .read }
     }
 
-    
     enum Version: UInt16 {
-        
         case v20 = 20
-        
+
         case v45 = 45
     }
 
@@ -138,9 +93,8 @@ public final class Archive: Sequence {
         static let size = 22
     }
 
-    
     public let url: URL
-    
+
     public let accessMode: AccessMode
     var archiveFile: FILEPointer {
         willSet {
@@ -164,22 +118,6 @@ public final class Archive: Sequence {
         ?? UInt64(endOfCentralDirectoryRecord.offsetToStartOfCentralDirectory)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public init(url: URL, accessMode mode: AccessMode, pathEncoding: String.Encoding? = nil) throws {
         self.url = url
         self.accessMode = mode
@@ -194,20 +132,6 @@ public final class Archive: Sequence {
     #if swift(>=5.0) && (os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS) || os(Linux))
     var memoryFile: MemoryFile?
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public init(data: Data = Data(), accessMode mode: AccessMode, pathEncoding: String.Encoding? = nil) throws {
         let url = URL(string: "\(memoryURLScheme)://")!
         self.url = url
@@ -242,19 +166,15 @@ public final class Archive: Sequence {
             var zip64DataDescriptor: ZIP64DataDescriptor?
             if centralDirStruct.usesDataDescriptor {
                 let additionalSize = UInt64(localFileHeader.fileNameLength) + UInt64(localFileHeader.extraFieldLength)
-                
+
                 let dataSize = centralDirStruct.effectiveCompressedSize
                 let dataPosition = offset + UInt64(LocalFileHeader.size) + additionalSize
-                
+
                 let (position, didOverflow) = dataPosition.addingReportingOverflow(dataSize)
                 let descriptorPosition = didOverflow ? .max : position
                 if centralDirStruct.isZIP64 {
                     zip64DataDescriptor = Data.readStruct(from: self.archiveFile, at: descriptorPosition)
-                    
-                    
-                    
-                    
-                    
+
                     if zip64DataDescriptor?.matchesSizes(of: centralDirStruct) != true,
                        let descriptor: DataDescriptor = Data.readStruct(from: self.archiveFile,
                                                                          at: descriptorPosition),
@@ -278,16 +198,6 @@ public final class Archive: Sequence {
         }
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public subscript(path: String) -> Entry? {
         if let encoding = self.pathEncoding {
             return self.first { $0.path(using: encoding) == path }
@@ -297,7 +207,6 @@ public final class Archive: Sequence {
 }
 
 extension Archive.EndOfCentralDirectoryRecord {
-
     var data: Data {
         var endOfCDSignature = self.endOfCentralDirectorySignature
         var numberOfDisk = self.numberOfDisk

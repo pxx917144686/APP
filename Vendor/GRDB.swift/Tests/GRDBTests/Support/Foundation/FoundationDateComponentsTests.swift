@@ -2,7 +2,6 @@ import XCTest
 import GRDB
 
 class FoundationDateComponentsTests : GRDBTestCase {
-    
     override func setup(_ dbWriter: some DatabaseWriter) throws {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("createDates") { db in
@@ -14,11 +13,11 @@ class FoundationDateComponentsTests : GRDBTestCase {
         }
         try migrator.migrate(dbWriter)
     }
-    
+
     func testDatabaseDateComponentsFormatHM() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             var dateComponents = DateComponents()
             dateComponents.year = 1973
             dateComponents.month = 9
@@ -28,10 +27,10 @@ class FoundationDateComponentsTests : GRDBTestCase {
             dateComponents.second = 12
             dateComponents.nanosecond = 123_456_789
             try db.execute(sql: "INSERT INTO dates (creationDate) VALUES (?)", arguments: [DatabaseDateComponents(dateComponents, format: .HM)])
-            
+
             let string = try String.fetchOne(db, sql: "SELECT creationDate from dates")!
             XCTAssertEqual(string, "10:11")
-            
+
             let databaseDateComponents = try DatabaseDateComponents.fetchOne(db, sql: "SELECT creationDate FROM dates")!
             XCTAssertEqual(databaseDateComponents.format, DatabaseDateComponents.Format.HM)
             XCTAssertTrue(databaseDateComponents.dateComponents.year == nil)
@@ -47,7 +46,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
     func testDatabaseDateComponentsFormatHMS() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             var dateComponents = DateComponents()
             dateComponents.year = 1973
             dateComponents.month = 9
@@ -57,10 +56,10 @@ class FoundationDateComponentsTests : GRDBTestCase {
             dateComponents.second = 12
             dateComponents.nanosecond = 123_456_789
             try db.execute(sql: "INSERT INTO dates (creationDate) VALUES (?)", arguments: [DatabaseDateComponents(dateComponents, format: .HMS)])
-            
+
             let string = try String.fetchOne(db, sql: "SELECT creationDate from dates")!
             XCTAssertEqual(string, "10:11:12")
-            
+
             let databaseDateComponents = try DatabaseDateComponents.fetchOne(db, sql: "SELECT creationDate FROM dates")!
             XCTAssertEqual(databaseDateComponents.format, DatabaseDateComponents.Format.HMS)
             XCTAssertTrue(databaseDateComponents.dateComponents.year == nil)
@@ -76,7 +75,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
     func testDatabaseDateComponentsFormatHMSS() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             var dateComponents = DateComponents()
             dateComponents.year = 1973
             dateComponents.month = 9
@@ -86,10 +85,10 @@ class FoundationDateComponentsTests : GRDBTestCase {
             dateComponents.second = 12
             dateComponents.nanosecond = 123_456_789
             try db.execute(sql: "INSERT INTO dates (creationDate) VALUES (?)", arguments: [DatabaseDateComponents(dateComponents, format: .HMSS)])
-            
+
             let string = try String.fetchOne(db, sql: "SELECT creationDate from dates")!
             XCTAssertEqual(string, "10:11:12.123")
-            
+
             let databaseDateComponents = try DatabaseDateComponents.fetchOne(db, sql: "SELECT creationDate FROM dates")!
             XCTAssertEqual(databaseDateComponents.format, DatabaseDateComponents.Format.HMSS)
             XCTAssertTrue(databaseDateComponents.dateComponents.year == nil)
@@ -105,7 +104,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
     func testDatabaseDateComponentsFormatYMD() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             var dateComponents = DateComponents()
             dateComponents.year = 1973
             dateComponents.month = 9
@@ -115,10 +114,10 @@ class FoundationDateComponentsTests : GRDBTestCase {
             dateComponents.second = 12
             dateComponents.nanosecond = 123_456_789
             try db.execute(sql: "INSERT INTO dates (creationDate) VALUES (?)", arguments: [DatabaseDateComponents(dateComponents, format: .YMD)])
-            
+
             let string = try String.fetchOne(db, sql: "SELECT creationDate from dates")!
             XCTAssertEqual(string, "1973-09-18")
-            
+
             let databaseDateComponents = try DatabaseDateComponents.fetchOne(db, sql: "SELECT creationDate FROM dates")!
             XCTAssertEqual(databaseDateComponents.format, DatabaseDateComponents.Format.YMD)
             XCTAssertEqual(databaseDateComponents.dateComponents.year, dateComponents.year)
@@ -134,7 +133,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
     func testDatabaseDateComponentsFormatYMD_HM() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             var dateComponents = DateComponents()
             dateComponents.year = 1973
             dateComponents.month = 9
@@ -144,10 +143,10 @@ class FoundationDateComponentsTests : GRDBTestCase {
             dateComponents.second = 12
             dateComponents.nanosecond = 123_456_789
             try db.execute(sql: "INSERT INTO dates (creationDate) VALUES (?)", arguments: [DatabaseDateComponents(dateComponents, format: .YMD_HM)])
-            
+
             let string = try String.fetchOne(db, sql: "SELECT creationDate from dates")!
             XCTAssertEqual(string, "1973-09-18 10:11")
-            
+
             let databaseDateComponents = try DatabaseDateComponents.fetchOne(db, sql: "SELECT creationDate FROM dates")!
             XCTAssertEqual(databaseDateComponents.format, DatabaseDateComponents.Format.YMD_HM)
             XCTAssertEqual(databaseDateComponents.dateComponents.year, dateComponents.year)
@@ -163,7 +162,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
     func testDatabaseDateComponentsFormatYMD_HMS() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             var dateComponents = DateComponents()
             dateComponents.year = 1973
             dateComponents.month = 9
@@ -173,10 +172,10 @@ class FoundationDateComponentsTests : GRDBTestCase {
             dateComponents.second = 12
             dateComponents.nanosecond = 123_456_789
             try db.execute(sql: "INSERT INTO dates (creationDate) VALUES (?)", arguments: [DatabaseDateComponents(dateComponents, format: .YMD_HMS)])
-            
+
             let string = try String.fetchOne(db, sql: "SELECT creationDate from dates")!
             XCTAssertEqual(string, "1973-09-18 10:11:12")
-            
+
             let databaseDateComponents = try DatabaseDateComponents.fetchOne(db, sql: "SELECT creationDate FROM dates")!
             XCTAssertEqual(databaseDateComponents.format, DatabaseDateComponents.Format.YMD_HMS)
             XCTAssertEqual(databaseDateComponents.dateComponents.year, dateComponents.year)
@@ -192,7 +191,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
     func testDatabaseDateComponentsFormatYMD_HMSS() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             var dateComponents = DateComponents()
             dateComponents.year = 1973
             dateComponents.month = 9
@@ -202,10 +201,10 @@ class FoundationDateComponentsTests : GRDBTestCase {
             dateComponents.second = 12
             dateComponents.nanosecond = 123_456_789
             try db.execute(sql: "INSERT INTO dates (creationDate) VALUES (?)", arguments: [DatabaseDateComponents(dateComponents, format: .YMD_HMSS)])
-            
+
             let string = try String.fetchOne(db, sql: "SELECT creationDate from dates")!
             XCTAssertEqual(string, "1973-09-18 10:11:12.123")
-            
+
             let databaseDateComponents = try DatabaseDateComponents.fetchOne(db, sql: "SELECT creationDate FROM dates")!
             XCTAssertEqual(databaseDateComponents.format, DatabaseDateComponents.Format.YMD_HMSS)
             XCTAssertEqual(databaseDateComponents.dateComponents.year, dateComponents.year)
@@ -221,13 +220,13 @@ class FoundationDateComponentsTests : GRDBTestCase {
     func testUndefinedDatabaseDateComponentsFormatYMD_HMSS() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             let dateComponents = DateComponents()
             try db.execute(sql: "INSERT INTO dates (creationDate) VALUES (?)", arguments: [DatabaseDateComponents(dateComponents, format: .YMD_HMSS)])
-            
+
             let string = try String.fetchOne(db, sql: "SELECT creationDate from dates")!
             XCTAssertEqual(string, "0000-01-01 00:00:00.000")
-            
+
             let databaseDateComponents = try DatabaseDateComponents.fetchOne(db, sql: "SELECT creationDate FROM dates")!
             XCTAssertEqual(databaseDateComponents.format, DatabaseDateComponents.Format.YMD_HMSS)
             XCTAssertEqual(databaseDateComponents.dateComponents.year, 0)
@@ -243,7 +242,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
     func testDatabaseDateComponentsFormatIso8601YMD_HM() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             var dateComponents = DateComponents()
             dateComponents.year = 1973
             dateComponents.month = 9
@@ -253,7 +252,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
             dateComponents.second = 12
             dateComponents.nanosecond = 123_456_789
             try db.execute(sql: "INSERT INTO dates (creationDate) VALUES (?)", arguments: ["1973-09-18T10:11"])
-            
+
             let databaseDateComponents = try DatabaseDateComponents.fetchOne(db, sql: "SELECT creationDate FROM dates")!
             XCTAssertEqual(databaseDateComponents.format, DatabaseDateComponents.Format.YMD_HM)
             XCTAssertEqual(databaseDateComponents.dateComponents.year, dateComponents.year)
@@ -269,7 +268,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
     func testDatabaseDateComponentsFormatIso8601YMD_HMS() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             var dateComponents = DateComponents()
             dateComponents.year = 1973
             dateComponents.month = 9
@@ -279,7 +278,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
             dateComponents.second = 12
             dateComponents.nanosecond = 123_456_789
             try db.execute(sql: "INSERT INTO dates (creationDate) VALUES (?)", arguments: ["1973-09-18T10:11:12"])
-            
+
             let databaseDateComponents = try DatabaseDateComponents.fetchOne(db, sql: "SELECT creationDate FROM dates")!
             XCTAssertEqual(databaseDateComponents.format, DatabaseDateComponents.Format.YMD_HMS)
             XCTAssertEqual(databaseDateComponents.dateComponents.year, dateComponents.year)
@@ -295,7 +294,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
     func testDatabaseDateComponentsFormatIso8601YMD_HMSS() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            
+
             var dateComponents = DateComponents()
             dateComponents.year = 1973
             dateComponents.month = 9
@@ -305,7 +304,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
             dateComponents.second = 12
             dateComponents.nanosecond = 123_456_789
             try db.execute(sql: "INSERT INTO dates (creationDate) VALUES (?)", arguments: ["1973-09-18T10:11:12.123"])
-            
+
             let databaseDateComponents = try DatabaseDateComponents.fetchOne(db, sql: "SELECT creationDate FROM dates")!
             XCTAssertEqual(databaseDateComponents.format, DatabaseDateComponents.Format.YMD_HMSS)
             XCTAssertEqual(databaseDateComponents.dateComponents.year, dateComponents.year)
@@ -342,7 +341,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
                     sql: "INSERT INTO dates (id, creationDate) VALUES (?,?)",
                     arguments: [3, DatabaseDateComponents(dateComponents, format: .YMD_HMS)])
             }
-            
+
             let ids = try Int.fetchAll(db, sql: "SELECT id FROM dates ORDER BY creationDate")
             XCTAssertEqual(ids, [1,2,3])
         }
@@ -351,7 +350,6 @@ class FoundationDateComponentsTests : GRDBTestCase {
     func testDatabaseDateComponentsParsing() {
         func assertParse(_ string: String, _ dateComponent: DatabaseDateComponents, file: StaticString = #file, line: UInt = #line) {
             do {
-                
                 guard let parsed = DatabaseDateComponents.fromDatabaseValue(string.databaseValue) else {
                     XCTFail("Could not parse \(String(reflecting: string))", file: file, line: line)
                     return
@@ -360,7 +358,6 @@ class FoundationDateComponentsTests : GRDBTestCase {
                 XCTAssertEqual(parsed.dateComponents, dateComponent.dateComponents, file: file, line: line)
             }
             do {
-                
                 guard let parsed = try? DatabaseQueue().inDatabase({
                     try DatabaseDateComponents.fetchOne($0, sql: "SELECT ?", arguments: [string])
                 }) else {
@@ -371,7 +368,7 @@ class FoundationDateComponentsTests : GRDBTestCase {
                 XCTAssertEqual(parsed.dateComponents, dateComponent.dateComponents, file: file, line: line)
             }
         }
-        
+
         assertParse(
             "0000-01-01",
             DatabaseDateComponents(
@@ -695,14 +692,13 @@ class FoundationDateComponentsTests : GRDBTestCase {
                     year: nil, month: nil, day: nil, hour: 23, minute: 59, second: 59, nanosecond: 999_000_000),
                 format: .HMSS))
     }
-    
+
     func testDatabaseDateComponentsFromUnparsableString() {
         let databaseDateComponents = DatabaseDateComponents.fromDatabaseValue("foo".databaseValue)
         XCTAssertTrue(databaseDateComponents == nil)
     }
 
     func testJSONEncodingOfDatabaseDateComponents() throws {
-        
         struct Record: Encodable {
             var date: DatabaseDateComponents
         }
@@ -715,7 +711,6 @@ class FoundationDateComponentsTests : GRDBTestCase {
     }
 
     func testJSONDecodingOfDatabaseDateComponents() throws {
-        
         struct Record: Decodable {
             var date: DatabaseDateComponents
         }

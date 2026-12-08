@@ -1,13 +1,3 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 #if canImport(Android)
 import Android
@@ -15,15 +5,13 @@ import Android
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     func testExtractUncompressedFolderEntries() {
         let archive = self.archive(for: #function, mode: .read)
         for entry in archive {
             do {
-                
                 var checksum = try archive.extract(entry, bufferSize: 32, consumer: { _ in })
                 XCTAssert(entry.checksum == checksum)
-                
+
                 var fileURL = self.createDirectory(for: #function)
                 fileURL.appendPathComponent(entry.path)
                 checksum = try archive.extract(entry, to: fileURL)
@@ -45,10 +33,9 @@ extension ZIPFoundationTests {
         let archive = self.archive(for: #function, mode: .read)
         for entry in archive {
             do {
-                
                 var checksum = try archive.extract(entry, bufferSize: 128, consumer: { _ in })
                 XCTAssert(entry.checksum == checksum)
-                
+
                 var fileURL = self.createDirectory(for: #function)
                 fileURL.appendPathComponent(entry.path)
                 checksum = try archive.extract(entry, to: fileURL)
@@ -146,8 +133,7 @@ extension ZIPFoundationTests {
         let destinationFile: FILEPointer = fopen(destinationFileSystemRepresentation, "r+b")
 
         fseek(destinationFile, 64, SEEK_SET)
-        
-        
+
         _ = try Data.write(chunk: Data(count: 512*1024), to: destinationFile)
         fclose(destinationFile)
         let archive = try Archive(url: archiveURL, accessMode: .read)
@@ -159,28 +145,6 @@ extension ZIPFoundationTests {
                             throws: Data.CompressionError.corruptedData)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     func testDecodeThrowsWhenProviderSignalsEOFBeforeStreamEnd() {
 #if !os(macOS) && !os(iOS) && !os(tvOS) && !os(visionOS) && !os(watchOS)
         let truncated = Data([0x00, 0x03, 0x00, 0xfc, 0xff, 0x41, 0x42, 0x43])
@@ -196,15 +160,14 @@ extension ZIPFoundationTests {
                             consumer: { _ in }),
             throws: Data.CompressionError.corruptedData
         )
-        
+
         XCTAssertEqual(providerCallCount, 2)
 #endif
     }
 
-    
     func testDecodeChunksSmallerThanBufferSize() throws {
 #if !os(macOS) && !os(iOS) && !os(tvOS) && !os(visionOS) && !os(watchOS)
-        
+
         let chunks = [Data([0x00, 0x03, 0x00, 0xfc, 0xff, 0x41, 0x42, 0x43]),
                       Data([0x01, 0x00, 0x00, 0xff, 0xff])]
         var providerCallCount = 0
@@ -248,7 +211,7 @@ extension ZIPFoundationTests {
         for _ in archive {
             entriesRead += 1
         }
-        
+
         XCTAssert(entriesRead == 0)
     }
 
@@ -262,8 +225,6 @@ extension ZIPFoundationTests {
     }
 
     func testExtractUncompressedEmptyFile() {
-        
-        
         var didCallCompletion = false
         let archive = self.archive(for: #function, mode: .read)
         guard let entry = archive["empty.txt"] else { XCTFail("Failed to extract entry."); return }

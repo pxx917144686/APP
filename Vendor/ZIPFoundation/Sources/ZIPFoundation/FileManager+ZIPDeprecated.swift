@@ -1,17 +1,6 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 public extension FileManager {
-
     @available(*, deprecated, renamed: "unzipItem(at:to:skipCRC32:progress:pathEncoding:)")
     func unzipItem(at sourceURL: URL, to destinationURL: URL, skipCRC32: Bool = false,
                    progress: Progress? = nil, preferredEncoding: String.Encoding?) throws {
@@ -32,7 +21,6 @@ public extension FileManager {
 }
 
 public extension URL {
-
     @available(*, deprecated, message: "Containment is checked during extraction. This method will be removed.")
     func isContained(in parentDirectoryURL: URL) -> Bool {
         guard let directoryComponents = URL.resolvedPathComponents(ofPath: parentDirectoryURL.path) else {

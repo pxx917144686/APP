@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -12,46 +11,19 @@ import GRDBSQLite
 
 import Foundation
 
-
-
-
 public struct ResultCode: RawRepresentable, Equatable {
-    
     public let rawValue: CInt
-    
-    
+
     public init(rawValue: CInt) {
         self.rawValue = rawValue
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public var primaryResultCode: ResultCode {
         ResultCode(rawValue: rawValue & 0xFF)
     }
-    
+
     var isPrimary: Bool { self == primaryResultCode }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func ~= (pattern: ResultCode, code: ResultCode) -> Bool {
         if pattern.isPrimary {
             return pattern == code.primaryResultCode
@@ -59,11 +31,7 @@ public struct ResultCode: RawRepresentable, Equatable {
             return pattern == code
         }
     }
-    
-    
-    
-    
-    
+
     public static let SQLITE_OK           = ResultCode(rawValue: 0)   
     public static let SQLITE_ERROR        = ResultCode(rawValue: 1)   
     public static let SQLITE_INTERNAL     = ResultCode(rawValue: 2)   
@@ -95,12 +63,7 @@ public struct ResultCode: RawRepresentable, Equatable {
     public static let SQLITE_WARNING      = ResultCode(rawValue: 28)  
     public static let SQLITE_ROW          = ResultCode(rawValue: 100) 
     public static let SQLITE_DONE         = ResultCode(rawValue: 101) 
-    
-    
-    
-    
-    
-    
+
     public static let SQLITE_ERROR_MISSING_COLLSEQ   = ResultCode(rawValue: (SQLITE_ERROR.rawValue | (1<<8)))
     public static let SQLITE_ERROR_RETRY             = ResultCode(rawValue: (SQLITE_ERROR.rawValue | (2<<8)))
     public static let SQLITE_ERROR_SNAPSHOT          = ResultCode(rawValue: (SQLITE_ERROR.rawValue | (3<<8)))
@@ -176,28 +139,10 @@ public struct ResultCode: RawRepresentable, Equatable {
     public static let SQLITE_AUTH_USER               = ResultCode(rawValue: (SQLITE_AUTH.rawValue | (1<<8)))
     public static let SQLITE_OK_LOAD_PERMANENTLY     = ResultCode(rawValue: (SQLITE_OK.rawValue | (1<<8)))
     public static let SQLITE_OK_SYMLINK              = ResultCode(rawValue: (SQLITE_OK.rawValue | (2<<8)))
-    
+
 }
 
 extension ResultCode {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static func ~= (lhs: Self, rhs: Error) -> Bool {
         guard let error = rhs as? DatabaseError else { return false }
         return lhs ~= error.extendedResultCode
@@ -208,7 +153,7 @@ extension ResultCode: CustomStringConvertible {
     var errorString: String? {
         String(cString: sqlite3_errstr(rawValue))
     }
-    
+
     public var description: String {
         if let errorString {
             return "\(rawValue) (\(errorString))"
@@ -220,145 +165,21 @@ extension ResultCode: CustomStringConvertible {
 
 extension ResultCode: Sendable { }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public struct DatabaseError: Error {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public var resultCode: ResultCode {
         extendedResultCode.primaryResultCode
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public let extendedResultCode: ResultCode
-    
-    
+
     public let message: String?
-    
-    
+
     public let sql: String?
-    
-    
+
     public let arguments: StatementArguments?
-    
-    
+
     var publicStatementArguments: Bool
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public init(
         resultCode: ResultCode = .SQLITE_ERROR,
         message: String? = nil,
@@ -372,11 +193,7 @@ public struct DatabaseError: Error {
         self.arguments = arguments
         self.publicStatementArguments = publicStatementArguments
     }
-    
-    
-    
-    
-    
+
     @usableFromInline
     init(resultCode: CInt, message: String? = nil, sql: String? = nil) {
         self.init(
@@ -384,11 +201,7 @@ public struct DatabaseError: Error {
             message: message,
             sql: sql)
     }
-    
-    
-    
-    
-    
+
     @usableFromInline
     init(
         resultCode: CInt,
@@ -404,11 +217,11 @@ public struct DatabaseError: Error {
             arguments: arguments,
             publicStatementArguments: publicStatementArguments)
     }
-    
+
     static func noSuchTable(_ tableName: String) -> Self {
         DatabaseError(message: "no such table: \(tableName)")
     }
-    
+
     static func noSuchSchema(_ schemaName: String) -> Self {
         DatabaseError(message: "no such schema: \(schemaName)")
     }
@@ -418,12 +231,11 @@ extension DatabaseError {
     static func connectionIsClosed() -> Self {
         DatabaseError(resultCode: .SQLITE_MISUSE, message: "Connection is closed")
     }
-    
+
     static func snapshotIsLost() -> Self {
         DatabaseError(resultCode: .SQLITE_ABORT, message: "Snapshot is lost.")
     }
 }
-
 
 extension DatabaseError {
     public static let SQLITE_OK = ResultCode.SQLITE_OK
@@ -535,14 +347,6 @@ extension DatabaseError {
 }
 
 extension DatabaseError {
-    
-    
-    
-    
-    
-    
-    
-    
     public var isInterruptionError: Bool {
         switch resultCode {
         case .SQLITE_ABORT, .SQLITE_INTERRUPT:
@@ -554,15 +358,6 @@ extension DatabaseError {
 }
 
 extension DatabaseError: CustomStringConvertible {
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public var description: String {
         var description = "SQLite error \(resultCode.rawValue)"
         if let message {
@@ -576,21 +371,7 @@ extension DatabaseError: CustomStringConvertible {
         }
         return description
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public var expandedDescription: String {
         var description = "SQLite error \(resultCode.rawValue)"
         if let message {
@@ -607,17 +388,10 @@ extension DatabaseError: CustomStringConvertible {
 }
 
 extension DatabaseError: CustomNSError {
-    
-    
-    
     public static var errorDomain: String { "GRDB.DatabaseError" }
-    
-    
-    
-    
+
     public var errorCode: Int { Int(extendedResultCode.rawValue) }
-    
-    
+
     public var errorUserInfo: [String: Any] {
         var userInfo = [NSLocalizedDescriptionKey: description]
         if let message {

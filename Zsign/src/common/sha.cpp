@@ -59,7 +59,7 @@ bool ZSHA::SHAFile(const char* szFile, string& strSHA1, string& strSHA256)
 	strSHA256.clear();
 	size_t sSize = 0;
 	uint8_t* pBase = (uint8_t*)ZFile::MapFile(szFile, 0, 0, &sSize, true);
-	
+
 	ZSHA::SHA1(pBase, sSize, strSHA1);
 	ZSHA::SHA256(pBase, sSize, strSHA256);
 	if (NULL != pBase && sSize > 0) {

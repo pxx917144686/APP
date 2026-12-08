@@ -3,9 +3,7 @@ import GRDB
 
 private let insertedRowCount = 50_000
 
-
 class InsertRecordStructTests: XCTestCase {
-    
     func testGRDB() {
         struct Item: PersistableRecord {
             var i0: Int
@@ -18,7 +16,7 @@ class InsertRecordStructTests: XCTestCase {
             var i7: Int
             var i8: Int
             var i9: Int
-            
+
             func encode(to container: inout PersistenceContainer) {
                 container["i0"] = i0
                 container["i1"] = i1
@@ -45,15 +43,15 @@ class InsertRecordStructTests: XCTestCase {
             }
             try! FileManager.default.removeItem(atPath: databasePath)
         }
-        
+
         measure {
             _ = try? FileManager.default.removeItem(atPath: databasePath)
-            
+
             let dbQueue = try! DatabaseQueue(path: databasePath)
             try! dbQueue.inDatabase { db in
                 try db.execute(sql: "CREATE TABLE item (i0 INT, i1 INT, i2 INT, i3 INT, i4 INT, i5 INT, i6 INT, i7 INT, i8 INT, i9 INT)")
             }
-            
+
             try! dbQueue.inTransaction { db in
                 for i in 0..<insertedRowCount {
                     try Item(i0: i, i1: i, i2: i, i3: i, i4: i, i5: i, i6: i, i7: i, i8: i, i9: i).insert(db)

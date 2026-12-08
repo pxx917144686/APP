@@ -2,7 +2,6 @@ import XCTest
 import GRDB
 
 class ValueObservationReadonlyTests: GRDBTestCase {
-    
     func testReadOnlyObservation() throws {
         try assertValueObservation(
             ValueObservation.trackingConstantRegion {
@@ -16,7 +15,7 @@ class ValueObservationReadonlyTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
     }
-    
+
     func testWriteObservationFailsByDefaultWithErrorHandling() throws {
         try assertValueObservation(
             ValueObservation.trackingConstantRegion { db -> Int in
@@ -33,7 +32,7 @@ class ValueObservationReadonlyTests: GRDBTestCase {
                 try db.execute(sql: "CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)")
         })
     }
-    
+
     func testWriteObservation() throws {
         var observation = ValueObservation.trackingConstantRegion { db -> Int in
             XCTAssert(db.isInsideTransaction, "expected a wrapping transaction")
@@ -43,7 +42,7 @@ class ValueObservationReadonlyTests: GRDBTestCase {
             return result
         }
         observation.requiresWriteAccess = true
-        
+
         try assertValueObservation(
             observation,
             records: [0, 1],
@@ -54,7 +53,7 @@ class ValueObservationReadonlyTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t DEFAULT VALUES")
         })
     }
-    
+
     func testWriteObservationIsWrappedInSavepointWithErrorHandling() throws {
         struct TestError: Error { }
         var observation = ValueObservation.trackingConstantRegion { db in
@@ -62,7 +61,7 @@ class ValueObservationReadonlyTests: GRDBTestCase {
             throw TestError()
         }
         observation.requiresWriteAccess = true
-        
+
         try assertValueObservation(
             observation,
             fails: { (_: TestError, writer: DatabaseWriter) in

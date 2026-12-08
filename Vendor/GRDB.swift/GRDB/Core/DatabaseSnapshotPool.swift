@@ -11,132 +11,21 @@ import SQLCipher
 import GRDBSQLite
 #endif
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public final class DatabaseSnapshotPool {
     public let configuration: Configuration
-    
-    
+
     public let path: String
-    
-    
-    
+
     private var readerPool: Pool<SerializedDatabase>?
-    
-    
+
     private let walSnapshot: WALSnapshot
-    
-    
-    
+
     private let snapshotHolder: DatabaseQueue
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public init(_ db: Database, configuration: Configuration? = nil) throws {
         let path = db.path
         var configuration = Self.configure(configuration ?? db.configuration)
-        
-        
+
         let walSnapshot = try db.isolated(readOnly: true) {
             try WALSnapshot(db)
         }
@@ -151,7 +40,7 @@ public final class DatabaseSnapshotPool {
                 throw DatabaseError(resultCode: code)
             }
         }
-        
+
         configuration.prepareDatabase { db in
             try db.beginTransaction(.deferred)
             try db.execute(sql: "SELECT rootpage FROM sqlite_master LIMIT 1")
@@ -160,11 +49,11 @@ public final class DatabaseSnapshotPool {
                 throw DatabaseError(resultCode: code)
             }
         }
-        
+
         self.configuration = configuration
         self.path = path
         self.walSnapshot = walSnapshot
-        
+
         readerPool = Pool(
             maximumCount: configuration.maximumReaderCount,
             qos: configuration.readQoS,
@@ -176,29 +65,10 @@ public final class DatabaseSnapshotPool {
                     purpose: "snapshot.\(index)")
             })
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public init(path: String, configuration: Configuration = Configuration()) throws {
         var configuration = Self.configure(configuration)
-        
-        
+
         var holderConfig = configuration
         holderConfig.allowsUnsafeTransactions = true
         snapshotHolder = try DatabaseQueue(path: path, configuration: holderConfig)
@@ -207,7 +77,7 @@ public final class DatabaseSnapshotPool {
             try db.execute(sql: "SELECT rootpage FROM sqlite_master LIMIT 1")
             return try WALSnapshot(db)
         }
-        
+
         configuration.prepareDatabase { db in
             try db.beginTransaction(.deferred)
             try db.execute(sql: "SELECT rootpage FROM sqlite_master LIMIT 1")
@@ -216,11 +86,11 @@ public final class DatabaseSnapshotPool {
                 throw DatabaseError(resultCode: code)
             }
         }
-        
+
         self.configuration = configuration
         self.path = path
         self.walSnapshot = walSnapshot
-        
+
         readerPool = Pool(
             maximumCount: configuration.maximumReaderCount,
             qos: configuration.readQoS,
@@ -232,25 +102,20 @@ public final class DatabaseSnapshotPool {
                     purpose: "snapshot.\(index)")
             })
     }
-    
+
     private static func configure(_ configuration: Configuration) -> Configuration {
         var configuration = configuration
-        
-        
+
         GRDBPrecondition(configuration.maximumReaderCount > 0, "configuration.maximumReaderCount must be at least 1")
-        
-        
+
         configuration.readonly = true
-        
-        
+
         configuration.allowsUnsafeTransactions = true
-        
-        
-        
+
         if configuration.readonlyBusyMode == nil {
             configuration.readonlyBusyMode = .timeout(10)
         }
-        
+
         return configuration
     }
 }
@@ -261,24 +126,24 @@ extension DatabaseSnapshotPool: DatabaseSnapshotReader {
     public func close() throws {
         try readerPool?.barrier {
             defer { readerPool = nil }
-            
+
             try readerPool?.forEach { reader in
                 try reader.sync { try $0.close() }
             }
         }
     }
-    
+
     public func interrupt() {
         readerPool?.forEach { $0.interrupt() }
     }
-    
+
     @_disfavoredOverload 
     public func read<T>(_ value: (Database) throws -> T) throws -> T {
         GRDBPrecondition(currentReader == nil, "Database methods are not reentrant.")
         guard let readerPool else {
             throw DatabaseError.connectionIsClosed()
         }
-        
+
         let (reader, releaseReader) = try readerPool.get()
         var completion: PoolCompletion!
         defer {
@@ -295,18 +160,17 @@ extension DatabaseSnapshotPool: DatabaseSnapshotReader {
             }
         }
     }
-    
+
     public func read<T: Sendable>(
         _ value: @Sendable (Database) throws -> T
     ) async throws -> T {
         guard let readerPool else {
             throw DatabaseError.connectionIsClosed()
         }
-        
+
         let (reader, releaseReader) = try await readerPool.get()
         var readerCompletion: PoolCompletion?
         defer {
-            
             releaseReader(readerCompletion ?? .reuse)
         }
         let (result, completion) = try await reader.execute { db in
@@ -317,7 +181,7 @@ extension DatabaseSnapshotPool: DatabaseSnapshotReader {
         readerCompletion = completion
         return try result.get()
     }
-    
+
     public func asyncRead(
         _ value: @escaping @Sendable (Result<Database, Error>) -> Void
     ) {
@@ -325,11 +189,11 @@ extension DatabaseSnapshotPool: DatabaseSnapshotReader {
             value(.failure(DatabaseError.connectionIsClosed()))
             return
         }
-        
+
         readerPool.asyncGet { result in
             do {
                 let (reader, releaseReader) = try result.get()
-                
+
                 reader.async { db in
                     value(.success(db))
                     releaseReader(self.poolCompletion(db))
@@ -339,17 +203,13 @@ extension DatabaseSnapshotPool: DatabaseSnapshotReader {
             }
         }
     }
-    
-    
-    
-    
-    
+
     public func unsafeRead<T: Sendable>(
         _ value: @Sendable (Database) throws -> T
     ) async throws -> T {
         try await read(value)
     }
-    
+
     public func unsafeReentrantRead<T>(_ value: (Database) throws -> T) throws -> T {
         if let reader = currentReader {
             return try reader.reentrantSync { db in
@@ -360,11 +220,10 @@ extension DatabaseSnapshotPool: DatabaseSnapshotReader {
                 return result
             }
         } else {
-            
             return try read(value)
         }
     }
-    
+
     public func _add<Reducer>(
         observation: ValueObservation<Reducer>,
         scheduling scheduler: some ValueObservationScheduler,
@@ -372,37 +231,25 @@ extension DatabaseSnapshotPool: DatabaseSnapshotReader {
     ) -> AnyDatabaseCancellable where Reducer: ValueReducer {
         _addReadOnly(observation: observation, scheduling: scheduler, onChange: onChange)
     }
-    
-    
-    
+
     private var currentReader: SerializedDatabase? {
         guard let readerPool else {
             return nil
         }
-        
+
         var readers: [SerializedDatabase] = []
         readerPool.forEach { reader in
-            
-            
-            
-            
+
             readers.append(reader)
         }
-        
-        
-        
-        
-        
-        
-        
-        
+
         return readers.first { $0.onValidQueue }
     }
-    
+
     private func poolCompletion(_ db: Database) -> PoolCompletion {
         snapshotIsLost(db) ? .discard : .reuse
     }
-    
+
     private func snapshotIsLost(_ db: Database) -> Bool {
         do {
             let currentSnapshot = try WALSnapshot(db)

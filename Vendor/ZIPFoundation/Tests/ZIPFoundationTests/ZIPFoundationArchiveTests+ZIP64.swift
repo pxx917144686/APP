@@ -1,18 +1,7 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     func testArchiveZIP64EOCDRecord() {
         let eocdRecordBytes: [UInt8] = [0x50, 0x4b, 0x06, 0x06, 0x2c, 0x00, 0x00, 0x00,
                                         0x00, 0x00, 0x00, 0x00, 0x2d, 0x00, 0x03, 0x15,
@@ -52,8 +41,7 @@ extension ZIPFoundationTests {
                                                                           additionalDataProvider: {_ -> Data in
                                                                              return Data() })
         XCTAssertNil(invalidEOCDRecord2)
-        
-        
+
         let eocdRecordWithLowVersion: [UInt8] = [0x50, 0x4b, 0x06, 0x06, 0x2c, 0x00, 0x00, 0x00,
                                                   0x00, 0x00, 0x00, 0x00, 0x1e, 0x03, 0x14, 0x00,
                                                   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -98,8 +86,6 @@ extension ZIPFoundationTests {
     }
 
     func testReadZIP64ArchiveWithLowVersionNeededToExtract() throws {
-        
-        
         let archive = self.archive(for: #function, mode: .read)
         XCTAssertEqual(archive.map { $0.path }, ["a"])
         var extractedData = Data()
@@ -109,12 +95,6 @@ extension ZIPFoundationTests {
 }
 
 extension ZIPFoundationTests {
-
-    
-
-    
-    
-
     func mockIntMaxValues(int32Factor: Int = 64, int16Factor: Int = 64) {
         maxUInt32 = UInt32(int32Factor * int32Factor)
         maxUInt16 = UInt16(int16Factor)

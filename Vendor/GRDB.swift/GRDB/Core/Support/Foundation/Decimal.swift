@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -12,24 +11,13 @@ import GRDBSQLite
 
 import Foundation
 
-
 extension Decimal: DatabaseValueConvertible {
-    
     public var databaseValue: DatabaseValue {
         NSDecimalNumber(decimal: self)
             .description(withLocale: Locale(identifier: "en_US_POSIX"))
             .databaseValue
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Self? {
         switch dbValue.storage {
         case .int64(let int64):
@@ -37,14 +25,13 @@ extension Decimal: DatabaseValueConvertible {
         case .double(let double):
             return self.init(double)
         case let .string(string):
-            
+
             return self.init(string: string, locale: _posixLocale)
         default:
             return nil
         }
     }
 }
-
 
 extension Decimal: StatementColumnConvertible {
     @inline(__always)

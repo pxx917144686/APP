@@ -1,18 +1,8 @@
-
-
-
-
-
-
-
-
-
 import XCTest
 @testable import ZIPFoundation
 
 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
 extension ZIPFoundationTests {
-
     func testArchiveAddUncompressedEntryProgress() {
         let archive = self.archive(for: #function, mode: .update)
         let originalData = try? Data(contentsOf: archive.url)
@@ -43,7 +33,7 @@ extension ZIPFoundationTests {
         zipQueue.sync {
             XCTAssert(progress.fractionCompleted > 0.5)
             XCTAssert(archive.checkIntegrity())
-            
+
             XCTAssertEqual(try? Data(contentsOf: archive.url), originalData)
         }
     }
@@ -79,7 +69,7 @@ extension ZIPFoundationTests {
         zipQueue.sync {
             XCTAssert(progress.fractionCompleted > 0.5)
             XCTAssert(archive.checkIntegrity())
-            
+
             XCTAssertEqual(try? Data(contentsOf: archive.url), originalData)
         }
     }
@@ -219,7 +209,7 @@ extension ZIPFoundationTests {
         zipQueue.sync {
             XCTAssert(progress.fractionCompleted > 0.5)
             XCTAssert(archive.checkIntegrity())
-            
+
             XCTAssertEqual(try? Data(contentsOf: archive.url), originalData)
         }
     }

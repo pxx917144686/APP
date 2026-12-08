@@ -1,17 +1,6 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 public extension Archive {
-
     @available(*, deprecated,
                 message: "Please use `Int` for `bufferSize`.")
     func addEntry(with path: String, relativeTo baseURL: URL,

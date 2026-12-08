@@ -1,6 +1,5 @@
 #include "log.h"
 
-
 int ZLog::g_nLogLevel = ZLog::E_INFO;
 
 void ZLog::_Print(const char* szLog, int nColor)
@@ -45,7 +44,7 @@ void ZLog::_Print(const char* szLog, int nColor)
 	if (NULL != szColor) {
 		write(STDOUT_FILENO, "\033[0m", 4);
 	}
-	
+
 #endif
 }
 

@@ -1,38 +1,4 @@
 extension Database {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @_disfavoredOverload
     public func create(
         table name: String,
@@ -48,223 +14,7 @@ extension Database {
         if withoutRowID { options.insert(.withoutRowID) }
         try create(table: name, options: options, body: body)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func create(
         table name: String,
         options: TableOptions = [],
@@ -279,32 +29,11 @@ extension Database {
         let sql = try generator.sql(self)
         try execute(sql: sql)
     }
-    
-    
-    
-    
-    
-    
+
     public func rename(table name: String, to newName: String) throws {
         try execute(sql: "ALTER TABLE \(name.quotedDatabaseIdentifier) RENAME TO \(newName.quotedDatabaseIdentifier)")
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func alter(table name: String, body: (TableAlteration) -> Void) throws {
         let alteration = TableAlteration(name: name)
         body(alteration)
@@ -312,55 +41,11 @@ extension Database {
         let sql = try generator.sql(self)
         try execute(sql: sql)
     }
-    
-    
-    
-    
-    
-    
+
     public func drop(table name: String) throws {
         try execute(sql: "DROP TABLE \(name.quotedDatabaseIdentifier)")
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func create(
         view name: String,
         options: ViewOptions = [],
@@ -368,53 +53,32 @@ extension Database {
         as request: SQLSubqueryable)
     throws {
         var literal: SQL = "CREATE "
-        
+
         if options.contains(.temporary) {
             literal += "TEMPORARY "
         }
-        
+
         literal += "VIEW "
-        
+
         if options.contains(.ifNotExists) {
             literal += "IF NOT EXISTS "
         }
-        
+
         literal += "\(identifier: name) "
-        
+
         if let columns {
             literal += "("
             literal += columns.map { "\(identifier: $0)" }.joined(separator: ", ")
             literal += ") "
         }
-        
+
         literal += "AS \(request)"
-        
-        
-        
+
         let context = SQLGenerationContext(self, argumentsSink: .literalValues)
         let sql = try literal.sql(context)
         try execute(sql: sql)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func create(
         view name: String,
         options: ViewOptions = [],
@@ -423,44 +87,11 @@ extension Database {
     throws {
         try create(view: name, options: options, columns: columns, as: SQLRequest(literal: sqlLiteral))
     }
-    
-    
-    
-    
-    
-    
+
     public func drop(view name: String) throws {
         try execute(sql: "DROP VIEW \(name.quotedDatabaseIdentifier)")
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @_disfavoredOverload
     public func create(
         index name: String,
@@ -476,41 +107,7 @@ extension Database {
         if unique { options.insert(.unique) }
         try create(index: name, on: table, columns: columns, options: options, condition: condition)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func create(
         index name: String,
         on table: String,
@@ -529,39 +126,7 @@ extension Database {
         let sql = try generator.sql(self)
         try execute(sql: sql)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func create(
         index name: String,
         on table: String,
@@ -580,39 +145,7 @@ extension Database {
         let sql = try generator.sql(self)
         try execute(sql: sql)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func create(
         indexOn table: String,
         columns: [String],
@@ -627,24 +160,11 @@ extension Database {
             options: options,
             condition: condition)
     }
-    
-    
-    
-    
-    
-    
-    
+
     public func drop(index name: String) throws {
         try execute(sql: "DROP INDEX \(name.quotedDatabaseIdentifier)")
     }
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func drop(indexOn table: String, columns: [String]) throws {
         let lowercasedColumns = columns.map { $0.lowercased() }
         let indexes = try indexes(on: table).filter { index in
@@ -654,41 +174,22 @@ extension Database {
             try drop(index: index.name)
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func reindex(collation: Database.CollationName) throws {
         try execute(sql: "REINDEX \(collation.rawValue)")
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func reindex(collation: DatabaseCollation) throws {
         try reindex(collation: Database.CollationName(rawValue: collation.name))
     }
 }
 
-
 public struct ViewOptions: OptionSet, Sendable {
     public let rawValue: Int
-    
+
     public init(rawValue: Int) { self.rawValue = rawValue }
-    
-    
+
     public static let ifNotExists = ViewOptions(rawValue: 1 << 0)
-    
-    
+
     public static let temporary = ViewOptions(rawValue: 1 << 1)
 }

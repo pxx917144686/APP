@@ -1,52 +1,31 @@
-
-
-
-
-
-
-
-
-
 final class SQLGenerationContext {
     private enum Parent {
         case none(db: Database, argumentsSink: StatementArgumentsSink)
         case context(SQLGenerationContext)
     }
-    
-    
+
     var db: Database {
         switch parent {
         case let .none(db: db, argumentsSink: _): return db
         case let .context(context): return context.db
         }
     }
-    
-    
+
     var arguments: StatementArguments { argumentsSink.arguments }
-    
-    
-    
-    
+
     private let parent: Parent
-    
-    
+
     private var argumentsSink: StatementArgumentsSink {
         switch parent {
         case let .none(db: _, argumentsSink: argumentsSink): return argumentsSink
         case let .context(context): return context.argumentsSink
         }
     }
-    
+
     private let resolvedNames: [TableAliasBase: String]
     private let ownAliases: Set<TableAliasBase>
     private let ownCTEs: [String: SQLCTE]
-    
-    
-    
-    
-    
-    
-    
+
     init(
         _ db: Database,
         argumentsSink: StatementArgumentsSink = StatementArgumentsSink(),
@@ -58,12 +37,7 @@ final class SQLGenerationContext {
         self.ownAliases = Set(aliases)
         self.ownCTEs = Dictionary(uniqueKeysWithValues: ctes.lazy.map { ($0.lowercased(), $1) })
     }
-    
-    
-    
-    
-    
-    
+
     private init(
         parent: SQLGenerationContext,
         aliases: [TableAliasBase],
@@ -74,50 +48,18 @@ final class SQLGenerationContext {
         self.ownAliases = Set(aliases)
         self.ownCTEs = Dictionary(uniqueKeysWithValues: ctes.lazy.map { ($0.lowercased(), $1) })
     }
-    
-    
+
     func subqueryContext(
         aliases: [TableAliasBase] = [],
         ctes: OrderedDictionary<String, SQLCTE> = [:]) -> SQLGenerationContext
     {
         SQLGenerationContext(parent: self, aliases: aliases, ctes: ctes)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     func append(arguments: StatementArguments) -> Bool {
         argumentsSink.append(arguments: arguments)
     }
-    
-    
-    
-    
-    
-    
-    
-    
+
     func qualifier(for alias: TableAliasBase) -> String? {
         if alias.hasUserName {
             return alias.identityName
@@ -130,8 +72,7 @@ final class SQLGenerationContext {
         }
         return nil
     }
-    
-    
+
     func resolvedName(for alias: TableAliasBase) -> String {
         if let name = resolvedNames[alias] {
             return name
@@ -143,8 +84,7 @@ final class SQLGenerationContext {
             return context.resolvedName(for: alias)
         }
     }
-    
-    
+
     func aliasName(for alias: TableAliasBase) -> String? {
         let resolvedName = self.resolvedName(for: alias)
         if resolvedName != alias.tableName {
@@ -152,12 +92,7 @@ final class SQLGenerationContext {
         }
         return nil
     }
-    
-    
-    
-    
-    
-    
+
     func columnCount(
         in tableName: String,
         excluding excludedColumns: Set<CaseInsensitiveIdentifier>
@@ -183,11 +118,7 @@ final class SQLGenerationContext {
             }
         }
     }
-    
-    
-    
-    
-    
+
     func columnNames(in tableName: String) throws -> [String] {
         if ownCTEs[tableName.lowercased()] != nil {
             fatalError("Not implemented: extracing CTE column names")
@@ -201,37 +132,21 @@ final class SQLGenerationContext {
     }
 }
 
-
-
 class StatementArgumentsSink {
     private(set) var arguments: StatementArguments
     private let rawSQL: Bool
-    
-    
-    
-    
-    
-    
-    
-    
+
     nonisolated(unsafe) static let literalValues = StatementArgumentsSink(rawSQL: true)
-    
+
     private init(rawSQL: Bool) {
         self.arguments = []
         self.rawSQL = rawSQL
     }
-    
-    
-    
-    
-    
+
     convenience init() {
         self.init(rawSQL: false)
     }
-    
-    
-    
-    
+
     fileprivate func append(arguments: StatementArguments) -> Bool {
         if arguments.isEmpty {
             return true
@@ -245,28 +160,18 @@ class StatementArgumentsSink {
 }
 
 extension [TableAliasBase] {
-    
     fileprivate var resolvedNames: [TableAliasBase: String] {
-        
-        
-        
-        
-        
-        
-        
-        
         GRDBPrecondition(count == Set(self).count, "A TableAlias most not be used to refer to multiple tables")
-        
+
         let groups = Dictionary(grouping: self) {
             $0.identityName.lowercased()
         }
-        
+
         var uniqueLowercaseNames: Set<String> = []
         var ambiguousGroups: [[TableAliasBase]] = []
-        
+
         for (lowercaseName, group) in groups {
             if group.count > 1 {
-                
                 GRDBPrecondition(
                     group.countElements(where: \.hasUserName) < 2,
                     "ambiguous alias: \(group[0].identityName)")
@@ -275,7 +180,7 @@ extension [TableAliasBase] {
                 uniqueLowercaseNames.insert(lowercaseName)
             }
         }
-        
+
         var resolvedNames: [TableAliasBase: String] = [:]
         for group in ambiguousGroups {
             var index = 1

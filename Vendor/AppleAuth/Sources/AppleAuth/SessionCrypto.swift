@@ -1,7 +1,6 @@
 import Foundation
 import apple_auth
 
-
 public enum SessionCrypto {
     private static let maximumSize = 16 * 1024 * 1024
     public static func generateKey() throws -> Data {

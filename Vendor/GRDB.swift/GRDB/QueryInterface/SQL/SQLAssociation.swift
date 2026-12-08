@@ -1,74 +1,22 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public struct _SQLAssociation: Sendable {
-    
     private(set) var steps: [SQLAssociationStep]
     var keyPath: [String] { steps.map(\.keyName) }
-    
+
     var destination: SQLAssociationStep {
         get { steps[steps.count - 1] }
         set { steps[steps.count - 1] = newValue }
     }
-    
+
     var pivot: SQLAssociationStep {
         get { steps[0] }
         set { steps[0] = newValue }
     }
-    
+
     init(steps: [SQLAssociationStep]) {
         assert(!steps.isEmpty)
         self.steps = steps
     }
-    
+
     init(
         key: SQLAssociationKey,
         condition: SQLAssociationCondition,
@@ -82,54 +30,33 @@ public struct _SQLAssociation: Sendable {
             cardinality: cardinality)
         self.init(steps: [step])
     }
-    
-    
+
     func forDestinationKey(_ key: SQLAssociationKey) -> Self {
         with {
             $0.destination.key = key
         }
     }
-    
-    
+
     func through(_ other: _SQLAssociation) -> Self {
         _SQLAssociation(steps: other.steps + steps)
     }
-    
-    
-    
-    
-    
-    
+
     func destinationRelation() -> SQLRelation {
         if steps.count == 1 {
             return destination.relation
         }
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
         let reversedSteps = zip(steps, steps.dropFirst())
             .map { (step, nextStep) in
-                
-                
+
                 let relation = step.relation
                     .selectOnly([])
                     .removingPrefetchedAssociations()
-                
-                
+
                 let key = step.key.with {
                     $0.baseName = "grdb_\($0.baseName)"
                 }
-                
+
                 return SQLAssociationStep(
                     key: key,
                     condition: nextStep.condition.reversed(to: step.relation.source.tableName),
@@ -149,14 +76,14 @@ struct SQLAssociationStep: Refinable {
     var condition: SQLAssociationCondition
     var relation: SQLRelation
     var cardinality: SQLAssociationCardinality
-    
+
     var keyName: String { key.name(singular: cardinality.isSingular) }
 }
 
 enum SQLAssociationCardinality {
     case toOne
     case toMany
-    
+
     var isSingular: Bool {
         switch self {
         case .toOne:
@@ -167,90 +94,15 @@ enum SQLAssociationCardinality {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 enum SQLAssociationKey: Refinable {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     case inflected(String)
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     case fixedSingular(String)
-    
-    
-    
-    
+
     case fixedPlural(String)
-    
-    
+
     case fixed(String)
-    
+
     var baseName: String {
         get {
             switch self {
@@ -274,7 +126,7 @@ enum SQLAssociationKey: Refinable {
             }
         }
     }
-    
+
     func name(singular: Bool) -> String {
         if singular {
             return singularizedName
@@ -282,7 +134,7 @@ enum SQLAssociationKey: Refinable {
             return pluralizedName
         }
     }
-    
+
     var pluralizedName: String {
         switch self {
         case .inflected(let name):
@@ -295,7 +147,7 @@ enum SQLAssociationKey: Refinable {
             return name
         }
     }
-    
+
     var singularizedName: String {
         switch self {
         case .inflected(let name):

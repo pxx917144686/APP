@@ -1,18 +1,7 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     private enum ZIP64FileManagerTestsError: Error, CustomStringConvertible {
         case failedToZipItem(url: URL)
         case failedToReadArchive(url: URL)
@@ -47,20 +36,6 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipCompressedZIP64Item() {
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
         do {
             try unarchiveZIP64Item(for: #function)
         } catch {
@@ -69,20 +44,6 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipUncompressedZIP64Item() {
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
         do {
             try unarchiveZIP64Item(for: #function)
         } catch {
@@ -91,8 +52,6 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipItemWithZIP64DataDescriptor() {
-        
-        
         do {
             try unarchiveZIP64Item(for: #function)
         } catch {
@@ -101,13 +60,6 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipSymlink() {
-        
-        
-        
-        
-        
-        
-        
         do {
             try unarchiveZIP64Item(for: #function)
         } catch {
@@ -116,19 +68,12 @@ extension ZIPFoundationTests {
     }
 
     func testUnzipCompressedSymlink() {
-        
-        
-        
-        
-        
         do {
             try unarchiveZIP64Item(for: #function)
         } catch {
             XCTFail("\(error)")
         }
     }
-
-    
 
     private func archiveZIP64Item(for testFunction: String, compressionMethod: CompressionMethod) throws {
         self.mockIntMaxValues(int32Factor: 16, int16Factor: 16)

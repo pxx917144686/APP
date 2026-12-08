@@ -17,7 +17,7 @@ func generateSQLiteDatabaseIfMissing(at url: URL, insertedRowCount: Int) throws 
             }
         }
         try db.execute(sql: "CREATE TABLE item (i0 INT, i1 INT, i2 INT, i3 INT, i4 INT, i5 INT, i6 INT, i7 INT, i8 INT, i9 INT)")
-        
+
         let statement = try! db.makeStatement(sql: "INSERT INTO item (i0, i1, i2, i3, i4, i5, i6, i7, i8, i9) VALUES (?,?,?,?,?,?,?,?,?,?)")
         for i in 0..<insertedRowCount {
             try statement.execute(arguments: [i, i, i, i, i, i, i, i, i, i])
@@ -38,7 +38,7 @@ func generateCoreDataDatabaseIfMissing(at url: URL, fromModelAt modelURL: URL, i
             return
         }
         try! moc.execute(NSBatchDeleteRequest(fetchRequest: request))
-        
+
         for i in 0..<insertedRowCount {
             let item = NSEntityDescription.insertNewObject(forEntityName: "Item", into: moc)
             item.setValue(NSNumber(value: i), forKey: "i0")
@@ -62,7 +62,7 @@ func generateRealmDatabaseIfMissing(at url: URL, insertedRowCount: Int) throws {
         if realm.objects(RealmItem.self).count == insertedRowCount {
             return
         }
-        
+
         realm.deleteAll()
         for i in 0..<insertedRowCount {
             realm.add(RealmItem(i0: i, i1: i, i2: i, i3: i, i4: i, i5: i, i6: i, i7: i, i8: i, i9: i))

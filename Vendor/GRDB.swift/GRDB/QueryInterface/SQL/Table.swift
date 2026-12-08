@@ -1,176 +1,16 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public struct Table<RowDecoder>: Sendable {
-    
     public var tableName: String
-    
+
     private init(_ tableName: String, _ type: RowDecoder.Type) {
         self.tableName = tableName
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public init(_ tableName: String) {
         self.init(tableName, RowDecoder.self)
     }
 }
 
 extension Table where RowDecoder == Row {
-    
-    
-    
-    
-    
-    
-    
     public init(_ tableName: String) {
         self.init(tableName, Row.self)
     }
@@ -182,80 +22,27 @@ extension Table: DatabaseRegionConvertible {
     }
 }
 
-
-
 extension Table {
     var relationForAll: SQLRelation {
         .all(fromTable: tableName)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func all() -> QueryInterfaceRequest<RowDecoder> {
         QueryInterfaceRequest(relation: relationForAll)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func none() -> QueryInterfaceRequest<RowDecoder> {
         all().none() 
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func select(_ selection: any SQLSelectable...) -> QueryInterfaceRequest<RowDecoder> {
         all().select(selection)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func select(_ selection: [any SQLSelectable]) -> QueryInterfaceRequest<RowDecoder> {
         all().select(selection)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func select(
         sql: String,
         arguments: StatementArguments = StatementArguments())
@@ -263,45 +50,11 @@ extension Table {
     {
         all().select(SQL(sql: sql, arguments: arguments))
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func select(literal sqlLiteral: SQL) -> QueryInterfaceRequest<RowDecoder> {
         all().select(sqlLiteral)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func select<T>(
         _ selection: [any SQLSelectable],
         as type: T.Type = T.self)
@@ -309,29 +62,7 @@ extension Table {
     {
         all().select(selection, as: type)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func select<T>(
         _ selection: any SQLSelectable...,
         as type: T.Type = T.self)
@@ -339,24 +70,7 @@ extension Table {
     {
         all().select(selection, as: type)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func select<T>(
         sql: String,
         arguments: StatementArguments = StatementArguments(),
@@ -365,21 +79,7 @@ extension Table {
     {
         all().select(SQL(sql: sql, arguments: arguments), as: type)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func select<T>(
         literal sqlLiteral: SQL,
         as type: T.Type = T.self)
@@ -387,238 +87,49 @@ extension Table {
     {
         all().select(sqlLiteral, as: type)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func selectPrimaryKey<PrimaryKey>(as type: PrimaryKey.Type = PrimaryKey.self)
     -> QueryInterfaceRequest<PrimaryKey>
     {
         all().selectPrimaryKey(as: type)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func selectID() -> QueryInterfaceRequest<RowDecoder.ID>
     where RowDecoder: Identifiable
     {
         all().selectID()
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func annotated(with selection: [any SQLSelectable]) -> QueryInterfaceRequest<RowDecoder> {
         all().annotated(with: selection)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func annotated(with selection: any SQLSelectable...) -> QueryInterfaceRequest<RowDecoder> {
         all().annotated(with: selection)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func filter(_ predicate: some SQLSpecificExpressible) -> QueryInterfaceRequest<RowDecoder> {
         all().filter(predicate)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func filter(key: some DatabaseValueConvertible) -> QueryInterfaceRequest<RowDecoder> {
         all().filter(key: key)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func filter(
         keys: some Collection<some DatabaseValueConvertible>
     ) -> QueryInterfaceRequest<RowDecoder> {
         all().filter(keys: keys)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func filter(key: [String: (any DatabaseValueConvertible)?]?) -> QueryInterfaceRequest<RowDecoder> {
         all().filter(key: key)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func filter(keys: [[String: (any DatabaseValueConvertible)?]]) -> QueryInterfaceRequest<RowDecoder> {
         all().filter(keys: keys)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func filter(
         sql: String,
         arguments: StatementArguments = StatementArguments())
@@ -626,83 +137,23 @@ extension Table {
     {
         filter(SQL(sql: sql, arguments: arguments))
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func filter(literal sqlLiteral: SQL) -> QueryInterfaceRequest<RowDecoder> {
         all().filter(sqlLiteral)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func order(_ orderings: any SQLOrderingTerm...) -> QueryInterfaceRequest<RowDecoder> {
         all().order(orderings)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func order(_ orderings: [any SQLOrderingTerm]) -> QueryInterfaceRequest<RowDecoder> {
         all().order(orderings)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func orderByPrimaryKey() -> QueryInterfaceRequest<RowDecoder> {
         all().orderByPrimaryKey()
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func order(
         sql: String,
         arguments: StatementArguments = StatementArguments())
@@ -710,119 +161,33 @@ extension Table {
     {
         all().order(SQL(sql: sql, arguments: arguments))
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func order(literal sqlLiteral: SQL) -> QueryInterfaceRequest<RowDecoder> {
         all().order(sqlLiteral)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func limit(_ limit: Int, offset: Int? = nil) -> QueryInterfaceRequest<RowDecoder> {
         all().limit(limit, offset: offset)
     }
-    
-    
-    
-    
-    
-    
-    
+
     public func aliased(_ alias: TableAlias<Void>) -> QueryInterfaceRequest<RowDecoder> {
         all().aliased(alias)
     }
 
-    
-    
-    
-    
-    
-    
     public func aliased(_ alias: TableAlias<RowDecoder>) -> QueryInterfaceRequest<RowDecoder> {
         all().aliased(alias)
     }
-    
-    
-    
-    
-    
+
     public func with<T>(_ cte: CommonTableExpression<T>) -> QueryInterfaceRequest<RowDecoder> {
         all().with(cte)
     }
 }
 
 extension Table where RowDecoder: Identifiable, RowDecoder.ID: DatabaseValueConvertible {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func filter(id: RowDecoder.ID) -> QueryInterfaceRequest<RowDecoder> {
         all().filter(id: id)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func filter(
         ids: some Collection<RowDecoder.ID>
     ) -> QueryInterfaceRequest<RowDecoder> {
@@ -831,366 +196,90 @@ extension Table where RowDecoder: Identifiable, RowDecoder.ID: DatabaseValueConv
 }
 
 extension Table {
-
-    
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchCount(_ db: Database) throws -> Int {
         try all().fetchCount(db)
     }
 }
 
-
-
 extension Table where RowDecoder: FetchableRecord {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchCursor(_ db: Database) throws -> RecordCursor<RowDecoder> {
         try all().fetchCursor(db)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchAll(_ db: Database) throws -> [RowDecoder] {
         try all().fetchAll(db)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchOne(_ db: Database) throws -> RowDecoder? {
         try all().fetchOne(db)
     }
 }
 
 extension Table where RowDecoder: FetchableRecord & Hashable {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchSet(_ db: Database) throws -> Set<RowDecoder> {
         try all().fetchSet(db)
     }
 }
 
-
-
 extension Table where RowDecoder == Row {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchCursor(_ db: Database) throws -> RowCursor {
         try all().fetchCursor(db)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchAll(_ db: Database) throws -> [Row] {
         try all().fetchAll(db)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchOne(_ db: Database) throws -> Row? {
         try all().fetchOne(db)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchSet(_ db: Database) throws -> Set<Row> {
         try all().fetchSet(db)
     }
 }
 
-
-
 extension Table where RowDecoder: DatabaseValueConvertible {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchCursor(_ db: Database) throws -> DatabaseValueCursor<RowDecoder> {
         try all().fetchCursor(db)
     }
 
-    
-    
-    
-    
-    
-    
-    
     public func fetchAll(_ db: Database) throws -> [RowDecoder] {
         try all().fetchAll(db)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchOne(_ db: Database) throws -> RowDecoder? {
         try all().fetchOne(db)
     }
 }
 
 extension Table where RowDecoder: DatabaseValueConvertible & Hashable {
-    
-    
-    
-    
-    
-    
-    
     public func fetchSet(_ db: Database) throws -> Set<RowDecoder> {
         try all().fetchSet(db)
     }
 }
 
-
-
 extension Table where RowDecoder: DatabaseValueConvertible & StatementColumnConvertible {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchCursor(_ db: Database) throws -> FastDatabaseValueCursor<RowDecoder> {
         try all().fetchCursor(db)
     }
 
-    
-    
-    
-    
-    
-    
-    
     public func fetchAll(_ db: Database) throws -> [RowDecoder] {
         try all().fetchAll(db)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchOne(_ db: Database) throws -> RowDecoder? {
         try all().fetchOne(db)
     }
 }
 
 extension Table where RowDecoder: DatabaseValueConvertible & StatementColumnConvertible & Hashable {
-    
-    
-    
-    
-    
-    
-    
     public func fetchSet(_ db: Database) throws -> Set<RowDecoder> {
         try all().fetchSet(db)
     }
 }
 
-
-
 extension Table {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func belongsTo<Destination>(
         _ destination: Destination.Type,
         key: String? = nil,
@@ -1204,18 +293,6 @@ extension Table {
             using: foreignKey)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func hasMany<Destination>(
         _ destination: Destination.Type,
         key: String? = nil,
@@ -1229,18 +306,6 @@ extension Table {
             using: foreignKey)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func hasOne<Destination>(
         _ destination: Destination.Type,
         key: String? = nil,
@@ -1255,21 +320,7 @@ extension Table {
     }
 }
 
-
-
 extension Table {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func belongsTo<Destination>(
         _ destination: Table<Destination>,
         key: String? = nil,
@@ -1282,18 +333,6 @@ extension Table {
             using: foreignKey)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func hasMany<Destination>(
         _ destination: Table<Destination>,
         key: String? = nil,
@@ -1306,18 +345,6 @@ extension Table {
             using: foreignKey)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func hasOne<Destination>(
         _ destination: Table<Destination>,
         key: String? = nil,
@@ -1331,18 +358,7 @@ extension Table {
     }
 }
 
-
-
 extension Table {
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func association<Destination>(
         to cte: CommonTableExpression<Destination>,
         on condition: @escaping @Sendable (
@@ -1358,12 +374,6 @@ extension Table {
             })
     }
 
-    
-    
-    
-    
-    
-    
     public func association<Destination>(
         to cte: CommonTableExpression<Destination>)
     -> JoinAssociation<RowDecoder, Destination>
@@ -1372,20 +382,7 @@ extension Table {
     }
 }
 
-
-
 extension Table {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func hasMany<Pivot, Target>(
         _ destination: Target.RowDecoder.Type,
         through pivot: Pivot,
@@ -1406,18 +403,6 @@ extension Table {
         }
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func hasOne<Pivot, Target>(
         _ destination: Target.RowDecoder.Type,
         through pivot: Pivot,
@@ -1439,14 +424,7 @@ extension Table {
     }
 }
 
-
-
 extension Table {
-    
-    
-    
-    
-    
     public func including<A: AssociationToMany>(all association: A)
     -> QueryInterfaceRequest<RowDecoder>
     where A.OriginRowDecoder == RowDecoder
@@ -1454,11 +432,6 @@ extension Table {
         all().including(all: association)
     }
 
-    
-    
-    
-    
-    
     public func including<A: Association>(optional association: A)
     -> QueryInterfaceRequest<RowDecoder>
     where A.OriginRowDecoder == RowDecoder
@@ -1466,11 +439,6 @@ extension Table {
         all().including(optional: association)
     }
 
-    
-    
-    
-    
-    
     public func including<A: Association>(required association: A)
     -> QueryInterfaceRequest<RowDecoder>
     where A.OriginRowDecoder == RowDecoder
@@ -1478,11 +446,6 @@ extension Table {
         all().including(required: association)
     }
 
-    
-    
-    
-    
-    
     public func joining<A: Association>(optional association: A)
     -> QueryInterfaceRequest<RowDecoder>
     where A.OriginRowDecoder == RowDecoder
@@ -1490,11 +453,6 @@ extension Table {
         all().joining(optional: association)
     }
 
-    
-    
-    
-    
-    
     public func joining<A: Association>(required association: A)
     -> QueryInterfaceRequest<RowDecoder>
     where A.OriginRowDecoder == RowDecoder
@@ -1502,11 +460,6 @@ extension Table {
         all().joining(required: association)
     }
 
-    
-    
-    
-    
-    
     public func annotated<A: Association>(withOptional association: A)
     -> QueryInterfaceRequest<RowDecoder>
     where A.OriginRowDecoder == RowDecoder
@@ -1514,12 +467,6 @@ extension Table {
         all().annotated(withOptional: association)
     }
 
-    
-    
-    
-    
-    
-    
     public func annotated<A: Association>(withRequired association: A)
     -> QueryInterfaceRequest<RowDecoder>
     where A.OriginRowDecoder == RowDecoder
@@ -1528,72 +475,28 @@ extension Table {
     }
 }
 
-
-
 extension Table {
-    
-    
-    
-    
-    
     public func annotated(with aggregates: AssociationAggregate<RowDecoder>...) -> QueryInterfaceRequest<RowDecoder> {
         all().annotated(with: aggregates)
     }
 
-    
-    
-    
-    
-    
     public func annotated(with aggregates: [AssociationAggregate<RowDecoder>]) -> QueryInterfaceRequest<RowDecoder> {
         all().annotated(with: aggregates)
     }
 
-    
-    
-    
-    
-    
     public func having(_ predicate: AssociationAggregate<RowDecoder>) -> QueryInterfaceRequest<RowDecoder> {
         all().having(predicate)
     }
 }
 
-
-
 extension Table {
-    
-    
-    
-    
-    
     @discardableResult
     public func deleteAll(_ db: Database) throws -> Int {
         try all().deleteAll(db)
     }
 }
 
-
-
 extension Table {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func exists(_ db: Database, key: some DatabaseValueConvertible) throws -> Bool {
         try !filter(key: key).isEmpty(db)
     }
@@ -1603,136 +506,35 @@ extension Table
 where RowDecoder: Identifiable,
       RowDecoder.ID: DatabaseValueConvertible
 {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func exists(_ db: Database, id: RowDecoder.ID) throws -> Bool {
         if id.databaseValue.isNull {
-            
             return false
         }
         return try !filter(id: id).isEmpty(db)
     }
 }
 
-
-
 extension Table {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func exists(_ db: Database, key: [String: (any DatabaseValueConvertible)?]) throws -> Bool {
         try !filter(key: key).isEmpty(db)
     }
 }
 
-
-
 extension Table {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @discardableResult
     public func deleteAll(
         _ db: Database,
         keys: some Collection<some DatabaseValueConvertible>
     ) throws -> Int {
         if keys.isEmpty {
-            
             return 0
         }
         return try filter(keys: keys).deleteAll(db)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @discardableResult
     public func deleteOne(_ db: Database, key: some DatabaseValueConvertible) throws -> Bool {
         if key.databaseValue.isNull {
-            
             return false
         }
         return try deleteAll(db, keys: [key]) > 0
@@ -1743,191 +545,42 @@ extension Table
 where RowDecoder: Identifiable,
       RowDecoder.ID: DatabaseValueConvertible
 {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @discardableResult
     public func deleteAll(
         _ db: Database,
         ids: some Collection<RowDecoder.ID>
     ) throws -> Int {
         if ids.isEmpty {
-            
             return 0
         }
         return try filter(ids: ids).deleteAll(db)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @discardableResult
     public func deleteOne(_ db: Database, id: RowDecoder.ID) throws -> Bool {
         if id.databaseValue.isNull {
-            
             return false
         }
         return try deleteAll(db, ids: [id]) > 0
     }
 }
 
-
-
 extension Table {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @discardableResult
     public func deleteAll(_ db: Database, keys: [[String: (any DatabaseValueConvertible)?]]) throws -> Int {
         if keys.isEmpty {
-            
             return 0
         }
         return try filter(keys: keys).deleteAll(db)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @discardableResult
     public func deleteOne(_ db: Database, key: [String: (any DatabaseValueConvertible)?]) throws -> Bool {
         try deleteAll(db, keys: [key]) > 0
     }
 }
 
-
-
 extension Table {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @discardableResult
     public func updateAll(
         _ db: Database,
@@ -1938,32 +591,7 @@ extension Table {
     {
         try updateAll(db, onConflict: conflictResolution, [assignment(RowDecoder.databaseComponents)])
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func updateAll(
         _ db: Database,
@@ -1974,25 +602,7 @@ extension Table {
     {
         try updateAll(db, onConflict: conflictResolution, assignments(RowDecoder.databaseComponents))
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     public func updateAll(
         _ db: Database,
@@ -2003,24 +613,6 @@ extension Table {
         try all().updateAll(db, onConflict: conflictResolution, assignments)
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @discardableResult
     public func updateAll(
         _ db: Database,

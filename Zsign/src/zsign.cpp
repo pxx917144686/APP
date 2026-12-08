@@ -254,13 +254,11 @@ int main(int argc, char* argv[])
 		}
 	}
 
-	
 	ZSignAsset zsa;
 	if (!zsa.Init(strCertFile, strPKeyFile, strProvFile, strEntitleFile, strPassword, bAdhoc, bSHA256Only, false)) {
 		return -1;
 	}
 
-	
 	bool bTempFolder = false;
 	bool bEnableCache = true;
 	string strFolder = strPath;
@@ -277,13 +275,11 @@ int main(int argc, char* argv[])
 		atimer.PrintResult(true, ">>> Unzip OK!");
 	}
 
-	
 	atimer.Reset();
 	ZBundle bundle;
 	bool bRet = bundle.SignFolder(&zsa, strFolder, strBundleId, strBundleVersion, strDisplayName, arrDylibFiles, bForce, bWeakInject, bEnableCache);
 	atimer.PrintResult(bRet, ">>> Signed %s!", bRet ? "OK" : "Failed");
 
-	
 	if (bRet && !strOutputFile.empty()) {
 		size_t pos = bundle.m_strAppFolder.rfind("Payload");
 		if (string::npos != pos && pos > 0) {
@@ -302,15 +298,12 @@ int main(int argc, char* argv[])
 		}
 	}
 
-	
-	
 	if (bRet && bInstall) {
 #if !TARGET_OS_IOS
 		bRet = ZUtil::SystemExecV("ideviceinstaller -i  \"%s\"", strOutputFile.c_str());
 #endif
 	}
 
-	
 	if (bTempFolder) {
 		ZFile::RemoveFolder(strFolder.c_str());
 	}

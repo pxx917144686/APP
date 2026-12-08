@@ -2,9 +2,7 @@ import XCTest
 @testable import GRDB
 
 class DatabaseRegionTests : GRDBTestCase {
-    
     func testRegionEquatable() {
-        
         let regions = [
             DatabaseRegion.fullDatabase,
             DatabaseRegion(),
@@ -14,7 +12,7 @@ class DatabaseRegionTests : GRDBTestCase {
             DatabaseRegion(table: "foo", rowIds: [1, 2]),
             DatabaseRegion(table: "foo", rowIds: [2, 3]),
             DatabaseRegion(table: "bar")]
-        
+
         for (i1, s1) in regions.enumerated() {
             for (i2, s2) in regions.enumerated() {
                 if i1 == i2 {
@@ -24,8 +22,7 @@ class DatabaseRegionTests : GRDBTestCase {
                 }
             }
         }
-        
-        
+
         XCTAssertEqual(
             DatabaseRegion(table: "foo"),
             DatabaseRegion(table: "FOO"))
@@ -33,7 +30,7 @@ class DatabaseRegionTests : GRDBTestCase {
             DatabaseRegion(table: "foo", columns: ["a", "b"]),
             DatabaseRegion(table: "FOO", columns: ["A", "B"]))
     }
-    
+
     func testRegionUnion() {
         let regions = [
             DatabaseRegion.fullDatabase,
@@ -44,14 +41,14 @@ class DatabaseRegionTests : GRDBTestCase {
             DatabaseRegion(table: "foo", rowIds: [1, 2]),
             DatabaseRegion(table: "foo", rowIds: [2, 3]),
             DatabaseRegion(table: "bar")]
-        
+
         var unions: [DatabaseRegion] = []
         for s1 in regions {
             for s2 in regions {
                 unions.append(s1.union(s2))
             }
         }
-        
+
         XCTAssertEqual(unions.map(\.description), [
             "full database",
             "full database",
@@ -61,7 +58,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "full database",
             "full database",
             "full database",
-            
+
             "full database",
             "empty",
             "foo(*)",
@@ -70,7 +67,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "foo(*)[1,2]",
             "foo(*)[2,3]",
             "bar(*)",
-            
+
             "full database",
             "foo(*)",
             "foo(*)",
@@ -79,7 +76,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "foo(*)",
             "foo(*)",
             "bar(*),foo(*)",
-            
+
             "full database",
             "foo(a,b)",
             "foo(*)",
@@ -88,7 +85,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "foo(*)",
             "foo(*)",
             "bar(*),foo(a,b)",
-            
+
             "full database",
             "foo(b,c)",
             "foo(*)",
@@ -97,7 +94,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "foo(*)",
             "foo(*)",
             "bar(*),foo(b,c)",
-            
+
             "full database",
             "foo(*)[1,2]",
             "foo(*)",
@@ -106,7 +103,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "foo(*)[1,2]",
             "foo(*)[1,2,3]",
             "bar(*),foo(*)[1,2]",
-            
+
             "full database",
             "foo(*)[2,3]",
             "foo(*)",
@@ -115,7 +112,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "foo(*)[1,2,3]",
             "foo(*)[2,3]",
             "bar(*),foo(*)[2,3]",
-            
+
             "full database",
             "bar(*)",
             "bar(*),foo(*)",
@@ -125,23 +122,23 @@ class DatabaseRegionTests : GRDBTestCase {
             "bar(*),foo(*)[2,3]",
             "bar(*)"])
     }
-    
+
     func testRegionUnionOfColumnsAndRows() {
         let regions = [
             DatabaseRegion(table: "foo", columns: ["a"]).intersection(DatabaseRegion(table: "foo", rowIds: [1])),
             DatabaseRegion(table: "foo", columns: ["b"]).intersection(DatabaseRegion(table: "foo", rowIds: [2])),
             ]
-        
+
         var unions: [DatabaseRegion] = []
         for s1 in regions {
             for s2 in regions {
                 unions.append(s1.union(s2))
             }
         }
-        
+
         XCTAssertEqual(unions.map(\.description), ["foo(a)[1]", "foo(a,b)[1,2]", "foo(a,b)[1,2]", "foo(b)[2]"])
     }
-    
+
     func testInsertTable() {
         let regions = [
             DatabaseRegion.fullDatabase,
@@ -152,13 +149,13 @@ class DatabaseRegionTests : GRDBTestCase {
             DatabaseRegion(table: "foo", rowIds: [1, 2]),
             DatabaseRegion(table: "foo", columns: ["b"], rowIds: [2, 3]),
             DatabaseRegion(table: "bar")]
-        
+
         var unions: [DatabaseRegion] = []
         for var region in regions {
             region.insert(table: "foo")
             unions.append(region)
         }
-        
+
         XCTAssertEqual(unions.map(\.description), [
             "full database",
             "foo(*)",
@@ -170,7 +167,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "bar(*),foo(*)",
         ])
     }
-    
+
     func testInsertTableColumn() {
         let regions = [
             DatabaseRegion.fullDatabase,
@@ -181,13 +178,13 @@ class DatabaseRegionTests : GRDBTestCase {
             DatabaseRegion(table: "foo", rowIds: [1, 2]),
             DatabaseRegion(table: "foo", columns: ["b"], rowIds: [2, 3]),
             DatabaseRegion(table: "bar")]
-        
+
         var unions: [DatabaseRegion] = []
         for var region in regions {
             region.insert(table: "foo", column: "a")
             unions.append(region)
         }
-        
+
         XCTAssertEqual(unions.map(\.description), [
             "full database",
             "foo(a)",
@@ -199,7 +196,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "bar(*),foo(a)",
         ])
     }
-    
+
     func testRegionIntersection() {
         let regions = [
             DatabaseRegion.fullDatabase,
@@ -210,14 +207,14 @@ class DatabaseRegionTests : GRDBTestCase {
             DatabaseRegion(table: "foo", rowIds: [1, 2]),
             DatabaseRegion(table: "foo", rowIds: [2, 3]),
             DatabaseRegion(table: "bar")]
-        
+
         var intersection: [DatabaseRegion] = []
         for s1 in regions {
             for s2 in regions {
                 intersection.append(s1.intersection(s2))
             }
         }
-        
+
         XCTAssertEqual(intersection.map(\.description), [
             "full database",
             "empty",
@@ -227,7 +224,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "foo(*)[1,2]",
             "foo(*)[2,3]",
             "bar(*)",
-            
+
             "empty",
             "empty",
             "empty",
@@ -236,7 +233,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "empty",
             "empty",
             "empty",
-            
+
             "foo(*)",
             "empty",
             "foo(*)",
@@ -245,7 +242,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "foo(*)[1,2]",
             "foo(*)[2,3]",
             "empty",
-            
+
             "foo(a,b)",
             "empty",
             "foo(a,b)",
@@ -254,7 +251,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "foo(a,b)[1,2]",
             "foo(a,b)[2,3]",
             "empty",
-            
+
             "foo(b,c)",
             "empty",
             "foo(b,c)",
@@ -263,7 +260,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "foo(b,c)[1,2]",
             "foo(b,c)[2,3]",
             "empty",
-            
+
             "foo(*)[1,2]",
             "empty",
             "foo(*)[1,2]",
@@ -272,7 +269,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "foo(*)[1,2]",
             "foo(*)[2]",
             "empty",
-            
+
             "foo(*)[2,3]",
             "empty",
             "foo(*)[2,3]",
@@ -281,7 +278,7 @@ class DatabaseRegionTests : GRDBTestCase {
             "foo(*)[2]",
             "foo(*)[2,3]",
             "empty",
-            
+
             "bar(*)",
             "empty",
             "empty",
@@ -291,30 +288,29 @@ class DatabaseRegionTests : GRDBTestCase {
             "empty",
             "bar(*)"])
     }
-    
+
     func testRegionIntersectionOfColumnsAndRows() {
         let regions = [
             DatabaseRegion(table: "foo", columns: ["a"]).intersection(DatabaseRegion(table: "foo", rowIds: [1])),
             DatabaseRegion(table: "foo", columns: ["b"]).intersection(DatabaseRegion(table: "foo", rowIds: [2])),
             ]
-        
+
         var intersection: [DatabaseRegion] = []
         for s1 in regions {
             for s2 in regions {
                 intersection.append(s1.intersection(s2))
             }
         }
-        
+
         XCTAssertEqual(intersection.map(\.description), ["foo(a)[1]", "empty", "empty", "foo(b)[2]"])
     }
-    
+
     func testSelectStatement_rowid() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE foo (id INTEGER PRIMARY KEY, name TEXT)")
-            
+
             do {
-                
                 let statement = try db.makeStatement(sql: "SELECT id FROM foo")
                 let expectedRegion = DatabaseRegion(table: "foo")
                 XCTAssertEqual(statement.databaseRegion, expectedRegion)
@@ -328,13 +324,13 @@ class DatabaseRegionTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testSelectStatement() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE foo (id INTEGER PRIMARY KEY, name TEXT)")
             try db.execute(sql: "CREATE TABLE bar (id INTEGER PRIMARY KEY, fooId INTEGER)")
-            
+
             do {
                 let statement = try db.makeStatement(sql: "SELECT name FROM foo")
                 let expectedRegion = DatabaseRegion(table: "foo", columns: ["name"])
@@ -375,7 +371,7 @@ class DatabaseRegionTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testRegionRowIds() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -383,9 +379,7 @@ class DatabaseRegionTests : GRDBTestCase {
             struct Record: TableRecord {
                 static let databaseTableName = "foo"
             }
-            
-            
-            
+
             do {
                 let request = Record.all()
                 try XCTAssertEqual(request.databaseRegion(db).description, "foo(a,id)")
@@ -403,8 +397,6 @@ class DatabaseRegionTests : GRDBTestCase {
                 try XCTAssertEqual(request.databaseRegion(db).description, "foo(a,id)")
             }
 
-            
-            
             do {
                 let request = Record.none()
                 try XCTAssertEqual(request.databaseRegion(db).description, "empty")
@@ -442,8 +434,6 @@ class DatabaseRegionTests : GRDBTestCase {
                 try XCTAssertEqual(request.databaseRegion(db).description, "empty")
             }
 
-            
-            
             do {
                 let request = Record.filter(Column("id") == 1)
                 try XCTAssertEqual(request.databaseRegion(db).description, "foo(a,id)[1]")
@@ -485,8 +475,6 @@ class DatabaseRegionTests : GRDBTestCase {
                 try XCTAssertEqual(request.databaseRegion(db).description, "foo(a,id)[1]")
             }
 
-            
-            
             do {
                 let request = Record.filter(Column("id") == 1 || Column.rowID == 2)
                 try XCTAssertEqual(request.databaseRegion(db).description, "foo(a,id)[1,2]")
@@ -517,7 +505,7 @@ class DatabaseRegionTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testDatabaseRegionOfJoinedRequests() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -540,19 +528,19 @@ class DatabaseRegionTests : GRDBTestCase {
                 let request = A.filter(key: 1)
                     .including(optional: A.b.filter(key: 2))
                     .including(optional: A.c.filter(keys: [1, 2, 3]))
-                
+
                 try XCTAssertEqual(request.databaseRegion(db).description, "a(id,name)[1],b(aid,id,name),c(aid,id,name)")
             }
             do {
                 let request = B.filter(key: 1)
                     .including(optional: B.a.filter(key: 2)
                         .including(optional: A.c.filter(keys: [1, 2, 3])))
-                
+
                 try XCTAssertEqual(request.databaseRegion(db).description, "a(id,name),b(aid,id,name)[1],c(aid,id,name)")
             }
         }
     }
-    
+
     func testDatabaseRegionOfDerivedRequests() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -560,7 +548,7 @@ class DatabaseRegionTests : GRDBTestCase {
             struct Record: TableRecord {
                 static let databaseTableName = "foo"
             }
-            
+
             let request = Record.filter(keys: [1, 2, 3])
             try XCTAssertEqual(request.databaseRegion(db).description, "foo(a,id)[1,2,3]")
 
@@ -574,7 +562,7 @@ class DatabaseRegionTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testUpdateStatement() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
@@ -607,17 +595,9 @@ class DatabaseRegionTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testRowIdNameInSelectStatement() throws {
-        
-        
-        
-        
-        
         guard Database.sqliteLibVersionNumber < 3019003 else {
-            
-            
-            
             return
         }
         let dbQueue = try makeDatabaseQueue()
@@ -645,10 +625,6 @@ class DatabaseRegionTests : GRDBTestCase {
     }
 
     func testRowIdNameInUpdateStatement() throws {
-        
-        
-        
-        
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
             try db.execute(sql: "CREATE TABLE foo (name TEXT)")
@@ -733,37 +709,35 @@ class DatabaseRegionTests : GRDBTestCase {
             }
         }
     }
-    
+
     func testRegionIsModifiedByDatabaseEvent() {
         do {
-            
             let region = DatabaseRegion()
             XCTAssertEqual(region.description, "empty")
-            
+
             do {
                 let eventKind = DatabaseEventKind.insert(tableName: "foo")
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                
+
             }
 
             do {
                 let eventKind = DatabaseEventKind.delete(tableName: "foo")
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                
+
             }
-            
+
             do {
                 let eventKind = DatabaseEventKind.update(tableName: "foo", columnNames: ["a", "b"])
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                
+
             }
         }
-        
+
         do {
-            
             let region = DatabaseRegion.fullDatabase
             XCTAssertEqual(region.description, "full database")
-            
+
             do {
                 let tableName = "foo"
                 tableName.withCString { tableNameCString in
@@ -773,7 +747,7 @@ class DatabaseRegionTests : GRDBTestCase {
                     XCTAssertTrue(region.isModified(by: event))
                 }
             }
-            
+
             do {
                 let tableName = "foo"
                 tableName.withCString { tableNameCString in
@@ -783,7 +757,7 @@ class DatabaseRegionTests : GRDBTestCase {
                     XCTAssertTrue(region.isModified(by: event))
                 }
             }
-            
+
             do {
                 let tableName = "foo"
                 tableName.withCString { tableNameCString in
@@ -794,14 +768,13 @@ class DatabaseRegionTests : GRDBTestCase {
                 }
             }
         }
-        
+
         do {
-            
             let region = DatabaseRegion(table: "foo")
                 .union(DatabaseRegion(table: "bar", columns: ["a"])
                     .intersection(DatabaseRegion(table: "bar", rowIds: [1])))
             XCTAssertEqual(region.description, "bar(a)[1],foo(*)")
-            
+
             do {
                 let tableName = "foo"
                 tableName.withCString { tableNameCString in
@@ -813,7 +786,7 @@ class DatabaseRegionTests : GRDBTestCase {
                     XCTAssertTrue(region.isModified(by: event2))
                 }
             }
-            
+
             do {
                 let tableName = "foo"
                 tableName.withCString { tableNameCString in
@@ -825,7 +798,7 @@ class DatabaseRegionTests : GRDBTestCase {
                     XCTAssertTrue(region.isModified(by: event2))
                 }
             }
-            
+
             do {
                 let tableName = "foo"
                 tableName.withCString { tableNameCString in
@@ -837,7 +810,7 @@ class DatabaseRegionTests : GRDBTestCase {
                     XCTAssertTrue(region.isModified(by: event2))
                 }
             }
-            
+
             do {
                 let tableName = "bar"
                 tableName.withCString { tableNameCString in
@@ -849,7 +822,7 @@ class DatabaseRegionTests : GRDBTestCase {
                     XCTAssertFalse(region.isModified(by: event2))
                 }
             }
-            
+
             do {
                 let tableName = "bar"
                 tableName.withCString { tableNameCString in
@@ -861,7 +834,7 @@ class DatabaseRegionTests : GRDBTestCase {
                     XCTAssertFalse(region.isModified(by: event2))
                 }
             }
-            
+
             do {
                 let tableName = "bar"
                 tableName.withCString { tableNameCString in
@@ -873,48 +846,42 @@ class DatabaseRegionTests : GRDBTestCase {
                     XCTAssertFalse(region.isModified(by: event2))
                 }
             }
-            
+
             do {
                 let eventKind = DatabaseEventKind.update(tableName: "bar", columnNames: ["b", "c"])
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                
+
             }
-            
+
             do {
                 let eventKind = DatabaseEventKind.insert(tableName: "qux")
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                
+
             }
-            
+
             do {
                 let eventKind = DatabaseEventKind.delete(tableName: "qux")
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                
+
             }
-            
+
             do {
                 let eventKind = DatabaseEventKind.update(tableName: "qux", columnNames: ["a", "b"])
                 XCTAssertFalse(region.isModified(byEventsOfKind: eventKind))
-                
+
             }
         }
     }
-    
-    
+
     func testIssue514() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.write { db in
             try db.execute(sql: """
                 CREATE TABLE a (id INTEGER PRIMARY KEY, name TEXT);
                 CREATE TABLE b (id TEXT, name TEXT);
-                """)
-            
-            
+
+            """)
             do {
-                
-
-
-
             }
             do {
                 let statement = try db.makeStatement(sql: "SELECT name FROM a")
@@ -926,8 +893,7 @@ class DatabaseRegionTests : GRDBTestCase {
                 let expectedRegion = DatabaseRegion(table: "a", columns: ["id", "name"])
                 XCTAssertEqual(statement.databaseRegion, expectedRegion)
             }
-            
-            
+
             do {
                 let statement = try db.makeStatement(sql: "SELECT id FROM b")
                 let expectedRegion = DatabaseRegion(table: "b", columns: ["id"])

@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -22,40 +21,25 @@ import Darwin
 import ucrt
 #endif
 
-
-
-
-
-
-
 final class StatementAuthorizer {
     private unowned var database: Database
-    
-    
+
     var selectedRegion = DatabaseRegion()
-    
-    
+
     var databaseEventKinds: [DatabaseEventKind] = []
-    
-    
-    
-    
+
     var invalidatesDatabaseSchemaCache = false
-    
-    
-    
+
     var transactionEffect: Statement.TransactionEffect?
-    
-    
+
     var isQueryOnlyPragma = false
-    
+
     private var isDropStatement = false
-    
+
     init(_ database: Database) {
         self.database = database
     }
-    
-    
+
     func register() {
         let authorizerP = Unmanaged.passUnretained(self).toOpaque()
         sqlite3_set_authorizer(
@@ -68,8 +52,7 @@ final class StatementAuthorizer {
             },
             authorizerP)
     }
-    
-    
+
     func reset() {
         selectedRegion = DatabaseRegion()
         databaseEventKinds = []
@@ -78,7 +61,7 @@ final class StatementAuthorizer {
         isQueryOnlyPragma = false
         isDropStatement = false
     }
-    
+
     private func authorize(
         _ actionCode: CInt,
         _ cString1: UnsafePointer<CChar>?,
@@ -87,13 +70,6 @@ final class StatementAuthorizer {
         _ cString4: UnsafePointer<CChar>?)
     -> CInt
     {
-        
-        
-        
-        
-        
-        
-        
         switch actionCode {
         case SQLITE_DROP_TABLE, SQLITE_DROP_VTABLE, SQLITE_DROP_TEMP_TABLE,
              SQLITE_DROP_INDEX, SQLITE_DROP_TEMP_INDEX,
@@ -102,7 +78,7 @@ final class StatementAuthorizer {
             isDropStatement = true
             invalidatesDatabaseSchemaCache = true
             return SQLITE_OK
-            
+
         case SQLITE_ATTACH, SQLITE_DETACH, SQLITE_ALTER_TABLE,
              SQLITE_CREATE_INDEX, SQLITE_CREATE_TABLE,
              SQLITE_CREATE_TEMP_INDEX, SQLITE_CREATE_TEMP_TABLE,
@@ -111,55 +87,46 @@ final class StatementAuthorizer {
              SQLITE_CREATE_VTABLE:
             invalidatesDatabaseSchemaCache = true
             return SQLITE_OK
-            
+
         case SQLITE_READ:
             guard let tableName = cString1.map(String.init) else { return SQLITE_OK }
             guard let columnName = cString2.map(String.init) else { return SQLITE_OK }
             if columnName.isEmpty {
-                
                 selectedRegion.insert(table: tableName)
             } else {
-                
                 selectedRegion.insert(table: tableName, column: columnName)
             }
             return SQLITE_OK
-            
+
         case SQLITE_INSERT:
             guard let tableName = cString1.map(String.init) else { return SQLITE_OK }
             databaseEventKinds.append(.insert(tableName: tableName))
             return SQLITE_OK
-            
+
         case SQLITE_DELETE:
             if isDropStatement { return SQLITE_OK }
             guard let cString1 else { return SQLITE_OK }
-            
-            
-            
-            
-            
+
             guard strcmp(cString1, "sqlite_master") != 0 else { return SQLITE_OK }
             guard strcmp(cString1, "sqlite_temp_master") != 0 else { return SQLITE_OK }
-            
+
             let tableName = String(cString: cString1)
             databaseEventKinds.append(.delete(tableName: tableName))
-            
+
             if let observationBroker = database.observationBroker,
                observationBroker.observesDeletions(on: tableName)
             {
-                
-                
-                
                 return SQLITE_IGNORE
             } else {
                 return SQLITE_OK
             }
-            
+
         case SQLITE_UPDATE:
             guard let tableName = cString1.map(String.init) else { return SQLITE_OK }
             guard let columnName = cString2.map(String.init) else { return SQLITE_OK }
             insertUpdateEventKind(tableName: tableName, columnName: columnName)
             return SQLITE_OK
-            
+
         case SQLITE_TRANSACTION:
             guard let cString1 else { return SQLITE_OK }
             if strcmp(cString1, "BEGIN") == 0 {
@@ -170,7 +137,7 @@ final class StatementAuthorizer {
                 transactionEffect = .rollbackTransaction
             }
             return SQLITE_OK
-            
+
         case SQLITE_SAVEPOINT:
             guard let cString1 else { return SQLITE_OK }
             guard let name = cString2.map(String.init) else { return SQLITE_OK }
@@ -182,17 +149,9 @@ final class StatementAuthorizer {
                 transactionEffect = .rollbackSavepoint(name)
             }
             return SQLITE_OK
-            
+
         case SQLITE_FUNCTION:
-            
-            
-            
-            
-            
-            
-            
-            
-            
+
             if sqlite3_libversion_number() < 3038000,
                let cString2,
                strcmp(cString2, "sqlite_drop_column") == 0
@@ -200,7 +159,7 @@ final class StatementAuthorizer {
                 invalidatesDatabaseSchemaCache = true
             }
             return SQLITE_OK
-            
+
         case SQLITE_PRAGMA:
             if let cString1 {
                 isQueryOnlyPragma = sqlite3_stricmp(cString1, "query_only") == 0
@@ -210,7 +169,7 @@ final class StatementAuthorizer {
             return SQLITE_OK
         }
     }
-    
+
     private func insertUpdateEventKind(tableName: String, columnName: String) {
         for (index, eventKind) in databaseEventKinds.enumerated() {
             if case .update(let t, let columnNames) = eventKind, t == tableName {
@@ -226,7 +185,7 @@ final class StatementAuthorizer {
 
 private struct AuthorizerActionCode: RawRepresentable, CustomStringConvertible {
     let rawValue: CInt
-    
+
     var description: String {
         switch rawValue {
         case 1: return "SQLITE_CREATE_INDEX"

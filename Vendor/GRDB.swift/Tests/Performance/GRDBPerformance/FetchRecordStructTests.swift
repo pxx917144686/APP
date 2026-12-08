@@ -20,7 +20,6 @@ private struct Item {
     var i9: Int
 }
 
-
 extension Item: FetchableRecord, TableRecord {
     init(row: GRDB.Row) {
         i0 = row["i0"]
@@ -36,19 +35,17 @@ extension Item: FetchableRecord, TableRecord {
     }
 }
 
-
 class FetchRecordStructTests: XCTestCase {
-
     func testSQLite() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         var connection: OpaquePointer? = nil
         sqlite3_open_v2(url.path, &connection, 0x00000004  | 0x00000002 , nil)
-        
+
         measure {
             var statement: OpaquePointer? = nil
             sqlite3_prepare_v2(connection, "SELECT * FROM item", -1, &statement, nil)
-            
+
             let columnNames = (Int32(0)..<10).map { String(cString: sqlite3_column_name(statement, $0)) }
             let index0 = Int32(columnNames.firstIndex(of: "i0")!)
             let index1 = Int32(columnNames.firstIndex(of: "i1")!)
@@ -60,7 +57,7 @@ class FetchRecordStructTests: XCTestCase {
             let index7 = Int32(columnNames.firstIndex(of: "i7")!)
             let index8 = Int32(columnNames.firstIndex(of: "i8")!)
             let index9 = Int32(columnNames.firstIndex(of: "i9")!)
-            
+
             var items = [Item]()
             loop: while true {
                 switch sqlite3_step(statement) {
@@ -84,23 +81,23 @@ class FetchRecordStructTests: XCTestCase {
                     XCTFail()
                 }
             }
-            
+
             sqlite3_finalize(statement)
-            
+
             XCTAssertEqual(items.count, expectedRowCount)
             XCTAssertEqual(items[0].i0, 0)
             XCTAssertEqual(items[1].i1, 1)
             XCTAssertEqual(items[expectedRowCount-1].i9, expectedRowCount-1)
         }
-        
+
         sqlite3_close(connection)
     }
-    
+
     func testGRDB() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         let dbQueue = try DatabaseQueue(path: url.path)
-        
+
         measure {
             let items = try! dbQueue.inDatabase { db in
                 try Item.fetchAll(db)
@@ -111,15 +108,13 @@ class FetchRecordStructTests: XCTestCase {
             XCTAssertEqual(items[expectedRowCount-1].i9, expectedRowCount-1)
         }
     }
-    
+
     #if GRDB_COMPARE
     func testFMDB() throws {
-        
-        
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         let dbQueue = FMDatabaseQueue(path: url.path)!
-        
+
         measure {
             var items = [Item]()
             dbQueue.inDatabase { db in
@@ -151,7 +146,7 @@ class FetchRecordStructTests: XCTestCase {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         let db = try Connection(url.path)
-        
+
         measure {
             var items = [Item]()
             for row in try! db.prepare(itemTable) {

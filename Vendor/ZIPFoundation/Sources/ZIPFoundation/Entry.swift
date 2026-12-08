@@ -1,13 +1,3 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 #if canImport(CoreFoundation)
 import CoreFoundation
@@ -16,18 +6,12 @@ import CoreFoundation
 import Android
 #endif
 
-
-
-
-
 public struct Entry: Equatable {
-    
     public enum EntryType: Int {
-        
         case file
-        
+
         case directory
-        
+
         case symlink
 
         init(mode: mode_t) {
@@ -71,16 +55,15 @@ public struct Entry: Equatable {
         let data: Data
         let dataDescriptorSignature = UInt32(dataDescriptorStructSignature)
         let crc32: UInt32
-        
-        
+
         let compressedSize: T
         let uncompressedSize: T
-        
+
         let hasSignature: Bool
         static var memoryLengthOfSize: Int { MemoryLayout<T>.size }
-        
+
         static var size: Int { memoryLengthOfSize * 2 + 8 }
-        
+
         var encodedSize: Int { self.hasSignature ? Self.size : Self.size - MemoryLayout<UInt32>.size }
     }
 
@@ -115,38 +98,24 @@ public struct Entry: Equatable {
         var usesUTF8PathEncoding: Bool { return (self.generalPurposeBitFlag & (1 << 11 )) != 0 }
         var isEncrypted: Bool { return (self.generalPurposeBitFlag & (1 << 0)) != 0 }
         var isZIP64: Bool {
-            
-            
             return UInt8(truncatingIfNeeded: self.versionNeededToExtract) >= 45 || zip64ExtendedInformation != nil
         }
     }
-    
-    
-    
-    
+
     public func path(using encoding: String.Encoding) -> String {
         return String(pathData: self.centralDirectoryStructure.fileNameData, encoding: encoding)
     }
-    
-    
-    
-    
+
     public var path: String {
         let encoding = self.centralDirectoryStructure.usesUTF8PathEncoding ? String.Encoding.utf8 : .codepage437
         return self.path(using: encoding)
     }
-    
-    
-    
+
     public var fileAttributes: [FileAttributeKey: Any] {
         return FileManager.attributes(from: self)
     }
-    
-    
-    
+
     public var checksum: CRC32 {
-        
-        
         let centralDirectoryStructure = self.centralDirectoryStructure
         if centralDirectoryStructure.usesDataDescriptor {
             if let descriptor = self.zip64DataDescriptor, descriptor.matchesSizes(of: centralDirectoryStructure) {
@@ -158,22 +127,19 @@ public struct Entry: Equatable {
         }
         return centralDirectoryStructure.crc32
     }
-    
+
     public var type: EntryType {
-        
         let osTypeRaw = self.centralDirectoryStructure.versionMadeBy >> 8
         let osType = OSType(rawValue: UInt(osTypeRaw)) ?? .unused
         var isDirectory = self.path.hasSuffix("/")
         switch osType {
         case .unix, .osx:
-            
+
             let modeValue = UInt16(truncatingIfNeeded: self.centralDirectoryStructure.externalFileAttributes >> 16)
             let mode = mode_t(modeValue) & S_IFMT
             switch mode {
             case S_IFREG:
-                
-                
-                
+
                 return isDirectory ? .directory : .file
             case S_IFDIR:
                 return .directory
@@ -188,39 +154,33 @@ public struct Entry: Equatable {
         default: return isDirectory ? .directory : .file
         }
     }
-    
+
     public var isCompressed: Bool {
         self.localFileHeader.compressionMethod != CompressionMethod.none.rawValue
     }
-    
-    
-    
-    
+
     public var compressedSize: UInt64 {
         return self.centralDirectoryStructure.effectiveCompressedSize
     }
-    
-    
-    
-    
+
     public var uncompressedSize: UInt64 {
         return self.centralDirectoryStructure.effectiveUncompressedSize
     }
-    
+
     var readSize: UInt64 {
         return self.isCompressed ? self.uncompressedSize : self.compressedSize
     }
-    
+
     var localSize: UInt64 {
         let localFileHeader = self.localFileHeader
         var extraDataLength = Int(localFileHeader.fileNameLength)
         extraDataLength += Int(localFileHeader.extraFieldLength)
         var size = UInt64(LocalFileHeader.size + extraDataLength)
         let dataSize = self.compressedSize
-        
+
         guard dataSize <= Int64.max else { return .max }
         size += dataSize
-        
+
         if let zip64DataDescriptor = self.zip64DataDescriptor {
             size += UInt64(zip64DataDescriptor.encodedSize)
         } else if let dataDescriptor = self.dataDescriptor {
@@ -251,7 +211,6 @@ public struct Entry: Equatable {
           localFileHeader: LocalFileHeader,
           dataDescriptor: DefaultDataDescriptor? = nil,
           zip64DataDescriptor: ZIP64DataDescriptor? = nil) {
-        
         guard !centralDirectoryStructure.isEncrypted else { return nil }
         self.centralDirectoryStructure = centralDirectoryStructure
         self.localFileHeader = localFileHeader
@@ -261,7 +220,6 @@ public struct Entry: Equatable {
 }
 
 extension Entry.CentralDirectoryStructure {
-
     init(localFileHeader: Entry.LocalFileHeader, fileAttributes: UInt32, relativeOffset: UInt32,
          extraField: (length: UInt16, data: Data)) {
         self.versionMadeBy = UInt16(789)
@@ -289,32 +247,22 @@ extension Entry.CentralDirectoryStructure {
         }
     }
 
-    
-    
-    
-    
-    
     init?(centralDirectoryStructure: Entry.CentralDirectoryStructure, updatedOffset: UInt64) {
         let relativeOffset = updatedOffset < maxOffsetOfLocalFileHeader ? UInt32(updatedOffset) : UInt32.max
         var versionNeededToExtract = centralDirectoryStructure.versionNeededToExtract
         var extraFieldData = centralDirectoryStructure.extraFieldData
         let existingInfo = centralDirectoryStructure.zip64ExtendedInformation
-        
-        
+
         if existingInfo != nil || relativeOffset == .max {
-            
             let zip64FieldData = centralDirectoryStructure.zip64FieldData(forOffset: updatedOffset,
                                                                           usingPlaceholder: relativeOffset == .max)
-            
-            
-            
+
             let needsZIP64Version = zip64FieldData != nil || centralDirectoryStructure.usesDataDescriptor
             if needsZIP64Version,
                UInt8(truncatingIfNeeded: versionNeededToExtract) < UInt8(Archive.Version.v45.rawValue) {
                 versionNeededToExtract = (versionNeededToExtract & 0xff00) | Archive.Version.v45.rawValue
             }
-            
-            
+
             if existingInfo != nil {
                 extraFieldData = Entry.ZIP64ExtendedInformation
                     .extraFieldData(replacingZIP64FieldIn: extraFieldData, with: zip64FieldData)
@@ -324,8 +272,7 @@ extension Entry.CentralDirectoryStructure {
         }
         guard extraFieldData.count <= Int(UInt16.max) else { return nil }
         self.extraFieldData = extraFieldData
-        
-        
+
         self.versionNeededToExtract = versionNeededToExtract
         self.extraFieldLength = UInt16(extraFieldData.count)
         self.relativeOffsetOfLocalHeader = relativeOffset
@@ -352,13 +299,9 @@ extension Entry.CentralDirectoryStructure {
 }
 
 extension Entry.CentralDirectoryStructure {
-
-    
-    
-    
     func zip64FieldData(forOffset offset: UInt64, usingPlaceholder: Bool) -> Data? {
         let existingInfo = self.zip64ExtendedInformation
-        
+
         var fields = existingInfo == nil ? [] : self.validFields.filter { $0 != .relativeOffsetOfLocalHeader }
         if usingPlaceholder { fields.append(.relativeOffsetOfLocalHeader) }
         guard fields.isEmpty == false else { return nil }

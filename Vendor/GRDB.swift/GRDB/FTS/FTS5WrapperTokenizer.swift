@@ -13,73 +13,21 @@ import GRDBSQLite
 
 import Foundation
 
-
-
-
 public struct FTS5TokenFlags: OptionSet, Sendable {
     public let rawValue: CInt
-    
+
     public init(rawValue: CInt) {
         self.rawValue = rawValue
     }
-    
-    
+
     public static let colocated = FTS5TokenFlags(rawValue: FTS5_TOKEN_COLOCATED)
 }
 
-
-
-
 public typealias FTS5WrapperTokenCallback = (_ token: String, _ flags: FTS5TokenFlags) throws -> Void
 
-
-
-
-
-
-
-
-
-
-
-
-
 public protocol FTS5WrapperTokenizer: FTS5CustomTokenizer {
-    
     var wrappedTokenizer: any FTS5Tokenizer { get }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     func accept(
         token: String,
         flags: FTS5TokenFlags,
@@ -104,22 +52,19 @@ extension FTS5WrapperTokenizer {
         tokenCallback: @escaping FTS5TokenCallback)
     -> CInt
     {
-        
-        
         var customContext = FTS5WrapperContext(
             tokenizer: self,
             context: context,
             tokenization: tokenization,
             tokenCallback: tokenCallback)
         return withUnsafeMutablePointer(to: &customContext) { customContextPointer in
-            
+
             return wrappedTokenizer.tokenize(
                 context: customContextPointer,
                 tokenization: tokenization,
                 pText: pText,
                 nText: nText) { (customContextPointer, tokenFlags, pToken, nToken, iStart, iEnd) in
-                
-                
+
                 guard let token = pToken.flatMap({ String(
                                                     data: Data(
                                                         bytesNoCopy: UnsafeMutableRawPointer(mutating: $0),
@@ -129,22 +74,20 @@ extension FTS5WrapperTokenizer {
                 else {
                     return SQLITE_OK 
                 }
-                
-                
+
                 let customContext = customContextPointer!.assumingMemoryBound(to: FTS5WrapperContext.self).pointee
                 let tokenizer = customContext.tokenizer
                 let context = customContext.context
                 let tokenization = customContext.tokenization
                 let tokenCallback = customContext.tokenCallback
-                
-                
+
                 do {
                     try tokenizer.accept(
                         token: token,
                         flags: FTS5TokenFlags(rawValue: tokenFlags),
                         for: tokenization,
                         tokenCallback: { (token, flags) in
-                            
+
                             return try ContiguousArray(token.utf8).withUnsafeBufferPointer { buffer in
                                 guard let addr = buffer.baseAddress else {
                                     return
@@ -152,15 +95,14 @@ extension FTS5WrapperTokenizer {
                                 let pToken = UnsafeMutableRawPointer(mutating: addr)
                                     .assumingMemoryBound(to: CChar.self)
                                 let nToken = CInt(buffer.count)
-                                
-                                
+
                                 let code = tokenCallback(context, flags.rawValue, pToken, nToken, iStart, iEnd)
                                 guard code == SQLITE_OK else {
                                     throw DatabaseError(resultCode: code, message: "token callback failed")
                                 }
                             }
                         })
-                    
+
                     return SQLITE_OK
                 } catch let error as DatabaseError {
                     return error.extendedResultCode.rawValue

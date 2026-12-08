@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -10,122 +9,16 @@ import SQLCipher
 import GRDBSQLite
 #endif
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public protocol StatementColumnConvertible {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     static func fromStatement(
         _ sqliteStatement: SQLiteStatement,
         atUncheckedIndex index: CInt)
     -> Self?
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     init?(sqliteStatement: SQLiteStatement, index: CInt)
 }
 
 extension StatementColumnConvertible {
-    
-    
     @inline(__always)
     @inlinable
     public static func fromStatement(_ sqliteStatement: SQLiteStatement, atUncheckedIndex index: CInt) -> Self? {
@@ -135,8 +28,6 @@ extension StatementColumnConvertible {
         return self.init(sqliteStatement: sqliteStatement, index: index)
     }
 }
-
-
 
 extension DatabaseValueConvertible where Self: StatementColumnConvertible {
     @usableFromInline
@@ -152,7 +43,7 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible {
             index: index,
             context: context())
     }
-    
+
     @inline(__always)
     @inlinable
     static func fastDecode(
@@ -166,10 +57,10 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible {
                 atUncheckedIndex: CInt(index),
                 context: RowDecodingContext(row: row, key: .columnIndex(index)))
         }
-        
+
         return try row.fastDecode(Self.self, atUncheckedIndex: index)
     }
-    
+
     @inline(__always)
     @inlinable
     static func fastDecode(
@@ -184,8 +75,7 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible {
             try _valueMismatch(fromStatement: sqliteStatement, atUncheckedIndex: index, context: context())
         }
     }
-    
-    
+
     @inline(__always)
     @inlinable
     static func fastDecodeIfPresent(
@@ -197,25 +87,6 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public final class FastDatabaseValueCursor<Value>: DatabaseCursor
 where Value: DatabaseValueConvertible & StatementColumnConvertible
 {
@@ -223,26 +94,22 @@ where Value: DatabaseValueConvertible & StatementColumnConvertible
     public let _statement: Statement
     public var _isDone = false
     @usableFromInline let columnIndex: CInt
-    
+
     init(statement: Statement, arguments: StatementArguments? = nil, adapter: (any RowAdapter)? = nil) throws {
         self._statement = statement
         if let adapter {
-            
             columnIndex = try CInt(adapter.baseColumnIndex(atIndex: 0, layout: statement))
         } else {
             columnIndex = 0
         }
-        
-        
+
         try statement.prepareExecution(withArguments: arguments)
     }
-    
+
     deinit {
-        
-        
         try? _statement.reset()
     }
-    
+
     @inlinable
     public func _element(sqliteStatement: SQLiteStatement) throws -> Value {
         try Value.fastDecode(
@@ -252,51 +119,10 @@ where Value: DatabaseValueConvertible & StatementColumnConvertible
     }
 }
 
-
-
 @available(*, unavailable)
 extension FastDatabaseValueCursor: Sendable { }
 
-
-
-
-
-
 extension DatabaseValueConvertible where Self: StatementColumnConvertible {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static func fetchCursor(
         _ statement: Statement,
         arguments: StatementArguments? = nil,
@@ -305,29 +131,7 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible {
     {
         try FastDatabaseValueCursor(statement: statement, arguments: arguments, adapter: adapter)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fetchAll(
         _ statement: Statement,
         arguments: StatementArguments? = nil,
@@ -336,39 +140,13 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible {
     {
         try Array(fetchCursor(statement, arguments: arguments, adapter: adapter))
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fetchOne(
         _ statement: Statement,
         arguments: StatementArguments? = nil,
         adapter: (any RowAdapter)? = nil)
     throws -> Self?
     {
-        
         let cursor = try FastDatabaseValueCursor<Self?>(
             statement: statement,
             arguments: arguments,
@@ -378,28 +156,6 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible {
 }
 
 extension DatabaseValueConvertible where Self: StatementColumnConvertible & Hashable {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static func fetchSet(
         _ statement: Statement,
         arguments: StatementArguments? = nil,
@@ -411,40 +167,6 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible & Hash
 }
 
 extension DatabaseValueConvertible where Self: StatementColumnConvertible {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static func fetchCursor(
         _ db: Database,
         sql: String,
@@ -454,29 +176,7 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible {
     {
         try fetchCursor(db, SQLRequest(sql: sql, arguments: arguments, adapter: adapter))
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fetchAll(
         _ db: Database,
         sql: String,
@@ -486,32 +186,7 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible {
     {
         try fetchAll(db, SQLRequest(sql: sql, arguments: arguments, adapter: adapter))
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fetchOne(
         _ db: Database,
         sql: String,
@@ -524,28 +199,6 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible {
 }
 
 extension DatabaseValueConvertible where Self: StatementColumnConvertible & Hashable {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static func fetchSet(
         _ db: Database,
         sql: String,
@@ -558,141 +211,18 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible & Hash
 }
 
 extension DatabaseValueConvertible where Self: StatementColumnConvertible {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static func fetchCursor(_ db: Database, _ request: some FetchRequest)
     throws -> FastDatabaseValueCursor<Self>
     {
         let request = try request.makePreparedRequest(db, forSingleResult: false)
         return try fetchCursor(request.statement, adapter: request.adapter)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fetchAll(_ db: Database, _ request: some FetchRequest) throws -> [Self] {
         let request = try request.makePreparedRequest(db, forSingleResult: false)
         return try fetchAll(request.statement, adapter: request.adapter)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fetchOne(_ db: Database, _ request: some FetchRequest) throws -> Self? {
         let request = try request.makePreparedRequest(db, forSingleResult: true)
         return try fetchOne(request.statement, adapter: request.adapter)
@@ -700,42 +230,6 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible {
 }
 
 extension DatabaseValueConvertible where Self: StatementColumnConvertible & Hashable {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public static func fetchSet(_ db: Database, _ request: some FetchRequest) throws -> Set<Self> {
         let request = try request.makePreparedRequest(db, forSingleResult: false)
         return try fetchSet(request.statement, adapter: request.adapter)
@@ -743,171 +237,20 @@ extension DatabaseValueConvertible where Self: StatementColumnConvertible & Hash
 }
 
 extension FetchRequest where RowDecoder: DatabaseValueConvertible & StatementColumnConvertible {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchCursor(_ db: Database) throws -> FastDatabaseValueCursor<RowDecoder> {
         try RowDecoder.fetchCursor(db, self)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func fetchAll(_ db: Database) throws -> [RowDecoder] {
         try RowDecoder.fetchAll(db, self)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func fetchOne(_ db: Database) throws -> RowDecoder? {
         try RowDecoder.fetchOne(db, self)
     }
 }
 
 extension FetchRequest where RowDecoder: DatabaseValueConvertible & StatementColumnConvertible & Hashable {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func fetchSet(_ db: Database) throws -> Set<RowDecoder> {
         try RowDecoder.fetchSet(db, self)
     }

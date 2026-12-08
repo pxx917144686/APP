@@ -7,22 +7,20 @@ import SQLite
 
 private let expectedRowCount = 200_000
 
-
 class FetchPositionalValuesTests: XCTestCase {
-    
     func testSQLite() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         var connection: OpaquePointer? = nil
         sqlite3_open_v2(url.path, &connection, 0x00000004  | 0x00000002 , nil)
-        
+
         let options = XCTMeasureOptions()
         options.iterationCount = 50
         measure(options: options) {
             var count = 0
             var statement: OpaquePointer? = nil
             sqlite3_prepare_v2(connection, "SELECT * FROM item", -1, &statement, nil)
-            
+
             loop: while true {
                 switch sqlite3_step(statement) {
                 case 101 :
@@ -42,28 +40,28 @@ class FetchPositionalValuesTests: XCTestCase {
                 default:
                     XCTFail()
                 }
-                
+
                 count += 1
             }
-            
+
             sqlite3_finalize(statement)
-            
+
             XCTAssertEqual(count, expectedRowCount)
         }
-        
+
         sqlite3_close(connection)
     }
-    
+
     func testGRDB() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         let dbQueue = try DatabaseQueue(path: url.path)
-        
+
         let options = XCTMeasureOptions()
         options.iterationCount = 50
         measure(options: options) {
             var count = 0
-            
+
             try! dbQueue.inDatabase { db in
                 let rows = try Row.fetchCursor(db, sql: "SELECT * FROM item")
                 while let row = try rows.next() {
@@ -77,24 +75,24 @@ class FetchPositionalValuesTests: XCTestCase {
                     _ = row[7] as Int
                     _ = row[8] as Int
                     _ = row[9] as Int
-                    
+
                     count += 1
                 }
             }
-            
+
             XCTAssertEqual(count, expectedRowCount)
         }
     }
-    
+
     #if GRDB_COMPARE
     func testFMDB() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         let dbQueue = FMDatabaseQueue(path: url.path)!
-        
+
         measure {
             var count = 0
-            
+
             dbQueue.inDatabase { db in
                 let rs = try! db.executeQuery("SELECT * FROM item", values: nil)
                 while rs.next() {
@@ -108,25 +106,24 @@ class FetchPositionalValuesTests: XCTestCase {
                     _ = rs.long(forColumnIndex: 7)
                     _ = rs.long(forColumnIndex: 8)
                     _ = rs.long(forColumnIndex: 9)
-                    
+
                     count += 1
                 }
             }
-            
+
             XCTAssertEqual(count, expectedRowCount)
         }
     }
-    
+
     func testSQLiteSwift() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("GRDBPerformanceTests.sqlite")
         try generateSQLiteDatabaseIfMissing(at: url, insertedRowCount: expectedRowCount)
         let db = try Connection(url.path)
-        
+
         measure {
             var count = 0
-            
+
             for row in try! db.prepare("SELECT * FROM item") {
-                
                 _ = Int(row[0] as! Int64)
                 _ = Int(row[1] as! Int64)
                 _ = Int(row[2] as! Int64)
@@ -137,10 +134,10 @@ class FetchPositionalValuesTests: XCTestCase {
                 _ = Int(row[7] as! Int64)
                 _ = Int(row[8] as! Int64)
                 _ = Int(row[9] as! Int64)
-                
+
                 count += 1
             }
-            
+
             XCTAssertEqual(count, expectedRowCount)
         }
     }

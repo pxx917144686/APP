@@ -1,17 +1,7 @@
-
-
-
-
-
-
-
-
-
 import XCTest
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     func testAddSymlinkWithInvalidSize() throws {
         let archive = self.archive(for: #function, mode: .create)
         XCTAssertSwiftError(try archive.addEntry(with: "link", type: .symlink, uncompressedSize: Int64(-1)) { _, _ in
@@ -53,10 +43,7 @@ extension ZIPFoundationTests {
 
     func testArchiveIteratorErrorConditions() throws {
         var didFailToMakeIteratorAsExpected = true
-        
-        
-        
-        
+
         let invalidCentralDirECDS: [UInt8] = [0x50, 0x4B, 0x05, 0x06, 0x00, 0x00, 0x00, 0x00,
                                               0x01, 0x00, 0x01, 0x00, 0x5A, 0x00, 0x00, 0x00,
                                               0x2A, 0x00, 0x00, 0x00, 0x00, 0x00]
@@ -80,9 +67,7 @@ extension ZIPFoundationTests {
             var invalidLocalFHArchiveURL = ZIPFoundationTests.tempZipDirectoryURL
             invalidLocalFHArchiveURL.appendPathComponent(processInfo.globallyUniqueString)
             var invalidLocalFHArchiveData = try Data(contentsOf: archive.url)
-            
-            
-            
+
             invalidLocalFHArchiveData[26] = 0xFF
             try invalidLocalFHArchiveData.write(to: invalidLocalFHArchiveURL)
             let invalidLocalFHArchive = try Archive(url: invalidLocalFHArchiveURL,

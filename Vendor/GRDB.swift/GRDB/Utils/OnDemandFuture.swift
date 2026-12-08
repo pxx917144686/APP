@@ -2,31 +2,16 @@
 import Combine
 import Foundation
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 struct OnDemandFuture<Output, Failure: Error>: Publisher {
     typealias Promise = @Sendable (Result<Output, Failure>) -> Void
     typealias Output = Output
     typealias Failure = Failure
     fileprivate let attemptToFulfill: @Sendable (@escaping Promise) -> Void
-    
+
     init(_ attemptToFulfill: @escaping @Sendable (@escaping Promise) -> Void) {
         self.attemptToFulfill = attemptToFulfill
     }
-    
+
     func receive<S>(subscriber: S) where S: Subscriber & GRDBSendableMetatype, Failure == S.Failure, Output == S.Input {
         let subscription = OnDemandFutureSubscription(
             attemptToFulfill: attemptToFulfill,
@@ -38,25 +23,24 @@ struct OnDemandFuture<Output, Failure: Error>: Publisher {
 private class OnDemandFutureSubscription<Downstream>: Subscription, @unchecked Sendable
 where Downstream: Subscriber & GRDBSendableMetatype
 {
-    
     typealias Promise = @Sendable (Result<Downstream.Input, Downstream.Failure>) -> Void
-    
+
     private enum State {
         case waitingForDemand(downstream: Downstream, attemptToFulfill: (@escaping Promise) -> Void)
         case waitingForFulfillment(downstream: Downstream)
         case finished
     }
-    
+
     private var state: State
     private let lock = NSRecursiveLock() 
-    
+
     init(
         attemptToFulfill: @escaping @Sendable (@escaping Promise) -> Void,
         downstream: Downstream)
     {
         self.state = .waitingForDemand(downstream: downstream, attemptToFulfill: attemptToFulfill)
     }
-    
+
     func request(_ demand: Subscribers.Demand) {
         lock.synchronized {
             switch state {
@@ -73,19 +57,19 @@ where Downstream: Subscriber & GRDBSendableMetatype
                         self.receive(completion: .failure(error))
                     }
                 }
-                
+
             case .waitingForFulfillment, .finished:
                 break
             }
         }
     }
-    
+
     func cancel() {
         lock.synchronized {
             state = .finished
         }
     }
-    
+
     private func receive(_ value: Downstream.Input) {
         lock.synchronized { sideEffect in
             switch state {
@@ -95,13 +79,13 @@ where Downstream: Subscriber & GRDBSendableMetatype
                     _ = downstream.receive(value)
                     downstream.receive(completion: .finished)
                 }
-                
+
             case .waitingForDemand, .finished:
                 break
             }
         }
     }
-    
+
     private func receive(completion: Subscribers.Completion<Downstream.Failure>) {
         lock.synchronized { sideEffect in
             switch state {
@@ -110,7 +94,7 @@ where Downstream: Subscriber & GRDBSendableMetatype
                 sideEffect = {
                     downstream.receive(completion: completion)
                 }
-                
+
             case .waitingForDemand, .finished:
                 break
             }

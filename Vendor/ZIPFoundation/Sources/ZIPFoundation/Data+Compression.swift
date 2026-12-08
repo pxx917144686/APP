@@ -1,39 +1,18 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 #if canImport(zlib)
 import zlib
 #endif
 
-
 public enum CompressionMethod: UInt16 {
-    
     case none = 0
-    
+
     case deflate = 8
 }
 
-
 public typealias CRC32 = UInt32
 
-
-
-
 public typealias Consumer = (_ data: Data) throws -> Void
-
-
-
-
-
 
 public typealias Provider = (_ position: Int64, _ size: Int) throws -> Data
 
@@ -43,10 +22,6 @@ extension Data {
         case corruptedData
     }
 
-    
-    
-    
-    
     public func crc32(checksum: CRC32) -> CRC32 {
         #if canImport(zlib)
         return withUnsafeBytes { bufferPointer in
@@ -58,13 +33,6 @@ extension Data {
         #endif
     }
 
-    
-    
-    
-    
-    
-    
-    
     public static func compress(size: Int64, bufferSize: Int, provider: Provider, consumer: Consumer) throws -> CRC32 {
         #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
         return try self.process(operation: COMPRESSION_STREAM_ENCODE, size: size, bufferSize: bufferSize,
@@ -74,14 +42,6 @@ extension Data {
         #endif
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
     public static func decompress(size: Int64, bufferSize: Int, skipCRC32: Bool,
                                   provider: Provider, consumer: Consumer) throws -> CRC32 {
         #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
@@ -93,13 +53,10 @@ extension Data {
     }
 }
 
-
-
 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
 import Compression
 
 extension Data {
-
     static func process(operation: compression_stream_operation, size: Int64, bufferSize: Int, skipCRC32: Bool = false,
                         provider: Provider, consumer: Consumer) throws -> CRC32 {
         var crc32 = CRC32(0)
@@ -149,7 +106,6 @@ extension Data {
 }
 
 private extension compression_stream {
-
     mutating func prepare(for sourceData: Data?) -> Int {
         guard let sourceData = sourceData else { return 0 }
 
@@ -157,10 +113,6 @@ private extension compression_stream {
         return sourceData.count
     }
 
-    
-    
-    
-    
     mutating func takeOutput(of buffer: inout UnsafeMutablePointer<UInt8>, capacity: Int) -> Data {
         let count = capacity - self.dst_size
         var output = Data()
@@ -174,8 +126,6 @@ private extension compression_stream {
         return output
     }
 }
-
-
 
 #else
 import CZlib
@@ -240,17 +190,11 @@ extension Data {
         repeat {
             var chunk = try provider(position, bufferSize)
             position += Int64(chunk.count)
-            
-            
-            
-            
-            
-            
+
             guard chunk.count > 0 else {
                 throw CompressionError.corruptedData
             }
-            
-            
+
             stream.avail_in = UInt32(chunk.count)
             try chunk.withUnsafeMutableBytes { (rawBufferPointer) in
                 if let baseAddress = rawBufferPointer.baseAddress, rawBufferPointer.count > 0 {
@@ -287,8 +231,6 @@ extension Data {
 
 #endif
 
-
-
 private let crcTable: [CRC32] = [
     0x00000000, 0x77073096, 0xee0e612c, 0x990951ba, 0x076dc419, 0x706af48f, 0xe963a535, 0x9e6495a3, 0x0edb8832,
     0x79dcb8a4, 0xe0d5e91e, 0x97d2d988, 0x09b64c2b, 0x7eb17cbd, 0xe7b82d07, 0x90bf1d91, 0x1db71064, 0x6ab020f2,
@@ -321,14 +263,7 @@ private let crcTable: [CRC32] = [
     0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d]
 
 extension Data {
-
-    
-    
-    
-    
     func builtInCRC32(checksum: CRC32) -> CRC32 {
-        
-        
         let mask = 0xffffffff as CRC32
         var result = checksum ^ mask
 #if swift(>=5.0)
@@ -363,11 +298,6 @@ extension Data {
 }
 
 #if !swift(>=5.0)
-
-
-
-
-
 
 extension Data {
     func withUnsafeBytes<T>(_ body: (UnsafeRawBufferPointer) throws -> T) rethrows -> T {

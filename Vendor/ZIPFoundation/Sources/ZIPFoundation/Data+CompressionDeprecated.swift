@@ -1,17 +1,6 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 public extension Data {
-
     @available(*, deprecated, message: "Please use `Int64` for `size` and provider `position`.")
     static func compress(size: Int, bufferSize: Int,
                          provider: (_ position: Int, _ size: Int) throws -> Data,

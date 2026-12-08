@@ -6,9 +6,7 @@ import SQLite
 
 private let insertedRowCount = 50_000
 
-
 class InsertNamedValuesTests: XCTestCase {
-    
     func testGRDB() {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"
         let databasePath = (NSTemporaryDirectory() as NSString).appendingPathComponent(databaseFileName)
@@ -21,15 +19,15 @@ class InsertNamedValuesTests: XCTestCase {
             }
             try! FileManager.default.removeItem(atPath: databasePath)
         }
-        
+
         measure {
             _ = try? FileManager.default.removeItem(atPath: databasePath)
-            
+
             let dbQueue = try! DatabaseQueue(path: databasePath)
             try! dbQueue.inDatabase { db in
                 try db.execute(sql: "CREATE TABLE item (i0 INT, i1 INT, i2 INT, i3 INT, i4 INT, i5 INT, i6 INT, i7 INT, i8 INT, i9 INT)")
             }
-            
+
             try! dbQueue.inTransaction { db in
                 let statement = try! db.makeStatement(sql: "INSERT INTO item (i0, i1, i2, i3, i4, i5, i6, i7, i8, i9) VALUES (:i0, :i1, :i2, :i3, :i4, :i5, :i6, :i7, :i8, :i9)")
                 for i in 0..<insertedRowCount {
@@ -39,7 +37,7 @@ class InsertNamedValuesTests: XCTestCase {
             }
         }
     }
-    
+
     #if GRDB_COMPARE
     func testFMDB() {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"
@@ -53,15 +51,15 @@ class InsertNamedValuesTests: XCTestCase {
             }
             try! FileManager.default.removeItem(atPath: databasePath)
         }
-        
+
         measure {
             _ = try? FileManager.default.removeItem(atPath: databasePath)
-            
+
             let dbQueue = FMDatabaseQueue(path: databasePath)!
             dbQueue.inDatabase { db in
                 db.executeStatements("CREATE TABLE item (i0 INT, i1 INT, i2 INT, i3 INT, i4 INT, i5 INT, i6 INT, i7 INT, i8 INT, i9 INT)")
             }
-            
+
             dbQueue.inTransaction { (db, rollback) -> Void in
                 db.shouldCacheStatements = true
                 for i in 0..<insertedRowCount {
@@ -70,7 +68,7 @@ class InsertNamedValuesTests: XCTestCase {
             }
         }
     }
-    
+
     func testSQLiteSwift() {
         let databaseFileName = "GRDBPerformanceTests-\(ProcessInfo.processInfo.globallyUniqueString).sqlite"
         let databasePath = (NSTemporaryDirectory() as NSString).appendingPathComponent(databaseFileName)
@@ -83,10 +81,10 @@ class InsertNamedValuesTests: XCTestCase {
             }
             try! FileManager.default.removeItem(atPath: databasePath)
         }
-        
+
         measure {
             _ = try? FileManager.default.removeItem(atPath: databasePath)
-            
+
             let db = try! Connection(databasePath)
             try! db.run(itemTable.create { t in
                 t.column(i0Column)
@@ -100,7 +98,7 @@ class InsertNamedValuesTests: XCTestCase {
                 t.column(i8Column)
                 t.column(i9Column)
                 })
-            
+
             try! db.transaction {
                 for i in 0..<insertedRowCount {
                     _ = try db.run(itemTable.insert(

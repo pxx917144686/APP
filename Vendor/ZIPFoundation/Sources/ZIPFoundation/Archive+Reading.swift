@@ -1,38 +1,9 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 #if canImport(Android)
 import Android
 #endif
 
 extension Archive {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func extract(_ entry: Entry, to url: URL, bufferSize: Int = defaultReadChunkSize,
                         skipCRC32: Bool = false,
                         symlinksValidWithin: URL? = nil,
@@ -70,8 +41,6 @@ extension Archive {
             (linkPath, checksum) = try self.readSymbolicLinkDestination(of: entry, bufferSize: bufferSize,
                                                                         skipCRC32: skipCRC32, progress: progress)
 
-            
-            
             let parentURL = url.deletingLastPathComponent()
             let isContained = URL.isSymlinkDestination(linkPath, ofSymlinkIn: parentURL,
                                                        containedIn: symlinksValidWithin ?? parentURL)
@@ -84,16 +53,6 @@ extension Archive {
         return checksum
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func extract(_ entry: Entry, bufferSize: Int = defaultReadChunkSize, skipCRC32: Bool = false,
                         progress: Progress? = nil, consumer: Consumer) throws -> CRC32 {
         guard bufferSize > 0 else {
@@ -124,15 +83,11 @@ extension Archive {
 }
 
 extension Archive {
-
     func readSymbolicLinkDestination(of entry: Entry, bufferSize: Int, skipCRC32: Bool,
                                      progress: Progress? = nil) throws -> (String, CRC32) {
-        
-        
         let size = entry.readSize
         guard size <= maxSymbolicLinkDestinationSize else { throw ArchiveError.invalidEntryPath }
 
-        
         var linkData = Data()
         let checksum = try self.extract(entry, bufferSize: bufferSize, skipCRC32: skipCRC32, progress: progress,
                                         consumer: { (data) in
@@ -142,7 +97,7 @@ extension Archive {
             linkData.append(data)
         })
         guard let linkPath = String(data: linkData, encoding: .utf8) else { throw ArchiveError.invalidEntryPath }
-        
+
         guard linkPath.utf8.contains(0) == false else { throw ArchiveError.invalidEntryPath }
 
         return (linkPath, checksum)

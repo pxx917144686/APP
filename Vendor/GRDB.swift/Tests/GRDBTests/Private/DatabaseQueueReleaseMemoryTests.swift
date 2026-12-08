@@ -2,61 +2,51 @@ import XCTest
 @testable import GRDB
 
 class DatabaseQueueReleaseMemoryTests: GRDBTestCase {
-    
     func testDatabaseQueueDeinitClosesConnection() throws {
         let openConnectionCountMutex = Mutex(0)
         let totalOpenConnectionCountMutex = Mutex(0)
-        
+
         dbConfiguration.onConnectionDidOpen {
             totalOpenConnectionCountMutex.increment()
             openConnectionCountMutex.increment()
         }
-        
+
         dbConfiguration.onConnectionDidClose {
             openConnectionCountMutex.decrement()
         }
-        
+
         do {
-            
             _ = try makeDatabaseQueue()
         }
-        
-        
+
         XCTAssertEqual(totalOpenConnectionCountMutex.load(), 1)
-        
-        
+
         XCTAssertEqual(openConnectionCountMutex.load(), 0)
     }
-    
+
     func testBlocksRetainConnection() throws {
         let openConnectionCountMutex = Mutex(0)
         let totalOpenConnectionCountMutex = Mutex(0)
-        
+
         dbConfiguration.onConnectionDidOpen {
             totalOpenConnectionCountMutex.increment()
             openConnectionCountMutex.increment()
         }
-        
+
         dbConfiguration.onConnectionDidClose {
             openConnectionCountMutex.decrement()
         }
-        
-        
-        
-        
+
         let s1 = DispatchSemaphore(value: 0)
-        
-        
+
         let s2 = DispatchSemaphore(value: 0)
-        
-        
-        
+
         let (block1, block2) = { () -> (() -> (), () -> ()) in
             var dbQueue: DatabaseQueue? = try! self.makeDatabaseQueue()
             try! dbQueue!.write { db in
                 try db.execute(sql: "CREATE TABLE items (id INTEGER PRIMARY KEY)")
             }
-            
+
             let block1 = { () in
                 _ = s1.wait(timeout: .distantFuture)
                 dbQueue = nil
@@ -79,27 +69,20 @@ class DatabaseQueueReleaseMemoryTests: GRDBTestCase {
         DispatchQueue.concurrentPerform(iterations: blocks.count) { index in
             blocks[index]()
         }
-        
-        
+
         XCTAssertEqual(totalOpenConnectionCountMutex.load(), 1)
-        
-        
+
         XCTAssertEqual(openConnectionCountMutex.load(), 0)
     }
-    
+
     func testStatementDoNotRetainDatabaseConnection() throws {
-        
-        
-        
         let s1 = DispatchSemaphore(value: 0)
-        
-        
+
         let s2 = DispatchSemaphore(value: 0)
-        
-        
+
         let (block1, block2) = { () -> (() -> (), () -> ()) in
             var dbQueue: DatabaseQueue? = try! self.makeDatabaseQueue()
-            
+
             let block1 = { () in
                 _ = s1.wait(timeout: .distantFuture)
                 dbQueue = nil

@@ -2,7 +2,6 @@ import XCTest
 import GRDB
 
 class FoundationDecimalTests: GRDBTestCase {
-    
     func testDecimalIsEncodedAsString() throws {
         XCTAssertEqual(Decimal(string: "0")!.databaseValue, "0".databaseValue)
         XCTAssertEqual(Decimal(string: "0.5")!.databaseValue, "0.5".databaseValue)
@@ -24,11 +23,11 @@ class FoundationDecimalTests: GRDBTestCase {
             }
             return back == value
         }
-        
+
         XCTAssertTrue(try roundTrip(Decimal(Int32.min + 1)))
         XCTAssertTrue(try roundTrip(Decimal(Double(10000000.01))))
     }
-    
+
     func testDecimalDatabaseValueRoundTrip() {
         func roundTrip(_ value: Decimal) -> Bool
         {
@@ -40,11 +39,11 @@ class FoundationDecimalTests: GRDBTestCase {
             }
             return back.isEqual(to: value)
         }
-        
+
         XCTAssertTrue(roundTrip(Decimal(Int32.min + 1)))
         XCTAssertTrue(roundTrip(Decimal(Double(10000000.01))))
     }
-    
+
     func testDecimalFromDatabaseValueFailure() {
         let databaseValue_Null = DatabaseValue.null
         let databaseValue_String = "foo".databaseValue
@@ -57,10 +56,10 @@ class FoundationDecimalTests: GRDBTestCase {
     func testDecimalDecodingFromInt64() throws {
         func test(_ value: Int64, isDecodedAs number: Decimal) throws {
             XCTAssertEqual(Decimal(value), number)
-            
+
             let decodedFromDatabaseValue = Decimal.fromDatabaseValue(value.databaseValue)
             XCTAssertEqual(decodedFromDatabaseValue, number)
-            
+
             let decodedFromDatabase = try DatabaseQueue().read { db in
                 try Decimal.fetchOne(db, sql: "SELECT ?", arguments: [value])
             }
@@ -74,14 +73,14 @@ class FoundationDecimalTests: GRDBTestCase {
         try test(-9223372036854775807, isDecodedAs: Decimal(string: "-9223372036854775807")!)
         try test(-9223372036854775808, isDecodedAs: Decimal(string: "-9223372036854775808")!)
     }
-    
+
     func testDecimalDecodingFromDouble() throws {
         func test(_ value: Double, isDecodedAs number: Decimal) throws {
             XCTAssertEqual(Decimal(value), number)
-            
+
             let decodedFromDatabaseValue = Decimal.fromDatabaseValue(value.databaseValue)
             XCTAssertEqual(decodedFromDatabaseValue, number)
-            
+
             let decodedFromDatabase = try DatabaseQueue().read { db in
                 try Decimal.fetchOne(db, sql: "SELECT ?", arguments: [value])
             }
@@ -92,7 +91,7 @@ class FoundationDecimalTests: GRDBTestCase {
         try test(1, isDecodedAs: Decimal(string: "1")!)
         try test(-1, isDecodedAs: Decimal(string: "-1")!)
     }
-    
+
     func testDecimalDecodingFromText() throws {
         func test(_ value: String, isDecodedAs number: Decimal) throws {
             XCTAssertEqual(Decimal(string: value), number)

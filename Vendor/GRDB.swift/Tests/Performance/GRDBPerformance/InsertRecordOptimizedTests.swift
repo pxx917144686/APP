@@ -3,7 +3,6 @@ import GRDB
 
 private let insertedRowCount = 50_000
 
-
 private struct Item: Codable, FetchableRecord, PersistableRecord {
     var i0: Int
     var i1: Int
@@ -15,7 +14,7 @@ private struct Item: Codable, FetchableRecord, PersistableRecord {
     var i7: Int
     var i8: Int
     var i9: Int
-    
+
     static func optimizedInsertStatement(_ db: Database) throws -> Statement {
         try db.makeStatement(literal: """
             INSERT INTO \(self) (
@@ -32,7 +31,7 @@ private struct Item: Codable, FetchableRecord, PersistableRecord {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """)
     }
-    
+
     func insert(with statement: Statement) throws {
         statement.setUncheckedArguments([
             i0,
@@ -63,17 +62,17 @@ class InsertRecordOptimizedTests: XCTestCase {
             }
             try! FileManager.default.removeItem(atPath: databasePath)
         }
-        
+
         let options = XCTMeasureOptions()
         options.iterationCount = 50
         measure(options: options) {
             _ = try? FileManager.default.removeItem(atPath: databasePath)
-            
+
             let dbQueue = try! DatabaseQueue(path: databasePath)
             try! dbQueue.inDatabase { db in
                 try db.execute(sql: "CREATE TABLE item (i0 INT, i1 INT, i2 INT, i3 INT, i4 INT, i5 INT, i6 INT, i7 INT, i8 INT, i9 INT)")
             }
-            
+
             try! dbQueue.inTransaction { db in
                 let statement = try Item.optimizedInsertStatement(db)
                 for i in 0..<insertedRowCount {

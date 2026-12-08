@@ -1,43 +1,10 @@
-
-
 public struct CommonTableExpression<RowDecoder> {
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public var tableName: String {
         cte.tableName
     }
-    
+
     var cte: SQLCTE
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     private init(
         recursive: Bool = false,
         named tableName: String,
@@ -54,26 +21,6 @@ public struct CommonTableExpression<RowDecoder> {
 }
 
 extension CommonTableExpression {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public init(
         recursive: Bool = false,
         named tableName: String,
@@ -87,25 +34,7 @@ extension CommonTableExpression {
             request: request,
             type: RowDecoder.self)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public init(
         recursive: Bool = false,
         named tableName: String,
@@ -120,24 +49,7 @@ extension CommonTableExpression {
             request: SQLRequest(sql: sql, arguments: arguments),
             type: RowDecoder.self)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public init(
         recursive: Bool = false,
         named tableName: String,
@@ -154,26 +66,6 @@ extension CommonTableExpression {
 }
 
 extension CommonTableExpression<Row> {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public init(
         recursive: Bool = false,
         named tableName: String,
@@ -187,25 +79,7 @@ extension CommonTableExpression<Row> {
             request: request,
             type: Row.self)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public init(
         recursive: Bool = false,
         named tableName: String,
@@ -220,24 +94,7 @@ extension CommonTableExpression<Row> {
             request: SQLRequest(sql: sql, arguments: arguments),
             type: Row.self)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public init(
         recursive: Bool = false,
         named tableName: String,
@@ -257,96 +114,33 @@ extension CommonTableExpression {
     var relationForAll: SQLRelation {
         .all(fromTable: tableName)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func all() -> QueryInterfaceRequest<RowDecoder> {
         QueryInterfaceRequest(relation: relationForAll)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func contains(_ element: some SQLExpressible) -> SQLExpression {
         SQLCollection.table(tableName).contains(element.sqlExpression)
     }
 }
 
-
 struct SQLCTE {
-    
     var tableName: String
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     var columns: [String]?
-    
-    
-    
-    
-    
+
     var sqlSubquery: SQLSubquery
-    
-    
-    
+
     var isRecursive: Bool
-    
-    
+
     func columnCount(_ db: Database) throws -> Int {
         if let columns {
-            
             return columns.count
         }
-        
+
         do {
             return try sqlSubquery.columnCount(db)
         } catch let error as DatabaseError where error.resultCode == .SQLITE_ERROR {
-            
-            
-            
-            
-            
             let message = [
                 [
                     """
@@ -372,17 +166,6 @@ struct SQLCTE {
 }
 
 extension CommonTableExpression {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public func association<Destination>(
         to cte: CommonTableExpression<Destination>,
         on condition: @escaping @Sendable (
@@ -398,33 +181,14 @@ extension CommonTableExpression {
                 condition(TableAlias(root: left), TableAlias(root: right)).sqlExpression
             })
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func association<Destination>(
         to cte: CommonTableExpression<Destination>)
     -> JoinAssociation<RowDecoder, Destination>
     {
         JoinAssociation(to: cte.relationForAll, condition: .none)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func association<Destination>(
         to destination: Destination.Type,
         on condition: @escaping @Sendable (
@@ -440,15 +204,7 @@ extension CommonTableExpression {
                 condition(TableAlias(root: left), TableAlias(root: right)).sqlExpression
             })
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func association<Destination>(
         to destination: Destination.Type)
     -> JoinAssociation<RowDecoder, Destination>
@@ -456,17 +212,7 @@ extension CommonTableExpression {
     {
         JoinAssociation(to: Destination.relationForAll, condition: .none)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func association<Destination>(
         to destination: Table<Destination>,
         on condition: @escaping @Sendable (
@@ -481,14 +227,7 @@ extension CommonTableExpression {
                 condition(TableAlias(root: left), TableAlias(root: right)).sqlExpression
             })
     }
-    
-    
-    
-    
-    
-    
-    
-    
+
     public func association<Destination>(
         to destination: Table<Destination>)
     -> JoinAssociation<RowDecoder, Destination>

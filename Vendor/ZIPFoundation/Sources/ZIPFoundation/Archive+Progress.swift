@@ -1,21 +1,6 @@
-
-
-
-
-
-
-
-
-
-
 import Foundation
 
 extension Archive {
-    
-    
-    
-    
-    
     public func totalUnitCountForRemoving(_ entry: Entry) -> Int64 {
         let (offsetToStartOfCD, localSize) = (self.offsetToStartOfCentralDirectory, entry.localSize)
         return localSize <= offsetToStartOfCD ? Int64(clamping: offsetToStartOfCD - localSize) : 0
@@ -25,11 +10,6 @@ extension Archive {
         return Progress(totalUnitCount: self.totalUnitCountForRemoving(entry))
     }
 
-    
-    
-    
-    
-    
     public func totalUnitCountForReading(_ entry: Entry) -> Int64 {
         switch entry.type {
         case .file, .symlink:
@@ -43,10 +23,6 @@ extension Archive {
         return Progress(totalUnitCount: self.totalUnitCountForReading(entry))
     }
 
-    
-    
-    
-    
     public func totalUnitCountForAddingItem(at url: URL) -> Int64 {
         var count = Int64(0)
         do {

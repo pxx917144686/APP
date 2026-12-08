@@ -3,8 +3,6 @@ import Dispatch
 import XCTest
 
 class ValueObservationRecorderTests: FailureTestCase {
-    
-    
     func testNextOneSuccess() throws {
         do {
             let recorder = ValueObservationRecorder<String>()
@@ -39,7 +37,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             try XCTAssertEqual(wait(for: recorder.next(), timeout: 0.5), "bar")
         }
     }
-    
+
     func testNextOneError() throws {
         struct CustomError: Error { }
         do {
@@ -87,7 +85,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             } catch is CustomError { }
         }
     }
-    
+
     func testNextOneTimeout() throws {
         try assertFailure("Asynchronous wait failed") {
             do {
@@ -110,7 +108,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             }
         }
     }
-    
+
     func testNextOneNotEnoughElement() throws {
         do {
             let recorder = ValueObservationRecorder<String>()
@@ -127,9 +125,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             } catch ValueRecordingError.notEnoughValues { }
         }
     }
-    
-    
-    
+
     func testNextOneInvertedSuccess() throws {
         do {
             let recorder = ValueObservationRecorder<String>()
@@ -150,7 +146,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             try wait(for: recorder.next().inverted, timeout: 0.5)
         }
     }
-    
+
     func testNextOneInvertedError() throws {
         struct CustomError: Error { }
         do {
@@ -170,7 +166,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             } catch is CustomError { }
         }
     }
-    
+
     func testNextOneInvertedTimeout() throws {
         struct CustomError: Error { }
         do {
@@ -224,9 +220,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             }
         }
     }
-    
-    
-    
+
     func testNextSuccess() throws {
         do {
             let recorder = ValueObservationRecorder<String>()
@@ -256,7 +250,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             try XCTAssertEqual(wait(for: recorder.next(2), timeout: 0.5), ["foo", "bar"])
         }
     }
-    
+
     func testNextError() throws {
         struct CustomError: Error { }
         do {
@@ -292,7 +286,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTFail("Expected error")
         } catch is CustomError { }
     }
-    
+
     func testNextTimeout() throws {
         try assertFailure("Asynchronous wait failed") {
             do {
@@ -320,7 +314,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             } catch ValueRecordingError.notEnoughValues { }
         }
     }
-    
+
     func testNextNotEnoughElement() throws {
         do {
             let recorder = ValueObservationRecorder<String>()
@@ -334,9 +328,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTFail("Expected error")
         } catch ValueRecordingError.notEnoughValues { }
     }
-    
-    
-    
+
     func testPrefixMaxLengthSuccess() throws {
         struct CustomError: Error { }
         do {
@@ -374,7 +366,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             try XCTAssertEqual(wait(for: recorder.prefix(2), timeout: 0.5), ["foo", "bar"])
         }
     }
-    
+
     func testPrefixMaxLengthError() throws {
         struct CustomError: Error { }
         do {
@@ -410,7 +402,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTFail("Expected error")
         } catch is CustomError { }
     }
-    
+
     func testPrefixMaxLengthTimeout() throws {
         try assertFailure("Asynchronous wait failed") {
             let recorder = ValueObservationRecorder<String>()
@@ -432,9 +424,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTAssertEqual(values, ["foo"])
         }
     }
-    
-    
-    
+
     func testPrefixMaxLengthInvertedSuccess() throws {
         do {
             let recorder = ValueObservationRecorder<String>()
@@ -453,7 +443,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             try XCTAssertEqual(wait(for: recorder.prefix(2).inverted, timeout: 0.5), ["foo"])
         }
     }
-    
+
     func testPrefixMaxLengthInvertedError() throws {
         struct CustomError: Error { }
         do {
@@ -470,7 +460,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTFail("Expected error")
         } catch is CustomError { }
     }
-    
+
     func testPrefixMaxLengthInvertedTimeout() throws {
         struct CustomError: Error { }
         do {
@@ -522,9 +512,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             }
         }
     }
-    
-    
-    
+
     func testPrefixUntilSuccess() throws {
         struct CustomError: Error { }
         do {
@@ -554,7 +542,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             try XCTAssertEqual(wait(for: recorder.prefix(until: { $0 == "bar" }), timeout: 0.5), ["foo", "bar"])
         }
     }
-    
+
     func testPrefixUntilError() throws {
         struct CustomError: Error { }
         do {
@@ -590,7 +578,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTFail("Expected error")
         } catch is CustomError { }
     }
-    
+
     func testPrefixUntilTimeout() throws {
         try assertFailure("Asynchronous wait failed") {
             let recorder = ValueObservationRecorder<String>()
@@ -612,9 +600,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTAssertEqual(values, ["foo"])
         }
     }
-    
-    
-    
+
     func testFailureSuccess() throws {
         struct CustomError: Error { }
         do {
@@ -632,7 +618,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTAssert(error is CustomError)
         }
     }
-    
+
     func testFailureTimeout() throws {
         try assertFailure("Asynchronous wait failed") {
             do {
@@ -660,7 +646,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             } catch ValueRecordingError.notFailed { }
         }
     }
-    
+
     func testFailureNotFailed() throws {
         do {
             let recorder = ValueObservationRecorder<String>()
@@ -674,15 +660,13 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTFail("Expected error")
         } catch ValueRecordingError.notFailed { }
     }
-    
-    
-    
+
     func testAssertValueObservationRecordingMatch() {
         do {
             let expected = [3]
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [3], expected: expected))
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [3, 3], expected: expected))
-            
+
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [], expected: expected))
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [2], expected: expected))
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [2, 3], expected: expected))
@@ -695,7 +679,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [2, 3], expected: expected))
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [2, 2, 3], expected: expected))
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [2, 2, 3, 3], expected: expected))
-            
+
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [], expected: expected))
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [2], expected: expected))
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [3, 2], expected: expected))
@@ -707,7 +691,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [3], expected: expected))
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [3, 3], expected: expected))
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [3, 3, 3], expected: expected))
-            
+
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [], expected: expected))
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [2], expected: expected))
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [2, 3], expected: expected))
@@ -723,7 +707,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [1, 1, 3, 3], expected: expected))
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [1, 2, 2, 3], expected: expected))
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [1, 2, 3], expected: expected))
-            
+
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [], expected: expected))
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [2], expected: expected))
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [3, 2], expected: expected))
@@ -740,7 +724,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [1, 1, 2, 1], expected: expected))
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [1, 2, 1, 1], expected: expected))
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [1, 2, 2, 1], expected: expected))
-            
+
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [], expected: expected))
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [2], expected: expected))
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [1, 2], expected: expected))
@@ -757,7 +741,7 @@ class ValueObservationRecorderTests: FailureTestCase {
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [2, 3, 1], expected: expected))
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [1, 2, 1], expected: expected))
             XCTAssertTrue(valueObservationRecordingMatch(recorded: [1, 3, 1], expected: expected))
-            
+
             XCTAssertFalse(valueObservationRecordingMatch(recorded: [3, 1, 2, 1], expected: expected))
         }
         do {

@@ -1,4 +1,3 @@
-
 #if GRDBCIPHER 
 import SQLCipher
 #elseif GRDBFRAMEWORK 
@@ -10,57 +9,38 @@ import SQLCipher
 import GRDBSQLite
 #endif
 
-
 @usableFromInline
 enum RowKey: Hashable, Sendable {
-    
     case columnName(String)
-    
-    
+
     case columnIndex(Int)
-    
-    
+
     case scope(String)
-    
-    
+
     case prefetchKey(String)
 }
-
-
-
-
-
-
-
-
-
 
 public struct RowDecodingError: Error {
     enum Impl {
         case keyNotFound(RowKey, Context)
         case valueMismatch(Any.Type, Context)
     }
-    
+
     @usableFromInline
     struct Context: CustomDebugStringConvertible, Sendable {
-        
         @usableFromInline
         let debugDescription: String
-        
+
         let rowImpl: ArrayRowImpl 
-        
-        
+
         var row: Row { Row(impl: rowImpl) }
-        
-        
+
         let key: RowKey?
-        
-        
+
         let sql: String?
-        
-        
+
         let statementArguments: StatementArguments?
-        
+
         init(decodingContext: RowDecodingContext, debugDescription: String) {
             self.debugDescription = debugDescription
             self.rowImpl = ArrayRowImpl(columns: decodingContext.row)
@@ -69,7 +49,7 @@ public struct RowDecodingError: Error {
             self.statementArguments = decodingContext.statementArguments
         }
     }
-    
+
     var impl: Impl
     var context: Context {
         switch impl {
@@ -78,13 +58,11 @@ public struct RowDecodingError: Error {
             return context
         }
     }
-    
+
     static func valueMismatch(_ type: Any.Type, _ context: Context) -> Self {
         self.init(impl: .valueMismatch(type, context))
     }
-    
-    
-    
+
     static func valueMismatch(
         _ type: Any.Type,
         context: RowDecodingContext,
@@ -96,9 +74,7 @@ public struct RowDecodingError: Error {
             """)
         return self.init(impl: .valueMismatch(type, context))
     }
-    
-    
-    
+
     @usableFromInline
     static func valueMismatch(
         _ type: Any.Type,
@@ -112,9 +88,7 @@ public struct RowDecodingError: Error {
             context: context,
             databaseValue: DatabaseValue(sqliteStatement: sqliteStatement, index: index))
     }
-    
-    
-    
+
     static func valueMismatch(
         _ type: Any.Type,
         statement: Statement,
@@ -126,9 +100,7 @@ public struct RowDecodingError: Error {
             context: RowDecodingContext(statement: statement, index: index),
             databaseValue: DatabaseValue(sqliteStatement: statement.sqliteStatement, index: CInt(index)))
     }
-    
-    
-    
+
     @usableFromInline
     static func columnNotFound(_ columnName: String, context: RowDecodingContext) -> Self {
         self.init(impl: .keyNotFound(
@@ -137,7 +109,7 @@ public struct RowDecodingError: Error {
                 column not found: \(String(reflecting: columnName))
                 """)))
     }
-    
+
     static func keyNotFound(_ rowKey: RowKey, _ context: Context) -> Self {
         self.init(impl: .keyNotFound(rowKey, context))
     }
@@ -145,17 +117,14 @@ public struct RowDecodingError: Error {
 
 @usableFromInline
 struct RowDecodingContext {
-    
     let row: Row
-    
+
     let key: RowKey?
-    
-    
+
     let sql: String?
-    
-    
+
     let statementArguments: StatementArguments?
-    
+
     @usableFromInline
     init(row: Row, key: RowKey? = nil) {
         if let statement = row.statement {
@@ -175,8 +144,7 @@ struct RowDecodingContext {
             self.statementArguments = nil
         }
     }
-    
-    
+
     @usableFromInline
     init(statement: Statement, index: Int) {
         self.key = .columnIndex(index)
@@ -191,7 +159,7 @@ extension RowDecodingError: CustomStringConvertible {
         let context = self.context
         let row = context.row
         var chunks: [String] = []
-        
+
         if let key = context.key {
             switch key {
             case let .columnIndex(columnIndex):
@@ -199,35 +167,34 @@ extension RowDecodingError: CustomStringConvertible {
                 let columnName = row.columnNames[rowIndex]
                 chunks.append("column: \(String(reflecting: columnName))")
                 chunks.append("column index: \(columnIndex)")
-                
+
             case let .columnName(columnName):
                 if let columnIndex = row.index(forColumn: columnName) {
                     chunks.append("column: \(String(reflecting: columnName))")
                     chunks.append("column index: \(columnIndex)")
                 } else {
-                    
                 }
-                
+
             case .prefetchKey:
-                
+
                 break
-                
+
             case .scope:
-                
+
                 break
             }
         }
-        
+
         chunks.append("row: \(row.description)")
-        
+
         if let sql = context.sql {
             chunks.append("sql: `\(sql)`")
         }
-        
+
         if let statementArguments = context.statementArguments {
             chunks.append("arguments: \(statementArguments)")
         }
-        
+
         return "\(context.debugDescription) - \(chunks.joined(separator: ", "))"
     }
 }

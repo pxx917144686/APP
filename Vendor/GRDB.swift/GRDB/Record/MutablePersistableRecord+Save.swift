@@ -1,37 +1,20 @@
-
-
 extension MutablePersistableRecord {
     @inline(__always)
     @inlinable
     public func willSave(_ db: Database) throws { }
-    
+
     @inline(__always)
     @inlinable
     public func aroundSave(_ db: Database, save: () throws -> PersistenceSuccess) throws {
         _ = try save()
     }
-    
+
     @inline(__always)
     @inlinable
     public func didSave(_ saved: PersistenceSuccess) { }
 }
 
-
-
 extension MutablePersistableRecord {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @inlinable 
     public mutating func save(
         _ db: Database,
@@ -39,38 +22,19 @@ extension MutablePersistableRecord {
     throws
     {
         try willSave(db)
-        
+
         var saved: PersistenceSuccess?
         try aroundSave(db) {
             saved = try updateOrInsertWithCallbacks(db, onConflict: conflictResolution)
             return saved!
         }
-        
+
         guard let saved else {
             try persistenceCallbackMisuse("aroundSave")
         }
         didSave(saved)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public func saved(
         _ db: Database,
@@ -83,34 +47,9 @@ extension MutablePersistableRecord {
     }
 }
 
-
-
 extension MutablePersistableRecord {
 #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public func saveAndFetch(
         _ db: Database,
@@ -121,24 +60,7 @@ extension MutablePersistableRecord {
         var result = self
         return try result.saveAndFetch(db, onConflict: conflictResolution, as: Self.self)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public mutating func saveAndFetch<T: FetchableRecord & TableRecord>(
         _ db: Database,
@@ -147,7 +69,7 @@ extension MutablePersistableRecord {
     throws -> T
     {
         try willSave(db)
-        
+
         var success: (saved: PersistenceSuccess, returned: T)?
         try aroundSave(db) {
             let record = self
@@ -162,31 +84,14 @@ extension MutablePersistableRecord {
                 })
             return success!.saved
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundSave")
         }
         didSave(success.saved)
         return success.returned
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     public mutating func saveAndFetch<T>(
         _ db: Database,
@@ -196,9 +101,9 @@ extension MutablePersistableRecord {
     throws -> T
     {
         GRDBPrecondition(!selection.isEmpty, "Invalid empty selection")
-        
+
         try willSave(db)
-        
+
         var success: (saved: PersistenceSuccess, returned: T)?
         try aroundSave(db) {
             success = try updateOrInsertAndFetchWithCallbacks(
@@ -207,7 +112,7 @@ extension MutablePersistableRecord {
                 fetch: fetch)
             return success!.saved
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundSave")
         }
@@ -215,30 +120,7 @@ extension MutablePersistableRecord {
         return success.returned
     }
 #else
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public func saveAndFetch(
@@ -250,24 +132,7 @@ extension MutablePersistableRecord {
         var result = self
         return try result.saveAndFetch(db, onConflict: conflictResolution, as: Self.self)
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public mutating func saveAndFetch<T: FetchableRecord & TableRecord>(
@@ -277,7 +142,7 @@ extension MutablePersistableRecord {
     throws -> T
     {
         try willSave(db)
-        
+
         var success: (saved: PersistenceSuccess, returned: T)?
         try aroundSave(db) {
             let record = self
@@ -292,31 +157,14 @@ extension MutablePersistableRecord {
                 })
             return success!.saved
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundSave")
         }
         didSave(success.saved)
         return success.returned
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @inlinable 
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) 
     public mutating func saveAndFetch<T>(
@@ -327,9 +175,9 @@ extension MutablePersistableRecord {
     throws -> T
     {
         GRDBPrecondition(!selection.isEmpty, "Invalid empty selection")
-        
+
         try willSave(db)
-        
+
         var success: (saved: PersistenceSuccess, returned: T)?
         try aroundSave(db) {
             success = try updateOrInsertAndFetchWithCallbacks(
@@ -338,7 +186,7 @@ extension MutablePersistableRecord {
                 fetch: fetch)
             return success!.saved
         }
-        
+
         guard let success else {
             try persistenceCallbackMisuse("aroundSave")
         }
@@ -348,11 +196,7 @@ extension MutablePersistableRecord {
 #endif
 }
 
-
-
 extension MutablePersistableRecord {
-    
-    
     @inlinable 
     mutating func updateOrInsertWithCallbacks(
         _ db: Database,
@@ -363,14 +207,11 @@ extension MutablePersistableRecord {
             db, onConflict: conflictResolution,
             selection: [],
             fetch: {
-                
                 try $0.execute()
             })
         return saved
     }
-    
-    
-    
+
     @inlinable 
     mutating func updateOrInsertAndFetchWithCallbacks<T>(
         _ db: Database,
@@ -379,7 +220,6 @@ extension MutablePersistableRecord {
         fetch: (Statement) throws -> T)
     throws -> (PersistenceSuccess, T)
     {
-        
         if let key = try primaryKey(db) {
             let databaseTableName = type(of: self).databaseTableName
             do {
@@ -390,19 +230,16 @@ extension MutablePersistableRecord {
                     selection: selection,
                     fetch: fetch)
             } catch RecordError.recordNotFound(databaseTableName: databaseTableName, key: key) {
-                
             }
         }
-        
-        
+
         let (inserted, returned) = try insertAndFetchWithCallbacks(
             db, onConflict: conflictResolution,
             selection: selection,
             fetch: fetch)
         return (PersistenceSuccess(inserted), returned)
     }
-    
-    
+
     @usableFromInline
     func primaryKey(_ db: Database) throws -> [String: DatabaseValue]? {
         let databaseTableName = type(of: self).databaseTableName

@@ -4,7 +4,7 @@ import GRDB
 class ValueObservationRowTests: GRDBTestCase {
     func testAll() throws {
         let request = SQLRequest<Row>(sql: "SELECT * FROM t ORDER BY id")
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchAll),
             records: [
@@ -27,7 +27,7 @@ class ValueObservationRowTests: GRDBTestCase {
                 }
                 try db.execute(sql: "DELETE FROM t WHERE id = 1")
         })
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchAll).removeDuplicates(),
             records: [
@@ -50,10 +50,10 @@ class ValueObservationRowTests: GRDBTestCase {
                 try db.execute(sql: "DELETE FROM t WHERE id = 1")
         })
     }
-    
+
     func testOne() throws {
         let request = SQLRequest<Row>(sql: "SELECT * FROM t ORDER BY id DESC")
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchOne),
             records: [
@@ -78,7 +78,7 @@ class ValueObservationRowTests: GRDBTestCase {
                 try db.execute(sql: "DELETE FROM t")
                 try db.execute(sql: "INSERT INTO t (id, name) VALUES (3, 'toto')")
         })
-        
+
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(request.fetchOne).removeDuplicates(),
             records: [
@@ -103,7 +103,7 @@ class ValueObservationRowTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO t (id, name) VALUES (3, 'toto')")
         })
     }
-    
+
     func testFTS4Observation() throws {
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(SQLRequest<Row>(sql: "SELECT * FROM ft_documents").fetchAll),
@@ -117,7 +117,7 @@ class ValueObservationRowTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO ft_documents VALUES (?)", arguments: ["foo"])
         })
     }
-    
+
     func testSynchronizedFTS4Observation() throws {
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(SQLRequest<Row>(sql: "SELECT * FROM ft_documents").fetchAll),
@@ -138,7 +138,7 @@ class ValueObservationRowTests: GRDBTestCase {
                 try db.execute(sql: "INSERT INTO documents (content) VALUES (?)", arguments: ["foo"])
         })
     }
-    
+
     func testJoinedFTS4Observation() throws {
         try assertValueObservation(
             ValueObservation.trackingConstantRegion(SQLRequest<Row>(sql: """

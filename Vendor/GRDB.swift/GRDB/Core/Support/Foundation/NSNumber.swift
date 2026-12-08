@@ -8,18 +8,8 @@ private let integerRoundingBehavior = NSDecimalNumberHandler(
     raiseOnUnderflow: false,
     raiseOnDivideByZero: false)
 
-
 extension NSNumber: DatabaseValueConvertible {
-    
-    
-    
-    
-    
-    
-    
-    
     public var databaseValue: DatabaseValue {
-        
         if let decimal = self as? NSDecimalNumber,
            decimal == decimal.rounding(accordingToBehavior: integerRoundingBehavior),  
            decimal.compare(NSDecimalNumber(value: Int64.max)) != .orderedDescending,   
@@ -27,7 +17,7 @@ extension NSNumber: DatabaseValueConvertible {
         {
             return int64Value.databaseValue
         }
-        
+
         switch String(cString: objCType) {
         case "c":
             return Int64(int8Value).databaseValue
@@ -64,20 +54,11 @@ extension NSNumber: DatabaseValueConvertible {
         case "B":
             return boolValue.databaseValue
         case let objCType:
-            
+
             fatalError("DatabaseValueConvertible: Unsupported NSNumber type: \(objCType)")
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Self? {
         switch dbValue.storage {
         case .int64(let int64) where self is NSDecimalNumber.Type:
@@ -93,7 +74,7 @@ extension NSNumber: DatabaseValueConvertible {
             let number = NSNumber(value: double)
             return number as? Self
         case let .string(string):
-            
+
             guard let decimal = Decimal(string: string, locale: posixLocale) else { return nil }
             return NSDecimalNumber(decimal: decimal) as? Self
         default:

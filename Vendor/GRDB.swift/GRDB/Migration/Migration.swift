@@ -1,19 +1,18 @@
-
 struct Migration: Sendable {
     enum ForeignKeyChecks {
         case deferred
         case immediate
         case disabled
     }
-    
+
     typealias Migrate = @Sendable (_ db: Database, _ mergedIdentifiers: Set<String>) throws -> Void
-    
+
     let identifier: String
     let mergedIdentifiers: Set<String>
     var foreignKeyChecks: ForeignKeyChecks
-    
+
     private let migrate: Migrate
-    
+
     init(
         identifier: String,
         mergedIdentifiers: Set<String>,
@@ -25,11 +24,8 @@ struct Migration: Sendable {
         self.foreignKeyChecks = foreignKeyChecks
         self.migrate = migrate
     }
-    
+
     func run(_ db: Database, mergedIdentifiers: Set<String>) throws {
-        
-        
-        
         try db.withSchemaSource(nil) {
             if try Bool.fetchOne(db, sql: "PRAGMA foreign_keys") ?? false {
                 switch foreignKeyChecks {
@@ -45,14 +41,13 @@ struct Migration: Sendable {
             }
         }
     }
-    
-    
+
     func deleteMergedIdentifiers(_ db: Database) throws {
         if mergedIdentifiers.isEmpty == false {
             try db.execute(literal: "DELETE FROM grdb_migrations WHERE identifier IN \(mergedIdentifiers)")
         }
     }
-    
+
     private func runWithImmediateForeignKeysChecks(_ db: Database, mergedIdentifiers: Set<String>) throws {
         try db.inTransaction(.immediate) {
             try migrate(db, mergedIdentifiers)
@@ -60,7 +55,7 @@ struct Migration: Sendable {
             return .commit
         }
     }
-    
+
     private func runWithDisabledForeignKeysChecks(_ db: Database, mergedIdentifiers: Set<String>) throws {
         try db.execute(sql: "PRAGMA foreign_keys = OFF")
         try throwingFirstError(
@@ -77,37 +72,24 @@ struct Migration: Sendable {
     }
 
     private func runWithDeferredForeignKeysChecks(_ db: Database, mergedIdentifiers: Set<String>) throws {
-        
-        
-        
-        
-        
         try db.execute(sql: "PRAGMA foreign_keys = OFF")
-        
+
         try throwingFirstError(
             execute: {
-                
                 try db.inTransaction(.immediate) {
                     try migrate(db, mergedIdentifiers)
                     try updateAppliedIdentifier(db)
-                    
-                    
-                    
-                    
-                    
+
                     try db.checkForeignKeys()
-                    
-                    
+
                     return .commit
                 }
             },
             finally: {
-                
-                
                 try db.execute(sql: "PRAGMA foreign_keys = ON")
             })
     }
-    
+
     private func updateAppliedIdentifier(_ db: Database) throws {
         try deleteMergedIdentifiers(db)
         try db.execute(literal: "INSERT INTO grdb_migrations (identifier) VALUES (\(identifier))")

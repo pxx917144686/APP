@@ -1,39 +1,26 @@
-
-
-
-
-
-
-
-
-
-
 struct OrderedDictionary<Key: Hashable, Value> {
     private(set) var keys: [Key]
     private(set) var dictionary: [Key: Value]
-    
+
     var values: [Value] { keys.map { dictionary[$0]! } }
-    
+
     private init(keys: [Key], dictionary: [Key: Value]) {
         assert(Set(keys) == Set(dictionary.keys))
         self.keys = keys
         self.dictionary = dictionary
     }
-    
-    
+
     init() {
         keys = []
         dictionary = [:]
     }
-    
-    
+
     init(minimumCapacity: Int) {
         keys = []
         keys.reserveCapacity(minimumCapacity)
         dictionary = Dictionary(minimumCapacity: minimumCapacity)
     }
-    
-    
+
     subscript(_ key: Key) -> Value? {
         get { dictionary[key] }
         set {
@@ -44,30 +31,18 @@ struct OrderedDictionary<Key: Hashable, Value> {
             }
         }
     }
-    
-    
+
     subscript(_ key: Key, default defaultValue: Value) -> Value {
         get { dictionary[key] ?? defaultValue }
         set { self[key] = newValue }
     }
-    
-    
-    
-    
+
     mutating func appendValue(_ value: Value, forKey key: Key) {
         guard updateValue(value, forKey: key) == nil else {
             fatalError("key is already defined")
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     @discardableResult
     mutating func updateValue(_ value: Value, forKey key: Key) -> Value? {
         if let oldValue = dictionary.updateValue(value, forKey: key) {
@@ -76,8 +51,7 @@ struct OrderedDictionary<Key: Hashable, Value> {
         keys.append(key)
         return nil
     }
-    
-    
+
     @discardableResult
     mutating func removeValue(forKey key: Key) -> Value? {
         guard let value = dictionary.removeValue(forKey: key) else {
@@ -87,19 +61,14 @@ struct OrderedDictionary<Key: Hashable, Value> {
         keys.remove(at: index)
         return value
     }
-    
-    
-    
+
     func mapValues<T>(_ transform: (Value) throws -> T) rethrows -> OrderedDictionary<Key, T> {
         try reduce(into: .init()) { dict, pair in
             let value = try transform(pair.value)
             dict.appendValue(value, forKey: pair.key)
         }
     }
-    
-    
-    
-    
+
     func compactMapValues<T>(_ transform: (Value) throws -> T?) rethrows -> OrderedDictionary<Key, T> {
         try reduce(into: .init()) { dict, pair in
             if let value = try transform(pair.value) {
@@ -107,13 +76,13 @@ struct OrderedDictionary<Key: Hashable, Value> {
             }
         }
     }
-    
+
     func filter(_ isIncluded: ((key: Key, value: Value)) throws -> Bool) rethrows -> OrderedDictionary<Key, Value> {
         let dictionary = try self.dictionary.filter(isIncluded)
         let keys = self.keys.filter(dictionary.keys.contains)
         return OrderedDictionary(keys: keys, dictionary: dictionary)
     }
-    
+
     mutating func merge(
         _ other: some Sequence<(Key, Value)>,
         uniquingKeysWith combine: (Value, Value) throws -> Value
@@ -126,7 +95,7 @@ struct OrderedDictionary<Key: Hashable, Value> {
             }
         }
     }
-    
+
     mutating func merge(
         _ other: some Sequence<(key: Key, value: Value)>,
         uniquingKeysWith combine: (Value, Value) throws -> Value
@@ -139,7 +108,7 @@ struct OrderedDictionary<Key: Hashable, Value> {
             }
         }
     }
-    
+
     func merging(
         _ other: some Sequence<(Key, Value)>,
         uniquingKeysWith combine: (Value, Value) throws -> Value
@@ -148,7 +117,7 @@ struct OrderedDictionary<Key: Hashable, Value> {
         try result.merge(other, uniquingKeysWith: combine)
         return result
     }
-    
+
     func merging(
         _ other: some Sequence<(key: Key, value: Value)>,
         uniquingKeysWith combine: (Value, Value) throws -> Value
@@ -161,12 +130,12 @@ struct OrderedDictionary<Key: Hashable, Value> {
 
 extension OrderedDictionary: Collection {
     typealias Index = Int
-    
+
     var startIndex: Int { 0 }
     var endIndex: Int { keys.count }
-    
+
     func index(after i: Int) -> Int { i + 1 }
-    
+
     subscript(position: Int) -> (key: Key, value: Value) {
         let key = keys[position]
         return (key: key, value: dictionary[key]!)

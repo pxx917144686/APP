@@ -13,7 +13,6 @@ extension SQLOrderingTerm where Self: RawRepresentable, Self.RawValue: SQLOrderi
 extension SQLSpecificExpressible where Self: RawRepresentable, Self.RawValue: SQLSpecificExpressible { }
 
 extension SQLExpressible where Self: RawRepresentable, Self.RawValue: SQLExpressible {
-    
     public var sqlExpression: SQLExpression {
         rawValue.sqlExpression
     }
@@ -24,19 +23,6 @@ extension StatementBinding where Self: RawRepresentable, Self.RawValue: Statemen
         rawValue.bind(to: sqliteStatement, at: index)
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 extension StatementColumnConvertible where Self: RawRepresentable, Self.RawValue: StatementColumnConvertible {
     @inline(__always)
@@ -49,24 +35,11 @@ extension StatementColumnConvertible where Self: RawRepresentable, Self.RawValue
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 extension DatabaseValueConvertible where Self: RawRepresentable, Self.RawValue: DatabaseValueConvertible {
     public var databaseValue: DatabaseValue {
         rawValue.databaseValue
     }
-    
+
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Self? {
         RawValue.fromDatabaseValue(dbValue).flatMap { self.init(rawValue: $0) }
     }

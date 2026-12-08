@@ -1,13 +1,3 @@
-
-
-
-
-
-
-
-
-
-
 import XCTest
 #if canImport(Android)
 import Android
@@ -15,7 +5,6 @@ import Android
 @testable import ZIPFoundation
 
 extension ZIPFoundationTests {
-
     func testReadStructureErrorConditions() {
         let processInfo = ProcessInfo.processInfo
         let fileManager = FileManager()
@@ -29,8 +18,7 @@ extension ZIPFoundationTests {
         let unreachableStructure: Entry.CentralDirectoryStructure? = Data.readStruct(from: file, at: .max)
         XCTAssertNil(unreachableStructure)
         fclose(file)
-        
-        
+
         let writeOnlyFile: FILEPointer = fopen(fileSystemRepresentation, "wb")
         defer { fclose(writeOnlyFile) }
         let centralDirectoryStructure: Entry.CentralDirectoryStructure? = Data.readStruct(from: writeOnlyFile, at: 0)
@@ -46,8 +34,7 @@ extension ZIPFoundationTests {
                                             attributes: nil)
         XCTAssert(result == true)
         let fileSystemRepresentation = fileManager.fileSystemRepresentation(withPath: fileURL.path)
-        
-        
+
         let file: FILEPointer = fopen(fileSystemRepresentation, "wb")
         defer { fclose(file) }
         XCTAssertSwiftError(try Data.readChunk(of: 10, from: file),
@@ -63,8 +50,7 @@ extension ZIPFoundationTests {
                                             attributes: nil)
         XCTAssert(result == true)
         let fileSystemRepresentation = fileManager.fileSystemRepresentation(withPath: fileURL.path)
-        
-        
+
         let file: FILEPointer = fopen(fileSystemRepresentation, "rb")
         defer { fclose(file) }
         XCTAssertSwiftError(try Data.write(chunk: Data(count: 10), to: file),
@@ -111,8 +97,7 @@ extension ZIPFoundationTests {
                                             attributes: nil)
         XCTAssert(result == true)
         let fileSystemRepresentation = fileManager.fileSystemRepresentation(withPath: fileURL.path)
-        
-        
+
         let file: FILEPointer = fopen(fileSystemRepresentation, "rb")
         defer { fclose(file) }
         let data = Data.makeRandomData(size: 1024)
@@ -120,7 +105,6 @@ extension ZIPFoundationTests {
                             throws: Data.DataError.unwritableFile)
     }
 
-    
     func testConsumersCanKeepProcessedData() throws {
         let bufferSize = 1024
         let data = Data.makeRandomData(size: bufferSize * 16)

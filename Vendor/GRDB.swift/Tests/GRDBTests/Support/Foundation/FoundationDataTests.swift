@@ -2,7 +2,6 @@ import XCTest
 import GRDB
 
 class FoundationDataTests: GRDBTestCase {
-    
     func testDataDatabaseRoundTrip() throws {
         let dbQueue = try makeDatabaseQueue()
         func roundTrip(_ value: Data) throws -> Bool {
@@ -12,13 +11,12 @@ class FoundationDataTests: GRDBTestCase {
             }
             return back == value
         }
-        
+
         XCTAssertTrue(try roundTrip(Data()))
         XCTAssertTrue(try roundTrip("bar".data(using: .utf8)!))
     }
-    
+
     func testDataDatabaseValueRoundTrip() {
-        
         func roundTrip(_ value: Data) -> Bool
         {
             let dbValue = value.databaseValue
@@ -29,11 +27,11 @@ class FoundationDataTests: GRDBTestCase {
             }
             return back == value
         }
-        
+
         XCTAssertTrue(roundTrip(Data()))
         XCTAssertTrue(roundTrip("bar".data(using: .utf8)!))
     }
-    
+
     func testDataFromDatabaseValueFailure() {
         let databaseValue_Null = DatabaseValue.null
         let databaseValue_Int64 = Int64(1).databaseValue

@@ -8,15 +8,15 @@ class OrderedDictionaryTests: GRDBTestCase {
         dict["a", default: []].append("bar")
         XCTAssertEqual(dict, ["a": ["foo", "bar"]])
     }
-    
+
     func testMergingUniquingKeysWith() {
         do {
             let dict: OrderedDictionary = ["a": 1, "b": 2]
-            
+
             let otherDictionary = ["a": 3, "c": 4]
             let otherOrderedDictionary: OrderedDictionary = ["a": 3, "c": 4]
             let otherSequence = zip(["a", "c"], [3, 4])
-            
+
             do {
                 let result = dict.merging(otherDictionary, uniquingKeysWith: { (current, _) in current })
                 XCTAssertEqual(result, ["a": 1, "b": 2, "c": 4])
@@ -29,7 +29,7 @@ class OrderedDictionaryTests: GRDBTestCase {
                 let result = dict.merging(otherSequence, uniquingKeysWith: { (current, _) in current })
                 XCTAssertEqual(result, ["a": 1, "b": 2, "c": 4])
             }
-            
+
             do {
                 let result = dict.merging(otherDictionary, uniquingKeysWith: { (_, new) in new })
                 XCTAssertEqual(result, ["a": 3, "b": 2, "c": 4])
@@ -42,7 +42,7 @@ class OrderedDictionaryTests: GRDBTestCase {
                 let result = dict.merging(otherSequence, uniquingKeysWith: { (_, new) in new })
                 XCTAssertEqual(result, ["a": 3, "b": 2, "c": 4])
             }
-            
+
             do {
                 let result = dict.merging(otherDictionary, uniquingKeysWith: { $0 + $1 })
                 XCTAssertEqual(result, ["a": 4, "b": 2, "c": 4])
@@ -57,20 +57,18 @@ class OrderedDictionaryTests: GRDBTestCase {
             }
         }
     }
-    
+
     func testDescription() {
         do {
-            
             let dict: OrderedDictionary = ["toto": "foo"]
             XCTAssertEqual(dict.description, #"["toto": "foo"]"#)
         }
         do {
-            
             let dict: OrderedDictionary = ["toto": "foo", "titi": "bar"]
             XCTAssertEqual(dict.description, #"["toto": "foo", "titi": "bar"]"#)
         }
     }
-    
+
     func testOrderedDictionaryDescriptionEqualsDictionaryDescription() {
         struct Key: Hashable, CustomStringConvertible, CustomDebugStringConvertible {
             var description: String { "Key description" }

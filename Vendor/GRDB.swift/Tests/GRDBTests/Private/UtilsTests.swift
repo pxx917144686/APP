@@ -3,12 +3,11 @@ import XCTest
 @testable import GRDB
 
 class UtilsTests: XCTestCase {
-
     func testThrowingFirstError() {
         struct ExecuteError: Error { }
         struct FinallyError: Error { }
         var actions: [String]
-        
+
         do {
             actions = []
             let result = try throwingFirstError(
@@ -24,7 +23,7 @@ class UtilsTests: XCTestCase {
         } catch {
             XCTFail("Unexpected error: \(error)")
         }
-        
+
         do {
             actions = []
             _ = try throwingFirstError(
@@ -41,7 +40,7 @@ class UtilsTests: XCTestCase {
         } catch {
             XCTFail("Unexpected error: \(error)")
         }
-        
+
         do {
             actions = []
             _ = try throwingFirstError(
@@ -59,7 +58,7 @@ class UtilsTests: XCTestCase {
         } catch {
             XCTFail("Unexpected error: \(error)")
         }
-        
+
         do {
             actions = []
             _ = try throwingFirstError(

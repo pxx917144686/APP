@@ -1,17 +1,7 @@
-
-
-
-
-
-
-
 import Foundation
 import Zsign
 
 public enum Zsign {
-	
-	
-	
 	static public func certificateDER(p12Data: Data, password: String) -> Data? {
 		certificateDERWithError(p12Data: p12Data, password: password).data
 	}
@@ -29,55 +19,27 @@ public enum Zsign {
 	static public func checkSigned(appExecutable: String) -> Bool {
 		CheckIfSigned(appExecutable)
 	}
-	
-	
-	
-	
-	
-	
+
 	static public func injectDyLib(appExecutable: String, with path: String, weak: Bool = true) -> Bool {
 		InjectDyLib(appExecutable, path, weak)
 	}
-	
-	
-	
-	
-	
+
 	static public func removeDylibs(appExecutable: String, using dylibs: [String]) -> Bool  {
 		UninstallDylibs(appExecutable, dylibs)
 	}
-	
-	
-	
+
 	static public func listDylibs(appExecutable: String) -> [String] {
 		ListDylibs(appExecutable)
 	}
-	
-	
-	
-	
-	
-	
+
 	static public func changeDylibPath(appExecutable: String, for old: String, with new: String) -> Bool {
 		ChangeDylibPath(appExecutable, old, new)
 	}
-	
+
 	static public func setSkipSignPaths(_ paths: [String]) {
 		SetSkipSignPaths(paths)
 	}
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
+
 	static public func sign(
 		appPath: String = "",
 		provisionPath: String = "",
@@ -112,12 +74,7 @@ public enum Zsign {
 		}
 		return true
 	}
-	
-	
-	
-	
-	
-	
+
 	static public func checkRevokage(
 		provisionPath: String = "",
 		p12Path: String = "",
