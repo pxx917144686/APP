@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Śr %1$@  Max %2$@";
 "download_connections" = "Maks. połączeń na zadanie";
-"download_connections_hint" = "Regulowane od 1 do 64. Rzeczywista równoległość jest ograniczona rozmiarem pliku i obsługą zakresów przez serwer, co najmniej 2 MB na segment.";
+"download_connections_hint" = "Regulowane od 8 do 32 (domyślnie 16). Pobieranie wielopołączeniowe z dynamicznym podziałem i automatycznym wyważaniem prędkości; co najmniej 2 MB na segment.";
 "download_connections_effective" = "%@ · używane ok. %d połączeń (minimum 2 MB na segment)";
 "all_start" = "Rozpocznij wszystko";
 "no_downloads" = "Brak pobrań";

@@ -33,10 +33,10 @@ struct IslandGenieConfig {
     var formEnd: CGFloat = 0.18
     var funnelLength: CGFloat = 0.65
     var funnelFollow: CGFloat = 0.85
-    var neckRatio: CGFloat = 0.9
+    var neckRatio: CGFloat = 0.65
     var topLead: CGFloat = 1
     var bottomLag: CGFloat = 1.6
-    var stretch: CGFloat = 0.35
+    var stretch: CGFloat = 0.3
     var baseShrink: CGFloat = 0.8
     var shrinkStart: CGFloat = 0.2
     var contactReach: CGFloat = 120
@@ -48,14 +48,15 @@ struct IslandGenieConfig {
     var blurMax: CGFloat = 2.2
     var blurReach: CGFloat = 90
     var meltSoftness: CGFloat = 26
-    var darkStart: CGFloat = 0.84
-    var darkEnd: CGFloat = 0.9
-    var swellWidth: CGFloat = 0.1
-    var swellHeight: CGFloat = 0.08
-    var gulpWidth: CGFloat = 0.14
-    var gulpHeight: CGFloat = 0.2
+    var darkStart: CGFloat = 0.8
+    var darkEnd: CGFloat = 0.88
+    var swellWidth: CGFloat = 0.06
+    var swellHeight: CGFloat = 0.05
+    var gulpWidth: CGFloat = 0.08
+    var gulpHeight: CGFloat = 0.1
     var sinkScaleLimit: CGFloat = 0.08
-    var glowReach: CGFloat = 14
+    var glowReach: CGFloat = 10
+    var auraGlow: CGFloat = 0.55
 
     static let standard = IslandGenieConfig()
 }
@@ -101,7 +102,8 @@ enum IslandGenieStateBuilder {
         viewSize: CGSize,
         pixelScale: CGFloat,
         textureSize: CGSize,
-        overlayAlpha: CGFloat
+        overlayAlpha: CGFloat,
+        tint: SIMD4<Float>
     ) -> IslandGenieState {
         typealias M = IslandGenieMath
         let progress: CGFloat = base == nil ? 1 : M.clamp(-lift / max(travel, 1), 0, 1)
@@ -137,7 +139,8 @@ enum IslandGenieStateBuilder {
             Float(c.blurReach),
             Float(c.glowReach)
         )
-        uniforms.aura = SIMD4<Float>(0.95, Float(time), Float(overlayAlpha), 0)
+        uniforms.aura = SIMD4<Float>(Float(c.auraGlow), Float(time), Float(overlayAlpha), 0)
+        uniforms.light = tint
 
         let islandRegion = CGRect(
             x: islandCenter.x - islandHalfWidth,

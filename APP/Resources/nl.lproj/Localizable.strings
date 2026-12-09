@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Gem %1$@  Piek %2$@";
 "download_connections" = "Max. verbindingen per taak";
-"download_connections_hint" = "Instelbaar van 1 tot 64. De werkelijke gelijktijdigheid wordt beperkt door de bestandsgrootte en de range-ondersteuning van de server, met minimaal 2 MB per segment.";
+"download_connections_hint" = "Instelbaar van 8 tot 32 (standaard 16). Download met meerdere verbindingen, dynamische segmentering en automatische snelheidsbalans; minimaal 2 MB per segment.";
 "download_connections_effective" = "%@ · ongeveer %d verbindingen in gebruik (minimaal 2 MB per segment)";
 "all_start" = "Alle starten";
 "no_downloads" = "Geen downloads";

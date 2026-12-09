@@ -12,7 +12,12 @@ struct APPWidgetLiveActivity: Widget {
                 } else if context.attributes.kind == "sign" {
                     LockScreenCard(state: context.state, kind: context.attributes.kind)
                 } else {
-                    PlayerCard(state: context.state, startedAt: context.attributes.startedAt)
+                    PlayerCard(
+                        state: context.state,
+                        startedAt: context.attributes.startedAt,
+                        taskKey: context.attributes.taskKey,
+                        kind: context.attributes.kind
+                    )
                 }
             }
             .activityBackgroundTint(Color.black.opacity(0.82))
@@ -115,11 +120,29 @@ struct APPWidgetLiveActivity: Widget {
                 }
 
                 DynamicIslandExpandedRegion(.bottom) {
-                    ProgressView(value: state.progress)
-                        .progressViewStyle(.linear)
-                        .tint(tint(for: state.status, kind: kind))
-                        .frame(maxWidth: .infinity)
-                }
+                    VStack(spacing: 6) {
+                        systemProgressBar(state: state, tint: tint(for: state.status, kind: kind))
+
+                        if kind == "sign", state.status == "running" {
+                                HStack(spacing: 10) {
+                                    Link(destination: URL(string: "appisland://tab?name=sign")!) {
+                                        Image(systemName: "arrow.up.right.square")
+                                            .font(.system(size: 14, weight: .semibold))
+                                            .frame(maxWidth: .infinity, minHeight: 28)
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .tint(tint(for: state.status, kind: kind))
+
+                                    Link(destination: URL(string: "appisland://cancel?key=\(keyEncoded)")!) {
+                                        Image(systemName: "xmark")
+                                            .font(.system(size: 14, weight: .semibold))
+                                            .frame(maxWidth: .infinity, minHeight: 28)
+                                    }
+                                    .buttonStyle(.bordered)
+                                }
+                            }
+                        }
+                    }
 
             } compactLeading: {
                 if isPlayer {
@@ -160,6 +183,24 @@ struct APPWidgetLiveActivity: Widget {
             }
             .widgetURL(URL(string: "appisland://detail?key=\(keyEncoded)"))
             .keylineTint(tint(for: state.status, kind: kind))
+        }
+    }
+
+    /// System-native progress: `ProgressView(timerInterval:)` glides on its own
+    /// between updates; falls back to the static value-driven bar otherwise.
+    @ViewBuilder
+    private func systemProgressBar(state: IslandAttributes.ContentState, tint: Color) -> some SwiftUI.View {
+        if let start = state.progressBarStart, let end = state.progressBarEnd,
+           end > start, state.status == "running" {
+            ProgressView(timerInterval: start...end, countsDown: false)
+                .progressViewStyle(.linear)
+                .tint(tint)
+                .frame(maxWidth: .infinity)
+        } else {
+            ProgressView(value: state.progress)
+                .progressViewStyle(.linear)
+                .tint(tint)
+                .frame(maxWidth: .infinity)
         }
     }
 
@@ -269,6 +310,9 @@ private struct PlayerProgress: View {
 private struct PlayerCard: View {
     let state: IslandAttributes.ContentState
     let startedAt: Date
+    let taskKey: String
+    let kind: String
+
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -294,12 +338,19 @@ private struct PlayerCard: View {
                         .foregroundStyle(state.status == "paused" ? .orange : .blue)
                 }
             }
-            IslandProgressBar(
-                progress: state.progress,
-                tint: state.status == "paused" ? .orange : .blue,
-                height: 8,
-                track: .white.opacity(0.22)
-            )
+            if let start = state.progressBarStart, let end = state.progressBarEnd,
+               end > start, state.status == "running" {
+                ProgressView(timerInterval: start...end, countsDown: false)
+                    .progressViewStyle(.linear)
+                    .tint(state.status == "paused" ? .orange : .blue)
+            } else {
+                IslandProgressBar(
+                    progress: state.progress,
+                    tint: state.status == "paused" ? .orange : .blue,
+                    height: 8,
+                    track: .white.opacity(0.22)
+                )
+            }
             HStack {
                 Text(startedAt, style: .timer)
                     .monospacedDigit()

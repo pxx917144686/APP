@@ -70,6 +70,9 @@ final class TestFlightDownloadManager: ObservableObject {
     static let shared = TestFlightDownloadManager()
 
     @Published private(set) var imported = false
+    /// True from process start until the startup session restore settles, so the
+    /// TF page can show a loading state instead of flashing the login screen.
+    @Published private(set) var isRestoringSession = true
     @Published private(set) var apps: [TestFlightApp] = []
     @Published private(set) var isLoading = false
     @Published private(set) var downloadingBundle: String?
@@ -237,7 +240,21 @@ final class TestFlightDownloadManager: ObservableObject {
 
     private init() {
         preferredRegion = UserDefaults.standard.string(forKey: "testflight_region") ?? ""
-        Task { await restoreSession() }
+        // Apply the cached session synchronously so the TF page renders the app
+        // list on the first frame instead of flashing the login screen.
+        if restoreStoredSession() {
+            isRestoringSession = false
+            // Refresh the session in the background so the first download never
+            // pays a 401 -> reauthenticate -> retry detour for a stale session.
+            Task { [weak self] in
+                try? await self?.reauthenticateCurrentContext()
+            }
+            if !ProcessInfo.processInfo.arguments.contains("-noCatalogRefresh") {
+                Task { await refreshCatalog() }
+            }
+        } else {
+            Task { await restoreSession() }
+        }
     }
 
     func importSession(from url: URL) async {
@@ -540,17 +557,20 @@ final class TestFlightDownloadManager: ObservableObject {
         defer { isLoading = false }
         do {
             transport.logStage("Catalog request")
-            if let session = tfSession {
-                let betaApps = try await TFAPI.catalog(session: session, log: { [weak self] line in
-                    self?.transport.logStage(line)
-                })
+            if tfSession != nil {
+                let betaApps = try await withSessionRetry {
+                    guard let current = self.tfSession else { throw TFError.noAccount }
+                    return try await TFAPI.catalog(session: current, log: { line in
+                        self.transport.logStage(line)
+                    })
+                }
                 let mapped = betaApps.map { app in
                     TestFlightApp(bundle: app.bundleID, name: app.name, appID: app.id,
                                   version: app.latestVersion, iconURL: TFIcon.cached(appID: app.id),
                                   developerName: app.developerName,
                                   buildCount: app.buildCount > 0 ? app.buildCount : nil)
                 }
-                apps = await filteredApps(mapped, session: session)
+                apps = await filteredApps(mapped)
                 transport.logStage("TestFlight catalog: \(apps.count)/\(mapped.count) apps")
                 saveStoredSession()
                 return
@@ -761,9 +781,12 @@ final class TestFlightDownloadManager: ObservableObject {
         var bundle = app.bundle
         if bundle.isEmpty {
             transport.logStage("resolve bundle for app \(appID)")
-            bundle = await TFAPI.resolveBundle(appID: appID, session: session) { [weak self] line in
-                self?.transport.logStage(line)
-            }
+            bundle = (try? await withSessionRetry {
+                guard let current = self.tfSession else { throw TFError.noAccount }
+                return try await TFAPI.resolveBundle(appID: appID, session: current) { line in
+                    self.transport.logStage(line)
+                }
+            }) ?? ""
             if bundle.isEmpty {
                 bundle = (try? await TFAPI.publicBundleID(appID: appID) { [weak self] line in
                     self?.transport.logStage(line)
@@ -1147,6 +1170,7 @@ final class TestFlightDownloadManager: ObservableObject {
         imported = false
         appleIDLoggedIn = false
         accountEmail = nil
+        isRestoringSession = false
         UserDefaults.standard.removeObject(forKey: lastAccountKey)
         settingsAccountEmail = nil
         settingsAutoAttempted = false
@@ -1162,6 +1186,7 @@ final class TestFlightDownloadManager: ObservableObject {
     private func restoreSession() async {
         loadSavedAccountEmails()
         if restoreStoredSession() {
+            isRestoringSession = false
             if !ProcessInfo.processInfo.arguments.contains("-noCatalogRefresh") {
                 await refreshCatalog()
             }
@@ -1170,9 +1195,13 @@ final class TestFlightDownloadManager: ObservableObject {
         if let email = UserDefaults.standard.string(forKey: lastAccountKey),
            savedAccountEmails.contains(email.lowercased()) {
             await switchAccount(email: email.lowercased(), saveCurrent: false)
+            isRestoringSession = false
             return
         }
-        guard let data = try? Data(contentsOf: sessionFileURL) else { return }
+        guard let data = try? Data(contentsOf: sessionFileURL) else {
+            isRestoringSession = false
+            return
+        }
         do {
             let client = try await makeClient(from: data)
             self.client = client
@@ -1181,6 +1210,7 @@ final class TestFlightDownloadManager: ObservableObject {
         } catch {
             try? FileManager.default.removeItem(at: sessionFileURL)
         }
+        isRestoringSession = false
     }
 
     private static func publicArtwork(bundleID: String, log: @escaping @Sendable (String) -> Void) async -> TFIconAsset? {
@@ -1237,7 +1267,7 @@ final class TestFlightDownloadManager: ObservableObject {
     }
 
     private func filterUnavailableApps() async {
-        guard !isValidatingCatalog, let session = tfSession else { return }
+        guard !isValidatingCatalog, tfSession != nil else { return }
         let hasMissingDetails = apps.contains { $0.appID != nil && $0.detail == nil }
         if let last = lastDetailSync, !hasMissingDetails,
            Date().timeIntervalSince(last) < Self.detailRefreshInterval {
@@ -1245,7 +1275,7 @@ final class TestFlightDownloadManager: ObservableObject {
         }
         isValidatingCatalog = true
         defer { isValidatingCatalog = false }
-        let kept = await filteredApps(apps, session: session)
+        let kept = await filteredApps(apps)
         transport.logStage("availability: kept \(kept.count)/\(apps.count) apps")
         if kept != apps {
             apps = kept
@@ -1253,7 +1283,7 @@ final class TestFlightDownloadManager: ObservableObject {
         }
     }
 
-    private func filteredApps(_ list: [TestFlightApp], session: TFSession) async -> [TestFlightApp] {
+    private func filteredApps(_ list: [TestFlightApp]) async -> [TestFlightApp] {
         var seen = Set<String>()
         let catalog = list.compactMap { app -> TFBetaApp? in
             guard let appID = app.appID, !appID.isEmpty, seen.insert(appID).inserted else { return nil }
@@ -1261,9 +1291,12 @@ final class TestFlightDownloadManager: ObservableObject {
                              latestVersion: app.version, buildCount: 0)
         }
         guard !catalog.isEmpty else { return list }
-        let details = await TFAPI.allAppDetailsV3(for: catalog, session: session) { [weak self] line in
-            self?.transport.logStage(line)
-        }
+        let details = (try? await withSessionRetry {
+            guard let current = self.tfSession else { throw TFError.noAccount }
+            return try await TFAPI.allAppDetailsV3(for: catalog, session: current) { line in
+                self.transport.logStage(line)
+            }
+        }) ?? [String: TFAppDetail]()
         guard !details.isEmpty else {
             transport.logStage("availability: bulk detail empty, keep all \(list.count)")
             return list

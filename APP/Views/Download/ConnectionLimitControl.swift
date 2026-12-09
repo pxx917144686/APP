@@ -12,18 +12,6 @@ struct ConnectionLimitControl: View {
         DownloadConnectionSettings.clamp(value)
     }
 
-    private var sliderValue: Binding<Double> {
-        Binding(
-            get: { Double(current) },
-            set: { newValue in
-                let next = DownloadConnectionSettings.clamp(Int(newValue.rounded()))
-                if next != value {
-                    value = next
-                }
-            }
-        )
-    }
-
     private var hint: String {
         if totalBytes > 0 {
             let size = DownloadByteFormatter.file.string(fromByteCount: totalBytes)
@@ -54,23 +42,6 @@ struct ConnectionLimitControl: View {
                     }
                     .buttonStyle(PlainButtonStyle())
                 }
-            }
-
-            HStack(spacing: 10) {
-                Text("\(DownloadConnectionSettings.minimum)")
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
-                    .foregroundStyle(themeManager.textSecondary)
-
-                Slider(
-                    value: sliderValue,
-                    in: Double(DownloadConnectionSettings.minimum)...Double(DownloadConnectionSettings.maximum),
-                    step: 1
-                )
-                .tint(accent)
-
-                Text("\(DownloadConnectionSettings.maximum)")
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
-                    .foregroundStyle(themeManager.textSecondary)
             }
 
             if showsHint {

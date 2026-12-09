@@ -1,4 +1,14 @@
+import Combine
 import Foundation
+
+final class IslandTaskFocusCenter: ObservableObject {
+    static let shared = IslandTaskFocusCenter()
+
+    @Published var downloadID: UUID?
+    @Published var decryptID: UUID?
+
+    private init() {}
+}
 
 @MainActor
 final class SigningCancelCenter {
@@ -58,6 +68,11 @@ enum IslandDeepLink {
             withDownloadRequest(key: key) { request in
                 UnifiedDownloadManager.shared.resumeDownload(request: request)
             }
+        case "retry":
+            guard let key else { return }
+            withDownloadRequest(key: key) { request in
+                UnifiedDownloadManager.shared.resumeDownload(request: request)
+            }
         case "cancel":
             cancelTask(key: key)
         default:
@@ -80,8 +95,18 @@ enum IslandDeepLink {
         if key.hasPrefix("sign-") {
             TabRouter.shared.select(.sign)
         } else if key.hasPrefix("decrypt-") {
+            if let id = IslandTaskKey.id(from: key, prefix: IslandTaskKind.decrypt) {
+                IslandTaskFocusCenter.shared.decryptID = id
+            }
             TabRouter.shared.select(.downloads)
             NotificationCenter.default.post(name: Notification.Name("OpenDecryptTool"), object: nil)
+        } else if key.hasPrefix("download-") {
+            if let id = IslandTaskKey.id(from: key, prefix: IslandTaskKind.download) {
+                IslandTaskFocusCenter.shared.downloadID = id
+                // The task card grows out of the island when the list appears.
+                UnifiedDownloadManager.shared.requestGenieEmerge(for: id)
+            }
+            TabRouter.shared.select(.downloads)
         } else {
             TabRouter.shared.select(.downloads)
         }

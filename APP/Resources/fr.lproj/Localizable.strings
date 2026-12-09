@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Moy %1$@  Pic %2$@";
 "download_connections" = "Connexions max. par tâche";
-"download_connections_hint" = "Réglable de 1 à 64. La concurrence réelle est limitée par la taille du fichier et la prise en charge des plages par le serveur, avec au moins 2 Mo par segment.";
+"download_connections_hint" = "Réglable de 8 à 32 (par défaut 16). Téléchargement multi-connexions avec segmentation dynamique et équilibrage automatique de la vitesse ; 2 Mo minimum par segment.";
 "download_connections_effective" = "%@ · environ %d connexions utilisées (2 Mo par segment au minimum)";
 "all_start" = "Tout démarrer";
 "no_downloads" = "Aucun téléchargement";

@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "TB %1$@  Đỉnh %2$@";
 "download_connections" = "Số kết nối tối đa mỗi tác vụ";
-"download_connections_hint" = "Điều chỉnh được từ 1 đến 64. Độ đồng thời thực tế bị giới hạn bởi kích thước tệp và khả năng hỗ trợ range của máy chủ, mỗi phân đoạn tối thiểu 2 MB.";
+"download_connections_hint" = "Điều chỉnh được từ 8 đến 32 (mặc định 16). Tải xuống đa kết nối với phân đoạn động và tự động cân bằng tốc độ; mỗi phân đoạn tối thiểu 2 MB.";
 "download_connections_effective" = "%@ · đang dùng khoảng %d kết nối (mỗi phân đoạn tối thiểu 2 MB)";
 "all_start" = "Bắt đầu tất cả";
 "no_downloads" = "Không có tải xuống";

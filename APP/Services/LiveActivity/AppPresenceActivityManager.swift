@@ -28,8 +28,10 @@ final class AppPresenceActivityManager {
     }
 
     private var hasRunningTask: Bool {
+        // Any still-alive task activity counts, including one that finished but
+        // is lingering on screen, so the presence pill never doubles up with it.
         if Activity<IslandAttributes>.activities.contains(where: {
-            $0.attributes.kind != IslandTaskKind.app && !$0.content.state.isFinished
+            $0.attributes.kind != IslandTaskKind.app
         }) {
             return true
         }
@@ -86,11 +88,17 @@ final class AppPresenceActivityManager {
     func end() {
         observer?.cancel()
         observer = nil
-        guard let activity else {
-            self.activity = nil
-            return
-        }
+        let stale = activity
         self.activity = nil
+        for presence in Activity<IslandAttributes>.activities
+        where presence.attributes.kind == IslandTaskKind.app && presence.activityState != .ended {
+            guard presence.id != stale?.id else { continue }
+            log.notice("ending legacy app presence activity")
+            Task { @MainActor in
+                await presence.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+        guard let activity = stale else { return }
         log.notice("app presence end")
         Task { @MainActor in
             await activity.end(nil, dismissalPolicy: .immediate)

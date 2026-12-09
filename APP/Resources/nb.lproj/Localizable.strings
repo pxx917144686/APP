@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Snitt %1$@  Topp %2$@";
 "download_connections" = "Maks. tilkoblinger per oppgave";
-"download_connections_hint" = "Justerbart fra 1 til 64. Faktisk samtidighet begrenses av filstørrelsen og serverens støtte for intervaller, med minst 2 MB per segment.";
+"download_connections_hint" = "Justerbart fra 8 til 32 (standard 16). Nedlasting med flere tilkoblinger, dynamisk segmentering og automatisk hastighetsutligning; minst 2 MB per segment.";
 "download_connections_effective" = "%@ · omtrent %d tilkoblinger i bruk (minst 2 MB per segment)";
 "all_start" = "Start alle";
 "no_downloads" = "Ingen nedlastinger";

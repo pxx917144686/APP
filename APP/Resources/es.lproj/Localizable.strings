@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Media %1$@  Pico %2$@";
 "download_connections" = "Conexiones máx. por tarea";
-"download_connections_hint" = "Ajustable de 1 a 64. La concurrencia real está limitada por el tamaño del archivo y la compatibilidad de rangos del servidor, con al menos 2 MB por segmento.";
+"download_connections_hint" = "Ajustable de 8 a 32 (predeterminado 16). Descarga multi-conexión con segmentación dinámica y equilibrio automático de velocidad; mínimo 2 MB por segmento.";
 "download_connections_effective" = "%@ · unas %d conexiones en uso (mínimo 2 MB por segmento)";
 "all_start" = "Iniciar todo";
 "no_downloads" = "Sin descargas";

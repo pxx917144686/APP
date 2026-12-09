@@ -149,7 +149,7 @@ public enum TFAPI {
     public static func allAppDetailsV3(for catalogApps: [TFBetaApp],
                                        isPhone: Bool = true,
                                        session: TFSession,
-                                       log: @escaping @Sendable (String) -> Void) async -> [String: TFAppDetail] {
+                                       log: @escaping @Sendable (String) -> Void) async throws -> [String: TFAppDetail] {
         guard !catalogApps.isEmpty else { return [:] }
         let byID = Dictionary(catalogApps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let account = session.account.isEmpty ? session.dsid : session.account
@@ -212,6 +212,11 @@ public enum TFAPI {
             log("v3 bulk details: \(items.count) active/archived, \(catalogApps.count - items.count) retired")
         } catch {
             log("v3 bulk details failed (\(shortText(error))), falling back to per-app fetch")
+            // A rejected session must surface so the caller can re-authenticate;
+            // swallowing it here silently degrades every later call.
+            if case let TFError.http(status, _, _) = error, status == 401 || status == 403 {
+                throw error
+            }
         }
         return results
     }
@@ -615,7 +620,7 @@ public enum TFAPI {
     }
 
     public static func resolveBundle(appID: String, session: TFSession,
-                                     log: @escaping @Sendable (String) -> Void) async -> String {
+                                     log: @escaping @Sendable (String) -> Void) async throws -> String {
         let account = session.account.isEmpty ? session.dsid : session.account
         let paths = [
             "/v3/accounts/\(account)/apps/\(appID)?allDetailsCount=10000",
@@ -633,6 +638,10 @@ public enum TFAPI {
                 log(path + ": 200, no bundleId (keys " + keys + ")")
             } catch {
                 log(path + ": " + shortText(error))
+                // A rejected session must surface so the caller can re-authenticate.
+                if case let TFError.http(status, _, _) = error, status == 401 || status == 403 {
+                    throw error
+                }
             }
         }
         return ""

@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Átl %1$@  Max %2$@";
 "download_connections" = "Maximális kapcsolat feladatonként";
-"download_connections_hint" = "1–64 között állítható. A tényleges párhuzamosságot a fájlméret és a szerver tartománytámogatása korlátozza, szegmensenként legalább 2 MB.";
+"download_connections_hint" = "8–32 között állítható (alapértelmezett 16). Többkapcsolatos letöltés dinamikus szegmentálással és automatikus sebességkiegyenlítéssel; szegmensenként legalább 2 MB.";
 "download_connections_effective" = "%@ · körülbelül %d kapcsolat használatban (szegmensenként legalább 2 MB)";
 "all_start" = "Összes indítása";
 "no_downloads" = "Nincsenek letöltések";

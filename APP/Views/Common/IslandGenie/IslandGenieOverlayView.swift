@@ -17,13 +17,18 @@ final class IslandGenieOverlayView: UIView {
     private let baseFrame: IslandGenieCardFrame?
     private let islandRect: CGRect
     private let duration: TimeInterval
+    private let initialProgress: CGFloat
     private let texture: MTLTexture?
     private let textureSize: CGSize
+    private let tint: SIMD4<Float>
+    private let showIsland: Bool
     private let completion: (() -> Void)?
+    private let haptic = UIImpactFeedbackGenerator(style: .rigid)
 
     private var displayLink: CADisplayLink?
     private var startTimestamp: CFTimeInterval = 0
     private var finished = false
+    private var didPlayHaptic = false
 
     private var metalLayer: CAMetalLayer? { layer as? CAMetalLayer }
 
@@ -34,7 +39,11 @@ final class IslandGenieOverlayView: UIView {
         image: UIImage?,
         baseFrame: IslandGenieCardFrame?,
         islandRect: CGRect,
+        tint: SIMD4<Float>,
+        showIsland: Bool = true,
         duration: TimeInterval,
+        initialProgress: CGFloat = 0,
+        mipmapped: Bool = true,
         completion: (() -> Void)?
     ) {
         self.renderer = renderer
@@ -42,10 +51,13 @@ final class IslandGenieOverlayView: UIView {
         self.config = .standard
         self.baseFrame = baseFrame
         self.islandRect = islandRect
+        self.tint = tint
+        self.showIsland = showIsland
         self.duration = max(duration, 0.2)
+        self.initialProgress = min(max(initialProgress, 0), 0.9)
         self.completion = completion
 
-        let madeTexture = image.flatMap { renderer.makeTexture(image: $0, mipmapped: true) }
+        let madeTexture = image.flatMap { renderer.makeTexture(image: $0, mipmapped: mipmapped) }
         self.texture = madeTexture
         if let madeTexture {
             self.textureSize = CGSize(width: madeTexture.width, height: madeTexture.height)
@@ -85,10 +97,20 @@ final class IslandGenieOverlayView: UIView {
 
     func play() {
         guard !finished else { return }
+        layoutIfNeeded()
+        if initialProgress > 0.001 {
+            render(raw: initialProgress, elapsed: 0)
+        }
+        haptic.prepare()
         let link = CADisplayLink(target: self, selector: #selector(step(_:)))
         link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 120, preferred: 120)
         link.add(to: .main, forMode: .common)
         displayLink = link
+    }
+
+    func cancel() {
+        guard !finished else { return }
+        finish()
     }
 
     @objc private func step(_ link: CADisplayLink) {
@@ -98,7 +120,15 @@ final class IslandGenieOverlayView: UIView {
         }
 
         let elapsed = max(link.timestamp - startTimestamp, 0)
-        let raw = CGFloat(min(max(elapsed / duration, 0), 1))
+        let linear = CGFloat(min(max(elapsed / duration, 0), 1))
+        let raw = min(initialProgress + (1 - initialProgress) * linear, 1)
+        render(raw: raw, elapsed: elapsed)
+        if raw >= 1 {
+            finish()
+        }
+    }
+
+    private func render(raw: CGFloat, elapsed: CGFloat) {
         let eased = raw * raw * (3 - 2 * raw)
         let progress: CGFloat
         let presence: CGFloat
@@ -108,18 +138,26 @@ final class IslandGenieOverlayView: UIView {
         case .swallow:
             progress = eased
             presence = 1
-            gulp = IslandGenieMath.smoothstep(0.55, 1, progress) * 0.9
+            gulp = IslandGenieMath.smoothstep(0.55, 1, progress) * 0.5
         case .emerge:
             progress = 1 - (1 - pow(1 - raw, 2))
             presence = 1
-            gulp = progress * 0.9
+            gulp = progress * 0.5
         case .pulse:
             progress = 0
             presence = CGFloat(sin(Double(raw) * .pi))
-            gulp = presence * 1.2
+            gulp = presence * 0.8
         }
 
-        let fadeOut = 1 - IslandGenieMath.smoothstep(0.92, 1, raw)
+        if mode == .swallow, !didPlayHaptic, progress > 0.72 {
+            didPlayHaptic = true
+            haptic.impactOccurred(intensity: 0.7)
+        } else if mode == .emerge, !didPlayHaptic, raw > 0.8 {
+            didPlayHaptic = true
+            haptic.impactOccurred(intensity: 0.5)
+        }
+
+        let fadeOut = mode == .emerge ? 1 : 1 - IslandGenieMath.smoothstep(0.92, 1, raw)
         let overlayAlpha = mode == .pulse ? presence * fadeOut : fadeOut
         let travel: CGFloat
         if let baseFrame {
@@ -129,7 +167,7 @@ final class IslandGenieOverlayView: UIView {
         }
         let lift = -progress * travel
 
-        let state = IslandGenieStateBuilder.state(
+        var state = IslandGenieStateBuilder.state(
             config: config,
             base: baseFrame,
             lift: lift,
@@ -142,15 +180,23 @@ final class IslandGenieOverlayView: UIView {
             viewSize: bounds.size,
             pixelScale: contentScaleFactor,
             textureSize: textureSize,
-            overlayAlpha: overlayAlpha
+            overlayAlpha: overlayAlpha,
+            tint: tint
         )
+
+        if mode == .emerge {
+            let settle = Float(1 - IslandGenieMath.smoothstep(0.9, 1, raw))
+            state.uniforms.aura.x *= settle
+            state.uniforms.shade.w *= settle
+        }
+
+        if !showIsland {
+            state.uniforms.aura.x = 0
+            state.uniforms.shade.w = 0
+        }
 
         if let metalLayer {
             renderer.draw(uniforms: state.uniforms, texture: texture, region: state.region, layer: metalLayer)
-        }
-
-        if raw >= 1 {
-            finish()
         }
     }
 

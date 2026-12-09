@@ -1083,6 +1083,7 @@ struct SearchView: SwiftUI.View {
                                 .buttonStyle(.plain)
 
                                 Button {
+                                    IslandGenie.swallow(id: "search-history-\(history)", cornerRadius: 15)
                                     withAnimation(.easeInOut) {
                                         removeFromHistory(history)
                                     }
@@ -1096,6 +1097,7 @@ struct SearchView: SwiftUI.View {
                                 .buttonStyle(.plain)
                             }
                             .background(Capsule().fill(themeManager.fillTertiary))
+                            .islandGenieAnchor("search-history-\(history)", cornerRadius: 15)
                         }
                     }
                     .padding(.horizontal, 24)

@@ -164,6 +164,11 @@ final class DecryptInboxStore: ObservableObject {
 
     private let fileManager = FileManager.default
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+    private var geniePendingEmerges: Set<UUID> = []
+
+    func consumeGenieEmerge(for id: UUID) -> Bool {
+        geniePendingEmerges.remove(id) != nil
+    }
 
     var inboxURL: URL {
         let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -237,6 +242,7 @@ final class DecryptInboxStore: ObservableObject {
             do {
                 let job = try await importIPA(from: source)
                 jobs.insert(job, at: 0)
+                geniePendingEmerges.insert(job.id)
                 SoundEffects.play(.bubble)
                 pump()
             } catch {

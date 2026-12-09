@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Pros %1$@  Max %2$@";
 "download_connections" = "Maks. veza po zadatku";
-"download_connections_hint" = "Podesivo od 1 do 64. Stvarna istovremeność ograničena je veličinom datoteke i podrškom raspona na poslužitelju, najmanje 2 MB po segmentu.";
+"download_connections_hint" = "Podesivo od 8 do 32 (zadano 16). Preuzimanje s više veza, dinamička podjela i automatsko uravnoteženje brzine; najmanje 2 MB po segmentu.";
 "download_connections_effective" = "%@ · otprilike %d veza u upotrebi (najmanje 2 MB po segmentu)";
 "all_start" = "Pokreni sve";
 "no_downloads" = "Nema preuzimanja";

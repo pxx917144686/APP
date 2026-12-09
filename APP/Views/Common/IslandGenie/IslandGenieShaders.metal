@@ -135,6 +135,9 @@ static inline IslandGenieAura islandGenieAura(float2 pixel, float dIsland, const
     float t = u.aura.y;
     float flow = angle / 6.28318530718 + t * 0.16 + 0.07 * sin(angle * 2.0 - t * 1.6);
     float3 tint = islandGenieAuraPalette(flow);
+    float3 accent = u.light.yzw;
+    float accentWeight = saturate(dot(accent, accent));
+    tint = mix(tint, accent, 0.65 * accentWeight);
     float pulse = 0.72 + 0.28 * sin(angle * 3.0 + t * 2.2);
     float reach = max(u.texture.w, 1.0);
     float outside = max(dIsland, 0.0);
@@ -188,6 +191,7 @@ fragment float4 islandGenieFragment(
     float scale = u.frame.z;
     float top = u.content.x;
     float bottom = u.content.y;
+    float visibleTop = max(top, u.content.w);
     IslandGenieFunnelRow row = islandGenieFunnelRowAt(p, u);
     float dCard = islandGenieCardDistance(p, row, u);
     float presence = u.shade.w;
@@ -213,6 +217,7 @@ fragment float4 islandGenieFragment(
         return float4(aura.glow, saturate(shadow + aura.glowAlpha * 0.4)) * opacity;
     }
     float cardWeight = cardCover * (1.0 - islandCover);
+    float clipFade = mix(1.0, smoothstep(visibleTop - 2.0, visibleTop + 10.0, p.y), u.funnel.z);
     float3 color = float3(0.0);
     if (cardWeight > 0.0) {
         float proximity = 1.0 - smoothstep(0.0, u.texture.z, dIsland);
@@ -227,5 +232,7 @@ fragment float4 islandGenieFragment(
     float outer = 1.0 - coverage;
     color += aura.glow * outer;
     float alpha = coverage + saturate(shadow + aura.glowAlpha * 0.4) * outer;
+    color *= mix(1.0, clipFade, cardWeight);
+    alpha = mix(alpha, alpha * clipFade, cardWeight);
     return float4(min(color, float3(alpha)), alpha) * opacity;
 }

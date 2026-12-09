@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Ort %1$@  Tepe %2$@";
 "download_connections" = "Görev başına en fazla bağlantı";
-"download_connections_hint" = "1–64 arası ayarlanabilir. Gerçek eşzamanlılık dosya boyutu ve sunucunun aralık desteğiyle sınırlıdır; segment başına en az 2 MB.";
+"download_connections_hint" = "8–32 arası ayarlanabilir (varsayılan 16). Çok bağlantılı, dinamik segmentli indirme; hız otomatik dengelenir. Segment başına en az 2 MB.";
 "download_connections_effective" = "%@ · yaklaşık %d bağlantı kullanımda (segment başına en az 2 MB)";
 "all_start" = "Tümünü Başlat";
 "no_downloads" = "İndirme Yok";

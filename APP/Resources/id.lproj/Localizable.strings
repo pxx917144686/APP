@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Rata %1$@  Puncak %2$@";
 "download_connections" = "Koneksi Maks. per Tugas";
-"download_connections_hint" = "Dapat diatur dari 1 hingga 64. Konkurensi sebenarnya dibatasi ukuran file dan dukungan range server, dengan minimal 2 MB per segmen.";
+"download_connections_hint" = "Dapat diatur dari 8 hingga 32 (bawaan 16). Unduhan multi-koneksi dengan segmentasi dinamis dan penyeimbangan kecepatan otomatis; minimal 2 MB per segmen.";
 "download_connections_effective" = "%@ · sekitar %d koneksi digunakan (minimal 2 MB per segmen)";
 "all_start" = "Mulai Semua";
 "no_downloads" = "Tidak Ada Unduhan";

@@ -93,6 +93,8 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     }
 
     private init() {
+        // Runs the one-time connection-count migration before anything reads it.
+        _ = DownloadConnectionSettings.defaultValue
         configureSessionMonitoring()
     }
 
@@ -324,6 +326,18 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         )
     }
 
+    private var geniePendingEmerges: Set<UUID> = []
+
+    func consumeGenieEmerge(for id: UUID) -> Bool {
+        geniePendingEmerges.remove(id) != nil
+    }
+
+    /// Queues a card emergence for the next time the download list renders the
+    /// task (e.g. returning to the app from the island pill).
+    func requestGenieEmerge(for id: UUID) {
+        geniePendingEmerges.insert(id)
+    }
+
     func addDownload(
         bundleIdentifier: String,
         name: String,
@@ -364,6 +378,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         )
 
         downloadRequests.append(request)
+        geniePendingEmerges.insert(request.id)
         return request.id
     }
 
@@ -887,6 +902,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             phase = "downloading".localized
         }
 
+        let barDates = Self.islandBarDates(for: request.runtime)
         IslandActivityManager.shared.start(
             key: islandKey(for: request),
             kind: IslandTaskKind.download,
@@ -895,8 +911,72 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             detail: request.runtime.speed,
             progress: request.runtime.progressValue,
             remaining: Self.islandRemaining(request.runtime.remainingTime),
-            status: status
+            status: status,
+            curve: Self.islandCurve(for: request.runtime),
+            progressBarStart: barDates?.start,
+            progressBarEnd: barDates?.end
         )
+    }
+
+    /// Window for the system self-animating `ProgressView(timerInterval:)` on the
+    /// island: the bar glides toward the estimated finish between updates.
+    private static func islandBarDates(for runtime: DownloadRuntime) -> (start: Date, end: Date)? {
+        guard runtime.status == .downloading else { return nil }
+        let remaining = runtime.remainingTime
+        let progress = runtime.progressValue
+        guard remaining.isFinite, remaining > 0, progress > 0.001, progress < 0.999 else { return nil }
+        let end = Date().addingTimeInterval(remaining)
+        let total = remaining / (1 - progress)
+        return (end.addingTimeInterval(-total), end)
+    }
+
+    /// Downsamples the runtime speed history into the compact snapshot rendered
+    /// by the Dynamic Island expanded card (mirrors HeartbeatTracePanel logic).
+    private static func islandCurve(for runtime: DownloadRuntime) -> IslandCurveSnapshot? {
+        let samples = runtime.speedSamples
+        guard samples.count >= 2 else { return nil }
+        let denominator = runtime.totalBytes > 0
+            ? Double(runtime.totalBytes)
+            : Double(max(runtime.completedBytes, samples.last?.bytes ?? 0, 1))
+        guard denominator > 0 else { return nil }
+
+        func xFraction(_ bytes: Int64) -> Double {
+            min(max(Double(bytes) / denominator, 0), 1)
+        }
+
+        let maxPoints = 48
+        let step = max(1, samples.count / maxPoints)
+        var picked: [IslandCurvePoint] = []
+        var index = 0
+        while index < samples.count {
+            let sample = samples[index]
+            picked.append(IslandCurvePoint(x: xFraction(sample.bytes), speed: max(0, sample.speed)))
+            index += step
+        }
+        if let last = samples.last, picked.last?.x != xFraction(last.bytes) {
+            picked.append(IslandCurvePoint(x: xFraction(last.bytes), speed: max(0, last.speed)))
+        }
+
+        if runtime.status == .downloading, runtime.metrics.instantSpeed > 1 {
+            let head = IslandCurvePoint(
+                x: xFraction(runtime.completedBytes),
+                speed: max(0, runtime.metrics.instantSpeed)
+            )
+            if let last = picked.last, abs(last.x - head.x) < 0.005, abs(last.speed - head.speed) < 1024 {
+                picked[picked.count - 1] = head
+            } else {
+                picked.append(head)
+            }
+        }
+        guard picked.count >= 2 else { return nil }
+
+        let average = max(0, runtime.metrics.averageSpeed)
+        let peak = max(0, runtime.metrics.peakSpeed)
+        let hud = "kline_hud_title".localized(
+            average > 1 ? TransferFormat.speed(average) : "--",
+            peak > 1 ? TransferFormat.speed(peak) : "--"
+        )
+        return IslandCurveSnapshot(points: picked, avgSpeed: average, peakSpeed: peak, hud: hud)
     }
 
     private func reportIslandFinish(_ request: DownloadRequest) {

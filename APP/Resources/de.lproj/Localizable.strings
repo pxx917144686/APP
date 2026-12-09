@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Ø %1$@  Max %2$@";
 "download_connections" = "Maximale Verbindungen pro Aufgabe";
-"download_connections_hint" = "Von 1 bis 64 einstellbar. Die tatsächliche Parallelität wird durch die Dateigröße und die Range-Unterstützung des Servers begrenzt, mit mindestens 2 MB pro Segment.";
+"download_connections_hint" = "Von 8 bis 32 einstellbar (Standard 16). Mehrverbindungs-Download mit dynamischer Segmentierung und automatischem Geschwindigkeitsausgleich; mindestens 2 MB pro Segment.";
 "download_connections_effective" = "%@ · etwa %d Verbindungen in Gebrauch (mindestens 2 MB pro Segment)";
 "all_start" = "Alle starten";
 "no_downloads" = "Keine Downloads";

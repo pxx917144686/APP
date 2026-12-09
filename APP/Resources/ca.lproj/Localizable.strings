@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Mitj %1$@  Pic %2$@";
 "download_connections" = "Connexions màx. per tasca";
-"download_connections_hint" = "Ajustable d'1 a 64. La concurrència real està limitada per la mida del fitxer i la compatibilitat de rangs del servidor, amb un mínim de 2 MB per segment.";
+"download_connections_hint" = "Ajustable de 8 a 32 (per defecte 16). Descàrrega multiconnexió amb segmentació dinàmica i equilibri automàtic de velocitat; mínim 2 MB per segment.";
 "download_connections_effective" = "%@ · unes %d connexions en ús (mínim 2 MB per segment)";
 "all_start" = "Inicia-ho tot";
 "no_downloads" = "Sense baixades";

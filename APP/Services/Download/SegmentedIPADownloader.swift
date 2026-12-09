@@ -2,16 +2,32 @@ import Foundation
 
 enum DownloadConnectionSettings {
     static let key = "download_max_connections"
-    static let minimum = 1
-    static let maximum = 64
-    static let fallback = 8
-    static let presets = [1, 2, 4, 8, 16, 32, 64]
+    private static let migrationKey = "download_max_connections_migrated_v2"
+    // Deliberately narrow: 8/16/32 cover every sane case on Apple's CDN, and a
+    // small preset row keeps users from picking values that starve the
+    // segmented downloader.
+    static let minimum = 8
+    static let maximum = 32
+    static let fallback = 16
+    static let presets = [8, 16, 32]
     static let minSegmentSize: Int64 = 2 * 1024 * 1024
-    static let dynamicSplitMinimum: Int64 = 8 * 1024 * 1024
+    static let dynamicSplitMinimum: Int64 = 2 * 1024 * 1024
 
     static var defaultValue: Int {
         let stored = UserDefaults.standard.integer(forKey: key)
-        return stored == 0 ? fallback : clamp(stored)
+        guard stored != 0 else { return fallback }
+        return migrated(stored)
+    }
+
+    /// One-time lift of values stored by older builds (1-4 starved the
+    /// segmented downloader) up to the new default.
+    private static func migrated(_ stored: Int) -> Int {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: migrationKey) == false else { return clamp(stored) }
+        defaults.set(true, forKey: migrationKey)
+        let raised = clamp(max(stored, fallback))
+        defaults.set(raised, forKey: key)
+        return raised
     }
 
     static func clamp(_ value: Int) -> Int {
@@ -466,9 +482,25 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         locked {
             guard var state = states[downloadId], !state.finished, index < state.segments.count else { return }
             if let fileHandle = state.segments[index].fileHandle {
+                let expected = state.segments[index].end < 0
+                    ? Int64.max
+                    : state.segments[index].end - state.segments[index].start + 1
+                let writable = min(Int64(data.count), max(0, expected - state.segments[index].received))
                 do {
-                    try fileHandle.write(contentsOf: data)
-                    state.segments[index].received += Int64(data.count)
+                    // A shrunk segment (safe-zone split) keeps receiving data for
+                    // its original range; write only up to the new boundary and
+                    // stop the task there — the overflow belongs to the segment
+                    // that was split off.
+                    if writable > 0 {
+                        try fileHandle.write(contentsOf: data.prefix(Int(writable)))
+                        state.segments[index].received += writable
+                    }
+                    if state.segments[index].received >= expected, expected != Int64.max,
+                       let task = state.segments[index].activeTask {
+                        state.segments[index].activeTask = nil
+                        states[downloadId] = state
+                        task.cancel()
+                    }
                 } catch {
                     state.segments[index].pendingFailure = NSError(
                         domain: "DownloadManager",
@@ -533,6 +565,26 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             let nsError = error as NSError?
             if error != nil, nsError?.code == NSURLErrorCancelled {
                 state.segments[index].activeTask = nil
+                // Self-cancelled after reaching a shrunk (safe-zone) boundary:
+                // the segment is already complete, so treat it as finished.
+                let segmentLength = state.segments[index].end < 0
+                    ? state.segments[index].received
+                    : state.segments[index].end - state.segments[index].start + 1
+                if state.segments[index].received >= segmentLength {
+                    state.segments[index].finished = true
+                    state.segments[index].fileHandle = nil
+                    if state.segments.allSatisfy({ $0.finished }) {
+                        action = .finish(
+                            Self.finalOutcome(tempFileURL: state.tempFileURL, totalSize: state.totalSize, segments: state.segments),
+                            cleanup: .deleteResumeOnly
+                        )
+                        cleanupState(&state, cancelledRemainder: false)
+                    } else {
+                        needsSplit = true
+                    }
+                    states[downloadId] = state
+                    return
+                }
                 if let pending = state.segments[index].pendingFailure {
                     state.segments[index].pendingFailure = nil
                     states[downloadId] = state
@@ -600,6 +652,11 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         }
     }
 
+    /// Safe-zone split (as in AB Download Manager): hand the back half of the
+    /// largest remaining segment to a fresh connection WITHOUT cancelling the
+    /// original one. The shrunk segment simply stops at its new boundary (its
+    /// stream overflow is discarded in handleSegmentData), so no buffered data
+    /// or TCP state is wasted.
     private func splitLargestSegment(downloadId: String) -> [Int] {
         var launchIndices: [Int] = []
         locked {
@@ -632,18 +689,9 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             var newSegment = Segment(index: state.segments.count, start: splitPoint, end: segment.end)
             newSegment.fileHandle = handle
             state.segments[target].end = splitPoint - 1
-            state.segments[target].superseded = true
-            let activeTask = state.segments[target].activeTask
-            state.segments[target].activeTask = nil
             state.segments.append(newSegment)
             states[downloadId] = state
-
-            let hadActiveTask = activeTask != nil
-            activeTask?.cancel()
             launchIndices = [newSegment.index]
-            if !hadActiveTask {
-                launchIndices.append(target)
-            }
             NSLog("[SegmentedDownloader] \(downloadId) dynamic split segment \(target) at \(splitPoint), now \(state.segments.count) segments")
         }
         return launchIndices

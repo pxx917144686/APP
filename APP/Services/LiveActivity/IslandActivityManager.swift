@@ -64,7 +64,10 @@ final class IslandActivityManager {
         detail: String = "",
         progress: Double = 0,
         remaining: String = "",
-        status: String = "running"
+        status: String = "running",
+        curve: IslandCurveSnapshot? = nil,
+        progressBarStart: Date? = nil,
+        progressBarEnd: Date? = nil
     ) {
         guard isAuthorized else {
             if !loggedDisabled {
@@ -87,7 +90,10 @@ final class IslandActivityManager {
                 detail: detail,
                 progress: progress,
                 remaining: remaining,
-                status: status
+                status: status,
+                curve: curve,
+                progressBarStart: progressBarStart,
+                progressBarEnd: progressBarEnd
             )
             return
         }
@@ -100,7 +106,10 @@ final class IslandActivityManager {
             progress: clamp(progress),
             remaining: remaining,
             status: status,
-            staleDate: nil
+            staleDate: nil,
+            curve: curve,
+            progressBarStart: progressBarStart,
+            progressBarEnd: progressBarEnd
         )
 
         do {
@@ -131,16 +140,23 @@ final class IslandActivityManager {
         detail: String = "",
         progress: Double,
         remaining: String = "",
-        status: String = "running"
+        status: String = "running",
+        curve: IslandCurveSnapshot? = nil,
+        progressBarStart: Date? = nil,
+        progressBarEnd: Date? = nil
     ) {
         guard let activity = resolve(key) else { return }
 
         let percent = Int((clamp(progress) * 100).rounded())
         let phaseChanged = lastPhase[key] != phase
         let statusChanged = lastStatus[key] != status
-        guard phaseChanged || statusChanged || percent != lastPercent[key] else { return }
+        let effectiveCurve = curve ?? activity.content.state.curve
+        let curveChanged = curve != nil && curve != activity.content.state.curve
+        let effectiveBarStart = progressBarStart ?? activity.content.state.progressBarStart
+        let effectiveBarEnd = progressBarEnd ?? activity.content.state.progressBarEnd
+        guard phaseChanged || statusChanged || percent != lastPercent[key] || curveChanged else { return }
         if !phaseChanged, !statusChanged,
-           let last = lastUpdateAt[key], Date().timeIntervalSince(last) < 0.9 {
+           let last = lastUpdateAt[key], Date().timeIntervalSince(last) < 0.5 {
             return
         }
 
@@ -157,7 +173,10 @@ final class IslandActivityManager {
             progress: clamp(progress),
             remaining: remaining,
             status: status,
-            staleDate: nil
+            staleDate: nil,
+            curve: effectiveCurve,
+            progressBarStart: effectiveBarStart,
+            progressBarEnd: effectiveBarEnd
         )
         TaskSnapshotStore.upsert(
             key: key,
@@ -188,7 +207,8 @@ final class IslandActivityManager {
             progress: 1,
             remaining: "",
             status: "done",
-            staleDate: nil
+            staleDate: nil,
+            curve: activity.content.state.curve
         )
         lastStatus[key] = "done"
         lastPercent[key] = 100
@@ -220,7 +240,8 @@ final class IslandActivityManager {
             progress: activity.content.state.progress,
             remaining: "",
             status: cancelled ? "cancelled" : "failed",
-            staleDate: nil
+            staleDate: nil,
+            curve: activity.content.state.curve
         )
         lastStatus[key] = state.status
         lastPhase[key] = state.phase

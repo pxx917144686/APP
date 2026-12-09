@@ -133,7 +133,7 @@
 
 "kline_hud_title" = "均 %1$@  峰 %2$@";
 "download_connections" = "每個下載任務的最大連線數";
-"download_connections_hint" = "1–64 檔可調。實際並發受檔案大小與伺服器分段能力限制，每段至少 2 MB。";
+"download_connections_hint" = "8–32 檔可調（預設 16）。多連線分段下載，速度自動均衡；每段至少 2 MB。";
 "download_connections_effective" = "%@ · 預計實際使用 %d 條連線（每段至少 2 MB）";
 "all_start" = "全部開始";
 "no_downloads" = "暫無下載";
@@ -1246,6 +1246,7 @@
 "live_island_decrypt" = "解密任務";
 "live_island_install" = "安裝任務";
 "live_island_app" = "背景顯示 APP";
+"island_collected" = "已收進靈動島";
 "island_app_phase" = "在背景執行";
 "island_app_tap_to_open" = "輕點靈動島返回 APP";
 

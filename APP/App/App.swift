@@ -67,6 +67,7 @@ struct App: SwiftUI.App {
             .onChange(of: scenePhase) { phase in
                 switch phase {
                 case .active:
+                    IslandGenie.cancelAll()
                     AppPresenceActivityManager.shared.sceneDidBecomeActive()
                 case .inactive:
                     AppPresenceActivityManager.shared.sceneWillResignActive()
@@ -76,7 +77,11 @@ struct App: SwiftUI.App {
                     break
                 }
             }
+            .onChange(of: themeManager.accentColor) { _ in
+                IslandGenie.updateTint(UIColor(themeManager.accentColor))
+            }
             .onAppear {
+                IslandGenie.updateTint(UIColor(themeManager.accentColor))
                 performDelayedInitialization()
             }
         }
@@ -139,6 +144,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         AppCache.configure()
         AppImagePipeline.install()
+        IslandGenie.warmUp()
         Task { @MainActor in
             AnalyticsManager.shared.addProvider(ConsoleAnalyticsProvider())
         }

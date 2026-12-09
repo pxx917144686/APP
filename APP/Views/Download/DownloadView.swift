@@ -888,6 +888,8 @@ struct DownloadView: SwiftUI.View {
     @State private var pendingShare: URL?
     @State private var pendingDelete: DownloadRequest?
     @State private var expandedRequestIDs: Set<UUID> = []
+    @ObservedObject private var taskFocus = IslandTaskFocusCenter.shared
+    @State private var focusedRequestID: UUID?
 
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject private var globalInstallManager: GlobalInstallationManager
@@ -1353,6 +1355,7 @@ struct DownloadView: SwiftUI.View {
     }
 
     var downloadManagementSegmentView: some SwiftUI.View {
+        ScrollViewReader { proxy in
         List {
             Group {
                 if vm.downloadRequests.isEmpty {
@@ -1369,6 +1372,7 @@ struct DownloadView: SwiftUI.View {
                         DownloadCardView(
                             request: request,
                             expandedRequestIDs: $expandedRequestIDs,
+                            isFocused: focusedRequestID == request.id,
                             onOpenDetails: { openDetails(for: request) },
                             onShare: { presentShare($0) }
                         )
@@ -1392,11 +1396,20 @@ struct DownloadView: SwiftUI.View {
                                     .tint(.blue)
                                 }
 
-                                Button(role: .destructive) {
-                                    requestDelete(request)
+                                Button {
+                                    if Self.decryptedOutputURLs(for: request).isEmpty {
+                                        // No destructive role: iOS would otherwise play its
+                                        // own slide-left row exit on top of the genie. Swallow
+                                        // at tap time, then remove the data.
+                                        IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14)
+                                        deleteDownload(request)
+                                    } else {
+                                        requestDelete(request)
+                                    }
                                 } label: {
                                     Label("delete".localized, systemImage: "trash")
                                 }
+                                .tint(.red)
                             }
                         }
                     }
@@ -1413,6 +1426,29 @@ struct DownloadView: SwiftUI.View {
         .refreshable {
             vm.syncDownloadStatus()
             SoundEffects.play(.refresh)
+        }
+        .onChange(of: taskFocus.downloadID) { id in
+            focusDownload(id, proxy: proxy)
+        }
+        .onAppear {
+            focusDownload(taskFocus.downloadID, proxy: proxy)
+        }
+        }
+    }
+
+    private func focusDownload(_ id: UUID?, proxy: ScrollViewProxy) {
+        guard let id else { return }
+        taskFocus.downloadID = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) {
+                proxy.scrollTo(id, anchor: .center)
+            }
+            focusedRequestID = id
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                if focusedRequestID == id {
+                    focusedRequestID = nil
+                }
+            }
         }
     }
 
@@ -1489,6 +1525,7 @@ struct DownloadCardView: SwiftUI.View {
     @SwiftUI.Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var themeManager: ThemeManager
     @Binding var expandedRequestIDs: Set<UUID>
+    var isFocused: Bool = false
     var onOpenDetails: () -> Void = {}
     var onShare: (URL) -> Void = { _ in }
 
@@ -1504,6 +1541,8 @@ struct DownloadCardView: SwiftUI.View {
     @State private var decryptOutcome: DecryptConsoleOutcome = .idle
     @State private var isConsoleCollapsed = false
     @State private var showConnectionsSheet = false
+    @State private var isGenieEmerging = false
+    @State private var didStartGenieEmerge = false
     @StateObject private var decryptLog = DecryptLog()
 
     private var status: DownloadStatus {
@@ -1518,7 +1557,7 @@ struct DownloadCardView: SwiftUI.View {
         showsConsole && !isConsoleCollapsed
     }
 
-    var body: some SwiftUI.View {
+    private var cardContent: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 8) {
             topSection
 
@@ -1600,6 +1639,12 @@ struct DownloadCardView: SwiftUI.View {
                 }
             }
         }
+    }
+
+    var body: some SwiftUI.View {
+        Group {
+            cardContent
+        }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(
@@ -1614,18 +1659,23 @@ struct DownloadCardView: SwiftUI.View {
                 )
                 .allowsHitTesting(false)
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                .strokeBorder(themeManager.accentColor, lineWidth: isFocused ? 1.6 : 0)
+                .animation(.easeInOut(duration: 0.25), value: isFocused)
+                .allowsHitTesting(false)
+        )
         .onAppear {
             loadExistingDecrypted()
             fileSizeText = request.localFilePath.flatMap { getFileSize(path: $0) }
             syncExpansionState()
+            if !didStartGenieEmerge, UnifiedDownloadManager.shared.consumeGenieEmerge(for: request.id) {
+                didStartGenieEmerge = true
+                startGenieEmerge(attempts: 4)
+            }
         }
         .onChange(of: request.localFilePath) { _ in
             fileSizeText = request.localFilePath.flatMap { getFileSize(path: $0) }
-        }
-        .onChange(of: status) { newValue in
-            if newValue == .completed {
-                IslandGenie.pulse()
-            }
         }
         .onChange(of: isRowExpanded) { _ in
             syncExpansionState()
@@ -1643,6 +1693,22 @@ struct DownloadCardView: SwiftUI.View {
         }
         .id(request.id)
         .islandGenieAnchor("download-\(request.id)", cornerRadius: 14)
+        .opacity(isGenieEmerging ? 0 : 1)
+        .allowsHitTesting(!isGenieEmerging)
+    }
+
+    private func startGenieEmerge(attempts: Int) {
+        guard attempts > 0 else { return }
+        let started = IslandGenie.emerge(id: "download-\(request.id)", cornerRadius: 14) {
+            isGenieEmerging = false
+        }
+        if started {
+            isGenieEmerging = true
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
+                startGenieEmerge(attempts: attempts - 1)
+            }
+        }
     }
 
     private func syncExpansionState() {

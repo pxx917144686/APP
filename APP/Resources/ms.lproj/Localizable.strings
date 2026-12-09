@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Min %1$@  Puncak %2$@";
 "download_connections" = "Sambungan Maks. setiap Tugasan";
-"download_connections_hint" = "Boleh diatur dari 1 hingga 64. Serentak sebenar dihadkan oleh saiz fail dan sokongan julat pelayan, dengan sekurang-kurangnya 2 MB setiap segmen.";
+"download_connections_hint" = "Boleh diatur dari 8 hingga 32 (lalai 16). Muat turun berbilang sambungan dengan pembahagian dinamik dan keseimbangan kelajuan automatik; sekurang-kurangnya 2 MB setiap segmen.";
 "download_connections_effective" = "%@ · kira-kira %d sambungan digunakan (minimum 2 MB setiap segmen)";
 "all_start" = "Mula Semua";
 "no_downloads" = "Tiada Muat Turun";

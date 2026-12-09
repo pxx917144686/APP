@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Gns %1$@  Topp %2$@";
 "download_connections" = "Maks. forbindelser pr. opgave";
-"download_connections_hint" = "Justérbar fra 1 til 64. Den faktiske samtidighed er begrænset af filstørrelsen og serverens understøttelse af intervaller, med mindst 2 MB pr. segment.";
+"download_connections_hint" = "Justérbar fra 8 til 32 (standard 16). Multi-forbindelses download med dynamisk segmentering og automatisk hastighedsudligning; mindst 2 MB pr. segment.";
 "download_connections_effective" = "%@ · ca. %d forbindelser i brug (mindst 2 MB pr. segment)";
 "all_start" = "Start alle";
 "no_downloads" = "Ingen downloads";

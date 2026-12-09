@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Ka %1$@  Max %2$@";
 "download_connections" = "Tehtävän enimmäisyhteydet";
-"download_connections_hint" = "Säädettävissä 1–64. Todellinen rinnakkaisuus riippuu tiedostokoosta ja palvelimen aluetuesta, vähintään 2 MB per osa.";
+"download_connections_hint" = "Säädettävissä 8–32 (oletus 16). Moniyhteydinen lataus dynaamisella segmentoinnilla ja automaattisella nopeustasapainolla; vähintään 2 MB per osa.";
 "download_connections_effective" = "%@ · käytössä noin %d yhteyttä (vähintään 2 MB per osa)";
 "all_start" = "Käynnistä kaikki";
 "no_downloads" = "Ei latauksia";

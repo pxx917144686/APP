@@ -60,9 +60,28 @@ struct TestFlightDownloadView: View {
     private var content: some View {
         if manager.imported {
             appList
+        } else if manager.isRestoringSession {
+            restoringPage
         } else {
             loginPage
         }
+    }
+
+    /// Shown while the startup session restore is still in flight, so a slow
+    /// snapshot/session rebuild never flashes the login screen.
+    private var restoringPage: some View {
+        ZStack {
+            LiquidGlassBackdrop()
+                .environmentObject(themeManager)
+            VStack(spacing: 10) {
+                ProgressView()
+                Text("loading".localized)
+                    .font(.app(size: 12, weight: .medium))
+                    .foregroundStyle(themeManager.textSecondary)
+            }
+        }
+        .navigationTitle("TestFlight")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var loginPage: some View {
@@ -954,13 +973,16 @@ private struct TestFlightAccountsSheet: View {
                             }
                             .swipeActions {
                                 if email != manager.accountEmail?.lowercased() {
-                                    Button(role: .destructive) {
+                                    Button {
+                                        IslandGenie.swallow(id: "tf-account-\(email)", cornerRadius: 12)
                                         Task { await manager.deleteSavedAccount(email: email) }
                                     } label: {
                                         Text("delete".localized)
                                     }
+                                    .tint(.red)
                                 }
                             }
+                            .islandGenieAnchor("tf-account-\(email)", cornerRadius: 12)
                         }
                     }
                 } header: {

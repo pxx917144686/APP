@@ -12,6 +12,10 @@ struct IslandAttributes: ActivityAttributes {
         var remaining: String
         var status: String
         var staleDate: Date?
+        var curve: IslandCurveSnapshot? = nil
+        /// Self-animating progress bar window (system ProgressView(timerInterval:)).
+        var progressBarStart: Date? = nil
+        var progressBarEnd: Date? = nil
 
         var isFinished: Bool {
             status != "running"
@@ -21,6 +25,18 @@ struct IslandAttributes: ActivityAttributes {
     var kind: String
     var startedAt: Date
     var taskKey: String
+}
+
+struct IslandCurvePoint: Codable, Hashable {
+    var x: Double
+    var speed: Double
+}
+
+struct IslandCurveSnapshot: Codable, Hashable {
+    var points: [IslandCurvePoint]
+    var avgSpeed: Double
+    var peakSpeed: Double
+    var hud: String
 }
 
 struct DecryptActivityAttributes: ActivityAttributes {

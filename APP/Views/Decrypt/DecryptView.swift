@@ -12,6 +12,8 @@ struct DecryptView: SwiftUI.View {
     @State private var importFailures: [String] = []
     @State private var logJob: DecryptJob?
     @State private var showClearConfirm = false
+    @ObservedObject private var taskFocus = IslandTaskFocusCenter.shared
+    @State private var focusedJobID: UUID?
 
     var body: some SwiftUI.View {
         ZStack {
@@ -19,18 +21,26 @@ struct DecryptView: SwiftUI.View {
                 .environmentObject(themeManager)
                 .ignoresSafeArea()
 
-            List {
-                importSection
+            ScrollViewReader { proxy in
+                List {
+                    importSection
 
-                if store.jobs.isEmpty {
-                    emptySection
-                } else {
-                    jobsSection
+                    if store.jobs.isEmpty {
+                        emptySection
+                    } else {
+                        jobsSection
+                    }
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .background(Color.clear)
+                .onChange(of: taskFocus.decryptID) { id in
+                    focusDecrypt(id, proxy: proxy)
+                }
+                .onAppear {
+                    focusDecrypt(taskFocus.decryptID, proxy: proxy)
                 }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .background(Color.clear)
         }
         .navigationTitle("tab_decrypt".localized)
         .navigationBarTitleDisplayMode(.inline)
@@ -216,11 +226,29 @@ struct DecryptView: SwiftUI.View {
                             TabRouter.shared.select(.sign)
                         }
                     },
-                    onLog: { logJob = job }
+                    onLog: { logJob = job },
+                    isFocused: focusedJobID == job.id
                 )
+                .id(job.id)
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+            }
+        }
+    }
+
+    private func focusDecrypt(_ id: UUID?, proxy: ScrollViewProxy) {
+        guard let id else { return }
+        taskFocus.decryptID = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) {
+                proxy.scrollTo(id, anchor: .center)
+            }
+            focusedJobID = id
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                if focusedJobID == id {
+                    focusedJobID = nil
+                }
             }
         }
     }
@@ -237,8 +265,11 @@ private struct DecryptJobCard: SwiftUI.View {
     let onShare: (URL) -> Void
     let onSign: (URL) -> Void
     let onLog: () -> Void
+    var isFocused: Bool = false
 
     @State private var isConsoleCollapsed = false
+    @State private var isGenieEmerging = false
+    @State private var didStartGenieEmerge = false
 
     private var showsConsole: Bool {
         job.state == .running || (!job.log.lines.isEmpty && job.state != .importing)
@@ -287,12 +318,40 @@ private struct DecryptJobCard: SwiftUI.View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .themedGlassCard(cornerRadius: AppCorner.r(14))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                .strokeBorder(themeManager.accentColor, lineWidth: isFocused ? 1.6 : 0)
+                .animation(.easeInOut(duration: 0.25), value: isFocused)
+                .allowsHitTesting(false)
+        )
         .onChange(of: job.state) { newValue in
             if newValue == .completed {
                 IslandGenie.pulse()
             }
         }
         .islandGenieAnchor("decrypt-\(job.id)", cornerRadius: AppCorner.r(14))
+        .opacity(isGenieEmerging ? 0 : 1)
+        .allowsHitTesting(!isGenieEmerging)
+        .onAppear {
+            if !didStartGenieEmerge, DecryptInboxStore.shared.consumeGenieEmerge(for: job.id) {
+                didStartGenieEmerge = true
+                startGenieEmerge(attempts: 4)
+            }
+        }
+    }
+
+    private func startGenieEmerge(attempts: Int) {
+        guard attempts > 0 else { return }
+        let started = IslandGenie.emerge(id: "decrypt-\(job.id)", cornerRadius: AppCorner.r(14)) {
+            isGenieEmerging = false
+        }
+        if started {
+            isGenieEmerging = true
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
+                startGenieEmerge(attempts: attempts - 1)
+            }
+        }
     }
 
     private var header: some SwiftUI.View {

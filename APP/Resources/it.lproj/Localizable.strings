@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Media %1$@  Picco %2$@";
 "download_connections" = "Connessioni max. per attività";
-"download_connections_hint" = "Regolabile da 1 a 64. La concorrenza effettiva è limitata dalle dimensioni del file e dal supporto dei range del server, con almeno 2 MB per segmento.";
+"download_connections_hint" = "Regolabile da 8 a 32 (predefinito 16). Download multi-connessione con segmentazione dinamica e bilanciamento automatico della velocità; almeno 2 MB per segmento.";
 "download_connections_effective" = "%@ · circa %d connessioni in uso (almeno 2 MB per segmento)";
 "all_start" = "Avvia tutto";
 "no_downloads" = "Nessun download";

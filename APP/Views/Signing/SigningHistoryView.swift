@@ -122,6 +122,7 @@ final class SigningHistoryViewModel: StateStoreViewModel<SigningHistoryViewState
     }
 
     private func delete(_ record: SigningHistoryRecord) {
+        IslandGenie.swallow(id: "sign-history-\(record.id)", cornerRadius: 12)
         guard store.delete(record) else {
             presentError("sign_history_delete_failed".localized)
             return
@@ -417,6 +418,7 @@ struct SigningHistoryView: View {
             onToggleHidden: { model.send(viewAction: .toggleHidden(record)) },
             onDelete: { model.send(viewAction: .delete(record)) }
         ))
+        .islandGenieAnchor("sign-history-\(record.id)", cornerRadius: 12)
     }
 
     private var emptyState: some SwiftUI.View {

@@ -59,23 +59,7 @@ private struct TopBannerHost: ViewModifier {
         content.overlay(alignment: .top) {
             VStack(spacing: 6) {
                 ForEach(presenter.banners) { banner in
-                    HStack(spacing: 7) {
-                        if let systemImage = banner.systemImage {
-                            Image(systemName: systemImage)
-                                .font(.system(size: 13, weight: .semibold))
-                        }
-                        Text(banner.message)
-                            .font(.app(size: 13, weight: .semibold))
-                            .multilineTextAlignment(.center)
-                    }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(Capsule().fill(banner.tint.opacity(0.92)))
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .islandGenieAnchor("banner-\(banner.id)", cornerRadius: 22)
-                    .onTapGesture {
-                        IslandGenie.swallow(id: "banner-\(banner.id)", cornerRadius: 22)
+                    TopBannerRow(banner: banner) {
                         presenter.dismiss(banner.id)
                     }
                 }
@@ -83,6 +67,65 @@ private struct TopBannerHost: ViewModifier {
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .animation(.spring(response: 0.32, dampingFraction: 0.86), value: presenter.banners)
+        }
+    }
+}
+
+private struct TopBannerRow: View {
+    let banner: TopBanner
+    let onDismiss: () -> Void
+
+    @State private var isEmerging = false
+    @State private var didStartEmerging = false
+
+    var body: some View {
+        HStack(spacing: 7) {
+            if let systemImage = banner.systemImage {
+                Image(systemName: systemImage)
+                    .font(.system(size: 13, weight: .semibold))
+            }
+            Text(banner.message)
+                .font(.app(size: 13, weight: .semibold))
+                .multilineTextAlignment(.center)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Capsule().fill(banner.tint.opacity(0.92)))
+        .opacity(isEmerging ? 0 : 1)
+        .allowsHitTesting(!isEmerging)
+        .transition(.asymmetric(insertion: .identity, removal: .opacity))
+        .islandGenieAnchor("banner-\(banner.id)", cornerRadius: 22)
+        .onTapGesture {
+            let started = IslandGenie.swallow(id: "banner-\(banner.id)", cornerRadius: 22)
+            if started {
+                isEmerging = true
+            }
+            onDismiss()
+        }
+        .onAppear {
+            guard !didStartEmerging else { return }
+            didStartEmerging = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) {
+                startEmerge(attempts: 4)
+            }
+        }
+        .onDisappear {
+            IslandGenieFrameStore.shared.remove("banner-\(banner.id)")
+        }
+    }
+
+    private func startEmerge(attempts: Int) {
+        guard attempts > 0 else { return }
+        let started = IslandGenie.emerge(id: "banner-\(banner.id)", cornerRadius: 22) {
+            isEmerging = false
+        }
+        if started {
+            isEmerging = true
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
+                startEmerge(attempts: attempts - 1)
+            }
         }
     }
 }

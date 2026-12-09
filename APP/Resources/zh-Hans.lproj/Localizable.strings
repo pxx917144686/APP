@@ -133,7 +133,7 @@
 
 "kline_hud_title" = "均 %1$@  峰 %2$@";
 "download_connections" = "每个下载任务的最大连接数";
-"download_connections_hint" = "1–64 档可调。实际并发受文件大小与服务器分段能力限制，每段至少 2 MB。";
+"download_connections_hint" = "8–32 档可调（默认 16）。多连接分段下载，速度自动均衡；每段至少 2 MB。";
 "download_connections_effective" = "%@ · 预计实际使用 %d 条连接（每段至少 2 MB）";
 "all_start" = "全部开始";
 "no_downloads" = "暂无下载";
@@ -1245,6 +1245,7 @@
 "live_island_decrypt" = "解密任务";
 "live_island_install" = "安装任务";
 "live_island_app" = "后台显示 APP";
+"island_collected" = "已收进灵动岛";
 "island_app_phase" = "在后台运行";
 "island_app_tap_to_open" = "轻点灵动岛返回 APP";
 

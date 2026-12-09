@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Medie %1$@  Vârf %2$@";
 "download_connections" = "Conexiuni max. per sarcină";
-"download_connections_hint" = "Reglabil de la 1 la 64. Concurența reală este limitată de dimensiunea fișierului și de suportul de intervale al serverului, cu cel puțin 2 MB pe segment.";
+"download_connections_hint" = "Reglabil de la 8 la 32 (implicit 16). Descărcare multi-conexiune cu segmentare dinamică și echilibrare automată a vitezei; cel puțin 2 MB pe segment.";
 "download_connections_effective" = "%@ · circa %d conexiuni în uz (minimum 2 MB pe segment)";
 "all_start" = "Pornește toate";
 "no_downloads" = "Fără descărcări";

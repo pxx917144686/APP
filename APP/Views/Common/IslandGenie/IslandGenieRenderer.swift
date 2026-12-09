@@ -14,7 +14,7 @@ final class IslandGenieRenderer {
     private init?() {
         guard let device = MTLCreateSystemDefaultDevice(),
               let queue = device.makeCommandQueue(),
-              let library = device.makeDefaultLibrary(),
+              let library = Self.makeLibrary(device: device),
               let vertex = library.makeFunction(name: "islandGenieVertex"),
               let fragment = library.makeFunction(name: "islandGenieFragment")
         else {
@@ -60,6 +60,23 @@ final class IslandGenieRenderer {
         self.sampler = sampler
         self.placeholder = placeholder
         self.pipeline = pipeline
+    }
+
+    private static func makeLibrary(device: MTLDevice) -> MTLLibrary? {
+        if let library = device.makeDefaultLibrary(),
+           library.makeFunction(name: "islandGenieVertex") != nil,
+           library.makeFunction(name: "islandGenieFragment") != nil {
+            return library
+        }
+        guard let url = Bundle.main.url(forResource: "IslandGenieShadersSource", withExtension: "txt"),
+              let source = try? String(contentsOf: url, encoding: .utf8),
+              let library = try? device.makeLibrary(source: source, options: nil),
+              library.makeFunction(name: "islandGenieVertex") != nil,
+              library.makeFunction(name: "islandGenieFragment") != nil
+        else {
+            return nil
+        }
+        return library
     }
 
     func makeTexture(image: UIImage, mipmapped: Bool) -> MTLTexture? {

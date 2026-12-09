@@ -133,7 +133,7 @@
 
 "kline_hud_title" = "平均 %1$@  ピーク %2$@";
 "download_connections" = "タスクあたりの最大接続数";
-"download_connections_hint" = "1～64 で調整可能。実際の同時実行はファイルサイズとサーバーの範囲リクエスト対応に制限され、1セグメントは最低 2 MB です。";
+"download_connections_hint" = "8～32 で調整可能（既定 16）。マルチ接続の分割ダウンロードで速度を自動均衡。1 セグメントは最低 2 MB。";
 "download_connections_effective" = "%@ · 実際には約 %d 接続を使用（1セグメント最低 2 MB）";
 "all_start" = "すべて開始";
 "no_downloads" = "ダウンロードはありません";

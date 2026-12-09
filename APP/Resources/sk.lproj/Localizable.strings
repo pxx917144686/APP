@@ -122,7 +122,7 @@
 
 "kline_hud_title" = "Priem. %1$@  Max %2$@";
 "download_connections" = "Max. pripojení na úlohu";
-"download_connections_hint" = "Nastaviteľné od 1 do 64. Skutočná súbežnosť je obmedzená veľkosťou súboru a podporou rozsahov serverom, najmenej 2 MB na segment.";
+"download_connections_hint" = "Nastaviteľné od 8 do 32 (predvolené 16). Sťahovanie s viacerými pripojeniami, dynamické delenie a automatické vyrovnávanie rýchlosti; najmenej 2 MB na segment.";
 "download_connections_effective" = "%@ · používa sa približne %d pripojení (minimálne 2 MB na segment)";
 "all_start" = "Všetko spustiť";
 "no_downloads" = "Žiadne sťahovania";
