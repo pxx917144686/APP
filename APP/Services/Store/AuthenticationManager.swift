@@ -1,6 +1,20 @@
 import Foundation
 import Security
 import KeychainAccess
+import AppleAuth
+
+/// App Store 渠道登录失败时抛出的错误。`.codeReuseFailed` 表示 GSA
+/// 双重验证本身已通过，但 Store 不接受复用同一验证码，调用方应回落
+/// 到旧流程：让用户再输一个 Store 新下发的验证码。
+enum ChannelLoginError: Error, Equatable {
+    case codeReuseFailed
+}
+
+/// 装用户刚输过的验证码。code 回调是 @Sendable，不能直接改捕获的
+/// 局部 var，用引用类型盒子装。
+private final class CapturedVerificationCode: @unchecked Sendable {
+    var value = ""
+}
 
 @MainActor
 class AuthenticationManager: @unchecked Sendable {
@@ -16,11 +30,93 @@ class AuthenticationManager: @unchecked Sendable {
 
     func authenticateWith2FA(email: String, password: String, code: String,
                              isSMS: Bool = false, phoneId: String? = nil) async throws -> Account {
+        // 注意：isSMS / phoneId 是历史遗留参数，从未传进 Store 请求；
+        // 真正的渠道选择走下面的 authenticateWithChannel，不要在这里补。
         let response = try await requestStoreAuth(email: email, password: password, code: code)
         let account = buildAccount(email: email, response: response)
         NotificationCenter.default.post(name: .accountStoreTokensRefreshed,
                                         object: nil, userInfo: ["email": account.email])
         return account
+    }
+
+    /// App Store 登录的渠道选择路径（用户在登录前选了“受信任设备”或“短信”时用）。
+    ///
+    /// 背景：旧的 Store plist 登录（requestStoreAuth）没有下发渠道可选，
+    /// Apple 按默认（automatic）发码；`StoreClient.login` 的原生接口也
+    /// 只有 code 回调、没有 method / 选号参数，改不动。所以这里先走一次
+    /// GSA 登录（Device.login，和 TestFlight 同一个原生入口），把
+    /// `channel` 传进 `Verification(method:)`，让 Apple 按所选渠道发码；
+    /// GSA 通过后，再用用户刚输过的同一验证码调一次 Store 登录，拿
+    /// passwordToken 建 Account——Store 下载用的 X-Token 只有这条路能给。
+    ///
+    /// 未经真机验证的假设：Apple 是否接受“GSA 用过的码再用于 Store”。
+    /// 若 Store 报 invalidVerificationCode，这里抛
+    /// `ChannelLoginError.codeReuseFailed`，调用方回落到旧流程再输一个
+    /// Store 新下发的码；GSA 本身的登录不重做，用户不用重新输密码。
+    /// channel == .automatic 时不要调这个方法，直接走 authenticate。
+    func authenticateWithChannel(email: String,
+                                 password: String,
+                                 channel: VerificationChannelPreference,
+                                 codeRelay: TFLogin.CodeRelay,
+                                 phoneRelay: TFLogin.PhoneRelay,
+                                 onChallenge: (@Sendable (TFLogin.VerificationChannel) -> Void)? = nil) async throws -> Account {
+        // automatic 不走这里；用 guard 而不用 precondition，避免误调时闪退。
+        guard channel.needsExplicitChannel else { throw StoreError.authenticationFailed }
+        let captured = CapturedVerificationCode()
+        let selectPhone: (@Sendable ([TrustedPhoneNumber]) async throws -> Int64) = { phones in
+            let choices = phones.map { TFLogin.TrustedPhone(id: $0.id, displayNumber: $0.displayNumber) }
+            if choices.count == 1, let only = choices.first {
+                onChallenge?(.sms(phoneDisplay: only.displayNumber))
+                return only.id
+            }
+            let chosen = try await phoneRelay.request(choices)
+            if let match = choices.first(where: { $0.id == chosen }) {
+                onChallenge?(.sms(phoneDisplay: match.displayNumber))
+            }
+            return chosen
+        }
+        let verification = Verification(method: channel.verificationMethod,
+                                        selectPhone: selectPhone,
+                                        code: {
+                                            let code = try await codeRelay.request()
+                                            captured.value = code
+                                            return code
+                                        })
+        // GSA 先行：按所选渠道发码并完成双重验证。
+        _ = try await gsaLogin(email: email, password: password, verification: verification)
+        // 复用同一验证码完成 Store 登录，拿 passwordToken。
+        do {
+            let response = try await requestStoreAuth(email: email, password: password, code: captured.value)
+            let account = buildAccount(email: email, response: response)
+            NotificationCenter.default.post(name: .accountStoreTokensRefreshed,
+                                            object: nil, userInfo: ["email": account.email])
+            return account
+        } catch let error as StoreError where error == .invalidVerificationCode {
+            throw ChannelLoginError.codeReuseFailed
+        }
+    }
+
+    /// 只做 GSA 登录（拿 PET、证明双重验证已通过），不建 Account。
+    /// 设备状态存在 Application Support/AppStoreAuth/iphone，和
+    /// TestFlight 的 TestFlightKit 目录分开，互不干扰。
+    private func gsaLogin(email: String, password: String,
+                          verification: Verification) async throws -> AccountSession {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+        let directory = base
+            .appendingPathComponent("AppStoreAuth", isDirectory: true)
+            .appendingPathComponent("iphone", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let device = try Device(directory: directory,
+                                platform: .iphone,
+                                transport: nil,
+                                userAgent: TFConstants.storeUserAgent,
+                                clientInfo: TFConstants.authClientInfo,
+                                headers: ["X-Apple-Locale": "en_US",
+                                          "Accept-Language": "en-US",
+                                          "X-Apple-I-TimeZone": "UTC"])
+        try await device.provision()
+        return try await device.login(email: email, password: password, verification: verification)
     }
 
     func reauthenticate(email: String, password: String) async throws -> Account {

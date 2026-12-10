@@ -1469,3 +1469,15 @@
 "dl_err_http_status" = "网络错误：服务器返回 HTTP %ld。若持续出现，请退出并重新登录 Apple ID。";
 
 
+
+/* Verification code channel (verification-channel) */
+"verification_channel" = "验证码接收渠道";
+"verification_channel_hint" = "选择 Apple 把 6 位验证码发到哪里。登录前选定才生效，登录中途改选不影响本次登录。";
+"verification_channel_automatic" = "自动";
+"verification_channel_trusted_device" = "受信任设备";
+"verification_channel_sms" = "短信";
+"verification_phone_choose" = "选择接收短信的号码";
+"verification_sent_trusted_device" = "验证码已发到你的受信任设备。";
+"verification_sent_sms" = "验证码已通过短信发送。";
+"verification_sent_sms_number" = "验证码已通过短信发到 %@。";
+"verification_code_reuse_failed" = "该验证码已用于身份验证，请再输入 Apple 刚为商店新下发的验证码继续登录。";

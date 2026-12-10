@@ -1470,3 +1470,15 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+
+/* Verification code channel (verification-channel) */
+"verification_channel" = "Verification code channel";
+"verification_channel_hint" = "Choose where Apple sends the 6-digit code. It applies from the next sign-in; changing it mid-sign-in has no effect.";
+"verification_channel_automatic" = "Automatic";
+"verification_channel_trusted_device" = "Trusted device";
+"verification_channel_sms" = "SMS";
+"verification_phone_choose" = "Choose a phone number";
+"verification_sent_trusted_device" = "Code sent to your trusted device.";
+"verification_sent_sms" = "Code sent by SMS.";
+"verification_sent_sms_number" = "Code sent by SMS to %@.";
+"verification_code_reuse_failed" = "That code was already used for identity verification. Enter the new code Apple just sent for the Store to continue.";
