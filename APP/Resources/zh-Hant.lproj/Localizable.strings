@@ -1470,3 +1470,15 @@
 "dl_err_http_status" = "網路錯誤：伺服器回傳 HTTP %ld。若持續出現，請登出並重新登入 Apple ID。";
 
 
+
+/* Verification code channel (verification-channel) */
+"verification_channel" = "驗證碼接收渠道";
+"verification_channel_hint" = "選擇 Apple 把 6 位驗證碼發到哪裡。登入前選定才生效，登入中途改選不影響本次登入。";
+"verification_channel_automatic" = "自動";
+"verification_channel_trusted_device" = "受信任裝置";
+"verification_channel_sms" = "簡訊";
+"verification_phone_choose" = "選擇接收簡訊的號碼";
+"verification_sent_trusted_device" = "驗證碼已發到你的受信任裝置。";
+"verification_sent_sms" = "驗證碼已透過簡訊傳送。";
+"verification_sent_sms_number" = "驗證碼已透過簡訊發到 %@。";
+"verification_code_reuse_failed" = "該驗證碼已用於身分驗證，請再輸入 Apple 剛為商店新下發的驗證碼繼續登入。";

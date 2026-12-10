@@ -116,7 +116,12 @@ struct AddAccountView: View {
                                 }
                             }
                             .padding(.horizontal, 24)
-                            .padding(.bottom, showTwoFactorField ? 24 : 32)
+                            .padding(.bottom, 20)
+
+                            VerificationChannelPicker(channel: $vm.verificationChannel,
+                                                      disabled: isLoading)
+                                .padding(.horizontal, 24)
+                                .padding(.bottom, showTwoFactorField ? 24 : 32)
 
                             if showTwoFactorField {
                                 VStack(alignment: .leading, spacing: 8) {
@@ -135,20 +140,14 @@ struct AddAccountView: View {
                                         focusTag: $focusTag,
                                         maxLength: 6,
                                         filterDigitsOnly: true,
-                                        onCommit: {
-                                            focusTag = nil
-                                            Task { await authenticate() }
-                                        },
+                                        onCommit: { submitCode() },
                                         onTextChange: { newVal in
-                                            if newVal.count == 6 {
-                                                focusTag = nil
-                                                Task { await authenticate() }
-                                            }
+                                            if newVal.count == 6 { submitCode() }
                                         }
                                     )
                                     .frame(height: 52)
                                     .id(codeTag)
-                                    Text("check_trusted_device".localized)
+                                    Text(verificationHintText)
                                         .font(.app(.caption))
                                         .foregroundColor(themeManager.textSecondary)
                                 }
@@ -231,15 +230,44 @@ struct AddAccountView: View {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("cancel".localized) {
                         focusTag = nil
+                        vm.cancelPendingVerification()
                         dismiss()
                     }
                     .foregroundColor(themeManager.textPrimary)
                 }
             }
             .onAppear {
+                // 渠道偏好两条登录线共用一个 UserDefaults key，进页时同步一次，
+                // 避免在另一条线改选后这里还显示旧值。
+                vm.verificationChannel = VerificationChannelPreference.stored
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     focusTag = 0
                 }
+            }
+            .onChange(of: vm.requiresVerificationCode) { required in
+                // 渠道登录进行中，原生层在等验证码：弹出输码框。
+                // 复用失败时也是 true，但那是等 Store 的新码，提示不同。
+                if required {
+                    if vm.channelCodeReuseFailed {
+                        code = ""
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            showTwoFactorField = true
+                            infoMessage = "verification_code_reuse_failed".localized
+                        }
+                    } else {
+                        handleTwoFactorAuthRequired()
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        focusTag = 2
+                    }
+                }
+            }
+            .sheet(isPresented: $vm.showVerificationPhonePicker) {
+                VerificationPhonePickerSheet(
+                    phones: vm.verificationPhones,
+                    onSelect: { vm.selectVerificationPhone($0) },
+                    onCancel: { vm.cancelVerificationPhoneSelection() }
+                )
             }
         }
         .navigationViewStyle(.stack)
@@ -281,7 +309,20 @@ struct AddAccountView: View {
                 case .invalidCredentials:
                     errorMessage = "wrong_credentials".localized
                 case .codeRequired:
-                    handleTwoFactorAuthRequired()
+                    if vm.channelCodeReuseFailed {
+                        // GSA 已过，Store 不认复用的码：旧码已作废，清空后
+                        // 等用户输 Store 新下发的码，第二次提交走旧流程。
+                        code = ""
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            showTwoFactorField = true
+                            infoMessage = "verification_code_reuse_failed".localized
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            focusTag = 2
+                        }
+                    } else {
+                        handleTwoFactorAuthRequired()
+                    }
                 case .lockedAccount:
                     errorMessage = "account_locked".localized
                 case .networkError:
@@ -298,6 +339,38 @@ struct AddAccountView: View {
             } else {
                 errorMessage = String(format: "auth_error".localized, error.localizedDescription)
             }
+        }
+    }
+
+    /// 输码框提交 6 位码。渠道登录进行中（loginAccount 还在等 relay）
+    /// 时把码交给 relay，不要再调 authenticate()，否则会另起一次登录；
+    /// 其他情况（自动渠道、复用失败后的新码）走正常的 authenticate()。
+    private func submitCode() {
+        guard code.count == 6 else { return }
+        focusTag = nil
+        if vm.requiresVerificationCode && !vm.channelCodeReuseFailed
+            && vm.verificationChannel.needsExplicitChannel {
+            vm.submitVerificationCode(code)
+            return
+        }
+        Task { await authenticate() }
+    }
+
+    /// 输码提示按 Apple 本次实际下发的渠道显示；复用失败时提示输新码。
+    private var verificationHintText: String {
+        if vm.channelCodeReuseFailed {
+            return "verification_code_reuse_failed".localized
+        }
+        switch vm.verificationChallenge {
+        case .trustedDevice:
+            return "verification_sent_trusted_device".localized
+        case .sms(let display):
+            if let display, !display.isEmpty {
+                return "verification_sent_sms_number".localized(display)
+            }
+            return "verification_sent_sms".localized
+        case .none:
+            return "check_trusted_device".localized
         }
     }
 

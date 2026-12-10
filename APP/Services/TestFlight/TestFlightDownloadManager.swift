@@ -96,12 +96,26 @@ final class TestFlightDownloadManager: ObservableObject {
     @Published var requiresCode = false
     @Published var error: String?
 
+    /// 登录前选的验证码渠道（自动 / 受信任设备 / 短信），登录页的
+    /// VerificationChannelPicker 读写它；登录开始后改选不影响本次登录。
+    /// 存 UserDefaults，下次登录默认沿用上次选择。
+    @Published var verificationChannel: VerificationChannelPreference = .stored {
+        didSet { VerificationChannelPreference.stored = verificationChannel }
+    }
+    /// Apple 要求选受信任手机号时（多个号码）弹出的候选列表。
+    @Published private(set) var verificationPhones: [TFLogin.TrustedPhone] = []
+    @Published var showVerificationPhonePicker = false
+    /// 本次登录 Apple 实际下发验证码的渠道（onChallenge 回调），用于
+    /// 输码页的动态提示；没收到回调时为 nil，显示默认提示。
+    @Published private(set) var verificationChallenge: TFLogin.VerificationChannel?
+
     private var client: TestFlightClient?
     private var swiftSession: SwiftTestFlightSession?
     private var device: Device?
     private var storeSession: StoreSession?
     private var codeContinuation: CheckedContinuation<String, Error>?
     private var codeRelay: TFLogin.CodeRelay?
+    private var phoneRelay: TFLogin.PhoneRelay?
     private var tfContext: TFContext?
     private var tfSession: TFSession?
     private var settingsAutoAttempted = false
@@ -293,14 +307,31 @@ final class TestFlightDownloadManager: ObservableObject {
 
         do {
             transport.logStage("TestFlight sign-in start \(email)")
+            verificationChallenge = nil
+            verificationPhones = []
+            showVerificationPhonePicker = false
             let relay = TFLogin.CodeRelay(onRequest: { [weak self] in
                 Task { @MainActor in self?.requiresCode = true }
             })
             codeRelay = relay
+            // 号码选择器：只有一个受信任号码时 TFLogin 会自动选中，不经过
+            // 这里；有多个时才回调，弹列表让用户选发到哪个号码。
+            let phones = TFLogin.PhoneRelay(onRequest: { [weak self] choices in
+                Task { @MainActor in
+                    self?.verificationPhones = choices
+                    self?.showVerificationPhonePicker = true
+                }
+            })
+            phoneRelay = phones
             let context = try await TFLogin.signIn(
                 email: email,
                 password: password,
                 relay: relay,
+                phoneRelay: phones,
+                verificationMethod: verificationChannel.verificationMethod,
+                onChallenge: { [weak self] channel in
+                    Task { @MainActor in self?.verificationChallenge = channel }
+                },
                 log: { [weak self] line in
                     self?.transport.logStage(line)
                 }
@@ -337,6 +368,8 @@ final class TestFlightDownloadManager: ObservableObject {
             status = nil
             lastOutput = nil
             requiresCode = false
+            showVerificationPhonePicker = false
+            verificationPhones = []
             showsErrorAlert = false
             saveStoredSession()
         } catch {
@@ -515,6 +548,25 @@ final class TestFlightDownloadManager: ObservableObject {
         cancelPendingCode()
     }
 
+    /// 用户在号码选择器里选了发短信的号码，交给 PhoneRelay 继续登录。
+    func selectVerificationPhone(_ phoneID: Int64) {
+        showVerificationPhonePicker = false
+        if let relay = phoneRelay {
+            Task { await relay.select(phoneID) }
+        }
+    }
+
+    /// 用户取消选号，整个登录随之中断（原生层在等选号结果）。
+    func cancelVerificationPhoneSelection() {
+        showVerificationPhonePicker = false
+        verificationPhones = []
+        if let relay = phoneRelay {
+            Task { await relay.cancel() }
+            phoneRelay = nil
+        }
+        cancelPendingCode()
+    }
+
     private func requestCode() async throws -> String {
         transport.logStage("2FA code requested")
         return try await withCheckedThrowingContinuation { continuation in
@@ -525,9 +577,15 @@ final class TestFlightDownloadManager: ObservableObject {
 
     private func cancelPendingCode() {
         requiresCode = false
+        showVerificationPhonePicker = false
+        verificationPhones = []
         if let relay = codeRelay {
             Task { await relay.cancel() }
             codeRelay = nil
+        }
+        if let relay = phoneRelay {
+            Task { await relay.cancel() }
+            phoneRelay = nil
         }
         codeContinuation?.resume(throwing: CancellationError())
         codeContinuation = nil

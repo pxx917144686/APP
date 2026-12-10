@@ -169,7 +169,12 @@ struct TestFlightDownloadView: View {
                         }
                     }
                     .padding(.horizontal, 24)
-                    .padding(.bottom, manager.requiresCode ? 24 : 32)
+                    .padding(.bottom, 20)
+
+                    VerificationChannelPicker(channel: $manager.verificationChannel,
+                                              disabled: manager.isLoggingIn)
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, manager.requiresCode ? 24 : 32)
 
                     if manager.requiresCode {
                         VStack(alignment: .leading, spacing: 8) {
@@ -194,7 +199,7 @@ struct TestFlightDownloadView: View {
                                 }
                             )
                             .frame(height: 52)
-                            Text("check_trusted_device".localized)
+                            Text(verificationHintText)
                                 .font(.app(.caption))
                                 .foregroundColor(themeManager.textSecondary)
                         }
@@ -288,8 +293,18 @@ struct TestFlightDownloadView: View {
             }
         }
         .onAppear {
+            // 渠道偏好两条登录线共用一个 UserDefaults key，进页时同步一次，
+            // 避免在另一条线改选后这里还显示旧值。
+            manager.verificationChannel = VerificationChannelPreference.stored
             prefillFromSettings()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { focusTag = 0 }
+        }
+        .sheet(isPresented: $manager.showVerificationPhonePicker) {
+            VerificationPhonePickerSheet(
+                phones: manager.verificationPhones,
+                onSelect: { manager.selectVerificationPhone($0) },
+                onCancel: { manager.cancelVerificationPhoneSelection() }
+            )
         }
         .alert("testflight_error".localized, isPresented: Binding(
             get: { manager.showsErrorAlert && manager.error != nil },
@@ -591,6 +606,22 @@ struct TestFlightDownloadView: View {
            let saved = StoreRequest.shared.storedPassword(for: account.email),
            !saved.isEmpty {
             applePassword = saved
+        }
+    }
+
+    /// 输码提示按 Apple 本次实际下发的渠道显示；没收到渠道回调时
+    /// 回落到旧的通用提示。
+    private var verificationHintText: String {
+        switch manager.verificationChallenge {
+        case .trustedDevice:
+            return "verification_sent_trusted_device".localized
+        case .sms(let display):
+            if let display, !display.isEmpty {
+                return "verification_sent_sms_number".localized(display)
+            }
+            return "verification_sent_sms".localized
+        case .none:
+            return "check_trusted_device".localized
         }
     }
 

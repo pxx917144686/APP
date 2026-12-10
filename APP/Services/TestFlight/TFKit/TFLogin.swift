@@ -154,6 +154,7 @@ public enum TFLogin {
                               password: String,
                               relay: CodeRelay,
                               phoneRelay: PhoneRelay? = nil,
+                              verificationMethod: VerificationMethod = .automatic,
                               onChallenge: (@Sendable (VerificationChannel) -> Void)? = nil,
                               log: @escaping @Sendable (String) -> Void) async throws -> TFContext {
         try TFInvariants.check(log: log)
@@ -190,9 +191,13 @@ public enum TFLogin {
                 return chosen
             }
         }
-        let verification = Verification(selectPhone: selectPhoneCallback,
+        // 用户在登录前选的渠道。默认 .automatic，与旧行为一致；
+        // 选短信/受信任设备时，原生层（aauth_verification_options.method）
+        // 会按所选渠道下发验证码，而不是等 Apple 默认分配。
+        let verification = Verification(method: verificationMethod,
+                                        selectPhone: selectPhoneCallback,
                                         code: { try await relay.request() })
-        log("sign-in: GSA login (two-factor may be required)")
+        log("sign-in: GSA login (two-factor may be required, verification method \(verificationMethod.rawValue))")
         let account: AccountSession
         do {
             account = try await iphone.login(email: email, password: password, verification: verification)
