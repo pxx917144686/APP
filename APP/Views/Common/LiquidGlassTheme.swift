@@ -443,15 +443,6 @@ extension View {
             }
     }
 
-    @ViewBuilder
-    func swipeActionsContainerIfAvailable() -> some View {
-        if #available(iOS 27.0, *) {
-            self.swipeActionsContainer()
-        } else {
-            self
-        }
-    }
-
     
     @ViewBuilder
     func glassScrollEdge(_ edges: Edge.Set = .top) -> some View {

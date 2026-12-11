@@ -236,7 +236,6 @@ struct SigningHistoryView: View {
                         .padding(.bottom, 30)
                     }
                     .scrollEdgeFade(top: 14, bottom: 24)
-                    .swipeActionsContainerIfAvailable()
                 }
             }
             .navigationTitle("sign_history_title".localized)

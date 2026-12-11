@@ -5,41 +5,6 @@ struct TabOrderSettingsView: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     var body: some View {
-        Group {
-            if #available(iOS 27.0, *) {
-                reorderableList
-            } else {
-                legacyList
-            }
-        }
-        .navigationTitle("tab_order_title".localized)
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    @available(iOS 27.0, *)
-    private var reorderableList: some View {
-        List {
-            Section {
-                ForEach(store.order) { tab in
-                    row(tab)
-                }
-                .reorderable()
-            } footer: {
-                Text("tab_order_hint".localized)
-            }
-
-            Section {
-                resetButton
-            }
-        }
-        .reorderContainer(for: TabEnum.self) { difference in
-            store.apply(difference)
-        }
-        .listRowBackground(Color.clear)
-        .glassListBackground()
-    }
-
-    private var legacyList: some View {
         List {
             Section {
                 ForEach(store.order) { tab in
@@ -59,6 +24,8 @@ struct TabOrderSettingsView: View {
         .environment(\.editMode, .constant(.active))
         .listRowBackground(Color.clear)
         .glassListBackground()
+        .navigationTitle("tab_order_title".localized)
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func row(_ tab: TabEnum) -> some View {
