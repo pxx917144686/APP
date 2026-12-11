@@ -37,7 +37,9 @@ final class LRUCache<Key: Hashable, Value>: @unchecked Sendable {
     func updateMaxSize(_ newMaxSize: Int?) {
         state.withLock { s in
             s.limit = newMaxSize
-            shrink(&s.storage, to: newMaxSize ?? 0)
+            if let newMaxSize {
+                shrink(&s.storage, to: newMaxSize)
+            }
         }
     }
 

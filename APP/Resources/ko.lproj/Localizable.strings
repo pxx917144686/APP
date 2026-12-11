@@ -327,8 +327,6 @@
 "versions_unavailable" = "버전 정보를 가져올 수 없습니다. 네트워크를 확인하세요.";
 "versions_unavailable_retry" = "버전 기록을 가져올 수 없습니다. 다시 시도하세요.";
 "preparing_install_link" = "설치 링크 준비 중…";
-"widget_weather" = "날씨";
-"weather_sunny" = "맑음";
 "lang_chinese_traditional" = "중국어(번체, 대만)";
 
 "icon_err_unsupported" = "이 기기는 대체 아이콘을 지원하지 않습니다.";
@@ -520,6 +518,7 @@
 "dc_err_workdir" = "복호화용 작업 디렉터리를 만들 수 없습니다. App Group 컨테이너에 쓰기가 가능한지 확인하세요";
 "dc_pending_hint" = "스캔 결과: 암호화됨. '복호화'를 탭하여 시작하세요.";
 "dc_done_detail" = "바이너리 %d개 복호화됨, %d개 실패";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "이 앱에는 앱 그룹 엔타일먼트가 없어 복호화를 사용할 수 없습니다. application-groups를 포함해서 서명하세요.";
 "dc_err_not_decryptable" = "복호화할 수 없습니다: 메인 바이너리가 FairPlay 검사를 통과하지 못했습니다.";
 "dc_done_plain" = "패키지가 암호화되어 있지 않아 복사했습니다";
@@ -1238,6 +1237,10 @@
 "island_app_phase" = "백그라운드에서 실행 중";
 "island_app_tap_to_open" = "아일랜드를 탭하여 앱으로 돌아가기";
 
+"island_status_downloading" = "다운로드 중";
+"island_status_paused" = "일시 정지됨";
+"island_status_waiting" = "대기 중";
+
 "widget_quick_launch_name" = "빠른 실행";
 "widget_quick_launch_desc" = "다운로드, 서명, 복호화, 검색으로 바로 이동";
 "widget_storage_desc" = "이 기기의 여유 공간과 사용량";
@@ -1294,6 +1297,67 @@
 "sign_device_manual_hint" = "iOS는 앱에 기기 UDID를 제공하지 않습니다. 프로파일에서 선택하거나 직접 붙여넣으세요.";
 
 "sign_device_invalid" = "UDID 형식이 올바르지 않습니다. 8자리 + 16자리 16진수(예: 00008110-001A2B3C4D5E6F70)를 사용하세요.";
+
+"sign_step_configure" = "구성";
+"sign_step_history" = "기록";
+"sign_step_prepare" = "준비";
+"sign_step_sign" = "서명";
+
+"sign_preset_applied" = "프리셋 적용됨: %@";
+"sign_preset_button" = "프리셋";
+"sign_preset_current" = "현재 구성";
+"sign_preset_empty" = "아직 프리셋 없음";
+"sign_preset_name" = "프리셋 이름";
+"sign_preset_save" = "프리셋으로 저장";
+"sign_preset_saved" = "저장된 프리셋";
+"sign_preset_saved_toast" = "프리셋 저장됨";
+"sign_preset_title" = "서명 프리셋";
+
+"sign_cert_detail_cert_match" = "인증서 일치";
+"sign_cert_detail_country" = "국가 또는 지역";
+"sign_cert_detail_current_device" = "이 기기";
+"sign_cert_detail_devices_list" = "기기 UDID(%d)";
+"sign_cert_detail_match_no" = "프로파일에 이 인증서 없음";
+"sign_cert_detail_match_yes" = "프로파일에 이 인증서가 포함됨";
+"sign_cert_detail_org" = "조직";
+"sign_cert_detail_org_unit" = "조직 단위";
+"sign_cert_detail_profile_created" = "생성일";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "개발";
+"sign_cert_detail_profile_type_unknown" = "알 수 없음";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "사용자 ID";
+
+"sign_center_cert_count" = "인증서 %d개";
+"sign_center_copy_appid" = "App ID 복사";
+"sign_center_copy_bundle" = "Bundle 패턴 복사";
+"sign_center_copy_team" = "Team ID 복사";
+"sign_center_current" = "현재";
+"sign_center_delete_cert" = "인증서 삭제";
+"sign_center_delete_profile" = "프로파일 삭제";
+"sign_center_devices" = "기기 %d대";
+"sign_center_empty_cert" = "인증서 없음";
+"sign_center_empty_profile" = "프로비저닝 프로파일 없음";
+"sign_center_entitlements" = "권한 %d개";
+"sign_center_export_cert" = ".p12 내보내기";
+"sign_center_export_profile" = ".mobileprovision 내보내기";
+"sign_center_filter_all" = "전체";
+"sign_center_filter_expired" = "만료됨";
+"sign_center_filter_expiring" = "만료 임박";
+"sign_center_filter_unpaired" = "페어링 안 됨";
+"sign_center_filter_valid" = "유효";
+"sign_center_missing_cert" = "일치하는 인증서 없음";
+"sign_center_missing_profile" = "일치하는 프로파일 없음";
+"sign_center_never_used" = "사용한 적 없음";
+"sign_center_profile_count" = "프로파일 %d개";
+"sign_center_refresh" = "다시 불러오기";
+"sign_center_sign_count" = "서명 %d회";
+"sign_center_sort_expiry" = "만료일";
+"sign_center_sort_name" = "이름";
+"sign_center_sort_recent" = "최근 추가";
+"sign_center_sort_usage" = "사용 횟수";
+"sign_center_title" = "인증서 센터";
 
 "update_asset_unavailable" = "다운로드 주소를 가져오지 못했습니다. 네트워크 또는 VPN을 확인한 후 다시 시도하세요.";
 
@@ -1458,3 +1522,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "일시 정지";
+"widget_resume" = "재개";
+"widget_retry" = "다시 시도";
+"sign_wizard_certificate" = "인증서 변경";
+"sign_cert_in_advanced" = "고급 설정에서 인증서 선택";

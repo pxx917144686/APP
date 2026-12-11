@@ -301,7 +301,7 @@ struct AddAccountView: View {
         }
     }
 
-    private func handleTwoFactorAuthRequired() {        errorMessage = ""
+    private func handleTwoFactorAuthRequired() {       errorMessage = ""
         if !showTwoFactorField {
             withAnimation(.easeInOut(duration: 0.3)) {
                 showTwoFactorField = true

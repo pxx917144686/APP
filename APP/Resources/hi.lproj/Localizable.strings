@@ -328,8 +328,6 @@
 "versions_unavailable" = "वर्ज़न लोड नहीं हो सके। नेटवर्क जाँचें।";
 "versions_unavailable_retry" = "वर्ज़न इतिहास लोड नहीं हो सका। पुनः प्रयास करें।";
 "preparing_install_link" = "इंस्टॉल लिंक तैयार हो रहा है…";
-"widget_weather" = "मौसम";
-"weather_sunny" = "धूप";
 "lang_chinese_traditional" = "चीनी (पारंपरिक, ताइवान)";
 
 "icon_err_unsupported" = "यह डिवाइस वैकल्पिक आइकन का समर्थन नहीं करता।";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "डिक्रिप्शन के लिए वर्किंग डायरेक्टरी नहीं बनाई जा सकी। जाँचें कि App Group कंटेनर में लिखा जा सकता है";
 "dc_pending_hint" = "स्कैन: एन्क्रिप्टेड। डिक्रिप्ट पर टैप करके शुरू करें।";
 "dc_done_detail" = "%d बाइनरी डिक्रिप्ट हुईं, %d विफल";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "इस ऐप में App Group Entitlement नहीं है, इसलिए डिक्रिप्शन उपलब्ध नहीं है। इसे application-groups के साथ साइन करें।";
 "dc_err_not_decryptable" = "डिक्रिप्ट नहीं कर सकते: मुख्य बाइनरी ने FairPlay पास नहीं किया।";
 "dc_done_plain" = "पैकेज एन्क्रिप्टेड नहीं था; डिक्रिप्ट में कॉपी किया गया";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "केवल वे अनुमतियाँ सूचीबद्ध होती हैं जो मूल ऐप द्वारा घोषित हैं परंतु वर्तमान प्रोफ़ाइल द्वारा नहीं दी गई हैं; प्रोफ़ाइल की अतिरिक्त अनुमतियाँ सूचीबद्ध नहीं होती हैं।";
 "sign_audit_engine_note" = "जब कोई मैचिंग प्रोफ़ाइल इंपोर्ट होती है, तो एक्सटेंशन उस प्रोफ़ाइल और Entitlements के साथ स्वतंत्र रूप से साइन होता है; बिना मैच वाले टारगेट अब भी मुख्य प्रोफ़ाइल का उपयोग करते हैं और इंस्टॉल होने में विफल हो सकते हैं।";
 "sign_audit_warning" = "प्रोविज़निंग ऑडिट ने %d गैप पाए; इंस्टॉलेशन या रनटाइम व्यवहार विफल हो सकता है।";
-"sign_history_title" = "साइनिंग इतिहास";
+"sign_history_title" = "हस्ताक्षर रिकॉर्ड";
 "sign_history_empty" = "अभी कोई साइन किए गए ऐप नहीं";
 "sign_history_empty_hint" = "सफल साइनिंग के बाद साइन किए गए IPA यहाँ स्वतः सहेजे जाते हैं।";
 "sign_history_open" = "लाइब्रेरी खोलें";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "बैकग्राउंड में चल रहा है";
 "island_app_tap_to_open" = "वापस आने के लिए Dynamic Island पर टैप करें";
 
+"island_status_downloading" = "डाउनलोड हो रहा है";
+"island_status_paused" = "रुका हुआ";
+"island_status_waiting" = "प्रतीक्षा में";
+
 "widget_quick_launch_name" = "त्वरित लॉन्च";
 "widget_quick_launch_desc" = "सीधे डाउनलोड, साइन, डिक्रिप्ट और खोज पर जाएँ";
 "widget_storage_desc" = "इस डिवाइस का खाली स्थान और उपयोग";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS ऐप्स को डिवाइस UDID नहीं देता। इसे प्रोफ़ाइल से चुनें या मैन्युअल रूप से पेस्ट करें।";
 
 "sign_device_invalid" = "UDID प्रारूप अमान्य है। 8 + 16 हेक्स अंक उपयोग करें, जैसे 00008110-001A2B3C4D5E6F70।";
+
+"sign_step_configure" = "कॉन्फ़िगर करें";
+"sign_step_history" = "इतिहास";
+"sign_step_prepare" = "तैयार करें";
+"sign_step_sign" = "हस्ताक्षर करें";
+
+"sign_preset_applied" = "प्रीसेट लागू हुआ: %@";
+"sign_preset_button" = "प्रीसेट";
+"sign_preset_current" = "वर्तमान कॉन्फ़िगरेशन";
+"sign_preset_empty" = "अभी कोई प्रीसेट नहीं";
+"sign_preset_name" = "प्रीसेट नाम";
+"sign_preset_save" = "प्रीसेट के रूप में सहेजें";
+"sign_preset_saved" = "सहेजे गए प्रीसेट";
+"sign_preset_saved_toast" = "प्रीसेट सहेजा गया";
+"sign_preset_title" = "हस्ताक्षर प्रीसेट";
+
+"sign_cert_detail_cert_match" = "प्रमाणपत्र मैच";
+"sign_cert_detail_country" = "देश या क्षेत्र";
+"sign_cert_detail_current_device" = "यह डिवाइस";
+"sign_cert_detail_devices_list" = "डिवाइस UDID (%d)";
+"sign_cert_detail_match_no" = "प्रमाणपत्र प्रोफ़ाइल में नहीं है";
+"sign_cert_detail_match_yes" = "प्रोफ़ाइल में यह प्रमाणपत्र शामिल है";
+"sign_cert_detail_org" = "संगठन";
+"sign_cert_detail_org_unit" = "संगठनात्मक इकाई";
+"sign_cert_detail_profile_created" = "बनाया गया";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "डेवलपमेंट";
+"sign_cert_detail_profile_type_unknown" = "अज्ञात";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "उपयोगकर्ता ID";
+
+"sign_center_cert_count" = "%d प्रमाणपत्र";
+"sign_center_copy_appid" = "App ID कॉपी करें";
+"sign_center_copy_bundle" = "Bundle पैटर्न कॉपी करें";
+"sign_center_copy_team" = "Team ID कॉपी करें";
+"sign_center_current" = "वर्तमान";
+"sign_center_delete_cert" = "प्रमाणपत्र हटाएं";
+"sign_center_delete_profile" = "प्रोफ़ाइल हटाएं";
+"sign_center_devices" = "%d डिवाइस";
+"sign_center_empty_cert" = "कोई प्रमाणपत्र नहीं";
+"sign_center_empty_profile" = "कोई प्रोविज़निंग प्रोफ़ाइल नहीं";
+"sign_center_entitlements" = "%d एंटाइटलमेंट";
+"sign_center_export_cert" = ".p12 निर्यात करें";
+"sign_center_export_profile" = ".mobileprovision निर्यात करें";
+"sign_center_filter_all" = "सभी";
+"sign_center_filter_expired" = "समाप्त";
+"sign_center_filter_expiring" = "जल्द समाप्त होंगे";
+"sign_center_filter_unpaired" = "अयुग्मित";
+"sign_center_filter_valid" = "मान्य";
+"sign_center_missing_cert" = "कोई मेल खाता प्रमाणपत्र नहीं";
+"sign_center_missing_profile" = "कोई मेल खाता प्रोफ़ाइल नहीं";
+"sign_center_never_used" = "कभी उपयोग नहीं हुआ";
+"sign_center_profile_count" = "%d प्रोफ़ाइल";
+"sign_center_refresh" = "पुनः लोड करें";
+"sign_center_sign_count" = "%d हस्ताक्षर";
+"sign_center_sort_expiry" = "समाप्ति";
+"sign_center_sort_name" = "नाम";
+"sign_center_sort_recent" = "हाल ही में जोड़े गए";
+"sign_center_sort_usage" = "उपयोग";
+"sign_center_title" = "प्रमाणपत्र केंद्र";
 
 "update_asset_unavailable" = "डाउनलोड URL प्राप्त नहीं हो सका। नेटवर्क या VPN जाँचें और फिर से प्रयास करें।";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "रोकें";
+"widget_resume" = "फिर शुरू करें";
+"widget_retry" = "पुनः प्रयास करें";
+"sign_wizard_certificate" = "प्रमाणपत्र बदलें";
+"sign_cert_in_advanced" = "उन्नत सेटिंग्स में प्रमाणपत्र चुनें";

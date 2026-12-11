@@ -327,8 +327,6 @@
 "versions_unavailable" = "バージョン情報を取得できません。ネットワークを確認してください。";
 "versions_unavailable_retry" = "バージョン履歴を取得できません。再試行してください。";
 "preparing_install_link" = "インストールリンクを準備中…";
-"widget_weather" = "天気";
-"weather_sunny" = "晴れ";
 "lang_chinese_traditional" = "繁体字中国語（台湾）";
 
 "icon_err_unsupported" = "このデバイスは代替アイコンに対応していません。";
@@ -520,6 +518,7 @@
 "dc_err_workdir" = "復号用の作業ディレクトリを作成できませんでした。App Group のコンテナが書き込み可能か確認してください";
 "dc_pending_hint" = "スキャン結果: 暗号化されています。「復号」をタップして開始してください。";
 "dc_done_detail" = "%d 個のバイナリを復号、%d 個が失敗";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "このアプリにはAppグループのエンタイトルメントがないため、復号を利用できません。application-groupsを含めて署名してください。";
 "dc_err_not_decryptable" = "復号できません: メインバイナリがFairPlay検査を通過しませんでした。";
 "dc_done_plain" = "パッケージは暗号化されていないため、コピーしました";
@@ -953,7 +952,7 @@
 "sign_audit_note" = "元のアプリで宣言されていても現在のプロファイルが許可していない権限のみを表示します。プロファイルに追加で含まれる権限は表示されません。";
 "sign_audit_engine_note" = "一致するプロファイルを取り込むと、その拡張機能はそのプロファイルとエンタイトルメントで独立して署名されます。一致しないターゲットは引き続きメインプロファイルを使用するため、インストールに失敗することがあります。";
 "sign_audit_warning" = "プロビジョニング監査で %d 件の不備が見つかりました。インストールまたは実行時の動作が失敗する可能性があります。";
-"sign_history_title" = "署名履歴";
+"sign_history_title" = "署名記録";
 "sign_history_empty" = "署名済みアプリはまだありません";
 "sign_history_empty_hint" = "署名が成功すると、署名済み IPA がここに自動的に保存されます。";
 "sign_history_open" = "ライブラリを開く";
@@ -1238,6 +1237,10 @@
 "island_app_phase" = "バックグラウンドで実行中";
 "island_app_tap_to_open" = "アイランドをタップして App に戻る";
 
+"island_status_downloading" = "ダウンロード中";
+"island_status_paused" = "一時停止中";
+"island_status_waiting" = "待機中";
+
 "widget_quick_launch_name" = "クイック起動";
 "widget_quick_launch_desc" = "ダウンロード、署名、復号、検索にすぐアクセス";
 "widget_storage_desc" = "このデバイスの空き容量と使用状況";
@@ -1294,6 +1297,67 @@
 "sign_device_manual_hint" = "iOS はアプリにデバイス UDID を公開しません。プロファイルから選択するか手動で貼り付けてください。";
 
 "sign_device_invalid" = "UDID の形式が正しくありません。8 桁 + 16 桁の16進数（例: 00008110-001A2B3C4D5E6F70）を使用してください。";
+
+"sign_step_configure" = "設定";
+"sign_step_history" = "履歴";
+"sign_step_prepare" = "準備";
+"sign_step_sign" = "署名";
+
+"sign_preset_applied" = "プリセットを適用しました：%@";
+"sign_preset_button" = "プリセット";
+"sign_preset_current" = "現在の設定";
+"sign_preset_empty" = "プリセットはまだありません";
+"sign_preset_name" = "プリセット名";
+"sign_preset_save" = "プリセットとして保存";
+"sign_preset_saved" = "保存済みプリセット";
+"sign_preset_saved_toast" = "プリセットを保存しました";
+"sign_preset_title" = "署名プリセット";
+
+"sign_cert_detail_cert_match" = "証明書の一致";
+"sign_cert_detail_country" = "国/地域";
+"sign_cert_detail_current_device" = "このデバイス";
+"sign_cert_detail_devices_list" = "デバイスUDID（%d）";
+"sign_cert_detail_match_no" = "証明書がプロファイルに含まれていません";
+"sign_cert_detail_match_yes" = "プロファイルにこの証明書が含まれています";
+"sign_cert_detail_org" = "組織";
+"sign_cert_detail_org_unit" = "部門";
+"sign_cert_detail_profile_created" = "作成日";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "開発";
+"sign_cert_detail_profile_type_unknown" = "不明";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ユーザーID";
+
+"sign_center_cert_count" = "%d件の証明書";
+"sign_center_copy_appid" = "App IDをコピー";
+"sign_center_copy_bundle" = "Bundleパターンをコピー";
+"sign_center_copy_team" = "Team IDをコピー";
+"sign_center_current" = "現在";
+"sign_center_delete_cert" = "証明書を削除";
+"sign_center_delete_profile" = "プロファイルを削除";
+"sign_center_devices" = "%d台のデバイス";
+"sign_center_empty_cert" = "証明書がありません";
+"sign_center_empty_profile" = "プロビジョニングプロファイルがありません";
+"sign_center_entitlements" = "%d件の権限";
+"sign_center_export_cert" = ".p12をエクスポート";
+"sign_center_export_profile" = ".mobileprovisionをエクスポート";
+"sign_center_filter_all" = "すべて";
+"sign_center_filter_expired" = "期限切れ";
+"sign_center_filter_expiring" = "まもなく期限切れ";
+"sign_center_filter_unpaired" = "未ペアリング";
+"sign_center_filter_valid" = "有効";
+"sign_center_missing_cert" = "一致する証明書がありません";
+"sign_center_missing_profile" = "一致するプロファイルがありません";
+"sign_center_never_used" = "未使用";
+"sign_center_profile_count" = "%d件のプロファイル";
+"sign_center_refresh" = "再読み込み";
+"sign_center_sign_count" = "%d回の署名";
+"sign_center_sort_expiry" = "有効期限";
+"sign_center_sort_name" = "名前";
+"sign_center_sort_recent" = "最近追加";
+"sign_center_sort_usage" = "使用回数";
+"sign_center_title" = "証明書センター";
 
 "update_asset_unavailable" = "ダウンロード URL を取得できません。ネットワークまたは VPN を確認して再試行してください。";
 
@@ -1458,3 +1522,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "一時停止";
+"widget_resume" = "再開";
+"widget_retry" = "再試行";
+"sign_wizard_certificate" = "証明書を変更";
+"sign_cert_in_advanced" = "詳細設定で証明書を選択";

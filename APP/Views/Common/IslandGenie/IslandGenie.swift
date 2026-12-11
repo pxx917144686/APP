@@ -15,9 +15,6 @@ final class IslandGenieFrameStore {
     private init() {}
 
     func set(_ frame: CGRect, cornerRadius: CGFloat, for id: String) {
-        // List rows report transient zero/off-screen frames during swipe and
-        // alert transitions. Keep the last usable frame so a later swallow
-        // still has valid geometry instead of failing its visibility guard.
         guard frame.width > 4, frame.height > 4,
               frame.minX.isFinite, frame.minY.isFinite else { return }
         entries[id] = IslandGenieFrameEntry(frame: frame, cornerRadius: cornerRadius)
@@ -48,7 +45,7 @@ private struct IslandGenieAnchorModifier: ViewModifier {
                                 for: id
                             )
                         }
-                        .onChange(of: proxy.frame(in: .global)) { frame in
+                        .glassOnChange(of: proxy.frame(in: .global)) { frame in
                             IslandGenieFrameStore.shared.set(
                                 frame,
                                 cornerRadius: cornerRadius,

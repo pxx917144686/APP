@@ -328,8 +328,6 @@
 "versions_unavailable" = "Nem sikerült betölteni a verziókat. Ellenőrizze a kapcsolatot.";
 "versions_unavailable_retry" = "Nem sikerült betölteni az előzményeket. Próbálja újra.";
 "preparing_install_link" = "Telepítési hivatkozás előkészítése…";
-"widget_weather" = "Időjárás";
-"weather_sunny" = "Napos";
 "lang_chinese_traditional" = "Hagyományos kínai (Tajvan)";
 
 "icon_err_unsupported" = "Ez az eszköz nem támogatja az alternatív ikonokat.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "A visszafejtés munkakönyvtárát nem sikerült létrehozni. Ellenőrizze, hogy az App Group konténer írható-e";
 "dc_pending_hint" = "Vizsgálva: titkosított. Koppintson a Visszafejtés gombra az indításhoz.";
 "dc_done_detail" = "%d bináris fájl visszafejtve, %d sikertelen";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Ennek az alkalmazásnak nincs App Group entitlementje, ezért a visszafejtés nem érhető el. Írja alá az application-groups belefoglalásával.";
 "dc_err_not_decryptable" = "Nem lehet visszafejteni: a fő bináris fájl nem ment át a FairPlay-ellenőrzésen.";
 "dc_done_plain" = "A csomag nem volt titkosítva; átmásolva a Visszafejtésbe";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Csak az eredeti alkalmazás által deklarált, de az aktuális profil által nem megadott engedélyek jelennek meg; a profil extra engedélyei nem jelennek meg.";
 "sign_audit_engine_note" = "Megfelelő profil importálásakor a kiterjesztés önállóan, azzal a profillal és entitlements-ekkel lesz aláírva; a nem egyező célok továbbra is a főprofilt használják, és a telepítés sikertelen lehet.";
 "sign_audit_warning" = "A provisioning audit %d hiányosságot talált; a telepítés vagy a futásidejű viselkedés meghiúsulhat.";
-"sign_history_title" = "Aláírási előzmények";
+"sign_history_title" = "Aláírási bejegyzések";
 "sign_history_empty" = "Még nincsenek aláírt alkalmazások";
 "sign_history_empty_hint" = "A sikeres aláírás után az aláírt IPA-k automatikusan ide kerülnek.";
 "sign_history_open" = "Könyvtár megnyitása";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Fut a háttérben";
 "island_app_tap_to_open" = "Érintse meg a Dynamic Islandet a visszatéréshez";
 
+"island_status_downloading" = "Letöltés";
+"island_status_paused" = "Szüneteltetve";
+"island_status_waiting" = "Várakozás";
+
 "widget_quick_launch_name" = "Gyorsindítás";
 "widget_quick_launch_desc" = "Ugrás közvetlenül a letöltésekhez, aláíráshoz, visszafejtéshez és kereséshez";
 "widget_storage_desc" = "Szabad hely és használat ezen az eszközön";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "Az iOS nem osztja meg az eszköz UDID-jét az appokkal. Válaszd ki a profilból, vagy illeszd be kézzel.";
 
 "sign_device_invalid" = "Érvénytelen UDID-formátum. 8 + 16 hexadecimális karakter, pl. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Beállítás";
+"sign_step_history" = "Előzmények";
+"sign_step_prepare" = "Előkészítés";
+"sign_step_sign" = "Aláírás";
+
+"sign_preset_applied" = "Előbeállítás alkalmazva: %@";
+"sign_preset_button" = "Előbeállítások";
+"sign_preset_current" = "Jelenlegi konfiguráció";
+"sign_preset_empty" = "Még nincsenek előbeállítások";
+"sign_preset_name" = "Előbeállítás neve";
+"sign_preset_save" = "Mentés előbeállításként";
+"sign_preset_saved" = "Mentett előbeállítások";
+"sign_preset_saved_toast" = "Előbeállítás mentve";
+"sign_preset_title" = "Aláírás-előbeállítások";
+
+"sign_cert_detail_cert_match" = "Tanúsítványegyezés";
+"sign_cert_detail_country" = "Ország vagy régió";
+"sign_cert_detail_current_device" = "Ez az eszköz";
+"sign_cert_detail_devices_list" = "Eszköz-UDID-k (%d)";
+"sign_cert_detail_match_no" = "A tanúsítvány nincs a profilban";
+"sign_cert_detail_match_yes" = "A profil tartalmazza ezt a tanúsítványt";
+"sign_cert_detail_org" = "Szervezet";
+"sign_cert_detail_org_unit" = "Szervezeti egység";
+"sign_cert_detail_profile_created" = "Létrehozva";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Fejlesztés";
+"sign_cert_detail_profile_type_unknown" = "Ismeretlen";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "Felhasználói ID";
+
+"sign_center_cert_count" = "%d tanúsítvány";
+"sign_center_copy_appid" = "App ID másolása";
+"sign_center_copy_bundle" = "Bundle-minta másolása";
+"sign_center_copy_team" = "Team ID másolása";
+"sign_center_current" = "Jelenlegi";
+"sign_center_delete_cert" = "Tanúsítvány törlése";
+"sign_center_delete_profile" = "Profil törlése";
+"sign_center_devices" = "%d eszköz";
+"sign_center_empty_cert" = "Nincsenek tanúsítványok";
+"sign_center_empty_profile" = "Nincsenek provisioning profilok";
+"sign_center_entitlements" = "%d jogosultság";
+"sign_center_export_cert" = ".p12 exportálása";
+"sign_center_export_profile" = ".mobileprovision exportálása";
+"sign_center_filter_all" = "Összes";
+"sign_center_filter_expired" = "Lejárt";
+"sign_center_filter_expiring" = "Hamarosan lejár";
+"sign_center_filter_unpaired" = "Nincs párosítva";
+"sign_center_filter_valid" = "Érvényes";
+"sign_center_missing_cert" = "Nincs egyező tanúsítvány";
+"sign_center_missing_profile" = "Nincs egyező profil";
+"sign_center_never_used" = "Sosem használt";
+"sign_center_profile_count" = "%d profil";
+"sign_center_refresh" = "Újratöltés";
+"sign_center_sign_count" = "%d aláírás";
+"sign_center_sort_expiry" = "Lejárat";
+"sign_center_sort_name" = "Név";
+"sign_center_sort_recent" = "Nemrég hozzáadott";
+"sign_center_sort_usage" = "Használat";
+"sign_center_title" = "Tanúsítványközpont";
 
 "update_asset_unavailable" = "Nem sikerült lekérni a letöltési URL-t. Ellenőrizd a hálózatot vagy a VPN-t, és próbáld újra.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Szünet";
+"widget_resume" = "Folytatás";
+"widget_retry" = "Újrapróbálkozás";
+"sign_wizard_certificate" = "Tanúsítvány módosítása";
+"sign_cert_in_advanced" = "Válassza ki a tanúsítványt a speciális beállításokban";

@@ -28,8 +28,6 @@ final class AppPresenceActivityManager {
     }
 
     private var hasRunningTask: Bool {
-        // Any still-alive task activity counts, including one that finished but
-        // is lingering on screen, so the presence pill never doubles up with it.
         if Activity<IslandAttributes>.activities.contains(where: {
             $0.attributes.kind != IslandTaskKind.app
         }) {

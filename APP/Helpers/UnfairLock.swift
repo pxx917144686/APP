@@ -18,19 +18,3 @@ final class UnfairLock {
         return try body()
     }
 }
-
-final class UnfairLockedBox<Value> {
-    private let storage: OSAllocatedUnfairLock<Value>
-
-    init(_ value: Value) {
-        storage = OSAllocatedUnfairLock(initialState: value)
-    }
-
-    func withLock<R>(_ body: @Sendable (inout Value) throws -> R) rethrows -> R {
-        try storage.withLock(body)
-    }
-
-    var value: Value {
-        storage.withLock { $0 }
-    }
-}

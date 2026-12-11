@@ -100,8 +100,8 @@ final class IslandGenieRenderer {
             return nil
         }
 
-        context.translateBy(x: 0, y: CGFloat(height))
-        context.scaleBy(x: 1, y: -1)
+        // Metal 纹理行 0 对应采样坐标 v=0，着色器用 v=0 取卡片顶部，
+        // 因此不做 CG 翻转，直接按位图原样上传（否则出来的卡片是倒的）。
         context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
 
         guard let data = context.data else { return nil }

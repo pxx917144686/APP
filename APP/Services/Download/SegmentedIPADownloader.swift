@@ -3,9 +3,6 @@ import Foundation
 enum DownloadConnectionSettings {
     static let key = "download_max_connections"
     private static let migrationKey = "download_max_connections_migrated_v2"
-    // Deliberately narrow: 8/16/32 cover every sane case on Apple's CDN, and a
-    // small preset row keeps users from picking values that starve the
-    // segmented downloader.
     static let minimum = 8
     static let maximum = 32
     static let fallback = 16
@@ -19,8 +16,6 @@ enum DownloadConnectionSettings {
         return migrated(stored)
     }
 
-    /// One-time lift of values stored by older builds (1-4 starved the
-    /// segmented downloader) up to the new default.
     private static func migrated(_ stored: Int) -> Int {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: migrationKey) == false else { return clamp(stored) }
@@ -38,7 +33,7 @@ enum DownloadConnectionSettings {
         let capped = clamp(limit)
         guard totalBytes > 0 else { return capped }
         let possible = Int((totalBytes + minSegmentSize - 1) / minSegmentSize)
-        return max(minimum, min(capped, possible))
+        return max(1, min(capped, max(1, possible)))
     }
 }
 
@@ -48,7 +43,10 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
     static let minSegmentSize: Int64 = DownloadConnectionSettings.minSegmentSize
     static let maxSegmentRetries = 2
     static var stallTimeout: TimeInterval = 45
-    static private let stallCheckInterval: TimeInterval = 5
+    private static let stallCheckInterval: TimeInterval = 5
+    private static let alignment: Int64 = 4 * 1024
+    private static let resumeWriteInterval: TimeInterval = 0.5
+    private static let resumeWriteBytes: Int64 = 1 * 1024 * 1024
 
     typealias ProgressHandler = @Sendable (Int64, Int64, Int) -> Void
     typealias FinishHandler = @Sendable (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void
@@ -58,35 +56,55 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         case failure(DownloadError)
     }
 
-    private struct Segment {
-        let index: Int
-        var start: Int64
-        var end: Int64
-        var received: Int64 = 0
-        var retries: Int = 0
-        var finished: Bool = false
-        var superseded: Bool = false
-        var pendingFailure: Error?
-        var activeTask: URLSessionDataTask?
-        var fileHandle: FileHandle?
+    private enum FinishCleanup {
+        case keepAll
+        case deleteResumeOnly
     }
 
-    private struct ResumeSegment: Codable {
+    private final class FetchingPart {
+        let offset: Int64
+        let expectedLength: Int64
+        let startedAt: Double
+        var buffer: Data
+        var task: URLSessionDataTask?
+
+        init(offset: Int64, expectedLength: Int64) {
+            self.offset = offset
+            self.expectedLength = expectedLength
+            self.startedAt = CFAbsoluteTimeGetCurrent()
+            self.buffer = Data()
+            if expectedLength > 0 && expectedLength <= 16 * 1024 * 1024 {
+                self.buffer.reserveCapacity(Int(expectedLength))
+            }
+        }
+
+        var range: Range<Int64> {
+            offset ..< offset + expectedLength
+        }
+
+        var received: Int64 {
+            Int64(buffer.count)
+        }
+    }
+
+    private struct ResumeStateV2: Codable {
+        var version: Int
+        var url: String
+        var totalSize: Int64
+        var ranges: [[Int64]]
+    }
+
+    private struct ResumeSegmentV1: Codable {
         var start: Int64
         var end: Int64
         var received: Int64
     }
 
-    private struct ResumeState: Codable {
+    private struct ResumeStateV1: Codable {
         var version: Int
         var url: String
         var totalSize: Int64
-        var segments: [ResumeSegment]
-    }
-
-    private enum FinishCleanup {
-        case keepAll
-        case deleteResumeOnly
+        var segments: [ResumeSegmentV1]
     }
 
     private struct State {
@@ -96,17 +114,23 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         var rangeSupported: Bool
         var allowFullResponse: Bool
         var maxConnections: Int
+        var partSize: Int64
         var session: URLSession?
-        var segments: [Segment]
+        var file: ManagedFile?
+        var filled: RangeSet<Int64>
+        var fetching: [Int64: FetchingPart]
+        var retries: [Int64: Int]
+        var completeReported: Bool
+        var streamEnded: Bool
         let handler: DownloadHandler
-        var userCancelled = false
-        var paused = false
-        var finished = false
-        var lastDataAt = Date()
-        var lastResumeWriteAt = Date.distantPast
-        var lastResumeWriteBytes: Int64 = 0
+        var userCancelled: Bool
+        var paused: Bool
+        var finished: Bool
+        var lastDataAt: Date
+        var lastResumeWriteAt: Date
+        var lastResumeWriteBytes: Int64
         var stallTimer: DispatchSourceTimer?
-        var lastProgressAt: Date?
+        var meter: DownloadThroughputMeter
         var onProgress: ProgressHandler
         var onFinish: FinishHandler
     }
@@ -176,9 +200,23 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             rangeSupported: false,
             allowFullResponse: true,
             maxConnections: connectionLimit,
+            partSize: 0,
             session: nil,
-            segments: [],
+            file: nil,
+            filled: RangeSet<Int64>(),
+            fetching: [:],
+            retries: [:],
+            completeReported: false,
+            streamEnded: false,
             handler: handler,
+            userCancelled: false,
+            paused: false,
+            finished: false,
+            lastDataAt: Date(),
+            lastResumeWriteAt: Date.distantPast,
+            lastResumeWriteBytes: 0,
+            stallTimer: nil,
+            meter: DownloadThroughputMeter(),
             onProgress: onProgress,
             onFinish: onFinish
         )
@@ -207,15 +245,15 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             }
         }
 
-        var resumeSegments: [ResumeSegment]? = nil
-        if rangeSupported {
-            resumeSegments = Self.loadResumeState(tempFileURL: tempFileURL, url: url, probeTotalSize: totalSize)
+        var resumeFilled = RangeSet<Int64>()
+        if rangeSupported, totalSize > 0 {
+            if let saved = Self.loadResumeState(tempFileURL: tempFileURL, url: url, totalSize: totalSize) {
+                resumeFilled = saved
+            }
         }
-        let isResume = resumeSegments != nil
 
         var cancelledDuringProbe = false
         var setupFailed = false
-        var segments: [Segment] = []
 
         locked {
             guard var state = states[downloadId], !state.finished else {
@@ -228,30 +266,42 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
                 states.removeValue(forKey: downloadId)
                 return
             }
-            guard let prepared = Self.prepareSegments(
-                tempFileURL: tempFileURL,
-                totalSize: totalSize,
-                rangeSupported: rangeSupported,
-                resumeSegments: resumeSegments,
-                maxConnections: connectionLimit
-            ) else {
+
+            let isResume = rangeSupported && totalSize > 0 && !resumeFilled.isEmpty
+            if !isResume {
+                try? FileManager.default.removeItem(at: tempFileURL)
+                try? FileManager.default.removeItem(at: Self.resumeFilePath(for: tempFileURL))
+                resumeFilled = RangeSet<Int64>()
+            }
+
+            guard let file = ManagedFile(path: tempFileURL.path, create: true) else {
                 setupFailed = true
                 state.finished = true
                 states.removeValue(forKey: downloadId)
                 return
             }
+            if totalSize > 0 {
+                _ = file.truncate(totalSize)
+            }
+
+            let limit = DownloadConnectionSettings.effectiveLimit(connectionLimit, totalBytes: totalSize)
+            let partSize = Self.makePartSize(totalSize: totalSize, rangeSupported: rangeSupported, parallelParts: limit)
             let session = URLSession(
-                configuration: Self.makeSessionConfiguration(maxConnections: connectionLimit,
-                                                              allowsSystemProxy: allowsSystemProxy),
+                configuration: Self.makeSessionConfiguration(maxConnections: limit, allowsSystemProxy: allowsSystemProxy),
                 delegate: handler,
                 delegateQueue: nil
             )
-            segments = prepared
-            state.segments = prepared
+
+            state.fetching.removeAll()
             state.session = session
+            state.file = file
             state.totalSize = totalSize
             state.rangeSupported = rangeSupported
             state.allowFullResponse = !rangeSupported
+            state.maxConnections = limit
+            state.partSize = partSize
+            state.filled = resumeFilled
+            state.lastResumeWriteBytes = resumeFilled.totalLength
             states[downloadId] = state
         }
 
@@ -264,167 +314,300 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             return
         }
 
-        if segments.allSatisfy({ $0.finished }) {
-            NSLog("[SegmentedDownloader] \(downloadId) resume: all segments complete, finalize directly")
-            emitFinish(downloadId: downloadId, outcome: Self.finalOutcome(tempFileURL: tempFileURL, totalSize: totalSize, segments: segments), cleanup: .deleteResumeOnly)
+        if rangeSupported, totalSize > 0, resumeFilled.totalLength >= totalSize {
+            NSLog("[SegmentedDownloader] \(downloadId) resume: all ranges complete, finalize directly")
+            emitFinish(
+                downloadId: downloadId,
+                outcome: Self.finalOutcome(tempFileURL: tempFileURL, totalSize: totalSize, received: totalSize),
+                cleanup: .deleteResumeOnly
+            )
             return
         }
 
-        var deferredByPause = false
-        locked {
-            if let state = states[downloadId], !state.finished, !state.userCancelled, state.paused {
-                deferredByPause = true
-            }
+        let deferredByPause: Bool = locked {
+            guard let state = states[downloadId], !state.finished, !state.userCancelled else { return false }
+            return state.paused
         }
         if deferredByPause {
-            NSLog("[SegmentedDownloader] \(downloadId) paused during probe, defer segment launch")
+            NSLog("[SegmentedDownloader] \(downloadId) paused during probe, defer launch")
             return
         }
 
-        for index in segments.indices where !segments[index].finished {
-            launchSegment(downloadId: downloadId, index: index)
-        }
+        checkState(downloadId: downloadId)
         startStallWatchdog(downloadId: downloadId)
-        if isResume {
-            let resumedBytes = segments.reduce(0) { $0 + $1.received }
-            onProgress(resumedBytes, totalSize, segments.filter { !$0.finished }.count)
-        }
-        NSLog("[SegmentedDownloader] \(downloadId) start, size=\(totalSize), range=\(rangeSupported), segments=\(segments.count), resume=\(isResume), resumedBytes=\(segments.reduce(0) { $0 + $1.received })")
+
+        NSLog("[SegmentedDownloader] \(downloadId) start, size=\(totalSize), range=\(rangeSupported), parts=\(Self.makePartSize(totalSize: totalSize, rangeSupported: rangeSupported, parallelParts: connectionLimit)), connections=\(connectionLimit), resumed=\(resumeFilled.totalLength)")
     }
 
     func discard(downloadId: String) {
-        let tasks: [URLSessionTask]? = locked {
-            guard var state = states[downloadId] else { return nil }
+        let tasks: [URLSessionTask] = locked {
+            guard var state = states[downloadId] else { return [] }
             state.userCancelled = true
             state.finished = true
             state.stallTimer?.cancel()
             state.stallTimer = nil
-            let tasks = state.segments.compactMap { $0.activeTask }
-            for index in state.segments.indices {
-                try? state.segments[index].fileHandle?.close()
-                state.segments[index].fileHandle = nil
-                state.segments[index].activeTask = nil
+            for (offset, part) in state.fetching {
+                if !part.buffer.isEmpty, let file = state.file, file.write(part.buffer, at: offset) {
+                    state.filled.insert(contentsOf: offset ..< offset + Int64(part.buffer.count))
+                }
             }
+            let tasks = state.fetching.values.compactMap { $0.task }
+            state.fetching.removeAll()
             state.session?.invalidateAndCancel()
             state.session = nil
+            state.file?.closeFile()
+            state.file = nil
             states.removeValue(forKey: downloadId)
             return tasks
         }
-        tasks?.forEach { $0.cancel() }
+        tasks.forEach { $0.cancel() }
     }
 
     func pause(downloadId: String) {
-        let tasks: [URLSessionTask]? = locked {
-            guard var state = states[downloadId], !state.finished, !state.paused else { return nil }
+        let tasks: [URLSessionTask] = locked {
+            guard var state = states[downloadId], !state.finished, !state.paused else { return [] }
             state.paused = true
             state.stallTimer?.cancel()
             state.stallTimer = nil
-            let tasks = state.segments.compactMap { $0.activeTask }
+
+            var tasks: [URLSessionTask] = []
+            for (offset, part) in state.fetching {
+                if !part.buffer.isEmpty, let file = state.file, file.write(part.buffer, at: offset) {
+                    state.filled.insert(contentsOf: offset ..< offset + Int64(part.buffer.count))
+                }
+                if let task = part.task {
+                    tasks.append(task)
+                }
+                state.retries.removeValue(forKey: offset)
+            }
+            state.fetching.removeAll()
+            if !state.rangeSupported {
+                state.filled = RangeSet<Int64>()
+            }
             states[downloadId] = state
             return tasks
         }
-        tasks?.forEach { $0.suspend() }
+        tasks.forEach { $0.cancel() }
+        persistResumeState(downloadId: downloadId, force: true)
     }
 
     func isPaused(downloadId: String) -> Bool {
         locked { states[downloadId]?.paused == true }
     }
 
-    func resume(downloadId: String) {
-        var launchIndices: [Int] = []
-        var resumedBytes: Int64 = 0
-        var totalSize: Int64 = 0
-        var onProgress: ProgressHandler?
-        let tasks: [URLSessionTask]? = locked {
-            guard var state = states[downloadId], !state.finished, state.paused else { return nil }
+    @discardableResult
+    func resume(downloadId: String) -> Bool {
+        let accepted: Bool = locked {
+            guard var state = states[downloadId], !state.finished, state.paused else { return false }
             state.paused = false
-            let tasks = state.segments.compactMap { $0.activeTask }
-            if tasks.isEmpty, !state.segments.isEmpty,
-               state.segments.contains(where: { !$0.finished }) {
-                for index in state.segments.indices where !state.segments[index].finished {
-                    launchIndices.append(index)
-                }
-            }
-            resumedBytes = state.segments.reduce(0) { $0 + $1.received }
-            totalSize = state.totalSize
-            onProgress = state.onProgress
             state.lastDataAt = Date()
             states[downloadId] = state
-            return tasks
+            return true
         }
-        tasks?.forEach { $0.resume() }
-        for index in launchIndices {
-            launchSegment(downloadId: downloadId, index: index)
-        }
+        guard accepted else { return false }
+        checkState(downloadId: downloadId)
         startStallWatchdog(downloadId: downloadId)
-        if !launchIndices.isEmpty, let onProgress {
-            onProgress(resumedBytes, totalSize, launchIndices.count)
-        }
+        return true
     }
 
     func cancel(downloadId: String) {
-        var immediateFinish = false
-        let tasks: [URLSessionTask]? = locked {
-            guard var state = states[downloadId], !state.finished else { return nil }
+        var cancelled = false
+        let tasks: [URLSessionTask] = locked {
+            guard var state = states[downloadId], !state.finished else { return [] }
             state.userCancelled = true
-            let tasks = state.segments.compactMap { $0.activeTask }
-            if tasks.isEmpty, !state.segments.isEmpty {
-                state.finished = true
-                for index in state.segments.indices {
-                    try? state.segments[index].fileHandle?.close()
-                    state.segments[index].fileHandle = nil
-                    state.segments[index].activeTask = nil
+            state.finished = true
+            state.stallTimer?.cancel()
+            state.stallTimer = nil
+            for (offset, part) in state.fetching {
+                if !part.buffer.isEmpty, let file = state.file, file.write(part.buffer, at: offset) {
+                    state.filled.insert(contentsOf: offset ..< offset + Int64(part.buffer.count))
                 }
-                state.session?.invalidateAndCancel()
-                state.session = nil
-                immediateFinish = true
             }
+            let tasks = state.fetching.values.compactMap { $0.task }
+            state.fetching.removeAll()
+            state.session?.invalidateAndCancel()
+            state.session = nil
+            state.file?.closeFile()
+            state.file = nil
             states[downloadId] = state
+            cancelled = true
             return tasks
         }
-        tasks?.forEach { $0.cancel() }
-        if immediateFinish {
-            emitFinish(downloadId: downloadId, outcome: .failure(.unknownError("download_cancelled".localized)), cleanup: .keepAll)
+        tasks.forEach { $0.cancel() }
+        if cancelled {
+            persistResumeState(downloadId: downloadId, force: true)
+            emitFinish(
+                downloadId: downloadId,
+                outcome: .failure(.unknownError("download_cancelled".localized)),
+                cleanup: .keepAll
+            )
         }
     }
 
-    private func launchSegment(downloadId: String, index: Int) {
-        let captured: (url: URL, start: Int64, end: Int64, rangeSupported: Bool, session: URLSession?)? = locked {
-            guard let state = states[downloadId], !state.finished, index < state.segments.count else { return nil }
-            let segment = state.segments[index]
-            let resumeStart = segment.start + segment.received
-            return (state.url, resumeStart, segment.end, state.rangeSupported, state.session)
-        }
-        guard let captured, let session = captured.session else { return }
+    private func checkState(downloadId: String) {
+        var launches: [(offset: Int64, length: Int64)] = []
+        var shouldFinish = false
+        var shouldReport = false
+        var reportBytes: Int64 = 0
+        var reportTotal: Int64 = 0
+        var reportConnections = 0
+        var onProgress: ProgressHandler?
+        var file: ManagedFile?
 
-        let request = Self.makeRequest(
-            url: captured.url,
-            start: captured.start,
-            end: captured.end,
-            rangeSupported: captured.rangeSupported
-        )
-        let task = session.dataTask(with: request)
-        task.taskDescription = "\(downloadId)#\(index)"
-
-        var shouldLaunch = false
         locked {
-            if var state = states[downloadId], index < state.segments.count,
-               !state.finished, !state.userCancelled, !state.paused {
-                state.segments[index].activeTask = task
+            guard var state = states[downloadId], !state.finished, !state.paused, !state.userCancelled else { return }
+
+            if !state.rangeSupported {
+                if state.fetching.isEmpty, !state.streamEnded {
+                    if !state.filled.isEmpty {
+                        state.filled = RangeSet<Int64>()
+                        _ = state.file?.truncate(0)
+                    }
+                    launches.append((0, Int64.max))
+                    state.fetching[0] = FetchingPart(offset: 0, expectedLength: Int64.max)
+                    reportBytes = 0
+                    reportTotal = 0
+                    reportConnections = 1
+                    onProgress = state.onProgress
+                    shouldReport = true
+                } else if state.fetching.isEmpty, state.streamEnded, !state.completeReported {
+                    state.completeReported = true
+                    shouldFinish = true
+                }
+                file = state.file
                 states[downloadId] = state
-                shouldLaunch = true
+                return
+            }
+
+            var missing = RangeSet<Int64>()
+            if state.rangeSupported, state.totalSize > 0 {
+                missing.insert(contentsOf: 0 ..< state.totalSize)
+            } else {
+                missing.insert(contentsOf: 0 ..< Int64.max)
+            }
+            missing.subtract(state.filled)
+
+            var inflight = RangeSet<Int64>()
+            for part in state.fetching.values {
+                inflight.insert(contentsOf: part.range)
+            }
+            missing.subtract(inflight)
+
+            if state.totalSize > 0 {
+                missing.remove(contentsOf: state.totalSize ..< Int64.max)
+            }
+
+            let drained = missing.isEmpty && state.fetching.isEmpty
+            if drained, !state.completeReported {
+                if state.rangeSupported, state.totalSize > 0 {
+                    state.completeReported = true
+                    shouldFinish = true
+                } else if !state.rangeSupported, state.streamEnded {
+                    state.completeReported = true
+                    shouldFinish = true
+                }
+            }
+
+            if !shouldFinish {
+                while state.fetching.count < state.maxConnections, !missing.isEmpty {
+                    guard let range = Self.takeRange(&missing, partSize: state.partSize, totalSize: state.totalSize) else {
+                        break
+                    }
+                    let length = range.upperBound - range.lowerBound
+                    guard length > 0 else { break }
+                    launches.append((range.lowerBound, length))
+                    state.fetching[range.lowerBound] = FetchingPart(offset: range.lowerBound, expectedLength: length)
+                }
+
+                if !launches.isEmpty {
+                    reportBytes = state.filled.totalLength + state.fetching.values.reduce(Int64(0)) { $0 + $1.received }
+                    reportTotal = state.totalSize
+                    reportConnections = state.fetching.count
+                    onProgress = state.onProgress
+                    shouldReport = true
+                }
+            }
+
+            file = state.file
+            states[downloadId] = state
+        }
+
+        if shouldFinish {
+            let final: (tempFileURL: URL, totalSize: Int64)? = locked {
+                guard let state = states[downloadId] else { return nil }
+                return (state.tempFileURL, state.totalSize)
+            }
+            if let final {
+                let received: Int64 = locked { states[downloadId]?.filled.totalLength ?? 0 }
+                emitFinish(
+                    downloadId: downloadId,
+                    outcome: Self.finalOutcome(tempFileURL: final.tempFileURL, totalSize: final.totalSize, received: received),
+                    cleanup: .deleteResumeOnly
+                )
+            }
+            return
+        }
+
+        guard !launches.isEmpty, let session = locked({ states[downloadId]?.session }), let file else { return }
+
+        for launch in launches {
+            let request = Self.makeRequest(
+                url: locked { states[downloadId]?.url } ?? URL(fileURLWithPath: "/"),
+                offset: launch.offset,
+                length: launch.length,
+                rangeSupported: locked { states[downloadId]?.rangeSupported ?? false }
+            )
+            let task = session.dataTask(with: request)
+            task.taskDescription = "\(downloadId)#\(launch.offset)"
+
+            var accepted = false
+            locked {
+                if let state = states[downloadId], !state.finished, !state.paused, !state.userCancelled,
+                   let part = state.fetching[launch.offset] {
+                    part.task = task
+                    states[downloadId] = state
+                    accepted = true
+                }
+            }
+            if accepted {
+                task.resume()
+            } else {
+                task.cancel()
             }
         }
-        if shouldLaunch {
-            task.resume()
-        } else {
-            task.cancel()
+
+        if shouldReport, let onProgress {
+            onProgress(reportBytes, reportTotal, reportConnections)
         }
+        _ = file
     }
 
-    fileprivate func handleSegmentResponse(
+    private static func takeRange(_ missing: inout RangeSet<Int64>, partSize: Int64, totalSize: Int64) -> Range<Int64>? {
+        guard let first = missing.ranges.first else { return nil }
+        var lower = first.lowerBound
+        if lower % alignment != 0, lower < Int64.max - alignment {
+            let aligned = ((lower + alignment - 1) / alignment) * alignment
+            if aligned < first.upperBound {
+                lower = aligned
+            }
+        }
+        var upper: Int64
+        if partSize >= Int64.max / 2 {
+            upper = first.upperBound
+        } else {
+            upper = min(lower + partSize, first.upperBound)
+        }
+        if totalSize > 0 {
+            upper = min(upper, totalSize)
+        }
+        guard upper > lower else { return nil }
+        missing.remove(contentsOf: lower ..< upper)
+        return lower ..< upper
+    }
+
+    fileprivate func handleResponse(
         downloadId: String,
-        index: Int,
+        offset: Int64,
         response: URLResponse,
         completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
     ) {
@@ -435,22 +618,24 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
 
         var disposition: URLSession.ResponseDisposition = .cancel
         var failure: Error?
-        var expectedStart: Int64 = 0
-        let hasState: Bool = locked {
-            guard var state = states[downloadId], !state.finished, index < state.segments.count else { return false }
-            let okStatus = (200...299).contains(http.statusCode)
+        var fatal = false
+
+        locked {
+            guard let state = states[downloadId], !state.finished, let part = state.fetching[offset] else { return }
+            let okStatus = (200 ... 299).contains(http.statusCode)
             let acceptable = okStatus && (state.allowFullResponse || http.statusCode == 206)
+
             if acceptable {
-                disposition = .allow
-                expectedStart = state.segments[index].start + state.segments[index].received
-                if !state.allowFullResponse, let contentRange = http.value(forHTTPHeaderField: "Content-Range"),
-                   let actualStart = Self.parseRangeStart(from: contentRange), actualStart != expectedStart {
-                    disposition = .cancel
+                if !state.allowFullResponse,
+                   let contentRange = http.value(forHTTPHeaderField: "Content-Range"),
+                   let start = Self.parseRangeStart(from: contentRange), start != part.offset {
                     failure = NSError(
                         domain: "DownloadManager",
                         code: -6,
-                        userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (Content-Range \(actualStart) != \(expectedStart))"]
+                        userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (Content-Range \(start) != \(part.offset))"]
                     )
+                } else {
+                    disposition = .allow
                 }
             } else {
                 failure = NSError(
@@ -458,296 +643,270 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
                     code: http.statusCode,
                     userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (HTTP \(http.statusCode))"]
                 )
+                fatal = Self.isFatalStatusCode(http.statusCode)
             }
-            if let failure {
-                state.segments[index].pendingFailure = failure
-                states[downloadId] = state
-            }
-            return true
         }
 
         completionHandler(disposition)
-        if hasState, let failure {
-            processSegmentFailure(downloadId: downloadId, index: index, error: failure)
+        if let failure {
+            handleFailure(downloadId: downloadId, offset: offset, error: failure, fatal: fatal)
         }
     }
 
-    fileprivate func handleSegmentData(downloadId: String, index: Int, data: Data) {
-        var shouldReport = false
-        var totalReceived: Int64 = 0
-        var totalSize: Int64 = 0
-        var activeConnections = 0
+    fileprivate func handleData(downloadId: String, offset: Int64, data: Data) {
+        var shouldPersist = false
+        var bytes: Int64 = 0
+        var total: Int64 = 0
+        var connections = 0
         var onProgress: ProgressHandler?
 
+        var ioFailure = false
         locked {
-            guard var state = states[downloadId], !state.finished, index < state.segments.count else { return }
-            if let fileHandle = state.segments[index].fileHandle {
-                let expected = state.segments[index].end < 0
-                    ? Int64.max
-                    : state.segments[index].end - state.segments[index].start + 1
-                let writable = min(Int64(data.count), max(0, expected - state.segments[index].received))
-                do {
-                    // A shrunk segment (safe-zone split) keeps receiving data for
-                    // its original range; write only up to the new boundary and
-                    // stop the task there — the overflow belongs to the segment
-                    // that was split off.
-                    if writable > 0 {
-                        try fileHandle.write(contentsOf: data.prefix(Int(writable)))
-                        state.segments[index].received += writable
-                    }
-                    if state.segments[index].received >= expected, expected != Int64.max,
-                       let task = state.segments[index].activeTask {
-                        state.segments[index].activeTask = nil
-                        states[downloadId] = state
-                        task.cancel()
-                    }
-                } catch {
-                    state.segments[index].pendingFailure = NSError(
-                        domain: "DownloadManager",
-                        code: -7,
-                        userInfo: [NSLocalizedDescriptionKey: "dl_err_file_system".localized]
-                    )
-                    states[downloadId] = state
-                    state.segments[index].activeTask?.cancel()
-                    return
+            guard var state = states[downloadId], !state.finished, !state.paused else { return }
+
+            if !state.rangeSupported {
+                let writeOffset = state.filled.totalLength
+                if let file = state.file, file.write(data, at: writeOffset) {
+                    state.filled.insert(contentsOf: writeOffset ..< writeOffset + Int64(data.count))
+                } else {
+                    ioFailure = true
                 }
+                state.lastDataAt = Date()
+                bytes = state.filled.totalLength
+                total = 0
+                connections = 1
+                onProgress = state.onProgress
+                states[downloadId] = state
+                return
             }
-            totalReceived = state.segments.reduce(0) { $0 + $1.received }
-            totalSize = state.totalSize
+
+            guard let part = state.fetching[offset] else { return }
+            let remaining = max(0, part.expectedLength - part.received)
+            if remaining > 0 {
+                part.buffer.append(data.prefix(Int(min(Int64(data.count), remaining))))
+            }
+            state.lastDataAt = Date()
+
+            bytes = state.filled.totalLength + state.fetching.values.reduce(Int64(0)) { $0 + $1.received }
+            total = state.totalSize
+            connections = state.fetching.count
+            onProgress = state.onProgress
 
             let now = Date()
-            state.lastDataAt = now
-            let last = state.lastProgressAt ?? .distantPast
-            let done = totalSize > 0 && totalReceived >= totalSize
-            if now.timeIntervalSince(last) >= 0.1 || done {
-                state.lastProgressAt = now
-                shouldReport = true
-                activeConnections = state.segments.filter { !$0.finished && $0.activeTask != nil }.count
-                let byteThreshold = totalReceived - state.lastResumeWriteBytes >= 4 * 1024 * 1024
-                if state.rangeSupported, byteThreshold || now.timeIntervalSince(state.lastResumeWriteAt) >= 1.0 {
-                    state.lastResumeWriteAt = now
-                    state.lastResumeWriteBytes = totalReceived
-                    Self.writeResumeState(tempFileURL: state.tempFileURL, url: state.url, totalSize: state.totalSize, segments: state.segments)
-                }
+            let delta = state.filled.totalLength - state.lastResumeWriteBytes
+            let dueByTime = state.rangeSupported && !state.filled.isEmpty
+                && now.timeIntervalSince(state.lastResumeWriteAt) >= Self.resumeWriteInterval
+            if dueByTime || delta >= Self.resumeWriteBytes {
+                state.lastResumeWriteAt = now
+                state.lastResumeWriteBytes = state.filled.totalLength
+                shouldPersist = true
             }
-            onProgress = state.onProgress
             states[downloadId] = state
         }
 
-        if shouldReport, let onProgress {
-            onProgress(totalReceived, totalSize, activeConnections)
+        if ioFailure {
+            emitFinish(downloadId: downloadId, outcome: .failure(.fileSystemError("dl_err_file_system".localized)), cleanup: .keepAll)
+            return
+        }
+        if let onProgress {
+            onProgress(bytes, total, connections)
+        }
+        if shouldPersist {
+            persistResumeState(downloadId: downloadId, force: false)
         }
     }
 
-    fileprivate func handleSegmentCompletion(downloadId: String, index: Int, error: Error?) {
-        var action: SegmentAction = .none
-        var needsSplit = false
-        var relaunchAfterSupersede = false
+    fileprivate func handleCompletion(downloadId: String, offset: Int64, error: Error?) {
+        if let error {
+            let nsError = error as NSError
+            let isPauseCancel: Bool = locked {
+                guard let state = states[downloadId] else { return false }
+                return state.paused || state.userCancelled || state.finished
+            }
+            if isPauseCancel, nsError.code == NSURLErrorCancelled || nsError.domain == NSURLErrorDomain {
+                locked {
+                    if var state = states[downloadId] {
+                        state.fetching.removeValue(forKey: offset)
+                        states[downloadId] = state
+                    }
+                }
+                return
+            }
+            handleFailure(downloadId: downloadId, offset: offset, error: error, fatal: Self.isFatal(error))
+            return
+        }
+
+        var shouldCheck = false
+        var fatalError: DownloadError?
 
         locked {
-            guard var state = states[downloadId], !state.finished, index < state.segments.count else { return }
+            guard var state = states[downloadId], !state.finished else { return }
+            guard let part = state.fetching.removeValue(forKey: offset) else { return }
+
+            let elapsed = CFAbsoluteTimeGetCurrent() - part.startedAt
+            state.meter.add(bytes: part.received, start: part.startedAt, end: part.startedAt + max(elapsed, 0.001))
 
             if state.userCancelled {
-                action = .finish(.failure(.unknownError("download_cancelled".localized)), cleanup: .keepAll)
-                cleanupState(&state, cancelledRemainder: true)
                 states[downloadId] = state
                 return
             }
 
-            if state.segments[index].superseded {
-                state.segments[index].superseded = false
-                state.segments[index].activeTask = nil
-                states[downloadId] = state
-                relaunchAfterSupersede = true
-                return
-            }
-
-            let nsError = error as NSError?
-            if error != nil, nsError?.code == NSURLErrorCancelled {
-                state.segments[index].activeTask = nil
-                // Self-cancelled after reaching a shrunk (safe-zone) boundary:
-                // the segment is already complete, so treat it as finished.
-                let segmentLength = state.segments[index].end < 0
-                    ? state.segments[index].received
-                    : state.segments[index].end - state.segments[index].start + 1
-                if state.segments[index].received >= segmentLength {
-                    state.segments[index].finished = true
-                    state.segments[index].fileHandle = nil
-                    if state.segments.allSatisfy({ $0.finished }) {
-                        action = .finish(
-                            Self.finalOutcome(tempFileURL: state.tempFileURL, totalSize: state.totalSize, segments: state.segments),
-                            cleanup: .deleteResumeOnly
-                        )
-                        cleanupState(&state, cancelledRemainder: false)
-                    } else {
-                        needsSplit = true
-                    }
-                    states[downloadId] = state
-                    return
-                }
-                if let pending = state.segments[index].pendingFailure {
-                    state.segments[index].pendingFailure = nil
-                    states[downloadId] = state
-                    action = .retry(index: index, error: pending)
-                } else {
-                    states[downloadId] = state
-                    action = .retry(index: index, error: error!)
-                }
-                return
-            }
-
-            if let error {
-                state.segments[index].activeTask = nil
-                states[downloadId] = state
-                action = .retry(index: index, error: error)
-                return
-            }
-
-            let segment = state.segments[index]
-            let segmentLength = segment.end < 0 ? segment.received : segment.end - segment.start + 1
-            if segment.received == segmentLength {
-                state.segments[index].finished = true
-                state.segments[index].activeTask = nil
-                try? state.segments[index].fileHandle?.close()
-                state.segments[index].fileHandle = nil
-
-                if state.segments.allSatisfy({ $0.finished }) {
-                    action = .finish(
-                        Self.finalOutcome(tempFileURL: state.tempFileURL, totalSize: state.totalSize, segments: state.segments),
-                        cleanup: .deleteResumeOnly
-                    )
-                    cleanupState(&state, cancelledRemainder: false)
-                    states[downloadId] = state
-                } else {
-                    states[downloadId] = state
-                    needsSplit = true
-                }
-            } else {
-                states[downloadId] = state
-                action = .retry(
-                    index: index,
-                    error: NSError(
+            if state.rangeSupported, part.received != part.expectedLength {
+                let retries = state.retries[offset, default: 0] + 1
+                state.retries[offset] = retries
+                if retries > Self.maxSegmentRetries {
+                    fatalError = .networkError(NSError(
                         domain: "DownloadManager",
                         code: -5,
-                        userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (short read \(segment.received)/\(segmentLength))"]
-                    )
-                )
+                        userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (short read \(part.received)/\(part.expectedLength))"]
+                    ))
+                }
+                states[downloadId] = state
+                shouldCheck = true
+                return
             }
-        }
 
-        switch action {
-        case .none:
-            if relaunchAfterSupersede {
-                launchSegment(downloadId: downloadId, index: index)
+            if !state.rangeSupported {
+                state.streamEnded = true
             }
-            if needsSplit {
-                for splitIndex in splitLargestSegment(downloadId: downloadId) {
-                    launchSegment(downloadId: downloadId, index: splitIndex)
+
+            var wrote = true
+            if !part.buffer.isEmpty {
+                if let file = state.file, file.write(part.buffer, at: part.offset) {
+                    state.filled.insert(contentsOf: part.offset ..< part.offset + Int64(part.buffer.count))
+                } else {
+                    wrote = false
+                    if state.rangeSupported {
+                        let retries = state.retries[offset, default: 0] + 1
+                        state.retries[offset] = retries
+                        if retries > Self.maxSegmentRetries {
+                            fatalError = .fileSystemError("dl_err_file_system".localized)
+                        }
+                        shouldCheck = true
+                    } else {
+                        fatalError = .fileSystemError("dl_err_file_system".localized)
+                    }
                 }
             }
-        case .retry(let index, let error):
-            processSegmentFailure(downloadId: downloadId, index: index, error: error)
-        case .finish(let outcome, let cleanup):
-            emitFinish(downloadId: downloadId, outcome: outcome, cleanup: cleanup)
-        }
-    }
-
-    /// Safe-zone split (as in AB Download Manager): hand the back half of the
-    /// largest remaining segment to a fresh connection WITHOUT cancelling the
-    /// original one. The shrunk segment simply stops at its new boundary (its
-    /// stream overflow is discarded in handleSegmentData), so no buffered data
-    /// or TCP state is wasted.
-    private func splitLargestSegment(downloadId: String) -> [Int] {
-        var launchIndices: [Int] = []
-        locked {
-            guard var state = states[downloadId], !state.finished,
-                  !state.userCancelled, !state.paused, state.rangeSupported else { return }
-            let unfinishedCount = state.segments.filter { !$0.finished }.count
-            guard unfinishedCount > 0, unfinishedCount < state.maxConnections else { return }
-
-            var targetIndex: Int?
-            var largestRemaining: Int64 = 0
-            for index in state.segments.indices where !state.segments[index].finished {
-                let segment = state.segments[index]
-                let remaining = segment.end - (segment.start + segment.received) + 1
-                if remaining > largestRemaining {
-                    largestRemaining = remaining
-                    targetIndex = index
-                }
+            if state.rangeSupported, fatalError == nil, wrote {
+                state.retries.removeValue(forKey: offset)
             }
-            guard let target = targetIndex, largestRemaining >= DownloadConnectionSettings.dynamicSplitMinimum,
-                  largestRemaining >= 2 else { return }
-
-            let segment = state.segments[target]
-            let cursor = segment.start + segment.received
-            let splitPoint = cursor + largestRemaining / 2
-            guard splitPoint > cursor, splitPoint <= segment.end else { return }
-
-            guard let handle = try? FileHandle(forWritingTo: state.tempFileURL) else { return }
-            handle.seek(toFileOffset: UInt64(splitPoint))
-
-            var newSegment = Segment(index: state.segments.count, start: splitPoint, end: segment.end)
-            newSegment.fileHandle = handle
-            state.segments[target].end = splitPoint - 1
-            state.segments.append(newSegment)
             states[downloadId] = state
-            launchIndices = [newSegment.index]
-            NSLog("[SegmentedDownloader] \(downloadId) dynamic split segment \(target) at \(splitPoint), now \(state.segments.count) segments")
+            shouldCheck = true
         }
-        return launchIndices
-    }
 
-    private enum SegmentAction {
-        case none
-        case retry(index: Int, error: Error)
-        case finish(Outcome, cleanup: FinishCleanup)
-    }
-
-    private func processSegmentFailure(downloadId: String, index: Int, error: Error) {
-        var action: SegmentAction = .none
-
-        locked {
-            guard var state = states[downloadId], !state.finished, index < state.segments.count else { return }
-            state.segments[index].retries += 1
-            NSLog("[SegmentedDownloader] \(downloadId) segment \(index) failed (\(error.localizedDescription)), retry \(state.segments[index].retries)/\(Self.maxSegmentRetries)")
-
-            if state.segments[index].retries > Self.maxSegmentRetries {
-                action = .finish(.failure(Self.mapNetworkError(error)), cleanup: .keepAll)
-                cleanupState(&state, cancelledRemainder: true)
-                states[downloadId] = state
+        if let fatalError {
+            emitFinish(downloadId: downloadId, outcome: .failure(fatalError), cleanup: .keepAll)
+            return
+        }
+        if shouldCheck {
+            let attempt: Int = locked { states[downloadId]?.retries[offset] ?? 0 }
+            if attempt > 0 {
+                DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + min(Double(attempt) * 0.4, 2.0)) { [weak self] in
+                    self?.checkState(downloadId: downloadId)
+                }
             } else {
-                states[downloadId] = state
-                action = .retry(index: index, error: error)
+                checkState(downloadId: downloadId)
             }
         }
+    }
 
-        switch action {
-        case .none:
-            break
-        case .retry:
-            launchSegment(downloadId: downloadId, index: index)
-        case .finish(let outcome, let cleanup):
-            emitFinish(downloadId: downloadId, outcome: outcome, cleanup: cleanup)
+    private func handleFailure(downloadId: String, offset: Int64, error: Error, fatal: Bool) {
+        var outcome: Outcome?
+
+        locked {
+            guard var state = states[downloadId], !state.finished else { return }
+            state.fetching.removeValue(forKey: offset)
+
+            if state.paused || state.userCancelled {
+                states[downloadId] = state
+                return
+            }
+
+            let retries = state.retries[offset, default: 0] + 1
+            state.retries[offset] = retries
+            NSLog("[SegmentedDownloader] \(downloadId) part \(offset) failed (\(error.localizedDescription)), attempt \(retries)/\(Self.maxSegmentRetries + 1)")
+
+            if fatal || retries > Self.maxSegmentRetries {
+                outcome = .failure(Self.mapNetworkError(error))
+            }
+            states[downloadId] = state
+        }
+
+        if let outcome {
+            emitFinish(downloadId: downloadId, outcome: outcome, cleanup: .keepAll)
+        } else {
+            let attempt: Int = locked { states[downloadId]?.retries[offset] ?? 1 }
+            let delay = min(Double(attempt) * 0.4, 2.0)
+            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + delay) { [weak self] in
+                self?.checkState(downloadId: downloadId)
+            }
+        }
+    }
+
+    private func persistResumeState(downloadId: String, force: Bool) {
+        let payload: (URL, URL, Int64, [Range<Int64>])? = locked {
+            guard let state = states[downloadId], state.rangeSupported, state.totalSize > 0,
+                  (!state.userCancelled || force), (!state.finished || force) else { return nil }
+            return (state.tempFileURL, state.url, state.totalSize, state.filled.ranges)
+        }
+        guard let payload else { return }
+        Self.writeResumeState(tempFileURL: payload.0, url: payload.1, totalSize: payload.2, ranges: payload.3)
+    }
+
+    private func startStallWatchdog(downloadId: String) {
+        locked {
+            guard var state = states[downloadId], !state.finished, !state.paused else { return }
+            state.lastDataAt = Date()
+            if state.stallTimer != nil {
+                states[downloadId] = state
+                return
+            }
+            let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .utility))
+            timer.schedule(deadline: .now() + Self.stallCheckInterval, repeating: Self.stallCheckInterval)
+            timer.setEventHandler { [weak self] in
+                self?.checkStall(downloadId: downloadId)
+            }
+            state.stallTimer = timer
+            states[downloadId] = state
+            timer.resume()
+        }
+    }
+
+    private func checkStall(downloadId: String) {
+        var outcome: Outcome?
+        locked {
+            guard let state = states[downloadId], !state.finished, !state.userCancelled, !state.paused else { return }
+            guard Date().timeIntervalSince(state.lastDataAt) > Self.stallTimeout else { return }
+            NSLog("[SegmentedDownloader] \(downloadId) stall detected (> \(Self.stallTimeout)s without data)")
+            outcome = .failure(Self.mapNetworkError(NSError(
+                domain: NSURLErrorDomain,
+                code: NSURLErrorTimedOut,
+                userInfo: [NSLocalizedDescriptionKey: "dl_err_timeout".localized]
+            )))
+            states[downloadId] = state
+        }
+        if let outcome {
+            emitFinish(downloadId: downloadId, outcome: outcome, cleanup: .keepAll)
         }
     }
 
     private func emitFinish(downloadId: String, outcome: Outcome, cleanup: FinishCleanup) {
-        let captured: (onProgress: ProgressHandler, onFinish: FinishHandler, received: Int64, total: Int64, tempFileURL: URL)? = locked {
-            guard let state = states[downloadId] else { return nil }
+        let captured: (onProgress: ProgressHandler, onFinish: FinishHandler, received: Int64, total: Int64, tempFileURL: URL, session: URLSession?, file: ManagedFile?)? = locked {
+            guard var state = states[downloadId] else { return nil }
+            state.stallTimer?.cancel()
+            state.stallTimer = nil
             states.removeValue(forKey: downloadId)
-            let received = state.segments.reduce(0) { $0 + $1.received }
-            return (state.onProgress, state.onFinish, received, state.totalSize, state.tempFileURL)
+            return (state.onProgress, state.onFinish, state.filled.totalLength, state.totalSize, state.tempFileURL, state.session, state.file)
         }
         guard let captured else { return }
 
-        let ownsFiles = locked { states[downloadId] == nil }
-        if ownsFiles {
-            switch cleanup {
-            case .keepAll:
-                break
-            case .deleteResumeOnly:
-                try? FileManager.default.removeItem(at: Self.resumeFilePath(for: captured.tempFileURL))
-            }
+        captured.session?.invalidateAndCancel()
+        captured.file?.sync()
+        captured.file?.closeFile()
+
+        if case .deleteResumeOnly = cleanup {
+            try? FileManager.default.removeItem(at: Self.resumeFilePath(for: captured.tempFileURL))
         }
 
         let result: Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>
@@ -766,63 +925,15 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         }
     }
 
-    private func startStallWatchdog(downloadId: String) {
-        locked {
-            guard var state = states[downloadId], !state.finished else { return }
-            state.lastDataAt = Date()
-            if state.stallTimer != nil {
-                states[downloadId] = state
-                return
-            }
-            let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .utility))
-            timer.schedule(deadline: .now() + Self.stallCheckInterval,
-                           repeating: Self.stallCheckInterval)
-            timer.setEventHandler { [weak self] in
-                self?.checkStall(downloadId: downloadId)
-            }
-            state.stallTimer = timer
-            states[downloadId] = state
-            timer.resume()
+    private static func makePartSize(totalSize: Int64, rangeSupported: Bool, parallelParts: Int) -> Int64 {
+        guard rangeSupported else { return Int64.max }
+        if totalSize > 0 && totalSize <= 512 * 1024 {
+            return 16 * 1024
         }
-    }
-
-    private func checkStall(downloadId: String) {
-        var outcome: Outcome?
-        locked {
-            guard var state = states[downloadId], !state.finished, !state.userCancelled, !state.paused else { return }
-            guard Date().timeIntervalSince(state.lastDataAt) > Self.stallTimeout else { return }
-            NSLog("[SegmentedDownloader] \(downloadId) stall detected (> \(Self.stallTimeout)s without data), failing with resume points kept")
-            outcome = .failure(Self.mapNetworkError(NSError(
-                domain: NSURLErrorDomain,
-                code: NSURLErrorTimedOut,
-                userInfo: [NSLocalizedDescriptionKey: "dl_err_timeout".localized]
-            )))
-            cleanupState(&state, cancelledRemainder: true)
-            states[downloadId] = state
+        if totalSize > 0 && totalSize <= 8 * 1024 * 1024 {
+            return 128 * 1024
         }
-        if let outcome {
-            emitFinish(downloadId: downloadId, outcome: outcome, cleanup: .keepAll)
-        }
-    }
-
-    private func cleanupState(_ state: inout State, cancelledRemainder: Bool) {
-        state.finished = true
-        state.stallTimer?.cancel()
-        state.stallTimer = nil
-        for index in state.segments.indices {
-            if cancelledRemainder, !state.segments[index].finished {
-                state.segments[index].activeTask?.cancel()
-            }
-            try? state.segments[index].fileHandle?.close()
-            state.segments[index].fileHandle = nil
-            state.segments[index].activeTask = nil
-        }
-        if cancelledRemainder {
-            state.session?.invalidateAndCancel()
-        } else {
-            state.session?.finishTasksAndInvalidate()
-        }
-        state.session = nil
+        return 512 * 1024
     }
 
     private static func makeSessionConfiguration(maxConnections: Int, allowsSystemProxy: Bool) -> URLSessionConfiguration {
@@ -849,83 +960,18 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         return config
     }
 
-    private static func makeRequest(url: URL, start: Int64, end: Int64, rangeSupported: Bool) -> URLRequest {
+    private static func makeRequest(url: URL, offset: Int64, length: Int64, rangeSupported: Bool) -> URLRequest {
         var request = URLRequest(url: url)
         request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
         request.setValue("*/*", forHTTPHeaderField: "Accept")
         if rangeSupported {
-            let endValue = end < 0 ? "" : String(end)
-            request.setValue("bytes=\(start)-\(endValue)", forHTTPHeaderField: "Range")
+            let end = offset + length - 1
+            request.setValue("bytes=\(offset)-\(end)", forHTTPHeaderField: "Range")
         }
         return request
     }
 
-    private static func prepareSegments(tempFileURL: URL, totalSize: Int64, rangeSupported: Bool,
-                                        resumeSegments: [ResumeSegment]?, maxConnections: Int) -> [Segment]? {
-        let fileManager = FileManager.default
-        let isResume = rangeSupported && totalSize > 0 && resumeSegments != nil
-        if !isResume {
-            try? fileManager.removeItem(at: tempFileURL)
-            try? fileManager.removeItem(at: resumeFilePath(for: tempFileURL))
-            guard fileManager.createFile(atPath: tempFileURL.path, contents: nil, attributes: nil),
-                  let root = try? FileHandle(forWritingTo: tempFileURL) else {
-                return nil
-            }
-            if totalSize > 0 {
-                try? root.truncate(atOffset: UInt64(totalSize))
-            }
-            try? root.close()
-        }
-
-        var segments: [Segment] = []
-        if rangeSupported, totalSize > 0, let resumeSegments {
-            for (index, resume) in resumeSegments.enumerated() {
-                var segment = Segment(index: index, start: resume.start, end: resume.end)
-                segment.received = resume.received
-                let length = resume.end - resume.start + 1
-                if segment.received == length {
-                    segment.finished = true
-                }
-                guard let handle = try? FileHandle(forWritingTo: tempFileURL) else { return nil }
-                if segment.finished {
-                    try? handle.close()
-                } else {
-                    handle.seek(toFileOffset: UInt64(segment.start + segment.received))
-                    segment.fileHandle = handle
-                }
-                segments.append(segment)
-            }
-        } else if rangeSupported, totalSize > 0 {
-            let connectionCount = max(1, min(maxConnections, Int((totalSize + minSegmentSize - 1) / minSegmentSize)))
-            let base = totalSize / Int64(connectionCount)
-            let remainder = totalSize % Int64(connectionCount)
-            var offset: Int64 = 0
-            for index in 0..<connectionCount {
-                let length = base + (Int64(index) < remainder ? 1 : 0)
-                let start = offset
-                let end = offset + length - 1
-                offset = end + 1
-                var segment = Segment(index: index, start: start, end: end)
-                guard let handle = try? FileHandle(forWritingTo: tempFileURL) else { return nil }
-                handle.seek(toFileOffset: UInt64(start))
-                segment.fileHandle = handle
-                segments.append(segment)
-            }
-        } else {
-            var segment = Segment(index: 0, start: 0, end: totalSize > 0 ? totalSize - 1 : -1)
-            guard let handle = try? FileHandle(forWritingTo: tempFileURL) else { return nil }
-            if totalSize > 0 {
-                handle.seek(toFileOffset: 0)
-            } else {
-                handle.seekToEndOfFile()
-            }
-            segment.fileHandle = handle
-            segments.append(segment)
-        }
-        return segments
-    }
-
-    private static func finalOutcome(tempFileURL: URL, totalSize: Int64, segments: [Segment]) -> Outcome {
+    private static func finalOutcome(tempFileURL: URL, totalSize: Int64, received: Int64) -> Outcome {
         if totalSize > 0 {
             let attributes = try? FileManager.default.attributesOfItem(atPath: tempFileURL.path)
             let actual = (attributes?[.size] as? NSNumber)?.int64Value ?? 0
@@ -938,7 +984,6 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             }
             return .success(tempFileURL: tempFileURL, totalBytes: totalSize)
         }
-        let received = segments.reduce(0) { $0 + $1.received }
         guard received > 0 else {
             return .failure(.fileSystemError("dl_err_empty_data".localized))
         }
@@ -949,45 +994,75 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         URL(fileURLWithPath: tempFileURL.path + ".segresume")
     }
 
-    private static func loadResumeState(tempFileURL: URL, url: URL, probeTotalSize: Int64) -> [ResumeSegment]? {
-        guard probeTotalSize > 0 else { return nil }
-        guard let data = try? Data(contentsOf: resumeFilePath(for: tempFileURL)),
-              let state = try? JSONDecoder().decode(ResumeState.self, from: data) else {
-            return nil
-        }
-        guard state.version == 1,
-              let savedURL = URL(string: state.url),
-              savedURL.host == url.host, savedURL.path == url.path,
-              state.totalSize == probeTotalSize,
-              !state.segments.isEmpty else {
-            return nil
-        }
+    private static func loadResumeState(tempFileURL: URL, url: URL, totalSize: Int64) -> RangeSet<Int64>? {
+        guard totalSize > 0 else { return nil }
+        guard let data = try? Data(contentsOf: resumeFilePath(for: tempFileURL)) else { return nil }
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: tempFileURL.path),
-              (attributes[.size] as? NSNumber)?.int64Value == state.totalSize else {
+              (attributes[.size] as? NSNumber)?.int64Value == totalSize else {
             return nil
         }
-        for segment in state.segments {
-            let length = segment.end - segment.start + 1
-            guard segment.start >= 0, segment.end >= segment.start,
-                  segment.received >= 0, segment.received <= length else {
-                return nil
+
+        if let state = try? JSONDecoder().decode(ResumeStateV2.self, from: data), state.version == 2 {
+            guard let savedURL = URL(string: state.url), savedURL.host == url.host, savedURL.path == url.path,
+                  state.totalSize == totalSize, !state.ranges.isEmpty else { return nil }
+            var set = RangeSet<Int64>()
+            for pair in state.ranges where pair.count == 2 {
+                let start = pair[0]
+                let end = pair[1]
+                guard start >= 0, end > start, end <= totalSize else { return nil }
+                set.insert(contentsOf: start ..< end)
             }
+            return set.isEmpty ? nil : set
         }
-        let totalReceived = state.segments.reduce(0) { $0 + $1.received }
-        guard totalReceived <= state.totalSize else { return nil }
-        return state.segments
+
+        if let state = try? JSONDecoder().decode(ResumeStateV1.self, from: data), state.version == 1 {
+            guard let savedURL = URL(string: state.url), savedURL.host == url.host, savedURL.path == url.path,
+                  state.totalSize == totalSize, !state.segments.isEmpty else { return nil }
+            var set = RangeSet<Int64>()
+            for segment in state.segments {
+                guard segment.start >= 0, segment.end >= segment.start, segment.end <= totalSize,
+                      segment.received >= 0 else { return nil }
+                let length = segment.end - segment.start + 1
+                guard segment.received <= length else { return nil }
+                if segment.received > 0 {
+                    set.insert(contentsOf: segment.start ..< segment.start + segment.received)
+                }
+            }
+            return set.isEmpty ? nil : set
+        }
+
+        return nil
     }
 
-    private static func writeResumeState(tempFileURL: URL, url: URL, totalSize: Int64, segments: [Segment]) {
+    private static func writeResumeState(tempFileURL: URL, url: URL, totalSize: Int64, ranges: [Range<Int64>]) {
         guard totalSize > 0 else { return }
-        let state = ResumeState(
-            version: 1,
+        let state = ResumeStateV2(
+            version: 2,
             url: url.absoluteString,
             totalSize: totalSize,
-            segments: segments.map { ResumeSegment(start: $0.start, end: $0.end, received: $0.received) }
+            ranges: ranges.map { [$0.lowerBound, $0.upperBound] }
         )
         guard let data = try? JSONEncoder().encode(state) else { return }
         try? data.write(to: resumeFilePath(for: tempFileURL), options: .atomic)
+    }
+
+    private static func isFatal(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        if nsError.domain == "DownloadManager" {
+            return isFatalStatusCode(nsError.code)
+        }
+        guard nsError.domain == NSURLErrorDomain else { return false }
+        switch nsError.code {
+        case NSURLErrorBadURL, NSURLErrorUnsupportedURL, NSURLErrorUserAuthenticationRequired,
+             NSURLErrorNoPermissionsToReadFile, NSURLErrorDataLengthExceedsMaximum:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private static func isFatalStatusCode(_ code: Int) -> Bool {
+        code == 401 || code == 403 || code == 404 || code == 410
     }
 
     private static func mapNetworkError(_ error: Error) -> DownloadError {
@@ -1016,7 +1091,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
 
     private static func parseRangeStart(from contentRange: String) -> Int64? {
         guard let dashIndex = contentRange.firstIndex(of: "-") else { return nil }
-        let prefix = contentRange[contentRange.startIndex..<dashIndex]
+        let prefix = contentRange[contentRange.startIndex ..< dashIndex]
         guard let spaceIndex = prefix.lastIndex(of: " ") else { return nil }
         return Int64(prefix[prefix.index(after: spaceIndex)...].trimmingCharacters(in: .whitespaces))
     }
@@ -1032,28 +1107,28 @@ private final class DownloadHandler: NSObject, URLSessionDataDelegate, @unchecke
         super.init()
     }
 
-    private func segmentIndex(for task: URLSessionTask) -> Int? {
+    private func partOffset(for task: URLSessionTask) -> Int64? {
         guard let description = task.taskDescription else { return nil }
         guard let hashIndex = description.lastIndex(of: "#") else { return nil }
-        return Int(description[description.index(after: hashIndex)...])
+        return Int64(description[description.index(after: hashIndex)...])
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse, completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-        guard let owner, let index = segmentIndex(for: dataTask) else {
+        guard let owner, let offset = partOffset(for: dataTask) else {
             completionHandler(.cancel)
             return
         }
-        owner.handleSegmentResponse(downloadId: downloadId, index: index, response: response, completionHandler: completionHandler)
+        owner.handleResponse(downloadId: downloadId, offset: offset, response: response, completionHandler: completionHandler)
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        guard let owner, let index = segmentIndex(for: dataTask) else { return }
-        owner.handleSegmentData(downloadId: downloadId, index: index, data: data)
+        guard let owner, let offset = partOffset(for: dataTask) else { return }
+        owner.handleData(downloadId: downloadId, offset: offset, data: data)
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        guard let owner, let index = segmentIndex(for: task) else { return }
-        owner.handleSegmentCompletion(downloadId: downloadId, index: index, error: error)
+        guard let owner, let offset = partOffset(for: task) else { return }
+        owner.handleCompletion(downloadId: downloadId, offset: offset, error: error)
     }
 }
 
@@ -1092,12 +1167,10 @@ final class HeaderProbe: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         let continuation = self.continuation
         self.continuation = nil
         lock.unlock()
-        NSLog("[SegmentedDownloader] probe response status=\((response as? HTTPURLResponse)?.statusCode ?? -1) cl=\(response.expectedContentLength)")
         continuation?.resume(returning: response as? HTTPURLResponse)
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        NSLog("[SegmentedDownloader] probe completed with error=\(String(describing: error))")
         lock.lock()
         let continuation = self.continuation
         self.continuation = nil

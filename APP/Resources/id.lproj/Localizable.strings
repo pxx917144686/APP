@@ -328,8 +328,6 @@
 "versions_unavailable" = "Gagal memuat versi. Periksa koneksi Anda.";
 "versions_unavailable_retry" = "Gagal memuat riwayat versi. Coba lagi.";
 "preparing_install_link" = "Menyiapkan tautan pemasangan…";
-"widget_weather" = "Cuaca";
-"weather_sunny" = "Cerah";
 "lang_chinese_traditional" = "Mandarin (Tradisional, Taiwan)";
 
 "icon_err_unsupported" = "Perangkat ini tidak mendukung ikon alternatif.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Direktori kerja untuk dekripsi tidak dapat dibuat. Periksa apakah kontainer App Group dapat ditulisi";
 "dc_pending_hint" = "Hasil pemindaian: terenkripsi. Ketuk Dekripsi untuk memulai.";
 "dc_done_detail" = "%d binary didekripsi, %d gagal";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Aplikasi ini tidak memiliki entitlement App Group sehingga dekripsi tidak tersedia. Tandatangani dengan menyertakan application-groups.";
 "dc_err_not_decryptable" = "Tidak dapat mendekripsi: binary utama tidak lolos pemeriksaan FairPlay.";
 "dc_done_plain" = "Paket tidak terenkripsi; telah disalin";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Hanya izin yang dideklarasikan aplikasi asli tetapi tidak diberikan oleh profil saat ini yang dicantumkan; izin profil tambahan tidak dicantumkan.";
 "sign_audit_engine_note" = "Saat profil yang cocok diimpor, ekstensi ditandatangani secara independen dengan profil dan entitlements tersebut; target yang tidak cocok tetap menggunakan profil utama dan bisa gagal diinstal.";
 "sign_audit_warning" = "Audit profil menemukan %d celah; instalasi atau perilaku saat berjalan mungkin gagal.";
-"sign_history_title" = "Riwayat Penandatanganan";
+"sign_history_title" = "Catatan Penandatanganan";
 "sign_history_empty" = "Belum ada aplikasi yang ditandatangani";
 "sign_history_empty_hint" = "IPA yang ditandatangani disimpan di sini secara otomatis setelah proses penandatanganan berhasil.";
 "sign_history_open" = "Buka Pustaka";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Berjalan di latar belakang";
 "island_app_tap_to_open" = "Ketuk Dynamic Island untuk kembali";
 
+"island_status_downloading" = "Mengunduh";
+"island_status_paused" = "Dijeda";
+"island_status_waiting" = "Menunggu";
+
 "widget_quick_launch_name" = "Peluncuran Cepat";
 "widget_quick_launch_desc" = "Langsung ke unduhan, penandatanganan, dekripsi, dan pencarian";
 "widget_storage_desc" = "Ruang kosong dan penggunaan di perangkat ini";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS tidak membagikan UDID perangkat ke aplikasi. Pilih dari profil atau tempel manual.";
 
 "sign_device_invalid" = "Format UDID tidak valid. Gunakan 8 + 16 digit heksadesimal, mis. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Konfigurasi";
+"sign_step_history" = "Riwayat";
+"sign_step_prepare" = "Siapkan";
+"sign_step_sign" = "Tandatangan";
+
+"sign_preset_applied" = "Preset diterapkan: %@";
+"sign_preset_button" = "Preset";
+"sign_preset_current" = "Konfigurasi Saat Ini";
+"sign_preset_empty" = "Belum ada preset";
+"sign_preset_name" = "Nama Preset";
+"sign_preset_save" = "Simpan sebagai Preset";
+"sign_preset_saved" = "Preset Tersimpan";
+"sign_preset_saved_toast" = "Preset disimpan";
+"sign_preset_title" = "Preset Penandatanganan";
+
+"sign_cert_detail_cert_match" = "Kecocokan Sertifikat";
+"sign_cert_detail_country" = "Negara atau Wilayah";
+"sign_cert_detail_current_device" = "Perangkat Ini";
+"sign_cert_detail_devices_list" = "UDID Perangkat (%d)";
+"sign_cert_detail_match_no" = "Sertifikat tidak ada di profil";
+"sign_cert_detail_match_yes" = "Profil menyertakan sertifikat ini";
+"sign_cert_detail_org" = "Organisasi";
+"sign_cert_detail_org_unit" = "Unit Organisasi";
+"sign_cert_detail_profile_created" = "Dibuat";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Pengembangan";
+"sign_cert_detail_profile_type_unknown" = "Tidak Diketahui";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID Pengguna";
+
+"sign_center_cert_count" = "%d sertifikat";
+"sign_center_copy_appid" = "Salin App ID";
+"sign_center_copy_bundle" = "Salin Pola Bundle";
+"sign_center_copy_team" = "Salin Team ID";
+"sign_center_current" = "Saat Ini";
+"sign_center_delete_cert" = "Hapus Sertifikat";
+"sign_center_delete_profile" = "Hapus Profil";
+"sign_center_devices" = "%d perangkat";
+"sign_center_empty_cert" = "Tidak ada sertifikat";
+"sign_center_empty_profile" = "Tidak ada provisioning profile";
+"sign_center_entitlements" = "%d hak akses";
+"sign_center_export_cert" = "Ekspor .p12";
+"sign_center_export_profile" = "Ekspor .mobileprovision";
+"sign_center_filter_all" = "Semua";
+"sign_center_filter_expired" = "Kedaluwarsa";
+"sign_center_filter_expiring" = "Segera Berakhir";
+"sign_center_filter_unpaired" = "Tidak Dipasangkan";
+"sign_center_filter_valid" = "Valid";
+"sign_center_missing_cert" = "Tidak ada sertifikat yang cocok";
+"sign_center_missing_profile" = "Tidak ada profil yang cocok";
+"sign_center_never_used" = "Belum pernah digunakan";
+"sign_center_profile_count" = "%d profil";
+"sign_center_refresh" = "Muat Ulang";
+"sign_center_sign_count" = "Ditandatangani %d kali";
+"sign_center_sort_expiry" = "Berakhir";
+"sign_center_sort_name" = "Nama";
+"sign_center_sort_recent" = "Baru Ditambahkan";
+"sign_center_sort_usage" = "Penggunaan";
+"sign_center_title" = "Pusat Sertifikat";
 
 "update_asset_unavailable" = "Tidak dapat memperoleh URL unduhan. Periksa jaringan atau VPN lalu coba lagi.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Jeda";
+"widget_resume" = "Lanjutkan";
+"widget_retry" = "Coba Lagi";
+"sign_wizard_certificate" = "Ganti Sertifikat";
+"sign_cert_in_advanced" = "Pilih sertifikat di Pengaturan Lanjutan";

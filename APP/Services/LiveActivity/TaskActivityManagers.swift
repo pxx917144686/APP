@@ -59,9 +59,14 @@ final class DecryptActivityManager {
             entryCount: 0
         )
         do {
+            let content = ActivityContent(
+                state: state,
+                staleDate: Date().addingTimeInterval(600),
+                relevanceScore: IslandRelevance.score(status: "running", kind: IslandTaskKind.decrypt)
+            )
             let activity = try Activity.request(
                 attributes: attributes,
-                content: ActivityContent(state: state, staleDate: Date().addingTimeInterval(600)),
+                content: content,
                 pushType: nil
             )
             activities[key] = activity
@@ -104,7 +109,13 @@ final class DecryptActivityManager {
             status: "running"
         )
         Task { @MainActor in
-            await activity.update(ActivityContent(state: state, staleDate: Date().addingTimeInterval(600)))
+            await activity.update(
+                ActivityContent(
+                    state: state,
+                    staleDate: Date().addingTimeInterval(600),
+                    relevanceScore: IslandRelevance.score(status: "running", kind: IslandTaskKind.decrypt)
+                )
+            )
         }
     }
 
@@ -126,7 +137,19 @@ final class DecryptActivityManager {
             status: "done"
         )
         Task { @MainActor in
-            await activity.update(ActivityContent(state: state, staleDate: Date().addingTimeInterval(10)))
+            let content = ActivityContent(
+                state: state,
+                staleDate: Date().addingTimeInterval(10),
+                relevanceScore: IslandRelevance.score(status: "done", kind: IslandTaskKind.decrypt)
+            )
+            if #available(iOS 16.2, *) {
+                await activity.update(
+                    content,
+                    alertConfiguration: islandAlert(title: state.title, body: state.step)
+                )
+            } else {
+                await activity.update(content)
+            }
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             self.end(key: key)
         }
@@ -150,7 +173,19 @@ final class DecryptActivityManager {
             status: state.status
         )
         Task { @MainActor in
-            await activity.update(ActivityContent(state: state, staleDate: Date().addingTimeInterval(10)))
+            let content = ActivityContent(
+                state: state,
+                staleDate: Date().addingTimeInterval(10),
+                relevanceScore: IslandRelevance.score(status: state.status, kind: IslandTaskKind.decrypt)
+            )
+            if #available(iOS 16.2, *), !cancelled {
+                await activity.update(
+                    content,
+                    alertConfiguration: islandAlert(title: state.title, body: reason)
+                )
+            } else {
+                await activity.update(content)
+            }
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             self.end(key: key)
         }
@@ -239,9 +274,14 @@ final class InstallActivityManager {
             status: "running"
         )
         do {
+            let content = ActivityContent(
+                state: state,
+                staleDate: Date().addingTimeInterval(600),
+                relevanceScore: IslandRelevance.score(status: "running", kind: IslandTaskKind.install)
+            )
             let activity = try Activity.request(
                 attributes: attributes,
-                content: ActivityContent(state: state, staleDate: Date().addingTimeInterval(600)),
+                content: content,
                 pushType: nil
             )
             activities[key] = activity
@@ -280,7 +320,13 @@ final class InstallActivityManager {
             status: "running"
         )
         Task { @MainActor in
-            await activity.update(ActivityContent(state: state, staleDate: Date().addingTimeInterval(600)))
+            await activity.update(
+                ActivityContent(
+                    state: state,
+                    staleDate: Date().addingTimeInterval(600),
+                    relevanceScore: IslandRelevance.score(status: "running", kind: IslandTaskKind.install)
+                )
+            )
         }
     }
 
@@ -301,7 +347,19 @@ final class InstallActivityManager {
             status: "done"
         )
         Task { @MainActor in
-            await activity.update(ActivityContent(state: state, staleDate: Date().addingTimeInterval(10)))
+            let content = ActivityContent(
+                state: state,
+                staleDate: Date().addingTimeInterval(10),
+                relevanceScore: IslandRelevance.score(status: "done", kind: IslandTaskKind.install)
+            )
+            if #available(iOS 16.2, *) {
+                await activity.update(
+                    content,
+                    alertConfiguration: islandAlert(title: state.title, body: state.step)
+                )
+            } else {
+                await activity.update(content)
+            }
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             self.end(key: key)
         }
@@ -324,7 +382,19 @@ final class InstallActivityManager {
             status: "failed"
         )
         Task { @MainActor in
-            await activity.update(ActivityContent(state: state, staleDate: Date().addingTimeInterval(10)))
+            let content = ActivityContent(
+                state: state,
+                staleDate: Date().addingTimeInterval(10),
+                relevanceScore: IslandRelevance.score(status: "failed", kind: IslandTaskKind.install)
+            )
+            if #available(iOS 16.2, *) {
+                await activity.update(
+                    content,
+                    alertConfiguration: islandAlert(title: state.title, body: reason)
+                )
+            } else {
+                await activity.update(content)
+            }
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             self.end(key: key)
         }

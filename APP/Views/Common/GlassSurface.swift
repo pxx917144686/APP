@@ -322,21 +322,6 @@ final class GlassBackdropUIView: UIVisualEffectView {
     }
 }
 
-enum ThemeMaterial {
-    static func shapeStyle(_ style: GlassStyle?) -> AnyShapeStyle {
-        switch style {
-        case .frosted: return AnyShapeStyle(.regularMaterial)
-        case .glossy: return AnyShapeStyle(.thinMaterial)
-        case .water, .clear: return AnyShapeStyle(.ultraThinMaterial)
-        case nil: return AnyShapeStyle(.ultraThinMaterial)
-        }
-    }
-
-    static func blurStyle(_ style: GlassStyle?) -> UIBlurEffect.Style {
-        style?.skin(dark: false).material ?? .systemUltraThinMaterial
-    }
-}
-
 struct ThemedGlassCardModifier: ViewModifier {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme

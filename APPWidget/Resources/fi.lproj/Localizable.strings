@@ -2,6 +2,8 @@
 "tab_sign" = "Allekirjoita";
 "tab_decrypt" = "Pura salaus";
 "tab_search" = "Haku";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "Asetukset";
 "storage" = "Tallennustila";
 "widget_quick_launch_name" = "Pikakäynnistys";
 "widget_quick_launch_desc" = "Siirry suoraan latauksiin, allekirjoitukseen, salauksen purkuun ja hakuun";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "Vapaana";
 "widget_storage_used" = "Käytetty %d%%";
 "widget_entries_unit" = "kohdetta";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "Keskeytä";
+"widget_resume" = "Jatka";
+"widget_retry" = "Yritä uudelleen";

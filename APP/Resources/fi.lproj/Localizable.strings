@@ -328,8 +328,6 @@
 "versions_unavailable" = "Versioiden lataus epäonnistui. Tarkista yhteys.";
 "versions_unavailable_retry" = "Versiohistorian lataus epäonnistui. Yritä uudelleen.";
 "preparing_install_link" = "Valmistellaan asennuslinkkiä…";
-"widget_weather" = "Sää";
-"weather_sunny" = "Aurinkoista";
 "lang_chinese_traditional" = "Kiina (perinteinen, Taiwan)";
 
 "icon_err_unsupported" = "Laite ei tue vaihtoehtoisia kuvakkeita.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Salauksen purkuun tarvittavaa työhakemistoa ei voitu luoda. Tarkista, että App Group -säiliö on kirjoitettavissa";
 "dc_pending_hint" = "Skannattu: salattu. Aloita napauttamalla Pura salaus.";
 "dc_done_detail" = "%d binääritiedostoa purettu salauksesta, %d epäonnistui";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Sovelluksella ei ole App Group -entitlementia, joten salauksen purku ei ole käytettävissä. Allekirjoita sovellus niin, että application-groups on mukana.";
 "dc_err_not_decryptable" = "Salauksen purku ei onnistu: pääbinääritiedosto ei läpäissyt FairPlaya.";
 "dc_done_plain" = "Paketti ei ollut salattu; kopioitu puretuihin tiedostoihin";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Luettelossa ovat vain ne oikeudet, jotka alkuperäinen sovellus ilmoittaa mutta nykyinen profiili ei myönnä; profiilin ylimääräisiä oikeuksia ei luetteloida.";
 "sign_audit_engine_note" = "Kun vastaava profiili tuodaan, laajennus allekirjoitetaan erikseen kyseisellä profiililla ja sen entitlementeilla; vastaamattomat kohteet käyttävät yhä pääprofiilia, eikä niiden asennus välttämättä onnistu.";
 "sign_audit_warning" = "Provisioning-auditointi havaitsi %d puutetta; asennus tai toiminta käytön aikana voi epäonnistua.";
-"sign_history_title" = "Allekirjoitushistoria";
+"sign_history_title" = "Allekirjoitusten tiedot";
 "sign_history_empty" = "Ei vielä allekirjoitettuja sovelluksia";
 "sign_history_empty_hint" = "Allekirjoitetut IPA:t tallennetaan tänne automaattisesti onnistuneen allekirjoituksen jälkeen.";
 "sign_history_open" = "Avaa kirjasto";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Taustalla";
 "island_app_tap_to_open" = "Palaa napauttamalla Dynamic Islandia";
 
+"island_status_downloading" = "Ladataan";
+"island_status_paused" = "Keskeytetty";
+"island_status_waiting" = "Odotetaan";
+
 "widget_quick_launch_name" = "Pikakäynnistys";
 "widget_quick_launch_desc" = "Siirry suoraan latauksiin, allekirjoitukseen, salauksen purkuun ja hakuun";
 "widget_storage_desc" = "Vapaa tila ja käyttö tällä laitteella";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS ei luovuta laitteen UDID:tä sovelluksille. Valitse se profiilista tai liitä käsin.";
 
 "sign_device_invalid" = "Virheellinen UDID-muoto. Käytä 8 + 16 heksadesimaalimerkkiä, esim. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Määritä";
+"sign_step_history" = "Historia";
+"sign_step_prepare" = "Valmistele";
+"sign_step_sign" = "Allekirjoita";
+
+"sign_preset_applied" = "Esiasetus käytössä: %@";
+"sign_preset_button" = "Esiasetukset";
+"sign_preset_current" = "Nykyinen määritys";
+"sign_preset_empty" = "Ei vielä esiasetuksia";
+"sign_preset_name" = "Esiasetuksen nimi";
+"sign_preset_save" = "Tallenna esiasetuksena";
+"sign_preset_saved" = "Tallennetut esiasetukset";
+"sign_preset_saved_toast" = "Esiasetus tallennettu";
+"sign_preset_title" = "Allekirjoituksen esiasetukset";
+
+"sign_cert_detail_cert_match" = "Varmenteen vastaavuus";
+"sign_cert_detail_country" = "Maa tai alue";
+"sign_cert_detail_current_device" = "Tämä laite";
+"sign_cert_detail_devices_list" = "Laitteiden UDID (%d)";
+"sign_cert_detail_match_no" = "Varmenne ei ole profiilissa";
+"sign_cert_detail_match_yes" = "Profiili sisältää tämän varmenteen";
+"sign_cert_detail_org" = "Organisaatio";
+"sign_cert_detail_org_unit" = "Organisaatioyksikkö";
+"sign_cert_detail_profile_created" = "Luotu";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Kehitys";
+"sign_cert_detail_profile_type_unknown" = "Tuntematon";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "Käyttäjä-ID";
+
+"sign_center_cert_count" = "%d varmennetta";
+"sign_center_copy_appid" = "Kopioi App ID";
+"sign_center_copy_bundle" = "Kopioi Bundle-kaava";
+"sign_center_copy_team" = "Kopioi Team ID";
+"sign_center_current" = "Nykyinen";
+"sign_center_delete_cert" = "Poista varmenne";
+"sign_center_delete_profile" = "Poista profiili";
+"sign_center_devices" = "%d laitetta";
+"sign_center_empty_cert" = "Ei varmenteita";
+"sign_center_empty_profile" = "Ei provisionointiprofiileja";
+"sign_center_entitlements" = "%d oikeutta";
+"sign_center_export_cert" = "Vie .p12";
+"sign_center_export_profile" = "Vie .mobileprovision";
+"sign_center_filter_all" = "Kaikki";
+"sign_center_filter_expired" = "Vanhentuneet";
+"sign_center_filter_expiring" = "Vanhenee pian";
+"sign_center_filter_unpaired" = "Parittomat";
+"sign_center_filter_valid" = "Voimassa";
+"sign_center_missing_cert" = "Vastaavaa varmennetta ei löydy";
+"sign_center_missing_profile" = "Vastaavaa profiilia ei löydy";
+"sign_center_never_used" = "Ei koskaan käytetty";
+"sign_center_profile_count" = "%d profiilia";
+"sign_center_refresh" = "Lataa uudelleen";
+"sign_center_sign_count" = "Allekirjoitettu %d kertaa";
+"sign_center_sort_expiry" = "Vanhentuminen";
+"sign_center_sort_name" = "Nimi";
+"sign_center_sort_recent" = "Viimeksi lisätyt";
+"sign_center_sort_usage" = "Käyttökerrat";
+"sign_center_title" = "Varmennekeskus";
 
 "update_asset_unavailable" = "Latausosoitetta ei saatu. Tarkista verkko tai VPN ja yritä uudelleen.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Keskeytä";
+"widget_resume" = "Jatka";
+"widget_retry" = "Yritä uudelleen";
+"sign_wizard_certificate" = "Vaihda varmenne";
+"sign_cert_in_advanced" = "Valitse varmenne lisäasetuksissa";

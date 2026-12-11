@@ -1,4 +1,4 @@
-﻿"tab_settings" = "Settings";
+"tab_settings" = "Settings";
 "tab_downloads" = "Downloads";
 "tab_search" = "Search";
 
@@ -328,8 +328,6 @@
 "versions_unavailable" = "Unable to load versions. Check your network connection.";
 "versions_unavailable_retry" = "Unable to load version history. Please try again.";
 "preparing_install_link" = "Preparing install link…";
-"widget_weather" = "Weather";
-"weather_sunny" = "Sunny";
 "icon_err_unsupported" = "This device does not support alternate icons.";
 "icon_err_none_replaced" = "No icon files were replaced.";
 "icon_err_bundle_not_writable" = "The app bundle directory is not writable.";
@@ -523,6 +521,7 @@
 
 "dc_pending_hint" = "Scanned: encrypted. Tap Decrypt to start.";
 "dc_done_detail" = "%d binaries decrypted, %d failed";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "This app has no App Group entitlement, so decryption is unavailable. Sign it with application-groups included.";
 "dc_err_not_decryptable" = "Cannot decrypt: the main binary did not pass FairPlay.";
 "dc_done_plain" = "Package was not encrypted; copied to Decrypt";
@@ -821,6 +820,23 @@
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
 "sign_cert_detail_profile_type_wildcard" = "Wildcard App ID";
 "sign_cert_detail_profile_type_exact" = "Exact App ID";
+
+"sign_cert_detail_profile_type_development" = "Development";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_unknown" = "Unknown";
+"sign_cert_detail_cert_match" = "Certificate Match";
+"sign_cert_detail_match_yes" = "Profile includes this certificate";
+"sign_cert_detail_match_no" = "Certificate not in profile";
+
+"sign_cert_detail_country" = "Country / Region";
+"sign_cert_detail_org" = "Organization";
+"sign_cert_detail_org_unit" = "Organizational Unit";
+"sign_cert_detail_user_id" = "User ID";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_profile_created" = "Created";
+"sign_cert_detail_devices_list" = "Device UDIDs (%d)";
+"sign_cert_detail_current_device" = "This Device";
 "sign_cert_detail_profile_devices_enterprise" = "No device limit (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d devices";
 "sign_cert_detail_caption_appid" = "The Bundle ID this profile can sign. An exact App ID only signs that bundle; extensions need their own matching profiles.";
@@ -956,7 +972,7 @@
 "sign_audit_note" = "Only permissions declared by the original app but not granted by the current profile are listed; extra profile permissions are not listed.";
 "sign_audit_engine_note" = "When a matching profile is imported, the extension is signed independently with that profile and entitlements; unmatched targets still use the main profile and may fail to install.";
 "sign_audit_warning" = "Provisioning audit found %d gaps; installation or runtime behavior may fail.";
-"sign_history_title" = "Signing History";
+"sign_history_title" = "Signing Records";
 "sign_history_empty" = "No signed apps yet";
 "sign_history_empty_hint" = "Signed IPAs are saved here automatically after a successful signing run.";
 "sign_history_open" = "Open Library";
@@ -1247,6 +1263,9 @@
 "live_island_install" = "Installation";
 "live_island_app" = "App in background";
 "island_collected" = "Collected in Dynamic Island";
+"island_status_downloading" = "Downloading";
+"island_status_paused" = "Paused";
+"island_status_waiting" = "Waiting";
 "island_app_phase" = "Running in background";
 "island_app_tap_to_open" = "Tap the island to return";
 
@@ -1278,6 +1297,51 @@
 "sign_pane_plugins" = "Plugins";
 "sign_pane_actions" = "Actions";
 "sign_pane_history" = "History";
+
+"sign_step_prepare" = "Prepare";
+"sign_step_configure" = "Configure";
+"sign_step_sign" = "Sign";
+"sign_step_history" = "History";
+
+"sign_preset_title" = "Signing Presets";
+"sign_preset_button" = "Presets";
+"sign_preset_current" = "Current Configuration";
+"sign_preset_name" = "Preset Name";
+"sign_preset_save" = "Save as Preset";
+"sign_preset_saved" = "Saved Presets";
+"sign_preset_empty" = "No presets yet";
+"sign_preset_applied" = "Preset applied: %@";
+"sign_preset_saved_toast" = "Preset saved";
+
+"sign_center_title" = "Certificate Center";
+"sign_center_filter_all" = "All";
+"sign_center_filter_valid" = "Valid";
+"sign_center_filter_expiring" = "Expiring";
+"sign_center_filter_expired" = "Expired";
+"sign_center_filter_unpaired" = "Unpaired";
+"sign_center_current" = "Current";
+"sign_center_delete_cert" = "Delete Certificate";
+"sign_center_delete_profile" = "Delete Profile";
+"sign_center_copy_team" = "Copy Team ID";
+"sign_center_copy_appid" = "Copy App ID";
+"sign_center_copy_bundle" = "Copy Bundle Pattern";
+"sign_center_missing_profile" = "No matching profile";
+"sign_center_missing_cert" = "No matching certificate";
+"sign_center_profile_count" = "%d profiles";
+"sign_center_cert_count" = "%d certificates";
+"sign_center_devices" = "%d devices";
+"sign_center_entitlements" = "%d entitlements";
+"sign_center_empty_cert" = "No certificates";
+"sign_center_empty_profile" = "No provisioning profiles";
+"sign_center_sign_count" = "%d signs";
+"sign_center_never_used" = "Never used";
+"sign_center_refresh" = "Reload";
+"sign_center_export_cert" = "Export .p12";
+"sign_center_export_profile" = "Export .mobileprovision";
+"sign_center_sort_recent" = "Recently Added";
+"sign_center_sort_expiry" = "Expiry";
+"sign_center_sort_name" = "Name";
+"sign_center_sort_usage" = "Usage";
 
 "sign_customize_section" = "App Customization";
 "sign_customize_icon" = "Custom Icon";
@@ -1470,3 +1534,11 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "Pause";
+"widget_resume" = "Resume";
+"widget_retry" = "Retry";
+"sign_wizard_certificate" = "Change Certificate";
+"sign_cert_in_advanced" = "Choose the certificate in Advanced Settings";

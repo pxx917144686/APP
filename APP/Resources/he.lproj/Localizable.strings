@@ -328,8 +328,6 @@
 "versions_unavailable" = "לא ניתן לטעון גרסאות. בדוק את החיבור.";
 "versions_unavailable_retry" = "לא ניתן לטעון את היסטוריית הגרסאות. נסו שוב.";
 "preparing_install_link" = "מכין קישור התקנה…";
-"widget_weather" = "מזג אוויר";
-"weather_sunny" = "שמשי";
 "lang_chinese_traditional" = "סינית (מסורתית, טייוואן)";
 
 "icon_err_unsupported" = "המכשיר הזה אינו תומך בסמלים חלופיים.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "לא ניתן היה ליצור את תיקיית העבודה לפענוח. ודאו שמכולת App Group ניתנת לכתיבה";
 "dc_pending_hint" = "נסרק: מוצפן. הקש על פענוח כדי להתחיל.";
 "dc_done_detail" = "%d בינאריים פוענחו, %d נכשלו";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "לאפליקציה הזו אין הרשאת App Group, ולכן הפענוח אינו זמין. חתום עליה עם application-groups כלולים.";
 "dc_err_not_decryptable" = "לא ניתן לפענח: הבינארי הראשי לא עבר את FairPlay.";
 "dc_done_plain" = "החבילה לא הייתה מוצפנת; הועתקה לפענוח";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "מופיעות רק הרשאות שהוצהרו באפליקציה המקורית אך לא אושרו בפרופיל הנוכחי; הרשאות נוספות בפרופיל אינן מופיעות.";
 "sign_audit_engine_note" = "כאשר מיובא פרופיל תואם, ההרחבה נחתמת בנפרד עם אותו פרופיל והרשאות; יעדים ללא התאמה עדיין משתמשים בפרופיל הראשי ועלולים להיכשל בהתקנה.";
 "sign_audit_warning" = "ביקורת ההקצאה מצאה %d פערים; ההתקנה או התנהגות בזמן ריצה עלולים להיכשל.";
-"sign_history_title" = "היסטוריית חתימות";
+"sign_history_title" = "רשומות חתימה";
 "sign_history_empty" = "אין עדיין אפליקציות חתומות";
 "sign_history_empty_hint" = "IPA חתומים נשמרים כאן באופן אוטומטי לאחר חתימה מוצלחת.";
 "sign_history_open" = "פתח ספרייה";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "פועל ברקע";
 "island_app_tap_to_open" = "הקישו על ה-Dynamic Island כדי לחזור";
 
+"island_status_downloading" = "מוריד";
+"island_status_paused" = "מושהה";
+"island_status_waiting" = "ממתין";
+
 "widget_quick_launch_name" = "הפעלה מהירה";
 "widget_quick_launch_desc" = "מעבר ישיר להורדות, חתימה, פענוח וחיפוש";
 "widget_storage_desc" = "שטח פנוי ושימוש במכשיר זה";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS אינו חושף את ה-UDID של המכשיר לאפליקציות. בחר אותו מהפרופיל או הדבק ידנית.";
 
 "sign_device_invalid" = "פורמט UDID לא תקין. השתמש ב-8 + 16 תווים הקסדצימליים, למשל 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "הגדרה";
+"sign_step_history" = "היסטוריה";
+"sign_step_prepare" = "הכנה";
+"sign_step_sign" = "חתימה";
+
+"sign_preset_applied" = "הוחלה ההגדרה: %@";
+"sign_preset_button" = "הגדרות מוכנות";
+"sign_preset_current" = "תצורה נוכחית";
+"sign_preset_empty" = "אין עדיין הגדרות מוכנות";
+"sign_preset_name" = "שם ההגדרה";
+"sign_preset_save" = "שמירה כהגדרה מוכנה";
+"sign_preset_saved" = "הגדרות מוכנות שנשמרו";
+"sign_preset_saved_toast" = "ההגדרה נשמרה";
+"sign_preset_title" = "הגדרות חתימה מוכנות";
+
+"sign_cert_detail_cert_match" = "התאמת תעודה";
+"sign_cert_detail_country" = "מדינה או אזור";
+"sign_cert_detail_current_device" = "המכשיר הזה";
+"sign_cert_detail_devices_list" = "מזהי UDID של מכשירים (%d)";
+"sign_cert_detail_match_no" = "התעודה אינה בפרופיל";
+"sign_cert_detail_match_yes" = "הפרופיל כולל את התעודה הזו";
+"sign_cert_detail_org" = "ארגון";
+"sign_cert_detail_org_unit" = "יחידה ארגונית";
+"sign_cert_detail_profile_created" = "נוצר";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "פיתוח";
+"sign_cert_detail_profile_type_unknown" = "לא ידוע";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "מזהה משתמש";
+
+"sign_center_cert_count" = "%d תעודות";
+"sign_center_copy_appid" = "העתקת App ID";
+"sign_center_copy_bundle" = "העתקת תבנית Bundle";
+"sign_center_copy_team" = "העתקת Team ID";
+"sign_center_current" = "נוכחי";
+"sign_center_delete_cert" = "מחיקת התעודה";
+"sign_center_delete_profile" = "מחיקת הפרופיל";
+"sign_center_devices" = "%d מכשירים";
+"sign_center_empty_cert" = "אין תעודות";
+"sign_center_empty_profile" = "אין פרופילי הקצאה";
+"sign_center_entitlements" = "%d הרשאות";
+"sign_center_export_cert" = "ייצוא .p12";
+"sign_center_export_profile" = "ייצוא .mobileprovision";
+"sign_center_filter_all" = "הכל";
+"sign_center_filter_expired" = "פג תוקף";
+"sign_center_filter_expiring" = "פג תוקף בקרוב";
+"sign_center_filter_unpaired" = "לא מותאם";
+"sign_center_filter_valid" = "בתוקף";
+"sign_center_missing_cert" = "אין תעודה תואמת";
+"sign_center_missing_profile" = "אין פרופיל תואם";
+"sign_center_never_used" = "מעולם לא בשימוש";
+"sign_center_profile_count" = "%d פרופילים";
+"sign_center_refresh" = "טעינה מחדש";
+"sign_center_sign_count" = "%d חתימות";
+"sign_center_sort_expiry" = "תפוגה";
+"sign_center_sort_name" = "שם";
+"sign_center_sort_recent" = "נוספו לאחרונה";
+"sign_center_sort_usage" = "שימוש";
+"sign_center_title" = "מרכז התעודות";
 
 "update_asset_unavailable" = "לא ניתן לקבל את כתובת ההורדה. בדוק את הרשת או ה-VPN ונסה שוב.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "השהיה";
+"widget_resume" = "המשך";
+"widget_retry" = "ניסיון חוזר";
+"sign_wizard_certificate" = "החלפת תעודה";
+"sign_cert_in_advanced" = "בחר אישור בהגדרות מתקדמות";

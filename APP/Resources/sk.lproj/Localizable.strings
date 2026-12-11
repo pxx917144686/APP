@@ -328,8 +328,6 @@
 "versions_unavailable" = "Verzie sa nedajú načítať. Skontrolujte pripojenie.";
 "versions_unavailable_retry" = "Históriu verzií sa nedá načítať. Skúste znova.";
 "preparing_install_link" = "Príprava odkazu na inštaláciu…";
-"widget_weather" = "Počasie";
-"weather_sunny" = "Jasno";
 "lang_chinese_traditional" = "Čínština (tradičná, Taiwan)";
 
 "icon_err_unsupported" = "Toto zariadenie nepodporuje alternatívne ikony.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Pracovný adresár na dešifrovanie sa nepodarilo vytvoriť. Skontrolujte, či je kontajner App Group zapisovateľný";
 "dc_pending_hint" = "Naskenované: zašifrované. Ťuknutím na Dešifrovať spustíte.";
 "dc_done_detail" = "Dešifrovaných %d binárnych súborov, %d zlyhalo";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Táto aplikácia nemá entitlement App Group, takže dešifrovanie nie je k dispozícii. Podpíšte ju vrátane application-groups.";
 "dc_err_not_decryptable" = "Nemožno dešifrovať: hlavný binárny súbor neprešiel kontrolou FairPlay.";
 "dc_done_plain" = "Balík nebol zašifrovaný; skopírované do Dešifrované";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Sú uvedené iba oprávnenia deklarované pôvodnou aplikáciou, ale nepovolené aktuálnym profilom; ďalšie oprávnenia profilu nie sú uvedené.";
 "sign_audit_engine_note" = "Pri importe zodpovedajúceho profilu je rozšírenie podpísané nezávisle týmto profilom a jeho entitlements; nezhodné ciele stále používajú hlavný profil a inštalácia môže zlyhať.";
 "sign_audit_warning" = "Audit provisioningu zistil nedostatky (%d); inštalácia alebo správanie počas behu môžu zlyhať.";
-"sign_history_title" = "História podpisovania";
+"sign_history_title" = "Záznamy podpisu";
 "sign_history_empty" = "Zatiaľ žiadne podpísané aplikácie";
 "sign_history_empty_hint" = "Podpísané súbory IPA sa po úspešnom podpísaní automaticky ukladajú sem.";
 "sign_history_open" = "Otvoriť knižnicu";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Beží na pozadí";
 "island_app_tap_to_open" = "Klepnutím na Dynamic Island sa vrátite";
 
+"island_status_downloading" = "Sťahuje sa";
+"island_status_paused" = "Pozastavené";
+"island_status_waiting" = "Čakanie";
+
 "widget_quick_launch_name" = "Rýchle spustenie";
 "widget_quick_launch_desc" = "Rovno prejdite do sťahovania, podpisovania, dešifrovania a vyhľadávania";
 "widget_storage_desc" = "Voľné miesto a využitie na tomto zariadení";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS neposkytuje aplikáciám UDID zariadenia. Vyberte ho z profilu alebo vložte ručne.";
 
 "sign_device_invalid" = "Neplatný formát UDID. Použite 8 + 16 hexadecimálnych znakov, napr. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Nastavenie";
+"sign_step_history" = "História";
+"sign_step_prepare" = "Príprava";
+"sign_step_sign" = "Podpísať";
+
+"sign_preset_applied" = "Šablóna použitá: %@";
+"sign_preset_button" = "Šablóny";
+"sign_preset_current" = "Aktuálna konfigurácia";
+"sign_preset_empty" = "Zatiaľ žiadne šablóny";
+"sign_preset_name" = "Názov šablóny";
+"sign_preset_save" = "Uložiť ako šablónu";
+"sign_preset_saved" = "Uložené šablóny";
+"sign_preset_saved_toast" = "Šablóna uložená";
+"sign_preset_title" = "Podpisové šablóny";
+
+"sign_cert_detail_cert_match" = "Zhoda certifikátu";
+"sign_cert_detail_country" = "Krajina alebo región";
+"sign_cert_detail_current_device" = "Toto zariadenie";
+"sign_cert_detail_devices_list" = "UDID zariadení (%d)";
+"sign_cert_detail_match_no" = "Certifikát nie je v profile";
+"sign_cert_detail_match_yes" = "Profil obsahuje tento certifikát";
+"sign_cert_detail_org" = "Organizácia";
+"sign_cert_detail_org_unit" = "Organizačná jednotka";
+"sign_cert_detail_profile_created" = "Vytvorené";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Vývoj";
+"sign_cert_detail_profile_type_unknown" = "Neznáme";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID používateľa";
+
+"sign_center_cert_count" = "%d certifikátov";
+"sign_center_copy_appid" = "Kopírovať App ID";
+"sign_center_copy_bundle" = "Kopírovať vzor Bundle";
+"sign_center_copy_team" = "Kopírovať Team ID";
+"sign_center_current" = "Aktuálny";
+"sign_center_delete_cert" = "Odstrániť certifikát";
+"sign_center_delete_profile" = "Odstrániť profil";
+"sign_center_devices" = "%d zariadení";
+"sign_center_empty_cert" = "Žiadne certifikáty";
+"sign_center_empty_profile" = "Žiadne provisioning profily";
+"sign_center_entitlements" = "%d oprávnení";
+"sign_center_export_cert" = "Exportovať .p12";
+"sign_center_export_profile" = "Exportovať .mobileprovision";
+"sign_center_filter_all" = "Všetko";
+"sign_center_filter_expired" = "Vypršané";
+"sign_center_filter_expiring" = "Čoskoro vypršia";
+"sign_center_filter_unpaired" = "Nespárované";
+"sign_center_filter_valid" = "Platné";
+"sign_center_missing_cert" = "Žiadny zodpovedajúci certifikát";
+"sign_center_missing_profile" = "Žiadny zodpovedajúci profil";
+"sign_center_never_used" = "Nikdy nepoužité";
+"sign_center_profile_count" = "%d profilov";
+"sign_center_refresh" = "Obnoviť";
+"sign_center_sign_count" = "%d podpisov";
+"sign_center_sort_expiry" = "Vypršanie";
+"sign_center_sort_name" = "Meno";
+"sign_center_sort_recent" = "Nedávno pridané";
+"sign_center_sort_usage" = "Použitie";
+"sign_center_title" = "Centrum certifikátov";
 
 "update_asset_unavailable" = "Adresu na stiahnutie sa nepodarilo získať. Skontrolujte sieť alebo VPN a skúste to znova.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Pozastaviť";
+"widget_resume" = "Pokračovať";
+"widget_retry" = "Opakovať";
+"sign_wizard_certificate" = "Zmeniť certifikát";
+"sign_cert_in_advanced" = "Vyberte certifikát v rozšírených nastaveniach";

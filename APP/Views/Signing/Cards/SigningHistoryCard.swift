@@ -4,71 +4,64 @@ struct SigningHistoryCard: SwiftUI.View {
     @EnvironmentObject private var themeManager: ThemeManager
     let records: [SigningHistoryRecord]
     let accent: Color
-    let colorScheme: ColorScheme
-    let onOpen: () -> Void
+    var onSelect: (SigningHistoryRecord) -> Void = { _ in }
+    var onInstall: (SigningHistoryRecord) -> Void = { _ in }
+    var onShare: (SigningHistoryRecord) -> Void = { _ in }
+    var onDelete: (SigningHistoryRecord) -> Void = { _ in }
+    var onToggleHidden: (SigningHistoryRecord) -> Void = { _ in }
 
     var body: some SwiftUI.View {
-        SigningSectionCard(
-            title: "sign_history_title".localized,
-            icon: "clock.arrow.circlepath",
-            count: records.count,
-            accent: accent,
-            action: onOpen
-        ) {
-            if records.isEmpty {
-                SigningEmptyRow(
-                    icon: "clock",
-                    title: "sign_history_empty".localized,
-                    hint: "sign_history_empty_hint".localized,
-                    actionTitle: "sign_history_open".localized,
-                    accent: accent,
-                    colorScheme: colorScheme,
-                    action: onOpen
-                )
-            } else {
-                VStack(spacing: 6) {
-                    ForEach(records.prefix(3)) { record in
-                        Button(action: onOpen) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "app.fill")
-                                    .font(.system(size: 11, weight: .semibold))
-                                    .foregroundStyle(accent)
-                                    .frame(width: 26, height: 26)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                            .fill(accent.opacity(0.10))
-                                    )
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(record.displayName)
-                                        .font(.app(size: 10.5, weight: .semibold))
-                                        .lineLimit(1)
-                                    Text(record.bundleId.isEmpty ? record.outputName : record.bundleId)
-                                        .font(.system(size: 8, design: .monospaced))
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(1)
-                                        .truncationMode(.middle)
-                                }
-                                Spacer(minLength: 4)
-                                Text(record.date.formatted(date: .abbreviated, time: .shortened))
-                                    .font(.system(size: 8, design: .monospaced))
-                                    .foregroundStyle(.tertiary)
-                            }
-                            .padding(7)
-                            .background(
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .fill(themeManager.subtleFill(0.03))
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    if records.count > 3 {
-                        Button(action: onOpen) {
-                            Text("sign_history_view_all".localized)
-                                .font(.app(size: 9.5, weight: .semibold))
-                                .foregroundStyle(accent)
-                        }
-                        .buttonStyle(.plain)
-                    }
+        content
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
+                    .fill(themeManager.surfacePrimary)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
+                    .strokeBorder(themeManager.subtleFill(0.06), lineWidth: 0.5)
+            )
+    }
+
+    @ViewBuilder
+    private var content: some SwiftUI.View {
+        if records.isEmpty {
+            HStack(spacing: 10) {
+                Image(systemName: "clock")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(accent.opacity(0.85))
+                    .frame(width: 36, height: 36)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(accent.opacity(0.10))
+                    )
+                Text("sign_history_empty".localized)
+                    .font(.app(size: 12, weight: .medium))
+                    .foregroundStyle(themeManager.textPrimary)
+                Spacer(minLength: 4)
+            }
+            .padding(10)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(themeManager.subtleFill(0.03))
+            )
+        } else {
+            VStack(spacing: 8) {
+                ForEach(records) { record in
+                    SigningHistoryRow(options: SigningHistoryRowOptions(
+                        record: record,
+                        isAvailable: true,
+                        hasRetainedSource: false,
+                        accentColor: accent,
+                        isMultiSelecting: false,
+                        isSelected: false,
+                        onSelect: { onSelect(record) },
+                        onToggleSelection: {},
+                        onToggleHidden: { onToggleHidden(record) },
+                        onDelete: { onDelete(record) },
+                        onInstall: { onInstall(record) },
+                        onShare: { onShare(record) }
+                    ))
                 }
             }
         }

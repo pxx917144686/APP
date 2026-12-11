@@ -294,12 +294,12 @@ struct TestMain {
             
             allPass = await runOne(name: "fallback", port: 18998, expectedMD5: expected, mode: .plain) && allPass
             
-            allPass = await runOne(name: "cancel", port: 18997, expectedMD5: expected, mode: .cancel) && allPass
+            allPass = await runOne(name: "cancel", port: 18993, expectedMD5: expected, mode: .cancel) && allPass
             
             allPass = await runOne(name: "pause", port: 18996, expectedMD5: expected, mode: .pauseResume) && allPass
             
-            allPass = await runOne(name: "cancelresume", port: 18997, expectedMD5: expected, mode: .cancel) && allPass
-            allPass = await runOne(name: "cancelresume", port: 18997, expectedMD5: expected, mode: .expectResume, clean: false) && allPass
+            allPass = await runOne(name: "cancelresume", port: 18993, expectedMD5: expected, mode: .cancel) && allPass
+            allPass = await runOne(name: "cancelresume", port: 18993, expectedMD5: expected, mode: .expectResume, clean: false) && allPass
             print(allPass ? "ALL TESTS PASSED" : "TESTS FAILED")
             exit(allPass ? 0 : 1)
         }

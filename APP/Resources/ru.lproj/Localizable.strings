@@ -328,8 +328,6 @@
 "versions_unavailable" = "Не удалось загрузить версии. Проверьте соединение.";
 "versions_unavailable_retry" = "Не удалось загрузить историю версий. Повторите попытку.";
 "preparing_install_link" = "Подготовка ссылки для установки…";
-"widget_weather" = "Погода";
-"weather_sunny" = "Солнечно";
 "lang_chinese_traditional" = "Китайский (традиционный, Тайвань)";
 
 "icon_err_unsupported" = "Это устройство не поддерживает альтернативные значки.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Не удалось создать рабочий каталог для расшифровки. Проверьте, что контейнер App Group доступен для записи";
 "dc_pending_hint" = "Результат сканирования: зашифровано. Нажмите «Расшифровать», чтобы начать.";
 "dc_done_detail" = "Расшифровано бинарных файлов: %d, не удалось: %d";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "У этого приложения нет entitlement App Group, поэтому расшифрование недоступно. Подпишите его с включённым application-groups.";
 "dc_err_not_decryptable" = "Не удалось расшифровать: основной бинарный файл не прошёл проверку FairPlay.";
 "dc_done_plain" = "Пакет не был зашифрован; скопировано в «Расшифровано»";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Перечисляются только разрешения, заявленные исходным приложением, но не выданные текущим профилем; дополнительные разрешения профиля не перечисляются.";
 "sign_audit_engine_note" = "При импорте совпадающего профиля расширение подписывается независимо этим профилем и его entitlements; непокрытые цели по-прежнему используют основной профиль, и установка может завершиться ошибкой.";
 "sign_audit_warning" = "Аудит профилей подготовки обнаружил %d пробелов; установка или работа приложения могут нарушиться.";
-"sign_history_title" = "История подписаний";
+"sign_history_title" = "Записи подписи";
 "sign_history_empty" = "Подписанных приложений пока нет";
 "sign_history_empty_hint" = "Подписанные IPA автоматически сохраняются здесь после успешного подписания.";
 "sign_history_open" = "Открыть библиотеку";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Работает в фоне";
 "island_app_tap_to_open" = "Коснитесь Dynamic Island, чтобы вернуться";
 
+"island_status_downloading" = "Загрузка";
+"island_status_paused" = "Приостановлено";
+"island_status_waiting" = "Ожидание";
+
 "widget_quick_launch_name" = "Быстрый запуск";
 "widget_quick_launch_desc" = "Сразу переходите к загрузкам, подписанию, расшифровке и поиску";
 "widget_storage_desc" = "Свободное место и использование на этом устройстве";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS не передаёт UDID устройства приложениям. Выберите его из профиля или вставьте вручную.";
 
 "sign_device_invalid" = "Неверный формат UDID. Нужно 8 + 16 шестнадцатеричных знаков, например 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Настройка";
+"sign_step_history" = "История";
+"sign_step_prepare" = "Подготовка";
+"sign_step_sign" = "Подписать";
+
+"sign_preset_applied" = "Пресет применён: %@";
+"sign_preset_button" = "Пресеты";
+"sign_preset_current" = "Текущая конфигурация";
+"sign_preset_empty" = "Пресетов пока нет";
+"sign_preset_name" = "Название пресета";
+"sign_preset_save" = "Сохранить как пресет";
+"sign_preset_saved" = "Сохранённые пресеты";
+"sign_preset_saved_toast" = "Пресет сохранён";
+"sign_preset_title" = "Пресеты подписи";
+
+"sign_cert_detail_cert_match" = "Совпадение сертификата";
+"sign_cert_detail_country" = "Страна или регион";
+"sign_cert_detail_current_device" = "Это устройство";
+"sign_cert_detail_devices_list" = "UDID устройств (%d)";
+"sign_cert_detail_match_no" = "Сертификат отсутствует в профиле";
+"sign_cert_detail_match_yes" = "Профиль содержит этот сертификат";
+"sign_cert_detail_org" = "Организация";
+"sign_cert_detail_org_unit" = "Организационное подразделение";
+"sign_cert_detail_profile_created" = "Создан";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Разработка";
+"sign_cert_detail_profile_type_unknown" = "Неизвестно";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID пользователя";
+
+"sign_center_cert_count" = "%d сертификатов";
+"sign_center_copy_appid" = "Копировать App ID";
+"sign_center_copy_bundle" = "Копировать шаблон Bundle";
+"sign_center_copy_team" = "Копировать Team ID";
+"sign_center_current" = "Текущий";
+"sign_center_delete_cert" = "Удалить сертификат";
+"sign_center_delete_profile" = "Удалить профиль";
+"sign_center_devices" = "%d устройств";
+"sign_center_empty_cert" = "Нет сертификатов";
+"sign_center_empty_profile" = "Нет профилей подготовки";
+"sign_center_entitlements" = "%d разрешений";
+"sign_center_export_cert" = "Экспорт .p12";
+"sign_center_export_profile" = "Экспорт .mobileprovision";
+"sign_center_filter_all" = "Все";
+"sign_center_filter_expired" = "Истёкшие";
+"sign_center_filter_expiring" = "Скоро истекают";
+"sign_center_filter_unpaired" = "Несопряжённые";
+"sign_center_filter_valid" = "Действительные";
+"sign_center_missing_cert" = "Нет подходящего сертификата";
+"sign_center_missing_profile" = "Нет подходящего профиля";
+"sign_center_never_used" = "Не использовался";
+"sign_center_profile_count" = "%d профилей";
+"sign_center_refresh" = "Перезагрузить";
+"sign_center_sign_count" = "%d подписей";
+"sign_center_sort_expiry" = "Истечение";
+"sign_center_sort_name" = "Имя";
+"sign_center_sort_recent" = "Недавно добавленные";
+"sign_center_sort_usage" = "Использование";
+"sign_center_title" = "Центр сертификатов";
 
 "update_asset_unavailable" = "Не удалось получить ссылку для скачивания. Проверьте сеть или VPN и повторите попытку.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Пауза";
+"widget_resume" = "Продолжить";
+"widget_retry" = "Повторить";
+"sign_wizard_certificate" = "Сменить сертификат";
+"sign_cert_in_advanced" = "Выберите сертификат в дополнительных настройках";

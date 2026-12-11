@@ -1678,7 +1678,7 @@ final class PrefetchService: PrefetchContainerObserver {
         return results
     }
 
-    func startSinglePrefetch(_ container: PrefetchContainer) {        guard !inFlight.contains(container.key) else { return }
+    func startSinglePrefetch(_ container: PrefetchContainer) {       guard !inFlight.contains(container.key) else { return }
         inFlight.insert(container.key)
         container.loadState = .eligible
         container.loadState = .started
@@ -1915,6 +1915,7 @@ final class PrefetchService: PrefetchContainerObserver {
     private func scheduleExpiration(for container: PrefetchContainer) {
         DispatchQueue.main.asyncAfter(deadline: .now() + PrefetchParams.containerLifetime) { [weak self] in
             guard let self else { return }
+            guard self.allPrefetches[container.key] === container else { return }
             container.stale()
             self.documentManager.onWillBeDestroyed(container)
         }

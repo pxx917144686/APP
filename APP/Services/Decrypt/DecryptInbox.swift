@@ -187,12 +187,40 @@ final class DecryptInboxStore: ObservableObject {
     private init() {
         try? fileManager.createDirectory(at: inboxURL, withIntermediateDirectories: true)
         reload()
+        reconcileIfNeeded()
         if ProcessInfo.processInfo.arguments.contains("--fp-selftest") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
                 guard let self, let job = self.jobs.first(where: { $0.state == .ready }) else { return }
                 self.start(job)
             }
         }
+    }
+
+    private var didReconcile = false
+
+    private func reconcileIfNeeded() {
+        guard !didReconcile else { return }
+        didReconcile = true
+        let directory = outputURL
+        Task.detached(priority: .utility) {
+            _ = DecryptReuse.reconcile(in: directory)
+        }
+    }
+
+    private func context(for metadata: IPAMetadata) -> DecryptContext {
+        let account = AppStore.this.selectedAccount
+        return DecryptContext(
+            bundleIdentifier: metadata.bundleIdentifier,
+            appName: metadata.appName,
+            shortVersion: metadata.version,
+            versionId: nil,
+            accountKey: DecryptArtifactIndex.accountKey(
+                email: account?.email ?? "",
+                dsid: account?.directoryServicesIdentifier ?? ""
+            ),
+            accountLabel: DecryptArtifactIndex.accountLabel(email: account?.email ?? ""),
+            isTestFlight: false
+        )
     }
 
     func reload() {
@@ -219,7 +247,7 @@ final class DecryptInboxStore: ObservableObject {
                 metadata: metadata,
                 createdAt: values?.creationDate ?? Date.distantPast
             )
-            if let existing = existingOutput(for: url) {
+            if let existing = existingOutput(for: url, metadata: metadata) {
                 job.state = .completed
                 job.outputURL = existing
             }
@@ -298,7 +326,7 @@ final class DecryptInboxStore: ObservableObject {
         }
 
         let job = DecryptJob(url: destination, size: size, metadata: metadata)
-        if let existing = existingOutput(for: destination) {
+        if let existing = existingOutput(for: destination, metadata: metadata) {
             job.state = .completed
             job.outputURL = existing
         }
@@ -394,6 +422,7 @@ final class DecryptInboxStore: ObservableObject {
             let record = await DecryptService.decryptFull(
                 ipaPath: job.url.path,
                 cancelToken: token,
+                context: context(for: job.metadata),
                 onEvent: { event in
                     job.log.consume(event)
                     if case .phase(let phase) = event {
@@ -469,7 +498,11 @@ final class DecryptInboxStore: ObservableObject {
         jobs.sort { $0.createdAt > $1.createdAt }
     }
 
-    private func existingOutput(for source: URL) -> URL? {
+    private func existingOutput(for source: URL, metadata: IPAMetadata) -> URL? {
+        let identity = DecryptIdentityResolver.resolve(ipaURL: source, context: context(for: metadata))
+        if let match = DecryptReuse.existingOutput(for: identity, in: outputURL) {
+            return match.url
+        }
         let stem = source.deletingPathExtension().lastPathComponent
         for suffix in ["-decrypted.ipa", "-PARTIAL.ipa"] {
             let candidate = outputURL.appendingPathComponent(stem + suffix)

@@ -2,6 +2,8 @@
 "tab_sign" = "Підписання";
 "tab_decrypt" = "Розшифрувати";
 "tab_search" = "Пошук";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "Налаштування";
 "storage" = "Сховище";
 "widget_quick_launch_name" = "Швидкий запуск";
 "widget_quick_launch_desc" = "Одразу переходьте до завантажень, підписання, розшифрування та пошуку";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "Вільно";
 "widget_storage_used" = "Використано %d%%";
 "widget_entries_unit" = "елементів";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "Пауза";
+"widget_resume" = "Продовжити";
+"widget_retry" = "Повторити";

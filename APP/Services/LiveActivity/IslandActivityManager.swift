@@ -67,7 +67,8 @@ final class IslandActivityManager {
         status: String = "running",
         curve: IslandCurveSnapshot? = nil,
         progressBarStart: Date? = nil,
-        progressBarEnd: Date? = nil
+        progressBarEnd: Date? = nil,
+        iconFile: String? = nil
     ) {
         guard isAuthorized else {
             if !loggedDisabled {
@@ -93,7 +94,8 @@ final class IslandActivityManager {
                 status: status,
                 curve: curve,
                 progressBarStart: progressBarStart,
-                progressBarEnd: progressBarEnd
+                progressBarEnd: progressBarEnd,
+                iconFile: iconFile
             )
             return
         }
@@ -109,7 +111,8 @@ final class IslandActivityManager {
             staleDate: nil,
             curve: curve,
             progressBarStart: progressBarStart,
-            progressBarEnd: progressBarEnd
+            progressBarEnd: progressBarEnd,
+            iconFile: iconFile
         )
 
         do {
@@ -143,7 +146,8 @@ final class IslandActivityManager {
         status: String = "running",
         curve: IslandCurveSnapshot? = nil,
         progressBarStart: Date? = nil,
-        progressBarEnd: Date? = nil
+        progressBarEnd: Date? = nil,
+        iconFile: String? = nil
     ) {
         guard let activity = resolve(key) else { return }
 
@@ -176,7 +180,8 @@ final class IslandActivityManager {
             staleDate: nil,
             curve: effectiveCurve,
             progressBarStart: effectiveBarStart,
-            progressBarEnd: effectiveBarEnd
+            progressBarEnd: effectiveBarEnd,
+            iconFile: iconFile ?? activity.content.state.iconFile
         )
         TaskSnapshotStore.upsert(
             key: key,
@@ -208,7 +213,8 @@ final class IslandActivityManager {
             remaining: "",
             status: "done",
             staleDate: nil,
-            curve: activity.content.state.curve
+            curve: activity.content.state.curve,
+            iconFile: activity.content.state.iconFile
         )
         lastStatus[key] = "done"
         lastPercent[key] = 100
@@ -241,7 +247,8 @@ final class IslandActivityManager {
             remaining: "",
             status: cancelled ? "cancelled" : "failed",
             staleDate: nil,
-            curve: activity.content.state.curve
+            curve: activity.content.state.curve,
+            iconFile: activity.content.state.iconFile
         )
         lastStatus[key] = state.status
         lastPhase[key] = state.phase

@@ -208,7 +208,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
         }
         return colorScheme == .dark
             ? (Color.white.opacity(0.075), Color.white.opacity(0.04))
-            : (Color.white.opacity(0.80), Color.white.opacity(0.62))
+            : (Color.white.opacity(0.46), Color.white.opacity(0.30))
     }
 
     private var staticFill: LinearGradient {

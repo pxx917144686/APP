@@ -2,6 +2,8 @@
 "tab_sign" = "Signieren";
 "tab_decrypt" = "Entschlüsseln";
 "tab_search" = "Suchen";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "Einstellungen";
 "storage" = "Speicher";
 "widget_quick_launch_name" = "Schnellstart";
 "widget_quick_launch_desc" = "Mit einem Tipp zu Herunterladungen, Signieren, Entschlüsseln und Suche";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "Verfügbar";
 "widget_storage_used" = "Belegt %d%%";
 "widget_entries_unit" = "Einträge";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "Pause";
+"widget_resume" = "Fortsetzen";
+"widget_retry" = "Erneut versuchen";

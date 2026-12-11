@@ -8,6 +8,5 @@ struct APPWidgetBundle: WidgetBundle {
         DecryptActivityWidget()
         InstallActivityWidget()
         QuickLaunchWidget()
-        StorageWidget()
     }
 }

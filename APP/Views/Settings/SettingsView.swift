@@ -43,6 +43,7 @@ struct SettingsView: View {
     @State private var showUpdateSheet = false
     @State private var showSystemFontPicker = false
     @State private var cachedIcons: [AltIcon] = []
+    @StateObject private var scrollTracker = ScrollVelocityTracker()
     @Namespace private var themeSelectionNS
 
     private var allIcons: [AltIcon] {
@@ -77,12 +78,20 @@ struct SettingsView: View {
                     .padding(.horizontal, 18)
                     .padding(.top, 10)
                     .padding(.bottom, 28)
+                    .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "settingsScroll"))
                 }
                 .scrollIndicators(.hidden)
                 .scrollBounceBehavior(.basedOnSize)
+                .modifier(ScrollOffsetObserver(tracker: scrollTracker))
+                .coordinateSpace(name: "settingsScroll")
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    GlassNavigationHeader(title: "")
+                        .glassTopBackground()
+                }
                 .modifier(HideTopScrollEdgeEffect())
                 .background(Color.clear)
             }
+            .modifier(FastScrollEnvironment(tracker: scrollTracker))
             .animation(.easeInOut(duration: 0.32), value: themeManager.activePresetID)
             .animation(.easeInOut(duration: 0.28), value: themeManager.glassStyle)
             .navigationBarTitleDisplayMode(.inline)
@@ -93,7 +102,7 @@ struct SettingsView: View {
                     cachedIcons = AppIconView.getAllIconsFromFolder()
                 }
             }
-            .onChange(of: selectedColorHex) { newValue in
+            .onChange(of: selectedColorHex) { _, newValue in
                 if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
                     for window in windowScene.windows {
                         window.tintColor = UIColor(Color(hex: newValue))
@@ -261,15 +270,6 @@ struct SettingsView: View {
     private func countryName(_ code: String) -> String {
         let locale = LanguageManager.shared.locale
         return locale.localizedString(forRegionCode: code) ?? code.uppercased()
-    }
-}
-
-struct SettingsView_Previews: PreviewProvider {
-    static var previews: some View {
-        SettingsView()
-            .environmentObject(ThemeManager.shared)
-            .environmentObject(AppStore.this)
-            .environmentObject(TabBarStyleManager.shared)
     }
 }
 
@@ -512,7 +512,7 @@ extension SettingsView {
 
                         Slider(value: $soundVolume, in: 0...1)
                             .tint(themeManager.accentColor)
-                            .onChange(of: soundVolume) { newValue in
+                            .onChange(of: soundVolume) { _, newValue in
                                 SoundEffects.setVolume(newValue)
                             }
 
@@ -828,8 +828,8 @@ extension SettingsView {
         }
         .padding(3)
         .background {
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(themeManager.fillTertiary.opacity(0.75))
+            Color.clear
+                .liquidGlassSurface(cornerRadius: 13, live: true, interactive: false, showsRim: false)
         }
     }
 
@@ -837,7 +837,6 @@ extension SettingsView {
         switch theme {
         case .light: return "sun.max.fill"
         case .dark: return "moon.fill"
-        case .system: return "circle.lefthalf.filled"
         }
     }
 
@@ -1489,7 +1488,7 @@ struct SettingsRowPressStyle: ButtonStyle {
             }
             .scaleEffect(scales && configuration.isPressed ? 0.988 : 1)
             .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
-            .onChange(of: configuration.isPressed) { pressed in
+            .onChange(of: configuration.isPressed) { _, pressed in
                 if pressed, let sound {
                     SoundEffects.play(sound)
                 }

@@ -328,8 +328,6 @@
 "versions_unavailable" = "No s'han pogut carregar les versions. Comprova la connexió.";
 "versions_unavailable_retry" = "No s'ha pogut carregar l'historial. Torna-ho a provar.";
 "preparing_install_link" = "S'està preparant l'enllaç d'instal·lació…";
-"widget_weather" = "Temps";
-"weather_sunny" = "Assolellat";
 "lang_chinese_traditional" = "Xinès (tradicional, Taiwan)";
 
 "icon_err_unsupported" = "Aquest dispositiu no admet icones alternatives.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "No s'ha pogut crear el directori de treball per al desxifratge. Comproveu que el contenidor de l'App Group es pugui escriure";
 "dc_pending_hint" = "Escanejat: xifrat. Toca Desxifra per començar.";
 "dc_done_detail" = "%d binaris desxifrats, %d han fallat";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Aquesta app no té l'entitlement d'App Group, per tant el desxifrat no està disponible. Signa-la amb application-groups inclòs.";
 "dc_err_not_decryptable" = "No es pot desxifrar: el binari principal no ha passat FairPlay.";
 "dc_done_plain" = "El paquet no estava xifrat; s'ha copiat a Desxifra";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Només es llisten els permisos declarats per l'app original però no concedits pel perfil actual; els permisos addicionals del perfil no es llisten.";
 "sign_audit_engine_note" = "Quan s'importa un perfil coincident, l'extensió es signa de manera independent amb aquest perfil i els seus entitlements; els destins sense coincidència continuen usant el perfil principal i poden no instal·lar-se.";
 "sign_audit_warning" = "L'auditoria de provisionament ha trobat %d buits; la instal·lació o el funcionament en execució poden fallar.";
-"sign_history_title" = "Historial de firmes";
+"sign_history_title" = "Registres de signatura";
 "sign_history_empty" = "Encara no hi ha apps signades";
 "sign_history_empty_hint" = "Els IPA signats es guarden aquí automàticament després d'una firma correcta.";
 "sign_history_open" = "Obre la biblioteca";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Executant-se en segon pla";
 "island_app_tap_to_open" = "Toca la Dynamic Island per tornar";
 
+"island_status_downloading" = "S'està baixant";
+"island_status_paused" = "En pausa";
+"island_status_waiting" = "En espera";
+
 "widget_quick_launch_name" = "Inici ràpid";
 "widget_quick_launch_desc" = "Accedeix directament a baixades, signatura, desxifrat i cerca";
 "widget_storage_desc" = "Espai lliure i ús en aquest dispositiu";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS no exposa l'UDID del dispositiu a les apps. Tria'l del perfil o enganxa'l manualment.";
 
 "sign_device_invalid" = "Format d'UDID incorrecte. Fes servir 8 + 16 dígits hexadecimals, p. ex. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Configura";
+"sign_step_history" = "Historial";
+"sign_step_prepare" = "Prepara";
+"sign_step_sign" = "Signa";
+
+"sign_preset_applied" = "Plantilla aplicada: %@";
+"sign_preset_button" = "Plantilles";
+"sign_preset_current" = "Configuració actual";
+"sign_preset_empty" = "Encara no hi ha plantilles";
+"sign_preset_name" = "Nom de la plantilla";
+"sign_preset_save" = "Desa com a plantilla";
+"sign_preset_saved" = "Plantilles desades";
+"sign_preset_saved_toast" = "Plantilla desada";
+"sign_preset_title" = "Plantilles de signatura";
+
+"sign_cert_detail_cert_match" = "Coincidència del certificat";
+"sign_cert_detail_country" = "País o regió";
+"sign_cert_detail_current_device" = "Aquest dispositiu";
+"sign_cert_detail_devices_list" = "UDID dels dispositius (%d)";
+"sign_cert_detail_match_no" = "El certificat no és al perfil";
+"sign_cert_detail_match_yes" = "El perfil inclou aquest certificat";
+"sign_cert_detail_org" = "Organització";
+"sign_cert_detail_org_unit" = "Unitat organitzativa";
+"sign_cert_detail_profile_created" = "Data de creació";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Desenvolupament";
+"sign_cert_detail_profile_type_unknown" = "Desconegut";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID d'usuari";
+
+"sign_center_cert_count" = "%d certificats";
+"sign_center_copy_appid" = "Copia l'App ID";
+"sign_center_copy_bundle" = "Copia el patró de Bundle";
+"sign_center_copy_team" = "Copia el Team ID";
+"sign_center_current" = "Actual";
+"sign_center_delete_cert" = "Suprimeix el certificat";
+"sign_center_delete_profile" = "Suprimeix el perfil";
+"sign_center_devices" = "%d dispositius";
+"sign_center_empty_cert" = "Cap certificat";
+"sign_center_empty_profile" = "Cap perfil de provisionament";
+"sign_center_entitlements" = "%d autoritzacions";
+"sign_center_export_cert" = "Exporta .p12";
+"sign_center_export_profile" = "Exporta .mobileprovision";
+"sign_center_filter_all" = "Tot";
+"sign_center_filter_expired" = "Vençuts";
+"sign_center_filter_expiring" = "Per vèncer";
+"sign_center_filter_unpaired" = "Sense aparellar";
+"sign_center_filter_valid" = "Vàlids";
+"sign_center_missing_cert" = "Cap certificat coincident";
+"sign_center_missing_profile" = "Cap perfil coincident";
+"sign_center_never_used" = "Mai utilitzat";
+"sign_center_profile_count" = "%d perfils";
+"sign_center_refresh" = "Recarrega";
+"sign_center_sign_count" = "%d signatures";
+"sign_center_sort_expiry" = "Caducitat";
+"sign_center_sort_name" = "Nom";
+"sign_center_sort_recent" = "Afegits recentment";
+"sign_center_sort_usage" = "Ús";
+"sign_center_title" = "Centre de certificats";
 
 "update_asset_unavailable" = "No s'ha pogut obtenir l'URL de descàrrega. Comprova la xarxa o la VPN i torna-ho a provar.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Pausa";
+"widget_resume" = "Reprèn";
+"widget_retry" = "Reintenta";
+"sign_wizard_certificate" = "Canvia el certificat";
+"sign_cert_in_advanced" = "Tria el certificat a Configuració avançada";

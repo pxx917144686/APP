@@ -1,10 +1,12 @@
 import SwiftUI
+import UIKit
 
 struct SigningResultCard: SwiftUI.View {
     let output: URL
     let onShare: () -> Void
     let onInstall: () -> Void
     @EnvironmentObject private var themeManager: ThemeManager
+    @State private var icon: UIImage?
 
     private var info: SigningIPAInfo? {
         try? SigningIPAInfo.read(url: output)
@@ -17,13 +19,31 @@ struct SigningResultCard: SwiftUI.View {
     var body: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 7) {
-                TelegramRadialProgress(
-                    progress: 1,
-                    outcome: .completed,
-                    tint: .green,
-                    size: 26,
-                    lineWidth: 2.2
-                )
+                ZStack(alignment: .bottomTrailing) {
+                    Group {
+                        if let icon {
+                            Image(uiImage: icon)
+                                .resizable()
+                                .scaledToFill()
+                        } else {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(themeManager.fillTertiary)
+                                .overlay(
+                                    Image(systemName: "app.fill")
+                                        .font(.system(size: 14, weight: .semibold))
+                                        .foregroundStyle(themeManager.textSecondary)
+                                )
+                        }
+                    }
+                    .frame(width: 34, height: 34)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(.green)
+                        .background(Circle().fill(themeManager.surfacePrimary))
+                        .offset(x: 3, y: 3)
+                }
                 Text("sign_result_title".localized)
                     .font(.app(size: 13, weight: .bold))
                 Spacer()
@@ -75,15 +95,28 @@ struct SigningResultCard: SwiftUI.View {
                 Spacer()
             }
         }
-        .padding(12)
+        .padding(13)
         .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
                 .fill(themeManager.surfacePrimary)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
                 .strokeBorder(isSelf ? Color.red.opacity(0.25) : themeManager.subtleFill(0.06), lineWidth: 0.5)
         )
+        .revealOnAppear()
+        .onAppear(perform: loadIcon)
+        .onChange(of: output) { _, _ in loadIcon() }
+    }
+
+    private func loadIcon() {
+        if let cached = SigningHistoryIconStore.shared.cachedImage(for: output) {
+            icon = cached
+            return
+        }
+        SigningHistoryIconStore.shared.image(for: output) { image in
+            icon = image
+        }
     }
 
     private func chip(_ title: String, _ value: String, color: Color) -> some SwiftUI.View {

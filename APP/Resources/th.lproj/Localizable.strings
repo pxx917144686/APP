@@ -328,8 +328,6 @@
 "versions_unavailable" = "โหลดเวอร์ชันไม่สำเร็จ ตรวจสอบการเชื่อมต่อ";
 "versions_unavailable_retry" = "โหลดประวัติเวอร์ชันไม่สำเร็จ โปรดลองอีกครั้ง";
 "preparing_install_link" = "กำลังเตรียมลิงก์ติดตั้ง…";
-"widget_weather" = "อากาศ";
-"weather_sunny" = "แดดจัด";
 "lang_chinese_traditional" = "จีนตัวเต็ม (ไต้หวัน)";
 
 "icon_err_unsupported" = "อุปกรณ์นี้ไม่รองรับไอคอนสำรอง";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "ไม่สามารถสร้างไดเรกทอรีทำงานสำหรับถอดรหัสได้ โปรดตรวจสอบว่าคอนเทนเนอร์ของ App Group เขียนได้";
 "dc_pending_hint" = "สแกนแล้ว: เข้ารหัส แตะถอดรหัสเพื่อเริ่ม";
 "dc_done_detail" = "ถอดรหัสไบนารีแล้ว %d รายการ ล้มเหลว %d รายการ";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "แอปนี้ไม่มีสิทธิ์ App Group จึงถอดรหัสไม่ได้ กรุณาลงนามโดยรวม application-groups ไว้ด้วย";
 "dc_err_not_decryptable" = "ถอดรหัสไม่ได้: ไบนารีหลักไม่ผ่านการตรวจสอบ FairPlay";
 "dc_done_plain" = "แพ็กเกจนี้ไม่ได้ถูกเข้ารหัส จึงคัดลอกให้แล้ว";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "แสดงเฉพาะสิทธิ์ที่แอปต้นฉบับประกาศแต่โปรไฟล์ปัจจุบันไม่ได้ให้ ส่วนสิทธิ์เพิ่มเติมของโปรไฟล์จะไม่แสดง";
 "sign_audit_engine_note" = "เมื่อนำเข้าโปรไฟล์ที่ตรงกัน Extension จะถูกลงนามแยกด้วยโปรไฟล์และ entitlements นั้น ส่วนเป้าหมายที่ไม่ตรงยังใช้โปรไฟล์หลักและอาจติดตั้งไม่สำเร็จ";
 "sign_audit_warning" = "การตรวจสอบโปรไฟล์พบช่องว่าง %d รายการ การติดตั้งหรือการทำงานขณะรันอาจล้มเหลว";
-"sign_history_title" = "ประวัติการลงนาม";
+"sign_history_title" = "บันทึกการเซ็น";
 "sign_history_empty" = "ยังไม่มีแอปที่ลงนามแล้ว";
 "sign_history_empty_hint" = "IPA ที่ลงนามแล้วจะถูกบันทึกที่นี่โดยอัตโนมัติเมื่อลงนามสำเร็จ";
 "sign_history_open" = "เปิดคลัง";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "ทำงานอยู่ในพื้นหลัง";
 "island_app_tap_to_open" = "แตะ Dynamic Island เพื่อกลับแอป";
 
+"island_status_downloading" = "กำลังดาวน์โหลด";
+"island_status_paused" = "หยุดชั่วคราว";
+"island_status_waiting" = "กำลังรอ";
+
 "widget_quick_launch_name" = "เปิดด่วน";
 "widget_quick_launch_desc" = "เข้าสู่ดาวน์โหลด ลงนาม ถอดรหัส และค้นหาได้ทันที";
 "widget_storage_desc" = "พื้นที่ว่างและการใช้งานของอุปกรณ์นี้";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS ไม่เปิดเผย UDID ของอุปกรณ์ให้แอป เลือกจากโปรไฟล์หรือวางด้วยตนเอง";
 
 "sign_device_invalid" = "รูปแบบ UDID ไม่ถูกต้อง ใช้เลขฐานสิบหก 8 + 16 หลัก เช่น 00008110-001A2B3C4D5E6F70";
+
+"sign_step_configure" = "ตั้งค่า";
+"sign_step_history" = "ประวัติ";
+"sign_step_prepare" = "เตรียม";
+"sign_step_sign" = "ลงนาม";
+
+"sign_preset_applied" = "ใช้พรีเซ็ตแล้ว: %@";
+"sign_preset_button" = "พรีเซ็ต";
+"sign_preset_current" = "การตั้งค่าปัจจุบัน";
+"sign_preset_empty" = "ยังไม่มีพรีเซ็ต";
+"sign_preset_name" = "ชื่อพรีเซ็ต";
+"sign_preset_save" = "บันทึกเป็นพรีเซ็ต";
+"sign_preset_saved" = "พรีเซ็ตที่บันทึกไว้";
+"sign_preset_saved_toast" = "บันทึกพรีเซ็ตแล้ว";
+"sign_preset_title" = "พรีเซ็ตการลงนาม";
+
+"sign_cert_detail_cert_match" = "ความตรงกันของใบรับรอง";
+"sign_cert_detail_country" = "ประเทศหรือภูมิภาค";
+"sign_cert_detail_current_device" = "อุปกรณ์นี้";
+"sign_cert_detail_devices_list" = "UDID อุปกรณ์ (%d)";
+"sign_cert_detail_match_no" = "ไม่มีใบรับรองนี้ในโปรไฟล์";
+"sign_cert_detail_match_yes" = "โปรไฟล์รวมใบรับรองนี้";
+"sign_cert_detail_org" = "องค์กร";
+"sign_cert_detail_org_unit" = "หน่วยงานองค์กร";
+"sign_cert_detail_profile_created" = "สร้างเมื่อ";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "พัฒนา";
+"sign_cert_detail_profile_type_unknown" = "ไม่ทราบ";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID ผู้ใช้";
+
+"sign_center_cert_count" = "ใบรับรอง %d ใบ";
+"sign_center_copy_appid" = "คัดลอก App ID";
+"sign_center_copy_bundle" = "คัดลอกรูปแบบ Bundle";
+"sign_center_copy_team" = "คัดลอก Team ID";
+"sign_center_current" = "ปัจจุบัน";
+"sign_center_delete_cert" = "ลบใบรับรอง";
+"sign_center_delete_profile" = "ลบโปรไฟล์";
+"sign_center_devices" = "อุปกรณ์ %d เครื่อง";
+"sign_center_empty_cert" = "ไม่มีใบรับรอง";
+"sign_center_empty_profile" = "ไม่มีโปรไฟล์การจัดเตรียม";
+"sign_center_entitlements" = "สิทธิ์ %d รายการ";
+"sign_center_export_cert" = "ส่งออก .p12";
+"sign_center_export_profile" = "ส่งออก .mobileprovision";
+"sign_center_filter_all" = "ทั้งหมด";
+"sign_center_filter_expired" = "หมดอายุ";
+"sign_center_filter_expiring" = "ใกล้หมดอายุ";
+"sign_center_filter_unpaired" = "ยังไม่จับคู่";
+"sign_center_filter_valid" = "ใช้ได้";
+"sign_center_missing_cert" = "ไม่มีใบรับรองที่ตรงกัน";
+"sign_center_missing_profile" = "ไม่มีโปรไฟล์ที่ตรงกัน";
+"sign_center_never_used" = "ยังไม่เคยใช้";
+"sign_center_profile_count" = "โปรไฟล์ %d รายการ";
+"sign_center_refresh" = "โหลดใหม่";
+"sign_center_sign_count" = "ลงนาม %d ครั้ง";
+"sign_center_sort_expiry" = "วันหมดอายุ";
+"sign_center_sort_name" = "ชื่อ";
+"sign_center_sort_recent" = "เพิ่มล่าสุด";
+"sign_center_sort_usage" = "จำนวนครั้งที่ใช้";
+"sign_center_title" = "ศูนย์ใบรับรอง";
 
 "update_asset_unavailable" = "ไม่สามารถรับ URL ดาวน์โหลดได้ ตรวจสอบเครือข่ายหรือ VPN แล้วลองอีกครั้ง";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "หยุดชั่วคราว";
+"widget_resume" = "ดำเนินต่อ";
+"widget_retry" = "ลองใหม่";
+"sign_wizard_certificate" = "เปลี่ยนใบรับรอง";
+"sign_cert_in_advanced" = "เลือกใบรับรองในการตั้งค่าขั้นสูง";

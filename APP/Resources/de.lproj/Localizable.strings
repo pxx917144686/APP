@@ -328,8 +328,6 @@
 "versions_unavailable" = "Versionen konnten nicht geladen werden. Prüfe deine Verbindung.";
 "versions_unavailable_retry" = "Versionsverlauf konnte nicht geladen werden. Bitte erneut versuchen.";
 "preparing_install_link" = "Installationslink wird vorbereitet…";
-"widget_weather" = "Wetter";
-"weather_sunny" = "Sonnig";
 "lang_chinese_traditional" = "Chinesisch (traditionell, Taiwan)";
 
 "icon_err_unsupported" = "Dieses Gerät unterstützt keine alternativen Symbole.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Das Arbeitsverzeichnis für die Entschlüsselung konnte nicht angelegt werden. Prüfen Sie, ob der App Group-Container beschreibbar ist";
 "dc_pending_hint" = "Gescannt: verschlüsselt. Tippen Sie auf „Entschlüsseln“, um zu starten.";
 "dc_done_detail" = "%d Binaries entschlüsselt, %d fehlgeschlagen";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Diese App hat kein App Group-Entitlement, daher ist die Entschlüsselung nicht verfügbar. Signieren Sie sie mit application-groups.";
 "dc_err_not_decryptable" = "Entschlüsselung nicht möglich: Das Haupt-Binary hat FairPlay nicht bestanden.";
 "dc_done_plain" = "Paket war nicht verschlüsselt; zu „Entschlüsseln“ kopiert";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Es werden nur Berechtigungen aufgelistet, die die Original-App deklariert, aber nicht vom aktuellen Profil gewährt werden; zusätzliche Profil-Berechtigungen werden nicht aufgelistet.";
 "sign_audit_engine_note" = "Wird ein passendes Profil importiert, wird die Erweiterung unabhängig mit diesem Profil und dessen Entitlements signiert; nicht passende Ziele verwenden weiterhin das Hauptprofil und lassen sich eventuell nicht installieren.";
 "sign_audit_warning" = "Das Provisioning-Audit hat %d Lücken gefunden; Installation oder Laufzeitverhalten können fehlschlagen.";
-"sign_history_title" = "Signaturverlauf";
+"sign_history_title" = "Signaturaufzeichnungen";
 "sign_history_empty" = "Noch keine signierten Apps";
 "sign_history_empty_hint" = "Signierte IPAs werden hier automatisch nach einem erfolgreichen Signiervorgang gespeichert.";
 "sign_history_open" = "Bibliothek öffnen";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Läuft im Hintergrund";
 "island_app_tap_to_open" = "Dynamic Island antippen, um zurückzukehren";
 
+"island_status_downloading" = "Wird geladen";
+"island_status_paused" = "Pausiert";
+"island_status_waiting" = "Wartet";
+
 "widget_quick_launch_name" = "Schnellstart";
 "widget_quick_launch_desc" = "Mit einem Tipp zu Herunterladungen, Signieren, Entschlüsseln und Suche";
 "widget_storage_desc" = "Freier Speicher und Belegung auf diesem Gerät";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS gibt die Geräte-UDID nicht an Apps weiter. Wähle sie aus dem Profil oder füge sie manuell ein.";
 
 "sign_device_invalid" = "Ungültiges UDID-Format. 8 + 16 Hex-Zeichen, z. B. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Konfigurieren";
+"sign_step_history" = "Verlauf";
+"sign_step_prepare" = "Vorbereiten";
+"sign_step_sign" = "Signieren";
+
+"sign_preset_applied" = "Vorlage angewendet: %@";
+"sign_preset_button" = "Vorlagen";
+"sign_preset_current" = "Aktuelle Konfiguration";
+"sign_preset_empty" = "Noch keine Vorlagen";
+"sign_preset_name" = "Vorlagenname";
+"sign_preset_save" = "Als Vorlage sichern";
+"sign_preset_saved" = "Gespeicherte Vorlagen";
+"sign_preset_saved_toast" = "Vorlage gesichert";
+"sign_preset_title" = "Signatur-Vorlagen";
+
+"sign_cert_detail_cert_match" = "Zertifikat-Abgleich";
+"sign_cert_detail_country" = "Land oder Region";
+"sign_cert_detail_current_device" = "Dieses Gerät";
+"sign_cert_detail_devices_list" = "Geräte-UDIDs (%d)";
+"sign_cert_detail_match_no" = "Zertifikat nicht im Profil";
+"sign_cert_detail_match_yes" = "Profil enthält dieses Zertifikat";
+"sign_cert_detail_org" = "Organisation";
+"sign_cert_detail_org_unit" = "Organisationseinheit";
+"sign_cert_detail_profile_created" = "Erstellt";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Entwicklung";
+"sign_cert_detail_profile_type_unknown" = "Unbekannt";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "Benutzer-ID";
+
+"sign_center_cert_count" = "%d Zertifikate";
+"sign_center_copy_appid" = "App ID kopieren";
+"sign_center_copy_bundle" = "Bundle-Muster kopieren";
+"sign_center_copy_team" = "Team ID kopieren";
+"sign_center_current" = "Aktuell";
+"sign_center_delete_cert" = "Zertifikat löschen";
+"sign_center_delete_profile" = "Profil löschen";
+"sign_center_devices" = "%d Geräte";
+"sign_center_empty_cert" = "Keine Zertifikate";
+"sign_center_empty_profile" = "Keine Provisioning Profiles";
+"sign_center_entitlements" = "%d Berechtigungen";
+"sign_center_export_cert" = ".p12 exportieren";
+"sign_center_export_profile" = ".mobileprovision exportieren";
+"sign_center_filter_all" = "Alle";
+"sign_center_filter_expired" = "Abgelaufen";
+"sign_center_filter_expiring" = "Läuft bald ab";
+"sign_center_filter_unpaired" = "Nicht gekoppelt";
+"sign_center_filter_valid" = "Gültig";
+"sign_center_missing_cert" = "Kein passendes Zertifikat";
+"sign_center_missing_profile" = "Kein passendes Profil";
+"sign_center_never_used" = "Nie verwendet";
+"sign_center_profile_count" = "%d Profile";
+"sign_center_refresh" = "Neu laden";
+"sign_center_sign_count" = "%d Signierungen";
+"sign_center_sort_expiry" = "Ablauf";
+"sign_center_sort_name" = "Name";
+"sign_center_sort_recent" = "Zuletzt hinzugefügt";
+"sign_center_sort_usage" = "Nutzung";
+"sign_center_title" = "Zertifikatscenter";
 
 "update_asset_unavailable" = "Download-URL konnte nicht ermittelt werden. Prüfe Netzwerk oder VPN und versuche es erneut.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Pause";
+"widget_resume" = "Fortsetzen";
+"widget_retry" = "Erneut versuchen";
+"sign_wizard_certificate" = "Zertifikat wechseln";
+"sign_cert_in_advanced" = "Zertifikat in den erweiterten Einstellungen auswählen";

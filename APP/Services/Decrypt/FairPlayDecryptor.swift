@@ -72,6 +72,7 @@ enum FairPlayDecryptor {
     static func decrypt(
         ipaURL: URL,
         cancelToken: DecryptCancelToken? = nil,
+        context: DecryptContext? = nil,
         onEvent: (@Sendable (DecryptEvent) -> Void)? = nil
     ) throws -> Outcome {
         guard let groupRoot = containerURL() else { throw DecryptError.noAppGroup }
@@ -118,6 +119,31 @@ enum FairPlayDecryptor {
             throw DecryptError.noEntitlement
         }
 
+        let documents = manager.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let outDir = documents.appendingPathComponent("Decrypted", isDirectory: true)
+        try? manager.createDirectory(at: outDir, withIntermediateDirectories: true)
+
+        let identity = DecryptIdentityResolver.resolve(ipaURL: ipaURL, context: context)
+        emit(.line("identity  \(identity.bundleIdentifier)  \(identity.versionLabel)", .detail))
+        if !identity.licenseDigest.isEmpty {
+            emit(.line("license   \(identity.licenseDigest)", .detail))
+        }
+        if !identity.accountKey.isEmpty {
+            emit(.line("account   \(identity.accountLabel ?? identity.accountKey)", .detail))
+        }
+
+        if let existing = DecryptReuse.existingOutput(for: identity, in: outDir) {
+            emit(.line("already decrypted  \(existing.url.lastPathComponent)", .success))
+            emit(.phase("DONE"))
+            return Outcome(
+                decrypted: max(1, existing.artifact.decryptedCount + existing.artifact.reusedCount),
+                plain: 0,
+                failed: existing.artifact.failedCount,
+                outputURL: existing.url,
+                elapsed: Date().timeIntervalSince(started)
+            )
+        }
+
         emit(.phase("EXTRACT"))
         emit(.line("root    \(groupRoot.path)  [app-group]", .info))
         let groupReport = AppGroupDiagnostics.inspect()
@@ -150,14 +176,10 @@ enum FairPlayDecryptor {
         let appDir = payloadRoot.appendingPathComponent(bundleName, isDirectory: true)
         emit(.line("payload  \(bundleName)", .info))
 
-        let documents = manager.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let outDir = documents.appendingPathComponent("Decrypted", isDirectory: true)
-        try? manager.createDirectory(at: outDir, withIntermediateDirectories: true)
-
-        let reusePlan = DecryptReuse.plan(for: ipaURL, decryptedDir: outDir)
+        let reusePlan = DecryptReuse.plan(for: ipaURL, decryptedDir: outDir, identity: identity)
         var reusedCount = 0
         if let plan = reusePlan {
-            emit(.line("incremental base \(plan.previousDecrypted.lastPathComponent)  \(plan.unchanged.count) unchanged", .info))
+            emit(.line("base    \(plan.baseName)  \(plan.summary)", .info))
             reusedCount = DecryptReuse.applyReuse(plan: plan, workRoot: workRoot)
             emit(.line("reused \(reusedCount) decrypted Mach-O", .info))
         }
@@ -276,7 +298,7 @@ enum FairPlayDecryptor {
                 do {
                     try IncrementalPackager.pack(
                         workRoot: workRoot,
-                        baseIPA: plan.previousDecrypted,
+                        baseIPA: plan.base,
                         unchanged: reusable,
                         output: tempURL
                     ) { _ in }
@@ -314,7 +336,17 @@ enum FairPlayDecryptor {
         }
 
         if suffix == "-decrypted" {
-            DecryptReuse.writeManifest(for: ipaURL, decryptedDir: outDir)
+            let artifact = DecryptReuse.record(
+                identity: identity,
+                ipaURL: ipaURL,
+                outputURL: outURL,
+                entryCount: total,
+                decryptedCount: Int(decrypted),
+                reusedCount: reusedCount,
+                failedCount: Int(failedCount),
+                decryptedDir: outDir
+            )
+            emit(.line("index   \(artifact.versionLabel)  \(artifact.licenseDigest.isEmpty ? "-" : artifact.licenseDigest)  \(artifact.accountLabel ?? "-")", .detail))
         }
 
         let size = (try? manager.attributesOfItem(atPath: outURL.path)[.size] as? Int64) ?? 0

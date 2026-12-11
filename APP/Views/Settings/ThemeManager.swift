@@ -38,11 +38,11 @@ struct GlassSkin {
                         tintAlpha: 0.08, sheen: 0.14, specular: 0.08, shade: 0.24,
                         rimTop: 0.34, rimMid: 0.05, rimBottom: 0.17, rimWidth: 0.8,
                         shadowOpacity: 0.50, shadowRadius: 24, shadowY: 10, innerGlow: 0)
-            : GlassSkin(blur: 22, saturation: 1.35, material: .systemThinMaterial,
-                        fillTop: .white.opacity(0.56), fillBottom: .white.opacity(0.38),
-                        tintAlpha: 0.22, sheen: 0.30, specular: 0.18, shade: 0.05,
-                        rimTop: 0.80, rimMid: 0.10, rimBottom: 0.40, rimWidth: 0.8,
-                        shadowOpacity: 0.08, shadowRadius: 20, shadowY: 8, innerGlow: 0)
+            : GlassSkin(blur: 38, saturation: 1.05, material: .systemThickMaterial,
+                        fillTop: .white.opacity(0.44), fillBottom: .white.opacity(0.30),
+                        tintAlpha: 0.10, sheen: 0.08, specular: 0.03, shade: 0.02,
+                        rimTop: 0.30, rimMid: 0.04, rimBottom: 0.14, rimWidth: 0.7,
+                        shadowOpacity: 0.07, shadowRadius: 24, shadowY: 8, innerGlow: 0)
     }
 }
 
@@ -110,11 +110,11 @@ enum GlassStyle: String, CaseIterable, Identifiable {
                             tintAlpha: 0.16, sheen: 0.14, specular: 0.08, shade: 0.22,
                             rimTop: 0.30, rimMid: 0.05, rimBottom: 0.14, rimWidth: 0.7,
                             shadowOpacity: 0.48, shadowRadius: 24, shadowY: 10, innerGlow: 0)
-                : GlassSkin(blur: 34, saturation: 1.20, material: .systemThickMaterial,
-                            fillTop: .white.opacity(0.80), fillBottom: .white.opacity(0.62),
-                            tintAlpha: 0.42, sheen: 0.30, specular: 0.16, shade: 0.05,
-                            rimTop: 0.72, rimMid: 0.10, rimBottom: 0.34, rimWidth: 0.7,
-                            shadowOpacity: 0.07, shadowRadius: 20, shadowY: 8, innerGlow: 0)
+                : GlassSkin(blur: 44, saturation: 1.05, material: .systemThickMaterial,
+                            fillTop: .white.opacity(0.50), fillBottom: .white.opacity(0.34),
+                            tintAlpha: 0.12, sheen: 0.06, specular: 0.02, shade: 0.02,
+                            rimTop: 0.28, rimMid: 0.04, rimBottom: 0.12, rimWidth: 0.7,
+                            shadowOpacity: 0.06, shadowRadius: 24, shadowY: 8, innerGlow: 0)
         case .glossy:
             return dark
                 ? GlassSkin(blur: 20, saturation: 1.60, material: .systemMaterial,
@@ -122,11 +122,11 @@ enum GlassStyle: String, CaseIterable, Identifiable {
                             tintAlpha: 0.10, sheen: 0.22, specular: 0.26, shade: 0.26,
                             rimTop: 0.42, rimMid: 0.06, rimBottom: 0.20, rimWidth: 0.9,
                             shadowOpacity: 0.55, shadowRadius: 26, shadowY: 12, innerGlow: 0)
-                : GlassSkin(blur: 20, saturation: 1.70, material: .systemMaterial,
-                            fillTop: .white.opacity(0.50), fillBottom: .white.opacity(0.30),
-                            tintAlpha: 0.26, sheen: 0.46, specular: 0.60, shade: 0.04,
-                            rimTop: 0.92, rimMid: 0.14, rimBottom: 0.46, rimWidth: 0.9,
-                            shadowOpacity: 0.12, shadowRadius: 24, shadowY: 10, innerGlow: 0)
+                : GlassSkin(blur: 36, saturation: 1.10, material: .systemThickMaterial,
+                            fillTop: .white.opacity(0.42), fillBottom: .white.opacity(0.26),
+                            tintAlpha: 0.10, sheen: 0.08, specular: 0.03, shade: 0.02,
+                            rimTop: 0.30, rimMid: 0.05, rimBottom: 0.14, rimWidth: 0.9,
+                            shadowOpacity: 0.08, shadowRadius: 24, shadowY: 10, innerGlow: 0)
         case .water:
             return dark
                 ? GlassSkin(blur: 24, saturation: 1.50, material: .systemThinMaterial,
@@ -134,11 +134,11 @@ enum GlassStyle: String, CaseIterable, Identifiable {
                             tintAlpha: 0.10, sheen: 0.16, specular: 0.10, shade: 0.26,
                             rimTop: 0.34, rimMid: 0.05, rimBottom: 0.18, rimWidth: 0.8,
                             shadowOpacity: 0.50, shadowRadius: 24, shadowY: 10, innerGlow: 0.45)
-                : GlassSkin(blur: 24, saturation: 1.50, material: .systemThinMaterial,
-                            fillTop: .white.opacity(0.46), fillBottom: .white.opacity(0.28),
-                            tintAlpha: 0.24, sheen: 0.30, specular: 0.12, shade: 0.05,
-                            rimTop: 0.78, rimMid: 0.10, rimBottom: 0.36, rimWidth: 0.8,
-                            shadowOpacity: 0.09, shadowRadius: 22, shadowY: 9, innerGlow: 0.50)
+                : GlassSkin(blur: 40, saturation: 1.10, material: .systemThickMaterial,
+                            fillTop: .white.opacity(0.42), fillBottom: .white.opacity(0.26),
+                            tintAlpha: 0.10, sheen: 0.08, specular: 0.02, shade: 0.02,
+                            rimTop: 0.30, rimMid: 0.05, rimBottom: 0.14, rimWidth: 0.8,
+                            shadowOpacity: 0.07, shadowRadius: 24, shadowY: 9, innerGlow: 0.22)
         case .clear:
             return dark
                 ? GlassSkin(blur: 18, saturation: 1.40, material: .systemUltraThinMaterial,
@@ -146,29 +146,29 @@ enum GlassStyle: String, CaseIterable, Identifiable {
                             tintAlpha: 0.03, sheen: 0.10, specular: 0.07, shade: 0.28,
                             rimTop: 0.44, rimMid: 0.05, rimBottom: 0.22, rimWidth: 0.9,
                             shadowOpacity: 0.55, shadowRadius: 24, shadowY: 10, innerGlow: 0)
-                : GlassSkin(blur: 16, saturation: 1.35, material: .systemUltraThinMaterial,
-                            fillTop: .white.opacity(0.28), fillBottom: Color(hex: "#B7D0E0").opacity(0.26),
-                            tintAlpha: 0.03, sheen: 0.12, specular: 0.16, shade: 0.10,
-                            rimTop: 0.95, rimMid: 0.12, rimBottom: 0.55, rimWidth: 0.9,
-                            shadowOpacity: 0.10, shadowRadius: 20, shadowY: 8, innerGlow: 0)
+                : GlassSkin(blur: 34, saturation: 1.05, material: .systemThickMaterial,
+                            fillTop: .white.opacity(0.26), fillBottom: Color(hex: "#D9E6EE").opacity(0.20),
+                            tintAlpha: 0.03, sheen: 0.05, specular: 0.02, shade: 0.03,
+                            rimTop: 0.34, rimMid: 0.05, rimBottom: 0.18, rimWidth: 0.9,
+                            shadowOpacity: 0.08, shadowRadius: 22, shadowY: 8, innerGlow: 0)
         }
     }
 
     func backdropOpacity(dark: Bool) -> Double {
         switch self {
-        case .frosted: return dark ? 0.22 : 0.14
-        case .glossy: return dark ? 0.42 : 0.26
-        case .water: return dark ? 0.36 : 0.22
-        case .clear: return dark ? 0.38 : 0.26
+        case .frosted: return dark ? 0.22 : 0.10
+        case .glossy: return dark ? 0.42 : 0.12
+        case .water: return dark ? 0.36 : 0.11
+        case .clear: return dark ? 0.38 : 0.12
         }
     }
 
     func backdropSheen(dark: Bool) -> Double {
         switch self {
-        case .glossy: return dark ? 0.10 : 0.28
-        case .clear: return dark ? 0.06 : 0.14
-        case .frosted: return dark ? 0.04 : 0.14
-        case .water: return dark ? 0.06 : 0.18
+        case .glossy: return dark ? 0.10 : 0.06
+        case .clear: return dark ? 0.06 : 0.05
+        case .frosted: return dark ? 0.04 : 0.05
+        case .water: return dark ? 0.06 : 0.06
         }
     }
 
@@ -484,11 +484,9 @@ struct ColorPreset: Identifiable {
 enum AppTheme: Int, CaseIterable {
     case light = 1
     case dark = 2
-    case system = 0
 
     var displayName: String {
         switch self {
-        case .system: return "follow_system".localized
         case .light: return "light_mode".localized
         case .dark: return "dark_mode".localized
         }
@@ -691,7 +689,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    @Published var activePresetID: String? = UserDefaults.standard.string(forKey: "APP.activePreset") {        didSet {
+    @Published var activePresetID: String? = UserDefaults.standard.string(forKey: "APP.activePreset") {       didSet {
             if let activePresetID {
                 UserDefaults.standard.set(activePresetID, forKey: "APP.activePreset")
             } else {
@@ -908,8 +906,6 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             return false
         case .dark:
             return true
-        case .system:
-            return Self.currentInterfaceStyle() == .dark
         }
     }
 
@@ -957,13 +953,6 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             return .white
         case .dark:
             return darkBase
-        case .system:
-
-            if Self.currentInterfaceStyle() == .dark {
-                return darkBase
-            } else {
-                return .white
-            }
         }
     }
 
@@ -1083,12 +1072,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     }
 
     func updateUserInterfaceStyle() {
-        let target: UIUserInterfaceStyle
-        switch selectedTheme {
-        case .light: target = .light
-        case .dark: target = .dark
-        case .system: target = .unspecified
-        }
+        let target: UIUserInterfaceStyle = selectedTheme == .light ? .light : .dark
 
         let windowScenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         for scene in windowScenes {
@@ -1102,11 +1086,6 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         DispatchQueue.main.async { [weak self] in
             self?.applyActivePresetColors()
         }
-    }
-
-    func systemColorSchemeDidChange() {
-        objectWillChange.send()
-        applyActivePresetColors()
     }
 
     func syncFromSettings() {
@@ -1148,246 +1127,6 @@ enum ThemeMode: String, CaseIterable {
             return "light_mode".localized
         case .dark:
             return "dark_mode".localized
-        }
-    }
-}
-
-struct ThemePreviewCard: View {
-    let mode: ThemeMode
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: AppCorner.r(28))
-                        .fill(themeBackgroundColor)
-                        .frame(width: 130, height: 220)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: AppCorner.r(28))
-                                .stroke(isSelected ? themeManager.accentColor : borderColor, lineWidth: isSelected ? 3 : 1.5)
-                        )
-                        .shadow(color: isSelected ? themeManager.accentColor.hdrGlow.opacity(0.35) : Color.black.opacity(0.15), radius: isSelected ? 16 : 8, x: 0, y: isSelected ? 8 : 4)
-
-                    VStack(spacing: 0) {
-                        statusBar
-                        contentArea
-                        Spacer(minLength: 0)
-                        dockArea
-                        homeIndicator
-                    }
-                    .frame(width: 130, height: 220)
-                    .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(28)))
-
-                    dynamicIsland
-                }
-
-                Text(mode.displayName)
-                    .font(.app(size: 15, weight: .medium))
-                    .foregroundColor(themeManager.textPrimary)
-
-                ZStack {
-                    Circle()
-                        .stroke(isSelected ? themeManager.accentColor : Color.gray.opacity(0.4), lineWidth: 2)
-                        .frame(width: 24, height: 24)
-
-                    if isSelected {
-                        Circle()
-                            .fill(themeManager.accentColor)
-                            .frame(width: 24, height: 24)
-
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundColor(.white)
-                    }
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PlainButtonStyle())
-        .scaleEffect(isSelected ? 1.03 : 1.0)
-        .animation(.spring(response: 0.35, dampingFraction: 0.7), value: isSelected)
-    }
-
-    private var statusBar: some View {
-        HStack {
-            Text("9:41")
-                .font(.app(size: 12, weight: .semibold))
-                .foregroundColor(themeTextColor)
-            Spacer()
-            HStack(spacing: 4) {
-                Image(systemName: "cellularbars")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(themeTextColor)
-                Image(systemName: "wifi")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(themeTextColor)
-                Image(systemName: "battery.100")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(themeTextColor)
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 12)
-    }
-
-    private var dynamicIsland: some View {
-        VStack {
-            HStack {
-                Spacer()
-                Capsule()
-                    .fill(themeTextColor.opacity(0.9))
-                    .frame(width: 36, height: 7)
-                Spacer()
-            }
-            .padding(.top, 14)
-            Spacer()
-        }
-    }
-
-    private var contentArea: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 8) {
-                widgetView
-                VStack(spacing: 6) {
-                    iconRow1
-                    iconRow2
-                }
-            }
-            .padding(.top, 6)
-
-            HStack(spacing: 8) {
-                iconRow3
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.top, 4)
-    }
-
-    private var widgetView: some View {
-        RoundedRectangle(cornerRadius: 12)
-            .fill(widgetGradient)
-            .frame(width: 50, height: 50)
-            .overlay(
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("widget_weather".localized)
-                        .font(.app(size: 7, weight: .medium))
-                        .foregroundColor(.white.opacity(0.9))
-                    Spacer()
-                    Text("24°")
-                        .font(.app(size: 14, weight: .bold))
-                        .foregroundColor(.white)
-                    Text("weather_sunny".localized)
-                        .font(.app(size: 6))
-                        .foregroundColor(.white.opacity(0.8))
-                }
-                .padding(8)
-                .frame(maxWidth: .infinity, alignment: .leading),
-                alignment: .topLeading
-            )
-    }
-
-    private var iconRow1: some View {
-        HStack(spacing: 6) {
-            appIcon(color: Color.blue, icon: "envelope.fill")
-            appIcon(color: Color.green, icon: "message.fill")
-            appIcon(color: Color.orange, icon: "photo.fill")
-        }
-    }
-
-    private var iconRow2: some View {
-        HStack(spacing: 6) {
-            appIcon(color: Color.purple, icon: "music.note")
-            appIcon(color: Color.red, icon: "heart.fill")
-            appIcon(color: Color.teal, icon: "cloud.fill")
-        }
-    }
-
-    private var iconRow3: some View {
-        HStack(spacing: 6) {
-            appIcon(color: Color.indigo, icon: "gearshape.fill")
-            appIcon(color: Color.pink, icon: "heart.text.square.fill")
-            appIcon(color: Color.brown, icon: "book.fill")
-            appIcon(color: Color.mint, icon: "cart.fill")
-        }
-    }
-
-    private var dockArea: some View {
-        HStack(spacing: 8) {
-            appIcon(color: Color.green, icon: "phone.fill")
-            appIcon(color: Color.blue, icon: "safari.fill")
-            appIcon(color: Color.green, icon: "message.fill")
-            appIcon(color: Color.orange, icon: "music.note")
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(16))
-                .fill(dockBackgroundColor)
-        )
-        .padding(.horizontal, 10)
-        .padding(.bottom, 8)
-    }
-
-    private var homeIndicator: some View {
-        RoundedRectangle(cornerRadius: 3)
-            .fill(themeTextColor.opacity(0.4))
-            .frame(width: 50, height: 4)
-            .padding(.bottom, 6)
-    }
-
-    private func appIcon(color: Color, icon: String) -> some View {
-        RoundedRectangle(cornerRadius: 8)
-            .fill(color)
-            .frame(width: 16, height: 16)
-            .overlay(
-                Image(systemName: icon)
-                    .font(.system(size: 9, weight: .semibold))
-                    .foregroundColor(.white)
-            )
-    }
-
-    private var widgetGradient: LinearGradient {
-        LinearGradient(
-            colors: mode == .light
-                ? [Color(red: 0.4, green: 0.7, blue: 1.0), Color(red: 0.2, green: 0.5, blue: 0.9)]
-                : [Color(red: 0.2, green: 0.3, blue: 0.5), Color(red: 0.1, green: 0.2, blue: 0.4)],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
-
-    @EnvironmentObject private var themeManager: ThemeManager
-
-    private var borderColor: Color {
-        mode == .light ? Color.gray.opacity(0.25) : Color.gray.opacity(0.35)
-    }
-
-    private var themeBackgroundColor: Color {
-        switch mode {
-        case .light:
-            return Color(red: 0.96, green: 0.96, blue: 0.98)
-        case .dark:
-            return ModernDarkColors.surfacePrimary
-        }
-    }
-
-    private var themeTextColor: Color {
-        switch mode {
-        case .light:
-            return Color.black
-        case .dark:
-            return ModernDarkColors.textPrimary
-        }
-    }
-
-    private var dockBackgroundColor: Color {
-        switch mode {
-        case .light:
-            return Color.white.opacity(0.7)
-        case .dark:
-            return ModernDarkColors.surfaceSecondary.opacity(0.8)
         }
     }
 }

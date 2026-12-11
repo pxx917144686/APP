@@ -19,58 +19,89 @@ struct SigningIdentityCard: SwiftUI.View {
     let onImportProfile: () -> Void
     let onDeleteCertificate: () -> Void
     let onDeleteProfile: () -> Void
+    let onManage: () -> Void
+    var initiallyCollapsed: Bool = false
 
     var body: some SwiftUI.View {
         SigningSectionCard(
             title: "sign_identity_section".localized,
             icon: "person.badge.key.fill",
             accent: accent,
-            action: onAdd
+            initiallyCollapsed: initiallyCollapsed
         ) {
-            if certificate != nil || profile != nil {
-                summaryRow
-            } else {
-                SigningEmptyRow(
-                    icon: "person.badge.key",
-                    title: "sign_identity_empty".localized,
-                    hint: "sign_identity_empty_hint".localized,
-                    actionTitle: "sign_identity_import".localized,
-                    accent: accent,
-                    colorScheme: colorScheme,
-                    action: onAdd
-                )
+            VStack(spacing: 9) {
+                if certificate != nil || profile != nil {
+                    summaryRow
+                } else {
+                    SigningEmptyRow(
+                        icon: "person.badge.key",
+                        title: "sign_identity_empty".localized,
+                        actionTitle: "sign_identity_import".localized,
+                        accent: accent,
+                        action: onAdd
+                    )
+                }
+                manageRow
             }
         }
     }
 
+    private var manageRow: some SwiftUI.View {
+        Button(action: onManage) {
+            HStack(spacing: 9) {
+                Image(systemName: "key.horizontal.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(accent)
+                    .frame(width: 22)
+                Text("sign_center_title".localized)
+                    .font(.app(size: 12, weight: .medium))
+                    .foregroundStyle(themeManager.textPrimary)
+                Spacer(minLength: 4)
+                Text("\(certificates.count) · \(profiles.count)")
+                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(themeManager.textSecondary)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 8, weight: .bold))
+                    .foregroundStyle(themeManager.textTertiary)
+            }
+            .padding(9)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private var summaryRow: some SwiftUI.View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .center, spacing: 11) {
             Image(systemName: "key.horizontal.fill")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(accent)
-                .frame(width: 34, height: 34)
+                .frame(width: 40, height: 40)
                 .background(
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(accent.opacity(0.10))
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(accent.opacity(0.12))
                 )
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(certificateName)
-                        .font(.app(size: 12.5, weight: .semibold))
-                        .foregroundStyle(.primary)
+                        .font(.app(size: 13, weight: .semibold))
+                        .foregroundStyle(themeManager.textPrimary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     pairingBadge
                 }
 
                 Text(subtitle)
-                    .font(.system(size: 9.5, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 9, design: .monospaced))
+                    .foregroundStyle(themeManager.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
 
-                HStack(spacing: 8) {
+                HStack(spacing: 5) {
                     if let expiresAt = certificateExpiry {
                         SigningMetaText(title: "sign_cert_section".localized, value: dateText(expiresAt), warning: expiresAt < Date())
                     }
@@ -85,37 +116,38 @@ struct SigningIdentityCard: SwiftUI.View {
 
             Spacer(minLength: 4)
 
-            HStack(spacing: 7) {
-                Button(action: onShowDetail) {
-                    Image(systemName: "info.circle.fill")
-                        .font(.system(size: 16))
-                        .foregroundStyle(accent)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("detail_action".localized)
-
-                Button(action: onShowEntitlements) {
-                    Image(systemName: "checkmark.shield.fill")
-                        .font(.system(size: 15))
-                        .foregroundStyle(accent)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("sign_entitlements_title".localized)
-
+            HStack(spacing: 5) {
+                iconButton("info.circle.fill", size: 14, action: onShowDetail)
+                    .accessibilityLabel("detail_action".localized)
+                iconButton("checkmark.shield.fill", size: 14, action: onShowEntitlements)
+                    .accessibilityLabel("sign_entitlements_title".localized)
                 Menu {
                     menuContent
                 } label: {
-                    Image(systemName: "ellipsis.circle.fill")
-                        .font(.system(size: 18))
-                        .foregroundStyle(.secondary)
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(themeManager.textSecondary)
+                        .frame(width: 26, height: 26)
+                        .background(Circle().fill(themeManager.subtleFill(0.05)))
                 }
             }
         }
         .padding(11)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
                 .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
         )
+    }
+
+    private func iconButton(_ name: String, size: CGFloat, action: @escaping () -> Void) -> some SwiftUI.View {
+        Button(action: action) {
+            Image(systemName: name)
+                .font(.system(size: size, weight: .semibold))
+                .foregroundStyle(accent)
+                .frame(width: 26, height: 26)
+                .background(Circle().fill(accent.opacity(0.10)))
+        }
+        .buttonStyle(.plain)
     }
 
     private var certificateName: String {

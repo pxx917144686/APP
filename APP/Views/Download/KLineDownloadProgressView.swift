@@ -126,12 +126,6 @@ private struct HeartbeatTracePanel: View {
     private let topInset: CGFloat = 23
     private let bottomInset: CGFloat = 15
 
-    @State private var isStale = false
-
-    private var staleKey: String {
-        "\(samples.last?.time ?? 0)|\(isLive)"
-    }
-
     private var denominator: Double {
         if metrics.totalBytes > 0 { return Double(metrics.totalBytes) }
         return Double(max(metrics.completedBytes, samples.last?.bytes ?? 0, 1))
@@ -179,42 +173,26 @@ private struct HeartbeatTracePanel: View {
                     .allowsHitTesting(false)
                 }
 
-                TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !isLive || isStale || isFastScrolling)) { timeline in
-                    Canvas { context, _ in
-                        let hasData = points.count >= 2
+                Canvas { context, _ in
+                    let hasData = points.count >= 2
 
-                        guard hasData else {
-                            drawAxes(&context, plot: plot, range: range, hasCurve: false, fractions: [], labels: [])
-                            drawIdle(&context, plot: plot)
-                            drawHUD(&context, plot: plot, hasData: false)
-                            return
-                        }
-
-                        drawArea(&context, plot: plot, points: points)
-                        drawTrace(&context, points: points)
-                        drawNodes(&context, points: points)
-                        drawHead(&context, plot: plot, points: points,
-                                 pulse: Self.pulsePhase(at: timeline.date),
-                                 pulsing: isLive && !isStale)
-                        drawHUD(&context, plot: plot, hasData: true)
+                    guard hasData else {
+                        drawAxes(&context, plot: plot, range: range, hasCurve: false, fractions: [], labels: [])
+                        drawIdle(&context, plot: plot)
+                        drawHUD(&context, plot: plot, hasData: false)
+                        return
                     }
+
+                    drawArea(&context, plot: plot, points: points)
+                    drawTrace(&context, points: points)
+                    drawNodes(&context, points: points)
+                    drawHead(&context, plot: plot, points: points)
+                    drawHUD(&context, plot: plot, hasData: true)
                 }
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .accessibilityHidden(true)
-        .task(id: staleKey) {
-            isStale = false
-            guard isLive else { return }
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
-            guard !Task.isCancelled else { return }
-            isStale = true
-        }
-    }
-
-    private static func pulsePhase(at date: Date) -> Double {
-        let seconds = date.timeIntervalSinceReferenceDate
-        return seconds.truncatingRemainder(dividingBy: 1.1) / 1.1
     }
 
     private func sampleElapsed(_ sample: DownloadRuntime.SpeedSample) -> TimeInterval {
@@ -470,7 +448,7 @@ private struct HeartbeatTracePanel: View {
     }
 
     private func drawHead(_ context: inout GraphicsContext, plot: CGRect,
-                          points: [CGPoint], pulse: Double, pulsing: Bool) {
+                          points: [CGPoint]) {
         guard let last = points.last else { return }
 
         var dashed = Path()
@@ -479,29 +457,30 @@ private struct HeartbeatTracePanel: View {
         context.stroke(dashed, with: .color(color.opacity(0.22)),
                        style: StrokeStyle(lineWidth: 0.8, dash: [3, 3]))
 
-        let dot = CGRect(x: last.x - 3, y: last.y - 3, width: 6, height: 6)
-        context.fill(Path(ellipseIn: dot.insetBy(dx: -7, dy: -7)), with: .color(color.opacity(0.08)))
-        context.fill(Path(ellipseIn: dot.insetBy(dx: -4, dy: -4)), with: .color(color.opacity(0.14)))
-        context.fill(Path(ellipseIn: dot.insetBy(dx: -1.5, dy: -1.5)), with: .color(color.opacity(0.35)))
-        context.fill(Path(ellipseIn: dot), with: .color(color))
-        let core = CGRect(x: last.x - 1.5, y: last.y - 1.5, width: 3, height: 3)
-        context.fill(Path(ellipseIn: core), with: .color(Color.white.opacity(0.95)))
-
-        if pulsing {
-            let ringRadius = 3 + 8 * CGFloat(pulse)
-            let ring = CGRect(x: last.x - ringRadius, y: last.y - ringRadius,
-                              width: ringRadius * 2, height: ringRadius * 2)
-            context.stroke(Path(ellipseIn: ring),
-                           with: .color(color.opacity(0.45 * (1 - pulse))),
-                           lineWidth: 1.4)
-            let innerPulse = (pulse + 0.5).truncatingRemainder(dividingBy: 1)
-            let innerRadius = 3 + 6 * CGFloat(innerPulse)
-            let inner = CGRect(x: last.x - innerRadius, y: last.y - innerRadius,
-                               width: innerRadius * 2, height: innerRadius * 2)
-            context.stroke(Path(ellipseIn: inner),
-                           with: .color(color.opacity(0.30 * (1 - innerPulse))),
-                           lineWidth: 1)
+        let angle: CGFloat
+        switch metrics.trend {
+        case 1: angle = 0
+        case -1: angle = .pi
+        default: angle = .pi / 2
         }
+        let size: CGFloat = 4.4
+        let cosA = cos(angle)
+        let sinA = sin(angle)
+        let local = [
+            CGPoint(x: 0, y: -size),
+            CGPoint(x: size * 0.92, y: size * 0.74),
+            CGPoint(x: -size * 0.92, y: size * 0.74)
+        ].map { vertex in
+            CGPoint(x: vertex.x * cosA - vertex.y * sinA,
+                    y: vertex.x * sinA + vertex.y * cosA)
+        }
+        var arrow = Path()
+        arrow.move(to: CGPoint(x: last.x + local[0].x, y: last.y + local[0].y))
+        arrow.addLine(to: CGPoint(x: last.x + local[1].x, y: last.y + local[1].y))
+        arrow.addLine(to: CGPoint(x: last.x + local[2].x, y: last.y + local[2].y))
+        arrow.closeSubpath()
+        context.fill(arrow, with: .color(color))
+        context.stroke(arrow, with: .color(Color.white.opacity(0.9)), lineWidth: 0.8)
     }
 
     private func tracePath(_ points: [CGPoint]) -> Path {

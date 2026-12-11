@@ -23,6 +23,7 @@ struct SignView: SwiftUI.View {
 
     @ObservedObject private var handoff = SigningHandoff.shared
     @State private var selectedIPA: SigningIPAInfo?
+    @State private var selectedIPAIcon: UIImage?
     @State private var bundleID = ""
     @State private var displayName = ""
     @State private var version = ""
@@ -36,6 +37,8 @@ struct SignView: SwiftUI.View {
     @State private var didAutoInstall = false
     @State private var didSeedDefaultInjection = false
     @State private var isLoadingIPA = false
+    @State private var showAdvancedSettings = false
+    @State private var isSigningConsoleCollapsed = false
     @State private var selectedEntitlementKeys: Set<String> = []
     @State private var entitlementsReady = false
     @State private var entitlementsMode: SigningEntitlementsMode = .profile
@@ -57,9 +60,9 @@ struct SignView: SwiftUI.View {
     @State private var targets: [SigningTarget] = []
     @State private var targetEditingInjectionID: UUID?
     @State private var showTargetSheet = false
-    @State private var showHistory = false
     @State private var showDeviceSheet = false
-    @State private var activePane: SigningPane = .unsigned
+    @State private var showIPAAnalysis = false
+    @State private var showCredentialsCenter = false
     @State private var pendingSigningMetadata: PendingSigningMetadata?
     @State private var pendingRefreshRecord: SigningHistoryRecord?
     @AppStorage("signingDeviceUDID") private var deviceUDID = ""
@@ -77,7 +80,6 @@ struct SignView: SwiftUI.View {
 
     @State private var shareFile: ShareFile?
     @State private var isInstalling = false
-    @State private var installPhase: SigningInstallPhase = .idle
     @State private var tasks = TaskBag()
 
     @Environment(\.colorScheme) private var colorScheme
@@ -246,9 +248,6 @@ struct SignView: SwiftUI.View {
                 let names = uncoveredExtensionTargets.map(\.displayName).joined(separator: ", ")
                 issues.append(SigningIssue(text: String(format: "sign_target_profile_warning".localized, names), isError: false))
             }
-            if provisioningAuditGapCount > 0 {
-                issues.append(SigningIssue(text: String(format: "sign_audit_warning".localized, provisioningAuditGapCount), isError: false))
-            }
             let trimmedUDID = deviceUDID.trimmingCharacters(in: .whitespacesAndNewlines)
             let profileDevices = profile.provisionedDevices ?? []
             let allDevices = profile.provisionsAllDevices == true || profile.isEnterprise
@@ -296,95 +295,333 @@ struct SignView: SwiftUI.View {
     }
 
     private var signingFormStack: some SwiftUI.View {
-        VStack(spacing: 14) {
-            unsignedSection
-            pluginsSection
-            actionSection
-            signedSection
-        }
-    }
-
-    private var unsignedSection: some SwiftUI.View {
-        VStack(spacing: 14) {
-            signingSetupStack
-            if !canSign && !session.isRunning {
-                signingPreflight
+        VStack(alignment: .leading, spacing: 20) {
+            SigningWizardStep(
+                title: "sign_choose_ipa".localized,
+                status: selectedIPA == nil ? "sign_choose_ipa".localized : "download_completed".localized,
+                isReady: selectedIPA != nil
+            ) {
+                wizardIPAContent
             }
-        }
-        .id(SigningPane.unsigned)
-    }
 
-    private var pluginsSection: some SwiftUI.View {
-        extensionCardView
-            .id(SigningPane.plugins)
-    }
-
-    private var actionSection: some SwiftUI.View {
-        VStack(spacing: 14) {
-            signActionView
-            signingSessionStack
-        }
-        .id(SigningPane.actions)
-    }
-
-    private var signedSection: some SwiftUI.View {
-        historyCardView
-            .id(SigningPane.history)
-    }
-
-    private var signingSetupStack: some SwiftUI.View {
-        Group {
-            heroCard
-            identityCardView
-            SigningIPACard(
-                selectedIPA: selectedIPA,
-                isLoading: isLoadingIPA,
-                accent: accent,
-                colorScheme: colorScheme,
-                onPick: { showIPAPicker = true },
-                onImportFiles: { showIPAImporter = true },
-                onClear: {
-                    selectedIPA = nil
-                    bundleID = ""
-                    extensionChoices = [:]
-                    displayName = ""
-                    version = ""
+            SigningWizardStep(
+                title: "sign_pane_plugins".localized,
+                status: "\(injections.count)",
+                isReady: !injections.isEmpty
+            ) {
+                VStack(spacing: 10) {
+                    extensionCardView
+                    if !injections.isEmpty {
+                        Button {
+                            SoundEffects.play(.pop)
+                            showInjectionMenu = true
+                        } label: {
+                            Text("sign_injection_add".localized)
+                                .font(.app(size: 11, weight: .semibold))
+                                .foregroundStyle(accent)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 40)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(accent.opacity(0.12))
+                                )
+                        }
+                        .buttonStyle(ScaleButtonStyle())
+                    }
                 }
-            )
-            if selectedIPA != nil {
-                ipaPreflightCard
             }
-            if selectedIPA != nil, profile != nil {
-                provisioningAuditCard
+
+            SigningWizardStep(
+                title: "sign_step_sign".localized,
+                status: session.outcome == .completed
+                    ? "download_completed".localized
+                    : (session.isRunning ? "sign_running".localized : (canSign ? "sign_now".localized : hintText)),
+                isReady: session.outcome == .completed
+            ) {
+                VStack(spacing: 12) {
+                    if certificate == nil || profile == nil {
+                        Button {
+                            SoundEffects.play(.tap)
+                            showAdvancedSettings = true
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "person.badge.key.fill")
+                                    .font(.system(size: 12, weight: .semibold))
+                                Text("sign_cert_in_advanced".localized)
+                                    .font(.app(size: 10.5, weight: .medium))
+                                Spacer(minLength: 4)
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 10, weight: .semibold))
+                            }
+                            .foregroundStyle(.orange)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 9)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(themeManager.fillTertiary)
+                            )
+                        }
+                        .buttonStyle(ScaleButtonStyle())
+                    }
+
+                    signActionView
+                    signingSessionStack
+                }
             }
-            configCardView
+
+            historyCardView
+
+            advancedSettingsButton
         }
+        .frame(maxWidth: 560, alignment: .leading)
+    }
+
+    private var wizardIPAContent: some SwiftUI.View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let ipa = selectedIPA {
+                HStack(spacing: 10) {
+                    ZStack {
+                        if let selectedIPAIcon {
+                            Image(uiImage: selectedIPAIcon)
+                                .resizable()
+                                .scaledToFill()
+                        } else {
+                            Image(systemName: "shippingbox.fill")
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(accent)
+                        }
+                    }
+                    .frame(width: 36, height: 36)
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .background(
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .fill(accent.opacity(0.10))
+                    )
+                    .animation(.easeOut(duration: 0.2), value: selectedIPAIcon)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(ipa.displayName)
+                            .font(.app(size: 12.5, weight: .semibold))
+                            .foregroundStyle(themeManager.textPrimary)
+                            .lineLimit(1)
+                        Text(ipa.bundleIdentifier)
+                            .font(.system(size: 9, design: .monospaced))
+                            .foregroundStyle(themeManager.textSecondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Text("v\(ipa.version)")
+                            .font(.system(size: 9, design: .monospaced))
+                            .foregroundStyle(themeManager.textSecondary)
+                    }
+
+                    Spacer(minLength: 4)
+                }
+
+                HStack(spacing: 8) {
+                    Button {
+                        SoundEffects.play(.pop)
+                        showIPAPicker = true
+                    } label: {
+                        Text("sign_choose_ipa".localized)
+                            .font(.app(size: 10.5, weight: .semibold))
+                            .foregroundStyle(accent)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(accent.opacity(0.12)))
+                    }
+                    .buttonStyle(ScaleButtonStyle())
+
+                    Button {
+                        SoundEffects.play(.pop)
+                        showIPAAnalysis = true
+                    } label: {
+                        Text("detail_action".localized)
+                            .font(.app(size: 10.5, weight: .semibold))
+                            .foregroundStyle(themeManager.textSecondary)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(themeManager.fillTertiary))
+                    }
+                    .buttonStyle(ScaleButtonStyle())
+
+                    Spacer(minLength: 0)
+                }
+            } else {
+                Button {
+                    SoundEffects.play(.pop)
+                    showIPAPicker = true
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "shippingbox")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(themeManager.textSecondary)
+                        Text("sign_choose_ipa".localized)
+                            .font(.app(size: 12, weight: .semibold))
+                            .foregroundStyle(themeManager.textPrimary)
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(themeManager.textTertiary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 46)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(ScaleButtonStyle())
+            }
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                .fill(themeManager.surfacePrimary)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                .strokeBorder(themeManager.subtleFill(0.06), lineWidth: 0.5)
+        )
+        .onAppear(perform: loadSelectedIPAIcon)
+        .onChange(of: selectedIPA?.url) { _, _ in loadSelectedIPAIcon() }
+    }
+
+    private func loadSelectedIPAIcon() {
+        guard let url = selectedIPA?.url else {
+            selectedIPAIcon = nil
+            return
+        }
+        if let cached = SigningHistoryIconStore.shared.cachedImage(for: url) {
+            selectedIPAIcon = cached
+            return
+        }
+        SigningHistoryIconStore.shared.image(for: url) { image in
+            selectedIPAIcon = image
+        }
+    }
+
+    private var advancedSettingsButton: some SwiftUI.View {
+        Button {
+            SoundEffects.play(.tap)
+            showAdvancedSettings = true
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 13, weight: .semibold))
+                Text("sign_config_group_advanced".localized)
+                    .font(.app(size: 12.5, weight: .semibold))
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+            }
+            .foregroundStyle(themeManager.textSecondary)
+            .padding(.horizontal, 14)
+            .frame(height: 44)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(themeManager.surfacePrimary)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(themeManager.hairline(0.08), lineWidth: 0.5)
+            )
+        }
+        .buttonStyle(ScaleButtonStyle())
+    }
+
+    private var configureSection: some SwiftUI.View {
+        configCardView
+    }
+
+    private var ipaCardView: some SwiftUI.View {
+        SigningIPACard(
+            selectedIPA: selectedIPA,
+            isLoading: isLoadingIPA,
+            accent: accent,
+            colorScheme: colorScheme,
+            onPick: { showIPAPicker = true },
+            onImportFiles: { showIPAImporter = true },
+            onClear: {
+                selectedIPA = nil
+                bundleID = ""
+                extensionChoices = [:]
+                displayName = ""
+                version = ""
+            },
+            onAnalyze: {
+                SoundEffects.play(.pop)
+                showIPAAnalysis = true
+            }
+        )
     }
 
     private var signingSessionStack: some SwiftUI.View {
         Group {
             if session.isActive {
-                SigningConsoleView(
-                    session: session,
-                    certificateName: certificate?.commonName ?? "—",
-                    profileName: profile?.displayName ?? "—",
-                    onCancel: { session.cancel() },
-                    onShare: { shareOutput() },
-                    onInstall: { installOutput() }
-                )
-                .transition(.asymmetric(insertion: .opacity.combined(with: .move(edge: .top)), removal: .opacity))
-            }
-            if session.outcome == .completed, let output = session.outputURL {
-                SigningResultCard(
-                    output: output,
-                    onShare: { shareOutput() },
-                    onInstall: { installOutput() }
-                )
-            }
-            if installPhase != .idle {
-                SigningInstallCard(phase: installPhase, accent: accent)
+                if isSigningConsoleCollapsed {
+                    collapsedSigningConsoleBar
+                        .transition(.opacity)
+                } else {
+                    SigningConsoleView(
+                        session: session,
+                        certificateName: certificate?.commonName ?? "—",
+                        profileName: profile?.displayName ?? "—",
+                        onCancel: { session.cancel() },
+                        onShare: { shareOutput() },
+                        onInstall: { installOutput() },
+                        onCollapse: {
+                            withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+                                isSigningConsoleCollapsed = true
+                            }
+                        }
+                    )
+                    .transition(.asymmetric(insertion: .opacity.combined(with: .move(edge: .top)), removal: .opacity))
+                }
             }
         }
+        .onChange(of: session.isActive) { _, active in
+            if active { isSigningConsoleCollapsed = false }
+        }
+    }
+
+    private var collapsedSigningConsoleBar: some SwiftUI.View {
+        Button {
+            SoundEffects.play(.bloom)
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+                isSigningConsoleCollapsed = false
+            }
+        } label: {
+            HStack(spacing: 7) {
+                Image(systemName: session.outcome == .completed ? "checkmark.shield.fill" : "signature")
+                    .font(.system(size: 11, weight: .bold))
+                    .symbolSwapTransition()
+                    .foregroundStyle(session.outcome == .completed ? .green : accent)
+
+                Text("sign_console_title".localized)
+                    .font(.app(size: 11, weight: .semibold))
+                    .foregroundStyle(themeManager.textPrimary)
+
+                Text(session.phase.title)
+                    .font(.app(size: 10, weight: .medium))
+                    .foregroundStyle(themeManager.textSecondary)
+                    .lineLimit(1)
+
+                Spacer(minLength: 4)
+
+                Text("\(Int(session.progress * 100))%")
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .foregroundStyle(themeManager.textSecondary)
+
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(themeManager.textSecondary)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(themeManager.subtleFill(colorScheme == .dark ? 0.07 : 0.05))
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(ScaleButtonStyle())
     }
 
     var body: some SwiftUI.View { signingPage }
@@ -395,47 +632,35 @@ struct SignView: SwiftUI.View {
                 .environmentObject(themeManager)
                 .ignoresSafeArea()
 
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(spacing: 0) {
-                        Color.clear
-                            .frame(height: 1)
-                            .id(Self.scrollTopAnchor)
-                        signingFormStack
-                            .padding(.horizontal, 16)
-                            .padding(.top, 8)
-                        Color.clear
-                            .frame(height: bottomContentPadding)
-                            .id(Self.scrollBottomAnchor)
+            GeometryReader { viewport in
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            Color.clear
+                                .frame(height: 1)
+                                .id(Self.scrollTopAnchor)
+
+                            signingFormStack
+                                .padding(.horizontal, 16)
+                                .frame(maxWidth: .infinity)
+                                .frame(
+                                    maxWidth: .infinity,
+                                    minHeight: max(0, viewport.size.height - bottomContentPadding - 16),
+                                    alignment: .center
+                                )
+
+                            Color.clear
+                                .frame(height: bottomContentPadding)
+                                .id(Self.scrollBottomAnchor)
+                        }
                     }
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .modifier(ScrollOffsetObserver(tracker: scrollTracker))
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    SigningPaneBar(
-                        selection: $activePane,
-                        counts: [
-                            .history: historyStore.records.count,
-                            .plugins: injections.count
-                        ],
-                        onSelect: { pane in
-                            withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
-                                switch pane {
-                                case .unsigned:
-                                    proxy.scrollTo(Self.scrollTopAnchor, anchor: .top)
-                                case .plugins, .actions:
-                                    proxy.scrollTo(pane, anchor: .top)
-                                case .history:
-                                    proxy.scrollTo(Self.scrollBottomAnchor, anchor: .bottom)
-                                    showHistory = true
-                                }
-                            }
-                        },
-                        accent: accent
-                    )
-                    .padding(.horizontal, 16)
-                    .padding(.top, 6)
-                    .padding(.bottom, 8)
+                    .scrollBounceBehavior(.basedOnSize)
+                    .coordinateSpace(name: "signingScroll")
+                    .modifier(ScrollOffsetObserver(tracker: scrollTracker))
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        GlassNavigationHeader(title: "")
+                            .glassTopBackground()
+                    }
                 }
             }
         }
@@ -464,7 +689,7 @@ struct SignView: SwiftUI.View {
                 }
             }
             .onAppear { consumeSigningHandoff() }
-            .onChange(of: handoff.pendingIPA) { _ in consumeSigningHandoff() }
+            .onChange(of: handoff.pendingIPA) { consumeSigningHandoff() }
             .sheet(isPresented: $showIPAImporter) {
                 DocumentPicker(types: [.item]) { urls in
                     showIPAImporter = false
@@ -524,6 +749,50 @@ struct SignView: SwiftUI.View {
         .sheet(item: $shareFile) { file in
             ActivityView(items: [file.url])
         }
+        .sheet(isPresented: $showIPAAnalysis) {
+            if let selectedIPA {
+                IPADetailsView(
+                    ipaURL: selectedIPA.url,
+                    appName: selectedIPA.displayName
+                )
+                .environmentObject(themeManager)
+            }
+        }
+        .sheet(isPresented: $showCredentialsCenter) {
+            SigningCredentialsCenterView(
+                onImportCertificate: {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        showCertificateImporter = true
+                    }
+                },
+                onImportProfile: {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        showProfileImporter = true
+                    }
+                }
+            )
+            .environmentObject(themeManager)
+        }
+        .sheet(isPresented: $showAdvancedSettings) {
+            NavigationStack {
+                ScrollView {
+                    VStack(spacing: 14) {
+                        identityCardView
+                        configureSection
+                    }
+                    .padding(16)
+                }
+                .navigationTitle("sign_config_group_advanced".localized)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("done".localized) { showAdvancedSettings = false }
+                    }
+                }
+                .environmentObject(themeManager)
+                .environmentObject(tabBarStyleManager)
+            }
+        }
         .sheet(isPresented: $showCertificateDetail) {
             if let certificate {
                 CertificateDetailSheet(
@@ -534,7 +803,8 @@ struct SignView: SwiftUI.View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                             showEntitlements = true
                         }
-                    }
+                    },
+                    currentDeviceUDID: deviceUDID
                 )
                 .environmentObject(themeManager)
             }
@@ -575,13 +845,6 @@ struct SignView: SwiftUI.View {
             )
             .environmentObject(themeManager)
         }
-        .sheet(isPresented: $showHistory) {
-            SigningHistoryView(onRefresh: { record in
-                showHistory = false
-                refreshFromHistory(record)
-            })
-            .environmentObject(themeManager)
-        }
         .sheet(isPresented: $showDeviceSheet) {
             SigningDeviceUDIDSheet(
                 deviceUDID: $deviceUDID,
@@ -595,18 +858,23 @@ struct SignView: SwiftUI.View {
             resetEntitlementSelection()
             autofillDeviceUDIDIfNeeded()
             seedDefaultInjectionIfNeeded()
+            if ProcessInfo.processInfo.arguments.contains("-openCredentialsCenter") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    showCredentialsCenter = true
+                }
+            }
         }
-        .onChange(of: removeWatchApp) { _ in
+        .onChange(of: removeWatchApp) { 
             normalizeInjectionTargets()
         }
-        .onChange(of: session.outcome) { newValue in
+        .onChange(of: session.outcome) { _, newValue in
             guard newValue == .completed else { return }
             recordSigningResult()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 attemptAutoInstall()
             }
         }
-        .onChange(of: profile?.id) { _ in
+        .onChange(of: profile?.id) { 
             resetEntitlementSelection()
             autofillDeviceUDIDIfNeeded()
         }
@@ -685,85 +953,6 @@ struct SignView: SwiftUI.View {
             }
     }
 
-    private var heroCard: some SwiftUI.View {
-        HStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(LinearGradient(colors: [accent, accent.opacity(0.60)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .frame(width: 46, height: 46)
-                    .shadow(color: accent.hdrGlow.opacity(0.40), radius: 8, y: 3)
-                Image(systemName: "signature")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(.white)
-            }
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text("sign_title".localized)
-                    .font(.app(size: 18, weight: .bold))
-                    .foregroundStyle(themeManager.textPrimary)
-                Text("sign_subtitle".localized)
-                    .font(.app(size: 10))
-                    .foregroundStyle(themeManager.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer(minLength: 4)
-
-            VStack(alignment: .trailing, spacing: 4) {
-                countPill(value: store.certificates.count, title: "sign_cert_section".localized)
-                countPill(value: store.profiles.count, title: "sign_profile_section".localized)
-            }
-        }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
-                .fill(themeManager.surfacePrimary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
-                .strokeBorder(themeManager.subtleFill(0.06), lineWidth: 0.5)
-        )
-    }
-
-    private func countPill(value: Int, title: String) -> some SwiftUI.View {
-        HStack(spacing: 4) {
-            Text("\(value)")
-                .font(.system(size: 11, weight: .bold, design: .monospaced))
-            Text(title)
-                .font(.app(size: 8.5))
-        }
-        .foregroundStyle(themeManager.textSecondary)
-        .padding(.horizontal, 7)
-        .padding(.vertical, 3)
-        .background(Capsule().fill(themeManager.subtleFill(colorScheme == .dark ? 0.08 : 0.05)))
-    }
-
-    private struct ProvisioningAuditEntry: Identifiable {
-        let target: SigningTarget
-        let covered: Bool
-        let missingKeys: [String]
-        let missingAppGroups: [String]
-        let missingKeychainGroups: [String]
-        let unknown: Bool
-        let profileExpired: Bool
-        let teamMismatch: Bool
-        let deviceMismatch: Bool
-        let profileName: String
-        let usesIndependent: Bool
-
-        var id: String { target.id }
-
-        var gapCount: Int {
-            missingKeys.count + missingAppGroups.count + missingKeychainGroups.count
-                + (covered ? 0 : 1)
-                + (profileExpired ? 1 : 0)
-                + (teamMismatch ? 1 : 0)
-                + (deviceMismatch ? 1 : 0)
-        }
-
-        var hasGap: Bool { gapCount > 0 }
-    }
-
     private var identityCardView: some SwiftUI.View {
         SigningIdentityCard(
             certificate: certificate,
@@ -810,7 +999,12 @@ struct SignView: SwiftUI.View {
             onDeleteProfile: {
                 SoundEffects.play(.swipe)
                 if let profile { store.deleteProfile(profile) }
-            }
+            },
+            onManage: {
+                SoundEffects.play(.pop)
+                showCredentialsCenter = true
+            },
+            initiallyCollapsed: true
         )
     }
 
@@ -1046,17 +1240,6 @@ struct SignView: SwiftUI.View {
         return matchedProfileForTarget(target)
     }
 
-    private var autoMatchedTargetCount: Int {
-        guard useTargetProfiles, profile != nil else { return 0 }
-        return targets.filter { target in
-            guard target.kind != .main else { return false }
-            if removeWatchApp && target.kind == .watchApp { return false }
-            let selected = choice(for: target)
-            guard selected.certificateID == nil, selected.profileID == nil else { return false }
-            return independentProfile(for: target) != nil
-        }.count
-    }
-
     private var targetSigningCredentials: [SigningTargetCredentials] {
         guard let mainProfile = profile else { return [] }
         let removedPaths = Set(targetsToRemove.map(\.bundlePath))
@@ -1119,367 +1302,6 @@ struct SignView: SwiftUI.View {
         return try? PropertyListSerialization.data(fromPropertyList: dictionary, format: .xml, options: 0)
     }
 
-    private var provisioningAuditEntries: [ProvisioningAuditEntry] {
-        guard let profile else { return [] }
-        let skipKeys: Set<String> = [
-            "application-identifier",
-            "com.apple.developer.team-identifier",
-            "keychain-access-groups",
-            "com.apple.security.application-groups",
-            "get-task-allow"
-        ]
-        let visibleTargets = targets.filter { target in
-            if removeWatchApp && target.kind == .watchApp { return false }
-            return true
-        }
-        let trimmedUDID = deviceUDID.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        return visibleTargets.map { target in
-            let effectiveProfile = independentProfile(for: target) ?? profile
-            let usesIndependent = effectiveProfile.id != profile.id
-            let dictionary: [String: Any]
-            if let data = effectiveProfile.entitlementsData,
-               let parsed = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] {
-                dictionary = parsed
-            } else {
-                dictionary = [:]
-            }
-            let profileKeys = Set(effectiveProfile.entitlementKeys ?? [])
-            let profileAppGroups = Set(dictionary["com.apple.security.application-groups"] as? [String] ?? [])
-            let profileKeychain = dictionary["keychain-access-groups"] as? [String] ?? []
-            let profileExpired = effectiveProfile.expiresAt.map { $0 < Date() } ?? false
-            let teamMismatch: Bool = {
-                guard let certificate,
-                      !certificate.teamID.isEmpty,
-                      !effectiveProfile.teamID.isEmpty else { return false }
-                return certificate.teamID != effectiveProfile.teamID
-            }()
-            let profileDevices = effectiveProfile.provisionedDevices ?? []
-            let allDevices = effectiveProfile.provisionsAllDevices == true || effectiveProfile.isEnterprise
-            let deviceMismatch = !trimmedUDID.isEmpty
-                && !allDevices
-                && !profileDevices.isEmpty
-                && !profileDevices.contains(where: { $0.caseInsensitiveCompare(trimmedUDID) == .orderedSame })
-
-            let resolvedID = target.kind == .main
-                ? (trimmedBundleID.isEmpty ? target.bundleIdentifier : trimmedBundleID)
-                : effectiveExtensionID(for: target)
-            let covered = effectiveProfile.covers(bundleID: resolvedID)
-
-            guard target.hasOriginalProfile else {
-                return ProvisioningAuditEntry(
-                    target: target,
-                    covered: covered,
-                    missingKeys: [],
-                    missingAppGroups: [],
-                    missingKeychainGroups: [],
-                    unknown: true,
-                    profileExpired: profileExpired,
-                    teamMismatch: teamMismatch,
-                    deviceMismatch: deviceMismatch,
-                    profileName: effectiveProfile.displayName,
-                    usesIndependent: usesIndependent
-                )
-            }
-            let missingKeys = target.requiredEntitlementKeys
-                .subtracting(profileKeys)
-                .subtracting(skipKeys)
-                .sorted()
-            let missingAppGroups = target.requiredAppGroups
-                .filter { !profileAppGroups.contains($0) }
-                .sorted()
-            let missingKeychain = target.requiredKeychainGroups
-                .filter { group in
-                    !profileKeychain.contains(where: { granted in
-                        granted == group || granted == effectiveProfile.teamID + ".*" || granted == "*"
-                    })
-                }
-                .sorted()
-            return ProvisioningAuditEntry(
-                target: target,
-                covered: covered,
-                missingKeys: missingKeys,
-                missingAppGroups: missingAppGroups,
-                missingKeychainGroups: missingKeychain,
-                unknown: false,
-                profileExpired: profileExpired,
-                teamMismatch: teamMismatch,
-                deviceMismatch: deviceMismatch,
-                profileName: effectiveProfile.displayName,
-                usesIndependent: usesIndependent
-            )
-        }
-    }
-
-    private var provisioningAuditGapCount: Int {
-        provisioningAuditEntries.reduce(0) { $0 + $1.gapCount }
-    }
-
-    private var provisioningAuditCard: some SwiftUI.View {
-        sectionCard(
-            title: "sign_audit_title".localized,
-            icon: "checkmark.shield",
-            count: provisioningAuditGapCount > 0 ? provisioningAuditGapCount : nil,
-            action: nil
-        ) {
-            VStack(alignment: .leading, spacing: 9) {
-                HStack(spacing: 6) {
-                    Text(String(format: "sign_audit_targets".localized, provisioningAuditEntries.count))
-                        .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(themeManager.textSecondary)
-                    Spacer()
-                    if provisioningAuditGapCount == 0 {
-                        Label("sign_audit_all_good".localized, systemImage: "checkmark.circle.fill")
-                            .font(.app(size: 9, weight: .semibold))
-                            .foregroundStyle(.green)
-                    } else {
-                        Label(
-                            String(format: "sign_audit_gaps".localized, provisioningAuditGapCount),
-                            systemImage: "exclamationmark.triangle.fill"
-                        )
-                        .font(.app(size: 9, weight: .semibold))
-                        .foregroundStyle(.orange)
-                    }
-                }
-
-                if deviceUDID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                   let profile,
-                   (profile.provisionsAllDevices != true && !profile.isEnterprise),
-                   !(profile.provisionedDevices ?? []).isEmpty {
-                    Text("sign_audit_device_unknown".localized)
-                        .font(.app(size: 8.5))
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                ForEach(provisioningAuditEntries) { entry in
-                    auditRow(entry)
-                }
-
-                Text("sign_audit_note".localized)
-                    .font(.app(size: 8.5))
-                    .foregroundStyle(.tertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text("sign_audit_engine_note".localized)
-                    .font(.app(size: 8.5))
-                    .foregroundStyle(.tertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    private func auditRow(_ entry: ProvisioningAuditEntry) -> some SwiftUI.View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 7) {
-                Image(systemName: entry.target.kind.icon)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(entry.target.kind == .main ? accent : .secondary)
-                    .frame(width: 24, height: 24)
-                    .background(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill((entry.target.kind == .main ? accent : Color.secondary).opacity(0.10))
-                    )
-
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 4) {
-                        Text(entry.target.displayName)
-                            .font(.app(size: 10.5, weight: .semibold))
-                            .lineLimit(1)
-                        if entry.usesIndependent {
-                            Text("sign_audit_per_target".localized)
-                                .font(.app(size: 6.5, weight: .bold))
-                                .foregroundStyle(.cyan)
-                                .padding(.horizontal, 4)
-                                .padding(.vertical, 1)
-                                .background(Capsule().fill(Color.cyan.opacity(0.12)))
-                        }
-                    }
-                    Text(entry.target.bundleIdentifier.isEmpty ? entry.target.bundlePath : entry.target.bundleIdentifier)
-                        .font(.system(size: 8, design: .monospaced))
-                        .foregroundStyle(themeManager.textSecondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    HStack(spacing: 3) {
-                        Image(systemName: entry.usesIndependent ? "doc.on.doc" : "doc")
-                            .font(.system(size: 6.5))
-                        Text(entry.usesIndependent
-                             ? String(format: "sign_audit_using_independent".localized, entry.profileName)
-                             : String(format: "sign_audit_using_main".localized, entry.profileName))
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
-                    .font(.app(size: 7.5))
-                    .foregroundStyle(entry.usesIndependent ? Color.cyan : Color.secondary)
-                }
-
-                Spacer(minLength: 4)
-
-                if entry.teamMismatch {
-                    Text("sign_audit_team_mismatch".localized)
-                        .font(.app(size: 8, weight: .semibold))
-                        .foregroundStyle(.red)
-                } else if entry.profileExpired {
-                    Text("sign_audit_profile_expired".localized)
-                        .font(.app(size: 8, weight: .semibold))
-                        .foregroundStyle(.red)
-                } else if entry.deviceMismatch {
-                    Text("sign_audit_device_mismatch".localized)
-                        .font(.app(size: 8, weight: .semibold))
-                        .foregroundStyle(.red)
-                } else if entry.unknown {
-                    Text("sign_audit_unknown".localized)
-                        .font(.app(size: 8, weight: .semibold))
-                        .foregroundStyle(themeManager.textSecondary)
-                } else if !entry.covered {
-                    Text("sign_audit_profile_not_covering".localized)
-                        .font(.app(size: 8, weight: .semibold))
-                        .foregroundStyle(.red)
-                } else if entry.hasGap {
-                    Text(String(format: "sign_audit_missing_count".localized, entry.gapCount))
-                        .font(.app(size: 8, weight: .semibold))
-                        .foregroundStyle(.orange)
-                } else {
-                    Text("sign_audit_no_gap".localized)
-                        .font(.app(size: 8, weight: .semibold))
-                        .foregroundStyle(.green)
-                }
-            }
-
-            if !entry.unknown {
-                if !entry.missingAppGroups.isEmpty {
-                    auditGapLine("sign_audit_missing_app_groups".localized, entry.missingAppGroups)
-                }
-                if !entry.missingKeychainGroups.isEmpty {
-                    auditGapLine("sign_audit_missing_keychain".localized, entry.missingKeychainGroups)
-                }
-                if !entry.missingKeys.isEmpty {
-                    auditGapLine("sign_audit_missing_entitlements".localized, entry.missingKeys)
-                }
-            }
-        }
-        .padding(8)
-        .background(
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(themeManager.subtleFill(0.03))
-        )
-    }
-
-    private func auditGapLine(_ title: String, _ values: [String]) -> some SwiftUI.View {
-        HStack(alignment: .top, spacing: 4) {
-            Text(title)
-                .font(.app(size: 7.5, weight: .bold))
-                .foregroundStyle(.orange)
-                .frame(width: 70, alignment: .leading)
-            Text(values.joined(separator: ", "))
-                .font(.system(size: 7.5, design: .monospaced))
-                .foregroundStyle(themeManager.textSecondary)
-                .lineLimit(4)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var ipaPreflightCard: some SwiftUI.View {
-        sectionCard(
-            title: "sign_preflight_card_title".localized,
-            icon: "checklist",
-            count: nil,
-            action: nil
-        ) {
-            if let ipa = selectedIPA {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 6) {
-                        preflightChip("Bundle ID", ipa.bundleIdentifier, color: .secondary)
-                        Spacer(minLength: 0)
-                    }
-
-                    HStack(spacing: 6) {
-                        preflightChip("sign_preflight_extensions".localized, "\(extensionCount)", color: extensionCount > 0 ? .cyan : .secondary)
-                        preflightChip("sign_preflight_encrypted".localized, ipa.isEncrypted ? "sign_preflight_yes".localized : "sign_preflight_no".localized, color: ipa.isEncrypted ? .red : .green)
-                        preflightChip("sign_preflight_profile_coverage".localized, profileCoverageText, color: profileCoverageColor)
-                    }
-
-                    if !uncoveredExtensionTargets.isEmpty {
-                        HStack(alignment: .top, spacing: 5) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.orange)
-                            Text(String(format: "sign_preflight_extensions_missing".localized, uncoveredExtensionTargets.count))
-                                .font(.app(size: 9))
-                                .foregroundStyle(.orange)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-
-                    if let profile,
-                       !profile.isWildcard,
-                       !profile.bundleIDPattern.isEmpty,
-                       !profile.covers(bundleID: targetAppBundleID) {
-                        Button {
-                            bundleID = profile.bundleIDPattern
-                            if extensionCount > 0 {
-                                removeUncoveredExtensions = true
-                            }
-                        } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: "wand.and.stars")
-                                    .font(.system(size: 9))
-                                Text(String(format: "sign_use_profile_id".localized, profile.bundleIDPattern))
-                                    .font(.app(size: 9, weight: .semibold))
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Spacer(minLength: 0)
-                            }
-                            .foregroundStyle(accent)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 6)
-                            .background(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .fill(accent.opacity(0.12))
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.top, 1)
-            }
-        }
-    }
-
-    private var extensionCount: Int {
-        targets.filter { $0.kind != .main }.count
-    }
-
-    private var profileCoverageText: String {
-        guard let profile else { return "sign_preflight_missing".localized }
-        if profile.isWildcard { return "sign_preflight_wildcard".localized }
-        if uncoveredExtensionTargets.isEmpty { return "sign_preflight_matched".localized }
-        return "sign_preflight_partial".localized
-    }
-
-    private var profileCoverageColor: Color {
-        guard let profile else { return .red }
-        if profile.isWildcard { return .green }
-        if uncoveredExtensionTargets.isEmpty { return .green }
-        return .orange
-    }
-
-    private func preflightChip(_ title: String, _ value: String, color: Color) -> some SwiftUI.View {
-        HStack(spacing: 3) {
-            Text(title)
-                .font(.app(size: 8))
-                .foregroundStyle(themeManager.textSecondary)
-            Text(value)
-                .font(.system(size: 8.5, weight: .semibold, design: .monospaced))
-                .foregroundStyle(color)
-                .lineLimit(1)
-                .truncationMode(.middle)
-        }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 3)
-        .background(Capsule().fill(themeManager.subtleFill(0.04)))
-    }
-
     private var hintText: String {
         if certificate == nil || profile == nil || selectedIPA == nil {
             return "sign_hint_select_all".localized
@@ -1514,10 +1336,33 @@ struct SignView: SwiftUI.View {
         SigningHistoryCard(
             records: historyStore.records,
             accent: accent,
-            colorScheme: colorScheme,
-            onOpen: {
+            onSelect: { _ in },
+            onInstall: { record in
+                guard historyStore.fileExists(for: record) else {
+                    presentError(message: "sign_history_file_missing".localized)
+                    return
+                }
                 SoundEffects.play(.pop)
-                showHistory = true
+                installIPA(historyStore.outputURL(for: record))
+            },
+            onShare: { record in
+                guard historyStore.fileExists(for: record) else {
+                    presentError(message: "sign_history_file_missing".localized)
+                    return
+                }
+                SoundEffects.play(.pop)
+                shareFile = ShareFile(url: historyStore.outputURL(for: record))
+            },
+            onDelete: { record in
+                IslandGenie.swallow(id: "sign-history-\(record.id)", cornerRadius: 12)
+                guard historyStore.delete(record) else {
+                    presentError(message: "sign_delete_failed".localized)
+                    return
+                }
+                SoundEffects.play(.swipe)
+            },
+            onToggleHidden: { record in
+                historyStore.setHidden(record, hidden: record.isHidden != true)
             }
         )
     }
@@ -1564,7 +1409,6 @@ struct SignView: SwiftUI.View {
             hasProfile: profile != nil,
             extensionIDOverrideActive: extensionIDOverrideActive,
             hasExtensionTargets: !availableTargets.filter { $0.kind != .main }.isEmpty,
-            autoMatchedTargetCount: autoMatchedTargetCount,
             extensionChoicesCount: extensionChoices.count,
             entitlementsMode: entitlementsMode,
             validationIssues: validationIssues,
@@ -1580,81 +1424,6 @@ struct SignView: SwiftUI.View {
         )
     }
 
-    private var signingPreflight: some SwiftUI.View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 6) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.orange)
-                Text("sign_preflight_title".localized)
-                    .font(.app(size: 12, weight: .bold))
-                Spacer()
-                Text("\(preflightOKCount)/5")
-                    .font(.system(size: 9, weight: .bold, design: .monospaced))
-                    .foregroundStyle(themeManager.textSecondary)
-            }
-
-            preflightRow(ok: certificate != nil, text: "sign_preflight_cert".localized)
-            preflightRow(ok: certificatePassword != nil, text: "sign_preflight_password".localized)
-            preflightRow(ok: profile != nil, text: "sign_preflight_profile".localized)
-            preflightRow(ok: selectedIPA != nil, text: "sign_preflight_ipa".localized)
-            preflightRow(ok: !hasBlockingIssues && !trimmedBundleID.isEmpty, text: "sign_preflight_bundle".localized)
-
-            if let fix = preflightFix {
-                Button(action: fix.action) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "wand.and.stars")
-                            .font(.system(size: 9, weight: .bold))
-                        Text(fix.title)
-                            .font(.app(size: 10, weight: .semibold))
-                    }
-                    .foregroundStyle(accent)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .background(Capsule().fill(accent.opacity(0.10)))
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 1)
-            }
-        }
-        .padding(13)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(themeManager.surfacePrimary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .strokeBorder(Color.orange.opacity(0.28), lineWidth: 0.5)
-        )
-    }
-
-    private var preflightOKCount: Int {
-        var count = 0
-        if certificate != nil { count += 1 }
-        if certificatePassword != nil { count += 1 }
-        if profile != nil { count += 1 }
-        if selectedIPA != nil { count += 1 }
-        if !hasBlockingIssues && !trimmedBundleID.isEmpty { count += 1 }
-        return count
-    }
-
-    private func preflightRow(ok: Bool, text: String) -> some SwiftUI.View {
-        HStack(spacing: 5) {
-            Image(systemName: ok ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .font(.system(size: 9))
-                .foregroundStyle(ok ? .green : .red)
-            Text(text)
-                .font(.app(size: 10))
-                .foregroundStyle(ok ? .secondary : .primary)
-            Spacer(minLength: 0)
-        }
-    }
-
-    private struct PreflightFix {
-        let title: String
-        let action: () -> Void
-    }
-
     private func autoSelectProfileForCurrentIPA(preferredCertificate: SigningCertificate? = nil) {
         guard let ipa = selectedIPA else { return }
         let targetCertificate = preferredCertificate ?? certificate
@@ -1664,146 +1433,8 @@ struct SignView: SwiftUI.View {
         }
     }
 
-    private var preflightFix: PreflightFix? {
-        if certificate == nil {
-            return PreflightFix(title: "sign_preflight_import_cert".localized) {
-                showCertificateImporter = true
-            }
-        }
-        if certificatePassword == nil {
-            return PreflightFix(title: "sign_preflight_reimport_cert".localized) {
-                showCertificateImporter = true
-            }
-        }
-        if profile == nil {
-            return PreflightFix(title: "sign_preflight_import_profile".localized) {
-                showProfileImporter = true
-            }
-        }
-        if selectedIPA == nil {
-            return PreflightFix(title: "sign_preflight_select_ipa".localized) {
-                showIPAPicker = true
-            }
-        }
-        return nil
-    }
-
-    private func sectionCard<Content: SwiftUI.View>(
-        title: String,
-        icon: String,
-        count: Int?,
-        action: (() -> Void)?,
-        @ViewBuilder content: () -> Content
-    ) -> AnyView {
-        AnyView(VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(themeManager.textSecondary)
-                Text(title)
-                    .font(.app(size: 10.5, weight: .bold))
-                    .tracking(0.55)
-                    .textCase(.uppercase)
-                    .foregroundStyle(themeManager.textSecondary)
-                if let count, count > 0 {
-                    Text("\(count)")
-                        .font(.system(size: 8.5, weight: .bold, design: .monospaced))
-                        .foregroundStyle(themeManager.textSecondary)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1.5)
-                        .background(Capsule().fill(themeManager.subtleFill(0.06)))
-                }
-                Spacer()
-                if let action {
-                    Button(action: action) {
-                        Image(systemName: "plus")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(accent)
-                            .frame(width: 24, height: 24)
-                            .background(Circle().fill(accent.opacity(0.10)))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-
-            Rectangle()
-                .fill(themeManager.subtleFill(0.06))
-                .frame(height: 0.5)
-
-            content()
-        }
-        .padding(13)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(themeManager.surfacePrimary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .strokeBorder(themeManager.subtleFill(0.06), lineWidth: 0.5)
-        ))
-    }
-
-    private func emptyRow(icon: String, title: String, hint: String, actionTitle: String, action: @escaping () -> Void) -> some SwiftUI.View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: icon)
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(accent.opacity(0.8))
-                    .frame(width: 34, height: 34)
-                    .background(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(accent.opacity(0.10))
-                    )
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.app(size: 12, weight: .semibold))
-                        .foregroundStyle(themeManager.textPrimary)
-                    Text(hint)
-                        .font(.app(size: 9))
-                        .foregroundStyle(themeManager.textSecondary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 4)
-                Text(actionTitle)
-                    .font(.app(size: 10, weight: .semibold))
-                    .foregroundStyle(accent)
-            }
-            .padding(10)
-            .background(
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
-            )
-        }
-        .buttonStyle(.plain)
-    }
-
     private func dateText(_ date: Date) -> String {
         date.formatted(date: .abbreviated, time: .omitted)
-    }
-
-    private func selectionSection(certificates: [SigningCertificate], selectedID: UUID, onSelect: @escaping (UUID) -> Void) -> some SwiftUI.View {
-        Section("sign_select".localized) {
-            ForEach(certificates) { item in
-                Button {
-                    onSelect(item.id)
-                } label: {
-                    Label(item.displayName, systemImage: item.id == selectedID ? "checkmark" : "key")
-                }
-            }
-        }
-    }
-
-    private func selectionSection(profiles: [SigningProfile], selectedID: UUID, onSelect: @escaping (UUID) -> Void) -> some SwiftUI.View {
-        Section("sign_select".localized) {
-            ForEach(profiles) { item in
-                Button {
-                    onSelect(item.id)
-                } label: {
-                    Label(item.displayName, systemImage: item.id == selectedID ? "checkmark" : "doc")
-                }
-            }
-        }
     }
 
     private func startSigning() {
@@ -1851,7 +1482,6 @@ struct SignView: SwiftUI.View {
             customization: customization,
             outputDirectory: store.signedOutputDirectory
         )
-        installPhase = .idle
         pendingSigningMetadata = PendingSigningMetadata(
             inputName: ipa.fileName,
             inputURL: ipa.url,
@@ -1967,12 +1597,9 @@ struct SignView: SwiftUI.View {
 
     private func beginTrollStoreInstall(_ output: URL) {
         isInstalling = true
-        installPhase = .preparing
         tasks.replace(key: "install") { token in
             do {
-                try await SigningInstaller.installViaTrollStore(ipaURL: output, onPhase: { phase in
-                    self.installPhase = phase
-                })
+                try await SigningInstaller.installViaTrollStore(ipaURL: output)
                 guard self.tasks.isCurrent(token, for: "install") else { return }
                 self.isInstalling = false
                 TopBannerPresenter.shared.show(TopBanner(
@@ -1984,7 +1611,6 @@ struct SignView: SwiftUI.View {
                 print("[SignInstall] TrollStore install failed: \(error.localizedDescription)")
                 self.isInstalling = false
                 let localizedFailure = "sign_install_failed_message".localized
-                self.installPhase = .failed(localizedFailure)
                 AppPresenter.shared.present(alert: AppAlert(
                     title: "sign_error_title".localized,
                     message: localizedFailure
@@ -1995,12 +1621,9 @@ struct SignView: SwiftUI.View {
 
     private func beginInstall(_ output: URL) {
         isInstalling = true
-        installPhase = .preparing
         tasks.replace(key: "install") { token in
             do {
-                try await SigningInstaller.install(ipaURL: output, onPhase: { phase in
-                    self.installPhase = phase
-                })
+                try await SigningInstaller.install(ipaURL: output)
                 guard self.tasks.isCurrent(token, for: "install") else { return }
                 self.isInstalling = false
                 TopBannerPresenter.shared.show(TopBanner(
@@ -2012,7 +1635,6 @@ struct SignView: SwiftUI.View {
                 print("[SignInstall] \(error.localizedDescription)")
                 self.isInstalling = false
                 let localizedFailure = "sign_install_failed_message".localized
-                self.installPhase = .failed(localizedFailure)
                 AppPresenter.shared.present(alert: AppAlert(
                     title: "sign_error_title".localized,
                     message: localizedFailure
@@ -2300,7 +1922,7 @@ struct SignView: SwiftUI.View {
         customization.iconData = data
     }
 
-    private func handleDylibImport(_ result: Result<[URL], Error>) {        switch result {
+    private func handleDylibImport(_ result: Result<[URL], Error>) {       switch result {
         case .success(let urls):
             for url in urls {
                 do {

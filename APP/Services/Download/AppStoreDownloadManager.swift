@@ -208,25 +208,7 @@ class IPAProcessor: @unchecked Sendable {
 class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDelegate, URLSessionDataDelegate, @unchecked Sendable {
     static let shared = AppStoreDownloadManager()
     static let useSelfWrittenDownload = true
-    private var downloadTasks: [String: URLSessionDownloadTask] = [:]
-    private var directDownloadTasks: [String: URLSessionDataTask] = [:]
-    private var directDownloadData: [String: Data] = [:]
-    private var directDownloadExpectedSize: [String: Int64] = [:]
-    private var directDownloadFileHandles: [String: FileHandle] = [:]
-    private var directDownloadTempFiles: [String: URL] = [:]
-    private var directDownloadBytesWritten: [String: Int64] = [:]
-    private var directDownloadResponseErrors: [String: NSError] = [:]
-    private var progressHandlers: [String: @Sendable (DownloadProgress) -> Void] = [:]
-    private var completionHandlers: [String: @Sendable (Result<DownloadResult, DownloadError>) -> Void] = [:]
-    private var downloadStartTimes: [String: Date] = [:]
-    private var lastProgressUpdate: [String: (bytes: Int64, time: Date)] = [:]
-    private var lastUIUpdate: [String: Date] = [:]
-    private var smoothedSpeed: [String: Double] = [:]
-    private var downloadDestinations: [String: URL] = [:]
-    private var downloadStoreItems: [String: DownloadStoreItem] = [:]
-    private var startingDownloads: Set<String> = []
-    private var segmentedDownloadIds: Set<String> = []
-    private var suspendedTaskIds: Set<String> = []
+    private var sessions: [String: DownloadSession] = [:]
     private lazy var delegateQueue: OperationQueue = {
         let queue = OperationQueue()
         queue.name = "com.app.download.delegate"
@@ -277,13 +259,42 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         config.networkServiceType = .default
         return URLSession(configuration: config, delegate: self, delegateQueue: delegateQueue)
     }()
-    private var activeSessionType: [String: String] = [:]
-    private var resumeDataStore: [String: Data] = [:]
-    private var isRetryingDownload: Set<String> = []
-    private var completedDownloads: Set<String> = []
-    private var autoRetriedDownloads: Set<String> = []
+
     private var persistedContexts: [String: DownloadContext] = [:]
     private let stateLock = NSLock()
+    private var resourceBags: [String: CompositeDisposable] = [:]
+
+    private func sessionState(_ downloadId: String) -> DownloadSession {
+        if let existing = sessions[downloadId] {
+            return existing
+        }
+        let created = DownloadSession(downloadId: downloadId)
+        sessions[downloadId] = created
+        return created
+    }
+
+    private func foregroundTransfer(_ downloadId: String) -> ForegroundTransfer {
+        let holder = sessionState(downloadId)
+        if holder.foreground == nil {
+            holder.foreground = ForegroundTransfer(downloadId: downloadId)
+        }
+        return holder.foreground!
+    }
+
+    private func takeForegroundResponseError(_ downloadId: String) -> NSError? {
+        let error = sessions[downloadId]?.foreground?.responseError
+        sessions[downloadId]?.foreground?.responseError = nil
+        return error
+    }
+
+    private func resourceBag(_ downloadId: String) -> CompositeDisposable {
+        if let bag = resourceBags[downloadId] {
+            return bag
+        }
+        let bag = CompositeDisposable()
+        resourceBags[downloadId] = bag
+        return bag
+    }
 
     private func locked<T>(_ body: () -> T) -> T {
         stateLock.lock()
@@ -291,10 +302,40 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         return body()
     }
 
+    private func progressPipeline(for downloadId: String) -> DownloadProgressPipeline {
+        if let pipeline = sessions[downloadId]?.pipeline, !pipeline.isFinished {
+            return pipeline
+        }
+        let pipeline = DownloadProgressPipeline(downloadId: downloadId) { [weak self] progress in
+            self?.deliverProgress(progress)
+        }
+        sessionState(downloadId).pipeline = pipeline
+        return pipeline
+    }
+
+    private func deliverProgress(_ progress: DownloadProgress) {
+        let handler: (@Sendable (DownloadProgress) -> Void)? = locked {
+            guard sessions[progress.downloadId]?.progressHandler != nil else { return nil }
+            if persistedContexts[progress.downloadId] != nil {
+                persistContext(
+                    for: progress.downloadId,
+                    bytesDownloaded: progress.bytesDownloaded,
+                    totalBytes: progress.totalBytes
+                )
+            }
+            return sessions[progress.downloadId]?.progressHandler
+        }
+        guard let handler else { return }
+        DispatchQueue.main.async {
+            handler(progress)
+        }
+    }
+
     private struct WriteCapture: Sendable {
-        let id: String
-        let handler: @Sendable (DownloadProgress) -> Void
-        let last: (bytes: Int64, time: Date)?
+        let pipeline: DownloadProgressPipeline
+        let bytes: Int64
+        let totalBytes: Int64
+        let isFinal: Bool
     }
 
     private struct CompleteCapture: Sendable {
@@ -330,7 +371,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
                 try? FileManager.default.removeItem(at: file)
             }
         }
-        resumeDataStore.removeAll()
+        for holder in sessions.values { holder.resumeData = nil }
         UserDefaults.standard.set(current, forKey: key)
     }
 
@@ -351,11 +392,11 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
     }
 
     private func persistContext(for downloadId: String, bytesDownloaded: Int64 = 0, totalBytes: Int64 = 0) {
-        guard let destination = downloadDestinations[downloadId],
-              let storeItem = downloadStoreItems[downloadId] else { return }
+        guard let destination = sessions[downloadId]?.destination,
+              let storeItem = sessions[downloadId]?.storeItem else { return }
 
         var resumeDataPath: String? = nil
-        if let resumeData = resumeDataStore[downloadId] {
+        if let resumeData = sessions[downloadId]?.resumeData {
             resumeDataPath = saveResumeData(resumeData, for: downloadId)
         }
 
@@ -433,17 +474,18 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
                 }
 
                 locked {
-                    downloadTasks[downloadId] = downloadTask
-                    downloadDestinations[downloadId] = URL(fileURLWithPath: context.destinationPath)
-                    downloadStoreItems[downloadId] = context.storeItem
-                    downloadStartTimes[downloadId] = Date()
+                    sessionState(downloadId).backgroundTask = downloadTask
+                    sessionState(downloadId).destination = URL(fileURLWithPath: context.destinationPath)
+                    sessionState(downloadId).storeItem = context.storeItem
+                    sessionState(downloadId).startedAt = Date()
 
-                    progressHandlers[downloadId] = { progress in
+                    sessionState(downloadId).progressHandler = { progress in
                         progressHandler(downloadId, progress)
                     }
-                    completionHandlers[downloadId] = { result in
+                    sessionState(downloadId).completionHandler = { result in
                         completion(downloadId, result)
                     }
+                    _ = progressPipeline(for: downloadId)
                 }
 
                 restoredCount += 1
@@ -455,7 +497,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
                       let downloadId = dataTask.taskDescription,
                       !downloadId.isEmpty else { continue }
 
-                guard directDownloadTasks[downloadId] == nil else {
+                guard sessions[downloadId]?.foreground?.task == nil else {
                     continue
                 }
 
@@ -464,17 +506,18 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
                 }
 
                 locked {
-                    directDownloadTasks[downloadId] = dataTask
-                    downloadDestinations[downloadId] = URL(fileURLWithPath: context.destinationPath)
-                    downloadStoreItems[downloadId] = context.storeItem
-                    downloadStartTimes[downloadId] = Date()
+                    foregroundTransfer(downloadId).task = dataTask
+                    sessionState(downloadId).destination = URL(fileURLWithPath: context.destinationPath)
+                    sessionState(downloadId).storeItem = context.storeItem
+                    sessionState(downloadId).startedAt = Date()
 
-                    progressHandlers[downloadId] = { progress in
+                    sessionState(downloadId).progressHandler = { progress in
                         progressHandler(downloadId, progress)
                     }
-                    completionHandlers[downloadId] = { result in
+                    sessionState(downloadId).completionHandler = { result in
                         completion(downloadId, result)
                     }
+                    _ = progressPipeline(for: downloadId)
                 }
 
                 restoredCount += 1
@@ -499,18 +542,20 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
     ) {
         let downloadId = downloadId ?? UUID().uuidString
 
-        if hasActiveDownload(for: downloadId) || startingDownloads.contains(downloadId) {
+        if hasActiveDownload(for: downloadId) || sessions[downloadId]?.isStarting == true {
             attachHandlers(for: downloadId, progressHandler: progressHandler, completion: completion)
             return
         }
 
-        completedDownloads.remove(downloadId)
-        isRetryingDownload.remove(downloadId)
-        startingDownloads.insert(downloadId)
+        locked {
+            sessions[downloadId]?.isCompleted = false
+            sessions[downloadId]?.isRetrying = false
+            sessionState(downloadId).isStarting = true
+        }
 
         Task { @MainActor in
             defer {
-                startingDownloads.remove(downloadId)
+                locked { sessions[downloadId]?.isStarting = false }
             }
             do {
                 let dsPersonId = account.dsPersonId
@@ -696,7 +741,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
             || EnvironmentDetector.shared.isJailbroken
 
         if useDirectDownload {
-            activeSessionType[downloadId] = "direct"
+            locked { sessionState(downloadId).sessionType = "direct" }
             await startDirectDownload(
                 downloadId: downloadId,
                 storeItem: storeItem,
@@ -709,7 +754,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         }
 
         locked {
-            activeSessionType[downloadId] = "background"
+            sessionState(downloadId).sessionType = "background"
 
             let session = urlSession
 
@@ -720,9 +765,9 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
 
             let downloadTask: URLSessionDownloadTask
 
-            if let resumeData = resumeDataStore[downloadId] {
+            if let resumeData = sessions[downloadId]?.resumeData {
                 downloadTask = session.downloadTask(withResumeData: resumeData)
-                resumeDataStore.removeValue(forKey: downloadId)
+                sessions[downloadId]?.resumeData = nil
             } else if let savedResumeData = loadResumeData(for: downloadId) {
                 downloadTask = session.downloadTask(withResumeData: savedResumeData)
             } else {
@@ -731,13 +776,14 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
 
             downloadTask.taskDescription = downloadId
 
-            downloadStartTimes[downloadId] = Date()
-            downloadTasks[downloadId] = downloadTask
-            progressHandlers[downloadId] = progressHandler
+            sessionState(downloadId).startedAt = Date()
+            sessionState(downloadId).backgroundTask = downloadTask
+            sessionState(downloadId).progressHandler = progressHandler
+            _ = progressPipeline(for: downloadId)
 
-            downloadDestinations[downloadId] = destinationURL
-            downloadStoreItems[downloadId] = storeItem
-            completionHandlers[downloadId] = completion
+            sessionState(downloadId).destination = destinationURL
+            sessionState(downloadId).storeItem = storeItem
+            sessionState(downloadId).completionHandler = completion
 
             persistContext(for: downloadId)
 
@@ -760,32 +806,34 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         }
 
         let shouldStart: Bool = locked {
-            if directDownloadTasks[downloadId] != nil || segmentedDownloadIds.contains(downloadId) {
-                progressHandlers[downloadId] = progressHandler
-                completionHandlers[downloadId] = completion
+            if sessions[downloadId]?.foreground?.task != nil || sessions[downloadId]?.isSegmented == true {
+                sessionState(downloadId).progressHandler = progressHandler
+                sessionState(downloadId).completionHandler = completion
                 return false
             }
-            downloadDestinations[downloadId] = destinationURL
-            downloadStoreItems[downloadId] = storeItem
-            completionHandlers[downloadId] = completion
-            progressHandlers[downloadId] = progressHandler
-            downloadStartTimes[downloadId] = Date()
-            segmentedDownloadIds.insert(downloadId)
+            sessionState(downloadId).destination = destinationURL
+            sessionState(downloadId).storeItem = storeItem
+            sessionState(downloadId).completionHandler = completion
+            sessionState(downloadId).progressHandler = progressHandler
+            sessionState(downloadId).startedAt = Date()
+            sessionState(downloadId).isSegmented = true
+            _ = progressPipeline(for: downloadId)
             return true
         }
         guard shouldStart else { return }
 
         let existingTasks = await foregroundSession.allTasks
-        if let existingTask = existingTasks.first(where: { $0.taskDescription == downloadId }) as? URLSessionDataTask {
+        if let existingTask = existingTasks.first(where: { $0.taskDescription == downloadId }) as? URLSessionDataTask,
+           existingTask.state == .running || existingTask.state == .suspended {
             locked {
-                directDownloadTasks[downloadId] = existingTask
+                foregroundTransfer(downloadId).task = existingTask
             }
             return
         }
 
         let tempDir = NSTemporaryDirectory()
         let tempFileURL = URL(fileURLWithPath: tempDir).appendingPathComponent("\(downloadId).tmp")
-        locked { directDownloadTempFiles[downloadId] = tempFileURL }
+        locked { foregroundTransfer(downloadId).tempFileURL = tempFileURL }
 
         await SegmentedIPADownloader.shared.start(
             downloadId: downloadId,
@@ -807,24 +855,29 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
     }
 
     private func handleSegmentedProgress(downloadId: String, bytesDownloaded: Int64, totalBytes: Int64, activeConnections: Int) {
-        let captured = locked {
-            buildProgressUpdate(
-                downloadId: downloadId,
-                bytesDownloaded: bytesDownloaded,
-                totalBytes: totalBytes,
-                activeConnections: activeConnections
-            )
+        let pipeline: DownloadProgressPipeline? = locked {
+            guard sessions[downloadId]?.progressHandler != nil,
+                  sessions[downloadId]?.startedAt != nil else { return nil }
+            return progressPipeline(for: downloadId)
         }
-        guard let captured, captured.shouldUpdate else { return }
-        DispatchQueue.main.async {
-            captured.handler(captured.progress)
-        }
+        pipeline?.send(
+            bytes: bytesDownloaded,
+            totalBytes: totalBytes,
+            activeConnections: activeConnections
+        )
     }
 
     private func handleSegmentedCompletion(downloadId: String, result: Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) {
-        _ = locked { segmentedDownloadIds.remove(downloadId) }
+        _ = locked { sessions[downloadId]?.isSegmented = false }
         switch result {
         case .success(let payload):
+            let pipeline: DownloadProgressPipeline = locked { progressPipeline(for: downloadId) }
+            pipeline.send(
+                bytes: payload.totalBytes,
+                totalBytes: payload.totalBytes,
+                activeConnections: 0
+            )
+            pipeline.complete()
             finalizeDownloadedFile(
                 downloadId: downloadId,
                 tempFileURL: payload.tempFileURL,
@@ -846,12 +899,13 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         let tempFileURL = URL(fileURLWithPath: tempDir).appendingPathComponent("\(downloadId).tmp")
 
         locked {
-            downloadDestinations[downloadId] = destinationURL
-            downloadStoreItems[downloadId] = storeItem
-            downloadStartTimes[downloadId] = Date()
-            directDownloadBytesWritten[downloadId] = 0
-            activeSessionType[downloadId] = "foreground_retry"
-            directDownloadTempFiles[downloadId] = tempFileURL
+            sessionState(downloadId).destination = destinationURL
+            sessionState(downloadId).storeItem = storeItem
+            sessionState(downloadId).startedAt = Date()
+            foregroundTransfer(downloadId).written = 0
+            sessionState(downloadId).sessionType = "foreground_retry"
+            foregroundTransfer(downloadId).tempFileURL = tempFileURL
+            progressPipeline(for: downloadId).reset()
         }
 
         let fileManager = FileManager.default
@@ -861,7 +915,10 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         fileManager.createFile(atPath: tempFileURL.path, contents: nil)
 
         if let fileHandle = try? FileHandle(forWritingTo: tempFileURL) {
-            locked { directDownloadFileHandles[downloadId] = fileHandle }
+            locked {
+                foregroundTransfer(downloadId).fileHandle = fileHandle
+                resourceBag(downloadId).add(fileHandle: fileHandle)
+            }
         }
 
         guard let downloadURL = URL(string: storeItem.url) else {
@@ -875,7 +932,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
 
         let dataTask = foregroundSession.dataTask(with: request)
         dataTask.taskDescription = downloadId
-        locked { directDownloadTasks[downloadId] = dataTask }
+        locked { foregroundTransfer(downloadId).task = dataTask }
 
         dataTask.resume()
     }
@@ -901,41 +958,62 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
     func pauseDownload(downloadId: String) {
         let tasks: [URLSessionTask] = locked {
             var tasks: [URLSessionTask] = []
-            if let task = downloadTasks[downloadId] { tasks.append(task) }
-            if let task = directDownloadTasks[downloadId] { tasks.append(task) }
+            if let task = sessions[downloadId]?.backgroundTask { tasks.append(task) }
+            if let task = sessions[downloadId]?.foreground?.task { tasks.append(task) }
             if !tasks.isEmpty {
-                suspendedTaskIds.insert(downloadId)
+                sessionState(downloadId).isSuspended = true
             }
             return tasks
         }
         tasks.forEach { $0.suspend() }
-        if locked({ segmentedDownloadIds.contains(downloadId) }) {
+        if locked({ sessions[downloadId]?.isSegmented == true }) {
             SegmentedIPADownloader.shared.pause(downloadId: downloadId)
         }
     }
 
     func resumeDownload(downloadId: String) {
         let tasks: [URLSessionTask] = locked {
-            lastProgressUpdate.removeValue(forKey: downloadId)
-            smoothedSpeed.removeValue(forKey: downloadId)
-            lastUIUpdate.removeValue(forKey: downloadId)
+            sessions[downloadId]?.pipeline?.reset()
             var tasks: [URLSessionTask] = []
-            if suspendedTaskIds.remove(downloadId) != nil {
-                if let task = downloadTasks[downloadId] { tasks.append(task) }
-                if let task = directDownloadTasks[downloadId] { tasks.append(task) }
+            if sessions[downloadId]?.isSuspended == true {
+                sessions[downloadId]?.isSuspended = false
+                if let task = sessions[downloadId]?.backgroundTask { tasks.append(task) }
+                if let task = sessions[downloadId]?.foreground?.task { tasks.append(task) }
             }
             return tasks
         }
         tasks.forEach { $0.resume() }
-        if locked({ segmentedDownloadIds.contains(downloadId) }) {
-            SegmentedIPADownloader.shared.resume(downloadId: downloadId)
+        if locked({ sessions[downloadId]?.isSegmented == true }) {
+            if SegmentedIPADownloader.shared.resume(downloadId: downloadId) {
+                return
+            }
+            let fallback: (storeItem: DownloadStoreItem, destination: URL, progress: @Sendable (DownloadProgress) -> Void, completion: @Sendable (Result<DownloadResult, DownloadError>) -> Void)? = locked {
+                guard let storeItem = sessions[downloadId]?.storeItem,
+                      let destination = sessions[downloadId]?.destination,
+                      let progress = sessions[downloadId]?.progressHandler,
+                      let completion = sessions[downloadId]?.completionHandler else { return nil }
+                sessions[downloadId]?.isSegmented = false
+                sessions[downloadId]?.isSuspended = false
+                return (storeItem, destination, progress, completion)
+            }
+            guard let fallback else { return }
+            Task { @MainActor in
+                await self.startDirectDownload(
+                    downloadId: downloadId,
+                    storeItem: fallback.storeItem,
+                    destinationURL: fallback.destination,
+                    maxConnections: DownloadConnectionSettings.defaultValue,
+                    progressHandler: fallback.progress,
+                    completion: fallback.completion
+                )
+            }
         }
     }
 
     func hasSuspendedTasks(for downloadId: String) -> Bool {
-        let directSuspended = locked { suspendedTaskIds.contains(downloadId) }
+        let directSuspended = locked { sessions[downloadId]?.isSuspended == true }
         if directSuspended { return true }
-        if locked({ segmentedDownloadIds.contains(downloadId) }) {
+        if locked({ sessions[downloadId]?.isSegmented == true }) {
             return SegmentedIPADownloader.shared.isPaused(downloadId: downloadId)
         }
         return false
@@ -944,25 +1022,25 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
     func cancelDownload(downloadId: String) {
         let tasks: [URLSessionTask] = locked {
             var tasks: [URLSessionTask] = []
-            if let task = downloadTasks[downloadId] {
+            if let task = sessions[downloadId]?.backgroundTask {
                 tasks.append(task)
-                downloadTasks.removeValue(forKey: downloadId)
+                sessions[downloadId]?.backgroundTask = nil
             }
-            if let task = directDownloadTasks[downloadId] {
+            if let task = sessions[downloadId]?.foreground?.task {
                 tasks.append(task)
-                directDownloadTasks.removeValue(forKey: downloadId)
+                sessions[downloadId]?.foreground?.task = nil
             }
             return tasks
         }
         tasks.forEach { $0.cancel() }
-        if locked({ segmentedDownloadIds.contains(downloadId) }) {
+        if locked({ sessions[downloadId]?.isSegmented == true }) {
             SegmentedIPADownloader.shared.cancel(downloadId: downloadId)
         }
-        _ = locked { startingDownloads.remove(downloadId) }
+        _ = locked { sessions[downloadId]?.isStarting = false }
     }
 
     func purgeDownloadArtifacts(downloadId: String) {
-        _ = locked { segmentedDownloadIds.remove(downloadId) }
+        _ = locked { sessions[downloadId]?.isSegmented = false }
         SegmentedIPADownloader.shared.discard(downloadId: downloadId)
         cleanupDownload(downloadId: downloadId)
     }
@@ -976,11 +1054,11 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
             }
             var result = Set(ids)
             let segmentedIds: Set<String> = locked {
-                result.formUnion(downloadTasks.keys)
-                result.formUnion(directDownloadTasks.keys)
-                result.formUnion(segmentedDownloadIds)
-                result.subtract(suspendedTaskIds)
-                return Set(segmentedDownloadIds)
+                result.formUnion(sessions.compactMap { $0.value.backgroundTask != nil ? $0.key : nil })
+                result.formUnion(sessions.compactMap { $0.value.foreground?.task != nil ? $0.key : nil })
+                result.formUnion(sessions.compactMap { $0.value.isSegmented ? $0.key : nil })
+                result.subtract(sessions.compactMap { $0.value.isSuspended ? $0.key : nil })
+                return Set(sessions.compactMap { $0.value.isSegmented ? $0.key : nil })
             }
             let pausedSegmented = segmentedIds.filter { SegmentedIPADownloader.shared.isPaused(downloadId: $0) }
             result.subtract(pausedSegmented)
@@ -990,16 +1068,16 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
 
     func hasActiveDownload(for downloadId: String) -> Bool {
         locked {
-            if startingDownloads.contains(downloadId) {
+            if sessions[downloadId]?.isStarting == true {
                 return true
             }
-            if downloadTasks[downloadId] != nil {
+            if sessions[downloadId]?.backgroundTask != nil {
                 return true
             }
-            if directDownloadTasks[downloadId] != nil {
+            if sessions[downloadId]?.foreground?.task != nil {
                 return true
             }
-            return segmentedDownloadIds.contains(downloadId)
+            return sessions[downloadId]?.isSegmented == true
         }
     }
 
@@ -1024,16 +1102,16 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         completion: @escaping @Sendable (Result<DownloadResult, DownloadError>) -> Void
     ) {
         locked {
-            progressHandlers[downloadId] = progressHandler
-            completionHandlers[downloadId] = completion
+            sessionState(downloadId).progressHandler = progressHandler
+            sessionState(downloadId).completionHandler = completion
         }
     }
 
     private func safeComplete(downloadId: String, result: Result<DownloadResult, DownloadError>) {
         let handler: (@Sendable (Result<DownloadResult, DownloadError>) -> Void)? = locked {
-            guard !completedDownloads.contains(downloadId) else { return nil }
-            completedDownloads.insert(downloadId)
-            return completionHandlers[downloadId]
+            guard sessions[downloadId]?.isCompleted != true else { return nil }
+            sessionState(downloadId).isCompleted = true
+            return sessions[downloadId]?.completionHandler
         }
         guard let handler else { return }
 
@@ -1044,34 +1122,13 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
     }
 
     private func cleanupDownload(downloadId: String) {
-        locked {
-        downloadTasks.removeValue(forKey: downloadId)
-        progressHandlers.removeValue(forKey: downloadId)
-        completionHandlers.removeValue(forKey: downloadId)
-        downloadStartTimes.removeValue(forKey: downloadId)
-        lastProgressUpdate.removeValue(forKey: downloadId)
-        lastUIUpdate.removeValue(forKey: downloadId)
-        smoothedSpeed.removeValue(forKey: downloadId)
-        downloadDestinations.removeValue(forKey: downloadId)
-        downloadStoreItems.removeValue(forKey: downloadId)
-        directDownloadTasks.removeValue(forKey: downloadId)
-        directDownloadData.removeValue(forKey: downloadId)
-        directDownloadExpectedSize.removeValue(forKey: downloadId)
-        directDownloadBytesWritten.removeValue(forKey: downloadId)
-        segmentedDownloadIds.remove(downloadId)
-        suspendedTaskIds.remove(downloadId)
-
-        if let fileHandle = directDownloadFileHandles[downloadId] {
-            try? fileHandle.close()
+        let holder: DownloadSession? = locked {
+            removePersistedContext(for: downloadId)
+            return sessions.removeValue(forKey: downloadId)
         }
-        directDownloadFileHandles.removeValue(forKey: downloadId)
-
-        directDownloadTempFiles.removeValue(forKey: downloadId)
-
-        isRetryingDownload.remove(downloadId)
-        autoRetriedDownloads.remove(downloadId)
-        removePersistedContext(for: downloadId)
-        }
+        let bag = locked { resourceBags.removeValue(forKey: downloadId) }
+        bag?.dispose()
+        holder?.dispose()
     }
 
     private func generateGUID() -> String {
@@ -1097,7 +1154,7 @@ extension AppStoreDownloadManager {
         if let taskDesc = task.taskDescription, !taskDesc.isEmpty {
             return taskDesc
         }
-        return downloadTasks.first(where: { $0.value == task })?.key
+        return sessions.first(where: { $0.value.backgroundTask == task })?.key
     }
 
     private func expectedReceiveSize(_ task: URLSessionDownloadTask) -> Int64 {
@@ -1121,13 +1178,13 @@ extension AppStoreDownloadManager {
         guard let downloadId: String = locked({ self.downloadId(for: downloadTask) }) else { return }
 
         let resolved: (destination: URL, storeItem: DownloadStoreItem)? = locked {
-            if downloadDestinations[downloadId] == nil || downloadStoreItems[downloadId] == nil,
+            if sessions[downloadId]?.destination == nil || sessions[downloadId]?.storeItem == nil,
                let context = persistedContexts[downloadId] {
-                downloadDestinations[downloadId] = URL(fileURLWithPath: context.destinationPath)
-                downloadStoreItems[downloadId] = context.storeItem
+                sessionState(downloadId).destination = URL(fileURLWithPath: context.destinationPath)
+                sessionState(downloadId).storeItem = context.storeItem
             }
-            guard let destinationURL = downloadDestinations[downloadId],
-                  let storeItem = downloadStoreItems[downloadId] else { return nil }
+            guard let destinationURL = sessions[downloadId]?.destination,
+                  let storeItem = sessions[downloadId]?.storeItem else { return nil }
             return (destinationURL, storeItem)
         }
 
@@ -1159,7 +1216,7 @@ extension AppStoreDownloadManager {
 
         guard FileManager.default.fileExists(atPath: actualLocation.path) else {
             Task { @MainActor in
-                self.isRetryingDownload.insert(downloadId)
+                self.locked { self.sessionState(downloadId).isRetrying = true }
                 self.retryWithForegroundDownload(
                     downloadId: downloadId,
                     storeItem: storeItem,
@@ -1280,85 +1337,25 @@ extension AppStoreDownloadManager {
     ) {
         let captured: WriteCapture? = locked {
             guard let downloadId = self.downloadId(for: downloadTask),
-                  let progressHandler = progressHandlers[downloadId],
-                  downloadStartTimes[downloadId] != nil else {
+                  sessions[downloadId]?.progressHandler != nil,
+                  sessions[downloadId]?.startedAt != nil else {
                 return nil
             }
-            return WriteCapture(id: downloadId, handler: progressHandler,
-                                last: lastProgressUpdate[downloadId])
+            return WriteCapture(
+                pipeline: progressPipeline(for: downloadId),
+                bytes: totalBytesWritten,
+                totalBytes: totalBytesExpectedToWrite,
+                isFinal: totalBytesExpectedToWrite > 0 && totalBytesWritten >= totalBytesExpectedToWrite
+            )
         }
         guard let captured else { return }
-        let downloadId = captured.id
-        let progressHandler = captured.handler
-        let currentTime = Date()
-
-        var instantSpeed: Double = 0.0
-        var isFirstTick = false
-        if let lastUpdate = captured.last {
-            let timeDiff = currentTime.timeIntervalSince(lastUpdate.time)
-            if timeDiff > 0 {
-                let bytesDiff = totalBytesWritten - lastUpdate.bytes
-                instantSpeed = Double(bytesDiff) / timeDiff
-            }
-        } else {
-            isFirstTick = true
-        }
-
-        let speed: Double = locked {
-            if isFirstTick {
-                lastProgressUpdate[downloadId] = (totalBytesWritten, currentTime)
-                smoothedSpeed.removeValue(forKey: downloadId)
-                return 0.0
-            }
-            if let previous = smoothedSpeed[downloadId] {
-                let smoothed = 0.25 * instantSpeed + 0.75 * previous
-                smoothedSpeed[downloadId] = smoothed
-                return smoothed
-            }
-            smoothedSpeed[downloadId] = instantSpeed
-            return instantSpeed
-        }
-
-        var remainingTime: TimeInterval = 0.0
-        if speed > 0 && totalBytesExpectedToWrite > totalBytesWritten {
-            let remainingBytes = totalBytesExpectedToWrite - totalBytesWritten
-            remainingTime = Double(remainingBytes) / speed
-        }
-        let progressValue = totalBytesExpectedToWrite > 0 ?
-            Double(totalBytesWritten) / Double(totalBytesExpectedToWrite) : 0.0
-        let progress = DownloadProgress(
-            downloadId: downloadId,
-            bytesDownloaded: totalBytesWritten,
-            totalBytes: totalBytesExpectedToWrite,
-            progress: progressValue,
-            speed: speed,
-            remainingTime: remainingTime,
-            status: DownloadStatus.downloading
+        captured.pipeline.send(
+            bytes: captured.bytes,
+            totalBytes: captured.totalBytes,
+            activeConnections: 0
         )
-
-        let shouldUpdate: Bool = locked {
-            let lastUIUpdateTime = lastUIUpdate[downloadId] ?? Date.distantPast
-            let should = currentTime.timeIntervalSince(lastUIUpdateTime) >= 0.1 || progressValue >= 1.0
-
-            lastProgressUpdate[downloadId] = (bytes: totalBytesWritten, time: currentTime)
-            if should {
-                lastUIUpdate[downloadId] = currentTime
-
-                if persistedContexts[downloadId] != nil {
-                    persistContext(
-                        for: downloadId,
-                        bytesDownloaded: totalBytesWritten,
-                        totalBytes: totalBytesExpectedToWrite
-                    )
-                }
-            }
-            return should
-        }
-
-        if shouldUpdate {
-            DispatchQueue.main.async {
-                progressHandler(progress)
-            }
+        if captured.isFinal {
+            captured.pipeline.complete()
         }
     }
 
@@ -1616,88 +1613,57 @@ extension AppStoreDownloadManager {
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             let responseError = NSError(domain: "DownloadManager", code: http.statusCode,
                 userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (HTTP \(http.statusCode))"])
-            locked { directDownloadResponseErrors[downloadId] = responseError }
+            locked { foregroundTransfer(downloadId).responseError = responseError }
             completionHandler(.cancel)
             dataTask.cancel()
             return
         }
         let expectedSize = response.expectedContentLength
-        locked { directDownloadExpectedSize[downloadId] = expectedSize }
+        locked { foregroundTransfer(downloadId).expectedSize = expectedSize }
         completionHandler(.allow)
     }
 
-    private func buildProgressUpdate(downloadId: String, bytesDownloaded: Int64, totalBytes: Int64, activeConnections: Int = 1) -> (progress: DownloadProgress, handler: @Sendable (DownloadProgress) -> Void, shouldUpdate: Bool)? {
-        guard let progressHandler = progressHandlers[downloadId],
-              downloadStartTimes[downloadId] != nil else {
-            return nil
-        }
-
-        let currentTime = Date()
-        var speed: Double = 0.0
-        if let lastUpdate = lastProgressUpdate[downloadId] {
-            let timeDiff = currentTime.timeIntervalSince(lastUpdate.time)
-            if timeDiff > 0 {
-                let bytesDiff = bytesDownloaded - lastUpdate.bytes
-                let instantSpeed = Double(bytesDiff) / timeDiff
-                speed = smoothedSpeed[downloadId].map { 0.25 * instantSpeed + 0.75 * $0 } ?? instantSpeed
-                smoothedSpeed[downloadId] = speed
-                lastProgressUpdate[downloadId] = (bytesDownloaded, currentTime)
-            }
-        } else {
-            lastProgressUpdate[downloadId] = (bytesDownloaded, currentTime)
-            smoothedSpeed.removeValue(forKey: downloadId)
-        }
-
-        var remainingTime: TimeInterval = 0
-        if speed > 0 && totalBytes > 0 {
-            remainingTime = Double(totalBytes - bytesDownloaded) / speed
-        }
-
-        let progressValue = totalBytes > 0 ? Double(bytesDownloaded) / Double(totalBytes) : 0.0
-        let progress = DownloadProgress(
-            downloadId: downloadId,
-            bytesDownloaded: bytesDownloaded,
-            totalBytes: totalBytes,
-            progress: progressValue,
-            speed: speed,
-            remainingTime: remainingTime,
-            status: .downloading,
-            activeConnections: activeConnections
-        )
-
-        let lastUIUpdateTime = lastUIUpdate[downloadId] ?? Date.distantPast
-        let shouldUpdate = currentTime.timeIntervalSince(lastUIUpdateTime) >= 0.1 || progressValue >= 1.0
-
-        if shouldUpdate {
-            lastUIUpdate[downloadId] = currentTime
-        }
-        return (progress, progressHandler, shouldUpdate)
-    }
-
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        let captured: (outcome: (progress: DownloadProgress, handler: @Sendable (DownloadProgress) -> Void, shouldUpdate: Bool), downloadId: String)? = locked {
+        var writeFailure: NSError?
+        let captured: WriteCapture? = locked {
             guard let downloadId = dataTask.taskDescription, !downloadId.isEmpty else { return nil }
+            guard sessions[downloadId]?.progressHandler != nil,
+                  sessions[downloadId]?.startedAt != nil else { return nil }
 
-            if let fileHandle = directDownloadFileHandles[downloadId] {
+            if let fileHandle = sessions[downloadId]?.foreground?.fileHandle {
                 do {
                     try fileHandle.seekToEnd()
-                    fileHandle.write(data)
-                    directDownloadBytesWritten[downloadId] = (directDownloadBytesWritten[downloadId] ?? 0) + Int64(data.count)
+                    try fileHandle.write(contentsOf: data)
+                    foregroundTransfer(downloadId).written = (sessions[downloadId]?.foreground?.written ?? 0) + Int64(data.count)
                 } catch {
+                    writeFailure = NSError(domain: "DownloadManager", code: -4, userInfo: [NSLocalizedDescriptionKey: "dl_err_file_system".localized])
                 }
             }
 
-            let totalBytesWritten = directDownloadBytesWritten[downloadId] ?? 0
-            let totalBytesExpected = directDownloadExpectedSize[downloadId] ?? 0
-            guard let outcome = buildProgressUpdate(downloadId: downloadId, bytesDownloaded: totalBytesWritten, totalBytes: totalBytesExpected) else {
-                return nil
-            }
-            return (outcome, downloadId)
+            let written = sessions[downloadId]?.foreground?.written ?? 0
+            let expected = sessions[downloadId]?.foreground?.expectedSize ?? 0
+            return WriteCapture(
+                pipeline: progressPipeline(for: downloadId),
+                bytes: written,
+                totalBytes: expected,
+                isFinal: expected > 0 && written >= expected
+            )
         }
 
-        guard let captured, captured.outcome.shouldUpdate else { return }
-        DispatchQueue.main.async {
-            captured.outcome.handler(captured.outcome.progress)
+        if let writeFailure {
+            dataTask.cancel()
+            handleDirectDownloadCompletion(downloadId: dataTask.taskDescription ?? "", error: writeFailure)
+            return
+        }
+
+        guard let captured else { return }
+        captured.pipeline.send(
+            bytes: captured.bytes,
+            totalBytes: captured.totalBytes,
+            activeConnections: 1
+        )
+        if captured.isFinal {
+            captured.pipeline.complete()
         }
     }
 
@@ -1710,11 +1676,11 @@ extension AppStoreDownloadManager {
         guard let downloadTask = task as? URLSessionDownloadTask else { return }
         let captured: CompleteCapture? = locked {
             guard let downloadId = self.downloadId(for: downloadTask),
-                  let destinationURL = downloadDestinations[downloadId],
-                  let storeItem = downloadStoreItems[downloadId] else {
+                  let destinationURL = sessions[downloadId]?.destination,
+                  let storeItem = sessions[downloadId]?.storeItem else {
                 return nil
             }
-            if isRetryingDownload.contains(downloadId) || completedDownloads.contains(downloadId) {
+            if sessions[downloadId]?.isRetrying == true || sessions[downloadId]?.isCompleted == true {
                 return nil
             }
             return CompleteCapture(id: downloadId, destination: destinationURL, storeItem: storeItem)
@@ -1726,7 +1692,7 @@ extension AppStoreDownloadManager {
 
         if let error = error {
             if let resumeData = (error as NSError).userInfo[NSURLSessionDownloadTaskResumeData] as? Data {
-                locked { resumeDataStore[downloadId] = resumeData }
+                locked { sessionState(downloadId).resumeData = resumeData }
             }
 
             let errorCode = (error as NSError).code
@@ -1734,7 +1700,7 @@ extension AppStoreDownloadManager {
                 || errorCode == NSURLErrorDownloadDecodingFailedToComplete
 
             if isDecodingFailure {
-                resumeDataStore.removeValue(forKey: downloadId)
+                locked { sessions[downloadId]?.resumeData = nil }
                 deleteResumeData(for: downloadId)
 
                 if let salvaged = lastResortFileSearch(
@@ -1747,14 +1713,14 @@ extension AppStoreDownloadManager {
                 }
 
                 let shouldForegroundRetry: Bool = locked {
-                    if autoRetriedDownloads.contains(downloadId) { return false }
-                    autoRetriedDownloads.insert(downloadId)
+                    if sessions[downloadId]?.autoRetried == true { return false }
+                    sessionState(downloadId).autoRetried = true
                     return true
                 }
                 if shouldForegroundRetry {
                     NSLog("[Download] \(downloadId) decoding failure \(errorCode), switching to foreground data task")
                     Task { @MainActor in
-                        self.isRetryingDownload.insert(downloadId)
+                        self.locked { self.sessionState(downloadId).isRetrying = true }
                         self.retryWithForegroundDownload(
                             downloadId: downloadId,
                             storeItem: storeItem,
@@ -1769,7 +1735,7 @@ extension AppStoreDownloadManager {
             let expected = downloadTask.countOfBytesExpectedToReceive
             let allBytesReceived = expected > 0 && received >= expected
 
-            let shouldTailRetry: Bool = locked { allBytesReceived && !isDecodingFailure && !autoRetriedDownloads.contains(downloadId) }
+            let shouldTailRetry: Bool = locked { allBytesReceived && !isDecodingFailure && sessions[downloadId]?.autoRetried != true }
             if shouldTailRetry {
                 NSLog("[Download] \(downloadId) \(received)/\(expected) tail error, retry once")
                 autoRetryBackgroundDownload(downloadId: downloadId)
@@ -1787,7 +1753,7 @@ extension AppStoreDownloadManager {
                         safeComplete(downloadId: downloadId, result: .failure(.unknownError("download_cancelled".localized)))
                     default:
                         let shouldResumeRetry: Bool = locked {
-                            !isDecodingFailure && !autoRetriedDownloads.contains(downloadId) && resumeDataStore[downloadId] != nil
+                            !isDecodingFailure && sessions[downloadId]?.autoRetried != true && sessions[downloadId]?.resumeData != nil
                         }
                         if shouldResumeRetry {
                             NSLog("[Download] \(downloadId) NSURLError \(nsError.code), retry once")
@@ -1820,17 +1786,21 @@ extension AppStoreDownloadManager {
     }
 
     private func autoRetryBackgroundDownload(downloadId: String) {
-        guard !autoRetriedDownloads.contains(downloadId) else { return }
-        autoRetriedDownloads.insert(downloadId)
+        let allowed = locked { () -> Bool in
+            guard sessions[downloadId]?.autoRetried != true else { return false }
+            sessionState(downloadId).autoRetried = true
+            return true
+        }
+        guard allowed else { return }
 
         Task { @MainActor [weak self] in
             guard let self else { return }
             let captured: (storeItem: DownloadStoreItem, destination: URL, progress: @Sendable (DownloadProgress) -> Void, completion: @Sendable (Result<DownloadResult, DownloadError>) -> Void)? = self.locked {
-                guard let storeItem = self.downloadStoreItems[downloadId],
-                      let destination = self.downloadDestinations[downloadId],
-                      let progressHandler = self.progressHandlers[downloadId],
-                      let completion = self.completionHandlers[downloadId] else { return nil }
-                self.downloadTasks.removeValue(forKey: downloadId)
+                guard let storeItem = self.sessions[downloadId]?.storeItem,
+                      let destination = self.sessions[downloadId]?.destination,
+                      let progressHandler = self.sessions[downloadId]?.progressHandler,
+                      let completion = self.sessions[downloadId]?.completionHandler else { return nil }
+                self.sessionState(downloadId).backgroundTask = nil
                 return (storeItem, destination, progressHandler, completion)
             }
             guard let captured else { return }
@@ -1851,11 +1821,11 @@ extension AppStoreDownloadManager {
 
     private func handleDirectDownloadCompletion(downloadId: String, error: Error?) {
         let hasContext: Bool = locked {
-            guard downloadDestinations[downloadId] != nil,
-                  downloadStoreItems[downloadId] != nil else { return false }
-            if let fileHandle = directDownloadFileHandles[downloadId] {
+            guard sessions[downloadId]?.destination != nil,
+                  sessions[downloadId]?.storeItem != nil else { return false }
+            if let fileHandle = sessions[downloadId]?.foreground?.fileHandle {
                 try? fileHandle.close()
-                directDownloadFileHandles.removeValue(forKey: downloadId)
+                sessions[downloadId]?.foreground?.fileHandle = nil
             }
             return true
         }
@@ -1868,13 +1838,13 @@ extension AppStoreDownloadManager {
         if let error = error {
             let nsError = error as NSError
 
-            if let storedError = locked({ directDownloadResponseErrors.removeValue(forKey: downloadId) }) {
+            if let storedError = locked({ takeForegroundResponseError(downloadId) }) {
                 safeComplete(downloadId: downloadId, result: .failure(.networkError(storedError)))
                 return
             }
 
-            let received: Int64 = locked { directDownloadBytesWritten[downloadId] ?? 0 }
-            let expected: Int64 = locked { directDownloadExpectedSize[downloadId] ?? 0 }
+            let received: Int64 = locked { sessions[downloadId]?.foreground?.written ?? 0 }
+            let expected: Int64 = locked { sessions[downloadId]?.foreground?.expectedSize ?? 0 }
             let allBytesReceived = expected > 0 && received >= expected
 
             if allBytesReceived {
@@ -1899,7 +1869,7 @@ extension AppStoreDownloadManager {
 
         var downloadedFileSize: Int64 = 0
 
-        let recordedTempFile: URL? = locked { directDownloadTempFiles[downloadId] }
+        let recordedTempFile: URL? = locked { sessions[downloadId]?.foreground?.tempFileURL }
         if let tempFileURL = recordedTempFile,
            FileManager.default.fileExists(atPath: tempFileURL.path),
            let fileSize = try? FileManager.default.attributesOfItem(atPath: tempFileURL.path)[.size] as? NSNumber,
@@ -1915,7 +1885,7 @@ extension AppStoreDownloadManager {
             return
         }
 
-        let expectedSize: Int64 = locked { directDownloadExpectedSize[downloadId] ?? 0 }
+        let expectedSize: Int64 = locked { sessions[downloadId]?.foreground?.expectedSize ?? 0 }
         finalizeDownloadedFile(
             downloadId: downloadId,
             tempFileURL: tempFileURL,
@@ -1926,8 +1896,8 @@ extension AppStoreDownloadManager {
 
     private func finalizeDownloadedFile(downloadId: String, tempFileURL: URL, downloadedFileSize: Int64, expectedSize: Int64) {
         let captured: (destination: URL, storeItem: DownloadStoreItem)? = locked {
-            guard let destinationURL = downloadDestinations[downloadId],
-                  let storeItem = downloadStoreItems[downloadId] else { return nil }
+            guard let destinationURL = sessions[downloadId]?.destination,
+                  let storeItem = sessions[downloadId]?.storeItem else { return nil }
             return (destinationURL, storeItem)
         }
         guard let destinationURL = captured?.destination,
@@ -1946,7 +1916,7 @@ extension AppStoreDownloadManager {
             safeComplete(downloadId: downloadId, result: .failure(.networkError(NSError(domain: "DownloadManager", code: -4, userInfo: [NSLocalizedDescriptionKey: "dl_err_checksum_failed".localized]))))
             return
         }
-        _ = locked { directDownloadResponseErrors.removeValue(forKey: downloadId) }
+        _ = locked { takeForegroundResponseError(downloadId) }
 
         do {
             let targetDirectory = destinationURL.deletingLastPathComponent()
@@ -2124,73 +2094,6 @@ enum DownloadError: LocalizedError {
         case .unknownError(let message):
             return "dl_err_unknown_detail".localized(message)
         }
-    }
-}
-
-struct UnifiedDownloadRequest: Identifiable, Codable {
-    let id: String
-    let bundleIdentifier: String
-    let name: String
-    let version: String
-    let identifier: String
-    let iconURL: String?
-    let versionId: String?
-    var status: DownloadStatus
-    var progress: Double
-    let createdAt: Date
-    var completedAt: Date?
-    var filePath: String?
-    var errorMessage: String?
-
-    enum CodingKeys: String, CodingKey {
-        case id, bundleIdentifier, name, version, identifier, iconURL, versionId, status, progress
-        case createdAt, completedAt, filePath, errorMessage
-    }
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        id = try container.decode(String.self, forKey: .id)
-        bundleIdentifier = try container.decode(String.self, forKey: .bundleIdentifier)
-        name = try container.decode(String.self, forKey: .name)
-        version = try container.decode(String.self, forKey: .version)
-        identifier = try container.decode(String.self, forKey: .identifier)
-        iconURL = try container.decodeIfPresent(String.self, forKey: .iconURL)
-        versionId = try container.decodeIfPresent(String.self, forKey: .versionId)
-        status = try container.decode(DownloadStatus.self, forKey: .status)
-        progress = try container.decode(Double.self, forKey: .progress)
-
-        let createdAtString = try container.decode(String.self, forKey: .createdAt)
-        createdAt = ISO8601DateFormatter().date(from: createdAtString) ?? Date()
-
-        if let completedAtString = try container.decodeIfPresent(String.self, forKey: .completedAt) {
-            completedAt = ISO8601DateFormatter().date(from: completedAtString)
-        }
-
-        filePath = try container.decodeIfPresent(String.self, forKey: .filePath)
-        errorMessage = try container.decodeIfPresent(String.self, forKey: .errorMessage)
-    }
-
-    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(id, forKey: .id)
-        try container.encode(bundleIdentifier, forKey: .bundleIdentifier)
-        try container.encode(name, forKey: .name)
-        try container.encode(version, forKey: .version)
-        try container.encode(identifier, forKey: .identifier)
-        try container.encodeIfPresent(iconURL, forKey: .iconURL)
-        try container.encodeIfPresent(versionId, forKey: .versionId)
-        try container.encode(status, forKey: .status)
-        try container.encode(progress, forKey: .progress)
-
-        let dateFormatter = ISO8601DateFormatter()
-        try container.encode(dateFormatter.string(from: createdAt), forKey: .createdAt)
-
-        if let completedAt = completedAt {
-            try container.encode(dateFormatter.string(from: completedAt), forKey: .completedAt)
-        }
-
-        try container.encodeIfPresent(filePath, forKey: .filePath)
-        try container.encodeIfPresent(errorMessage, forKey: .errorMessage)
     }
 }
 

@@ -1,4 +1,4 @@
-﻿"tab_settings" = "設定";
+"tab_settings" = "設定";
 "tab_downloads" = "下載";
 "tab_search" = "搜尋";
 
@@ -328,8 +328,6 @@
 "versions_unavailable" = "無法獲取版本資訊，請檢查網路";
 "versions_unavailable_retry" = "暫時無法獲取歷史版本，請重試";
 "preparing_install_link" = "準備安裝連結…";
-"widget_weather" = "天氣";
-"weather_sunny" = "晴";
 "icon_err_unsupported" = "設備不支援備用圖示";
 "icon_err_none_replaced" = "沒有圖示檔案被替換";
 "icon_err_bundle_not_writable" = "應用Bundle目錄不可寫";
@@ -523,6 +521,7 @@
 
 "dc_pending_hint" = "已掃描：加密。點「脫殼」開始。";
 "dc_done_detail" = "已脫殼 %d 個二進制，%d 個失敗";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "此 app 沒有 App Group 權限，無法脫殼。簽名時需要包含 application-groups entitlement。";
 "dc_err_not_decryptable" = "無法脫殼此包：主二進制未通過 FairPlay 校驗。";
 "dc_done_plain" = "此包未加密，已複製";
@@ -821,6 +820,23 @@
 "sign_cert_detail_profile_type_enterprise" = "企業 / In-House";
 "sign_cert_detail_profile_type_wildcard" = "萬用 App ID";
 "sign_cert_detail_profile_type_exact" = "精確 App ID";
+
+"sign_cert_detail_profile_type_development" = "開發";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_unknown" = "未知";
+"sign_cert_detail_cert_match" = "憑證匹配";
+"sign_cert_detail_match_yes" = "描述檔包含此憑證";
+"sign_cert_detail_match_no" = "描述檔不含此憑證";
+
+"sign_cert_detail_country" = "國家或地區";
+"sign_cert_detail_org" = "組織";
+"sign_cert_detail_org_unit" = "組織單位";
+"sign_cert_detail_user_id" = "使用者 ID";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_profile_created" = "建立時間";
+"sign_cert_detail_devices_list" = "裝置 UDID（%d）";
+"sign_cert_detail_current_device" = "本機";
 "sign_cert_detail_profile_devices_enterprise" = "不限裝置（企業）";
 "sign_cert_detail_profile_devices_value" = "%d 台裝置";
 "sign_cert_detail_caption_appid" = "這張描述檔能簽的 Bundle ID。精確 App ID 只能簽對應 App；擴充功能需要自己的、符合 Bundle ID 的描述檔。";
@@ -956,7 +972,7 @@
 "sign_audit_note" = "只列出 App 原始宣告、但目前描述檔未授予的權限；描述檔多出來的權限不會列出。";
 "sign_audit_engine_note" = "匯入符合描述檔後，擴充功能會用該描述檔和權限獨立簽名；未符合的目標仍用主描述檔，可能安裝失敗。";
 "sign_audit_warning" = "權限審計發現 %d 個缺口，安裝或執行可能失敗。";
-"sign_history_title" = "簽名歷史";
+"sign_history_title" = "簽名記錄";
 "sign_history_empty" = "還沒有簽名記錄";
 "sign_history_empty_hint" = "簽名成功後的 IPA 會自動儲存到這裡。";
 "sign_history_open" = "開啟簽名庫";
@@ -1247,6 +1263,9 @@
 "live_island_install" = "安裝任務";
 "live_island_app" = "背景顯示 APP";
 "island_collected" = "已收進靈動島";
+"island_status_downloading" = "下載中";
+"island_status_paused" = "已暫停";
+"island_status_waiting" = "等待中";
 "island_app_phase" = "在背景執行";
 "island_app_tap_to_open" = "輕點靈動島返回 APP";
 
@@ -1278,6 +1297,51 @@
 "sign_pane_plugins" = "外掛庫";
 "sign_pane_actions" = "簽名操作";
 "sign_pane_history" = "簽名歷史";
+
+"sign_step_prepare" = "準備";
+"sign_step_configure" = "配置";
+"sign_step_sign" = "簽名";
+"sign_step_history" = "歷史";
+
+"sign_preset_title" = "簽名預設";
+"sign_preset_button" = "簽名預設";
+"sign_preset_current" = "目前設定";
+"sign_preset_name" = "預設名稱";
+"sign_preset_save" = "儲存為預設";
+"sign_preset_saved" = "已儲存的預設";
+"sign_preset_empty" = "尚無預設";
+"sign_preset_applied" = "已套用預設：%@";
+"sign_preset_saved_toast" = "預設已儲存";
+
+"sign_center_title" = "憑證管理中心";
+"sign_center_filter_all" = "全部";
+"sign_center_filter_valid" = "有效";
+"sign_center_filter_expiring" = "即將到期";
+"sign_center_filter_expired" = "已過期";
+"sign_center_filter_unpaired" = "未配對";
+"sign_center_current" = "目前";
+"sign_center_delete_cert" = "刪除憑證";
+"sign_center_delete_profile" = "刪除描述檔";
+"sign_center_copy_team" = "複製 Team ID";
+"sign_center_copy_appid" = "複製 App ID";
+"sign_center_copy_bundle" = "複製 Bundle 萬用";
+"sign_center_missing_profile" = "無匹配描述檔";
+"sign_center_missing_cert" = "無匹配憑證";
+"sign_center_profile_count" = "%d 個描述檔";
+"sign_center_cert_count" = "%d 個憑證";
+"sign_center_devices" = "%d 台裝置";
+"sign_center_entitlements" = "%d 項權限";
+"sign_center_empty_cert" = "尚無憑證";
+"sign_center_empty_profile" = "尚無描述檔";
+"sign_center_sign_count" = "簽名 %d 次";
+"sign_center_never_used" = "未使用";
+"sign_center_refresh" = "重新載入";
+"sign_center_export_cert" = "匯出 .p12";
+"sign_center_export_profile" = "匯出 .mobileprovision";
+"sign_center_sort_recent" = "最近匯入";
+"sign_center_sort_expiry" = "到期時間";
+"sign_center_sort_name" = "名稱";
+"sign_center_sort_usage" = "使用次數";
 
 "sign_customize_section" = "應用客製";
 "sign_customize_icon" = "自訂圖示";
@@ -1470,3 +1534,11 @@
 "dl_err_http_status" = "網路錯誤：伺服器回傳 HTTP %ld。若持續出現，請登出並重新登入 Apple ID。";
 
 
+"widget_activity_stale" = "等待更新";
+"widget_open" = "開啟";
+"widget_cancel" = "取消";
+"widget_pause" = "暫停";
+"widget_resume" = "繼續";
+"widget_retry" = "重試";
+"sign_wizard_certificate" = "選擇憑證";
+"sign_cert_in_advanced" = "憑證請在進階設定中選擇";

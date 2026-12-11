@@ -20,7 +20,6 @@ public enum TFNetworkMode: String, CaseIterable, Identifiable {
     }
 }
 
-public enum TFError2 {}
 extension TFError {}
 
 public enum TFNet {
@@ -173,82 +172,6 @@ public enum TFNet {
         return status == 0 || status >= 500
     }
 }
-
-public enum TFDoh {
-    private struct Entry { let source: String; let date: Date }
-    private static let lock = NSLock()
-    private static var cache: [String: Entry] = [:]
-    private static let ttl: TimeInterval = 300
-    private static let servers = ["https://1.1.1.1/dns-query", "https://8.8.8.8/dns-query"]
-
-    private static func cached(_ host: String) -> String? {
-        lock.lock()
-        defer { lock.unlock() }
-        guard let hit = cache[host], Date().timeIntervalSince(hit.date) < ttl else { return nil }
-        return hit.source
-    }
-
-    private static func store(_ source: String, for host: String) {
-        lock.lock()
-        cache[host] = Entry(source: source, date: Date())
-        lock.unlock()
-    }
-
-    public static func probe(_ host: String,
-                             log: @escaping @Sendable (String) -> Void) async -> String {
-        if let hit = cached(host) {
-            return hit
-        }
-        let mode = TFNet.mode
-        let resolvedDoH = await withTaskGroup(of: Bool.self) { group in
-            for server in servers {
-                group.addTask {
-                    guard var components = URLComponents(string: server) else { return false }
-                    components.queryItems = [
-                        URLQueryItem(name: "name", value: host),
-                        URLQueryItem(name: "type", value: "A"),
-                    ]
-                    guard let url = components.url else { return false }
-                    let cfg = URLSessionConfiguration.ephemeral
-                    cfg.timeoutIntervalForRequest = 2.0
-                    cfg.timeoutIntervalForResource = 2.5
-                    cfg.httpCookieAcceptPolicy = .never
-                    cfg.httpShouldSetCookies = false
-                    if mode == .direct { cfg.connectionProxyDictionary = [:] }
-                    let session = URLSession(configuration: cfg)
-                    defer { session.finishTasksAndInvalidate() }
-                    var request = URLRequest(url: url)
-                    request.timeoutInterval = 2.0
-                    request.setValue("application/dns-json", forHTTPHeaderField: "accept")
-                    guard let (data, response) = try? await session.data(for: request),
-                          let http = response as? HTTPURLResponse,
-                          http.statusCode == 200,
-                          let payload = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                          let answers = payload["Answer"] as? [[String: Any]], !answers.isEmpty else {
-                        return false
-                    }
-                    return true
-                }
-            }
-            for await ok in group {
-                if ok {
-                    group.cancelAll()
-                    return true
-                }
-            }
-            return false
-        }
-        if resolvedDoH {
-            store("DoH", for: host)
-            log("dns: " + host + " 走 DoH")
-            return "DoH"
-        }
-        store("系统 DNS", for: host)
-        log("dns: " + host + " 走 系统 DNS")
-        return "系统 DNS"
-    }
-}
-
 public struct TFNetDiagnosis {
     public var summary: String
     public var facts: [String]

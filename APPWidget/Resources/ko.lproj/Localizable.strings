@@ -2,6 +2,8 @@
 "tab_sign" = "서명";
 "tab_decrypt" = "복호화";
 "tab_search" = "검색";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "설정";
 "storage" = "저장 공간";
 "widget_quick_launch_name" = "빠른 실행";
 "widget_quick_launch_desc" = "다운로드, 서명, 복호화, 검색으로 바로 이동";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "사용 가능";
 "widget_storage_used" = "사용함 %d%%";
 "widget_entries_unit" = "항목";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "일시 정지";
+"widget_resume" = "재개";
+"widget_retry" = "다시 시도";

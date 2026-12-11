@@ -1,24 +1,6 @@
 import Foundation
 import Combine
 
-struct MachOEncryptionInfo {
-    let cpuType: UInt32
-    let cryptid: UInt32
-    let cryptSize: UInt32
-
-    var isEncrypted: Bool { cryptid != 0 && cryptSize > 0 }
-}
-
-enum MachOScanner {
-    static func looksLikeMachO(_ header: Data) -> Bool {
-        MachOBinary.looksLikeMachO(header)
-    }
-
-    static func scan(fileURL: URL) -> [MachOEncryptionInfo] {
-        MachOBinary.slices(url: fileURL).map(MachOBinary.encryptionInfo)
-    }
-}
-
 enum DecryptStatus: String, Codable {
     case completed
     case pending
@@ -195,6 +177,7 @@ enum DecryptService {
     static func decrypt(
         _ record: DecryptRecord,
         cancelToken: DecryptCancelToken? = nil,
+        context: DecryptContext? = nil,
         onEvent: (@Sendable (DecryptEvent) -> Void)? = nil
     ) async -> DecryptRecord {
         var updated = record
@@ -209,6 +192,7 @@ enum DecryptService {
                 try FairPlayDecryptor.decrypt(
                     ipaURL: URL(fileURLWithPath: path),
                     cancelToken: cancelToken,
+                    context: context,
                     onEvent: onEvent
                 )
             }.value
@@ -228,11 +212,12 @@ enum DecryptService {
 
     static func decryptBatch(
         _ records: [DecryptRecord],
+        context: DecryptContext? = nil,
         onEvent: (@Sendable (DecryptEvent) -> Void)? = nil
     ) async -> [DecryptRecord] {
         var results: [DecryptRecord] = []
         for record in records {
-            results.append(await decrypt(record, onEvent: onEvent))
+            results.append(await decrypt(record, context: context, onEvent: onEvent))
         }
         return results
     }
@@ -240,6 +225,7 @@ enum DecryptService {
     static func decryptFull(
         ipaPath: String,
         cancelToken: DecryptCancelToken? = nil,
+        context: DecryptContext? = nil,
         onEvent: (@Sendable (DecryptEvent) -> Void)? = nil
     ) async -> DecryptRecord {
         let fileManager = FileManager.default
@@ -261,6 +247,6 @@ enum DecryptService {
             record.message = "dc_err_missing".localized
             return record
         }
-        return await decrypt(record, cancelToken: cancelToken, onEvent: onEvent)
+        return await decrypt(record, cancelToken: cancelToken, context: context, onEvent: onEvent)
     }
 }

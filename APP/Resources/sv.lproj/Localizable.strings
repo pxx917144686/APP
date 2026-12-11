@@ -328,8 +328,6 @@
 "versions_unavailable" = "Det gick inte att läsa in versioner. Kontrollera anslutningen.";
 "versions_unavailable_retry" = "Det gick inte att läsa in versionshistoriken. Försök igen.";
 "preparing_install_link" = "Förbereder installationslänk…";
-"widget_weather" = "Väder";
-"weather_sunny" = "Soligt";
 "lang_chinese_traditional" = "Kinesiska (traditionell, Taiwan)";
 
 "icon_err_unsupported" = "Enheten stöder inte alternativa ikoner.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Det gick inte att skapa arbetskatalogen för dekryptering. Kontrollera att containern för App Group är skrivbar";
 "dc_pending_hint" = "Skannad: krypterad. Tryck på Dekryptera för att starta.";
 "dc_done_detail" = "%d binärfiler dekrypterade, %d misslyckades";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Appen saknar App Group-entitlement, så dekryptering är inte tillgänglig. Signera den med application-groups inkluderat.";
 "dc_err_not_decryptable" = "Kan inte dekryptera: huvudbinärfilen klarade inte FairPlay.";
 "dc_done_plain" = "Paketet var inte krypterat; kopierat till Dekrypterat";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Endast behörigheter som deklarerats av originalappen men inte beviljats av den aktuella profilen listas; extra profilbehörigheter listas inte.";
 "sign_audit_engine_note" = "När en matchande profil importeras signeras tillägget oberoende med den profilen och dess entitlements; mål utan matchning använder fortfarande huvudprofilen och kan misslyckas med installation.";
 "sign_audit_warning" = "Provisioneringsgranskningen hittade %d luckor; installation eller beteende vid körning kan misslyckas.";
-"sign_history_title" = "Signeringshistorik";
+"sign_history_title" = "Signerings poster";
 "sign_history_empty" = "Inga signerade appar ännu";
 "sign_history_empty_hint" = "Signerade IPA-filer sparas här automatiskt efter en lyckad signering.";
 "sign_history_open" = "Öppna bibliotek";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Kör i bakgrunden";
 "island_app_tap_to_open" = "Tryck på Dynamic Island för att återvända";
 
+"island_status_downloading" = "Laddar ner";
+"island_status_paused" = "Pausad";
+"island_status_waiting" = "Väntar";
+
 "widget_quick_launch_name" = "Snabbstart";
 "widget_quick_launch_desc" = "Hoppa direkt till nedladdningar, signering, dekryptering och sök";
 "widget_storage_desc" = "Ledigt utrymme och användning på den här enheten";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS delar inte enhetens UDID med appar. Välj den från profilen eller klistra in manuellt.";
 
 "sign_device_invalid" = "Ogiltigt UDID-format. Använd 8 + 16 hexadecimala tecken, t.ex. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Konfigurera";
+"sign_step_history" = "Historik";
+"sign_step_prepare" = "Förbered";
+"sign_step_sign" = "Signera";
+
+"sign_preset_applied" = "Förinställning tillämpad: %@";
+"sign_preset_button" = "Förinställningar";
+"sign_preset_current" = "Aktuell konfiguration";
+"sign_preset_empty" = "Inga förinställningar än";
+"sign_preset_name" = "Namn på förinställning";
+"sign_preset_save" = "Spara som förinställning";
+"sign_preset_saved" = "Sparade förinställningar";
+"sign_preset_saved_toast" = "Förinställning sparad";
+"sign_preset_title" = "Signeringsförinställningar";
+
+"sign_cert_detail_cert_match" = "Certifikatmatchning";
+"sign_cert_detail_country" = "Land eller region";
+"sign_cert_detail_current_device" = "Den här enheten";
+"sign_cert_detail_devices_list" = "Enhets-UDID (%d)";
+"sign_cert_detail_match_no" = "Certifikatet finns inte i profilen";
+"sign_cert_detail_match_yes" = "Profilen innehåller detta certifikat";
+"sign_cert_detail_org" = "Organisation";
+"sign_cert_detail_org_unit" = "Organisationsenhet";
+"sign_cert_detail_profile_created" = "Skapad";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Utveckling";
+"sign_cert_detail_profile_type_unknown" = "Okänd";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "Användar-ID";
+
+"sign_center_cert_count" = "%d certifikat";
+"sign_center_copy_appid" = "Kopiera App ID";
+"sign_center_copy_bundle" = "Kopiera Bundle-mönster";
+"sign_center_copy_team" = "Kopiera Team ID";
+"sign_center_current" = "Aktuell";
+"sign_center_delete_cert" = "Ta bort certifikat";
+"sign_center_delete_profile" = "Ta bort profil";
+"sign_center_devices" = "%d enheter";
+"sign_center_empty_cert" = "Inga certifikat";
+"sign_center_empty_profile" = "Inga provisioneringsprofiler";
+"sign_center_entitlements" = "%d behörigheter";
+"sign_center_export_cert" = "Exportera .p12";
+"sign_center_export_profile" = "Exportera .mobileprovision";
+"sign_center_filter_all" = "Alla";
+"sign_center_filter_expired" = "Utgångna";
+"sign_center_filter_expiring" = "Utgår snart";
+"sign_center_filter_unpaired" = "Icke parade";
+"sign_center_filter_valid" = "Giltiga";
+"sign_center_missing_cert" = "Inget matchande certifikat";
+"sign_center_missing_profile" = "Ingen matchande profil";
+"sign_center_never_used" = "Aldrig använd";
+"sign_center_profile_count" = "%d profiler";
+"sign_center_refresh" = "Ladda om";
+"sign_center_sign_count" = "Signerad %d gånger";
+"sign_center_sort_expiry" = "Utgång";
+"sign_center_sort_name" = "Namn";
+"sign_center_sort_recent" = "Nyligen tillagda";
+"sign_center_sort_usage" = "Användning";
+"sign_center_title" = "Certifikatcenter";
 
 "update_asset_unavailable" = "Kunde inte hämta nedladdningsadressen. Kontrollera nätverket eller VPN och försök igen.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Pausa";
+"widget_resume" = "Återuppta";
+"widget_retry" = "Försök igen";
+"sign_wizard_certificate" = "Byt certifikat";
+"sign_cert_in_advanced" = "Välj certifikat i avancerade inställningar";

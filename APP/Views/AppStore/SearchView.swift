@@ -295,9 +295,6 @@ struct SearchView: SwiftUI.View {
     @State var searchType = DeviceFamily.phone
     @EnvironmentObject var themeManager: ThemeManager
 
-    private var searchBarBackgroundColor: Color {
-        themeManager.liquidGlassEnabled ? themeManager.subtleFill(0.06) : themeManager.fillTertiary
-    }
     @EnvironmentObject var appStore: AppStore
     @StateObject private var sessionManager = SessionManager.shared
     @State var searching = false
@@ -362,20 +359,12 @@ struct SearchView: SwiftUI.View {
                         }
                     }
                     .safeAreaInset(edge: .top, spacing: 0) {
-                        modernSearchBar
-                            .padding(.horizontal, 16)
-                            .background {
-                                LinearGradient(
-                                    stops: [
-                                        .init(color: themeManager.backgroundColor, location: 0),
-                                        .init(color: themeManager.backgroundColor, location: 0.86),
-                                        .init(color: themeManager.backgroundColor.opacity(0), location: 1)
-                                    ],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                                .ignoresSafeArea(edges: .top)
-                            }
+                        VStack(spacing: 0) {
+                            GlassNavigationHeader(title: "")
+                            modernSearchBar
+                                .padding(.horizontal, 16)
+                        }
+                        .glassTopBackground()
                     }
                 }
             }
@@ -511,10 +500,15 @@ struct SearchView: SwiftUI.View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
-            .background(
-                RoundedRectangle(cornerRadius: AppCorner.r(16))
-                    .fill(searchBarBackgroundColor)
-            )
+            .background {
+                Color.clear
+                    .liquidGlassSurface(
+                        cornerRadius: AppCorner.r(16),
+                        live: true,
+                        interactive: false,
+                        showsRim: !themeManager.isDarkMode
+                    )
+            }
             .overlay(
                 RoundedRectangle(cornerRadius: AppCorner.r(16))
                     .stroke(

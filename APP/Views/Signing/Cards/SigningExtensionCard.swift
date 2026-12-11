@@ -16,17 +16,14 @@ struct SigningExtensionCard: SwiftUI.View {
             title: title,
             icon: "puzzlepiece.extension.fill",
             count: injections.count,
-            accent: accent,
-            action: onAdd
+            accent: accent
         ) {
             if injections.isEmpty {
                 SigningEmptyRow(
                     icon: "puzzlepiece.extension",
                     title: "sign_injection_empty".localized,
-                    hint: "sign_injection_empty_hint".localized,
                     actionTitle: "sign_injection_add".localized,
                     accent: accent,
-                    colorScheme: colorScheme,
                     action: onAdd
                 )
             } else {
@@ -34,16 +31,6 @@ struct SigningExtensionCard: SwiftUI.View {
                     ForEach(injections) { injection in
                         row(for: injection)
                     }
-                    HStack(spacing: 5) {
-                        Image(systemName: "info.circle")
-                            .font(.system(size: 8))
-                        Text("sign_injection_weak_hint".localized)
-                            .font(.app(size: 8.5))
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
-                    }
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 1)
                 }
             }
         }

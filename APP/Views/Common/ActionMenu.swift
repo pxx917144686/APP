@@ -112,24 +112,7 @@ struct ActionMenuOverlay: View {
                 }
             }
         }
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
-                .fill(ThemeMaterial.shapeStyle(themeManager.glassStyle))
-        )
-        .overlay {
-            let shape = RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
-            GlassGlossOverlay(
-                shape: shape,
-                intensity: 0.8,
-                style: themeManager.glassStyle,
-                hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
-            )
-        }
-        .shadow(
-            color: Color.black.opacity(themeManager.glassStyle?.shadowOpacity ?? 0.14),
-            radius: themeManager.glassStyle?.shadowRadius ?? 18,
-            y: themeManager.glassStyle?.shadowOffsetY ?? 8
-        )
+        .liquidGlassSurface(cornerRadius: AppCorner.r(14), live: true, interactive: false)
         .padding(.horizontal, 16)
         .padding(.bottom, 20)
     }

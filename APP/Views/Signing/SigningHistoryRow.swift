@@ -1,7 +1,9 @@
 import SwiftUI
+import UIKit
 
 struct SigningHistoryRow: View {
     @EnvironmentObject private var themeManager: ThemeManager
+    @State private var icon: UIImage?
     let options: SigningHistoryRowOptions
 
     var body: some View {
@@ -22,14 +24,7 @@ struct SigningHistoryRow: View {
 
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 8) {
-                        Image(systemName: "app.fill")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(options.accentColor)
-                            .frame(width: 32, height: 32)
-                            .background(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .fill(options.accentColor.opacity(0.10))
-                            )
+                        appIconView
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(options.record.displayName)
@@ -95,6 +90,32 @@ struct SigningHistoryRow: View {
             )
         }
         .buttonStyle(.plain)
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            if !options.isMultiSelecting {
+                if options.isAvailable {
+                    Button {
+                        options.onShare()
+                    } label: {
+                        Label("sign_share".localized, systemImage: "square.and.arrow.up")
+                    }
+                    .tint(.blue)
+
+                    Button {
+                        options.onInstall()
+                    } label: {
+                        Label("sign_install".localized, systemImage: "arrow.down.app.fill")
+                    }
+                    .tint(.green)
+                }
+
+                Button(role: .destructive) {
+                    options.onDelete()
+                } label: {
+                    Label("sign_delete".localized, systemImage: "trash")
+                }
+            }
+        }
+        .revealOnAppear(delay: 0.02, offset: 6)
         .contextMenu {
             if !options.isMultiSelecting {
                 Button(action: options.onToggleHidden) {
@@ -107,6 +128,47 @@ struct SigningHistoryRow: View {
                     Label("sign_delete".localized, systemImage: "trash")
                 }
             }
+        }
+    }
+
+    private var appIconView: some View {
+        ZStack {
+            if let icon {
+                Image(uiImage: icon)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image(systemName: "app.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(options.accentColor)
+            }
+        }
+        .frame(width: 32, height: 32)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(options.accentColor.opacity(0.10))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(options.accentColor.opacity(0.14), lineWidth: 0.5)
+        )
+        .animation(.easeOut(duration: 0.22), value: icon)
+        .onAppear(perform: loadIcon)
+        .onChange(of: options.record.outputName) { _, _ in
+            icon = nil
+            loadIcon()
+        }
+    }
+
+    private func loadIcon() {
+        let url = SigningHistoryStore.shared.outputURL(for: options.record)
+        if let cached = SigningHistoryIconStore.shared.cachedImage(for: url) {
+            icon = cached
+            return
+        }
+        SigningHistoryIconStore.shared.image(for: url) { image in
+            icon = image
         }
     }
 

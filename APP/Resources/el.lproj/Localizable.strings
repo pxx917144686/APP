@@ -328,8 +328,6 @@
 "versions_unavailable" = "Δεν ήταν δυνατή η φόρτωση εκδόσεων. Ελέγξτε τη σύνδεση.";
 "versions_unavailable_retry" = "Δεν ήταν δυνατή η φόρτωση του ιστορικού. Δοκιμάστε ξανά.";
 "preparing_install_link" = "Προετοιμασία συνδέσμου εγκατάστασης…";
-"widget_weather" = "Καιρός";
-"weather_sunny" = "Ηλιοφάνεια";
 "lang_chinese_traditional" = "Κινέζικα (Παραδοσιακά, Ταϊβάν)";
 
 "icon_err_unsupported" = "Αυτή η συσκευή δεν υποστηρίζει εναλλακτικά εικονίδια.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Δεν ήταν δυνατή η δημιουργία του φακέλου εργασίας για την αποκρυπτογράφηση. Ελέγξτε ότι το κοντέινερ του App Group είναι εγγράψιμο";
 "dc_pending_hint" = "Σάρωση: κρυπτογραφημένο. Πατήστε «Αποκρυπτογράφηση» για να ξεκινήσετε.";
 "dc_done_detail" = "Αποκρυπτογραφήθηκαν %d δυαδικά αρχεία, %d απέτυχαν";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Αυτή η εφαρμογή δεν έχει entitlement App Group, επομένως η αποκρυπτογράφηση δεν είναι διαθέσιμη. Υπογράψτε την με συμπεριληφμένα application-groups.";
 "dc_err_not_decryptable" = "Δεν είναι δυνατή η αποκρυπτογράφηση: το κύριο δυαδικό αρχείο δεν πέρασε τον έλεγχο FairPlay.";
 "dc_done_plain" = "Το πακέτο δεν ήταν κρυπτογραφημένο· αντιγράφηκε στα «Αποκρυπτογραφημένα»";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Αναφέρονται μόνο τα δικαιώματα που δήλωσε η αρχική εφαρμογή αλλά δεν χορηγεί το τρέχον προφίλ· τα επιπλέον δικαιώματα του προφίλ δεν αναφέρονται.";
 "sign_audit_engine_note" = "Όταν εισαχθεί κατάλληλο προφίλ, η επέκταση υπογράφεται ανεξάρτητα με αυτό και τα entitlements του· οι στόχοι χωρίς κάλυψη χρησιμοποιούν το κύριο προφίλ και η εγκατάσταση μπορεί να αποτύχει.";
 "sign_audit_warning" = "Ο έλεγχος προφίλ παροχής εντόπισε %d κενά· η εγκατάσταση ή η συμπεριφορά κατά την εκτέλεση ενδέχεται να αποτύχει.";
-"sign_history_title" = "Ιστορικό Υπογραφών";
+"sign_history_title" = "Αρχεία υπογραφής";
 "sign_history_empty" = "Δεν υπάρχουν υπογεγραμμένες εφαρμογές ακόμη";
 "sign_history_empty_hint" = "Τα υπογεγραμμένα IPA αποθηκεύονται εδώ αυτόματα μετά από επιτυχή υπογραφή.";
 "sign_history_open" = "Άνοιγμα Βιβλιοθήκης";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Εκτελείται στο παρασκήνιο";
 "island_app_tap_to_open" = "Πατήστε τη Dynamic Island για επιστροφή";
 
+"island_status_downloading" = "Λήψη";
+"island_status_paused" = "Σε παύση";
+"island_status_waiting" = "Αναμονή";
+
 "widget_quick_launch_name" = "Γρήγορη εκκίνηση";
 "widget_quick_launch_desc" = "Μετάβαση απευθείας σε λήψεις, υπογραφή, αποκρυπτογράφηση και αναζήτηση";
 "widget_storage_desc" = "Ελεύθερος χώρος και χρήση σε αυτή τη συσκευή";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "Το iOS δεν εκθέτει το UDID της συσκευής στις εφαρμογές. Επιλέξτε το από το προφίλ ή επικολλήστε το χειροκίνητα.";
 
 "sign_device_invalid" = "Μη έγκυρη μορφή UDID. Χρησιμοποιήστε 8 + 16 δεκαεξαδικά ψηφία, π.χ. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Διαμόρφωση";
+"sign_step_history" = "Ιστορικό";
+"sign_step_prepare" = "Προετοιμασία";
+"sign_step_sign" = "Υπογραφή";
+
+"sign_preset_applied" = "Εφαρμόστηκε το πρότυπο: %@";
+"sign_preset_button" = "Πρότυπα";
+"sign_preset_current" = "Τρέχουσα διαμόρφωση";
+"sign_preset_empty" = "Δεν υπάρχουν πρότυπα ακόμη";
+"sign_preset_name" = "Όνομα προτύπου";
+"sign_preset_save" = "Αποθήκευση ως πρότυπο";
+"sign_preset_saved" = "Αποθηκευμένα πρότυπα";
+"sign_preset_saved_toast" = "Το πρότυπο αποθηκεύτηκε";
+"sign_preset_title" = "Πρότυπα υπογραφής";
+
+"sign_cert_detail_cert_match" = "Ταίρισμα πιστοποιητικού";
+"sign_cert_detail_country" = "Χώρα ή περιοχή";
+"sign_cert_detail_current_device" = "Αυτή η συσκευή";
+"sign_cert_detail_devices_list" = "UDID συσκευών (%d)";
+"sign_cert_detail_match_no" = "Το πιστοποιητικό δεν βρίσκεται στο προφίλ";
+"sign_cert_detail_match_yes" = "Το προφίλ περιλαμβάνει αυτό το πιστοποιητικό";
+"sign_cert_detail_org" = "Οργανισμός";
+"sign_cert_detail_org_unit" = "Οργανωτική μονάδα";
+"sign_cert_detail_profile_created" = "Δημιουργήθηκε";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Ανάπτυξη";
+"sign_cert_detail_profile_type_unknown" = "Άγνωστο";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID χρήστη";
+
+"sign_center_cert_count" = "%d πιστοποιητικά";
+"sign_center_copy_appid" = "Αντιγραφή App ID";
+"sign_center_copy_bundle" = "Αντιγραφή μοτίβου Bundle";
+"sign_center_copy_team" = "Αντιγραφή Team ID";
+"sign_center_current" = "Τρέχον";
+"sign_center_delete_cert" = "Διαγραφή πιστοποιητικού";
+"sign_center_delete_profile" = "Διαγραφή προφίλ";
+"sign_center_devices" = "%d συσκευές";
+"sign_center_empty_cert" = "Κανένα πιστοποιητικό";
+"sign_center_empty_profile" = "Κανένα προφίλ παροχής";
+"sign_center_entitlements" = "%d δικαιώματα";
+"sign_center_export_cert" = "Εξαγωγή .p12";
+"sign_center_export_profile" = "Εξαγωγή .mobileprovision";
+"sign_center_filter_all" = "Όλα";
+"sign_center_filter_expired" = "Έληξαν";
+"sign_center_filter_expiring" = "Λήγει σύντομα";
+"sign_center_filter_unpaired" = "Χωρίς σύζευξη";
+"sign_center_filter_valid" = "Έγκυρα";
+"sign_center_missing_cert" = "Κανένα ταίριασμα πιστοποιητικού";
+"sign_center_missing_profile" = "Κανένα ταίριασμα προφίλ";
+"sign_center_never_used" = "Δεν χρησιμοποιήθηκε ποτέ";
+"sign_center_profile_count" = "%d προφίλ";
+"sign_center_refresh" = "Επαναφόρτωση";
+"sign_center_sign_count" = "%d υπογραφές";
+"sign_center_sort_expiry" = "Λήξη";
+"sign_center_sort_name" = "Όνομα";
+"sign_center_sort_recent" = "Προστέθηκαν πρόσφατα";
+"sign_center_sort_usage" = "Χρήση";
+"sign_center_title" = "Κέντρο πιστοποιητικών";
 
 "update_asset_unavailable" = "Δεν ήταν δυνατή η λήψη της διεύθυνσης λήψης. Ελέγξτε το δίκτυο ή το VPN και δοκιμάστε ξανά.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Παύση";
+"widget_resume" = "Συνέχεια";
+"widget_retry" = "Προσπάθεια ξανά";
+"sign_wizard_certificate" = "Αλλαγή Πιστοποιητικού";
+"sign_cert_in_advanced" = "Επιλέξτε πιστοποιητικό στις σύνθετες ρυθμίσεις";

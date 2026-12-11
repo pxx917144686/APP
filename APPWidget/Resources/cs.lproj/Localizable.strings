@@ -2,6 +2,8 @@
 "tab_sign" = "Podepisování";
 "tab_decrypt" = "Dešifrovat";
 "tab_search" = "Hledat";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "Nastavení";
 "storage" = "Úložiště";
 "widget_quick_launch_name" = "Rychlé spuštění";
 "widget_quick_launch_desc" = "Rovnou přejděte do stahování, podepisování, dešifrování a hledání";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "Dostupné";
 "widget_storage_used" = "Obsazeno %d%%";
 "widget_entries_unit" = "položek";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "Pozastavit";
+"widget_resume" = "Pokračovat";
+"widget_retry" = "Zkusit znovu";

@@ -133,11 +133,8 @@ struct AccountView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     if appStore.selectedAccount != nil {
-                        Button(action: { addSheet.toggle() }) {
-                            Image(systemName: "plus")
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundColor(themeManager.accentColor)
-                        }
+                        Button("add".localized) { addSheet.toggle() }
+                            .foregroundColor(themeManager.accentColor)
                     }
                 }
             }

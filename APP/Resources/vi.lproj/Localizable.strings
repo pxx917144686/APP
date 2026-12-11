@@ -328,8 +328,6 @@
 "versions_unavailable" = "Không tải được phiên bản. Kiểm tra kết nối mạng.";
 "versions_unavailable_retry" = "Không tải được lịch sử phiên bản. Vui lòng thử lại.";
 "preparing_install_link" = "Đang chuẩn bị liên kết cài đặt…";
-"widget_weather" = "Thời tiết";
-"weather_sunny" = "Nắng";
 "lang_chinese_traditional" = "Tiếng Trung (Phồn thể, Đài Loan)";
 
 "icon_err_unsupported" = "Thiết bị này không hỗ trợ biểu tượng thay thế.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Không thể tạo thư mục làm việc để giải mã. Hãy kiểm tra xem vùng chứa App Group có ghi được hay không";
 "dc_pending_hint" = "Đã quét: được mã hóa. Nhấn Giải mã để bắt đầu.";
 "dc_done_detail" = "Đã giải mã %d binary, %d thất bại";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Ứng dụng này không có entitlement App Group nên không thể giải mã. Hãy ký với application-groups được bao gồm.";
 "dc_err_not_decryptable" = "Không thể giải mã: binary chính không vượt qua kiểm tra FairPlay.";
 "dc_done_plain" = "Gói không được mã hóa; đã sao chép";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Chỉ liệt kê các quyền mà ứng dụng gốc khai báo nhưng hồ sơ hiện tại không cấp; các quyền thừa của hồ sơ không được liệt kê.";
 "sign_audit_engine_note" = "Khi nhập hồ sơ khớp, tiện ích mở rộng sẽ được ký độc lập bằng hồ sơ và entitlements đó; mục tiêu không khớp vẫn dùng hồ sơ chính và có thể cài đặt thất bại.";
 "sign_audit_warning" = "Kiểm toán hồ sơ phát hiện %d khoảng trống; việc cài đặt hoặc hoạt động khi chạy có thể thất bại.";
-"sign_history_title" = "Lịch sử ký";
+"sign_history_title" = "Bản ghi ký";
 "sign_history_empty" = "Chưa có ứng dụng nào đã ký";
 "sign_history_empty_hint" = "IPA đã ký được lưu tự động vào đây sau mỗi lần ký thành công.";
 "sign_history_open" = "Mở thư viện";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Đang chạy trong nền";
 "island_app_tap_to_open" = "Chạm vào Dynamic Island để quay lại ứng dụng";
 
+"island_status_downloading" = "Đang tải xuống";
+"island_status_paused" = "Đã tạm dừng";
+"island_status_waiting" = "Đang chờ";
+
 "widget_quick_launch_name" = "Khởi động nhanh";
 "widget_quick_launch_desc" = "Vào ngay tải xuống, ký, giải mã và tìm kiếm";
 "widget_storage_desc" = "Dung lượng trống và mức sử dụng trên thiết bị này";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS không cung cấp UDID thiết bị cho ứng dụng. Hãy chọn từ hồ sơ hoặc dán thủ công.";
 
 "sign_device_invalid" = "Định dạng UDID không hợp lệ. Dùng 8 + 16 ký tự hex, ví dụ 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Cấu hình";
+"sign_step_history" = "Lịch sử";
+"sign_step_prepare" = "Chuẩn bị";
+"sign_step_sign" = "Ký";
+
+"sign_preset_applied" = "Đã áp dụng cài đặt sẵn: %@";
+"sign_preset_button" = "Cài đặt sẵn";
+"sign_preset_current" = "Cấu hình hiện tại";
+"sign_preset_empty" = "Chưa có cài đặt sẵn";
+"sign_preset_name" = "Tên cài đặt sẵn";
+"sign_preset_save" = "Lưu thành cài đặt sẵn";
+"sign_preset_saved" = "Cài đặt sẵn đã lưu";
+"sign_preset_saved_toast" = "Đã lưu cài đặt sẵn";
+"sign_preset_title" = "Cài đặt sẵn chữ ký";
+
+"sign_cert_detail_cert_match" = "Khớp chứng chỉ";
+"sign_cert_detail_country" = "Quốc gia hoặc vùng";
+"sign_cert_detail_current_device" = "Thiết bị này";
+"sign_cert_detail_devices_list" = "UDID thiết bị (%d)";
+"sign_cert_detail_match_no" = "Chứng chỉ không có trong hồ sơ";
+"sign_cert_detail_match_yes" = "Hồ sơ bao gồm chứng chỉ này";
+"sign_cert_detail_org" = "Tổ chức";
+"sign_cert_detail_org_unit" = "Đơn vị tổ chức";
+"sign_cert_detail_profile_created" = "Đã tạo";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Phát triển";
+"sign_cert_detail_profile_type_unknown" = "Không xác định";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID người dùng";
+
+"sign_center_cert_count" = "%d chứng chỉ";
+"sign_center_copy_appid" = "Sao chép App ID";
+"sign_center_copy_bundle" = "Sao chép mẫu Bundle";
+"sign_center_copy_team" = "Sao chép Team ID";
+"sign_center_current" = "Hiện tại";
+"sign_center_delete_cert" = "Xóa chứng chỉ";
+"sign_center_delete_profile" = "Xóa hồ sơ";
+"sign_center_devices" = "%d thiết bị";
+"sign_center_empty_cert" = "Không có chứng chỉ";
+"sign_center_empty_profile" = "Không có hồ sơ cấp phép";
+"sign_center_entitlements" = "%d quyền";
+"sign_center_export_cert" = "Xuất .p12";
+"sign_center_export_profile" = "Xuất .mobileprovision";
+"sign_center_filter_all" = "Tất cả";
+"sign_center_filter_expired" = "Đã hết hạn";
+"sign_center_filter_expiring" = "Sắp hết hạn";
+"sign_center_filter_unpaired" = "Chưa ghép cặp";
+"sign_center_filter_valid" = "Còn hiệu lực";
+"sign_center_missing_cert" = "Không có chứng chỉ phù hợp";
+"sign_center_missing_profile" = "Không có hồ sơ phù hợp";
+"sign_center_never_used" = "Chưa từng dùng";
+"sign_center_profile_count" = "%d hồ sơ";
+"sign_center_refresh" = "Tải lại";
+"sign_center_sign_count" = "Đã ký %d lần";
+"sign_center_sort_expiry" = "Ngày hết hạn";
+"sign_center_sort_name" = "Tên";
+"sign_center_sort_recent" = "Mới thêm";
+"sign_center_sort_usage" = "Lượt sử dụng";
+"sign_center_title" = "Trung tâm chứng chỉ";
 
 "update_asset_unavailable" = "Không lấy được URL tải xuống. Kiểm tra mạng hoặc VPN rồi thử lại.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Tạm dừng";
+"widget_resume" = "Tiếp tục";
+"widget_retry" = "Thử lại";
+"sign_wizard_certificate" = "Đổi chứng chỉ";
+"sign_cert_in_advanced" = "Chọn chứng chỉ trong Cài đặt nâng cao";

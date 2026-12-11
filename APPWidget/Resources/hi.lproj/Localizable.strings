@@ -2,6 +2,8 @@
 "tab_sign" = "साइन";
 "tab_decrypt" = "डिक्रिप्ट करें";
 "tab_search" = "खोजें";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "सेटिंग्स";
 "storage" = "स्टोरेज";
 "widget_quick_launch_name" = "त्वरित लॉन्च";
 "widget_quick_launch_desc" = "सीधे डाउनलोड, साइन, डिक्रिप्ट और खोज पर जाएँ";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "उपलब्ध";
 "widget_storage_used" = "उपयोगित %d%%";
 "widget_entries_unit" = "आइटम";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "रोकें";
+"widget_resume" = "फिर शुरू करें";
+"widget_retry" = "पुनः प्रयास करें";

@@ -85,7 +85,7 @@ struct ArtworkView: View {
         .onDisappear {
             loadTask?.cancel()
         }
-        .onChange(of: url) { _ in
+        .glassOnChange(of: url) { _ in
             loadedImage = nil
             hasFailed = false
             loadTask?.cancel()

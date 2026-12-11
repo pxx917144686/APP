@@ -93,7 +93,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     }
 
     private init() {
-        // Runs the one-time connection-count migration before anything reads it.
         _ = DownloadConnectionSettings.defaultValue
         configureSessionMonitoring()
     }
@@ -175,18 +174,18 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
                     switch downloadProgress.status {
                     case .waiting:
-                        request.runtime.status = DownloadStatus.waiting
+                        request.runtime.transition(to: DownloadStatus.waiting)
                     case .downloading:
-                        request.runtime.status = DownloadStatus.downloading
+                        request.runtime.transition(to: DownloadStatus.downloading)
                     case .paused:
-                        request.runtime.status = DownloadStatus.paused
+                        request.runtime.transition(to: DownloadStatus.paused)
                         request.runtime.activeConnections = 0
                     case .completed:
-                        request.runtime.status = DownloadStatus.completed
+                        request.runtime.transition(to: DownloadStatus.completed)
                     case .failed:
-                        request.runtime.status = DownloadStatus.failed
+                        request.runtime.transition(to: DownloadStatus.failed)
                     case .cancelled:
-                        request.runtime.status = DownloadStatus.cancelled
+                        request.runtime.transition(to: DownloadStatus.cancelled)
                     }
 
                     switch downloadProgress.status {
@@ -215,14 +214,14 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     switch result {
                     case .success(let downloadResult):
                         request.runtime.markCompleted(fileSize: self.completedFileSize(downloadResult))
-                        request.runtime.status = DownloadStatus.completed
+                        request.runtime.transition(to: DownloadStatus.completed)
                         request.localFilePath = downloadResult.fileURL.path
                         self.completedRequests.insert(request.id)
                         self.saveDownloadTasks()
 
                     case .failure(let error):
                         request.runtime.error = error.localizedDescription
-                        request.runtime.status = DownloadStatus.failed
+                        request.runtime.transition(to: DownloadStatus.failed)
                     }
 
                     if request.runtime.status == .completed {
@@ -269,7 +268,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     if request.runtime.activeConnections != downloadProgress.activeConnections {
                         request.runtime.activeConnections = downloadProgress.activeConnections
                     }
-                    request.runtime.status = .downloading
+                    request.runtime.transition(to: .downloading)
 
                     if !self.activeDownloads.contains(request.id) {
                         self.activeDownloads.insert(request.id)
@@ -296,13 +295,13 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     switch result {
                     case .success(let downloadResult):
                         request.runtime.markCompleted(fileSize: self.completedFileSize(downloadResult))
-                        request.runtime.status = .completed
+                        request.runtime.transition(to: .completed)
                         request.localFilePath = downloadResult.fileURL.path
                         self.completedRequests.insert(request.id)
 
                     case .failure(let error):
                         request.runtime.error = error.localizedDescription
-                        request.runtime.status = .failed
+                        request.runtime.transition(to: .failed)
                     }
 
                     if request.runtime.status == .completed {
@@ -332,8 +331,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         geniePendingEmerges.remove(id) != nil
     }
 
-    /// Queues a card emergence for the next time the download list renders the
-    /// task (e.g. returning to the app from the island pill).
     func requestGenieEmerge(for id: UUID) {
         geniePendingEmerges.insert(id)
     }
@@ -347,7 +344,8 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         versionId: String? = nil,
         price: Double? = nil,
         currency: String? = nil,
-        isTestFlight: Bool = false
+        isTestFlight: Bool = false,
+        recreateIfFinished: Bool = false
     ) -> UUID {
         if let existing = downloadRequests.first(where: {
             $0.bundleIdentifier == bundleIdentifier
@@ -355,7 +353,10 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                 && $0.package.isTestFlight == isTestFlight
                 && (bundleIdentifier.isEmpty ? $0.name == name : true)
         }) {
-            return existing.id
+            // 已完成的旧任务不再吞并新一次下载（例如在 TF 页重新下载同一应用）。
+            if !(recreateIfFinished && existing.runtime.status == .completed) {
+                return existing.id
+            }
         }
 
         let package = DownloadArchive(
@@ -385,10 +386,14 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     func deleteDownload(request: DownloadRequest) {
         downloadAttempts[request.id] = nil
         if request.runtime.status == .downloading || request.runtime.status == .waiting {
-            request.runtime.status = .cancelled
+            request.runtime.transition(to: .cancelled)
+        }
+        if request.package.isTestFlight {
+            TestFlightDownloadManager.shared.cancelUnifiedDownload(taskID: request.id)
         }
         downloadManager.purgeDownloadArtifacts(downloadId: request.id.uuidString)
         IslandActivityManager.shared.end(key: islandKey(for: request), removeSnapshot: true)
+        IslandIconStore.remove(forKey: islandKey(for: request))
         if let index = downloadRequests.firstIndex(where: { $0.id == request.id }) {
             downloadRequests.remove(at: index)
         }
@@ -419,7 +424,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         }
 
         if activeDownloads.count >= maxConcurrentDownloads {
-            request.runtime.status = DownloadStatus.waiting
+            request.runtime.transition(to: DownloadStatus.waiting)
             waitingDownloads.insert(request.id)
             downloadQueue.append(request)
             syncBackgroundKeepAlive()
@@ -432,7 +437,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         downloadAttempts[request.id] = attempt
 
         activeDownloads.insert(request.id)
-        request.runtime.status = DownloadStatus.downloading
+        request.runtime.transition(to: DownloadStatus.downloading)
         request.runtime.error = nil
         request.runtime.isAuthFailure = false
         request.runtime.beginTask(resumeBytes: savedCompletedBytes)
@@ -459,7 +464,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                 await MainActor.run {
                     request.runtime.isAuthFailure = true
                     request.runtime.error = "session_err_no_account".localized
-                    request.runtime.status = DownloadStatus.failed
+                    request.runtime.transition(to: DownloadStatus.failed)
                     self.activeDownloads.remove(request.id)
                     self.syncBackgroundKeepAlive()
                 }
@@ -493,7 +498,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                 await MainActor.run {
                     request.runtime.isAuthFailure = true
                     request.runtime.error = "session_err_expired".localized
-                    request.runtime.status = DownloadStatus.failed
+                    request.runtime.transition(to: DownloadStatus.failed)
                     self.activeDownloads.remove(request.id)
                     self.syncBackgroundKeepAlive()
                 }
@@ -568,7 +573,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             case .failure(let error):
                 await MainActor.run {
                     request.runtime.error = error.localizedDescription
-                    request.runtime.status = DownloadStatus.failed
+                    request.runtime.transition(to: DownloadStatus.failed)
                     self.activeDownloads.remove(request.id)
                     self.syncBackgroundKeepAlive()
                 }
@@ -633,18 +638,18 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
                     switch downloadProgress.status {
                     case .waiting:
-                        request.runtime.status = DownloadStatus.waiting
+                        request.runtime.transition(to: DownloadStatus.waiting)
                     case .downloading:
-                        request.runtime.status = DownloadStatus.downloading
+                        request.runtime.transition(to: DownloadStatus.downloading)
                     case .paused:
-                        request.runtime.status = DownloadStatus.paused
+                        request.runtime.transition(to: DownloadStatus.paused)
                         request.runtime.activeConnections = 0
                     case .completed:
-                        request.runtime.status = DownloadStatus.completed
+                        request.runtime.transition(to: DownloadStatus.completed)
                     case .failed:
-                        request.runtime.status = DownloadStatus.failed
+                        request.runtime.transition(to: DownloadStatus.failed)
                     case .cancelled:
-                        request.runtime.status = DownloadStatus.cancelled
+                        request.runtime.transition(to: DownloadStatus.cancelled)
                     }
 
                     switch downloadProgress.status {
@@ -682,7 +687,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     case .success(let downloadResult):
 
                         request.runtime.markCompleted(fileSize: self.completedFileSize(downloadResult))
-                        request.runtime.status = DownloadStatus.completed
+                        request.runtime.transition(to: DownloadStatus.completed)
 
                         request.localFilePath = downloadResult.fileURL.path
                         self.completedRequests.insert(request.id)
@@ -695,7 +700,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                         self.reservedDestinationPaths.remove(destinationURL.path)
                         self.requestDestinationPaths.removeValue(forKey: request.id)
                         request.runtime.error = error.localizedDescription
-                        request.runtime.status = DownloadStatus.failed
+                        request.runtime.transition(to: DownloadStatus.failed)
                     }
 
                     if request.runtime.status == .completed {
@@ -760,7 +765,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             }
         }
 
-        request.runtime.status = DownloadStatus.cancelled
+        request.runtime.transition(to: DownloadStatus.cancelled)
         request.runtime.activeConnections = 0
         request.runtime.error = nil
         request.runtime.isAuthFailure = false
@@ -776,7 +781,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                 downloadQueue.remove(at: index)
             }
             waitingDownloads.remove(request.id)
-            request.runtime.status = DownloadStatus.paused
+            request.runtime.transition(to: DownloadStatus.paused)
             request.runtime.activeConnections = 0
             reportIslandProgress(request)
             saveDownloadTasks()
@@ -787,7 +792,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         if request.package.isTestFlight {
             guard request.runtime.status == DownloadStatus.downloading else { return }
             TestFlightDownloadManager.shared.pauseUnifiedDownload(taskID: request.id)
-            request.runtime.status = DownloadStatus.paused
+            request.runtime.transition(to: DownloadStatus.paused)
             request.runtime.activeConnections = 0
             request.runtime.pauseTransfer()
             activeDownloads.remove(request.id)
@@ -799,7 +804,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
         if activeDownloads.contains(request.id) {
             downloadManager.pauseDownload(downloadId: request.id.uuidString)
-            request.runtime.status = DownloadStatus.paused
+            request.runtime.transition(to: DownloadStatus.paused)
             request.runtime.activeConnections = 0
             request.runtime.pauseTransfer()
             activeDownloads.remove(request.id)
@@ -819,7 +824,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         request.runtime.error = nil
         request.runtime.isAuthFailure = false
         if request.package.isTestFlight {
-            request.runtime.status = .downloading
+            request.runtime.transition(to: .downloading)
             request.runtime.resumeTransfer()
             activeDownloads.insert(request.id)
             reportIslandProgress(request)
@@ -845,6 +850,15 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         guard let request = downloadRequests.first(where: { $0.id == taskID }) else { return }
         activeDownloads.remove(taskID)
         reportIslandFinish(request)
+        processNextInQueue()
+        syncBackgroundKeepAlive()
+    }
+
+    /// 传输正常结束但任务已被用户取消：只做清理，不触发灵动岛完成动画。
+    func cancelTestFlightTask(taskID: UUID) {
+        guard downloadRequests.contains(where: { $0.id == taskID }) else { return }
+        activeDownloads.remove(taskID)
+        saveDownloadTasks()
         processNextInQueue()
         syncBackgroundKeepAlive()
     }
@@ -914,12 +928,18 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             status: status,
             curve: Self.islandCurve(for: request.runtime),
             progressBarStart: barDates?.start,
-            progressBarEnd: barDates?.end
+            progressBarEnd: barDates?.end,
+            iconFile: Self.islandIconFile(for: request)
         )
     }
 
-    /// Window for the system self-animating `ProgressView(timerInterval:)` on the
-    /// island: the bar glides toward the estimated finish between updates.
+    /// 触发图标落盘（幂等），已就绪时返回文件名供小组件渲染。
+    private static func islandIconFile(for request: DownloadRequest) -> String? {
+        let key = IslandTaskKey.download(request.id)
+        IslandIconStore.prepare(forKey: key, iconURLString: request.package.iconURL)
+        return IslandIconStore.hasIcon(forKey: key) ? IslandIconStore.fileName(forKey: key) : nil
+    }
+
     private static func islandBarDates(for runtime: DownloadRuntime) -> (start: Date, end: Date)? {
         guard runtime.status == .downloading else { return nil }
         let remaining = runtime.remainingTime
@@ -1083,6 +1103,14 @@ class DownloadRuntime: ObservableObject {
 
     @Published var status: DownloadStatus = DownloadStatus.waiting {
         didSet { if oldValue != status { persistCurve(force: true) } }
+    }
+
+    func transition(to next: DownloadStatus, file: StaticString = #fileID, line: UInt = #line) {
+        guard status != next else { return }
+        if !status.acceptsTransition(to: next) {
+            NSLog("[DownloadStatus] illegal \(status.rawValue) -> \(next.rawValue) at \(file):\(line)")
+        }
+        status = next
     }
     @Published var speed: String = ""
     @Published var error: String?
@@ -1320,6 +1348,34 @@ enum DownloadStatus: String, Codable {
     case completed
     case failed
     case cancelled
+
+    var isTerminal: Bool {
+        self == .completed || self == .cancelled
+    }
+
+    var isRunning: Bool {
+        self == .downloading || self == .waiting
+    }
+
+    func acceptsTransition(to next: DownloadStatus) -> Bool {
+        if self == next {
+            return false
+        }
+        switch self {
+        case .waiting:
+            return next == .downloading || next == .paused || next == .failed || next == .cancelled
+        case .downloading:
+            return next == .waiting || next == .paused || next == .completed || next == .failed || next == .cancelled
+        case .paused:
+            return next == .waiting || next == .downloading || next == .completed || next == .failed || next == .cancelled
+        case .failed:
+            return next == .waiting || next == .downloading || next == .paused || next == .cancelled
+        case .completed:
+            return next == .downloading || next == .cancelled
+        case .cancelled:
+            return next == .waiting || next == .downloading || next == .paused
+        }
+    }
 }
 
 class DownloadRequest: Identifiable, ObservableObject, Equatable, @unchecked Sendable {
@@ -1628,14 +1684,32 @@ extension UnifiedDownloadManager {
         return result
     }
 
+    private static func restoreKey(bundleIdentifier: String, name: String, version: String, isTestFlight: Bool) -> String {
+        bundleIdentifier.isEmpty ? "\(name)|\(version)|\(isTestFlight)" : "\(bundleIdentifier)|\(version)|\(isTestFlight)"
+    }
+
     private func finishRestore(saveData: DownloadTasksSaveData, resolvedPaths: [UUID: String?]) {
         var restoredRequests: [DownloadRequest] = []
         var seenKeys = Set<String>()
 
+        // 恢复落盘前就已存在的任务（如用户刚在搜索/TF 页点了下载）优先，
+        // 跳过与之重复的持久化条目，避免同一任务出现两张卡片。
+        for request in downloadRequests {
+            seenKeys.insert(Self.restoreKey(
+                bundleIdentifier: request.bundleIdentifier,
+                name: request.name,
+                version: request.version,
+                isTestFlight: request.package.isTestFlight
+            ))
+        }
+
         for saveRequest in saveData.downloadRequests {
-            let key = saveRequest.bundleIdentifier.isEmpty
-                ? "\(saveRequest.name)|\(saveRequest.version)|\(saveRequest.package.isTestFlight)"
-                : "\(saveRequest.bundleIdentifier)|\(saveRequest.version)|\(saveRequest.package.isTestFlight)"
+            let key = Self.restoreKey(
+                bundleIdentifier: saveRequest.bundleIdentifier,
+                name: saveRequest.name,
+                version: saveRequest.version,
+                isTestFlight: saveRequest.package.isTestFlight
+            )
             if seenKeys.contains(key) {
                 continue
             }
@@ -1665,7 +1739,7 @@ extension UnifiedDownloadManager {
             } else {
                 request.localFilePath = nil
                 if request.runtime.status == .completed {
-                    request.runtime.status = .cancelled
+                    request.runtime.transition(to: .cancelled)
                     request.runtime.error = "dl_err_local_file_missing".localized
                 }
             }
@@ -1694,16 +1768,16 @@ extension UnifiedDownloadManager {
         for request in downloadRequests {
             if completedRequests.contains(request.id) {
                 if request.localFilePath != nil {
-                    request.runtime.status = .completed
+                    request.runtime.transition(to: .completed)
                 } else {
                     completedRequests.remove(request.id)
-                    request.runtime.status = .cancelled
+                    request.runtime.transition(to: .cancelled)
                     request.runtime.error = "dl_err_local_file_missing".localized
                 }
             } else if savedActive.contains(request.id) || savedWaiting.contains(request.id)
                         || (restoredIDs.contains(request.id)
                             && (request.runtime.status == .downloading || request.runtime.status == .waiting)) {
-                request.runtime.status = .paused
+                request.runtime.transition(to: .paused)
                 request.runtime.activeConnections = 0
                 request.runtime.pauseTransfer()
             }
@@ -1726,12 +1800,12 @@ extension UnifiedDownloadManager {
                 }
 
                 if request.runtime.status == .downloading && !hasActiveTask && !activeDownloads.contains(request.id) {
-                    request.runtime.status = .paused
+                    request.runtime.transition(to: .paused)
                     request.runtime.activeConnections = 0
                     request.runtime.pauseTransfer()
                     activeDownloads.remove(request.id)
                 } else if request.runtime.status == .paused && hasActiveTask {
-                    request.runtime.status = .downloading
+                    request.runtime.transition(to: .downloading)
                     activeDownloads.insert(request.id)
                 }
             }
@@ -1752,15 +1826,19 @@ extension UnifiedDownloadManager {
     func pauseAllDownloads() {
         for request in downloadRequests {
             if request.runtime.status == DownloadStatus.downloading {
-                downloadManager.pauseDownload(downloadId: request.id.uuidString)
-                request.runtime.status = DownloadStatus.paused
+                if request.package.isTestFlight {
+                    TestFlightDownloadManager.shared.pauseUnifiedDownload(taskID: request.id)
+                } else {
+                    downloadManager.pauseDownload(downloadId: request.id.uuidString)
+                }
+                request.runtime.transition(to: DownloadStatus.paused)
                 request.runtime.activeConnections = 0
                 request.runtime.pauseTransfer()
                 activeDownloads.remove(request.id)
                 reportIslandProgress(request)
             }
             if request.runtime.status == DownloadStatus.waiting {
-                request.runtime.status = DownloadStatus.paused
+                request.runtime.transition(to: DownloadStatus.paused)
                 request.runtime.activeConnections = 0
                 waitingDownloads.remove(request.id)
                 reportIslandProgress(request)
@@ -1779,7 +1857,19 @@ extension UnifiedDownloadManager {
         }
 
         for request in pausedRequests {
-            startDownload(for: request)
+            if request.package.isTestFlight {
+                request.runtime.transition(to: .downloading)
+                request.runtime.resumeTransfer()
+                activeDownloads.insert(request.id)
+                reportIslandProgress(request)
+                syncBackgroundKeepAlive()
+                TestFlightDownloadManager.shared.resumeUnifiedDownload(
+                    taskID: request.id,
+                    bundle: request.package.bundleIdentifier
+                )
+            } else {
+                startDownload(for: request)
+            }
         }
 
         saveDownloadTasks()

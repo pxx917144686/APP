@@ -328,8 +328,6 @@
 "versions_unavailable" = "Versiunile nu au putut fi încărcate. Verificați conexiunea.";
 "versions_unavailable_retry" = "Istoricul versiunilor nu a putut fi încărcat. Reîncercați.";
 "preparing_install_link" = "Se pregătește linkul de instalare…";
-"widget_weather" = "Vremea";
-"weather_sunny" = "Însorit";
 "lang_chinese_traditional" = "Chineză tradițională (Taiwan)";
 
 "icon_err_unsupported" = "Acest dispozitiv nu acceptă pictograme alternative.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Nu s-a putut crea directorul de lucru pentru decriptare. Verifică dacă containerul App Group permite scrierea";
 "dc_pending_hint" = "Scanat: criptat. Atingeți Decriptează pentru a începe.";
 "dc_done_detail" = "%d fișiere binare decriptate, %d eșuate";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Această aplicație nu are entitlement-ul App Group, deci decriptarea nu este disponibilă. Semnați-o cu application-groups incluse.";
 "dc_err_not_decryptable" = "Nu se poate decripta: fișierul binar principal nu a trecut de verificarea FairPlay.";
 "dc_done_plain" = "Pachetul nu era criptat; copiat la Decriptate";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Sunt listate doar permisiunile declarate de aplicația originală, dar neacordate de profilul curent; permisiunile suplimentare ale profilului nu sunt listate.";
 "sign_audit_engine_note" = "Când se importă un profil corespunzător, extensia este semnată independent cu acel profil și entitlements; țintele nepotrivite folosesc în continuare profilul principal și instalarea poate eșua.";
 "sign_audit_warning" = "Auditul de provisioning a găsit lacune (%d); instalarea sau comportamentul la rulare pot eșua.";
-"sign_history_title" = "Istoric semnare";
+"sign_history_title" = "Înregistrări de semnătură";
 "sign_history_empty" = "Încă nu există aplicații semnate";
 "sign_history_empty_hint" = "IPA-urile semnate sunt salvate aici automat după o rulare reușită de semnare.";
 "sign_history_open" = "Deschide biblioteca";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Rulează în fundal";
 "island_app_tap_to_open" = "Atinge Dynamic Island pentru a reveni";
 
+"island_status_downloading" = "Se descarcă";
+"island_status_paused" = "În pauză";
+"island_status_waiting" = "În așteptare";
+
 "widget_quick_launch_name" = "Lansare rapidă";
 "widget_quick_launch_desc" = "Accesați direct descărcări, semnare, decriptare și căutare";
 "widget_storage_desc" = "Spațiu liber și utilizare pe acest dispozitiv";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS nu expune UDID-ul dispozitivului aplicațiilor. Alege-l din profil sau lipește-l manual.";
 
 "sign_device_invalid" = "Format UDID invalid. Folosește 8 + 16 cifre hexazecimale, ex. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Configurează";
+"sign_step_history" = "Istoric";
+"sign_step_prepare" = "Pregătește";
+"sign_step_sign" = "Semnează";
+
+"sign_preset_applied" = "Predefinire aplicată: %@";
+"sign_preset_button" = "Predefiniri";
+"sign_preset_current" = "Configurația curentă";
+"sign_preset_empty" = "Încă nu există predefiniri";
+"sign_preset_name" = "Numele predefinirii";
+"sign_preset_save" = "Salvează ca predefinire";
+"sign_preset_saved" = "Predefiniri salvate";
+"sign_preset_saved_toast" = "Predefinire salvată";
+"sign_preset_title" = "Predefiniri de semnare";
+
+"sign_cert_detail_cert_match" = "Potrivirea certificatului";
+"sign_cert_detail_country" = "Țara sau regiunea";
+"sign_cert_detail_current_device" = "Acest dispozitiv";
+"sign_cert_detail_devices_list" = "UDID-uri dispozitive (%d)";
+"sign_cert_detail_match_no" = "Certificatul nu este în profil";
+"sign_cert_detail_match_yes" = "Profilul include acest certificat";
+"sign_cert_detail_org" = "Organizația";
+"sign_cert_detail_org_unit" = "Unitate organizațională";
+"sign_cert_detail_profile_created" = "Creat";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Dezvoltare";
+"sign_cert_detail_profile_type_unknown" = "Necunoscut";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID utilizator";
+
+"sign_center_cert_count" = "%d certificate";
+"sign_center_copy_appid" = "Copiază App ID";
+"sign_center_copy_bundle" = "Copiază șablonul Bundle";
+"sign_center_copy_team" = "Copiază Team ID";
+"sign_center_current" = "Curent";
+"sign_center_delete_cert" = "Șterge certificatul";
+"sign_center_delete_profile" = "Șterge profilul";
+"sign_center_devices" = "%d dispozitive";
+"sign_center_empty_cert" = "Niciun certificat";
+"sign_center_empty_profile" = "Niciun profil de provisioning";
+"sign_center_entitlements" = "%d permisiuni";
+"sign_center_export_cert" = "Exportă .p12";
+"sign_center_export_profile" = "Exportă .mobileprovision";
+"sign_center_filter_all" = "Toate";
+"sign_center_filter_expired" = "Expirate";
+"sign_center_filter_expiring" = "Expiră în curând";
+"sign_center_filter_unpaired" = "Neasociate";
+"sign_center_filter_valid" = "Valide";
+"sign_center_missing_cert" = "Niciun certificat corespunzător";
+"sign_center_missing_profile" = "Niciun profil corespunzător";
+"sign_center_never_used" = "Niciodată folosit";
+"sign_center_profile_count" = "%d profiluri";
+"sign_center_refresh" = "Reîncarcă";
+"sign_center_sign_count" = "%d semnări";
+"sign_center_sort_expiry" = "Expirare";
+"sign_center_sort_name" = "Nume";
+"sign_center_sort_recent" = "Adăugate recent";
+"sign_center_sort_usage" = "Utilizare";
+"sign_center_title" = "Centrul de certificate";
 
 "update_asset_unavailable" = "Nu s-a putut obține URL-ul de descărcare. Verifică rețeaua sau VPN-ul și încearcă din nou.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Pauză";
+"widget_resume" = "Reia";
+"widget_retry" = "Reîncercare";
+"sign_wizard_certificate" = "Schimbă certificatul";
+"sign_cert_in_advanced" = "Alege certificatul în Setări avansate";

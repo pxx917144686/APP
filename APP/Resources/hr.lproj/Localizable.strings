@@ -328,8 +328,6 @@
 "versions_unavailable" = "Verzije nije moguće učitati. Provjerite vezu.";
 "versions_unavailable_retry" = "Povijest verzija nije dostupna. Pokušajte ponovno.";
 "preparing_install_link" = "Priprema veze za instalaciju…";
-"widget_weather" = "Vrijeme";
-"weather_sunny" = "Sunčano";
 "lang_chinese_traditional" = "Kineski (tradicionalni, Tajvan)";
 
 "icon_err_unsupported" = "Ovaj uređaj ne podržava alternativne ikone.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Nije bilo moguće stvoriti radnu mapu za dešifriranje. Provjerite je li kontejner App Groupa dostupan za pisanje";
 "dc_pending_hint" = "Skenirano: šifrirano. Dodirnite Dešifriraj za početak.";
 "dc_done_detail" = "Dešifrirano binarnih datoteka: %d, neuspješno: %d";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Ova aplikacija nema App Group entitlement, pa dešifriranje nije dostupno. Potpišite je s uključenim application-groups.";
 "dc_err_not_decryptable" = "Dešifriranje nije moguće: glavna binarna datoteka nije prošla FairPlay.";
 "dc_done_plain" = "Paket nije bio šifriran; kopirano u Dešifrirano";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Navode se samo dozvole koje je deklarirala izvorna aplikacija, a ne dodjeljuje trenutni profil; dodatne dozvole profila se ne navode.";
 "sign_audit_engine_note" = "Nakon uvoza odgovarajućeg profila, proširenje se potpisuje neovisno tim profilom i njegovim entitlements; nepokriveni ciljevi i dalje koriste glavni profil i instalacija može zakazati.";
 "sign_audit_warning" = "Provisioning audit pronašao je %d praznina; instalacija ili radno ponašanje mogu zakazati.";
-"sign_history_title" = "Povijest potpisivanja";
+"sign_history_title" = "Zapisi potpisivanja";
 "sign_history_empty" = "Još nema potpisanih aplikacija";
 "sign_history_empty_hint" = "Potpisani IPA-ovi automatski se spremaju ovdje nakon uspješnog potpisivanja.";
 "sign_history_open" = "Otvori knjižnicu";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Radi u pozadini";
 "island_app_tap_to_open" = "Dodirnite Dynamic Island za povratak";
 
+"island_status_downloading" = "Preuzimanje";
+"island_status_paused" = "Pauzirano";
+"island_status_waiting" = "Čekanje";
+
 "widget_quick_launch_name" = "Brzo pokretanje";
 "widget_quick_launch_desc" = "Skočite izravno na preuzimanja, potpisivanje, dešifriranje i pretraživanje";
 "widget_storage_desc" = "Slobodan prostor i iskorištenost na ovom uređaju";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS ne dijeli UDID uređaja s aplikacijama. Odaberite ga iz profila ili zalijepite ručno.";
 
 "sign_device_invalid" = "Neispravan format UDID-a. Koristite 8 + 16 heksadecimalnih znakova, npr. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Konfiguracija";
+"sign_step_history" = "Povijest";
+"sign_step_prepare" = "Priprema";
+"sign_step_sign" = "Potpis";
+
+"sign_preset_applied" = "Predložak primijenjen: %@";
+"sign_preset_button" = "Predlošci";
+"sign_preset_current" = "Trenutna konfiguracija";
+"sign_preset_empty" = "Još nema predložaka";
+"sign_preset_name" = "Naziv predloška";
+"sign_preset_save" = "Spremi kao predložak";
+"sign_preset_saved" = "Spremljeni predlošci";
+"sign_preset_saved_toast" = "Predložak spremljen";
+"sign_preset_title" = "Predlošci potpisivanja";
+
+"sign_cert_detail_cert_match" = "Podudaranje certifikata";
+"sign_cert_detail_country" = "Država ili regija";
+"sign_cert_detail_current_device" = "Ovaj uređaj";
+"sign_cert_detail_devices_list" = "UDID-ovi uređaja (%d)";
+"sign_cert_detail_match_no" = "Certifikat nije u profilu";
+"sign_cert_detail_match_yes" = "Profil uključuje ovaj certifikat";
+"sign_cert_detail_org" = "Organizacija";
+"sign_cert_detail_org_unit" = "Organizacijska jedinica";
+"sign_cert_detail_profile_created" = "Kreirano";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Razvoj";
+"sign_cert_detail_profile_type_unknown" = "Nepoznato";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "Korisnički ID";
+
+"sign_center_cert_count" = "%d certifikata";
+"sign_center_copy_appid" = "Kopiraj App ID";
+"sign_center_copy_bundle" = "Kopiraj uzorak Bundle";
+"sign_center_copy_team" = "Kopiraj Team ID";
+"sign_center_current" = "Trenutni";
+"sign_center_delete_cert" = "Izbriši certifikat";
+"sign_center_delete_profile" = "Izbriši profil";
+"sign_center_devices" = "%d uređaja";
+"sign_center_empty_cert" = "Nema certifikata";
+"sign_center_empty_profile" = "Nema provisioning profila";
+"sign_center_entitlements" = "%d ovlasti";
+"sign_center_export_cert" = "Izvezi .p12";
+"sign_center_export_profile" = "Izvezi .mobileprovision";
+"sign_center_filter_all" = "Sve";
+"sign_center_filter_expired" = "Istekli";
+"sign_center_filter_expiring" = "Uskoro istječu";
+"sign_center_filter_unpaired" = "Nespareni";
+"sign_center_filter_valid" = "Važeći";
+"sign_center_missing_cert" = "Nema odgovarajućeg certifikata";
+"sign_center_missing_profile" = "Nema odgovarajućeg profila";
+"sign_center_never_used" = "Nikad nije korišteno";
+"sign_center_profile_count" = "%d profila";
+"sign_center_refresh" = "Ponovno učitaj";
+"sign_center_sign_count" = "Potpisano %d puta";
+"sign_center_sort_expiry" = "Istek";
+"sign_center_sort_name" = "Ime";
+"sign_center_sort_recent" = "Nedavno dodano";
+"sign_center_sort_usage" = "Upotreba";
+"sign_center_title" = "Centar certifikata";
 
 "update_asset_unavailable" = "Nije moguće dohvatiti adresu za preuzimanje. Provjerite mrežu ili VPN i pokušajte ponovno.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Pauza";
+"widget_resume" = "Nastavi";
+"widget_retry" = "Ponovi";
+"sign_wizard_certificate" = "Promijeni certifikat";
+"sign_cert_in_advanced" = "Odaberite certifikat u naprednim postavkama";

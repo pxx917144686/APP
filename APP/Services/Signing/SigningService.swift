@@ -302,6 +302,19 @@ enum SigningEngine {
         try cancelFlag.throwIfCancelled()
         onUpdate(SigningUpdate(progress: 0.74, text: "signed  \(task.bundleIdentifier)", level: .success))
 
+        if let executable = mainExecutable(in: appURL) {
+            if let signature = try? MachOToolkit.signature(at: executable) {
+                let kind = signature.isAdHoc ? "ad-hoc" : (signature.teamID.isEmpty ? "cms" : signature.teamID)
+                onUpdate(SigningUpdate(
+                    progress: 0.76,
+                    text: "macho  \(signature.identifier)  \(kind)  cdhash \(signature.cdhash.prefix(12))",
+                    level: .detail
+                ))
+            } else {
+                onUpdate(SigningUpdate(progress: 0.76, text: "macho  signature missing after signing", level: .warning))
+            }
+        }
+
         onUpdate(SigningUpdate(phase: .packing, progress: 0.82, text: "pack  IPA", level: .phase))
         let reusable = Self.unchangedEntries(workRoot: workRoot, baseIPA: task.ipa.url)
         var packed = false
@@ -340,6 +353,16 @@ enum SigningEngine {
 
         onUpdate(SigningUpdate(phase: .completed, progress: 1.0, text: "output  \(outputURL.lastPathComponent)  \(formatBytes(size))", level: .success))
         return outputURL
+    }
+
+    private static func mainExecutable(in appURL: URL) -> URL? {
+        let infoURL = appURL.appendingPathComponent("Info.plist")
+        guard let data = try? Data(contentsOf: infoURL),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              let name = plist["CFBundleExecutable"] as? String,
+              !name.isEmpty else { return nil }
+        let executable = appURL.appendingPathComponent(name)
+        return FileManager.default.fileExists(atPath: executable.path) ? executable : nil
     }
 
     private static func removeWatchAppBundle(
@@ -482,7 +505,13 @@ enum SigningEngine {
                     loadPath = "@executable_path/Frameworks/\(destinationName)"
                 }
 
-                let injected = Zsign.injectDyLib(appExecutable: executable.path, with: loadPath, weak: injection.weak)
+                var injected = Zsign.injectDyLib(appExecutable: executable.path, with: loadPath, weak: injection.weak)
+                if !injected {
+                    injected = (try? MachOToolkit.inject(dylib: loadPath, into: executable, weak: injection.weak)) ?? false
+                    if injected {
+                        onUpdate(SigningUpdate(progress: 0.36, text: "inject fallback  \(injection.name) · choma", level: .detail))
+                    }
+                }
                 guard injected else {
                     throw SigningEngineError.injectionFailed("\(injection.name) · \(targetID)")
                 }
@@ -731,7 +760,6 @@ final class SigningSession: ObservableObject {
     @Published private(set) var phase: SigningPhase = .idle
     @Published private(set) var outcome: SigningOutcome = .idle
     @Published private(set) var progress: Double = 0
-    @Published private(set) var progressSamples: [Double] = []
     @Published private(set) var lines: [DecryptLogLine] = []
     @Published private(set) var elapsed: TimeInterval = 0
     @Published private(set) var isRunning = false
@@ -748,7 +776,6 @@ final class SigningSession: ObservableObject {
     private var islandTitle = ""
     private var islandPercent = -1
     private var islandPhase = ""
-    private var lastRecordedProgress: Double = -1
 
     var isActive: Bool {
         phase != .idle || !lines.isEmpty
@@ -805,14 +832,6 @@ final class SigningSession: ObservableObject {
         if let phase = update.phase { self.phase = phase }
         if let progress = update.progress {
             self.progress = max(self.progress, min(1, progress))
-            if self.progress - lastRecordedProgress >= 0.01
-                || (self.progress >= 0.999 && lastRecordedProgress < 0.999) {
-                progressSamples.append(self.progress)
-                if progressSamples.count > 180 {
-                    progressSamples.removeFirst(progressSamples.count - 180)
-                }
-                lastRecordedProgress = self.progress
-            }
         }
         if let text = update.text {
             append(text, level: update.level)
@@ -899,8 +918,6 @@ final class SigningSession: ObservableObject {
         phase = .idle
         outcome = .idle
         progress = 0
-        progressSamples.removeAll()
-        lastRecordedProgress = -1
         lines.removeAll()
         elapsed = 0
         isRunning = false

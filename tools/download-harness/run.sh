@@ -2,7 +2,9 @@
 set -u
 cd "$(dirname "$0")"
 
-DL_SRC="../../APP/Services/Download/SegmentedIPADownloader.swift"
+DL_DIR="../../APP/Services/Download"
+DL_SRC="$DL_DIR/SegmentedIPADownloader.swift"
+DL_SUPPORT=("$DL_DIR/RangeSet.swift" "$DL_DIR/ManagedFile.swift" "$DL_DIR/DownloadThroughputMeter.swift")
 TMP_DIR=".harness_tmp"
 SIZE_BYTES=$((100 * 1024 * 1024))
 
@@ -31,10 +33,11 @@ python3 RangeServer.py 18996 "$TMP_DIR/big.bin" --throttle-ms=2  >/dev/null 2>&1
 python3 RangeServer.py 18995 "$TMP_DIR/big.bin" --throttle-ms=20 >/dev/null 2>&1 &
 python3 RangeServer.py 18994 "$TMP_DIR/big.bin" --throttle-ms=2 --probe-delay-ms=1500 >/dev/null 2>&1 &
 python3 RangeServer.py 18992 "$TMP_DIR/big.bin" --stall-after-bytes=262144 >/dev/null 2>&1 &
+python3 RangeServer.py 18993 "$TMP_DIR/big.bin" --throttle-ms=200 >/dev/null 2>&1 &
 sleep 0.5
 
 echo "==> 编译 harness"
-swiftc -O -parse-as-library -o "$TMP_DIR/testrun" harness.swift "$DL_SRC" 2>&1 | grep -E "[0-9]+:[0-9]+: error:" && fail "编译失败"
+swiftc -O -parse-as-library -o "$TMP_DIR/testrun" harness.swift "$DL_SRC" "${DL_SUPPORT[@]}" 2>&1 | grep -E "[0-9]+:[0-9]+: error:" && fail "编译失败"
 
 run_phase() {
   local name=$1

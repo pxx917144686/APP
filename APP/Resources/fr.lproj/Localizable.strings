@@ -328,8 +328,6 @@
 "versions_unavailable" = "Impossible de charger les versions. Vérifiez votre connexion.";
 "versions_unavailable_retry" = "Impossible de charger l'historique. Veuillez réessayer.";
 "preparing_install_link" = "Préparation du lien d'installation…";
-"widget_weather" = "Météo";
-"weather_sunny" = "Ensoleillé";
 "lang_chinese_traditional" = "Chinois traditionnel (Taïwan)";
 
 "icon_err_unsupported" = "Cet appareil ne prend pas en charge les icônes alternatives.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Impossible de créer le dossier de travail du déchiffrement. Vérifiez que le conteneur de l’App Group est accessible en écriture";
 "dc_pending_hint" = "Analysé : chiffré. Touchez « Déchiffrer » pour commencer.";
 "dc_done_detail" = "%d binaires déchiffrés, %d échoués";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Cette app n'a pas d'entitlement App Group, le déchiffrement est donc indisponible. Signez-la avec application-groups inclus.";
 "dc_err_not_decryptable" = "Impossible de déchiffrer : le binaire principal n'a pas passé FairPlay.";
 "dc_done_plain" = "Package non chiffré ; copié vers « Déchiffrer »";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Seules les autorisations déclarées par l'app d'origine mais non accordées par le profil actuel sont listées ; les autorisations supplémentaires du profil ne sont pas listées.";
 "sign_audit_engine_note" = "Lorsqu'un profil correspondant est importé, l'extension est signée indépendamment avec ce profil et ses entitlements ; les cibles non correspondantes utilisent toujours le profil principal et peuvent ne pas s'installer.";
 "sign_audit_warning" = "L'audit de provisionnement a trouvé %d écarts ; l'installation ou le comportement à l'exécution peuvent échouer.";
-"sign_history_title" = "Historique des signatures";
+"sign_history_title" = "Enregistrements de signature";
 "sign_history_empty" = "Aucune app signée pour l'instant";
 "sign_history_empty_hint" = "Les IPA signées sont enregistrées ici automatiquement après une signature réussie.";
 "sign_history_open" = "Ouvrir la bibliothèque";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "En arrière-plan";
 "island_app_tap_to_open" = "Touchez la Dynamic Island pour revenir";
 
+"island_status_downloading" = "Téléchargement";
+"island_status_paused" = "En pause";
+"island_status_waiting" = "En attente";
+
 "widget_quick_launch_name" = "Lancement rapide";
 "widget_quick_launch_desc" = "Accédez directement aux téléchargements, à la signature, au déchiffrement et à la recherche";
 "widget_storage_desc" = "Espace libre et utilisation sur cet appareil";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS n'expose pas l'UDID de l'appareil aux apps. Choisissez-le dans le profil ou collez-le manuellement.";
 
 "sign_device_invalid" = "Format d'UDID invalide. Utilisez 8 + 16 chiffres hexadécimaux, ex. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Configurer";
+"sign_step_history" = "Historique";
+"sign_step_prepare" = "Préparer";
+"sign_step_sign" = "Signer";
+
+"sign_preset_applied" = "Préréglage appliqué : %@";
+"sign_preset_button" = "Préréglages";
+"sign_preset_current" = "Configuration actuelle";
+"sign_preset_empty" = "Aucun préréglage pour l'instant";
+"sign_preset_name" = "Nom du préréglage";
+"sign_preset_save" = "Enregistrer comme préréglage";
+"sign_preset_saved" = "Préréglages enregistrés";
+"sign_preset_saved_toast" = "Préréglage enregistré";
+"sign_preset_title" = "Préréglages de signature";
+
+"sign_cert_detail_cert_match" = "Correspondance du certificat";
+"sign_cert_detail_country" = "Pays ou région";
+"sign_cert_detail_current_device" = "Cet appareil";
+"sign_cert_detail_devices_list" = "UDID des appareils (%d)";
+"sign_cert_detail_match_no" = "Certificat absent du profil";
+"sign_cert_detail_match_yes" = "Le profil inclut ce certificat";
+"sign_cert_detail_org" = "Organisation";
+"sign_cert_detail_org_unit" = "Unité organisationnelle";
+"sign_cert_detail_profile_created" = "Créé";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Développement";
+"sign_cert_detail_profile_type_unknown" = "Inconnu";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID utilisateur";
+
+"sign_center_cert_count" = "%d certificats";
+"sign_center_copy_appid" = "Copier l'App ID";
+"sign_center_copy_bundle" = "Copier le motif de Bundle";
+"sign_center_copy_team" = "Copier le Team ID";
+"sign_center_current" = "Actuel";
+"sign_center_delete_cert" = "Supprimer le certificat";
+"sign_center_delete_profile" = "Supprimer le profil";
+"sign_center_devices" = "%d appareils";
+"sign_center_empty_cert" = "Aucun certificat";
+"sign_center_empty_profile" = "Aucun profil de provisionnement";
+"sign_center_entitlements" = "%d autorisations";
+"sign_center_export_cert" = "Exporter .p12";
+"sign_center_export_profile" = "Exporter .mobileprovision";
+"sign_center_filter_all" = "Tout";
+"sign_center_filter_expired" = "Expirés";
+"sign_center_filter_expiring" = "Expirent bientôt";
+"sign_center_filter_unpaired" = "Non appairés";
+"sign_center_filter_valid" = "Validés";
+"sign_center_missing_cert" = "Aucun certificat correspondant";
+"sign_center_missing_profile" = "Aucun profil correspondant";
+"sign_center_never_used" = "Jamais utilisé";
+"sign_center_profile_count" = "%d profils";
+"sign_center_refresh" = "Recharger";
+"sign_center_sign_count" = "%d signatures";
+"sign_center_sort_expiry" = "Expiration";
+"sign_center_sort_name" = "Nom";
+"sign_center_sort_recent" = "Ajoutés récemment";
+"sign_center_sort_usage" = "Utilisation";
+"sign_center_title" = "Centre de certificats";
 
 "update_asset_unavailable" = "Impossible d'obtenir l'URL de téléchargement. Vérifiez le réseau ou le VPN, puis réessayez.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Pause";
+"widget_resume" = "Reprendre";
+"widget_retry" = "Réessayer";
+"sign_wizard_certificate" = "Changer de certificat";
+"sign_cert_in_advanced" = "Choisir le certificat dans les réglages avancés";

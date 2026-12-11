@@ -81,9 +81,12 @@ enum IslandDeepLink {
     }
 
     private static func openTab(named name: String) {
-        let resolved = name == IslandTaskKind.install ? "downloads" : name
+        let resolved = name == IslandTaskKind.install || name == IslandTaskKind.decrypt ? "downloads" : name
         if let tab = TabEnum(rawValue: resolved) {
             TabRouter.shared.select(tab)
+        }
+        if name == IslandTaskKind.decrypt {
+            NotificationCenter.default.post(name: Notification.Name("OpenDecryptTool"), object: nil)
         }
     }
 
@@ -103,7 +106,6 @@ enum IslandDeepLink {
         } else if key.hasPrefix("download-") {
             if let id = IslandTaskKey.id(from: key, prefix: IslandTaskKind.download) {
                 IslandTaskFocusCenter.shared.downloadID = id
-                // The task card grows out of the island when the list appears.
                 UnifiedDownloadManager.shared.requestGenieEmerge(for: id)
             }
             TabRouter.shared.select(.downloads)

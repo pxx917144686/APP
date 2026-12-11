@@ -1,13 +1,5 @@
 import SwiftUI
 
-/// 行情走势图风格的下载进度面板。
-///
-/// 参考股价走势的展开动画：
-/// - 顶部两个大号数字（当前速度 / 完成百分比），像行情报价一样实时跳动；
-/// - 折线随下载进度从左向右逐段画出，线下方是自上而下衰减的面积渐变；
-/// - 只有极淡的横向网格，左侧是速度刻度，底部是进度刻度；
-/// - 虚线基准线表示平均速度，并在左侧带一个小标签；
-/// - 曲线末端是一颗带光晕的圆点，随进度移动。
 struct QuoteDownloadProgressView: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
@@ -16,6 +8,7 @@ struct QuoteDownloadProgressView: View {
     let error: String?
     let accentColor: Color
     let samples: [DownloadRuntime.SpeedSample]
+    var onOpenDetails: () -> Void = {}
 
     private var color: Color {
         switch status {
@@ -52,7 +45,6 @@ struct QuoteDownloadProgressView: View {
         status == .downloading
     }
 
-    /// 大号数字：下载中显示实时速度，完成后显示文件总大小。
     private var headline: String {
         if status == .completed, metrics.totalBytes > 0 {
             return TransferFormat.bytes(metrics.totalBytes)
@@ -74,10 +66,6 @@ struct QuoteDownloadProgressView: View {
         return "\(value)%"
     }
 
-    private var clockText: String {
-        metrics.elapsed > 1 ? TransferFormat.clock(metrics.elapsed) : "--"
-    }
-
     private var trendSymbol: String? {
         guard isLive else { return nil }
         switch metrics.trend {
@@ -93,12 +81,6 @@ struct QuoteDownloadProgressView: View {
             : Color(red: 0.96, green: 0.42, blue: 0.40)
     }
 
-    private var sizeText: String {
-        let completed = TransferFormat.bytes(metrics.completedBytes)
-        guard metrics.totalBytes > 0, status != .completed else { return completed }
-        return "\(completed) / \(TransferFormat.bytes(metrics.totalBytes))"
-    }
-
     private var footerTrailing: String {
         switch status {
         case .downloading:
@@ -110,8 +92,10 @@ struct QuoteDownloadProgressView: View {
         case .completed:
             guard metrics.averageSpeed > 1 else { return "" }
             return "\(TransferFormat.speed(metrics.averageSpeed)) · \(TransferFormat.clock(metrics.elapsed))"
-        case .paused, .failed, .cancelled:
+        case .paused:
             return metrics.elapsed > 1 ? TransferFormat.clock(metrics.elapsed) : ""
+        case .failed, .cancelled:
+            return ""
         case .waiting:
             return ""
         }
@@ -146,7 +130,6 @@ struct QuoteDownloadProgressView: View {
         .animation(.easeInOut(duration: 0.25), value: status)
     }
 
-    // MARK: - 报价头
 
     private var header: some View {
         HStack(alignment: .bottom, spacing: 8) {
@@ -180,10 +163,6 @@ struct QuoteDownloadProgressView: View {
             Spacer(minLength: 6)
 
             VStack(alignment: .trailing, spacing: 1) {
-                Text(clockText)
-                    .font(.system(size: 9, weight: .medium, design: .monospaced))
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(1)
                 Text(percentText)
                     .font(.app(size: 20, weight: .bold))
                     .monospacedDigit()
@@ -192,18 +171,20 @@ struct QuoteDownloadProgressView: View {
                     .contentTransition(.numericText())
             }
         }
-        .animation(.easeOut(duration: 0.2), value: headline)
-        .animation(.easeOut(duration: 0.2), value: percentText)
+        .animation(.linear(duration: 0.1), value: headline)
+        .animation(.linear(duration: 0.1), value: percentText)
     }
 
-    // MARK: - 底部小字
 
     private var footer: some View {
         HStack(spacing: 8) {
-            Text(sizeText)
-                .font(.system(size: 9.5, weight: .medium, design: .monospaced))
-                .foregroundStyle(themeManager.textSecondary)
-                .lineLimit(1)
+            Button("detail_action".localized) {
+                SoundEffects.play(.pop)
+                onOpenDetails()
+            }
+            .font(.app(size: 9.5, weight: .medium))
+            .foregroundStyle(themeManager.textSecondary)
+            .buttonStyle(.plain)
 
             Spacer(minLength: 4)
 
@@ -217,7 +198,6 @@ struct QuoteDownloadProgressView: View {
     }
 }
 
-// MARK: - 曲线
 
 private struct QuoteCurveChart: View {
     @EnvironmentObject private var themeManager: ThemeManager
@@ -229,7 +209,6 @@ private struct QuoteCurveChart: View {
     let status: DownloadStatus
     let color: Color
 
-    /// 曲线“画出来”的起点；nil 表示已经完整显示。
     @State private var revealStart: Date?
     @State private var isRevealing = false
     @State private var didReveal = false
@@ -304,8 +283,6 @@ private struct QuoteCurveChart: View {
                                     style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round)
                                 )
                                 .shadow(color: color.opacity(0.35), radius: 1.6, x: 0, y: 0)
-
-                            headDot(at: points.last, reveal: reveal)
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     }
@@ -321,13 +298,12 @@ private struct QuoteCurveChart: View {
         }
         .frame(height: chartHeight)
         .onAppear(perform: startReveal)
-        .onChange(of: isFastScrolling) { fast in
+        .glassOnChange(of: isFastScrolling) { fast in
             guard fast, isRevealing else { return }
             isRevealing = false
         }
     }
 
-    /// 用时间轴驱动，避免下载指标刷新（每秒数次）打断曲线展开动画。
     private func revealValue(at date: Date) -> CGFloat {
         guard isRevealing, let start = revealStart else { return 1 }
         let elapsed = max(0, date.timeIntervalSince(start))
@@ -345,28 +321,6 @@ private struct QuoteCurveChart: View {
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64((revealDuration + 0.08) * 1_000_000_000))
             isRevealing = false
-        }
-    }
-
-    @ViewBuilder
-    private func headDot(at point: CGPoint?, reveal: CGFloat) -> some View {
-        if let point {
-            let opacity = min(1, max(0, (reveal - 0.9) / 0.1))
-            ZStack {
-                Circle()
-                    .fill(color.opacity(0.20))
-                    .frame(width: 14, height: 14)
-                Circle()
-                    .fill(color)
-                    .frame(width: 5.5, height: 5.5)
-                Circle()
-                    .fill(Color.white.opacity(0.9))
-                    .frame(width: 1.8, height: 1.8)
-            }
-            .frame(width: 14, height: 14)
-            .offset(x: point.x - 7, y: point.y - 7)
-            .opacity(opacity)
-            .allowsHitTesting(false)
         }
     }
 
@@ -392,7 +346,6 @@ private struct QuoteCurveChart: View {
         .allowsHitTesting(false)
     }
 
-    // MARK: 数据
 
     private func axisRange() -> QuoteAxisRange {
         var speeds = samples.map { max(0, $0.speed) }
@@ -480,7 +433,6 @@ private struct QuoteCurveChart: View {
     }
 }
 
-// MARK: - 网格与刻度
 
 private struct QuoteAxisRange {
     var lower: Double
@@ -579,7 +531,6 @@ private struct QuoteIdleCanvas: View {
     }
 }
 
-// MARK: - 曲线形状
 
 private struct QuoteCurveShape: Shape {
     var points: [CGPoint]
@@ -601,7 +552,6 @@ private struct QuoteCurveShape: Shape {
         return path
     }
 
-    /// 只保留到 `reveal` 所对应的横坐标，并在截断处插值，获得“正在画出”的效果。
     static func trimmed(_ points: [CGPoint], reveal: CGFloat) -> [CGPoint] {
         guard points.count > 1 else { return points }
         let clamped = min(1, max(0, reveal))

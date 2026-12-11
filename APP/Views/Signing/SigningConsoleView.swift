@@ -9,6 +9,7 @@ struct SigningConsoleView: SwiftUI.View {
     let onCancel: () -> Void
     let onShare: () -> Void
     let onInstall: () -> Void
+    var onCollapse: () -> Void = {}
 
     @SwiftUI.Environment(\.colorScheme) private var colorScheme
     @State private var pulse = false
@@ -70,7 +71,7 @@ struct SigningConsoleView: SwiftUI.View {
         .contentShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
         .onTapGesture { }
         .onAppear { syncAnimations() }
-        .onChange(of: session.outcome) { _ in syncAnimations() }
+        .onChange(of: session.outcome) { syncAnimations() }
         .onDisappear { stopAnimations() }
     }
 
@@ -186,52 +187,6 @@ struct SigningConsoleView: SwiftUI.View {
                     .font(.system(size: 8.5, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
-
-            if session.progressSamples.count >= 2 {
-                GeometryReader { geometry in
-                    let points = tracePoints(size: geometry.size)
-                    Canvas { context, size in
-                        guard points.count >= 2, let first = points.first, let last = points.last else { return }
-
-                        var path = Path()
-                        path.move(to: first)
-                        for point in points.dropFirst() {
-                            path.addLine(to: point)
-                        }
-
-                        var area = path
-                        area.addLine(to: CGPoint(x: last.x, y: size.height))
-                        area.addLine(to: CGPoint(x: first.x, y: size.height))
-                        area.closeSubpath()
-
-                        context.fill(area, with: .color(accent.opacity(0.16)))
-                        context.stroke(
-                            path,
-                            with: .color(accent.opacity(0.22)),
-                            style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round)
-                        )
-                        context.stroke(
-                            path,
-                            with: .color(accent),
-                            style: StrokeStyle(lineWidth: 1.1, lineCap: .round, lineJoin: .round)
-                        )
-                    }
-                }
-                .frame(height: 24)
-                .allowsHitTesting(false)
-            }
-        }
-    }
-
-    private func tracePoints(size: CGSize) -> [CGPoint] {
-        let values = session.progressSamples
-        guard values.count >= 2, size.width > 1, size.height > 1 else { return [] }
-        let step = size.width / CGFloat(values.count - 1)
-        return values.enumerated().map { index, value in
-            CGPoint(
-                x: CGFloat(index) * step,
-                y: size.height * (1 - CGFloat(max(0, min(1, value))))
-            )
         }
     }
 
@@ -337,6 +292,16 @@ struct SigningConsoleView: SwiftUI.View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(session.isExpanded ? "sign_collapse_log".localized : "sign_expand_log".localized)
+
+                Button(action: onCollapse) {
+                    Image(systemName: "rectangle.compress.vertical")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(consolePrimary.opacity(0.55))
+                        .frame(width: 18, height: 18)
+                        .background(Circle().fill(consolePrimary.opacity(0.06)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("sign_collapse_log".localized)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
@@ -367,9 +332,9 @@ struct SigningConsoleView: SwiftUI.View {
                             .padding(.horizontal, 10)
                             .padding(.vertical, 8)
                         }
-                        .frame(height: 160)
+                        .frame(height: session.outcome == .running ? 200 : 280)
                         .textSelection(.enabled)
-                        .onChange(of: session.lines.count) { _ in
+                        .onChange(of: session.lines.count) { _, _ in
                             withAnimation(.easeOut(duration: 0.12)) {
                                 proxy.scrollTo(bottomAnchor, anchor: .bottom)
                             }

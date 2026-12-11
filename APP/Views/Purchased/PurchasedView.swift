@@ -6,7 +6,6 @@ struct PurchasedView: View {
 
     @EnvironmentObject var appStore: AppStore
     @EnvironmentObject var themeManager: ThemeManager
-    @ObservedObject private var downloadManager = UnifiedDownloadManager.shared
     @State private var apps: [OwnedApp] = []
     @State private var isLoading = false
     @State private var errorText: String?
@@ -96,58 +95,16 @@ struct PurchasedView: View {
                 if filtered.isEmpty {
                     hint("no_results".localized, systemImage: "magnifyingglass")
                 } else {
-                    HostedCollectionList(items: filtered, refresh: {
+                    PurchasedListView(items: filtered, onRefresh: {
                         await load(account, force: true)
                         SoundEffects.play(.refresh)
-                    }) { app in
-                        row(app)
-                    }
+                    }, onDownload: { app in
+                        download(app)
+                    })
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
         }
-    }
-
-    private func row(_ app: OwnedApp) -> some View {
-        HStack(spacing: 12) {
-            AsyncImage(url: app.iconURL) { image in
-                image.resizable().aspectRatio(contentMode: .fit)
-            } placeholder: {
-                Color.gray.opacity(0.2)
-            }
-            .frame(width: 48, height: 48)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(app.name).font(.app(.body)).lineLimit(1)
-                Text(app.bundleID).font(.app(.caption)).foregroundColor(themeManager.textSecondary).lineLimit(1)
-                if !app.version.isEmpty {
-                    Text("v\(app.version)").font(.app(.caption2)).foregroundColor(themeManager.textSecondary)
-                }
-            }
-
-            Spacer(minLength: 8)
-
-            if isDownloading(app) {
-                ProgressView()
-                    .frame(width: 64)
-            } else {
-                Button {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    download(app)
-                } label: {
-                    Text("download".localized)
-                        .font(.app(size: 13, weight: .semibold))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(Color.accentColor))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("download".localized)
-            }
-        }
-        .contentShape(Rectangle())
     }
 
     private func load(_ account: Account, force: Bool = false) async {
@@ -256,13 +213,6 @@ struct PurchasedView: View {
         if let request = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == downloadId }) {
             SoundEffects.play(.charge)
             UnifiedDownloadManager.shared.startDownload(for: request)
-        }
-    }
-
-    private func isDownloading(_ app: OwnedApp) -> Bool {
-        downloadManager.downloadRequests.contains { request in
-            request.bundleIdentifier == app.bundleID &&
-            (request.runtime.status == .waiting || request.runtime.status == .downloading || request.runtime.status == .paused)
         }
     }
 

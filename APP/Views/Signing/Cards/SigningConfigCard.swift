@@ -54,7 +54,6 @@ struct SigningConfigCard: SwiftUI.View {
     let hasProfile: Bool
     let extensionIDOverrideActive: Bool
     let hasExtensionTargets: Bool
-    let autoMatchedTargetCount: Int
     let extensionChoicesCount: Int
     let entitlementsMode: SigningEntitlementsMode
     let validationIssues: [SigningIssue]
@@ -69,7 +68,7 @@ struct SigningConfigCard: SwiftUI.View {
     let onFillCertificateID: () -> Void
     let onPickIconFromFiles: () -> Void
 
-    @State private var collapsedGroups: Set<SigningConfigGroup> = [.advanced]
+    @State private var collapsedGroups: Set<SigningConfigGroup> = [.advanced, .entitlements, .customize]
     @State private var photoItem: PhotosPickerItem?
     @State private var iconPreview: UIImage?
 
@@ -96,10 +95,10 @@ struct SigningConfigCard: SwiftUI.View {
         .onAppear {
             iconPreview = Self.previewImage(from: customization.iconData)
         }
-        .onChange(of: customization.iconData) { newValue in
+        .onChange(of: customization.iconData) { _, newValue in
             iconPreview = Self.previewImage(from: newValue)
         }
-        .onChange(of: photoItem) { newValue in
+        .onChange(of: photoItem) { _, newValue in
             guard let newValue else { return }
             Task {
                 let data = try? await newValue.loadTransferable(type: Data.self)
@@ -226,18 +225,19 @@ struct SigningConfigCard: SwiftUI.View {
                 colorScheme: colorScheme
             )
 
-            HStack(spacing: 6) {
-                Text("sign_certificate_id_hint".localized)
-                    .font(.app(size: 9))
-                    .foregroundStyle(themeManager.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
+            HStack {
                 Spacer(minLength: 4)
-
                 Button(action: onFillCertificateID) {
-                    Text("sign_fill_from_profile".localized)
-                        .font(.app(size: 10, weight: .medium))
-                        .foregroundStyle(accent)
+                    HStack(spacing: 4) {
+                        Image(systemName: "wand.and.stars")
+                            .font(.system(size: 8, weight: .bold))
+                        Text("sign_fill_from_profile".localized)
+                            .font(.app(size: 10, weight: .semibold))
+                    }
+                    .foregroundStyle(accent)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(accent.opacity(0.10)))
                 }
                 .buttonStyle(.plain)
                 .disabled(!hasProfile)
@@ -252,7 +252,6 @@ struct SigningConfigCard: SwiftUI.View {
 
             optionToggle(
                 "sign_use_target_profiles".localized,
-                String(format: "sign_use_target_profiles_hint".localized, autoMatchedTargetCount),
                 isOn: $useTargetProfiles
             )
             .disabled(!hasProfile || !hasExtensionTargets)
@@ -266,17 +265,12 @@ struct SigningConfigCard: SwiftUI.View {
         VStack(alignment: .leading, spacing: 10) {
             entitlementsModeRow
 
-            Text("sign_ent_tuning".localized)
-                .font(.app(size: 9, weight: .semibold))
-                .foregroundStyle(themeManager.textTertiary)
-                .padding(.top, 2)
-
             VStack(alignment: .leading, spacing: 10) {
-                optionToggle("sign_ent_isolate_keychain".localized, "sign_ent_isolate_keychain_hint".localized, isOn: $isolateKeychain, compact: true)
-                optionToggle("sign_ent_drop_unsignable".localized, "sign_ent_drop_unsignable_hint".localized, isOn: $dropUnsignableEntitlements, compact: true)
-                optionToggle("sign_ent_remove_icloud".localized, "sign_ent_remove_icloud_hint".localized, isOn: $removeICloudEntitlements, compact: true)
-                optionToggle("sign_ent_keep_get_task_allow".localized, "sign_ent_keep_get_task_allow_hint".localized, isOn: $keepGetTaskAllow, compact: true)
-                optionToggle("sign_ent_increased_memory".localized, "sign_ent_increased_memory_hint".localized, isOn: $increasedMemoryLimit, compact: true)
+                optionToggle("sign_ent_isolate_keychain".localized, isOn: $isolateKeychain)
+                optionToggle("sign_ent_drop_unsignable".localized, isOn: $dropUnsignableEntitlements)
+                optionToggle("sign_ent_remove_icloud".localized, isOn: $removeICloudEntitlements)
+                optionToggle("sign_ent_keep_get_task_allow".localized, isOn: $keepGetTaskAllow)
+                optionToggle("sign_ent_increased_memory".localized, isOn: $increasedMemoryLimit)
             }
         }
     }
@@ -315,14 +309,9 @@ struct SigningConfigCard: SwiftUI.View {
 
     private var advancedContent: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("sign_config_advanced_hint".localized)
-                .font(.app(size: 9))
-                .foregroundStyle(themeManager.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            optionToggle("sign_remove_provision".localized, "sign_remove_provision_hint".localized, isOn: $removeProvision)
-            optionToggle("sign_remove_watch".localized, "sign_remove_watch_hint".localized, isOn: $removeWatchApp)
-            optionToggle("sign_remove_uncovered_extensions".localized, "sign_remove_uncovered_extensions_hint".localized, isOn: $removeUncoveredExtensions)
+            optionToggle("sign_remove_provision".localized, isOn: $removeProvision)
+            optionToggle("sign_remove_watch".localized, isOn: $removeWatchApp)
+            optionToggle("sign_remove_uncovered_extensions".localized, isOn: $removeUncoveredExtensions)
                 .disabled(!hasProfile)
                 .opacity(hasProfile ? 1 : 0.5)
             toggleRow("sign_customize_remove_url".localized, isOn: $customization.removeURLSchemes)
@@ -354,11 +343,6 @@ struct SigningConfigCard: SwiftUI.View {
 
     private var extensionIDOverride: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 5) {
-            Text("sign_extension_follow_hint".localized)
-                .font(.app(size: 9))
-                .foregroundStyle(themeManager.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-
             Text("sign_extension_ids".localized)
                 .font(.app(size: 9, weight: .semibold))
                 .foregroundStyle(themeManager.textSecondary)
@@ -402,10 +386,6 @@ struct SigningConfigCard: SwiftUI.View {
                     Text("sign_extension_credentials".localized)
                         .font(.app(size: 12, weight: .medium))
                         .foregroundStyle(themeManager.textPrimary)
-                    Text("sign_extension_credentials_hint".localized)
-                        .font(.app(size: 9))
-                        .foregroundStyle(themeManager.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Spacer(minLength: 4)
@@ -474,11 +454,10 @@ struct SigningConfigCard: SwiftUI.View {
                     Text("sign_ent_mode".localized)
                         .font(.app(size: 12, weight: .medium))
                         .foregroundStyle(themeManager.textPrimary)
-                    Text(entitlementsMode.title + " · " + entitlementsMode.hint)
-                        .font(.app(size: 9))
+                    Text(entitlementsMode.title)
+                        .font(.app(size: 10))
                         .foregroundStyle(themeManager.textSecondary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(1)
                 }
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right")
@@ -547,10 +526,6 @@ struct SigningConfigCard: SwiftUI.View {
                     Text("sign_customize_icon".localized)
                         .font(.app(size: 12, weight: .medium))
                         .foregroundStyle(themeManager.textPrimary)
-                    Text("sign_customize_icon_hint".localized)
-                        .font(.app(size: 9))
-                        .foregroundStyle(themeManager.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Spacer(minLength: 4)
@@ -591,19 +566,11 @@ struct SigningConfigCard: SwiftUI.View {
         .tint(accent)
     }
 
-    private func optionToggle(_ title: String, _ hint: String? = nil, isOn: Binding<Bool>, compact: Bool = false) -> some SwiftUI.View {
+    private func optionToggle(_ title: String, isOn: Binding<Bool>) -> some SwiftUI.View {
         Toggle(isOn: isOn) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.app(size: compact ? 11 : 12, weight: .medium))
-                    .foregroundStyle(themeManager.textPrimary)
-                if let hint {
-                    Text(hint)
-                        .font(.app(size: compact ? 8.5 : 9))
-                        .foregroundStyle(themeManager.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            Text(title)
+                .font(.app(size: 12, weight: .medium))
+                .foregroundStyle(themeManager.textPrimary)
         }
         .tint(accent)
     }

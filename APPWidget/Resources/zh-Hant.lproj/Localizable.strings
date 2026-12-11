@@ -2,6 +2,8 @@
 "tab_sign" = "簽名";
 "tab_decrypt" = "脫殼";
 "tab_search" = "搜尋";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "設定";
 "storage" = "存儲空間";
 "widget_quick_launch_name" = "快速啟動";
 "widget_quick_launch_desc" = "一鍵進入下載、簽名、解密、搜尋";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "可用";
 "widget_storage_used" = "已用 %d%%";
 "widget_entries_unit" = "項";
+"widget_activity_stale" = "等待更新";
+"widget_open" = "開啟";
+"widget_cancel" = "取消";
+"widget_pause" = "暫停";
+"widget_resume" = "繼續";
+"widget_retry" = "重試";

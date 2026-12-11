@@ -8,9 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		3C360D069E1903A6A0AA2DDB /* AppleAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 8BE6990CEB031658612F1949 /* AppleAuth */; };
-		681E98F3353E3F41694CB729 /* APPWidgetExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 939B39DEA649D26C724F3B39 /* APPWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		681E98F3353E3F41694CB729 /* APPWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 939B39DEA649D26C724F3B39 /* APPWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		851F44E62FDDECA400574B00 /* Vapor in Frameworks */ = {isa = PBXBuildFile; productRef = 851F44E52FDDECA400574B00 /* Vapor */; };
-		A1D100000000000000000002 /* APP/InAppPurchase.dylib in Copy InAppPurchase.dylib */ = {isa = PBXBuildFile; fileRef = A1D100000000000000000001 /* APP/InAppPurchase.dylib */; };
+		A1D100000000000000000002 /* APP/InAppPurchase.dylib in Copy InAppPurchase.dylib */ = {isa = PBXBuildFile; fileRef = A1D100000000000000000001 /* APP/InAppPurchase.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		AA1000000000000000000001 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = AA1000000000000000000004 /* Nuke */; };
 		AA1000000000000000000002 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = AA1000000000000000000005 /* NukeUI */; };
 		AB1000000000000000000001 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = AB1000000000000000000003 /* MarkdownUI */; };
@@ -68,15 +68,15 @@
 			name = "Copy InAppPurchase.dylib";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		DC2F998AB38D4711DD156A63 /* Embed App Extensions */ = {
+		DC2F998AB38D4711DD156A63 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				681E98F3353E3F41694CB729 /* APPWidgetExtension.appex in Embed App Extensions */,
+				681E98F3353E3F41694CB729 /* APPWidgetExtension.appex in Embed Foundation Extensions */,
 			);
-			name = "Embed App Extensions";
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -106,6 +106,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		5A1D00000000000000000001 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		851FD9612E578774002136BA /* APP */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -172,6 +177,7 @@
 				856CCA8930AF298000764042 /* Recovered References */,
 				9229E7AF72451AFB7E69510D /* Frameworks */,
 				BBB8B572868E69293F4E9A52 /* APPWidget */,
+				5A1D00000000000000000001 /* Shared */,
 			);
 			sourceTree = "<group>";
 		};
@@ -216,6 +222,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
+				5A1D00000000000000000001 /* Shared */,
 				BBB8B572868E69293F4E9A52 /* APPWidget */,
 			);
 			name = APPWidgetExtension;
@@ -233,7 +240,7 @@
 				85B1AA9B2F00000000D00002 /* Copy Files */,
 				85B1AAC02F00000000D0000C /* Copy libiosexec to App Root */,
 				A1D100000000000000000003 /* Copy InAppPurchase.dylib */,
-				DC2F998AB38D4711DD156A63 /* Embed App Extensions */,
+				DC2F998AB38D4711DD156A63 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
@@ -241,6 +248,7 @@
 				4BC56596445E98240B9E3C90 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
+				5A1D00000000000000000001 /* Shared */,
 				851FD9612E578774002136BA /* APP */,
 			);
 			name = APP;
@@ -273,7 +281,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1640;
-				LastUpgradeCheck = 2610;
+				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					851FD95E2E578774002136BA = {
 						CreatedOnToolsVersion = 16.4;
@@ -545,13 +553,15 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = NO;
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/APP/Supporting",
 					"$(SRCROOT)/APP/Vendor/FairPlayedCore",
+					"$(SRCROOT)/APP/Vendor/ChOma",
 				);
 				INFOPLIST_FILE = APP/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -561,8 +571,11 @@
 					"$(PROJECT_DIR)/APP/Resources",
 					"$(PROJECT_DIR)/APP",
 				);
-				MARKETING_VERSION = 3.1.1;
-				OTHER_LDFLAGS = "";
+				MARKETING_VERSION = 3.1.2;
+				OTHER_LDFLAGS = (
+					"-framework",
+					CoreFoundation,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.pxx917144686.App;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -607,13 +620,15 @@
 					"IDEVICE=1",
 					"$(inherited)",
 				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = NO;
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/APP/Supporting",
 					"$(SRCROOT)/APP/Vendor/FairPlayedCore",
+					"$(SRCROOT)/APP/Vendor/ChOma",
 				);
 				INFOPLIST_FILE = APP/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -623,8 +638,12 @@
 					"$(PROJECT_DIR)/APP/Resources",
 					"$(PROJECT_DIR)/APP",
 				);
-				MARKETING_VERSION = 3.1.1;
-				OTHER_LDFLAGS = "-Wl,-order_file,$(SRCROOT)/APP/launch.order";
+				MARKETING_VERSION = 3.1.2;
+				OTHER_LDFLAGS = (
+					"-Wl,-order_file,$(SRCROOT)/APP/launch.order",
+					"-framework",
+					CoreFoundation,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.pxx917144686.App;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -654,13 +673,13 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = APPWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 3.1.1;
+				MARKETING_VERSION = 3.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pxx917144686.App.APPWidgetExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -686,13 +705,13 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = APPWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 3.1.1;
+				MARKETING_VERSION = 3.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pxx917144686.App.APPWidgetExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

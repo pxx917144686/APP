@@ -77,19 +77,12 @@ struct SigningActionCard: SwiftUI.View {
     }
 
     private var autoInstallRow: some SwiftUI.View {
-        VStack(alignment: .leading, spacing: 3) {
-            Toggle(isOn: $autoInstall) {
-                Text("sign_auto_install".localized)
-                    .font(.app(size: 11, weight: .medium))
-                    .foregroundStyle(themeManager.textPrimary)
-            }
-            .tint(accent)
-
-            Text("sign_auto_install_hint".localized)
-                .font(.app(size: 8.5))
-                .foregroundStyle(themeManager.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+        Toggle(isOn: $autoInstall) {
+            Text("sign_auto_install".localized)
+                .font(.app(size: 11.5, weight: .medium))
+                .foregroundStyle(themeManager.textPrimary)
         }
+        .tint(accent)
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .background(

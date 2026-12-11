@@ -146,7 +146,7 @@ struct SigningIPAPickerSheet: View {
             reloadDecrypted()
             reloadItems()
         }
-        .onChange(of: downloads.downloadRequests.count) { _ in
+        .onChange(of: downloads.downloadRequests.count) { 
             reloadItems()
         }
     }
@@ -200,6 +200,8 @@ struct SigningIPAPickerSheet: View {
             at: folder,
             includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey]
         )) ?? []
+        let artifacts = DecryptArtifactIndex.load(in: folder)
+        let artifactMap = Dictionary(artifacts.map { ($0.outputName, $0) }) { first, _ in first }
         decryptedItems = urls
             .filter { $0.pathExtension.lowercased() == "ipa" }
             .map { url in
@@ -207,7 +209,8 @@ struct SigningIPAPickerSheet: View {
                 return DecryptedFileItem(
                     url: url,
                     size: Int64(values?.fileSize ?? 0),
-                    modified: values?.contentModificationDate ?? .distantPast
+                    modified: values?.contentModificationDate ?? .distantPast,
+                    artifact: artifactMap[url.lastPathComponent]
                 )
             }
             .sorted { $0.modified > $1.modified }

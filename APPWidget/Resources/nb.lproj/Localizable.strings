@@ -2,6 +2,8 @@
 "tab_sign" = "Signer";
 "tab_decrypt" = "Dekrypter";
 "tab_search" = "Søk";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "Innstillinger";
 "storage" = "Lagring";
 "widget_quick_launch_name" = "Hurtigstart";
 "widget_quick_launch_desc" = "Gå rett til nedlastinger, signering, dekryptering og søk";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "Tilgjengelig";
 "widget_storage_used" = "Brukt %d%%";
 "widget_entries_unit" = "elementer";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "Pause";
+"widget_resume" = "Fortsett";
+"widget_retry" = "Prøv igjen";

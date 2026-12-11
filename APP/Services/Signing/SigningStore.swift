@@ -18,6 +18,10 @@ struct SigningCertificate: Identifiable, Codable, Hashable, Sendable {
     var subject: String?
     var notBefore: Date?
     var importedAt: Date
+    var country: String? = nil
+    var organization: String? = nil
+    var organizationalUnit: String? = nil
+    var userID: String? = nil
 }
 
 struct ProfileCertificate: Identifiable, Codable, Hashable, Sendable {
@@ -52,6 +56,8 @@ struct SigningProfile: Identifiable, Codable, Hashable, Sendable {
     var entitlementKeys: [String]?
     var entitlementDescriptions: [String: String]?
     var importedAt: Date
+    var profileUUID: String? = nil
+    var creationDate: Date? = nil
 
     var isWildcard: Bool { bundleIDPattern.contains("*") }
 
@@ -210,7 +216,11 @@ final class SigningStore: ObservableObject {
             issuer: metadata.issuer,
             subject: metadata.subject,
             notBefore: metadata.notBefore,
-            importedAt: Date()
+            importedAt: Date(),
+            country: metadata.country,
+            organization: metadata.organization,
+            organizationalUnit: metadata.organizationalUnit,
+            userID: metadata.userID
         )
         if !SigningKeychain.set(password, account: id.uuidString) {
             let fallback = secretsDirectory.appendingPathComponent("\(id.uuidString).txt")
@@ -255,7 +265,9 @@ final class SigningStore: ObservableObject {
             entitlementsData: metadata.entitlementsData,
             entitlementKeys: metadata.entitlementKeys,
             entitlementDescriptions: metadata.entitlementDescriptions,
-            importedAt: Date()
+            importedAt: Date(),
+            profileUUID: metadata.uuid,
+            creationDate: metadata.creationDate
         )
         profiles.append(profile)
         selectedProfileID = id
@@ -455,20 +467,74 @@ final class SigningStore: ObservableObject {
         }
 
         var enriched = false
+        var reparseFailed = false
+        let parseVersionKey = "signing_profile_parse_version"
+        let parseVersion = 2
+        let storedVersion = UserDefaults.standard.integer(forKey: parseVersionKey)
+        let needsFullReparse = storedVersion < parseVersion
         for index in profiles.indices {
             let item = profiles[index]
-            guard item.certificates == nil || item.entitlementsData == nil || item.entitlementKeys == nil || item.provisionedDevices == nil else { continue }
+            guard needsFullReparse
+                || item.certificates == nil
+                || item.entitlementsData == nil
+                || item.entitlementKeys == nil
+                || item.provisionedDevices == nil else { continue }
             guard let data = try? Data(contentsOf: profilesDirectory.appendingPathComponent(item.fileName)),
-                  let metadata = try? SigningParser.profile(data: data) else { continue }
+                  let metadata = try? SigningParser.profile(data: data) else {
+                reparseFailed = true
+                continue
+            }
             var updated = item
+            updated.applicationIdentifier = metadata.applicationIdentifier
+            updated.bundleIDPattern = metadata.bundleIDPattern
+            updated.teamID = metadata.teamID
+            updated.teamName = metadata.teamName
+            updated.expiresAt = metadata.expiresAt
+            updated.deviceCount = metadata.deviceCount
+            updated.isEnterprise = metadata.isEnterprise
+            updated.provisionsAllDevices = metadata.provisionsAllDevices
+            updated.provisionedDevices = metadata.provisionedDevices
+            updated.platforms = metadata.platforms
             updated.certificates = metadata.certificates
             updated.entitlementsData = metadata.entitlementsData
             updated.entitlementKeys = metadata.entitlementKeys
             updated.entitlementDescriptions = metadata.entitlementDescriptions
-            updated.provisionsAllDevices = metadata.provisionsAllDevices
-            updated.provisionedDevices = metadata.provisionedDevices
+            updated.profileUUID = metadata.uuid
+            updated.creationDate = metadata.creationDate
             profiles[index] = updated
             enriched = true
+        }
+        if needsFullReparse && !reparseFailed {
+            UserDefaults.standard.set(parseVersion, forKey: parseVersionKey)
+        }
+
+        var certificatesEnriched = false
+        let certificateEnrichKey = "signing_certificate_enrich_version"
+        let certificateEnrichVersion = 1
+        if UserDefaults.standard.integer(forKey: certificateEnrichKey) < certificateEnrichVersion {
+            for index in certificates.indices {
+                let item = certificates[index]
+                guard item.country == nil,
+                      item.organization == nil,
+                      item.organizationalUnit == nil,
+                      item.userID == nil else { continue }
+                guard let password = password(for: item),
+                      let data = try? Data(contentsOf: certificateURL(for: item)),
+                      let metadata = try? SigningParser.certificate(data: data, password: password) else {
+                    continue
+                }
+                var updated = item
+                updated.country = metadata.country
+                updated.organization = metadata.organization
+                updated.organizationalUnit = metadata.organizationalUnit
+                updated.userID = metadata.userID
+                if updated.teamID.isEmpty {
+                    updated.teamID = metadata.teamID
+                }
+                certificates[index] = updated
+                certificatesEnriched = true
+            }
+            UserDefaults.standard.set(certificateEnrichVersion, forKey: certificateEnrichKey)
         }
 
         if let raw = UserDefaults.standard.string(forKey: selectedCertificateKey), let id = UUID(uuidString: raw) {
@@ -481,7 +547,11 @@ final class SigningStore: ObservableObject {
         } else {
             selectedProfileID = profiles.first?.id
         }
-        if enriched { save() }
+        if enriched || certificatesEnriched { save() }
+    }
+
+    func refresh() {
+        load()
     }
 
     private func save() {
@@ -512,6 +582,10 @@ enum SigningParser {
         var fingerprint: String? = nil
         var issuer: String? = nil
         var subject: String? = nil
+        var country: String? = nil
+        var organization: String? = nil
+        var organizationalUnit: String? = nil
+        var userID: String? = nil
     }
 
     struct ProfileMetadata {
@@ -530,6 +604,8 @@ enum SigningParser {
         var entitlementsData: Data? = nil
         var entitlementKeys: [String] = []
         var entitlementDescriptions: [String: String] = [:]
+        var uuid: String? = nil
+        var creationDate: Date? = nil
     }
 
     static func certificate(data: Data, password: String) throws -> CertificateMetadata {
@@ -575,36 +651,51 @@ enum SigningParser {
             serialNumber: parsed.serialNumber,
             fingerprint: parsed.fingerprint,
             issuer: parsed.issuer,
-            subject: parsed.subject
+            subject: parsed.subject,
+            country: parsed.country,
+            organization: parsed.organization,
+            organizationalUnit: parsed.organizationalUnit,
+            userID: parsed.userID
         )
     }
 
     static func profile(data: Data) throws -> ProfileMetadata {
-        guard let start = data.range(of: Data("<?xml".utf8)) ?? data.range(of: Data("<plist".utf8)),
-              let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex) else {
-            throw SigningStoreError.invalidProfile
-        }
-        let xml = Data(data[start.lowerBound..<end.upperBound])
-        guard let plist = try? PropertyListSerialization.propertyList(from: xml, format: nil) as? [String: Any] else {
+        guard let payload = plistPayload(from: data),
+              let plist = try? PropertyListSerialization.propertyList(from: payload, format: nil) as? [String: Any] else {
             throw SigningStoreError.invalidProfile
         }
 
         let name = (plist["Name"] as? String) ?? "Provisioning Profile"
         let teamNames = plist["TeamIdentifier"] as? [String] ?? []
         let teamName = (plist["TeamName"] as? String) ?? ""
-        let entitlements = plist["Entitlements"] as? [String: Any] ?? [:]
-        let applicationIdentifier = (entitlements["application-identifier"] as? String) ?? ""
-        let bundleIDPattern: String
-        if let dot = applicationIdentifier.firstIndex(of: ".") {
-            bundleIDPattern = String(applicationIdentifier[applicationIdentifier.index(after: dot)...])
-        } else {
-            bundleIDPattern = applicationIdentifier
-        }
+        let entitlements: [String: Any] = {
+            if let dictionary = plist["Entitlements"] as? [String: Any] { return dictionary }
+            if let blob = plist["Entitlements"] as? Data,
+               let dictionary = try? PropertyListSerialization.propertyList(from: blob, format: nil) as? [String: Any] {
+                return dictionary
+            }
+            return [:]
+        }()
+        let entitlementsTeam = (entitlements["com.apple.developer.team-identifier"] as? String) ?? ""
+        let teamID = teamNames.first ?? entitlementsTeam
+        let applicationIdentifier = (entitlements["application-identifier"] as? String)
+            ?? (entitlements["com.apple.application-identifier"] as? String)
+            ?? ""
+        let bundleIDPattern = bundlePattern(from: applicationIdentifier, teamID: teamID)
         let devices = plist["ProvisionedDevices"] as? [String] ?? []
         let provisionsAllDevices = (plist["ProvisionsAllDevices"] as? Bool) ?? false
         let isEnterprise = provisionsAllDevices
-        let platforms = plist["Platform"] as? [String] ?? []
-        let expiresAt = plist["ExpirationDate"] as? Date
+        let platforms: [String]
+        if let values = plist["Platform"] as? [String] {
+            platforms = values
+        } else if let value = plist["Platform"] as? String {
+            platforms = [value]
+        } else {
+            platforms = []
+        }
+        let expiresAt = dateValue(plist["ExpirationDate"])
+        let creationDate = dateValue(plist["CreationDate"])
+        let profileUUID = plist["UUID"] as? String
         let developerCertificates = (plist["DeveloperCertificates"] as? [Data] ?? []).map { der -> ProfileCertificate in
             let parsed = SigningX509.parse(der)
             return ProfileCertificate(
@@ -619,7 +710,8 @@ enum SigningParser {
                 notAfter: parsed.notAfter
             )
         }
-        let entitlementsData = try? PropertyListSerialization.data(fromPropertyList: entitlements, format: .xml, options: 0)
+        let entitlementsData = (try? PropertyListSerialization.data(fromPropertyList: entitlements, format: .xml, options: 0))
+            ?? (try? PropertyListSerialization.data(fromPropertyList: entitlements, format: .binary, options: 0))
         let entitlementKeys = entitlements.keys.sorted()
         var entitlementDescriptions: [String: String] = [:]
         for (key, value) in entitlements {
@@ -630,7 +722,7 @@ enum SigningParser {
             name: name,
             applicationIdentifier: applicationIdentifier,
             bundleIDPattern: bundleIDPattern,
-            teamID: teamNames.first ?? "",
+            teamID: teamID,
             teamName: teamName,
             expiresAt: expiresAt,
             deviceCount: devices.count,
@@ -641,8 +733,103 @@ enum SigningParser {
             certificates: developerCertificates,
             entitlementsData: entitlementsData,
             entitlementKeys: entitlementKeys,
-            entitlementDescriptions: entitlementDescriptions
+            entitlementDescriptions: entitlementDescriptions,
+            uuid: profileUUID,
+            creationDate: creationDate
         )
+    }
+
+    private static func plistPayload(from data: Data) -> Data? {
+        if let content = cmsContent(from: data),
+           (try? PropertyListSerialization.propertyList(from: content, format: nil)) != nil {
+            return content
+        }
+        if let start = data.range(of: Data("<?xml".utf8)) ?? data.range(of: Data("<plist".utf8)),
+           let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex) {
+            return data[start.lowerBound..<end.upperBound]
+        }
+        if let start = data.range(of: Data("bplist00".utf8)) {
+            let candidate = Data(data[start.lowerBound..<data.endIndex])
+            if (try? PropertyListSerialization.propertyList(from: candidate, format: nil)) != nil {
+                return candidate
+            }
+        }
+        return nil
+    }
+
+    private struct DERNode {
+        let tag: UInt8
+        let start: Int
+        let end: Int
+        let next: Int
+    }
+
+    private static func cmsContent(from data: Data) -> Data? {
+        let bytes = [UInt8](data)
+        guard let top = derNode(bytes, at: 0), top.tag == 0x30 else { return nil }
+        var cursor = top.start
+        guard let contentType = derNode(bytes, at: cursor), contentType.tag == 0x06 else { return nil }
+        cursor = contentType.next
+        guard let explicit = derNode(bytes, at: cursor), explicit.tag == 0xA0 else { return nil }
+        guard let signedData = derNode(bytes, at: explicit.start), signedData.tag == 0x30 else { return nil }
+        var inner = signedData.start
+        guard let version = derNode(bytes, at: inner), version.tag == 0x02 else { return nil }
+        inner = version.next
+        guard let digests = derNode(bytes, at: inner), digests.tag == 0x31 else { return nil }
+        inner = digests.next
+        guard let encap = derNode(bytes, at: inner), encap.tag == 0x30 else { return nil }
+        var content = encap.start
+        guard let contentOID = derNode(bytes, at: content), contentOID.tag == 0x06 else { return nil }
+        content = contentOID.next
+        guard let wrapper = derNode(bytes, at: content), wrapper.tag == 0xA0 else { return nil }
+        guard let octets = derNode(bytes, at: wrapper.start) else { return nil }
+        if octets.tag == 0x04 {
+            return Data(bytes[octets.start..<octets.end])
+        }
+        if octets.tag == 0x24 {
+            var offset = octets.start
+            var output: [UInt8] = []
+            while offset < octets.end {
+                guard let child = derNode(bytes, at: offset), child.tag == 0x04 else { return nil }
+                output.append(contentsOf: bytes[child.start..<child.end])
+                offset = child.next
+            }
+            return Data(output)
+        }
+        return nil
+    }
+
+    private static func derNode(_ bytes: [UInt8], at offset: Int) -> DERNode? {
+        guard offset >= 0, offset + 2 <= bytes.count else { return nil }
+        let tag = bytes[offset]
+        var length = Int(bytes[offset + 1])
+        var header = 2
+        if length & 0x80 != 0 {
+            let count = length & 0x7F
+            guard count > 0, count <= 4, offset + 2 + count <= bytes.count else { return nil }
+            length = 0
+            for index in 0..<count {
+                length = (length << 8) | Int(bytes[offset + 2 + index])
+            }
+            header += count
+        }
+        let start = offset + header
+        guard start + length <= bytes.count else { return nil }
+        return DERNode(tag: tag, start: start, end: start + length, next: start + length)
+    }
+
+    private static func bundlePattern(from applicationIdentifier: String, teamID: String) -> String {
+        guard !applicationIdentifier.isEmpty else { return "" }
+        if !teamID.isEmpty, applicationIdentifier.hasPrefix(teamID + ".") {
+            return String(applicationIdentifier.dropFirst(teamID.count + 1))
+        }
+        let parts = applicationIdentifier.split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false)
+        if parts.count == 2,
+           parts[0].count == 10,
+           parts[0].allSatisfy({ $0.isUppercase || $0.isNumber }) {
+            return String(parts[1])
+        }
+        return applicationIdentifier
     }
 
     private static func describeValue(_ value: Any) -> String {
@@ -680,6 +867,9 @@ private enum SigningX509 {
     struct Parsed {
         let commonName: String?
         let organization: String?
+        let organizationalUnit: String?
+        let userID: String?
+        let country: String?
         let teamID: String?
         let issuerCommonName: String?
         let issuerOrganization: String?
@@ -695,12 +885,16 @@ private enum SigningX509 {
         var commonName: String?
         var organization: String?
         var organizationalUnit: String?
+        var userID: String?
+        var country: String?
 
         var text: String {
             var parts: [String] = []
             if let commonName { parts.append("CN=\(commonName)") }
             if let organizationalUnit { parts.append("OU=\(organizationalUnit)") }
             if let organization { parts.append("O=\(organization)") }
+            if let country { parts.append("C=\(country)") }
+            if let userID { parts.append("UID=\(userID)") }
             return parts.joined(separator: ", ")
         }
     }
@@ -710,6 +904,9 @@ private enum SigningX509 {
         let empty = Parsed(
             commonName: nil,
             organization: nil,
+            organizationalUnit: nil,
+            userID: nil,
+            country: nil,
             teamID: nil,
             issuerCommonName: nil,
             issuerOrganization: nil,
@@ -728,10 +925,21 @@ private enum SigningX509 {
         let subject = nameInfo(certificate.subject)
         let issuer = nameInfo(certificate.issuer)
 
+        var teamID = subject.organizationalUnit?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if teamID?.isEmpty != false {
+            teamID = teamIDFromCommonName(subject.commonName)
+        }
+        if teamID?.isEmpty != false {
+            teamID = subject.userID?.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
         return Parsed(
             commonName: subject.commonName,
             organization: subject.organization,
-            teamID: subject.organizationalUnit,
+            organizationalUnit: subject.organizationalUnit,
+            userID: subject.userID,
+            country: subject.country,
+            teamID: teamID?.isEmpty == false ? teamID : nil,
             issuerCommonName: issuer.commonName,
             issuerOrganization: issuer.organization,
             serialNumber: hex(Array(certificate.serialNumber.bytes)),
@@ -743,6 +951,18 @@ private enum SigningX509 {
         )
     }
 
+    private static func teamIDFromCommonName(_ commonName: String?) -> String? {
+        guard let commonName,
+              let start = commonName.lastIndex(of: "("),
+              let end = commonName.lastIndex(of: ")"),
+              start < end else { return nil }
+        let candidate = String(commonName[commonName.index(after: start)..<end])
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard candidate.count == 10,
+              candidate.allSatisfy({ $0.isUppercase || $0.isNumber }) else { return nil }
+        return candidate
+    }
+
     private static func nameInfo(_ name: DistinguishedName) -> NameInfo {
         var info = NameInfo()
         for rdn in name {
@@ -751,10 +971,14 @@ private enum SigningX509 {
                 switch attribute.type {
                 case [2, 5, 4, 3]:
                     info.commonName = value
+                case [2, 5, 4, 6]:
+                    info.country = value
                 case [2, 5, 4, 10]:
                     info.organization = value
                 case [2, 5, 4, 11]:
                     info.organizationalUnit = value
+                case [0, 9, 2342, 19200300, 100, 1, 1]:
+                    info.userID = value
                 default:
                     break
                 }

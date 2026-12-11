@@ -2,6 +2,8 @@
 "tab_sign" = "Potpisivanje";
 "tab_decrypt" = "Dešifriraj";
 "tab_search" = "Pretraživanje";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "Postavke";
 "storage" = "Skladište";
 "widget_quick_launch_name" = "Brzo pokretanje";
 "widget_quick_launch_desc" = "Skočite izravno na preuzimanja, potpisivanje, dešifriranje i pretraživanje";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "Dostupno";
 "widget_storage_used" = "Iskorišteno %d%%";
 "widget_entries_unit" = "stavki";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "Pauza";
+"widget_resume" = "Nastavi";
+"widget_retry" = "Ponovi";

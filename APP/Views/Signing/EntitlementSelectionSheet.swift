@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 enum SigningEntitlementsMode: String, CaseIterable, Identifiable {
@@ -81,15 +82,25 @@ struct SigningEntitlementInfo {
 
 enum SigningEntitlementCatalog {
     static func info(for key: String, profileDescription: String?) -> SigningEntitlementInfo {
-        let known = knownInfo[key]
-        let fallbackTitle = humanize(key)
-        let description = known?.description
-            ?? (profileDescription?.isEmpty == false ? profileDescription! : "sig_ent_generic_desc".localized)
+        if let known = knownInfo[key] {
+            return SigningEntitlementInfo(
+                title: known.title,
+                description: known.description,
+                category: known.category,
+                isCritical: known.critical
+            )
+        }
+        if let extended = SigningEntitlementExtendedCatalog.info(for: key) {
+            return extended
+        }
+        let description = profileDescription?.isEmpty == false
+            ? profileDescription!
+            : "sig_ent_generic_desc".localized
         return SigningEntitlementInfo(
-            title: known?.title ?? fallbackTitle,
+            title: humanize(key),
             description: description,
-            category: known?.category ?? .other,
-            isCritical: known?.critical ?? false
+            category: SigningEntitlementExtendedCatalog.category(for: key) ?? .other,
+            isCritical: false
         )
     }
 
@@ -531,14 +542,29 @@ struct EntitlementSelectionSheet: View {
                     Text(item.value)
                         .font(.system(size: 8.5, design: .monospaced))
                         .foregroundStyle(.primary.opacity(0.8))
-                        .lineLimit(5)
+                        .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 4)
+                        .padding(.trailing, 20)
                         .background(
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
                                 .fill(themeManager.subtleFill(0.04))
                         )
+                        .overlay(alignment: .topTrailing) {
+                            Button {
+                                UIPasteboard.general.string = "\(item.key) = \(item.value)"
+                                SoundEffects.play(.copy)
+                            } label: {
+                                Image(systemName: "doc.on.doc")
+                                    .font(.system(size: 8, weight: .bold))
+                                    .foregroundStyle(themeManager.textSecondary)
+                                    .frame(width: 18, height: 18)
+                            }
+                            .buttonStyle(.plain)
+                            .padding(3)
+                        }
                 }
             }
             .padding(.vertical, 3)
@@ -548,25 +574,7 @@ struct EntitlementSelectionSheet: View {
 
     private func valueText(for key: String) -> String {
         guard let value = values[key] else { return "" }
-        if let array = value as? [String] {
-            return array.joined(separator: "\n")
-        }
-        if let bool = value as? Bool {
-            return bool ? "true" : "false"
-        }
-        if let number = value as? NSNumber {
-            return number.stringValue
-        }
-        if let string = value as? String {
-            return string
-        }
-        if let array = value as? [Any] {
-            return array.map { "\($0)" }.joined(separator: "\n")
-        }
-        if let dictionary = value as? [String: Any] {
-            return dictionary.keys.sorted().map { "\($0): \(dictionary[$0] ?? "")" }.joined(separator: "\n")
-        }
-        return "\(value)"
+        return SigningEntitlementFormatter.text(for: value)
     }
 
     private func handleImport(_ result: Result<[URL], Error>) {

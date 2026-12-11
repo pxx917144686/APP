@@ -96,27 +96,3 @@ final class ConsoleAnalyticsProvider: AnalyticsProvider {
     func track(_ event: String, properties: [String: Any]) {}
     func flush(events: [[String: Any]]) async throws {}
 }
-
-final class FileAnalyticsProvider: AnalyticsProvider {
-    private let fileURL: URL
-
-    init() {
-        let documentsDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        fileURL = documentsDir.appendingPathComponent("analytics.log")
-    }
-
-    func track(_ event: String, properties: [String: Any]) {}
-
-    func flush(events: [[String: Any]]) async throws {
-        let data = try JSONSerialization.data(withJSONObject: events, options: .prettyPrinted)
-
-        if let existing = try? Data(contentsOf: fileURL), existing.count < 1_000_000 {
-            var combined = existing
-            combined.append("\n".data(using: .utf8)!)
-            combined.append(data)
-            try combined.write(to: fileURL)
-        } else {
-            try data.write(to: fileURL)
-        }
-    }
-}

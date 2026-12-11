@@ -94,7 +94,6 @@ struct TabbarView: View {
     }()
     @ObservedObject private var tabOrder = TabOrderStore.shared
     @ObservedObject private var router = TabRouter.shared
-    @Environment(\.colorScheme) private var systemColorScheme
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
 
@@ -121,9 +120,6 @@ struct TabbarView: View {
         .navigationViewStyle(.stack)
         .tint(themeManager.accentColor)
         .background(themeManager.backgroundColor)
-        .onChange(of: systemColorScheme) { _ in
-            themeManager.systemColorSchemeDidChange()
-        }
         .onAppear {
             AnalyticsManager.shared.trackScreen(selectedTab.rawValue)
             updateTabBarAppearance()
@@ -132,28 +128,28 @@ struct TabbarView: View {
                 selectedTab = requested
             }
         }
-        .onChange(of: selectedTab) { newValue in
+        .onChange(of: selectedTab) { _, newValue in
             AnalyticsManager.shared.trackScreen(newValue.rawValue)
             SoundEffects.play(.tab)
             updateTabBarAppearance()
         }
-        .onChange(of: router.requested) { newValue in
+        .onChange(of: router.requested) { _, newValue in
             guard let newValue else { return }
             router.requested = nil
             withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                 selectedTab = newValue
             }
         }
-        .onChange(of: themeManager.accentColor) { _ in
+        .onChange(of: themeManager.accentColor) { 
             updateTabBarAppearance()
         }
-        .onChange(of: tabBarStyleManager.currentStyle) { _ in
+        .onChange(of: tabBarStyleManager.currentStyle) { 
             updateTabBarAppearance()
         }
-        .onChange(of: themeManager.useCustomBackground) { _ in
+        .onChange(of: themeManager.useCustomBackground) { 
             updateTabBarAppearance()
         }
-        .onChange(of: themeManager.liquidGlassEnabled) { _ in
+        .onChange(of: themeManager.liquidGlassEnabled) { 
             updateTabBarAppearance()
         }
     }
@@ -188,6 +184,7 @@ struct TabbarView: View {
                 Label(TabEnum.search.title, systemImage: TabEnum.search.icon)
             }
         }
+        .animation(.easeInOut(duration: 0.22), value: selectedTab)
     }
 
     @ViewBuilder
@@ -205,6 +202,7 @@ struct TabbarView: View {
                     .tag(tab)
             }
         }
+        .animation(.easeInOut(duration: 0.22), value: selectedTab)
     }
 
     @available(iOS 18.0, *)
@@ -315,15 +313,19 @@ struct TabbarView: View {
                 Image(systemName: tab.icon)
                     .font(.system(size: min(22, height * 0.42), weight: selectedTab == tab ? .semibold : .regular))
                     .modifier(TabIconBounce(isActive: selectedTab == tab))
+                    .scaleEffect(selectedTab == tab ? 1.06 : 1)
                     .foregroundStyle(selectedTab == tab ? themeManager.accentColor : .secondary.opacity(0.7))
+                    .animation(.spring(response: 0.32, dampingFraction: 0.74), value: selectedTab == tab)
 
                 Text(tab.title)
                     .font(.app(size: min(11, height * 0.2), weight: selectedTab == tab ? .semibold : .regular))
                     .foregroundStyle(selectedTab == tab ? themeManager.accentColor : .secondary.opacity(0.7))
                     .offset(x: 1)
+                    .animation(.easeOut(duration: 0.2), value: selectedTab == tab)
             }
-            .contentShape(Rectangle())
+            .frame(maxWidth: .infinity)
             .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
     }

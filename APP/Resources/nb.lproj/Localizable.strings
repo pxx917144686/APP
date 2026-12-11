@@ -328,8 +328,6 @@
 "versions_unavailable" = "Kunne ikke laste versjoner. Sjekk tilkoblingen.";
 "versions_unavailable_retry" = "Kunne ikke laste versjonshistorikk. Prøv igjen.";
 "preparing_install_link" = "Forbereder installasjonslenke…";
-"widget_weather" = "Vær";
-"weather_sunny" = "Sol";
 "lang_chinese_traditional" = "Kinesisk (tradisjonell, Taiwan)";
 
 "icon_err_unsupported" = "Denne enheten støtter ikke alternative ikoner.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Kunne ikke opprette arbeidsmappen for dekryptering. Kontroller at containeren til App Group er skrivbar";
 "dc_pending_hint" = "Skannet: kryptert. Trykk på Dekrypter for å starte.";
 "dc_done_detail" = "%d binærfiler dekryptert, %d mislyktes";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Appen har ingen App Group-entitlement, så dekryptering er ikke tilgjengelig. Signer den med application-groups inkludert.";
 "dc_err_not_decryptable" = "Kan ikke dekryptere: hovedbinærfilen besto ikke FairPlay.";
 "dc_done_plain" = "Pakken var ikke kryptert; kopiert til Dekryptert";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Bare tillatelser deklarert av originalappen men ikke innvilget av den gjeldende profilen, listes opp; ekstra profiltillatelser listes ikke opp.";
 "sign_audit_engine_note" = "Når en samsvarende profil importeres, signeres utvidelsen uavhengig med den profilen og dens entitlements; mål uten samsvar bruker fortsatt hovedprofilen og kan mislykkes i å installere.";
 "sign_audit_warning" = "Provisioneringsrevisjonen fant %d hull; installasjon eller kjøreatferd kan mislykkes.";
-"sign_history_title" = "Signeringshistorikk";
+"sign_history_title" = "Signeringsoppføringer";
 "sign_history_empty" = "Ingen signerte apper ennå";
 "sign_history_empty_hint" = "Signerte IPA-er lagres her automatisk etter en vellykket signering.";
 "sign_history_open" = "Åpne biblioteket";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Kjører i bakgrunnen";
 "island_app_tap_to_open" = "Trykk på Dynamic Island for å gå tilbake";
 
+"island_status_downloading" = "Laster ned";
+"island_status_paused" = "Satt på pause";
+"island_status_waiting" = "Venter";
+
 "widget_quick_launch_name" = "Hurtigstart";
 "widget_quick_launch_desc" = "Gå rett til nedlastinger, signering, dekryptering og søk";
 "widget_storage_desc" = "Ledig plass og bruk på denne enheten";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS deler ikke enhetens UDID med apper. Velg den fra profilen eller lim den inn manuelt.";
 
 "sign_device_invalid" = "Ugyldig UDID-format. Bruk 8 + 16 heksadesimale tegn, f.eks. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Konfigurer";
+"sign_step_history" = "Historikk";
+"sign_step_prepare" = "Forbered";
+"sign_step_sign" = "Signer";
+
+"sign_preset_applied" = "Mal brukt: %@";
+"sign_preset_button" = "Maler";
+"sign_preset_current" = "Nåværende konfigurasjon";
+"sign_preset_empty" = "Ingen maler ennå";
+"sign_preset_name" = "Malnavn";
+"sign_preset_save" = "Lagre som mal";
+"sign_preset_saved" = "Lagrede maler";
+"sign_preset_saved_toast" = "Mal lagret";
+"sign_preset_title" = "Signeringsmaler";
+
+"sign_cert_detail_cert_match" = "Sertifikatsamsvar";
+"sign_cert_detail_country" = "Land eller region";
+"sign_cert_detail_current_device" = "Denne enheten";
+"sign_cert_detail_devices_list" = "Enhets-UDID-er (%d)";
+"sign_cert_detail_match_no" = "Sertifikatet er ikke i profilen";
+"sign_cert_detail_match_yes" = "Profilen inneholder dette sertifikatet";
+"sign_cert_detail_org" = "Organisasjon";
+"sign_cert_detail_org_unit" = "Organisasjonsenhet";
+"sign_cert_detail_profile_created" = "Opprettet";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Utvikling";
+"sign_cert_detail_profile_type_unknown" = "Ukjent";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "Bruker-ID";
+
+"sign_center_cert_count" = "%d sertifikater";
+"sign_center_copy_appid" = "Kopier App ID";
+"sign_center_copy_bundle" = "Kopier Bundle-mønster";
+"sign_center_copy_team" = "Kopier Team ID";
+"sign_center_current" = "Nåværende";
+"sign_center_delete_cert" = "Slett sertifikat";
+"sign_center_delete_profile" = "Slett profil";
+"sign_center_devices" = "%d enheter";
+"sign_center_empty_cert" = "Ingen sertifikater";
+"sign_center_empty_profile" = "Ingen provisioneringsprofiler";
+"sign_center_entitlements" = "%d rettigheter";
+"sign_center_export_cert" = "Eksporter .p12";
+"sign_center_export_profile" = "Eksporter .mobileprovision";
+"sign_center_filter_all" = "Alle";
+"sign_center_filter_expired" = "Utløpt";
+"sign_center_filter_expiring" = "Utløper snart";
+"sign_center_filter_unpaired" = "Ikke paret";
+"sign_center_filter_valid" = "Gyldige";
+"sign_center_missing_cert" = "Ingen samsvarende sertifikater";
+"sign_center_missing_profile" = "Ingen samsvarende profil";
+"sign_center_never_used" = "Aldri brukt";
+"sign_center_profile_count" = "%d profiler";
+"sign_center_refresh" = "Last inn på nytt";
+"sign_center_sign_count" = "Signert %d ganger";
+"sign_center_sort_expiry" = "Utløp";
+"sign_center_sort_name" = "Navn";
+"sign_center_sort_recent" = "Nylig lagt til";
+"sign_center_sort_usage" = "Bruk";
+"sign_center_title" = "Sertifikatsenter";
 
 "update_asset_unavailable" = "Kunne ikke hente nedlastingsadressen. Sjekk nettverket eller VPN og prøv igjen.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Pause";
+"widget_resume" = "Fortsett";
+"widget_retry" = "Prøv igjen";
+"sign_wizard_certificate" = "Bytt sertifikat";
+"sign_cert_in_advanced" = "Velg sertifikat i avanserte innstillinger";

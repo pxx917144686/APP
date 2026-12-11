@@ -67,8 +67,6 @@ struct TestFlightDownloadView: View {
         }
     }
 
-    /// Shown while the startup session restore is still in flight, so a slow
-    /// snapshot/session rebuild never flashes the login screen.
     private var restoringPage: some View {
         ZStack {
             LiquidGlassBackdrop()
@@ -247,29 +245,47 @@ struct TestFlightDownloadView: View {
                     }
                 }
             }
-
-            Button {
-                Task {
-                    let restored = await manager.cancelAddAccount()
-                    if !restored {
-                        TabRouter.shared.select(.downloads)
-                    }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if !showsNavigationStack {
+                    GlassNavigationHeader(
+                        title: "",
+                        onLeading: {
+                            Task {
+                                let restored = await manager.cancelAddAccount()
+                                if !restored {
+                                    TabRouter.shared.select(.downloads)
+                                }
+                            }
+                        }
+                    )
+                    .glassTopBackground()
                 }
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 13, weight: .semibold))
-                    Text("back".localized)
-                        .font(.app(size: 14, weight: .medium))
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 4)
-            .padding(.top, 8)
-            .zIndex(1)
+
+            if showsNavigationStack {
+                Button {
+                    Task {
+                        let restored = await manager.cancelAddAccount()
+                        if !restored {
+                            TabRouter.shared.select(.downloads)
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 13, weight: .semibold))
+                        Text("back".localized)
+                            .font(.app(size: 14, weight: .medium))
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 4)
+                .padding(.top, 8)
+                .zIndex(1)
+            }
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
@@ -281,7 +297,7 @@ struct TestFlightDownloadView: View {
                 }
             }
         }
-        .onChange(of: manager.requiresCode) { required in
+        .onChange(of: manager.requiresCode) { _, required in
             if required {
                 code = ""
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focusTag = 2 }
@@ -351,10 +367,17 @@ struct TestFlightDownloadView: View {
                 await manager.refreshCatalog()
                 SoundEffects.play(.refresh)
             }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if !showsNavigationStack {
+                    GlassNavigationHeader(title: "")
+                        .glassTopBackground()
+                }
+            }
         }
         .modifier(FastScrollEnvironment(tracker: scrollTracker))
         .navigationTitle("TestFlight")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(showsNavigationStack ? .visible : .hidden, for: .navigationBar)
         .toolbar {
             if showsCloseButton {
                 ToolbarItem(placement: .navigationBarTrailing) {

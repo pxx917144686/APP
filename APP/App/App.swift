@@ -37,11 +37,26 @@ struct App: SwiftUI.App {
     }
     #endif
 
+    @ViewBuilder
+    private var rootView: some View {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-uiCheckPurchased") {
+            DebugPurchasedCheckView()
+        } else if ProcessInfo.processInfo.arguments.contains("-uiCheckLegacy") {
+            DebugLegacyPurchasedCheckView()
+        } else {
+            TabbarView()
+        }
+        #else
+        TabbarView()
+        #endif
+    }
+
     var body: some SwiftUI.Scene {
         WindowGroup {
             Group {
                 if isAppInitialized {
-                    TabbarView()
+                    rootView
                         .environmentObject(themeManager)
                         .environmentObject(tabBarStyleManager)
                         .environmentObject(AppStore.this)
@@ -64,11 +79,12 @@ struct App: SwiftUI.App {
                 AppDeepLink.handle(url)
                 IslandDeepLink.handle(url)
             }
-            .onChange(of: scenePhase) { phase in
+            .glassOnChange(of: scenePhase) { phase in
                 switch phase {
                 case .active:
                     IslandGenie.cancelAll()
                     AppPresenceActivityManager.shared.sceneDidBecomeActive()
+                    IslandLiveActivityIntentBridge.processPending()
                 case .inactive:
                     AppPresenceActivityManager.shared.sceneWillResignActive()
                 case .background:
@@ -77,21 +93,27 @@ struct App: SwiftUI.App {
                     break
                 }
             }
-            .onChange(of: themeManager.accentColor) { _ in
+            .glassOnChange(of: themeManager.accentColor) { _ in
                 IslandGenie.updateTint(UIColor(themeManager.accentColor))
             }
             .onAppear {
                 IslandGenie.updateTint(UIColor(themeManager.accentColor))
                 performDelayedInitialization()
+                if ProcessInfo.processInfo.arguments.contains("-genieDemo") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        let rect = CGRect(x: 60, y: 1290, width: 300, height: 230)
+                        let started = IslandGenie.emerge(rect: rect, cornerRadius: 14, duration: 12.0)
+                        NSLog("[genieDemo] emerge started=\(started)")
+                    }
+                }
             }
         }
     }
 
-    private var colorScheme: ColorScheme? {
+    private var colorScheme: ColorScheme {
         switch themeManager.selectedTheme {
         case .light: return .light
         case .dark: return .dark
-        case .system: return nil
         }
     }
 
@@ -145,6 +167,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         AppCache.configure()
         AppImagePipeline.install()
         IslandGenie.warmUp()
+        IslandLiveActivityIntentBridge.install()
         Task { @MainActor in
             AnalyticsManager.shared.addProvider(ConsoleAnalyticsProvider())
         }
@@ -155,15 +178,5 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         self.backgroundSessionCompletionHandler = completionHandler
 
         let _ = AppStoreDownloadManager.shared
-    }
-}
-
-struct App_Previews: SwiftUI.PreviewProvider {
-    static var previews: some SwiftUI.View {
-        let themeManager = ThemeManager.shared
-        TabbarView()
-            .environmentObject(themeManager)
-            .environmentObject(TabBarStyleManager.shared)
-            .environmentObject(AppStore.this)
     }
 }

@@ -223,6 +223,38 @@ enum IPAInspector {
         await onReport(report)
     }
 
+    static func brief(url: URL) throws -> IPADetails {
+        guard let reader = ZipReader(url: url) else {
+            var report = try IPAAnalyzer.analyze(ipaURL: url)
+            report.ipaSize = fileSize(of: url)
+            return report
+        }
+        var details = try quick(reader: reader)
+        details.ipaSize = fileSize(of: url)
+        guard let executable = details.executablePath,
+              let header = reader.prefix(named: executable, maxBytes: headerBytes),
+              MachOPrefix.looksLikeMachO(header) else {
+            details.scannedFiles = details.scanTotal
+            return details
+        }
+        var bytes = reader.prefix(named: executable, maxBytes: MachOPrefix.headerLength(in: header)) ?? header
+        var summary = MachOPrefix.read(bytes)
+        if summary.hasUnreadSlices,
+           (reader.entry(named: executable)?.uncompressedSize ?? 0) <= fatReadLimit,
+           let whole = reader.data(named: executable) {
+            bytes = whole
+            summary = MachOPrefix.read(bytes)
+        }
+        details.architectures = summary.architectures
+        if details.minimumOS.isEmpty {
+            details.minimumOS = summary.minimumOS ?? ""
+        }
+        details.binaryCount = 1
+        details.encryptedCount = summary.isEncrypted ? 1 : 0
+        details.scannedFiles = details.scanTotal
+        return details
+    }
+
     static func quick(reader: ZipReader) throws -> IPADetails {
         guard let infoEntry = reader.entries.first(where: { isAppInfo($0.filename) }),
               let infoData = reader.data(for: infoEntry),

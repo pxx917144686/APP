@@ -206,46 +206,6 @@ final class InstallHeartbeat {
 }
 #endif
 
-struct ModernCard<Content: SwiftUI.View>: SwiftUI.View {
-    let content: Content
-    @SwiftUI.Environment(\.colorScheme) private var colorScheme
-
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-
-    private var shadowColor: Color {
-        colorScheme == .dark ? Color.black.opacity(0.5) : Color.black.opacity(0.1)
-    }
-
-    private var shadowRadius: CGFloat {
-        colorScheme == .dark ? 12 : 8
-    }
-
-    var body: some SwiftUI.View {
-        content
-            .padding(16)
-            .themedGlassCard(cornerRadius: 12)
-    }
-}
-
-#if canImport(UIKit)
-private var SafariViewDismissDelegateAssociatedKey: UInt8 = 0
-
-class SafariViewDismissDelegate: NSObject, SFSafariViewControllerDelegate {
-    let onDismiss: () -> Void
-
-    init(onDismiss: @escaping () -> Void) {
-        self.onDismiss = onDismiss
-        super.init()
-    }
-
-    func safariViewControllerDidFinish(_ controller: SFSafariViewController) {
-        onDismiss()
-    }
-}
-#endif
-
 #if canImport(UIKit)
 struct SafariWebView: UIViewControllerRepresentable {
     let url: URL
@@ -906,28 +866,30 @@ struct DownloadView: SwiftUI.View {
             VStack(spacing: 0) {
                 downloadManagementSegmentView
             }
-        }
-        .modifier(FastScrollEnvironment(tracker: scrollTracker))
-
-        .navigationTitle("download_title".localized)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(action: {
-                    let impactMed = UIImpactFeedbackGenerator(style: .light)
-                    impactMed.impactOccurred()
-                    SoundEffects.play(.sparkle)
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        showThemeSelector.toggle()
+            .safeAreaInset(edge: .top, spacing: 0) {
+                GlassNavigationHeader(
+                    title: "",
+                    trailing: {
+                        GlassHeaderButton(
+                            systemName: themeManager.selectedTheme == .light ? "sun.max.fill" : "moon.fill",
+                            tint: themeManager.selectedTheme == .light ? .orange : .blue,
+                            accessibilityLabel: "theme".localized,
+                            action: {
+                                let impactMed = UIImpactFeedbackGenerator(style: .light)
+                                impactMed.impactOccurred()
+                                SoundEffects.play(.sparkle)
+                                withAnimation(.easeInOut(duration: 0.3)) {
+                                    showThemeSelector.toggle()
+                                }
+                            }
+                        )
                     }
-                }) {
-                    Image(systemName: themeManager.selectedTheme == .light ? "sun.max.fill" : "moon.fill")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundColor(themeManager.selectedTheme == .light ? .orange : .blue)
-                }
-                .buttonStyle(.plain)
+                )
+                .glassTopBackground()
             }
         }
+        .modifier(FastScrollEnvironment(tracker: scrollTracker))
+        .toolbar(.hidden, for: .navigationBar)
         .overlay(
             FloatingThemeSelector(isPresented: $showThemeSelector)
         )
@@ -1398,9 +1360,6 @@ struct DownloadView: SwiftUI.View {
 
                                 Button {
                                     if Self.decryptedOutputURLs(for: request).isEmpty {
-                                        // No destructive role: iOS would otherwise play its
-                                        // own slide-left row exit on top of the genie. Swallow
-                                        // at tap time, then remove the data.
                                         IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14)
                                         deleteDownload(request)
                                     } else {
@@ -1421,13 +1380,12 @@ struct DownloadView: SwiftUI.View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Color.clear)
-        .scrollEdgeFade()
         .coordinateSpace(name: "downloadScroll")
         .refreshable {
             vm.syncDownloadStatus()
             SoundEffects.play(.refresh)
         }
-        .onChange(of: taskFocus.downloadID) { id in
+        .onChange(of: taskFocus.downloadID) { _, id in
             focusDownload(id, proxy: proxy)
         }
         .onAppear {
@@ -1567,15 +1525,14 @@ struct DownloadCardView: SwiftUI.View {
                     status: status,
                     error: request.runtime.error,
                     accentColor: themeManager.accentColor,
-                    samples: request.runtime.speedSamples
+                    samples: request.runtime.speedSamples,
+                    onOpenDetails: onOpenDetails
                 )
 
                 connectionRow
             }
 
             if status == DownloadStatus.completed {
-                completedStatusView
-
                 if !installationMessage.isEmpty && !isDecrypting {
                     installStatusView
                 }
@@ -1674,10 +1631,10 @@ struct DownloadCardView: SwiftUI.View {
                 startGenieEmerge(attempts: 4)
             }
         }
-        .onChange(of: request.localFilePath) { _ in
+        .onChange(of: request.localFilePath) { 
             fileSizeText = request.localFilePath.flatMap { getFileSize(path: $0) }
         }
-        .onChange(of: isRowExpanded) { _ in
+        .onChange(of: isRowExpanded) { 
             syncExpansionState()
         }
         .onDisappear {
@@ -1686,7 +1643,7 @@ struct DownloadCardView: SwiftUI.View {
         .sheet(isPresented: $showConnectionsSheet) {
             connectionSheet
         }
-        .onChange(of: showConnectionsSheet) { presented in
+        .onChange(of: showConnectionsSheet) { _, presented in
             if !presented {
                 UnifiedDownloadManager.shared.saveDownloadTasks()
             }
@@ -2010,6 +1967,24 @@ struct DownloadCardView: SwiftUI.View {
                   && DecryptCoordinator.shared.activeRequestID != request.id)
     }
 
+    @MainActor
+    private func decryptContext() -> DecryptContext {
+        let account = AppStore.this.selectedAccount
+        return DecryptContext(
+            bundleIdentifier: request.bundleIdentifier,
+            appName: request.name,
+            shortVersion: request.version,
+            versionId: request.versionId,
+            accountKey: DecryptArtifactIndex.accountKey(
+                email: account?.email ?? "",
+                dsid: account?.directoryServicesIdentifier ?? ""
+            ),
+            accountLabel: DecryptArtifactIndex.accountLabel(email: account?.email ?? ""),
+            isTestFlight: request.isTestFlight
+        )
+    }
+
+    @MainActor
     private func startDecrypt() {
         guard let path = request.localFilePath else { return }
         guard FairPlayDecryptor.isAvailable else {
@@ -2071,9 +2046,14 @@ struct DownloadCardView: SwiftUI.View {
                     return
                 }
             }
-            let record = await DecryptService.decryptFull(ipaPath: path, cancelToken: token) { event in
-                log.consume(event)
-            }
+            let record = await DecryptService.decryptFull(
+                ipaPath: path,
+                cancelToken: token,
+                context: self.decryptContext(),
+                onEvent: { event in
+                    log.consume(event)
+                }
+            )
             await MainActor.run {
                 if backgroundTask != UIBackgroundTaskIdentifier.invalid {
                     UIApplication.shared.endBackgroundTask(backgroundTask)
@@ -2109,19 +2089,24 @@ struct DownloadCardView: SwiftUI.View {
         decryptTask = task
     }
 
+    @MainActor
     private func loadExistingDecrypted() {
         guard decryptedURL == nil, let path = request.localFilePath else { return }
         let stem = URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
+        let context = decryptContext()
 
         Task.detached(priority: .utility) {
             let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             let folder = documents.appendingPathComponent("Decrypted", isDirectory: true)
-            var found: URL?
-            for suffix in ["-decrypted.ipa", "-PARTIAL.ipa"] {
-                let candidate = folder.appendingPathComponent(stem + suffix)
-                if FileManager.default.fileExists(atPath: candidate.path) {
-                    found = candidate
-                    break
+            let identity = DecryptIdentityResolver.resolve(ipaURL: URL(fileURLWithPath: path), context: context)
+            var found = DecryptReuse.existingOutput(for: identity, in: folder)?.url
+            if found == nil {
+                for suffix in ["-decrypted.ipa", "-PARTIAL.ipa"] {
+                    let candidate = folder.appendingPathComponent(stem + suffix)
+                    if FileManager.default.fileExists(atPath: candidate.path) {
+                        found = candidate
+                        break
+                    }
                 }
             }
             guard let found else { return }
@@ -2240,43 +2225,6 @@ struct DownloadCardView: SwiftUI.View {
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(.green)
                     .accessibilityLabel("download_completed".localized)
-            }
-        }
-    }
-
-    private var completedStatusView: some SwiftUI.View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 5) {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.green)
-
-                Text("file_saved_to".localized)
-                    .font(.app(size: 12))
-                    .foregroundColor(themeManager.textSecondary)
-            }
-
-            HStack(alignment: .top, spacing: 6) {
-                Text(request.localFilePath ?? "unknown_path".localized)
-                    .font(.app(size: 11))
-                    .foregroundColor(themeManager.textSecondary)
-                    .lineLimit(nil)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
-
-                Spacer(minLength: 4)
-
-                Button {
-                    onOpenDetails()
-                } label: {
-                    Image(systemName: "info.circle.fill")
-                        .font(.system(size: 14))
-                        .foregroundColor(themeManager.accentColor)
-                }
-                .buttonStyle(.plain)
-                .disabled(request.localFilePath == nil)
-                .opacity(request.localFilePath == nil ? 0 : 1)
-                .accessibilityLabel("detail_action".localized)
             }
         }
     }

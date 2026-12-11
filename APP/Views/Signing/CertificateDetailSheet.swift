@@ -1,9 +1,11 @@
 import SwiftUI
+import UIKit
 
 struct CertificateDetailSheet: View {
     let certificate: SigningCertificate
     let profile: SigningProfile?
-    let onShowEntitlements: () -> Void
+    var onShowEntitlements: (() -> Void)? = nil
+    var currentDeviceUDID: String = ""
 
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var themeManager: ThemeManager
@@ -58,7 +60,7 @@ struct CertificateDetailSheet: View {
     }
 
     private var entitlementCount: Int {
-        profile?.entitlementKeys?.count ?? 0
+        profileEntitlements.count
     }
 
     private static var parsedValuesCache: [String: [String: Any]] = [:]
@@ -134,8 +136,41 @@ struct CertificateDetailSheet: View {
     private var profileTypeText: String {
         guard let profile else { return "—" }
         if profile.isEnterprise { return "sign_cert_detail_profile_type_enterprise".localized }
+        let name = profile.displayName.lowercased()
+        if name.contains("appstore") || name.contains("app store") {
+            return "sign_cert_detail_profile_type_appstore".localized
+        }
+        if name.contains("adhoc") || name.contains("ad hoc") {
+            return "sign_cert_detail_profile_type_adhoc".localized
+        }
+        if name.contains("development") || name.contains("developer") || getTaskAllow == "true" {
+            return "sign_cert_detail_profile_type_development".localized
+        }
+        if profile.deviceCount == 0, profile.provisionsAllDevices != true {
+            return "sign_cert_detail_profile_type_appstore".localized
+        }
         if profile.isWildcard { return "sign_cert_detail_profile_type_wildcard".localized }
-        return "sign_cert_detail_profile_type_exact".localized
+        return "sign_cert_detail_profile_type_unknown".localized
+    }
+
+    private var certificateMatchesProfile: (text: String, color: Color)? {
+        guard let profile, let certificates = profile.certificates, !certificates.isEmpty else { return nil }
+        let raw = certificate.fingerprint ?? profileCertificate?.fingerprint ?? ""
+        let target = normalizedFingerprint(raw)
+        guard !target.isEmpty else { return nil }
+        let matched = certificates.contains {
+            let candidate = normalizedFingerprint($0.fingerprint ?? "")
+            return !candidate.isEmpty && candidate == target
+        }
+        return matched
+            ? ("sign_cert_detail_match_yes".localized, .green)
+            : ("sign_cert_detail_match_no".localized, .red)
+    }
+
+    private func normalizedFingerprint(_ value: String) -> String {
+        value.replacingOccurrences(of: ":", with: "")
+            .replacingOccurrences(of: " ", with: "")
+            .uppercased()
     }
 
     private var profileDevicesText: String {
@@ -259,6 +294,22 @@ struct CertificateDetailSheet: View {
             }
 
             fieldRow("sign_cert_detail_common_name".localized, commonName, caption: "sign_cert_detail_caption_cn".localized, mono: false)
+            if let userID = certificate.userID, !userID.isEmpty {
+                divider
+                fieldRow("sign_cert_detail_user_id".localized, userID, caption: nil, mono: true)
+            }
+            if let organization = certificate.organization, !organization.isEmpty {
+                divider
+                fieldRow("sign_cert_detail_org".localized, organization, caption: nil, mono: false)
+            }
+            if let unit = certificate.organizationalUnit, !unit.isEmpty {
+                divider
+                fieldRow("sign_cert_detail_org_unit".localized, unit, caption: nil, mono: true)
+            }
+            if let country = certificate.country, !country.isEmpty {
+                divider
+                fieldRow("sign_cert_detail_country".localized, country, caption: nil, mono: false)
+            }
             divider
             fieldRow("sign_cert_detail_team".localized, teamID, caption: "sign_cert_detail_caption_team".localized, mono: true)
             divider
@@ -288,10 +339,21 @@ struct CertificateDetailSheet: View {
                 fieldRow("sign_cert_detail_profile_appid".localized, profile.applicationIdentifier.isEmpty ? "—" : profile.applicationIdentifier, caption: "sign_cert_detail_caption_appid".localized, mono: true)
                 divider
                 fieldRow("sign_cert_detail_profile_team".localized, profile.teamID.isEmpty ? "—" : "\(profile.teamName) (\(profile.teamID))", caption: nil, mono: false)
+                if let profileUUID = profile.profileUUID, !profileUUID.isEmpty {
+                    divider
+                    fieldRow("sign_cert_detail_profile_uuid".localized, profileUUID, caption: nil, mono: true)
+                }
+                if let creationDate = profile.creationDate {
+                    divider
+                    fieldRow("sign_cert_detail_profile_created".localized, dateText(creationDate), caption: nil, mono: true)
+                }
                 divider
                 fieldRow("sign_cert_detail_profile_expiry".localized, profile.expiresAt.map(dateText) ?? "—", caption: "sign_cert_detail_caption_profile_expiry".localized, mono: true, highlight: (profile.expiresAt ?? .distantFuture) < Date())
                 divider
                 fieldRow("sign_cert_detail_profile_devices".localized, profileDevicesText, caption: "sign_cert_detail_caption_devices".localized, mono: false)
+                if let devices = profile.provisionedDevices, !devices.isEmpty {
+                    deviceList(devices)
+                }
                 divider
                 fieldRow("sign_cert_detail_profile_type".localized, profileTypeText, caption: nil, mono: false)
                 if !profile.platforms.isEmpty {
@@ -300,12 +362,62 @@ struct CertificateDetailSheet: View {
                 }
                 divider
                 fieldRow("sign_cert_detail_profile_certs".localized, "\(profile.certificates?.count ?? 0)", caption: nil, mono: true)
+                if let match = certificateMatchesProfile {
+                    divider
+                    HStack(spacing: 6) {
+                        Text("sign_cert_detail_cert_match".localized)
+                            .font(.app(size: 9, weight: .semibold))
+                            .foregroundStyle(themeManager.textSecondary)
+                        Spacer(minLength: 6)
+                        Text(match.text)
+                            .font(.app(size: 10, weight: .semibold))
+                            .foregroundStyle(match.color)
+                    }
+                    .padding(.vertical, 6)
+                }
                 divider
                 fieldRow("sign_cert_detail_profile_entitlements".localized, "\(entitlementCount)", caption: "sign_cert_detail_caption_entitlements".localized, mono: true)
             }
         }
         .padding(13)
         .themedGlassCard(cornerRadius: AppCorner.r(16))
+    }
+
+    private func deviceList(_ devices: [String]) -> some SwiftUI.View {
+        VStack(alignment: .leading, spacing: 4) {
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(devices, id: \.self) { udid in
+                        let isCurrent = !currentDeviceUDID.isEmpty
+                            && udid.caseInsensitiveCompare(currentDeviceUDID) == .orderedSame
+                        HStack(spacing: 6) {
+                            Text(udid)
+                                .font(.system(size: 9, design: .monospaced))
+                                .foregroundStyle(isCurrent ? themeManager.accentColor : themeManager.textSecondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .textSelection(.enabled)
+                            Spacer(minLength: 4)
+                            if isCurrent {
+                                Text("sign_cert_detail_current_device".localized)
+                                    .font(.app(size: 7, weight: .bold))
+                                    .foregroundStyle(themeManager.accentColor)
+                                    .padding(.horizontal, 4)
+                                    .padding(.vertical, 1)
+                                    .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
+                            }
+                        }
+                    }
+                }
+                .padding(.top, 5)
+            } label: {
+                Text(String(format: "sign_cert_detail_devices_list".localized, devices.count))
+                    .font(.app(size: 9.5, weight: .semibold))
+                    .foregroundStyle(themeManager.textSecondary)
+            }
+            .tint(themeManager.accentColor)
+        }
+        .padding(.vertical, 4)
     }
 
     private var appGroupCard: some SwiftUI.View {
@@ -368,8 +480,44 @@ struct CertificateDetailSheet: View {
         .themedGlassCard(cornerRadius: AppCorner.r(16))
     }
 
+    private struct EntitlementDetailItem: Identifiable {
+        let key: String
+        let info: SigningEntitlementInfo
+        let value: String
+        var id: String { key }
+    }
+
+    private struct EntitlementCategoryCount: Identifiable {
+        let category: SigningEntitlementCategory
+        let count: Int
+        var id: String { category.rawValue }
+    }
+
+    private var entitlementItems: [EntitlementDetailItem] {
+        let descriptions = profile?.entitlementDescriptions ?? [:]
+        return profileEntitlements.keys.map { key in
+            EntitlementDetailItem(
+                key: key,
+                info: SigningEntitlementCatalog.info(for: key, profileDescription: descriptions[key]),
+                value: profileEntitlements[key].map { SigningEntitlementFormatter.text(for: $0) } ?? ""
+            )
+        }
+        .sorted { lhs, rhs in
+            if lhs.info.category.sortOrder != rhs.info.category.sortOrder {
+                return lhs.info.category.sortOrder < rhs.info.category.sortOrder
+            }
+            return lhs.key.localizedStandardCompare(rhs.key) == .orderedAscending
+        }
+    }
+
+    private var entitlementCategoryCounts: [EntitlementCategoryCount] {
+        Dictionary(grouping: entitlementItems, by: \.info.category)
+            .map { EntitlementCategoryCount(category: $0.key, count: $0.value.count) }
+            .sorted { $0.category.sortOrder < $1.category.sortOrder }
+    }
+
     private var entitlementCard: some SwiftUI.View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 7) {
                 Image(systemName: "checkmark.shield.fill")
                     .font(.system(size: 12, weight: .semibold))
@@ -377,46 +525,127 @@ struct CertificateDetailSheet: View {
                 Text("sign_cert_detail_entitlements".localized)
                     .font(.app(size: 13, weight: .bold))
                 Spacer()
-                Text("\(entitlementCount)")
+                Text("\(entitlementItems.count)")
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .foregroundStyle(themeManager.textSecondary)
             }
-
-            Text("sign_cert_detail_entitlements_source".localized)
-                .font(.app(size: 9))
-                .foregroundStyle(themeManager.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
 
             if profile == nil {
                 Text("sign_cert_detail_no_profile".localized)
                     .font(.app(size: 10))
                     .foregroundStyle(themeManager.textSecondary)
-            } else if entitlementCount == 0 {
+            } else if entitlementItems.isEmpty {
                 Text("sign_entitlements_empty".localized)
                     .font(.app(size: 10))
                     .foregroundStyle(themeManager.textSecondary)
             } else {
-                Text("sign_cert_detail_entitlements_hint".localized)
-                    .font(.app(size: 10))
-                    .foregroundStyle(themeManager.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(action: onShowEntitlements) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.system(size: 10, weight: .bold))
-                        Text("sign_entitlements_open".localized)
-                            .font(.app(size: 11, weight: .semibold))
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(entitlementCategoryCounts) { item in
+                            HStack(spacing: 3) {
+                                Image(systemName: item.category.icon)
+                                    .font(.system(size: 7.5, weight: .bold))
+                                Text(item.category.title)
+                                    .font(.app(size: 8.5, weight: .semibold))
+                                Text("\(item.count)")
+                                    .font(.system(size: 8, weight: .bold, design: .monospaced))
+                            }
+                            .foregroundStyle(themeManager.accentColor)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(themeManager.accentColor.opacity(0.09)))
+                        }
                     }
-                    .foregroundStyle(themeManager.accentColor)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
                 }
-                .buttonStyle(.plain)
+
+                VStack(spacing: 7) {
+                    ForEach(entitlementItems) { item in
+                        entitlementDetailRow(item)
+                    }
+                }
+
+                if let onShowEntitlements {
+                    Button(action: onShowEntitlements) {
+                        HStack(spacing: 5) {
+                            Image(systemName: "slider.horizontal.3")
+                                .font(.system(size: 10, weight: .bold))
+                            Text("sign_entitlements_open".localized)
+                                .font(.app(size: 11, weight: .semibold))
+                        }
+                        .foregroundStyle(themeManager.accentColor)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
         .padding(13)
         .themedGlassCard(cornerRadius: AppCorner.r(16))
+    }
+
+    private func entitlementDetailRow(_ item: EntitlementDetailItem) -> some SwiftUI.View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Image(systemName: item.info.category.icon)
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(themeManager.accentColor)
+                Text(item.info.title)
+                    .font(.app(size: 11.5, weight: .semibold))
+                    .foregroundStyle(themeManager.textPrimary)
+                    .lineLimit(1)
+                if item.info.isCritical {
+                    Text("sign_entitlements_critical".localized)
+                        .font(.app(size: 6.5, weight: .bold))
+                        .foregroundStyle(.orange)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(Color.orange.opacity(0.12)))
+                }
+                Spacer(minLength: 4)
+                Button {
+                    UIPasteboard.general.string = "\(item.key) = \(item.value)"
+                    SoundEffects.play(.copy)
+                } label: {
+                    Image(systemName: "doc.on.doc")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(themeManager.textSecondary)
+                        .frame(width: 20, height: 20)
+                }
+                .buttonStyle(.plain)
+            }
+
+            Text(item.key)
+                .font(.system(size: 8, design: .monospaced))
+                .foregroundStyle(themeManager.textSecondary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(item.info.description)
+                .font(.app(size: 9.5))
+                .foregroundStyle(themeManager.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if !item.value.isEmpty {
+                Text(item.value)
+                    .font(.system(size: 8.5, design: .monospaced))
+                    .foregroundStyle(themeManager.textPrimary.opacity(0.82))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(7)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(themeManager.subtleFill(0.04))
+                    )
+            }
+        }
+        .padding(9)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(themeManager.subtleFill(0.02))
+        )
     }
 
     private func sectionHeader(_ title: String, icon: String) -> some SwiftUI.View {

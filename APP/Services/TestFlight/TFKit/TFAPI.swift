@@ -212,8 +212,6 @@ public enum TFAPI {
             log("v3 bulk details: \(items.count) active/archived, \(catalogApps.count - items.count) retired")
         } catch {
             log("v3 bulk details failed (\(shortText(error))), falling back to per-app fetch")
-            // A rejected session must surface so the caller can re-authenticate;
-            // swallowing it here silently degrades every later call.
             if case let TFError.http(status, _, _) = error, status == 401 || status == 403 {
                 throw error
             }
@@ -638,7 +636,6 @@ public enum TFAPI {
                 log(path + ": 200, no bundleId (keys " + keys + ")")
             } catch {
                 log(path + ": " + shortText(error))
-                // A rejected session must surface so the caller can re-authenticate.
                 if case let TFError.http(status, _, _) = error, status == 401 || status == 403 {
                     throw error
                 }

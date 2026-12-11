@@ -2,6 +2,8 @@
 "tab_sign" = "ลงนาม";
 "tab_decrypt" = "ถอดรหัส";
 "tab_search" = "ค้นหา";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "การตั้งค่า";
 "storage" = "พื้นที่จัดเก็บ";
 "widget_quick_launch_name" = "เปิดด่วน";
 "widget_quick_launch_desc" = "เข้าสู่ดาวน์โหลด ลงนาม ถอดรหัส และค้นหาได้ทันที";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "ว่าง";
 "widget_storage_used" = "ใช้ไป %d%%";
 "widget_entries_unit" = "รายการ";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "หยุดชั่วคราว";
+"widget_resume" = "ดำเนินต่อ";
+"widget_retry" = "ลองใหม่";

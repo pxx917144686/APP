@@ -2,6 +2,8 @@
 "tab_sign" = "Firmar";
 "tab_decrypt" = "Descifrar";
 "tab_search" = "Buscar";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "Ajustes";
 "storage" = "Almacenamiento";
 "widget_quick_launch_name" = "Inicio rápido";
 "widget_quick_launch_desc" = "Entra directamente en descargas, firma, descifrado y búsqueda";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "Disponible";
 "widget_storage_used" = "Usado %d%%";
 "widget_entries_unit" = "elementos";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "Pausar";
+"widget_resume" = "Reanudar";
+"widget_retry" = "Reintentar";

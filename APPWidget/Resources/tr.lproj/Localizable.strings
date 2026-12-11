@@ -2,6 +2,8 @@
 "tab_sign" = "İmzalama";
 "tab_decrypt" = "Şifresini çöz";
 "tab_search" = "Arama";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "Ayarlar";
 "storage" = "Depolama";
 "widget_quick_launch_name" = "Hızlı Başlat";
 "widget_quick_launch_desc" = "Doğrudan indirmelere, imzalamaya, şifre çözmeye ve aramaya geçin";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "Kullanılabilir";
 "widget_storage_used" = "Kullanılan %d%%";
 "widget_entries_unit" = "öğe";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "Duraklat";
+"widget_resume" = "Devam Et";
+"widget_retry" = "Tekrar Dene";

@@ -328,8 +328,6 @@
 "versions_unavailable" = "Nie można wczytać wersji. Sprawdź połączenie.";
 "versions_unavailable_retry" = "Nie można wczytać historii wersji. Spróbuj ponownie.";
 "preparing_install_link" = "Przygotowywanie linku instalacji…";
-"widget_weather" = "Pogoda";
-"weather_sunny" = "Słonecznie";
 "lang_chinese_traditional" = "Chiński (tradycyjny, Tajwan)";
 
 "icon_err_unsupported" = "To urządzenie nie obsługuje alternatywnych ikon.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Nie można utworzyć katalogu roboczego do odszyfrowywania. Sprawdź, czy kontener App Group ma uprawnienia do zapisu";
 "dc_pending_hint" = "Zeskanowano: zaszyfrowane. Stuknij Odszyfruj, aby rozpocząć.";
 "dc_done_detail" = "Odszyfrowano %d plików binarnych, %d nie powiodło się";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Ta aplikacja nie ma entitlementu App Group, więc odszyfrowywanie jest niedostępne. Podpisz ją z uwzględnieniem application-groups.";
 "dc_err_not_decryptable" = "Nie można odszyfrować: główny plik binarny nie przeszedł weryfikacji FairPlay.";
 "dc_done_plain" = "Pakiet nie był zaszyfrowany; skopiowano do Odszyfrowane";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Wymieniane są tylko uprawnienia zadeklarowane przez oryginalną aplikację, ale nieprzyznane przez bieżący profil; dodatkowe uprawnienia profilu nie są wymieniane.";
 "sign_audit_engine_note" = "Po zaimportowaniu pasującego profilu rozszerzenie jest podpisane niezależnie tym profilem i jego entitlements; niedopasowane cele nadal używają profilu głównego i instalacja może się nie powieść.";
 "sign_audit_warning" = "Audyt provisioningu wykrył luki (%d); instalacja lub działanie aplikacji mogą się nie powieść.";
-"sign_history_title" = "Historia podpisywania";
+"sign_history_title" = "Rekordy podpisywania";
 "sign_history_empty" = "Brak podpisanych aplikacji";
 "sign_history_empty_hint" = "Podpisane pliki IPA są zapisywane tutaj automatycznie po udanym podpisaniu.";
 "sign_history_open" = "Otwórz bibliotekę";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Działa w tle";
 "island_app_tap_to_open" = "Dotknij Dynamic Island, aby wrócić";
 
+"island_status_downloading" = "Pobieranie";
+"island_status_paused" = "Wstrzymano";
+"island_status_waiting" = "Oczekiwanie";
+
 "widget_quick_launch_name" = "Szybkie uruchamianie";
 "widget_quick_launch_desc" = "Przejdź od razu do pobierania, podpisywania, odszyfrowywania i wyszukiwania";
 "widget_storage_desc" = "Wolne miejsce i użycie na tym urządzeniu";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS nie udostępnia UDID urządzenia aplikacjom. Wybierz go z profilu lub wklej ręcznie.";
 
 "sign_device_invalid" = "Nieprawidłowy format UDID. Użyj 8 + 16 znaków szesnastkowych, np. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Skonfiguruj";
+"sign_step_history" = "Historia";
+"sign_step_prepare" = "Przygotuj";
+"sign_step_sign" = "Podpisz";
+
+"sign_preset_applied" = "Zastosowano preset: %@";
+"sign_preset_button" = "Presety";
+"sign_preset_current" = "Bieżąca konfiguracja";
+"sign_preset_empty" = "Brak jeszcze presetów";
+"sign_preset_name" = "Nazwa presetu";
+"sign_preset_save" = "Zapisz jako preset";
+"sign_preset_saved" = "Zapisane presety";
+"sign_preset_saved_toast" = "Preset zapisany";
+"sign_preset_title" = "Presety podpisywania";
+
+"sign_cert_detail_cert_match" = "Zgodność certyfikatu";
+"sign_cert_detail_country" = "Kraj lub region";
+"sign_cert_detail_current_device" = "To urządzenie";
+"sign_cert_detail_devices_list" = "UDID-y urządzeń (%d)";
+"sign_cert_detail_match_no" = "Certyfikatu nie ma w profilu";
+"sign_cert_detail_match_yes" = "Profil zawiera ten certyfikat";
+"sign_cert_detail_org" = "Organizacja";
+"sign_cert_detail_org_unit" = "Jednostka organizacyjna";
+"sign_cert_detail_profile_created" = "Utworzono";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Deweloperski";
+"sign_cert_detail_profile_type_unknown" = "Nieznany";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID użytkownika";
+
+"sign_center_cert_count" = "%d certyfikatów";
+"sign_center_copy_appid" = "Kopiuj App ID";
+"sign_center_copy_bundle" = "Kopiuj wzorzec Bundle";
+"sign_center_copy_team" = "Kopiuj Team ID";
+"sign_center_current" = "Bieżący";
+"sign_center_delete_cert" = "Usuń certyfikat";
+"sign_center_delete_profile" = "Usuń profil";
+"sign_center_devices" = "%d urządzeń";
+"sign_center_empty_cert" = "Brak certyfikatów";
+"sign_center_empty_profile" = "Brak profilów provisioning";
+"sign_center_entitlements" = "%d uprawnień";
+"sign_center_export_cert" = "Eksportuj .p12";
+"sign_center_export_profile" = "Eksportuj .mobileprovision";
+"sign_center_filter_all" = "Wszystkie";
+"sign_center_filter_expired" = "Wygasłe";
+"sign_center_filter_expiring" = "Wkrótce wygasną";
+"sign_center_filter_unpaired" = "Niesparowane";
+"sign_center_filter_valid" = "Ważne";
+"sign_center_missing_cert" = "Brak pasującego certyfikatu";
+"sign_center_missing_profile" = "Brak pasującego profilu";
+"sign_center_never_used" = "Nigdy nie używano";
+"sign_center_profile_count" = "%d profilów";
+"sign_center_refresh" = "Odśwież";
+"sign_center_sign_count" = "Podpisano %d razy";
+"sign_center_sort_expiry" = "Data wygaśnięcia";
+"sign_center_sort_name" = "Nazwa";
+"sign_center_sort_recent" = "Niedawno dodane";
+"sign_center_sort_usage" = "Użycia";
+"sign_center_title" = "Centrum certyfikatów";
 
 "update_asset_unavailable" = "Nie udało się pobrać adresu pobierania. Sprawdź sieć lub VPN i spróbuj ponownie.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Wstrzymaj";
+"widget_resume" = "Wznów";
+"widget_retry" = "Spróbuj ponownie";
+"sign_wizard_certificate" = "Zmień certyfikat";
+"sign_cert_in_advanced" = "Wybierz certyfikat w ustawieniach zaawansowanych";

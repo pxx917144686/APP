@@ -1,102 +1,97 @@
 import SwiftUI
 import WidgetKit
 
-struct QuickLaunchWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "QuickLaunchWidget", provider: QuickLaunchProvider()) { _ in
-            QuickLaunchView()
-                .modifier(WidgetSurface())
+private func staleTaskIsland(title: String, phase: String, symbol: String, tab: String) -> DynamicIsland {
+    DynamicIsland {
+        DynamicIslandExpandedRegion(.leading) {
+            HStack(spacing: 8) {
+                Image(systemName: "clock.badge.exclamationmark")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.headline)
+                        .lineLimit(1)
+                    Text(phase)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
         }
-        .configurationDisplayName("widget_quick_launch_name")
-        .description("widget_quick_launch_desc")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        DynamicIslandExpandedRegion(.trailing) {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.secondary)
+        }
+        DynamicIslandExpandedRegion(.bottom) {
+            Text("widget_activity_stale")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    } compactLeading: {
+        Image(systemName: "clock.badge.exclamationmark")
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(.secondary)
+    } compactTrailing: {
+        Image(systemName: symbol)
+            .font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(.secondary)
+    } minimal: {
+        Image(systemName: "clock.badge.exclamationmark")
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(.secondary)
     }
+    .widgetURL(URL(string: "appisland://tab?name=\(tab)"))
+    .keylineTint(.gray)
 }
 
-private struct QuickLaunchEntry: TimelineEntry {
-    let date: Date
-}
-
-private struct QuickLaunchProvider: TimelineProvider {
-    func placeholder(in context: Context) -> QuickLaunchEntry {
-        QuickLaunchEntry(date: Date())
-    }
-
-    func getSnapshot(in context: Context, completion: @escaping (QuickLaunchEntry) -> Void) {
-        completion(QuickLaunchEntry(date: Date()))
-    }
-
-    func getTimeline(in context: Context, completion: @escaping (Timeline<QuickLaunchEntry>) -> Void) {
-        completion(Timeline(entries: [QuickLaunchEntry(date: Date())], policy: .never))
-    }
-}
-
-private struct QuickLaunchView: View {
-    @Environment(\.widgetFamily) private var family
-
-    private let actions: [(String, String, String)] = [
-        ("arrow.down.to.line", "tab_downloads", "downloads"),
-        ("signature", "tab_sign", "sign"),
-        ("lock.open", "tab_decrypt", "decrypt"),
-        ("magnifyingglass", "tab_search", "search")
-    ]
+private struct TaskStaleCard: View {
+    let title: String
+    let caption: String
 
     var body: some View {
-        if family == .systemSmall {
-            VStack(spacing: 8) {
-                ForEach(actions.prefix(2), id: \.2) { icon, title, tab in
-                    tile(icon: icon, title: title, tab: tab)
-                }
-            }
-            .padding(12)
-        } else {
-            HStack(spacing: 10) {
-                ForEach(actions, id: \.2) { icon, title, tab in
-                    tile(icon: icon, title: title, tab: tab)
-                }
-            }
-            .padding(12)
-        }
-    }
-
-    private func tile(icon: String, title: String, tab: String) -> some View {
-        Link(destination: URL(string: "bambooapp://tab?name=\(tab)")!) {
-            VStack(spacing: 5) {
-                Image(systemName: icon)
-                    .font(.system(size: 18, weight: .semibold))
-                Text(LocalizedStringKey(title))
-                    .font(.system(size: 11, weight: .medium))
+        HStack(spacing: 12) {
+            Image(systemName: "clock.badge.exclamationmark")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.headline)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .privacySensitive()
+                Text(caption)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .foregroundStyle(.primary)
+            Spacer(minLength: 0)
         }
-    }
-}
-
-private struct WidgetSurface: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOSApplicationExtension 17.0, *) {
-            content.containerBackground(for: .widget) {
-                Color(uiColor: .secondarySystemBackground)
-            }
-        } else {
-            content.background(Color(uiColor: .secondarySystemBackground))
-        }
+        .padding(14)
     }
 }
 
 struct DecryptActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DecryptActivityAttributes.self) { context in
-            DecryptLockCard(state: context.state)
-                .activityBackgroundTint(Color.black.opacity(0.82))
-                .activitySystemActionForegroundColor(.white)
+            Group {
+                if context.isStale {
+                    TaskStaleCard(title: context.state.title, caption: context.state.step)
+                } else {
+                    DecryptLockCard(state: context.state)
+                }
+            }
+            .activityBackgroundTint(Color.black.opacity(0.82))
+            .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let state = context.state
             let keyEncoded = context.attributes.taskKey
                 .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+
+            if context.isStale {
+                return staleTaskIsland(title: state.title, phase: state.step, symbol: "lock.open", tab: "decrypt")
+            }
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -120,9 +115,11 @@ struct DecryptActivityWidget: Widget {
                             .font(.title3.weight(.semibold))
                             .monospacedDigit()
                             .foregroundStyle(decryptTint(status: state.status))
-                        Text("widget_entries_unit")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                        if state.status != "done" {
+                            Text("widget_entries_unit")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
 
@@ -135,6 +132,7 @@ struct DecryptActivityWidget: Widget {
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(decryptTint(status: state.status))
+                        .accessibilityLabel(Text("widget_open"))
 
                         if state.status == "running" {
                             Link(destination: URL(string: "appisland://cancel?key=\(keyEncoded)")!) {
@@ -143,6 +141,7 @@ struct DecryptActivityWidget: Widget {
                                     .frame(maxWidth: .infinity, minHeight: 30)
                             }
                             .buttonStyle(.bordered)
+                            .accessibilityLabel(Text("widget_cancel"))
                         }
                     }
                 }
@@ -169,11 +168,21 @@ struct DecryptActivityWidget: Widget {
 struct InstallActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: InstallActivityAttributes.self) { context in
-            InstallLockCard(state: context.state)
-                .activityBackgroundTint(Color.black.opacity(0.82))
-                .activitySystemActionForegroundColor(.white)
+            Group {
+                if context.isStale {
+                    TaskStaleCard(title: context.state.title, caption: context.state.step)
+                } else {
+                    InstallLockCard(state: context.state)
+                }
+            }
+            .activityBackgroundTint(Color.black.opacity(0.82))
+            .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let state = context.state
+
+            if context.isStale {
+                return staleTaskIsland(title: state.title, phase: state.step, symbol: "shippingbox.fill", tab: "downloads")
+            }
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -206,6 +215,7 @@ struct InstallActivityWidget: Widget {
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(installTint(status: state.status))
+                        .accessibilityLabel(Text("widget_open"))
                     }
                 }
             } compactLeading: {
@@ -272,9 +282,19 @@ private struct DecryptLockCard: View {
                     .font(.title3.weight(.semibold))
                     .monospacedDigit()
             }
-            ProgressView()
-                .progressViewStyle(.linear)
-                .tint(decryptTint(status: state.status))
+            if state.status == "running" {
+                ProgressView()
+                    .progressViewStyle(.linear)
+                    .tint(decryptTint(status: state.status))
+            } else {
+                HStack(spacing: 6) {
+                    Image(systemName: decryptSymbol(status: state.status))
+                    Text("\(state.entryCount)")
+                        .monospacedDigit()
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(decryptTint(status: state.status))
+            }
             HStack(spacing: 4) {
                 Image(systemName: "gearshape.2")
                     .font(.caption2)
@@ -319,6 +339,15 @@ private struct InstallLockCard: View {
             .foregroundStyle(.secondary)
         }
         .padding(14)
+    }
+}
+
+private func decryptSymbol(status: String) -> String {
+    switch status {
+    case "done": return "checkmark.circle.fill"
+    case "failed": return "exclamationmark.circle.fill"
+    case "cancelled": return "xmark.circle.fill"
+    default: return "gearshape.2"
     }
 }
 

@@ -5,6 +5,7 @@ struct DecryptedFileItem: Identifiable {
     let url: URL
     let size: Int64
     let modified: Date
+    let artifact: DecryptArtifact?
 
     var id: String { url.path }
     var name: String { url.lastPathComponent }
@@ -24,6 +25,18 @@ struct DecryptedFileItem: Identifiable {
         let formatter = DateFormatter()
         formatter.dateFormat = "MM-dd HH:mm"
         return formatter.string(from: modified)
+    }
+
+    var evidenceText: String? {
+        guard let artifact else { return nil }
+        var parts: [String] = []
+        if !artifact.versionLabel.isEmpty { parts.append(artifact.versionLabel) }
+        if let account = artifact.accountLabel, !account.isEmpty { parts.append(account) }
+        if artifact.reusedCount > 0 { parts.append("dc_reused".localized(artifact.reusedCount)) }
+        if !artifact.licenseDigest.isEmpty {
+            parts.append("lic " + String(artifact.licenseDigest.prefix(8)))
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
 
@@ -135,6 +148,12 @@ struct DecryptedFilesView: View {
                 }
                 .font(.app(.caption))
                 .foregroundStyle(themeManager.textSecondary)
+                if let evidence = item.evidenceText {
+                    Text(evidence)
+                        .font(.app(.caption2))
+                        .foregroundStyle(themeManager.textSecondary)
+                        .lineLimit(1)
+                }
             }
 
             Spacer(minLength: 6)
@@ -181,6 +200,9 @@ struct DecryptedFilesView: View {
             includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey]
         )) ?? []
 
+        let artifacts = DecryptArtifactIndex.load(in: Self.folderURL)
+        let artifactMap = Dictionary(artifacts.map { ($0.outputName, $0) }) { first, _ in first }
+
         items = urls
             .filter { $0.pathExtension.lowercased() == "ipa" }
             .map { url in
@@ -188,7 +210,8 @@ struct DecryptedFilesView: View {
                 return DecryptedFileItem(
                     url: url,
                     size: Int64(values?.fileSize ?? 0),
-                    modified: values?.contentModificationDate ?? .distantPast
+                    modified: values?.contentModificationDate ?? .distantPast,
+                    artifact: artifactMap[url.lastPathComponent]
                 )
             }
             .sorted { $0.modified > $1.modified }

@@ -191,10 +191,10 @@ struct SigningHistoryView: View {
 
     @StateObject private var model = SigningHistoryViewModel()
     @AppStorage("signing.strictHiddenLibrary") private var strictHiding = false
+    @State private var query = ""
 
     var body: some SwiftUI.View {
-        NavigationView {
-            ZStack {
+        ZStack {
                 LiquidGlassBackdrop()
                     .environmentObject(themeManager)
 
@@ -210,17 +210,24 @@ struct SigningHistoryView: View {
                             if model.state.isMultiSelecting {
                                 selectionBar
                             }
-                            ForEach(regularRecords) { record in
+                            if filteredRegularRecords.isEmpty && !trimmedQuery.isEmpty {
+                                Text("no_result".localized)
+                                    .font(.app(size: 12))
+                                    .foregroundStyle(themeManager.textSecondary)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .padding(.vertical, 18)
+                            }
+                            ForEach(filteredRegularRecords) { record in
                                 recordRow(record)
                             }
-                            if model.state.hiddenUnlocked, !hiddenRecords.isEmpty {
+                            if model.state.hiddenUnlocked, !filteredHiddenRecords.isEmpty {
                                 Text("sign_history_hidden_title".localized)
                                     .font(.app(size: 9, weight: .bold))
                                     .foregroundStyle(themeManager.textSecondary)
                                     .tracking(0.5)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.top, 4)
-                                ForEach(hiddenRecords) { record in
+                                ForEach(filteredHiddenRecords) { record in
                                     recordRow(record)
                                 }
                             }
@@ -233,36 +240,7 @@ struct SigningHistoryView: View {
             }
             .navigationTitle("sign_history_title".localized)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    if model.state.isMultiSelecting {
-                        Button("cancel".localized) { model.send(viewAction: .stopMultiSelect) }
-                            .font(.app(size: 14, weight: .semibold))
-                    } else if !store.records.isEmpty {
-                        Button("sign_history_select".localized) { model.send(viewAction: .startMultiSelect) }
-                            .font(.app(size: 14, weight: .semibold))
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    if model.state.isMultiSelecting {
-                        HStack(spacing: 14) {
-                            Button(role: .destructive) {
-                                model.send(viewAction: .requestBatchDelete)
-                            } label: {
-                                Image(systemName: "trash")
-                            }
-                            .disabled(model.state.selectedRecordIDs.isEmpty)
-                            Button("done".localized) { model.send(viewAction: .stopMultiSelect) }
-                                .font(.app(size: 14, weight: .semibold))
-                        }
-                    } else {
-                        Button("done".localized) { dismiss() }
-                            .font(.app(size: 14, weight: .semibold))
-                    }
-                }
-            }
-        }
-        .navigationViewStyle(.stack)
+            .navigationBarHidden(false)
         .onAppear {
             store.refresh()
         }
@@ -323,8 +301,32 @@ struct SigningHistoryView: View {
         store.records.filter { $0.isHidden == true }
     }
 
+    private var trimmedQuery: String {
+        query.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var filteredRegularRecords: [SigningHistoryRecord] {
+        regularRecords.filter(matches)
+    }
+
+    private var filteredHiddenRecords: [SigningHistoryRecord] {
+        hiddenRecords.filter(matches)
+    }
+
+    private func matches(_ record: SigningHistoryRecord) -> Bool {
+        let keyword = trimmedQuery
+        guard !keyword.isEmpty else { return true }
+        if record.displayName.localizedStandardContains(keyword) { return true }
+        if record.bundleId.localizedStandardContains(keyword) { return true }
+        if record.version.localizedStandardContains(keyword) { return true }
+        if record.outputName.localizedStandardContains(keyword) { return true }
+        if let profile = record.profileName, profile.localizedStandardContains(keyword) { return true }
+        if let certificate = record.certificateName, certificate.localizedStandardContains(keyword) { return true }
+        return false
+    }
+
     private var visibleIDs: Set<UUID> {
-        let records = regularRecords + (model.state.hiddenUnlocked ? hiddenRecords : [])
+        let records = filteredRegularRecords + (model.state.hiddenUnlocked ? filteredHiddenRecords : [])
         return Set(records.map(\.id))
     }
 
@@ -383,12 +385,15 @@ struct SigningHistoryView: View {
     }
 
     private var summary: some SwiftUI.View {
-        HStack(spacing: 8) {
+        let displayedCount = trimmedQuery.isEmpty
+            ? store.records.count
+            : filteredRegularRecords.count + (model.state.hiddenUnlocked ? filteredHiddenRecords.count : 0)
+        return HStack(spacing: 8) {
             Image(systemName: "clock.arrow.circlepath")
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(themeManager.accentColor)
             VStack(alignment: .leading, spacing: 2) {
-                Text(String(format: "sign_history_records".localized, store.records.count))
+                Text(String(format: "sign_history_records".localized, displayedCount))
                     .font(.app(size: 12, weight: .semibold))
                 Text(String(format: "sign_history_size".localized, byteText(store.totalBytes)))
                     .font(.system(size: 9, design: .monospaced))
@@ -416,7 +421,9 @@ struct SigningHistoryView: View {
             onSelect: { model.send(viewAction: .select(record)) },
             onToggleSelection: { model.send(viewAction: .toggleSelection(record)) },
             onToggleHidden: { model.send(viewAction: .toggleHidden(record)) },
-            onDelete: { model.send(viewAction: .delete(record)) }
+            onDelete: { model.send(viewAction: .delete(record)) },
+            onInstall: { model.send(viewAction: .install(record)) },
+            onShare: { model.send(viewAction: .share(record)) }
         ))
         .islandGenieAnchor("sign-history-\(record.id)", cornerRadius: 12)
     }
@@ -428,11 +435,6 @@ struct SigningHistoryView: View {
                 .foregroundStyle(themeManager.textSecondary)
             Text("sign_history_empty".localized)
                 .font(.app(size: 13, weight: .semibold))
-            Text("sign_history_empty_hint".localized)
-                .font(.app(size: 10))
-                .foregroundStyle(themeManager.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(30)
     }

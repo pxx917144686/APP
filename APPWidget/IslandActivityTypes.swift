@@ -13,9 +13,9 @@ struct IslandAttributes: ActivityAttributes {
         var status: String
         var staleDate: Date?
         var curve: IslandCurveSnapshot? = nil
-        /// Self-animating progress bar window (system ProgressView(timerInterval:)).
         var progressBarStart: Date? = nil
         var progressBarEnd: Date? = nil
+        var iconFile: String? = nil
 
         var isFinished: Bool {
             status != "running"

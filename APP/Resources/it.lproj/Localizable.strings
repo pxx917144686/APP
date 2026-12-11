@@ -328,8 +328,6 @@
 "versions_unavailable" = "Impossibile caricare le versioni. Controlla la connessione.";
 "versions_unavailable_retry" = "Impossibile caricare la cronologia. Riprova.";
 "preparing_install_link" = "Preparazione del link di installazione…";
-"widget_weather" = "Meteo";
-"weather_sunny" = "Soleggiato";
 "lang_chinese_traditional" = "Cinese tradizionale (Taiwan)";
 
 "icon_err_unsupported" = "Questo dispositivo non supporta le icone alternative.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Impossibile creare la cartella di lavoro per la decrittografia. Verifica che il contenitore dell’App Group sia scrivibile";
 "dc_pending_hint" = "Scansionato: cifrato. Tocca «Decrittografa» per iniziare.";
 "dc_done_detail" = "%d binari decrittografati, %d falliti";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Questa app non ha l'entitlement App Group, quindi la decrittografia non è disponibile. Firmala includendo application-groups.";
 "dc_err_not_decryptable" = "Impossibile decrittografare: il binario principale non ha superato FairPlay.";
 "dc_done_plain" = "Pacchetto non cifrato; copiato in «Decrittografa»";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Vengono elencate solo le autorizzazioni dichiarate dall'app originale ma non concesse dal profilo attuale; le autorizzazioni extra del profilo non sono elencate.";
 "sign_audit_engine_note" = "Quando viene importato un profilo corrispondente, l'estensione viene firmata in modo indipendente con quel profilo e i suoi entitlement; i target non corrispondenti usano comunque il profilo principale e potrebbero non installarsi.";
 "sign_audit_warning" = "L'audit del provisioning ha trovato %d lacune; l'installazione o il comportamento a runtime potrebbero non riuscire.";
-"sign_history_title" = "Cronologia delle firme";
+"sign_history_title" = "Record di firma";
 "sign_history_empty" = "Ancora nessuna app firmata";
 "sign_history_empty_hint" = "Le IPA firmate vengono salvate qui automaticamente dopo una firma riuscita.";
 "sign_history_open" = "Apri la libreria";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "In esecuzione in background";
 "island_app_tap_to_open" = "Tocca la Dynamic Island per tornare all'app";
 
+"island_status_downloading" = "Scaricamento";
+"island_status_paused" = "In pausa";
+"island_status_waiting" = "In attesa";
+
 "widget_quick_launch_name" = "Avvio rapido";
 "widget_quick_launch_desc" = "Vai subito a download, firma, decifra e ricerca";
 "widget_storage_desc" = "Spazio libero e utilizzo su questo dispositivo";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS non espone l'UDID del dispositivo alle app. Sceglilo dal profilo o incollalo manualmente.";
 
 "sign_device_invalid" = "Formato UDID non valido. Usa 8 + 16 cifre esadecimali, es. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Configura";
+"sign_step_history" = "Cronologia";
+"sign_step_prepare" = "Prepara";
+"sign_step_sign" = "Firma";
+
+"sign_preset_applied" = "Preset applicato: %@";
+"sign_preset_button" = "Preset";
+"sign_preset_current" = "Configurazione attuale";
+"sign_preset_empty" = "Ancora nessun preset";
+"sign_preset_name" = "Nome preset";
+"sign_preset_save" = "Salva come preset";
+"sign_preset_saved" = "Preset salvati";
+"sign_preset_saved_toast" = "Preset salvato";
+"sign_preset_title" = "Preset di firma";
+
+"sign_cert_detail_cert_match" = "Corrispondenza certificato";
+"sign_cert_detail_country" = "Paese o regione";
+"sign_cert_detail_current_device" = "Questo dispositivo";
+"sign_cert_detail_devices_list" = "UDID dispositivi (%d)";
+"sign_cert_detail_match_no" = "Certificato non presente nel profilo";
+"sign_cert_detail_match_yes" = "Il profilo include questo certificato";
+"sign_cert_detail_org" = "Organizzazione";
+"sign_cert_detail_org_unit" = "Unità organizzativa";
+"sign_cert_detail_profile_created" = "Creato";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Sviluppo";
+"sign_cert_detail_profile_type_unknown" = "Sconosciuto";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID utente";
+
+"sign_center_cert_count" = "%d certificati";
+"sign_center_copy_appid" = "Copia App ID";
+"sign_center_copy_bundle" = "Copia schema Bundle";
+"sign_center_copy_team" = "Copia Team ID";
+"sign_center_current" = "Corrente";
+"sign_center_delete_cert" = "Elimina certificato";
+"sign_center_delete_profile" = "Elimina profilo";
+"sign_center_devices" = "%d dispositivi";
+"sign_center_empty_cert" = "Nessun certificato";
+"sign_center_empty_profile" = "Nessun profilo di provisioning";
+"sign_center_entitlements" = "%d autorizzazioni";
+"sign_center_export_cert" = "Esporta .p12";
+"sign_center_export_profile" = "Esporta .mobileprovision";
+"sign_center_filter_all" = "Tutto";
+"sign_center_filter_expired" = "Scaduti";
+"sign_center_filter_expiring" = "In scadenza";
+"sign_center_filter_unpaired" = "Non abbinati";
+"sign_center_filter_valid" = "Validi";
+"sign_center_missing_cert" = "Nessun certificato corrispondente";
+"sign_center_missing_profile" = "Nessun profilo corrispondente";
+"sign_center_never_used" = "Mai usato";
+"sign_center_profile_count" = "%d profili";
+"sign_center_refresh" = "Ricarica";
+"sign_center_sign_count" = "%d firme";
+"sign_center_sort_expiry" = "Scadenza";
+"sign_center_sort_name" = "Nome";
+"sign_center_sort_recent" = "Aggiunti di recente";
+"sign_center_sort_usage" = "Utilizzo";
+"sign_center_title" = "Centro certificati";
 
 "update_asset_unavailable" = "Impossibile ottenere l'URL di download. Controlla la rete o la VPN e riprova.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Pausa";
+"widget_resume" = "Riprendi";
+"widget_retry" = "Riprova";
+"sign_wizard_certificate" = "Cambia certificato";
+"sign_cert_in_advanced" = "Scegli il certificato nelle impostazioni avanzate";

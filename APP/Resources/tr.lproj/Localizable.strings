@@ -328,8 +328,6 @@
 "versions_unavailable" = "Sürümler yüklenemedi. Bağlantınızı kontrol edin.";
 "versions_unavailable_retry" = "Sürüm geçmişi yüklenemedi. Lütfen tekrar deneyin.";
 "preparing_install_link" = "Yükleme bağlantısı hazırlanıyor…";
-"widget_weather" = "Hava";
-"weather_sunny" = "Güneşli";
 "lang_chinese_traditional" = "Çince (Geleneksel, Tayvan)";
 
 "icon_err_unsupported" = "Bu cihaz alternatif simgeleri desteklemiyor.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Şifre çözme çalışma dizini oluşturulamadı. App Group kapsayıcısının yazılabilir olduğunu kontrol edin";
 "dc_pending_hint" = "Tarama sonucu: şifreli. Başlatmak için Şifre Çöz'e dokunun.";
 "dc_done_detail" = "%d ikili dosyanın şifresi çözüldü, %d başarısız";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Bu uygulamanın App Group entitlement'ı yok, bu yüzden şifre çözme kullanılamıyor. Uygulamayı application-groups dahil edilmiş şekilde imzalayın.";
 "dc_err_not_decryptable" = "Şifre çözülemedi: ana ikili dosya FairPlay doğrulamasını geçemedi.";
 "dc_done_plain" = "Paket şifrelenmemişti; Çözülenler bölümüne kopyalandı";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Yalnızca orijinal uygulama tarafından bildirilen ancak geçerli profil tarafından verilmeyen izinler listelenir; profilin fazladan izinleri listelenmez.";
 "sign_audit_engine_note" = "Eşleşen bir profil içe aktarıldığında, uzantı o profil ve entitlements ile bağımsız olarak imzalanır; eşleşmeyen hedefler ana profili kullanmaya devam eder ve yükleme başarısız olabilir.";
 "sign_audit_warning" = "Provisioning denetimi %d eksik buldu; yükleme veya çalışma zamanı davranışı başarısız olabilir.";
-"sign_history_title" = "İmzalama Geçmişi";
+"sign_history_title" = "İmza kayıtları";
 "sign_history_empty" = "Henüz imzalı uygulama yok";
 "sign_history_empty_hint" = "İmzalı IPA'lar başarılı bir imzalama işleminden sonra buraya otomatik olarak kaydedilir.";
 "sign_history_open" = "Kitaplığı Aç";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Arka planda çalışıyor";
 "island_app_tap_to_open" = "Geri dönmek için Dynamic Island'a dokunun";
 
+"island_status_downloading" = "İndiriliyor";
+"island_status_paused" = "Duraklatıldı";
+"island_status_waiting" = "Bekleniyor";
+
 "widget_quick_launch_name" = "Hızlı Başlat";
 "widget_quick_launch_desc" = "Doğrudan indirmelere, imzalamaya, şifre çözmeye ve aramaya geçin";
 "widget_storage_desc" = "Bu cihazdaki boş alan ve kullanım";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS, cihaz UDID'sini uygulamalarla paylaşmaz. Profilden seçin veya elle yapıştırın.";
 
 "sign_device_invalid" = "Geçersiz UDID biçimi. 8 + 16 onaltılık karakter kullanın, ör. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Yapılandır";
+"sign_step_history" = "Geçmiş";
+"sign_step_prepare" = "Hazırla";
+"sign_step_sign" = "İmzala";
+
+"sign_preset_applied" = "Ön ayar uygulandı: %@";
+"sign_preset_button" = "Ön Ayarlar";
+"sign_preset_current" = "Mevcut Yapılandırma";
+"sign_preset_empty" = "Henüz ön ayar yok";
+"sign_preset_name" = "Ön Ayar Adı";
+"sign_preset_save" = "Ön Ayar Olarak Kaydet";
+"sign_preset_saved" = "Kaydedilen Ön Ayarlar";
+"sign_preset_saved_toast" = "Ön ayar kaydedildi";
+"sign_preset_title" = "İmzalama Ön Ayarları";
+
+"sign_cert_detail_cert_match" = "Sertifika Eşleşmesi";
+"sign_cert_detail_country" = "Ülke veya Bölge";
+"sign_cert_detail_current_device" = "Bu Cihaz";
+"sign_cert_detail_devices_list" = "Cihaz UDID'leri (%d)";
+"sign_cert_detail_match_no" = "Sertifika profilde yok";
+"sign_cert_detail_match_yes" = "Profil bu sertifikayı içeriyor";
+"sign_cert_detail_org" = "Kuruluş";
+"sign_cert_detail_org_unit" = "Organizasyon Birimi";
+"sign_cert_detail_profile_created" = "Oluşturuldu";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Geliştirme";
+"sign_cert_detail_profile_type_unknown" = "Bilinmeyen";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "Kullanıcı ID";
+
+"sign_center_cert_count" = "%d sertifika";
+"sign_center_copy_appid" = "App ID'yi Kopyala";
+"sign_center_copy_bundle" = "Bundle Desenini Kopyala";
+"sign_center_copy_team" = "Team ID'yi Kopyala";
+"sign_center_current" = "Mevcut";
+"sign_center_delete_cert" = "Sertifikayı Sil";
+"sign_center_delete_profile" = "Profili Sil";
+"sign_center_devices" = "%d cihaz";
+"sign_center_empty_cert" = "Sertifika yok";
+"sign_center_empty_profile" = "Provisioning profili yok";
+"sign_center_entitlements" = "%d yetki";
+"sign_center_export_cert" = ".p12 Dışa Aktar";
+"sign_center_export_profile" = ".mobileprovision Dışa Aktar";
+"sign_center_filter_all" = "Tümü";
+"sign_center_filter_expired" = "Süresi Doldu";
+"sign_center_filter_expiring" = "Süresi Yaklaşıyor";
+"sign_center_filter_unpaired" = "Eşleştirilmemiş";
+"sign_center_filter_valid" = "Geçerli";
+"sign_center_missing_cert" = "Eşleşen sertifika yok";
+"sign_center_missing_profile" = "Eşleşen profil yok";
+"sign_center_never_used" = "Hiç kullanılmadı";
+"sign_center_profile_count" = "%d profil";
+"sign_center_refresh" = "Yeniden Yükle";
+"sign_center_sign_count" = "%d imza";
+"sign_center_sort_expiry" = "Bitiş";
+"sign_center_sort_name" = "Ad";
+"sign_center_sort_recent" = "Yeni Eklenen";
+"sign_center_sort_usage" = "Kullanım";
+"sign_center_title" = "Sertifika Merkezi";
 
 "update_asset_unavailable" = "İndirme adresi alınamadı. Ağı veya VPN'i kontrol edip yeniden deneyin.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Duraklat";
+"widget_resume" = "Devam Et";
+"widget_retry" = "Tekrar Dene";
+"sign_wizard_certificate" = "Sertifikayı Değiştir";
+"sign_cert_in_advanced" = "Sertifikayı Gelişmiş Ayarlar bölümünde seçin";

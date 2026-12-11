@@ -30,7 +30,7 @@ private final class IconDecoder: @unchecked Sendable {
 }
 
 @MainActor
-private final class IPADetailsModel: ObservableObject {
+final class IPADetailsModel: ObservableObject {
     enum Phase: Equatable {
         case idle
         case loading
@@ -60,6 +60,32 @@ private final class IPADetailsModel: ObservableObject {
                 try await IPAInspector.inspect(url: url) { report in
                     await self.apply(report, icon: decoder.image(for: report.iconPNG))
                 }
+            } catch is CancellationError {
+            } catch {
+                await self.fail(error, url: url)
+            }
+        }
+    }
+
+    func loadBrief(url: URL) {
+        cancel()
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            details = nil
+            icon = nil
+            phase = .failed("detail_err_missing".localized, canRetry: false)
+            return
+        }
+
+        phase = .loading
+        details = nil
+        icon = nil
+        let decoder = IconDecoder()
+        task = Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
+            do {
+                let report = try IPAInspector.brief(url: url)
+                try Task.checkCancellation()
+                await self.apply(report, icon: decoder.image(for: report.iconPNG))
             } catch is CancellationError {
             } catch {
                 await self.fail(error, url: url)

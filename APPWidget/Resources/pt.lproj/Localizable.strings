@@ -2,6 +2,8 @@
 "tab_sign" = "Assinar";
 "tab_decrypt" = "Descriptografar";
 "tab_search" = "Buscar";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "Configurações";
 "storage" = "Armazenamento";
 "widget_quick_launch_name" = "Lançamento rápido";
 "widget_quick_launch_desc" = "Acesse diretamente transferências, assinatura, descriptografia e busca";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "Disponível";
 "widget_storage_used" = "Usado %d%%";
 "widget_entries_unit" = "itens";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "Pausar";
+"widget_resume" = "Retomar";
+"widget_retry" = "Tentar novamente";

@@ -26,8 +26,6 @@ class StateStoreViewModel<State: BindableState, ViewAction>: ObservableObject {
     init(initialViewState: State) {
         context = Context(initialViewState: initialViewState)
         context.viewModel = self
-        // 把内部 Context 的 @Published 变化转发出去，视图通过
-        // @StateObject/@ObservedObject 持有 ViewModel 才能收到刷新通知。
         contextSubscription = context.objectWillChange.sink { [weak self] _ in
             self?.objectWillChange.send()
         }

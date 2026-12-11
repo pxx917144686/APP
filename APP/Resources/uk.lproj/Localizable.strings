@@ -328,8 +328,6 @@
 "versions_unavailable" = "Не вдалося завантажити версії. Перевірте з'єднання.";
 "versions_unavailable_retry" = "Не вдалося завантажити історію версій. Спробуйте ще раз.";
 "preparing_install_link" = "Підготовка посилання для встановлення…";
-"widget_weather" = "Погода";
-"weather_sunny" = "Сонячно";
 "lang_chinese_traditional" = "Китайська (традиційна, Тайвань)";
 
 "icon_err_unsupported" = "Цей пристрій не підтримує альтернативні піктограми.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "Не вдалося створити робочий каталог для розшифрування. Перевірте, чи контейнер App Group доступний для запису";
 "dc_pending_hint" = "Результат сканування: зашифровано. Торкніться «Розшифрувати», щоб почати.";
 "dc_done_detail" = "Розшифровано бінарних файлів: %d, не вдалося: %d";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Цей застосунок не має entitlement App Group, тому розшифрування недоступне. Підпишіть його з увімкненим application-groups.";
 "dc_err_not_decryptable" = "Не вдалося розшифрувати: основний бінарний файл не пройшов перевірку FairPlay.";
 "dc_done_plain" = "Пакет не був зашифрований; скопійовано до «Розшифровано»";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Перелічуються лише дозволи, оголошені вихідним застосунком, але не надані поточним профілем; додаткові дозволи профілю не перелічуються.";
 "sign_audit_engine_note" = "Після імпорту відповідного профілю розширення підписується ним незалежно разом зі своїми entitlements; непокриті цілі досі використовують основний профіль, і встановлення може завершитися помилкою.";
 "sign_audit_warning" = "Аудит профілів підготовки виявив %d пробілів; встановлення або робота застосунку можуть порушитися.";
-"sign_history_title" = "Історія підписань";
+"sign_history_title" = "Записи підпису";
 "sign_history_empty" = "Підписаних застосунків ще немає";
 "sign_history_empty_hint" = "Підписані IPA автоматично зберігаються тут після успішного підписання.";
 "sign_history_open" = "Відкрити бібліотеку";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Працює у фоновому режимі";
 "island_app_tap_to_open" = "Торкніться Dynamic Island, щоб повернутися";
 
+"island_status_downloading" = "Завантажується";
+"island_status_paused" = "Призупинено";
+"island_status_waiting" = "Очікування";
+
 "widget_quick_launch_name" = "Швидкий запуск";
 "widget_quick_launch_desc" = "Одразу переходьте до завантажень, підписання, розшифрування та пошуку";
 "widget_storage_desc" = "Вільне місце й використання на цьому пристрої";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS не передає UDID пристрою застосункам. Виберіть його з профілю або вставте вручну.";
 
 "sign_device_invalid" = "Невірний формат UDID. Потрібно 8 + 16 шістнадцяткових символів, напр. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Налаштування";
+"sign_step_history" = "Історія";
+"sign_step_prepare" = "Підготовка";
+"sign_step_sign" = "Підписати";
+
+"sign_preset_applied" = "Пресет застосовано: %@";
+"sign_preset_button" = "Пресети";
+"sign_preset_current" = "Поточна конфігурація";
+"sign_preset_empty" = "Пресетів ще немає";
+"sign_preset_name" = "Назва пресета";
+"sign_preset_save" = "Зберегти як пресет";
+"sign_preset_saved" = "Збережені пресети";
+"sign_preset_saved_toast" = "Пресет збережено";
+"sign_preset_title" = "Пресети підпису";
+
+"sign_cert_detail_cert_match" = "Збіг сертифіката";
+"sign_cert_detail_country" = "Країна або регіон";
+"sign_cert_detail_current_device" = "Цей пристрій";
+"sign_cert_detail_devices_list" = "UDID пристроїв (%d)";
+"sign_cert_detail_match_no" = "Сертифіката немає в профілі";
+"sign_cert_detail_match_yes" = "Профіль містить цей сертифікат";
+"sign_cert_detail_org" = "Організація";
+"sign_cert_detail_org_unit" = "Організаційна одиниця";
+"sign_cert_detail_profile_created" = "Створено";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Розробка";
+"sign_cert_detail_profile_type_unknown" = "Невідомо";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID користувача";
+
+"sign_center_cert_count" = "%d сертифікатів";
+"sign_center_copy_appid" = "Копіювати App ID";
+"sign_center_copy_bundle" = "Копіювати шаблон Bundle";
+"sign_center_copy_team" = "Копіювати Team ID";
+"sign_center_current" = "Поточний";
+"sign_center_delete_cert" = "Видалити сертифікат";
+"sign_center_delete_profile" = "Видалити профіль";
+"sign_center_devices" = "%d пристроїв";
+"sign_center_empty_cert" = "Немає сертифікатів";
+"sign_center_empty_profile" = "Немає профілів підготовки";
+"sign_center_entitlements" = "%d дозволів";
+"sign_center_export_cert" = "Експортувати .p12";
+"sign_center_export_profile" = "Експортувати .mobileprovision";
+"sign_center_filter_all" = "Усі";
+"sign_center_filter_expired" = "Термін сплив";
+"sign_center_filter_expiring" = "Незабаром спливуть";
+"sign_center_filter_unpaired" = "Неспарені";
+"sign_center_filter_valid" = "Чинні";
+"sign_center_missing_cert" = "Немає відповідного сертифіката";
+"sign_center_missing_profile" = "Немає відповідного профілю";
+"sign_center_never_used" = "Ніколи не використовувався";
+"sign_center_profile_count" = "%d профілів";
+"sign_center_refresh" = "Перезавантажити";
+"sign_center_sign_count" = "%d підписів";
+"sign_center_sort_expiry" = "Закінчення терміну";
+"sign_center_sort_name" = "Ім'я";
+"sign_center_sort_recent" = "Нещодавно додані";
+"sign_center_sort_usage" = "Використання";
+"sign_center_title" = "Центр сертифікатів";
 
 "update_asset_unavailable" = "Не вдалося отримати адресу завантаження. Перевірте мережу або VPN і повторіть спробу.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Пауза";
+"widget_resume" = "Продовжити";
+"widget_retry" = "Повторити";
+"sign_wizard_certificate" = "Змінити сертифікат";
+"sign_cert_in_advanced" = "Виберіть сертифікат у додаткових налаштуваннях";

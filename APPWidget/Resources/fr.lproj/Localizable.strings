@@ -2,6 +2,8 @@
 "tab_sign" = "Signer";
 "tab_decrypt" = "Déchiffrer";
 "tab_search" = "Rechercher";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "Réglages";
 "storage" = "Stockage";
 "widget_quick_launch_name" = "Lancement rapide";
 "widget_quick_launch_desc" = "Accédez directement aux téléchargements, à la signature, au déchiffrement et à la recherche";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "Disponible";
 "widget_storage_used" = "Utilisé %d%%";
 "widget_entries_unit" = "éléments";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "Pause";
+"widget_resume" = "Reprendre";
+"widget_retry" = "Réessayer";

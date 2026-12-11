@@ -74,7 +74,7 @@ struct APPWidgetLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 8) {
                         if isPlayer {
-                            Artwork(size: 34, paused: state.status == "paused")
+                            Artwork(size: 34, paused: state.status == "paused", iconFile: state.iconFile)
                         } else {
                             KindBadge(kind: kind, status: state.status)
                         }
@@ -146,7 +146,7 @@ struct APPWidgetLiveActivity: Widget {
 
             } compactLeading: {
                 if isPlayer {
-                    Artwork(size: 18, paused: state.status == "paused")
+                    Artwork(size: 18, paused: state.status == "paused", iconFile: state.iconFile)
                 } else {
                     HStack(spacing: 4) {
                         KindBadge(kind: kind, status: state.status)
@@ -186,8 +186,6 @@ struct APPWidgetLiveActivity: Widget {
         }
     }
 
-    /// System-native progress: `ProgressView(timerInterval:)` glides on its own
-    /// between updates; falls back to the static value-driven bar otherwise.
     @ViewBuilder
     private func systemProgressBar(state: IslandAttributes.ContentState, tint: Color) -> some SwiftUI.View {
         if let start = state.progressBarStart, let end = state.progressBarEnd,
@@ -267,23 +265,44 @@ private struct AppPresenceLockCard: View {
 private struct Artwork: View {
     var size: CGFloat
     var paused: Bool
+    var iconFile: String? = nil
+
+    private var icon: UIImage? {
+        Self.loadIcon(named: iconFile)
+    }
+
+    static func loadIcon(named file: String?) -> UIImage? {
+        guard let file, !file.isEmpty,
+              let root = FileManager.default.containerURL(
+                  forSecurityApplicationGroupIdentifier: "group.b26d9af3ffccda33.1"
+              ) else { return nil }
+        return UIImage(contentsOfFile: root.appendingPathComponent("island-icons/\(file)").path)
+    }
 
     var body: some View {
-        Image("AppIconBadge")
-            .resizable()
-            .scaledToFill()
-            .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
-            .overlay(alignment: .bottomTrailing) {
-                if paused, size >= 24 {
-                    Image(systemName: "pause.fill")
-                        .font(.system(size: size * 0.24, weight: .bold))
-                        .foregroundStyle(.white)
-                        .padding(size * 0.08)
-                        .background(Circle().fill(Color.orange))
-                        .offset(x: size * 0.08, y: size * 0.08)
-                }
+        Group {
+            if let icon {
+                Image(uiImage: icon)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image("AppIconBadge")
+                    .resizable()
+                    .scaledToFill()
             }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
+        .overlay(alignment: .bottomTrailing) {
+            if paused, size >= 24 {
+                Image(systemName: "pause.fill")
+                    .font(.system(size: size * 0.24, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(size * 0.08)
+                    .background(Circle().fill(Color.orange))
+                    .offset(x: size * 0.08, y: size * 0.08)
+            }
+        }
     }
 }
 
@@ -317,7 +336,7 @@ private struct PlayerCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
-                Artwork(size: 52, paused: state.status == "paused")
+                Artwork(size: 52, paused: state.status == "paused", iconFile: state.iconFile)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(state.title)
                         .font(.headline)

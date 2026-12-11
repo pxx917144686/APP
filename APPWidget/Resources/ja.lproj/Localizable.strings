@@ -2,6 +2,8 @@
 "tab_sign" = "署名";
 "tab_decrypt" = "復号";
 "tab_search" = "検索";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "設定";
 "storage" = "ストレージ";
 "widget_quick_launch_name" = "クイック起動";
 "widget_quick_launch_desc" = "ダウンロード、署名、復号、検索にすぐアクセス";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "空き";
 "widget_storage_used" = "使用 %d%%";
 "widget_entries_unit" = "項目";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "一時停止";
+"widget_resume" = "再開";
+"widget_retry" = "再試行";

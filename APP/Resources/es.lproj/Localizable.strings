@@ -328,8 +328,6 @@
 "versions_unavailable" = "No se pudieron cargar las versiones. Revisa tu conexión.";
 "versions_unavailable_retry" = "No se pudo cargar el historial. Inténtalo de nuevo.";
 "preparing_install_link" = "Preparando el enlace de instalación…";
-"widget_weather" = "Tiempo";
-"weather_sunny" = "Soleado";
 "lang_chinese_traditional" = "Chino tradicional (Taiwán)";
 
 "icon_err_unsupported" = "Este dispositivo no admite iconos alternativos.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "No se pudo crear el directorio de trabajo del descifrado. Comprueba que el contenedor del App Group permita escritura";
 "dc_pending_hint" = "Escaneado: cifrado. Toca «Descifrar» para comenzar.";
 "dc_done_detail" = "%d binarios descifrados, %d con errores";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Esta app no tiene el entitlement App Group, por lo que el descifrado no está disponible. Fírmala incluyendo application-groups.";
 "dc_err_not_decryptable" = "No se puede descifrar: el binario principal no pasó FairPlay.";
 "dc_done_plain" = "El paquete no estaba cifrado; se copió a «Descifrar»";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Solo se listan los permisos declarados por la app original pero no concedidos por el perfil actual; los permisos adicionales del perfil no se listan.";
 "sign_audit_engine_note" = "Cuando se importa un perfil coincidente, la extensión se firma de forma independiente con ese perfil y sus entitlements; los destinos no coincidentes siguen usando el perfil principal y pueden no instalarse.";
 "sign_audit_warning" = "La auditoría de aprovisionamiento encontró %d brechas; la instalación o el comportamiento en tiempo de ejecución pueden fallar.";
-"sign_history_title" = "Historial de firmas";
+"sign_history_title" = "Registros de firma";
 "sign_history_empty" = "Aún no hay apps firmadas";
 "sign_history_empty_hint" = "Las IPA firmadas se guardan aquí automáticamente después de una firma exitosa.";
 "sign_history_open" = "Abrir la biblioteca";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Ejecutándose en segundo plano";
 "island_app_tap_to_open" = "Toca la Dynamic Island para volver";
 
+"island_status_downloading" = "Descargando";
+"island_status_paused" = "En pausa";
+"island_status_waiting" = "En espera";
+
 "widget_quick_launch_name" = "Inicio rápido";
 "widget_quick_launch_desc" = "Entra directamente en descargas, firma, descifrado y búsqueda";
 "widget_storage_desc" = "Espacio libre y uso de este dispositivo";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS no expone el UDID del dispositivo a las apps. Elígelo del perfil o pégalo manualmente.";
 
 "sign_device_invalid" = "Formato de UDID no válido. Usa 8 + 16 dígitos hexadecimales, p. ej. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Configurar";
+"sign_step_history" = "Historial";
+"sign_step_prepare" = "Preparar";
+"sign_step_sign" = "Firmar";
+
+"sign_preset_applied" = "Preajuste aplicado: %@";
+"sign_preset_button" = "Preajustes";
+"sign_preset_current" = "Configuración actual";
+"sign_preset_empty" = "Aún no hay preajustes";
+"sign_preset_name" = "Nombre del preajuste";
+"sign_preset_save" = "Guardar como preajuste";
+"sign_preset_saved" = "Preajustes guardados";
+"sign_preset_saved_toast" = "Preajuste guardado";
+"sign_preset_title" = "Preajustes de firma";
+
+"sign_cert_detail_cert_match" = "Coincidencia de certificado";
+"sign_cert_detail_country" = "País o región";
+"sign_cert_detail_current_device" = "Este dispositivo";
+"sign_cert_detail_devices_list" = "UDID de dispositivos (%d)";
+"sign_cert_detail_match_no" = "El certificado no está en el perfil";
+"sign_cert_detail_match_yes" = "El perfil incluye este certificado";
+"sign_cert_detail_org" = "Organización";
+"sign_cert_detail_org_unit" = "Unidad organizativa";
+"sign_cert_detail_profile_created" = "Creado";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Desarrollo";
+"sign_cert_detail_profile_type_unknown" = "Desconocido";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "ID de usuario";
+
+"sign_center_cert_count" = "%d certificados";
+"sign_center_copy_appid" = "Copiar App ID";
+"sign_center_copy_bundle" = "Copiar patrón de Bundle";
+"sign_center_copy_team" = "Copiar Team ID";
+"sign_center_current" = "Actual";
+"sign_center_delete_cert" = "Eliminar certificado";
+"sign_center_delete_profile" = "Eliminar perfil";
+"sign_center_devices" = "%d dispositivos";
+"sign_center_empty_cert" = "Sin certificados";
+"sign_center_empty_profile" = "Sin perfiles de aprovisionamiento";
+"sign_center_entitlements" = "%d permisos";
+"sign_center_export_cert" = "Exportar .p12";
+"sign_center_export_profile" = "Exportar .mobileprovision";
+"sign_center_filter_all" = "Todo";
+"sign_center_filter_expired" = "Expirados";
+"sign_center_filter_expiring" = "Por caducar";
+"sign_center_filter_unpaired" = "Sin emparejar";
+"sign_center_filter_valid" = "Válidos";
+"sign_center_missing_cert" = "Ningún certificado coincidente";
+"sign_center_missing_profile" = "Ningún perfil coincidente";
+"sign_center_never_used" = "Nunca usado";
+"sign_center_profile_count" = "%d perfiles";
+"sign_center_refresh" = "Recargar";
+"sign_center_sign_count" = "%d firmas";
+"sign_center_sort_expiry" = "Caducidad";
+"sign_center_sort_name" = "Nombre";
+"sign_center_sort_recent" = "Añadidos recientemente";
+"sign_center_sort_usage" = "Uso";
+"sign_center_title" = "Centro de certificados";
 
 "update_asset_unavailable" = "No se pudo obtener la URL de descarga. Comprueba la red o la VPN e inténtalo de nuevo.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Pausar";
+"widget_resume" = "Reanudar";
+"widget_retry" = "Reintentar";
+"sign_wizard_certificate" = "Cambiar certificado";
+"sign_cert_in_advanced" = "Elige el certificado en Ajustes avanzados";

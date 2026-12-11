@@ -8,6 +8,7 @@ final class TaskBag {
     }
 
     private var entries: [String: Entry] = [:]
+    private var resourceBags: [String: CompositeDisposable] = [:]
 
     @discardableResult
     func replace(key: String, operation: @escaping @MainActor (UUID) async -> Void) -> UUID {
@@ -21,6 +22,15 @@ final class TaskBag {
         return token
     }
 
+    func resources(for key: String) -> CompositeDisposable {
+        if let bag = resourceBags[key] {
+            return bag
+        }
+        let bag = CompositeDisposable()
+        resourceBags[key] = bag
+        return bag
+    }
+
     func token(for key: String) -> UUID? {
         entries[key]?.token
     }
@@ -31,22 +41,31 @@ final class TaskBag {
 
     func cancel(key: String) {
         entries[key]?.task.cancel()
+        resourceBags.removeValue(forKey: key)?.dispose()
     }
 
     func cancelAll() {
         for entry in entries.values {
             entry.task.cancel()
         }
+        for bag in resourceBags.values {
+            bag.dispose()
+        }
+        resourceBags.removeAll()
     }
 
     private func complete(key: String, token: UUID) {
         guard entries[key]?.token == token else { return }
         entries.removeValue(forKey: key)
+        resourceBags.removeValue(forKey: key)?.dispose()
     }
 
     deinit {
         for entry in entries.values {
             entry.task.cancel()
+        }
+        for bag in resourceBags.values {
+            bag.dispose()
         }
     }
 }

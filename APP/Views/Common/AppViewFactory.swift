@@ -11,6 +11,8 @@ struct SigningHistoryRowOptions {
     var onToggleSelection: () -> Void
     var onToggleHidden: () -> Void
     var onDelete: () -> Void
+    var onInstall: () -> Void = {}
+    var onShare: () -> Void = {}
 }
 
 struct AppViewFactory {

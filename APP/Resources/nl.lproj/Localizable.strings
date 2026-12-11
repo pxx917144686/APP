@@ -328,8 +328,6 @@
 "versions_unavailable" = "Kan versies niet laden. Controleer je verbinding.";
 "versions_unavailable_retry" = "Kan versiegeschiedenis niet laden. Probeer opnieuw.";
 "preparing_install_link" = "Installatielink voorbereiden…";
-"widget_weather" = "Weer";
-"weather_sunny" = "Zonnig";
 "lang_chinese_traditional" = "Chinees (traditioneel, Taiwan)";
 
 "icon_err_unsupported" = "Dit apparaat ondersteunt geen alternatieve pictogrammen.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "De werkmap voor ontsleuteling kon niet worden aangemaakt. Controleer of de container van de App Group beschrijfbaar is";
 "dc_pending_hint" = "Gescand: versleuteld. Tik op Ontsleutelen om te starten.";
 "dc_done_detail" = "%d binaries ontsleuteld, %d mislukt";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "Deze app heeft geen App Group-entitlement, dus ontsleutelen is niet beschikbaar. Onderteken de app met application-groups inbegrepen.";
 "dc_err_not_decryptable" = "Kan niet ontsleutelen: de hoofdbinary heeft FairPlay niet doorstaan.";
 "dc_done_plain" = "Pakket was niet versleuteld; gekopieerd naar Ontsleuteld";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "Er worden alleen machtigingen vermeld die door de oorspronkelijke app zijn gedeclareerd maar niet door het huidige profiel worden verleend; extra machtigingen uit het profiel worden niet vermeld.";
 "sign_audit_engine_note" = "Wanneer een overeenkomend profiel wordt geïmporteerd, wordt de extensie onafhankelijk ondertekend met dat profiel en die entitlements; doelen zonder overeenkomst gebruiken nog steeds het hoofdprofiel en kunnen mogelijk niet worden geïnstalleerd.";
 "sign_audit_warning" = "De provisioning-audit vond %d gaten; installatie of gedrag tijdens gebruik kan mislukken.";
-"sign_history_title" = "Ondertekeningsgeschiedenis";
+"sign_history_title" = "Ondertekeningsrecords";
 "sign_history_empty" = "Nog geen ondertekende apps";
 "sign_history_empty_hint" = "Ondertekende IPA’s worden hier automatisch opgeslagen na een geslaagde ondertekening.";
 "sign_history_open" = "Bibliotheek openen";
@@ -1239,6 +1238,10 @@
 "island_app_phase" = "Actief op achtergrond";
 "island_app_tap_to_open" = "Tik op de Dynamic Island om terug te keren";
 
+"island_status_downloading" = "Downloaden";
+"island_status_paused" = "Gepauzeerd";
+"island_status_waiting" = "Wachten";
+
 "widget_quick_launch_name" = "Snelstart";
 "widget_quick_launch_desc" = "Ga meteen naar downloads, ondertekenen, ontsleutelen en zoeken";
 "widget_storage_desc" = "Vrije ruimte en gebruik op dit apparaat";
@@ -1295,6 +1298,67 @@
 "sign_device_manual_hint" = "iOS geeft de apparaat-UDID niet aan apps. Kies hem uit het profiel of plak hem handmatig.";
 
 "sign_device_invalid" = "Ongeldig UDID-formaat. Gebruik 8 + 16 hexadecimale tekens, bijv. 00008110-001A2B3C4D5E6F70.";
+
+"sign_step_configure" = "Instellen";
+"sign_step_history" = "Geschiedenis";
+"sign_step_prepare" = "Voorbereiden";
+"sign_step_sign" = "Ondertekenen";
+
+"sign_preset_applied" = "Voorinstelling toegepast: %@";
+"sign_preset_button" = "Voorinstellingen";
+"sign_preset_current" = "Huidige configuratie";
+"sign_preset_empty" = "Nog geen voorinstellingen";
+"sign_preset_name" = "Naam van voorinstelling";
+"sign_preset_save" = "Bewaren als voorinstelling";
+"sign_preset_saved" = "Opgeslagen voorinstellingen";
+"sign_preset_saved_toast" = "Voorinstelling opgeslagen";
+"sign_preset_title" = "Ondertekeningsvoorinstellingen";
+
+"sign_cert_detail_cert_match" = "Certificaatmatch";
+"sign_cert_detail_country" = "Land of regio";
+"sign_cert_detail_current_device" = "Dit apparaat";
+"sign_cert_detail_devices_list" = "Apparaat-UDID's (%d)";
+"sign_cert_detail_match_no" = "Certificaat niet in profiel";
+"sign_cert_detail_match_yes" = "Profiel bevat dit certificaat";
+"sign_cert_detail_org" = "Organisatie";
+"sign_cert_detail_org_unit" = "Organisatie-eenheid";
+"sign_cert_detail_profile_created" = "Aangemaakt";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_development" = "Ontwikkeling";
+"sign_cert_detail_profile_type_unknown" = "Onbekend";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_user_id" = "Gebruikers-ID";
+
+"sign_center_cert_count" = "%d certificaten";
+"sign_center_copy_appid" = "App ID kopiëren";
+"sign_center_copy_bundle" = "Bundle-patroon kopiëren";
+"sign_center_copy_team" = "Team ID kopiëren";
+"sign_center_current" = "Huidig";
+"sign_center_delete_cert" = "Certificaat verwijderen";
+"sign_center_delete_profile" = "Profiel verwijderen";
+"sign_center_devices" = "%d apparaten";
+"sign_center_empty_cert" = "Geen certificaten";
+"sign_center_empty_profile" = "Geen provisioningprofielen";
+"sign_center_entitlements" = "%d rechten";
+"sign_center_export_cert" = ".p12 exporteren";
+"sign_center_export_profile" = ".mobileprovision exporteren";
+"sign_center_filter_all" = "Alle";
+"sign_center_filter_expired" = "Verlopen";
+"sign_center_filter_expiring" = "Verloopt binnenkort";
+"sign_center_filter_unpaired" = "Niet gekoppeld";
+"sign_center_filter_valid" = "Geldig";
+"sign_center_missing_cert" = "Geen overeenkomstig certificaat";
+"sign_center_missing_profile" = "Geen overeenkomstig profiel";
+"sign_center_never_used" = "Nooit gebruikt";
+"sign_center_profile_count" = "%d profielen";
+"sign_center_refresh" = "Opnieuw laden";
+"sign_center_sign_count" = "%d ondertekeningen";
+"sign_center_sort_expiry" = "Vervaldatum";
+"sign_center_sort_name" = "Naam";
+"sign_center_sort_recent" = "Recent toegevoegd";
+"sign_center_sort_usage" = "Gebruik";
+"sign_center_title" = "Certificaatcentrum";
 
 "update_asset_unavailable" = "Kan de download-URL niet ophalen. Controleer het netwerk of de VPN en probeer opnieuw.";
 
@@ -1461,3 +1525,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "Pauzeren";
+"widget_resume" = "Hervatten";
+"widget_retry" = "Opnieuw proberen";
+"sign_wizard_certificate" = "Certificaat wijzigen";
+"sign_cert_in_advanced" = "Kies het certificaat in Geavanceerde instellingen";

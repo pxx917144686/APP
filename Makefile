@@ -8,7 +8,8 @@ all: ipa
 
 ipa:
 	@python3 tools/check_package_refs.py
-	@/bin/zsh -o pipefail -c 'xcodebuild -project APP.xcodeproj -scheme APP -configuration Release -sdk iphoneos -derivedDataPath build $(RESOLVE_FLAGS) CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS="\$$(inherited) -disable-sandbox" 2>&1 | tee /tmp/app_build.log'
+	@/bin/zsh -o pipefail -c 'xcodebuild -quiet -project APP.xcodeproj -scheme APP -configuration Release -sdk iphoneos -destination "generic/platform=iOS" -derivedDataPath build $(RESOLVE_FLAGS) CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS="\$$(inherited) -disable-sandbox" 2>&1 | tee /tmp/app_build.log'
+	@echo "BUILD SUCCEEDED"
 	mkdir -p build/Payload
 	rsync -a --delete build/Build/Products/Release-iphoneos/APP.app/ build/Payload/APP.app/
 	cd build && rm -f APP.ipa.tmp && zip -qry APP.ipa.tmp Payload && mv APP.ipa.tmp APP.ipa
@@ -33,9 +34,12 @@ orderfile-collect:
 orderfile-gen:
 	@tools/orderfile/collect.sh gen
 
+macho-verify:
+	@tools/macho-harness/run.sh
+
 clean:
-	xcodebuild -project APP.xcodeproj -scheme APP -configuration Release -sdk iphoneos -derivedDataPath build $(RESOLVE_FLAGS) CODE_SIGNING_ALLOWED=NO clean
+	xcodebuild -quiet -project APP.xcodeproj -scheme APP -configuration Release -sdk iphoneos -destination "generic/platform=iOS" -derivedDataPath build $(RESOLVE_FLAGS) CODE_SIGNING_ALLOWED=NO clean
 	rm -f APP.ipa
 
-.PHONY: all ipa l10n l10n-widget order order-verify orderfile-collect orderfile-gen clean
+.PHONY: all ipa l10n l10n-widget order order-verify orderfile-collect orderfile-gen macho-verify clean
 

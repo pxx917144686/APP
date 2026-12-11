@@ -20,22 +20,6 @@ struct AppStoreButtonStyle: ButtonStyle {
     }
 }
 
-struct AppStoreOrangeButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.app(size: 13, weight: .semibold))
-            .foregroundColor(.orange)
-            .lineLimit(1)
-            .frame(width: 78, height: 32)
-            .background(
-                Capsule()
-                    .fill(Color.orange.opacity(0.12))
-            )
-            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-            .animation(.easeInOut(duration: 0.15), value: configuration.isPressed)
-    }
-}
-
 struct AppStoreProgressButtonStyle: View {
     @EnvironmentObject var themeManager: ThemeManager
     var width: CGFloat = 78

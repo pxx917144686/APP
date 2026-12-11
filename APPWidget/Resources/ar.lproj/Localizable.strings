@@ -2,6 +2,8 @@
 "tab_sign" = "توقيع";
 "tab_decrypt" = "فك التشفير";
 "tab_search" = "بحث";
+"tab_testflight" = "TestFlight";
+"tab_settings" = "الإعدادات";
 "storage" = "التخزين";
 "widget_quick_launch_name" = "تشغيل سريع";
 "widget_quick_launch_desc" = "انتقل مباشرة إلى التنزيلات والتوقيع وفك التشفير والبحث";
@@ -9,3 +11,9 @@
 "widget_storage_available" = "متاح";
 "widget_storage_used" = "مستخدم %d%%";
 "widget_entries_unit" = "عناصر";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+"widget_pause" = "إيقاف مؤقت";
+"widget_resume" = "استئناف";
+"widget_retry" = "إعادة المحاولة";

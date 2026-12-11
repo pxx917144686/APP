@@ -328,8 +328,6 @@
 "versions_unavailable" = "تعذّر تحميل الإصدارات. تحقّق من اتصالك.";
 "versions_unavailable_retry" = "تعذّر تحميل سجل الإصدارات. يُرجى المحاولة مجددًا.";
 "preparing_install_link" = "جارٍ تحضير رابط التثبيت…";
-"widget_weather" = "الطقس";
-"weather_sunny" = "مشمس";
 "lang_chinese_traditional" = "الصينية (التقليدية، تايوان)";
 
 "icon_err_unsupported" = "هذا الجهاز لا يدعم الأيقونات البديلة.";
@@ -521,6 +519,7 @@
 "dc_err_workdir" = "تعذّر إنشاء دليل العمل المخصص لفك التشفير. تحقق من أن حاوية App Group قابلة للكتابة";
 "dc_pending_hint" = "نتيجة الفحص: مشفر. انقر على فك التشفير للبدء.";
 "dc_done_detail" = "تم فك تشفير %d من الملفات الثنائية، وفشل %d";
+"dc_reused" = "%d reused";
 "dc_err_no_appgroup" = "لا يحتوي هذا التطبيق على صلاحية App Group، لذا فك التشفير غير متاح. وقّعه بتضمين application-groups.";
 "dc_err_not_decryptable" = "لا يمكن فك التشفير: الملف الثنائي الرئيسي لم يجتز FairPlay.";
 "dc_done_plain" = "الحزمة غير مشفرة؛ تم نسخها إلى فك التشفير";
@@ -954,7 +953,7 @@
 "sign_audit_note" = "تُدرج فقط الصلاحيات المعلنة في التطبيق الأصلي وغير الممنوحة من الملف الحالي؛ الصلاحيات الإضافية في الملف لا تُدرج.";
 "sign_audit_engine_note" = "عند استيراد ملف توفير مطابق، يُوقَّع الامتداد بشكل مستقل بذلك الملف وصلاحياته؛ الأهداف غير المطابقة لا تزال تستخدم الملف الرئيسي وقد يفشل تثبيتها.";
 "sign_audit_warning" = "عثر تدقيق التوفير على %d فجوات؛ قد يفشل التثبيت أو سلوك التشغيل.";
-"sign_history_title" = "سجل التوقيع";
+"sign_history_title" = "سجلات التوقيع";
 "sign_history_empty" = "لا توجد تطبيقات موقعة بعد";
 "sign_history_empty_hint" = "تُحفظ ملفات IPA الموقعة هنا تلقائيًا بعد عملية توقيع ناجحة.";
 "sign_history_open" = "فتح المكتبة";
@@ -1238,6 +1237,9 @@
 "live_island_app" = "التطبيق في الخلفية";
 "island_app_phase" = "يعمل في الخلفية";
 "island_app_tap_to_open" = "انقر على Dynamic Island للعودة";
+"island_status_downloading" = "جارٍ التنزيل";
+"island_status_paused" = "متوقف مؤقتًا";
+"island_status_waiting" = "في الانتظار";
 
 "widget_quick_launch_name" = "تشغيل سريع";
 "widget_quick_launch_desc" = "انتقل مباشرة إلى التنزيلات والتوقيع وفك التشفير والبحث";
@@ -1295,6 +1297,67 @@
 "sign_device_manual_hint" = "لا يكشف iOS عن UDID الجهاز للتطبيقات. اختره من الملف أو الصقه يدويًا.";
 
 "sign_device_invalid" = "تنسيق UDID غير صالح. استخدم 8 + 16 خانة سداسية عشرية، مثال 00008110-001A2B3C4D5E6F70.";
+
+"sign_center_title" = "مركز الشهادات";
+"sign_center_current" = "الحالي";
+"sign_center_refresh" = "إعادة التحميل";
+"sign_center_filter_all" = "الكل";
+"sign_center_filter_valid" = "سارية";
+"sign_center_filter_expiring" = "قاربت الانتهاء";
+"sign_center_filter_expired" = "منتهية الصلاحية";
+"sign_center_filter_unpaired" = "غير مقترنة";
+"sign_center_sort_name" = "الاسم";
+"sign_center_sort_expiry" = "تاريخ الانتهاء";
+"sign_center_sort_recent" = "أُضيفت حديثًا";
+"sign_center_sort_usage" = "عدد الاستخدام";
+"sign_center_cert_count" = "%d شهادة";
+"sign_center_profile_count" = "%d ملف توفير";
+"sign_center_devices" = "%d جهازًا";
+"sign_center_entitlements" = "%d استحقاقًا";
+"sign_center_sign_count" = "توقيع %d مرة";
+"sign_center_empty_cert" = "لا توجد شهادات";
+"sign_center_empty_profile" = "لا توجد ملفات توفير";
+"sign_center_missing_cert" = "لا توجد شهادة مطابقة";
+"sign_center_missing_profile" = "لا يوجد ملف توفير مطابق";
+"sign_center_never_used" = "لم تُستخدم بعد";
+"sign_center_copy_appid" = "نسخ App ID";
+"sign_center_copy_bundle" = "نسخ نمط Bundle";
+"sign_center_copy_team" = "نسخ Team ID";
+"sign_center_delete_cert" = "حذف الشهادة";
+"sign_center_delete_profile" = "حذف الملف";
+"sign_center_export_cert" = "تصدير ‎.p12";
+"sign_center_export_profile" = "تصدير ‎.mobileprovision";
+
+"sign_cert_detail_country" = "البلد أو المنطقة";
+"sign_cert_detail_org" = "المؤسسة";
+"sign_cert_detail_org_unit" = "الوحدة التنظيمية";
+"sign_cert_detail_user_id" = "معرف المستخدم";
+"sign_cert_detail_profile_uuid" = "UUID";
+"sign_cert_detail_profile_created" = "تاريخ الإنشاء";
+"sign_cert_detail_profile_type_development" = "تطوير";
+"sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
+"sign_cert_detail_profile_type_appstore" = "App Store";
+"sign_cert_detail_profile_type_unknown" = "غير معروف";
+"sign_cert_detail_devices_list" = "معرفات UDID للأجهزة (%d)";
+"sign_cert_detail_current_device" = "هذا الجهاز";
+"sign_cert_detail_cert_match" = "مطابقة الشهادة";
+"sign_cert_detail_match_yes" = "ملف التوفير يتضمن هذه الشهادة";
+"sign_cert_detail_match_no" = "الشهادة غير موجودة في ملف التوفير";
+
+"sign_preset_button" = "الإعدادات المسبقة";
+"sign_preset_title" = "إعدادات التوقيع المسبقة";
+"sign_preset_current" = "الإعداد الحالي";
+"sign_preset_name" = "اسم الإعداد المسبق";
+"sign_preset_save" = "حفظ كإعداد مسبق";
+"sign_preset_saved" = "الإعدادات المسبقة المحفوظة";
+"sign_preset_empty" = "لا توجد إعدادات مسبقة بعد";
+"sign_preset_saved_toast" = "تم حفظ الإعداد المسبق";
+"sign_preset_applied" = "تم تطبيق الإعداد المسبق: %@";
+
+"sign_step_prepare" = "التحضير";
+"sign_step_configure" = "الإعداد";
+"sign_step_sign" = "التوقيع";
+"sign_step_history" = "السجل";
 
 "update_asset_unavailable" = "تعذّر الحصول على رابط التنزيل. تحقق من الشبكة أو VPN وحاول مرة أخرى.";
 
@@ -1461,3 +1524,13 @@
 "dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
 
 
+"island_collected" = "Collected in Dynamic Island";
+"widget_activity_stale" = "Waiting for update";
+"widget_open" = "Open";
+"widget_cancel" = "Cancel";
+
+"widget_pause" = "إيقاف مؤقت";
+"widget_resume" = "استئناف";
+"widget_retry" = "إعادة المحاولة";
+"sign_wizard_certificate" = "تغيير الشهادة";
+"sign_cert_in_advanced" = "اختر الشهادة في الإعدادات المتقدمة";
