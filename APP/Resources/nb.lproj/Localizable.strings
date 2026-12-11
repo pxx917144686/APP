@@ -761,6 +761,7 @@
 "sign_select_profile" = "Bytt profil";
 "sign_delete_cert" = "Slett sertifikat";
 "sign_delete_profile" = "Slett profil";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Kan ikke signere ennå";
 "sign_preflight_cert" = "Sertifikat";
 "sign_preflight_password" = "Sertifikatpassord";

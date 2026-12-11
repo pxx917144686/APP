@@ -1,3 +1,4 @@
+import Observation
 import SwiftUI
 import UIKit
 import QuartzCore
@@ -222,17 +223,18 @@ struct FlowLayout: Layout {
     }
 }
 
-final class ScrollVelocityTracker: ObservableObject {
-    private var lastOffset: CGFloat = 0
-    private var lastTime: CFTimeInterval = CACurrentMediaTime()
-    private var lastFlip: CFTimeInterval = 0
-    private var lastSettle: CFTimeInterval = 0
-    private var sessionStart: CFTimeInterval = 0
-    private var fastStreak = 0
-    private var slowStreak = 0
-    @Published private(set) var isFast = false
+@Observable
+final class ScrollVelocityTracker {
+    @ObservationIgnored private var lastOffset: CGFloat = 0
+    @ObservationIgnored private var lastTime: CFTimeInterval = CACurrentMediaTime()
+    @ObservationIgnored private var lastFlip: CFTimeInterval = 0
+    @ObservationIgnored private var lastSettle: CFTimeInterval = 0
+    @ObservationIgnored private var sessionStart: CFTimeInterval = 0
+    @ObservationIgnored private var fastStreak = 0
+    @ObservationIgnored private var slowStreak = 0
+    private(set) var isFast = false
 
-    private lazy var settleTimer: DispatchSourceTimer = {
+    @ObservationIgnored private lazy var settleTimer: DispatchSourceTimer = {
         let timer = DispatchSource.makeTimerSource(queue: .main)
         timer.schedule(deadline: .distantFuture)
         timer.setEventHandler { [weak self] in
@@ -245,7 +247,15 @@ final class ScrollVelocityTracker: ObservableObject {
         return timer
     }()
 
-    func update(offset: CGFloat, threshold: CGFloat = 1000) {
+    func update(offset: CGFloat, threshold: CGFloat = 600) {
+        
+        if offset < -1 {
+            fastStreak = 0
+            slowStreak = 0
+            lastOffset = offset
+            lastTime = CACurrentMediaTime()
+            return
+        }
         let now = CACurrentMediaTime()
         let timeDiff = now - lastTime
         guard timeDiff > 0.016 else { return }
@@ -270,10 +280,10 @@ final class ScrollVelocityTracker: ObservableObject {
         }
 
         if now - lastFlip > 0.2, now - sessionStart > 0.12 {
-            if !isFast, fastStreak >= 4 {
+            if !isFast, fastStreak >= 2 {
                 lastFlip = now
                 isFast = true
-            } else if isFast, slowStreak >= 5 {
+            } else if isFast, slowStreak >= 3 {
                 lastFlip = now
                 isFast = false
             }
@@ -322,7 +332,7 @@ struct SearchView: SwiftUI.View {
     private let searchSuggestionsCache = LRUCache<String, [String]>(capacity: 50)
     @StateObject var vm = AppStore.this
     @State private var animateLogo = false
-    @StateObject private var scrollTracker = ScrollVelocityTracker()
+    @State private var scrollTracker = ScrollVelocityTracker()
 
     @State var showVersionPicker = false
     @State var selectedApp: iTunesSearchResult?
@@ -352,6 +362,7 @@ struct SearchView: SwiftUI.View {
                     .scrollDismissesKeyboard(.immediately)
                     .scrollBounceBehavior(.basedOnSize)
                     .coordinateSpace(name: "scroll")
+                    .glassScrollEdge()
                     .refreshable {
                         if !searchKey.isEmpty {
                             await performSearch(announce: false)
@@ -549,10 +560,7 @@ struct SearchView: SwiftUI.View {
                     .foregroundColor(themeManager.accentColor)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 8)
-                    .background(
-                        Capsule()
-                            .fill(themeManager.accentColor.opacity(0.1))
-                    )
+                    .liquidGlassCapsule()
                 }
 
                 Button(action: {
@@ -566,7 +574,7 @@ struct SearchView: SwiftUI.View {
                         .lineLimit(1)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
-                        .background(Capsule().fill(themeManager.accentColor.opacity(0.1)))
+                        .liquidGlassCapsule()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("legacy_apps_delisted".localized)
@@ -586,7 +594,7 @@ struct SearchView: SwiftUI.View {
                     .fixedSize(horizontal: true, vertical: false)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 8)
-                    .background(Capsule().fill(themeManager.accentColor.opacity(0.1)))
+                    .liquidGlassCapsule()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("tab_purchased".localized)
@@ -1032,7 +1040,7 @@ struct SearchView: SwiftUI.View {
                             .foregroundColor(themeManager.textSecondary)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
-                            .background(Capsule().fill(themeManager.fillSecondary))
+                            .liquidGlassCapsule()
 
                         Spacer()
 
@@ -1090,7 +1098,7 @@ struct SearchView: SwiftUI.View {
                                 }
                                 .buttonStyle(.plain)
                             }
-                            .background(Capsule().fill(themeManager.fillTertiary))
+                            .liquidGlassCapsule()
                             .islandGenieAnchor("search-history-\(history)", cornerRadius: 15)
                         }
                     }
@@ -1135,7 +1143,7 @@ struct SearchView: SwiftUI.View {
                                 .padding(.vertical, 8)
                             }
                             .buttonStyle(.plain)
-                            .background(Capsule().fill(themeManager.fillTertiary))
+                            .liquidGlassCapsule()
                         }
                     }
                     .padding(.horizontal, 24)
@@ -1739,12 +1747,9 @@ struct SearchView: SwiftUI.View {
 
     var versionPickerSheet: some SwiftUI.View {
         ZStack {
-            LinearGradient(
-                colors: [themeManager.backgroundPrimary, themeManager.backgroundSecondary],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            LiquidGlassBackdrop()
+                .environmentObject(themeManager)
+                .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 HStack {
@@ -1826,7 +1831,7 @@ struct SearchView: SwiftUI.View {
                         cornerRadius: AppCorner.r(20)
                     )
                     .frame(width: 100, height: 100)
-                    .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
+                    .liquidGlassSurface(cornerRadius: AppCorner.r(20), clear: true, live: true, interactive: false)
 
                     VStack(spacing: 8) {
                         Text(selectedApp?.trackName ?? "APP")
@@ -2110,10 +2115,7 @@ struct SearchView: SwiftUI.View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(themeManager.surfaceSecondary)
-        )
+        .liquidGlassSurface(cornerRadius: 6, clear: true, live: true)
         .padding(.horizontal, 16)
     }
 

@@ -184,7 +184,7 @@ struct SigningDeviceUDIDSheet: View {
                         .foregroundStyle(themeManager.accentColor)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(themeManager.accentColor.opacity(0.10)))
+                        .liquidGlassActionCapsule()
                 }
                 .buttonStyle(.plain)
 
@@ -196,7 +196,7 @@ struct SigningDeviceUDIDSheet: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(LinearGradient(colors: [themeManager.accentColor.hdrAccent, .cyan], startPoint: .leading, endPoint: .trailing)))
+                        .liquidGlassActionCapsule(tint: themeManager.accentColor.opacity(0.7))
                 }
                 .buttonStyle(.plain)
 
@@ -209,7 +209,7 @@ struct SigningDeviceUDIDSheet: View {
                             .foregroundStyle(themeManager.textSecondary)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 6)
-                            .background(Capsule().fill(themeManager.subtleFill(0.06)))
+                            .liquidGlassActionCapsule()
                     }
                     .buttonStyle(.plain)
                 }

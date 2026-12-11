@@ -159,14 +159,8 @@ class iTunesClient: @unchecked Sendable {
 
     private init() {
         let config = URLSessionConfiguration.default
-        config.connectionProxyDictionary = [
-            "HTTPEnable": 0,
-            "HTTPSEnable": 0,
-            "SOCKSEnable": 0,
-            "HTTPProxy": "",
-            "HTTPSProxy": "",
-            "SOCKSProxy": ""
-        ]
+        
+        
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 60
         config.tlsMinimumSupportedProtocolVersion = .TLSv12

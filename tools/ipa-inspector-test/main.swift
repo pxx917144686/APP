@@ -151,7 +151,7 @@ struct InspectorTest {
         check(first.binaryCount == 0 && first.isScanning, "main: first report has not scanned binaries yet")
 
         check(last.binaryCount == 7, "main: binary count (\(last.binaryCount))")
-        check(last.encryptedCount == 3, "main: encrypted count (\(last.encryptedCount))")
+        check(last.encryptedCount == 2, "main: encrypted count (\(last.encryptedCount))")
         check(last.architectures == ["arm64"], "main: architectures")
         check(last.linkedLibraries == ["/usr/lib/libSystem.B.dylib", "@rpath/Foo.framework/Foo", "/System/Library/Frameworks/WebKit.framework/WebKit"],
               "main: linked libraries")
@@ -160,7 +160,7 @@ struct InspectorTest {
         check(last.totalSize == first.totalSize && last.fileCount == first.fileCount && last.iconPNG == first.iconPNG,
               "main: scanning keeps the first report intact")
         let flags = Dictionary(uniqueKeysWithValues: last.components.map { ($0.path, $0.isEncrypted) })
-        check(flags == ["Main Bundle": true, "Frameworks/Foo.framework": false, "Frameworks/Fat.framework": true,
+        check(flags == ["Main Bundle": true, "Frameworks/Foo.framework": false, "Frameworks/Fat.framework": false,
                         "Frameworks/Legacy.dylib": false, "PlugIns/Share.appex": true],
               "main: encrypted components (\(flags))")
         check(run.reports.count >= 2, "main: progress is reported")

@@ -37,6 +37,8 @@ struct SourceBrowserView: View {
             entriesSection
         }
         .listStyle(.insetGrouped)
+.listRowBackground(Color.clear)
+.glassListBackground()
         .navigationTitle(isRoot ? "source_browser".localized : currentFolderName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

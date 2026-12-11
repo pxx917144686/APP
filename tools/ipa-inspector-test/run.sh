@@ -57,7 +57,7 @@ def fat(slices, far_from=None):
     data = bytearray(layout[-1][0] + len(layout[-1][1]))
     for offset, blob, _, _ in layout:
         data[offset:offset + len(blob)] = blob
-    table = struct.pack(">II", 0xBEBAFECA, len(layout))
+    table = struct.pack(">II", 0xCAFEBABE, len(layout))
     for offset, blob, cputype, cpusubtype in layout:
         table += struct.pack(">IIIII", cputype, cpusubtype, offset, len(blob), 14)
     return table + bytes(data[len(table):])
@@ -180,7 +180,7 @@ swiftc -O -emit-module -emit-library -module-name ZIPFoundation \
 swiftc -O -parse-as-library -I "$MOD" -L "$MOD" -lZIPFoundation -o "$BUILD/inspecttest" \
     "$DIR/main.swift" \
     "$ROOT/APP/Services/Decrypt/IPAInspector.swift" \
-    "$ROOT/APP/Services/Decrypt/MachOPrefix.swift" \
-    "$ROOT/APP/Services/Download/ZipArchive.swift"
+    "$ROOT/APP/Services/Archive/MachOPrefix.swift" \
+    "$ROOT/APP/Services/Archive/ZipArchive.swift"
 
 DYLD_LIBRARY_PATH="$MOD" "$BUILD/inspecttest" "$TMP" "$TMP/expect.json" "$@"

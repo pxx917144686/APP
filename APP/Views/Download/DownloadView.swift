@@ -842,7 +842,7 @@ struct DownloadView: SwiftUI.View {
     @State private var safariURL: URL? = nil
     @State private var showThemeSelector = false
     @State private var showFloatingDecryptMenu = false
-    @StateObject private var scrollTracker = ScrollVelocityTracker()
+    @State private var scrollTracker = ScrollVelocityTracker()
     @State private var decryptedCount = 0
     @State private var activeSheet: DownloadSheet?
     @State private var pendingShare: URL?
@@ -1360,7 +1360,7 @@ struct DownloadView: SwiftUI.View {
 
                                 Button {
                                     if Self.decryptedOutputURLs(for: request).isEmpty {
-                                        IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14)
+                                        IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14, showsIsland: true)
                                         deleteDownload(request)
                                     } else {
                                         requestDelete(request)
@@ -1454,7 +1454,7 @@ struct DownloadView: SwiftUI.View {
 
     private func deleteDownload(_ request: DownloadRequest) {
         SoundEffects.play(.swipe)
-        IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14)
+        IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14, showsIsland: true)
         expandedRequestIDs.remove(request.id)
 
         if case .details(let current)? = activeSheet, current.id == request.id {
@@ -1777,9 +1777,7 @@ struct DownloadCardView: SwiftUI.View {
                             .foregroundStyle(themeManager.accentColor)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 2)
-                            .background(
-                                Capsule().fill(themeManager.accentColor.opacity(0.15))
-                            )
+                            .liquidGlassActionCapsule()
                     }
                     .buttonStyle(.plain)
                 } else {
@@ -1878,16 +1876,13 @@ struct DownloadCardView: SwiftUI.View {
                         .strokeBorder(themeManager.subtleFill(0.08), lineWidth: 0.5)
                 )
             } else {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(themeManager.fillSecondary)
-                    .overlay(
-                        Image(systemName: "app.fill")
-                            .font(.system(size: 20))
-                            .foregroundColor(themeManager.textSecondary)
-                    )
+                Image(systemName: "app.fill")
+                    .font(.system(size: 20))
+                    .foregroundColor(themeManager.textSecondary)
                     .frame(width: 52, height: 52)
             }
         }
+        .liquidGlassSurface(cornerRadius: 14, clear: true, live: true, interactive: false)
     }
 
     private var appInfoView: some SwiftUI.View {
@@ -1955,12 +1950,7 @@ struct DownloadCardView: SwiftUI.View {
             }
             .foregroundColor(.white)
             .frame(width: 88, height: 34)
-            .background(
-                LinearGradient(colors: decryptGradient,
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-            )
-            .clipShape(Capsule())
-            .shadow(color: decryptGradient[1].opacity(0.35), radius: 6, x: 0, y: 3)
+            .liquidGlassActionCapsule(tint: decryptGradient[0].opacity(0.7))
         }
         .buttonStyle(.plain)
         .disabled(DecryptCoordinator.shared.isBusy
@@ -2005,6 +1995,9 @@ struct DownloadCardView: SwiftUI.View {
             decryptMessage = "dc_err_busy".localized
             return
         }
+
+        
+        _ = IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14, showsIsland: true)
 
         withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) {
             isConsoleCollapsed = false
@@ -2130,10 +2123,7 @@ struct DownloadCardView: SwiftUI.View {
                 }
                 .foregroundColor(themeManager.accentColor)
                 .frame(width: 76, height: 32)
-                .background(
-                    Capsule()
-                        .fill(themeManager.accentColor.opacity(0.12))
-                )
+                .liquidGlassActionCapsule()
             }
             .buttonStyle(ScaleButtonStyle())
             .accessibilityLabel("download_pause".localized)
@@ -2151,10 +2141,7 @@ struct DownloadCardView: SwiftUI.View {
                 }
                 .foregroundColor(themeManager.accentColor)
                 .frame(width: 76, height: 32)
-                .background(
-                    Capsule()
-                        .fill(themeManager.accentColor.opacity(0.12))
-                )
+                .liquidGlassActionCapsule()
             }
             .buttonStyle(ScaleButtonStyle())
             .accessibilityLabel("download_resume".localized)
@@ -2175,10 +2162,7 @@ struct DownloadCardView: SwiftUI.View {
                 }
                 .foregroundColor(.orange)
                 .frame(width: 76, height: 32)
-                .background(
-                    Capsule()
-                        .fill(Color.orange.opacity(0.12))
-                )
+                .liquidGlassActionCapsule()
             }
             .buttonStyle(ScaleButtonStyle())
             .accessibilityLabel("retry".localized)
@@ -2206,15 +2190,7 @@ struct DownloadCardView: SwiftUI.View {
                     }
                     .foregroundColor(.white)
                     .frame(width: 84, height: 34)
-                    .background(
-                        LinearGradient(
-                            colors: [themeManager.accentColor, themeManager.accentColor.opacity(0.85)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .clipShape(Capsule())
-                    .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.4), radius: 6, x: 0, y: 3)
+                    .liquidGlassActionCapsule(tint: themeManager.accentColor.opacity(0.7))
                     .opacity(isInstalling ? 0.85 : 1.0)
                 }
                 .buttonStyle(ScaleButtonStyle())

@@ -761,6 +761,7 @@
 "sign_select_profile" = "Profiel wijzigen";
 "sign_delete_cert" = "Certificaat verwijderen";
 "sign_delete_profile" = "Profiel verwijderen";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Kan nog niet ondertekenen";
 "sign_preflight_cert" = "Certificaat";
 "sign_preflight_password" = "Certificaatwachtwoord";

@@ -761,6 +761,7 @@
 "sign_select_profile" = "प्रोफ़ाइल बदलें";
 "sign_delete_cert" = "प्रमाणपत्र हटाएँ";
 "sign_delete_profile" = "प्रोफ़ाइल हटाएँ";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "अभी साइन नहीं हो सकता";
 "sign_preflight_cert" = "प्रमाणपत्र";
 "sign_preflight_password" = "प्रमाणपत्र पासवर्ड";

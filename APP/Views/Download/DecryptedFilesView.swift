@@ -79,6 +79,8 @@ struct DecryptedFilesView: View {
                     }
                 }
             }
+            .listRowBackground(Color.clear)
+            .glassListBackground()
             .navigationTitle("decrypted_files_title".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

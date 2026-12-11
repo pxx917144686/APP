@@ -64,16 +64,18 @@ struct AppSearchResultCardView: View {
                 )
                 .frame(width: 64, height: 64)
             } else {
-                RoundedRectangle(cornerRadius: AppCorner.r(14))
-                    .fill(themeManager.fillTertiary)
-                    .overlay(
-                        Image(systemName: "app.fill")
-                            .font(.system(size: 24))
-                            .foregroundColor(themeManager.textSecondary)
-                    )
+                Image(systemName: "app.fill")
+                    .font(.system(size: 24))
+                    .foregroundColor(themeManager.textSecondary)
                     .frame(width: 64, height: 64)
             }
         }
+        .liquidGlassSurface(
+            cornerRadius: AppCorner.r(16),
+            clear: true,
+            live: true,
+            interactive: false
+        )
     }
 
     private var appInfoView: some View {
@@ -155,7 +157,7 @@ struct AppSearchResultCardView: View {
                                 .font(.system(size: 15, weight: .semibold))
                                 .foregroundStyle(themeManager.accentColor)
                                 .frame(width: 34, height: 32)
-                                .background(Capsule().fill(themeManager.accentColor.opacity(0.1)))
+                                .liquidGlassActionCapsule()
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("testflight_history_builds".localized)
@@ -249,5 +251,17 @@ struct AppSearchResultCardView: View {
 
     private func formatRatingCount(_ count: Int) -> String {
         CompactNumber.string(count)
+    }
+}
+
+
+extension AppSearchResultCardView: Equatable {
+    static func == (lhs: AppSearchResultCardView, rhs: AppSearchResultCardView) -> Bool {
+        lhs.app.trackId == rhs.app.trackId
+            && lhs.isDownloading == rhs.isDownloading
+            && lhs.isOwned == rhs.isOwned
+            && lhs.showLicenseHint == rhs.showLicenseHint
+            && lhs.iconURLOverride == rhs.iconURLOverride
+            && lhs.actionTitle == rhs.actionTitle
     }
 }

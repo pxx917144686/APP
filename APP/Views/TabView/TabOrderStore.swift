@@ -26,6 +26,24 @@ final class TabOrderStore: ObservableObject {
         persist()
     }
 
+    @available(iOS 27.0, *)
+    func apply(_ difference: ReorderDifference<TabEnum.ID, ReorderableSingleCollectionIdentifier>) {
+        var values = order
+        let movingIDs = Set(difference.sources)
+        let moving = values.filter { movingIDs.contains($0.id) }
+        values.removeAll { movingIDs.contains($0.id) }
+        let index: Int
+        switch difference.destination.position {
+        case .before(let id):
+            index = values.firstIndex { $0.id == id } ?? values.endIndex
+        case .end:
+            index = values.endIndex
+        }
+        values.insert(contentsOf: moving, at: index)
+        order = values
+        persist()
+    }
+
     func reset() {
         order = Self.reorderable
         persist()

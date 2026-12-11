@@ -11,10 +11,7 @@ struct AppStoreButtonStyle: ButtonStyle {
             .lineLimit(1)
             .minimumScaleFactor(0.75)
             .frame(width: width, height: 32)
-            .background(
-                Capsule()
-                    .fill(themeManager.accentColor.opacity(0.12))
-            )
+            .liquidGlassActionCapsule()
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
             .animation(.easeInOut(duration: 0.15), value: configuration.isPressed)
     }
@@ -37,10 +34,7 @@ struct AppStoreProgressButtonStyle: View {
                 .lineLimit(1)
         }
         .frame(width: width, height: 32)
-        .background(
-            Capsule()
-                .fill(themeManager.accentColor.opacity(0.12))
-        )
+        .liquidGlassActionCapsule()
     }
 }
 
@@ -58,9 +52,6 @@ struct AppStoreOwnedButtonStyle: View {
         }
         .foregroundColor(themeManager.textSecondary)
         .frame(width: width, height: 32)
-        .background(
-            Capsule()
-                .fill(Color.secondary.opacity(0.12))
-        )
+        .liquidGlassActionCapsule()
     }
 }

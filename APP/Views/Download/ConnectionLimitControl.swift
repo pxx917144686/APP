@@ -35,10 +35,15 @@ struct ConnectionLimitControl: View {
                             .foregroundColor(current == preset ? .white : .primary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 32)
-                            .background(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .fill(current == preset ? accent : themeManager.fillSecondary)
-                            )
+                            .background {
+                                if current == preset {
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(accent)
+                                } else {
+                                    Color.clear
+                                        .liquidGlassSurface(cornerRadius: 8, clear: true, live: true, interactive: true)
+                                }
+                            }
                     }
                     .buttonStyle(PlainButtonStyle())
                 }

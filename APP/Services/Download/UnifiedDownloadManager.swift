@@ -353,7 +353,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                 && $0.package.isTestFlight == isTestFlight
                 && (bundleIdentifier.isEmpty ? $0.name == name : true)
         }) {
-            // 已完成的旧任务不再吞并新一次下载（例如在 TF 页重新下载同一应用）。
+            
             if !(recreateIfFinished && existing.runtime.status == .completed) {
                 return existing.id
             }
@@ -854,7 +854,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         syncBackgroundKeepAlive()
     }
 
-    /// 传输正常结束但任务已被用户取消：只做清理，不触发灵动岛完成动画。
+    
     func cancelTestFlightTask(taskID: UUID) {
         guard downloadRequests.contains(where: { $0.id == taskID }) else { return }
         activeDownloads.remove(taskID)
@@ -933,7 +933,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         )
     }
 
-    /// 触发图标落盘（幂等），已就绪时返回文件名供小组件渲染。
+    
     private static func islandIconFile(for request: DownloadRequest) -> String? {
         let key = IslandTaskKey.download(request.id)
         IslandIconStore.prepare(forKey: key, iconURLString: request.package.iconURL)
@@ -950,8 +950,8 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         return (end.addingTimeInterval(-total), end)
     }
 
-    /// Downsamples the runtime speed history into the compact snapshot rendered
-    /// by the Dynamic Island expanded card (mirrors HeartbeatTracePanel logic).
+    
+    
     private static func islandCurve(for runtime: DownloadRuntime) -> IslandCurveSnapshot? {
         let samples = runtime.speedSamples
         guard samples.count >= 2 else { return nil }
@@ -1692,8 +1692,8 @@ extension UnifiedDownloadManager {
         var restoredRequests: [DownloadRequest] = []
         var seenKeys = Set<String>()
 
-        // 恢复落盘前就已存在的任务（如用户刚在搜索/TF 页点了下载）优先，
-        // 跳过与之重复的持久化条目，避免同一任务出现两张卡片。
+        
+        
         for request in downloadRequests {
             seenKeys.insert(Self.restoreKey(
                 bundleIdentifier: request.bundleIdentifier,

@@ -761,6 +761,7 @@
 "sign_select_profile" = "Byt profil";
 "sign_delete_cert" = "Radera certifikat";
 "sign_delete_profile" = "Radera profil";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Kan inte signera ännu";
 "sign_preflight_cert" = "Certifikat";
 "sign_preflight_password" = "Certifikatlösenord";

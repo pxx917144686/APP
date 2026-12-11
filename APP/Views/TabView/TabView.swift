@@ -1,7 +1,9 @@
 import SwiftUI
 import UIKit
 
-enum TabEnum: String, CaseIterable, Hashable {
+enum TabEnum: String, CaseIterable, Hashable, Identifiable {
+    var id: String { rawValue }
+
     case settings
     case downloads
     case testflight
@@ -264,7 +266,7 @@ struct TabbarView: View {
             .padding(.vertical, 10)
             .frame(height: tabHeight)
             .modifier(SelectionFeedback(trigger: selectedTab))
-            .liquidGlassSurface(cornerRadius: config.cornerRadius, live: true, interactive: true, showsRim: !themeManager.isDarkMode, flat: true)
+            .liquidGlassSurface(cornerRadius: config.cornerRadius, live: true, interactive: true, showsRim: !themeManager.isDarkMode)
 
             Button(action: {
                 if selectedTab == .search { SoundEffects.play(.tab) }
@@ -291,7 +293,7 @@ struct TabbarView: View {
 
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: tabHeight * 0.42, weight: .semibold))
-                        .foregroundStyle(selectedTab == .search ? themeManager.onAccent : Color.primary.opacity(0.7))
+                        .foregroundStyle(selectedTab == .search ? themeManager.onAccent : themeManager.textPrimary.opacity(0.75))
                 }
                 .frame(width: tabHeight, height: tabHeight)
             }
@@ -314,12 +316,12 @@ struct TabbarView: View {
                     .font(.system(size: min(22, height * 0.42), weight: selectedTab == tab ? .semibold : .regular))
                     .modifier(TabIconBounce(isActive: selectedTab == tab))
                     .scaleEffect(selectedTab == tab ? 1.06 : 1)
-                    .foregroundStyle(selectedTab == tab ? themeManager.accentColor : .secondary.opacity(0.7))
+                    .foregroundStyle(selectedTab == tab ? themeManager.accentColor : themeManager.textSecondary.opacity(0.85))
                     .animation(.spring(response: 0.32, dampingFraction: 0.74), value: selectedTab == tab)
 
                 Text(tab.title)
                     .font(.app(size: min(11, height * 0.2), weight: selectedTab == tab ? .semibold : .regular))
-                    .foregroundStyle(selectedTab == tab ? themeManager.accentColor : .secondary.opacity(0.7))
+                    .foregroundStyle(selectedTab == tab ? themeManager.accentColor : themeManager.textSecondary.opacity(0.85))
                     .offset(x: 1)
                     .animation(.easeOut(duration: 0.2), value: selectedTab == tab)
             }

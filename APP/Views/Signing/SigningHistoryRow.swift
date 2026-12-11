@@ -145,14 +145,7 @@ struct SigningHistoryRow: View {
         }
         .frame(width: 32, height: 32)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(options.accentColor.opacity(0.10))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .strokeBorder(options.accentColor.opacity(0.14), lineWidth: 0.5)
-        )
+        .liquidGlassSurface(cornerRadius: 9, clear: true, live: true, interactive: false)
         .animation(.easeOut(duration: 0.22), value: icon)
         .onAppear(perform: loadIcon)
         .onChange(of: options.record.outputName) { _, _ in

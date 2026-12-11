@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct SigningConsoleView: SwiftUI.View {
     @AppStorage("APP.fontFamily") private var fontFamilyRaw = AppFontFamily.yahei.rawValue
@@ -14,7 +15,19 @@ struct SigningConsoleView: SwiftUI.View {
     @SwiftUI.Environment(\.colorScheme) private var colorScheme
     @State private var pulse = false
     @State private var sweep: CGFloat = -0.35
-    @State private var logHeights: [CGFloat] = []
+    @State private var logHeights: [UUID: CGFloat] = [:]
+
+    private static let logHorizontalPadding: CGFloat = 10
+    private static let logTimeWidth: CGFloat = 52
+    private static let logSymbolWidth: CGFloat = 9
+    private static let logColumnSpacing: CGFloat = 5
+    private static let logRowSpacing: CGFloat = 3
+
+    
+    
+    private static var logRowInset: CGFloat {
+        logHorizontalPadding * 2 + logTimeWidth + logSymbolWidth + logColumnSpacing * 2
+    }
 
     private static let logTimeFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -28,9 +41,13 @@ struct SigningConsoleView: SwiftUI.View {
         Array(session.lines.suffix(400))
     }
 
-    private static func height(at index: Int, in heights: [CGFloat]) -> CGFloat? {
-        guard !heights.isEmpty, index < heights.count else { return nil }
-        return heights[index]
+    
+    
+    
+    private var logViewportHeight: CGFloat {
+        let screenHeight = UIScreen.main.bounds.height
+        let ratio: CGFloat = session.outcome == .running ? 0.40 : 0.55
+        return min(max(screenHeight * ratio, 280), 620)
     }
 
     private var consolePrimary: Color {
@@ -311,58 +328,8 @@ struct SigningConsoleView: SwiftUI.View {
                 Rectangle()
                     .fill(consolePrimary.opacity(0.08))
                     .frame(height: 0.5)
-                GeometryReader { geometry in
-                    ScrollViewReader { proxy in
-                        ScrollView(.vertical, showsIndicators: false) {
-                            LazyVStack(alignment: .leading, spacing: 3) {
-                                if visibleLogLines.isEmpty {
-                                    Text("sign_console_waiting".localized)
-                                        .font(.system(size: 9, design: .monospaced))
-                                        .foregroundStyle(consolePrimary.opacity(0.4))
-                                } else {
-                                    ForEach(Array(visibleLogLines.enumerated()), id: \.element.id) { index, line in
-                                        logRow(line)
-                                            .frame(height: Self.height(at: index, in: logHeights))
-                                    }
-                                }
-                                Color.clear
-                                    .frame(height: 1)
-                                    .id(bottomAnchor)
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 8)
-                        }
-                        .frame(height: session.outcome == .running ? 200 : 280)
-                        .textSelection(.enabled)
-                        .onChange(of: session.lines.count) { _, _ in
-                            withAnimation(.easeOut(duration: 0.12)) {
-                                proxy.scrollTo(bottomAnchor, anchor: .bottom)
-                            }
-                        }
-                        .onAppear {
-                            proxy.scrollTo(bottomAnchor, anchor: .bottom)
-                        }
-                        .task(id: "\(visibleLogLines.last?.id.uuidString ?? "0")#\(Int(geometry.size.width))") {
-                            let key = SourceLineLayoutCache.key(
-                                "sign-\(visibleLogLines.last?.id.uuidString ?? "0")-\(visibleLogLines.count)",
-                                width: geometry.size.width,
-                                isDark: colorScheme == .dark
-                            )
-                            if let cached = SourceLineLayoutCache.cachedHeights(for: key, count: visibleLogLines.count) {
-                                await MainActor.run { logHeights = cached }
-                                return
-                            }
-                            let heights = await SourceLineLayoutCache.precompute(
-                                visibleLogLines.map(\.text),
-                                font: .monospacedSystemFont(ofSize: 9, weight: .regular),
-                                width: max(60, geometry.size.width - 77),
-                                key: key
-                            )
-                            await MainActor.run { logHeights = heights }
-                        }
-                    }
-                }
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                logViewport
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .background(consoleBackground)
@@ -373,21 +340,92 @@ struct SigningConsoleView: SwiftUI.View {
         )
     }
 
+    private var logViewport: some SwiftUI.View {
+        GeometryReader { geometry in
+            ScrollViewReader { proxy in
+                ScrollView(.vertical, showsIndicators: true) {
+                    LazyVStack(alignment: .leading, spacing: Self.logRowSpacing) {
+                        if visibleLogLines.isEmpty {
+                            Text("sign_console_waiting".localized)
+                                .font(.system(size: 9, design: .monospaced))
+                                .foregroundStyle(consolePrimary.opacity(0.4))
+                        } else {
+                            ForEach(visibleLogLines) { line in
+                                logRow(line)
+                                    .frame(height: logHeights[line.id])
+                            }
+                        }
+                        Color.clear
+                            .frame(height: 1)
+                            .id(bottomAnchor)
+                    }
+                    .padding(.horizontal, Self.logHorizontalPadding)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .textSelection(.enabled)
+                .onChange(of: session.lines.count) { _, _ in
+                    withAnimation(.easeOut(duration: 0.12)) {
+                        proxy.scrollTo(bottomAnchor, anchor: .bottom)
+                    }
+                }
+                .onAppear {
+                    proxy.scrollTo(bottomAnchor, anchor: .bottom)
+                }
+                .task(id: "\(visibleLogLines.last?.id.uuidString ?? "0")#\(Int(geometry.size.width))") {
+                    await syncLogHeights(width: geometry.size.width)
+                }
+            }
+        }
+        .frame(height: logViewportHeight)
+    }
+
+    @MainActor
+    private func syncLogHeights(width: CGFloat) async {
+        guard !visibleLogLines.isEmpty else {
+            if !logHeights.isEmpty { logHeights = [:] }
+            return
+        }
+
+        let lines = visibleLogLines
+        let ids = lines.map(\.id)
+        let key = SourceLineLayoutCache.key(
+            "sign-\(ids.last?.uuidString ?? "0")-\(ids.count)",
+            width: width,
+            isDark: colorScheme == .dark
+        )
+
+        if let cached = SourceLineLayoutCache.cachedHeights(for: key, count: ids.count),
+           cached.count == ids.count {
+            logHeights = Dictionary(uniqueKeysWithValues: zip(ids, cached))
+            return
+        }
+
+        let heights = await SourceLineLayoutCache.precompute(
+            lines.map(\.text),
+            font: .monospacedSystemFont(ofSize: 9, weight: .regular),
+            width: max(60, width - Self.logRowInset),
+            key: key
+        )
+        guard heights.count == ids.count else { return }
+        logHeights = Dictionary(uniqueKeysWithValues: zip(ids, heights))
+    }
+
     private func logRow(_ line: DecryptLogLine) -> some SwiftUI.View {
-        HStack(alignment: .top, spacing: 5) {
+        HStack(alignment: .top, spacing: Self.logColumnSpacing) {
             Text(Self.logTimeFormatter.string(from: line.time))
                 .font(.system(size: 7.5, design: .monospaced))
                 .foregroundStyle(consolePrimary.opacity(0.3))
-                .frame(width: 52, alignment: .leading)
+                .frame(width: Self.logTimeWidth, alignment: .leading)
             Text(logSymbol(for: line.level))
                 .font(.system(size: 8, weight: .bold, design: .monospaced))
                 .foregroundStyle(logColor(for: line.level))
-                .frame(width: 9)
+                .frame(width: Self.logSymbolWidth)
             Text(line.text)
                 .font(.system(size: 9, design: .monospaced))
                 .foregroundStyle(logColor(for: line.level).opacity(0.95))
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

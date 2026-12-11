@@ -128,6 +128,8 @@ struct AccountView: View {
                 }
             }
             .listStyle(.insetGrouped)
+.listRowBackground(Color.clear)
+.glassListBackground()
             .navigationTitle("apple_id".localized)
             .navigationBarTitleDisplayMode(.large)
             .toolbar {

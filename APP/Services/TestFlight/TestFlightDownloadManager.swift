@@ -81,9 +81,9 @@ final class TestFlightDownloadManager: ObservableObject {
     @Published var buildError: String?
     @Published private(set) var downloadingBuildID: String?
     private var transferHandles: [UUID: TFTransferHandle] = [:]
-    /// 同一 bundle 同时只允许一个传输，防止重复 download() 抢占同一 unified 任务。
+    
     private var activeDownloadBundles: Set<String> = []
-    /// 每个 bundle 最近一次解析出的 buildID，供暂停后续传时复用（避免悄悄换成最新版）。
+    
     private var lastBuildIDByBundle: [String: String] = [:]
     private var buildsGeneration = 0
     @Published var showsErrorAlert = false
@@ -822,8 +822,8 @@ final class TestFlightDownloadManager: ObservableObject {
             handle.resume()
             return
         }
-        // 无句柄（App 重启后从灵动岛恢复等）：重走下载，并把任务 ID 带进去，
-        // 保证 download() 的所有提前返回路径都能正确收敛任务状态。
+        
+        
         Task { await download(bundle: bundle, unifiedTaskID: taskID) }
     }
 
@@ -831,8 +831,8 @@ final class TestFlightDownloadManager: ObservableObject {
         transferHandles[taskID]?.cancel()
     }
 
-    /// 提前返回（无会话、应用下架等）时把已存在的 unified 任务收敛为失败，
-    /// 避免留下“永远下载中”的僵尸卡片和灵动岛。
+    
+    
     private func failUnifiedTask(_ taskID: UUID, message: String) {
         if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == taskID }) {
             task.runtime.transition(to: .failed)
@@ -886,8 +886,8 @@ final class TestFlightDownloadManager: ObservableObject {
             if let existingTaskID { failUnifiedTask(existingTaskID, message: "testflight_bundle_missing".localized) }
             return
         }
-        // 同一 bundle 已有传输在跑：直接忽略重复触发（双击、灵动岛重试等），
-        // 否则两个传输会共用同一个 unified 任务 ID，互相覆盖句柄并争抢输出文件。
+        
+        
         guard !activeDownloadBundles.contains(bundle) else {
             transport.logStage("download ignored, transfer already running bundle=\(bundle)")
             return
@@ -898,7 +898,7 @@ final class TestFlightDownloadManager: ObservableObject {
             if let existingTaskID { failUnifiedTask(existingTaskID, message: "testflight_login_required".localized) }
             return
         }
-        // 恢复路径未指定版本时，沿用该 bundle 最近一次下载的 build，而不是悄悄换最新版。
+        
         let effectiveRequestedBuildID = requestedBuildID ?? lastBuildIDByBundle[bundle]
 
         if let context = tfContext, let session = tfSession {
@@ -939,7 +939,7 @@ final class TestFlightDownloadManager: ObservableObject {
                     }
                 }
             }
-            // 复用已有任务（进行中/暂停/失败），已完成的旧任务不吞并新下载。
+            
             let unifiedTaskID = existingTaskID ?? UnifiedDownloadManager.shared.addDownload(
                 bundleIdentifier: bundle,
                 name: app.name,
@@ -1044,8 +1044,8 @@ final class TestFlightDownloadManager: ObservableObject {
                 SoundEffects.play(.chime)
                 if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == unifiedTaskID }) {
                     if task.runtime.status == .cancelled {
-                        // 传输结束后才发现任务已被用户取消：保持取消态，
-                        // 不回写完成、不唤起灵动岛完成动画。
+                        
+                        
                         UnifiedDownloadManager.shared.cancelTestFlightTask(taskID: unifiedTaskID)
                         return
                     }

@@ -46,17 +46,19 @@ struct GlassSurface<Content: View>: View {
     }
 
     private var nativeTint: Color? {
+        
+        if style?.isClear == true { return nil }
         guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return nil }
         return themeManager.surfacePrimary.opacity(skin.tintAlpha)
     }
 
     @available(iOS 26.0, *)
     private var nativeGlass: Glass {
-        let base = style?.isClear == true ? Glass.clear : Glass.regular
+        let base = (style?.isClear == true || style == nil) ? Glass.clear : Glass.regular
         return base.tint(nativeTint)
     }
 
-    private var glossIntensity: Double { isFastScrolling ? 0 : 1 }
+    private var glossIntensity: Double { 1 }
 
     var body: some View {
         Group {
@@ -90,14 +92,14 @@ struct GlassSurface<Content: View>: View {
                     }
             } else {
                 content
-                    .background(themeManager.surfacePrimary.opacity(isFastScrolling ? 1 : 0), in: shape)
+
                     .background { shape.fill(fillGradient) }
                     .background {
                         GlassBackdropViewRepresentable(
                             blur: skin.blur,
                             saturation: skin.saturation,
                             style: skin.material,
-                            reduced: isFastScrolling
+                            reduced: false
                         )
                         .clipShape(shape)
                     }
@@ -350,6 +352,8 @@ struct ThemedGlassCardModifier: ViewModifier {
     }
 
     private var nativeTint: Color? {
+        
+        if style?.isClear == true { return nil }
         guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return nil }
         return themeManager.surfacePrimary.opacity(skin.tintAlpha)
     }
@@ -361,15 +365,15 @@ struct ThemedGlassCardModifier: ViewModifier {
         } else if #available(iOS 26.0, *) {
             shape
                 .fill(Color.clear)
-                .glassEffect((style?.isClear == true ? Glass.clear : Glass.regular).tint(nativeTint), in: shape)
+                .glassEffect(((style?.isClear == true || style == nil) ? Glass.clear : Glass.regular).tint(nativeTint), in: shape)
         } else {
             ZStack {
-                shape.fill(themeManager.surfacePrimary.opacity(isFastScrolling ? 1 : 0))
+
                 GlassBackdropViewRepresentable(
                     blur: skin.blur,
                     saturation: skin.saturation,
                     style: skin.material,
-                    reduced: isFastScrolling
+                    reduced: false
                 )
                 shape.fill(fillGradient)
             }
@@ -383,7 +387,7 @@ struct ThemedGlassCardModifier: ViewModifier {
             .overlay {
                 GlassGlossOverlay(
                     shape: shape,
-                    intensity: isFastScrolling ? 0 : 1,
+                    intensity: 1,
                     showsRim: true,
                     style: style,
                     hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
@@ -395,10 +399,10 @@ struct ThemedGlassCardModifier: ViewModifier {
                 }
             }
             .shadow(
-                color: shadowColor.opacity(shadow && !isFastScrolling ? skin.shadowOpacity : 0),
-                radius: shadow && !isFastScrolling ? skin.shadowRadius : 0,
+                color: shadowColor.opacity(shadow ? skin.shadowOpacity : 0),
+                radius: shadow ? skin.shadowRadius : 0,
                 x: 0,
-                y: shadow && !isFastScrolling ? skin.shadowY : 0
+                y: shadow ? skin.shadowY : 0
             )
     }
 }

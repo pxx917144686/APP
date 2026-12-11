@@ -761,6 +761,7 @@
 "sign_select_profile" = "Promijeni profil";
 "sign_delete_cert" = "Izbriši certifikat";
 "sign_delete_profile" = "Izbriši profil";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Još se ne može potpisati";
 "sign_preflight_cert" = "Certifikat";
 "sign_preflight_password" = "Lozinka certifikata";

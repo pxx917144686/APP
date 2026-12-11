@@ -219,6 +219,19 @@ struct MachOEncryptionInfo {
     let cryptSize: UInt32
 
     var isEncrypted: Bool { cryptid != 0 && cryptSize > 0 }
+
+    
+    var isModern: Bool { cpuType == 0x0100_000C || cpuType == 0x0200_000C }
+}
+
+extension Array where Element == MachOEncryptionInfo {
+    
+    
+    
+    var isEncryptedOnModernArchitectures: Bool {
+        let modern = filter(\.isModern)
+        return (modern.isEmpty ? self : modern).contains(where: \.isEncrypted)
+    }
 }
 
 enum MachOScanner {

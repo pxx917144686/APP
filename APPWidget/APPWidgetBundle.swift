@@ -7,6 +7,5 @@ struct APPWidgetBundle: WidgetBundle {
         APPWidgetLiveActivity()
         DecryptActivityWidget()
         InstallActivityWidget()
-        QuickLaunchWidget()
     }
 }

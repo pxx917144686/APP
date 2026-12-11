@@ -761,6 +761,7 @@
 "sign_select_profile" = "Змінити профіль";
 "sign_delete_cert" = "Видалити сертифікат";
 "sign_delete_profile" = "Видалити профіль";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Ще не можна підписати";
 "sign_preflight_cert" = "Сертифікат";
 "sign_preflight_password" = "Пароль сертифіката";

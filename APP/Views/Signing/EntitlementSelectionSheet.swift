@@ -369,6 +369,8 @@ struct EntitlementSelectionSheet: View {
                 }
             }
             .listStyle(.insetGrouped)
+.listRowBackground(Color.clear)
+.glassListBackground()
             .searchable(text: $search, prompt: "sign_entitlements_search".localized)
             .navigationTitle("sign_entitlements_title".localized)
             .navigationBarTitleDisplayMode(.inline)

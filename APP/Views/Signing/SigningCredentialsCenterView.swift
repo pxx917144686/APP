@@ -442,7 +442,7 @@ struct SigningCredentialsCenterView: View {
                     .foregroundStyle(themeManager.accentColor)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Capsule().fill(themeManager.accentColor.opacity(0.10)))
+                    .liquidGlassActionCapsule()
             }
             .buttonStyle(.plain)
         }

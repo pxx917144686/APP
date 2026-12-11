@@ -19,7 +19,7 @@ struct SignView: SwiftUI.View {
     @StateObject private var session = SigningSession()
     @StateObject private var downloads = UnifiedDownloadManager.shared
     @ObservedObject private var historyStore = SigningHistoryStore.shared
-    @StateObject private var scrollTracker = ScrollVelocityTracker()
+    @State private var scrollTracker = ScrollVelocityTracker()
 
     @ObservedObject private var handoff = SigningHandoff.shared
     @State private var selectedIPA: SigningIPAInfo?
@@ -304,6 +304,8 @@ struct SignView: SwiftUI.View {
                 wizardIPAContent
             }
 
+            advancedSettingsButton
+
             SigningWizardStep(
                 title: "sign_pane_plugins".localized,
                 status: "\(injections.count)",
@@ -356,10 +358,7 @@ struct SignView: SwiftUI.View {
                             .foregroundStyle(.orange)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 9)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(themeManager.fillTertiary)
-                            )
+                            .liquidGlassActionRounded(cornerRadius: 12)
                         }
                         .buttonStyle(ScaleButtonStyle())
                     }
@@ -370,8 +369,6 @@ struct SignView: SwiftUI.View {
             }
 
             historyCardView
-
-            advancedSettingsButton
         }
         .frame(maxWidth: 560, alignment: .leading)
     }
@@ -471,10 +468,7 @@ struct SignView: SwiftUI.View {
             }
         }
         .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(themeManager.surfacePrimary)
-        )
+        .liquidGlassSurface(cornerRadius: AppCorner.r(16), clear: true, live: true)
         .overlay(
             RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .strokeBorder(themeManager.subtleFill(0.06), lineWidth: 0.5)
@@ -514,14 +508,7 @@ struct SignView: SwiftUI.View {
             .foregroundStyle(themeManager.textSecondary)
             .padding(.horizontal, 14)
             .frame(height: 44)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(themeManager.surfacePrimary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(themeManager.hairline(0.08), lineWidth: 0.5)
-            )
+            .liquidGlassActionRounded(cornerRadius: 14)
         }
         .buttonStyle(ScaleButtonStyle())
     }
@@ -656,6 +643,7 @@ struct SignView: SwiftUI.View {
                     }
                     .scrollBounceBehavior(.basedOnSize)
                     .coordinateSpace(name: "signingScroll")
+                    .glassScrollEdge()
                     .modifier(ScrollOffsetObserver(tracker: scrollTracker))
                     .safeAreaInset(edge: .top, spacing: 0) {
                         GlassNavigationHeader(title: "")
@@ -735,7 +723,6 @@ struct SignView: SwiftUI.View {
         }
         .sheet(isPresented: $showIPAPicker) {
             SigningIPAPickerSheet(
-                downloads: downloads,
                 onPick: { url in applyIPA(url) },
                 onImportFile: {
                     showIPAPicker = false

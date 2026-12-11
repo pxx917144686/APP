@@ -972,16 +972,19 @@ struct SigningIPAInfo: Identifiable, Sendable {
         guard let executableName, !executableName.isEmpty else { return false }
         let prefix = String(appInfoEntry.filename.dropLast("Info.plist".count))
         let path = prefix + executableName
-        if let head = reader.prefix(named: path, maxBytes: 512 * 1024),
-           case .found(let cryptid) = MachOBinary.inspectCryptid(in: head) {
-            return cryptid != 0
-        }
-        guard let executableData = reader.data(named: path) else { return false }
-        return machOIsEncrypted(executableData)
-    }
+        guard let entry = reader.entry(named: path) else { return false }
+        let head = reader.prefix(named: path, maxBytes: 512 * 1024)
+        guard let head, MachOPrefix.looksLikeMachO(head) else { return false }
 
-    private static func machOIsEncrypted(_ data: Data) -> Bool {
-        (MachOBinary.cryptid(in: data) ?? 0) != 0
+        var summary = MachOPrefix.read(head)
+        
+        
+        if summary.hasUnreadSlices,
+           entry.uncompressedSize <= 96 << 20,
+           let whole = reader.data(named: path) {
+            summary = MachOPrefix.read(whole)
+        }
+        return summary.isEncryptedOnModernArchitectures
     }
 
     static func read(url: URL) throws -> SigningIPAInfo {

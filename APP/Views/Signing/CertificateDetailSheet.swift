@@ -575,7 +575,7 @@ struct CertificateDetailSheet: View {
                         .foregroundStyle(themeManager.accentColor)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 7)
-                        .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
+                        .liquidGlassActionCapsule()
                     }
                     .buttonStyle(.plain)
                 }

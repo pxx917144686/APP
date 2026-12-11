@@ -13,19 +13,6 @@ struct SigningActionCard: SwiftUI.View {
         canSign || isRunning
     }
 
-    private var fillStyle: AnyShapeStyle {
-        if isEnabled {
-            return AnyShapeStyle(
-                LinearGradient(
-                    colors: [accent, Color.cyan.opacity(0.85)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
-        }
-        return AnyShapeStyle(themeManager.surfacePrimary)
-    }
-
     var body: some SwiftUI.View {
         VStack(spacing: 8) {
             Button(action: onTap) {
@@ -45,17 +32,7 @@ struct SigningActionCard: SwiftUI.View {
                 .foregroundStyle(isEnabled ? Color.white : themeManager.textSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background {
-                    RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
-                        .fill(fillStyle)
-                        .shadow(color: canSign ? accent.hdrGlow.opacity(0.35) : .clear, radius: 10, y: 5)
-                }
-                .overlay {
-                    if !isEnabled {
-                        RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
-                            .strokeBorder(themeManager.hairline(0.10), lineWidth: 0.5)
-                    }
-                }
+                .modifier(SigningPrimaryButtonBackground(enabled: isEnabled, accent: accent))
             }
             .buttonStyle(.plain)
             .disabled(isRunning)
@@ -85,13 +62,29 @@ struct SigningActionCard: SwiftUI.View {
         .tint(accent)
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(12), style: .continuous)
-                .fill(themeManager.surfacePrimary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: AppCorner.r(12), style: .continuous)
-                .strokeBorder(themeManager.hairline(0.08), lineWidth: 0.5)
-        )
+        .liquidGlassSurface(cornerRadius: AppCorner.r(12), clear: true, live: true)
+    }
+}
+
+
+private struct SigningPrimaryButtonBackground: ViewModifier {
+    @EnvironmentObject private var themeManager: ThemeManager
+    let enabled: Bool
+    let accent: Color
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.liquidGlassActionRounded(cornerRadius: AppCorner.r(14), tint: accent.opacity(0.7))
+        } else {
+            content
+                .background(
+                    RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                        .fill(themeManager.surfacePrimary.opacity(0.55))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                        .strokeBorder(themeManager.hairline(0.10), lineWidth: 0.5)
+                )
+        }
     }
 }

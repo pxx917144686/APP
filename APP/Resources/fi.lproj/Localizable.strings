@@ -761,6 +761,7 @@
 "sign_select_profile" = "Vaihda profiili";
 "sign_delete_cert" = "Poista varmenne";
 "sign_delete_profile" = "Poista profiili";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Ei voi vielä allekirjoittaa";
 "sign_preflight_cert" = "Varmenne";
 "sign_preflight_password" = "Varmenteen salasana";

@@ -18,6 +18,8 @@ struct LanguageSettingsView: View {
             }
         }
         .listStyle(.insetGrouped)
+.listRowBackground(Color.clear)
+.glassListBackground()
         .navigationTitle("language".localized)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

@@ -87,10 +87,7 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
             }
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
-                .fill(themeManager.surfacePrimary)
-        )
+        .liquidGlassSurface(cornerRadius: AppCorner.r(18), clear: true, live: true)
         .overlay(
             RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
                 .strokeBorder(themeManager.subtleFill(0.06), lineWidth: 0.5)

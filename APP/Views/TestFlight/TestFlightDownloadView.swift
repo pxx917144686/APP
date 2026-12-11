@@ -6,7 +6,7 @@ struct TestFlightDownloadView: View {
     var showsNavigationStack: Bool = true
 
     @StateObject private var manager = TestFlightDownloadManager.shared
-    @StateObject private var scrollTracker = ScrollVelocityTracker()
+    @State private var scrollTracker = ScrollVelocityTracker()
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var themeManager: ThemeManager
 
@@ -452,9 +452,7 @@ struct TestFlightDownloadView: View {
                 .foregroundStyle(themeManager.accentColor)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background(
-                    Capsule().fill(themeManager.accentColor.opacity(0.12))
-                )
+                .liquidGlassActionCapsule()
             }
             .buttonStyle(.plain)
             Spacer(minLength: 8)
@@ -589,17 +587,45 @@ struct TestFlightDownloadView: View {
         )
     }
 
+    @MainActor
     private func loadMetadata(for app: TestFlightApp) async {
         guard metadata[app.id] == nil else { return }
-        let region = manager.metadataRegion
-        let result: iTunesSearchResult?
-        if !app.bundle.isEmpty {
-            result = try? await iTunesClient.shared.lookup(bundleIdentifier: app.bundle, countryCode: region)
-        } else if let trackID = Int(app.appID ?? "") {
-            result = try? await iTunesClient.shared.lookup(trackId: trackID, countryCode: region)
-        } else {
-            result = nil
+        let preferred = manager.metadataRegion
+        var regions = [preferred]
+        if preferred.lowercased() != "us" { regions.append("us") }
+
+        var result: iTunesSearchResult?
+        for region in regions {
+            if !app.bundle.isEmpty,
+               let value = try? await iTunesClient.shared.lookup(bundleIdentifier: app.bundle, countryCode: region) {
+                result = value
+                break
+            }
+            
+            
+            if let trackID = Int(app.appID ?? ""),
+               let value = try? await iTunesClient.shared.lookup(trackId: trackID, countryCode: region) {
+                result = value
+                break
+            }
         }
+        
+        
+        let hasScreenshots = !(result?.screenshotUrls?.isEmpty ?? true)
+            || !(result?.ipadScreenshotUrls?.isEmpty ?? true)
+        if (result == nil || !hasScreenshots), !app.name.isEmpty {
+            let hits = (try? await iTunesClient.shared.search(
+                term: app.name,
+                limit: 10,
+                countryCode: preferred
+            )) ?? nil
+            if let hits, !hits.isEmpty {
+                result = hits.first { $0.bundleId == app.bundle }
+                    ?? hits.first { $0.trackName.localizedCaseInsensitiveCompare(app.name) == .orderedSame }
+                    ?? hits.first
+            }
+        }
+
         if let result {
             metadata[app.id] = result
         }

@@ -37,6 +37,7 @@ struct SigningResultCard: SwiftUI.View {
                     }
                     .frame(width: 34, height: 34)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .liquidGlassSurface(cornerRadius: 9, clear: true, live: true, interactive: false)
 
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 12, weight: .bold))
@@ -78,7 +79,7 @@ struct SigningResultCard: SwiftUI.View {
                         .foregroundStyle(.cyan)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(Color.cyan.opacity(0.12)))
+                        .liquidGlassActionCapsule()
                 }
                 .buttonStyle(.plain)
 
@@ -88,7 +89,7 @@ struct SigningResultCard: SwiftUI.View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(LinearGradient(colors: [.cyan, .blue], startPoint: .leading, endPoint: .trailing)))
+                        .liquidGlassActionCapsule(tint: .cyan.opacity(0.7))
                 }
                 .buttonStyle(.plain)
 

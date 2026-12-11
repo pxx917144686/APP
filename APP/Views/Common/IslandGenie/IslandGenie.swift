@@ -107,6 +107,7 @@ enum IslandGenie {
         id: String,
         cornerRadius: CGFloat? = nil,
         duration: TimeInterval = 0.9,
+        showsIsland: Bool? = nil,
         completion: (() -> Void)? = nil
     ) -> Bool {
         guard let entry = IslandGenieFrameStore.shared.entry(for: id) else { return false }
@@ -114,6 +115,7 @@ enum IslandGenie {
             rect: entry.frame,
             cornerRadius: cornerRadius ?? entry.cornerRadius,
             duration: duration,
+            showsIsland: showsIsland,
             completion: completion
         )
     }
@@ -123,6 +125,7 @@ enum IslandGenie {
         rect: CGRect,
         cornerRadius: CGFloat,
         duration: TimeInterval = 0.9,
+        showsIsland: Bool? = nil,
         completion: (() -> Void)? = nil
     ) -> Bool {
         guard let window = keyWindow() else { return false }
@@ -149,7 +152,7 @@ enum IslandGenie {
             baseFrame: base,
             islandRect: island,
             tint: accentTint,
-            showIsland: !hasLiveActivity,
+            showIsland: showsIsland ?? !hasLiveActivity,
             duration: duration,
             completion: completion
         )

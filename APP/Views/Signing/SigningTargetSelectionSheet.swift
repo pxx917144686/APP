@@ -101,6 +101,8 @@ struct SigningTargetSelectionSheet: View {
                 }
             }
             .listStyle(.insetGrouped)
+.listRowBackground(Color.clear)
+.glassListBackground()
             .navigationTitle("sign_target_title".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

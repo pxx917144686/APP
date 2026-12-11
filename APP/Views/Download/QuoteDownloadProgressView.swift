@@ -178,13 +178,24 @@ struct QuoteDownloadProgressView: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            Button("detail_action".localized) {
+            Button {
                 SoundEffects.play(.pop)
                 onOpenDetails()
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 9, weight: .semibold))
+                    Text("detail_action".localized)
+                        .font(.app(size: 9.5, weight: .semibold))
+                }
+                .foregroundStyle(color)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4.5)
+                .liquidGlassActionCapsule(tint: color.opacity(0.14))
+                .contentShape(Capsule(style: .continuous))
             }
-            .font(.app(size: 9.5, weight: .medium))
-            .foregroundStyle(themeManager.textSecondary)
-            .buttonStyle(.plain)
+            .buttonStyle(ScaleButtonStyle())
+            .accessibilityLabel("detail_action".localized)
 
             Spacer(minLength: 4)
 

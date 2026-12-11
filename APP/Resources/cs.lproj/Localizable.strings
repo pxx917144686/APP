@@ -761,6 +761,7 @@
 "sign_select_profile" = "Změnit profil";
 "sign_delete_cert" = "Smazat certifikát";
 "sign_delete_profile" = "Smazat profil";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Zatím nelze podepsat";
 "sign_preflight_cert" = "Certifikát";
 "sign_preflight_password" = "Heslo certifikátu";

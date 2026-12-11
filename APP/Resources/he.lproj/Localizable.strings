@@ -761,6 +761,7 @@
 "sign_select_profile" = "החלפת פרופיל";
 "sign_delete_cert" = "מחק תעודה";
 "sign_delete_profile" = "מחק פרופיל";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "עדיין לא ניתן לחתום";
 "sign_preflight_cert" = "תעודה";
 "sign_preflight_password" = "סיסמת התעודה";

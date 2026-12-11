@@ -1,13 +1,37 @@
 import Foundation
 
 enum MachOPrefix {
+    struct SliceEncryption: Equatable {
+        let cpuType: UInt32
+        let isEncrypted: Bool
+
+        
+        var isModern: Bool {
+            cpuType == MachOPrefix.cpuTypeARM64 || cpuType == MachOPrefix.cpuTypeARM64_32
+        }
+    }
+
     struct Summary: Equatable {
         var architectures: [String] = []
         var libraries: [String] = []
         var minimumOS: String?
         var isEncrypted = false
         var hasUnreadSlices = false
+        var slices: [SliceEncryption] = []
+
+        
+        
+        
+        
+        var isEncryptedOnModernArchitectures: Bool {
+            let modern = slices.filter(\.isModern)
+            let relevant = modern.isEmpty ? slices : modern
+            return relevant.contains { $0.isEncrypted }
+        }
     }
+
+    static let cpuTypeARM64: UInt32 = 0x0100_000C
+    static let cpuTypeARM64_32: UInt32 = 0x0200_000C
 
     private static let magic64: UInt32 = 0xFEEDFACF
     private static let magic32: UInt32 = 0xFEEDFACE
@@ -40,9 +64,12 @@ enum MachOPrefix {
         switch magic {
         case magic64, magic32:
             return thin(data, at: 0)
-        case fatMagic, fatMagic64:
-            return fat(data, bigEndian: true)
+        
+        
+        
         case fatMagic.byteSwapped, fatMagic64.byteSwapped:
+            return fat(data, bigEndian: true)
+        case fatMagic, fatMagic64:
             return fat(data, bigEndian: false)
         default:
             return Summary()
@@ -87,7 +114,9 @@ enum MachOPrefix {
             }
             let type = swapped ? rawType.byteSwapped : rawType
             let subType = swapped ? rawSubtype.byteSwapped : rawSubtype
-            merge(&summary, thin(data, at: start, cpuType: type, cpuSubtype: subType))
+            let slice = thin(data, at: start, cpuType: type, cpuSubtype: subType)
+            if slice.slices.isEmpty { summary.hasUnreadSlices = true }
+            merge(&summary, slice)
         }
         return summary
     }
@@ -134,6 +163,7 @@ enum MachOPrefix {
             offset += Int(size)
             remaining -= 1
         }
+        summary.slices = [SliceEncryption(cpuType: type, isEncrypted: summary.isEncrypted)]
         return summary
     }
 
@@ -149,6 +179,9 @@ enum MachOPrefix {
         }
         if slice.isEncrypted {
             summary.isEncrypted = true
+        }
+        for info in slice.slices where !summary.slices.contains(where: { $0.cpuType == info.cpuType }) {
+            summary.slices.append(info)
         }
     }
 

@@ -761,6 +761,7 @@
 "sign_select_profile" = "Skift profil";
 "sign_delete_cert" = "Slet certifikat";
 "sign_delete_profile" = "Slet profil";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Kan ikke signere endnu";
 "sign_preflight_cert" = "Certifikat";
 "sign_preflight_password" = "Certifikatadgangskode";

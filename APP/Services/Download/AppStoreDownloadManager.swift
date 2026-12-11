@@ -250,10 +250,11 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
             "HTTPSProxy": "",
             "SOCKSProxy": ""
         ]
-        config.timeoutIntervalForRequest = 60
+        config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 7200
         config.allowsCellularAccess = true
-        config.waitsForConnectivity = true
+        
+        config.waitsForConnectivity = false
         config.tlsMinimumSupportedProtocolVersion = .TLSv12
         config.tlsMaximumSupportedProtocolVersion = .TLSv13
         config.networkServiceType = .default

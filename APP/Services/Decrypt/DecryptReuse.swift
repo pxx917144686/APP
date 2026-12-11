@@ -121,7 +121,7 @@ enum DecryptReuse {
             let target = workRoot.appendingPathComponent(path)
             guard fm.fileExists(atPath: target.path) else { continue }
             let current = MachOScanner.scan(fileURL: target)
-            guard current.contains(where: { $0.isEncrypted }) else { continue }
+            guard current.isEncryptedOnModernArchitectures else { continue }
             guard let entry = archive[path], entry.type == .file else { continue }
 
             let temp = target.deletingLastPathComponent()
@@ -129,7 +129,7 @@ enum DecryptReuse {
             do {
                 _ = try archive.extract(entry, to: temp)
                 let decrypted = MachOScanner.scan(fileURL: temp)
-                guard !decrypted.isEmpty, !decrypted.contains(where: { $0.isEncrypted }) else {
+                guard !decrypted.isEmpty, !decrypted.isEncryptedOnModernArchitectures else {
                     try? fm.removeItem(at: temp)
                     continue
                 }
@@ -168,7 +168,7 @@ enum DecryptReuse {
             let url = workRoot.appendingPathComponent(path)
             guard FileManager.default.fileExists(atPath: url.path) else { continue }
             let infos = MachOScanner.scan(fileURL: url)
-            if infos.contains(where: { $0.isEncrypted }) { continue }
+            if infos.isEncryptedOnModernArchitectures { continue }
             result.insert(path)
         }
         return result

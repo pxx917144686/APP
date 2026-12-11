@@ -132,7 +132,7 @@ enum IPAAnalyzer {
             guard head.count == 4, MachOBinary.looksLikeMachO(head) else { continue }
 
             details.binaryCount += 1
-            if MachOScanner.scan(fileURL: url).contains(where: { $0.isEncrypted }) {
+            if MachOScanner.scan(fileURL: url).isEncryptedOnModernArchitectures {
                 details.encryptedCount += 1
                 componentEncrypted[key] = true
             }

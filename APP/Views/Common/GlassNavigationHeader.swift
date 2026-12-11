@@ -104,15 +104,13 @@ private struct GlassTopBackgroundModifier: ViewModifier {
                         .offset(y: -64)
                 } else {
                     ZStack {
-                        if !isFastScrolling {
-                            GlassTopBlurViewRepresentable()
-                        }
+                        GlassTopBlurViewRepresentable()
 
                         LinearGradient(
                             colors: [
-                                themeManager.surfacePrimary.opacity(colorScheme == .dark ? 0.20 : 0.24),
-                                themeManager.surfacePrimary.opacity(colorScheme == .dark ? 0.09 : 0.12),
-                                themeManager.surfacePrimary.opacity(0)
+                                Color.white.opacity(colorScheme == .dark ? 0.10 : 0.22),
+                                Color.white.opacity(colorScheme == .dark ? 0.035 : 0.08),
+                                Color.clear
                             ],
                             startPoint: .top,
                             endPoint: .bottom
@@ -148,38 +146,22 @@ private final class GlassTopBlurUIView: UIView {
         isUserInteractionEnabled = false
         backgroundColor = .clear
 
-        if #available(iOS 26.0, *),
-           let backdropLayer = Self.makeBackdropLayer(),
-           let filter = Self.makeVariableBlurFilter(radius: 12.0) {
-            filter.setValue("mask_source", forKey: "inputSourceSublayerName")
-            backdropLayer.setValue(0.5, forKey: "scale")
-            backdropLayer.filters = [filter]
+        
+        
+        effectView.isUserInteractionEnabled = false
+        effectView.contentView.alpha = 0
+        effectView.layer.mask = gradientMask
 
-            let maskSourceLayer = CALayer()
-            maskSourceLayer.name = "mask_source"
-            maskSourceLayer.contents = Self.makeMaskImage()
-            maskSourceLayer.contentsGravity = .resize
-            backdropLayer.addSublayer(maskSourceLayer)
+        gradientMask.colors = [
+            UIColor.white.cgColor,
+            UIColor.white.withAlphaComponent(0.42).cgColor,
+            UIColor.clear.cgColor
+        ]
+        gradientMask.locations = [0.0, 0.55, 1.0]
+        gradientMask.startPoint = CGPoint(x: 0.5, y: 0.0)
+        gradientMask.endPoint = CGPoint(x: 0.5, y: 1.0)
 
-            layer.addSublayer(backdropLayer)
-            self.backdropLayer = backdropLayer
-            self.maskSourceLayer = maskSourceLayer
-        } else {
-            effectView.isUserInteractionEnabled = false
-            effectView.contentView.alpha = 0
-            effectView.layer.mask = gradientMask
-
-            gradientMask.colors = [
-                UIColor.white.cgColor,
-                UIColor.white.withAlphaComponent(0.42).cgColor,
-                UIColor.clear.cgColor
-            ]
-            gradientMask.locations = [0.0, 0.55, 1.0]
-            gradientMask.startPoint = CGPoint(x: 0.5, y: 0.0)
-            gradientMask.endPoint = CGPoint(x: 0.5, y: 1.0)
-
-            addSubview(effectView)
-        }
+        addSubview(effectView)
     }
 
     required init?(coder: NSCoder) {

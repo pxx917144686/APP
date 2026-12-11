@@ -763,6 +763,7 @@
 "sign_select_profile" = "更換描述檔";
 "sign_delete_cert" = "刪除憑證";
 "sign_delete_profile" = "刪除描述檔";
+"sign_delete_failed" = "刪除失敗";
 "sign_preflight_title" = "還不能開始簽名";
 "sign_preflight_cert" = "憑證";
 "sign_preflight_password" = "憑證密碼";
@@ -1048,7 +1049,7 @@
 "sign_ipa_source_decrypted" = "已脫殼 %d";
 "sign_ipa_source_downloads" = "已下載 %d";
 "sign_ipa_decrypted_empty" = "沒有已脫殼 IPA";
-"sign_ipa_decrypted_hint" = "先去脫殼，或切換到已下載 / 從檔案匯入。";
+"sign_ipa_decrypted_hint" = "先去脫殼，或從「檔案」匯入已脫殼的 IPA。";
 "sign_ipa_partial" = "未完成";
 "sign_history_hidden_vault" = "瀏海隱藏區";
 "sign_history_hidden_unlocked" = "隱藏區已解鎖";

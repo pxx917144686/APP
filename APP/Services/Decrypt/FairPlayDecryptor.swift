@@ -285,6 +285,9 @@ enum FairPlayDecryptor {
         }
         Self.failureDetails.removeAll()
 
+        
+        try verifyMainExecutable(appDir: appDir, emit: emit)
+
         emit(.phase("PACK"))
         let suffix = failedCount > 0 ? "-PARTIAL" : "-decrypted"
         let outURL = outDir.appendingPathComponent("\(stem)\(suffix).ipa")
@@ -375,6 +378,28 @@ enum FairPlayDecryptor {
     }
 
     nonisolated(unsafe) private static var failureDetails: [String] = []
+
+    private static func verifyMainExecutable(
+        appDir: URL,
+        emit: @Sendable (DecryptEvent) -> Void
+    ) throws {
+        let infoURL = appDir.appendingPathComponent("Info.plist")
+        guard let info = NSDictionary(contentsOf: infoURL),
+              let name = info["CFBundleExecutable"] as? String,
+              !name.isEmpty else { return }
+        let binary = appDir.appendingPathComponent(name)
+        guard FileManager.default.fileExists(atPath: binary.path) else { return }
+
+        let slices = MachOScanner.scan(fileURL: binary)
+        guard !slices.isEmpty else { return }
+        guard slices.isEncryptedOnModernArchitectures else {
+            emit(.line("main binary plain  \(name)", .success))
+            return
+        }
+        let detail = "主二进制 \(name) 的 arm64 切片仍处于加密状态（cryptid≠0），无法签名安装"
+        emit(.line(detail, .failure))
+        throw DecryptError.notDecryptable(detail)
+    }
 
     private static func humanReason(for raw: String) -> String {
         let hasEntitlement = fp_exec_memory_available() == 1

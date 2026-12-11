@@ -761,6 +761,7 @@
 "sign_select_profile" = "Profil módosítása";
 "sign_delete_cert" = "Tanúsítvány törlése";
 "sign_delete_profile" = "Profil törlése";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Még nem lehet aláírni";
 "sign_preflight_cert" = "Tanúsítvány";
 "sign_preflight_password" = "Tanúsítvány jelszava";

@@ -949,10 +949,12 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             ]
         }
         config.httpMaximumConnectionsPerHost = max(1, maxConnections)
-        config.timeoutIntervalForRequest = 60
+        config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 7200
         config.allowsCellularAccess = true
-        config.waitsForConnectivity = true
+        
+        
+        config.waitsForConnectivity = false
         config.tlsMinimumSupportedProtocolVersion = .TLSv12
         config.tlsMaximumSupportedProtocolVersion = .TLSv13
         config.networkServiceType = .default
@@ -1138,8 +1140,9 @@ final class HeaderProbe: NSObject, URLSessionDataDelegate, @unchecked Sendable {
 
     func probe(url: URL, headers: [String: String], allowsSystemProxy: Bool = false) async -> HTTPURLResponse? {
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 30
-        config.timeoutIntervalForResource = 60
+        config.timeoutIntervalForRequest = 8
+        config.timeoutIntervalForResource = 12
+        config.waitsForConnectivity = false
         if !allowsSystemProxy {
             config.connectionProxyDictionary = [
                 "HTTPEnable": 0,

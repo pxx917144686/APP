@@ -761,6 +761,7 @@
 "sign_select_profile" = "เปลี่ยนโปรไฟล์";
 "sign_delete_cert" = "ลบใบรับรอง";
 "sign_delete_profile" = "ลบโปรไฟล์";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "ยังลงนามไม่ได้";
 "sign_preflight_cert" = "ใบรับรอง";
 "sign_preflight_password" = "รหัสผ่านใบรับรอง";

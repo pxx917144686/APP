@@ -250,7 +250,7 @@ enum IPAInspector {
             details.minimumOS = summary.minimumOS ?? ""
         }
         details.binaryCount = 1
-        details.encryptedCount = summary.isEncrypted ? 1 : 0
+        details.encryptedCount = summary.isEncryptedOnModernArchitectures ? 1 : 0
         details.scannedFiles = details.scanTotal
         return details
     }
@@ -349,7 +349,7 @@ enum IPAInspector {
             details.binaryCount += 1
 
             let relative = String(entry.filename.dropFirst(details.appPath.count))
-            if summary.isEncrypted {
+            if summary.isEncryptedOnModernArchitectures {
                 details.encryptedCount += 1
                 if let key = IPADetails.componentKey(for: relative),
                    let position = details.components.firstIndex(where: { $0.path == key }) {

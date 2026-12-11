@@ -219,6 +219,8 @@ struct IPADetailsView: View {
             }
         }
         .listStyle(.insetGrouped)
+.listRowBackground(Color.clear)
+.glassListBackground()
     }
 
     private func headerSection(_ details: IPADetails) -> some View {

@@ -760,6 +760,7 @@
 "sign_select_profile" = "プロファイルを変更";
 "sign_delete_cert" = "証明書を削除";
 "sign_delete_profile" = "プロファイルを削除";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "まだ署名できません";
 "sign_preflight_cert" = "証明書";
 "sign_preflight_password" = "証明書のパスワード";

@@ -761,6 +761,7 @@
 "sign_select_profile" = "Αλλαγή Προφίλ";
 "sign_delete_cert" = "Διαγραφή Πιστοποιητικού";
 "sign_delete_profile" = "Διαγραφή Προφίλ";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Δεν μπορεί να υπογραφεί ακόμη";
 "sign_preflight_cert" = "Πιστοποιητικό";
 "sign_preflight_password" = "Κωδικός πιστοποιητικού";

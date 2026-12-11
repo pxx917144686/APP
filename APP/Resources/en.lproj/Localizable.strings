@@ -763,6 +763,7 @@
 "sign_select_profile" = "Change Profile";
 "sign_delete_cert" = "Delete Certificate";
 "sign_delete_profile" = "Delete Profile";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Cannot sign yet";
 "sign_preflight_cert" = "Certificate";
 "sign_preflight_password" = "Certificate password";
@@ -1048,7 +1049,7 @@
 "sign_ipa_source_decrypted" = "Decrypted %d";
 "sign_ipa_source_downloads" = "Downloads %d";
 "sign_ipa_decrypted_empty" = "No decrypted IPA";
-"sign_ipa_decrypted_hint" = "Decrypt an app first, or switch to Downloads / import from Files.";
+"sign_ipa_decrypted_hint" = "Decrypt an app first, or import a decrypted IPA from Files.";
 "sign_ipa_partial" = "PARTIAL";
 "sign_history_hidden_vault" = "Hidden in Notch";
 "sign_history_hidden_unlocked" = "Vault Unlocked";

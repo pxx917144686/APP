@@ -761,6 +761,7 @@
 "sign_select_profile" = "Profil wechseln";
 "sign_delete_cert" = "Zertifikat löschen";
 "sign_delete_profile" = "Profil löschen";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Signieren noch nicht möglich";
 "sign_preflight_cert" = "Zertifikat";
 "sign_preflight_password" = "Zertifikat-Passwort";

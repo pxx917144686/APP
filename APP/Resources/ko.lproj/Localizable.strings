@@ -760,6 +760,7 @@
 "sign_select_profile" = "프로파일 변경";
 "sign_delete_cert" = "인증서 삭제";
 "sign_delete_profile" = "프로파일 삭제";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "아직 서명할 수 없습니다";
 "sign_preflight_cert" = "인증서";
 "sign_preflight_password" = "인증서 암호";

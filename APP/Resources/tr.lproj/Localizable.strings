@@ -761,6 +761,7 @@
 "sign_select_profile" = "Profili Değiştir";
 "sign_delete_cert" = "Sertifikayı Sil";
 "sign_delete_profile" = "Profili Sil";
+"sign_delete_failed" = "Failed to delete";
 "sign_preflight_title" = "Henüz imzalanamaz";
 "sign_preflight_cert" = "Sertifika";
 "sign_preflight_password" = "Sertifika şifresi";

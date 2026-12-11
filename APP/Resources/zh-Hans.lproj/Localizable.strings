@@ -762,6 +762,7 @@
 "sign_select_profile" = "更换描述文件";
 "sign_delete_cert" = "删除证书";
 "sign_delete_profile" = "删除描述文件";
+"sign_delete_failed" = "删除失败";
 "sign_preflight_title" = "还不能开始签名";
 "sign_preflight_cert" = "证书";
 "sign_preflight_password" = "证书密码";
@@ -1047,7 +1048,7 @@
 "sign_ipa_source_decrypted" = "已脱壳 %d";
 "sign_ipa_source_downloads" = "已下载 %d";
 "sign_ipa_decrypted_empty" = "没有已脱壳 IPA";
-"sign_ipa_decrypted_hint" = "先去脱壳，或切换到已下载 / 从文件导入。";
+"sign_ipa_decrypted_hint" = "先去脱壳，或从「文件」导入已脱壳的 IPA。";
 "sign_ipa_partial" = "未完成";
 "sign_history_hidden_vault" = "刘海隐藏区";
 "sign_history_hidden_unlocked" = "隐藏区已解锁";

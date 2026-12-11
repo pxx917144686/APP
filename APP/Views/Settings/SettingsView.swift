@@ -43,7 +43,7 @@ struct SettingsView: View {
     @State private var showUpdateSheet = false
     @State private var showSystemFontPicker = false
     @State private var cachedIcons: [AltIcon] = []
-    @StateObject private var scrollTracker = ScrollVelocityTracker()
+    @State private var scrollTracker = ScrollVelocityTracker()
     @Namespace private var themeSelectionNS
 
     private var allIcons: [AltIcon] {
@@ -66,7 +66,7 @@ struct SettingsView: View {
                     .ignoresSafeArea()
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
+                    LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(SettingsSection.allCases) { section in
                             sectionContent(section)
                                 .padding(.top, section.topSpacing)
@@ -84,6 +84,7 @@ struct SettingsView: View {
                 .scrollBounceBehavior(.basedOnSize)
                 .modifier(ScrollOffsetObserver(tracker: scrollTracker))
                 .coordinateSpace(name: "settingsScroll")
+                    .glassScrollEdge()
                 .safeAreaInset(edge: .top, spacing: 0) {
                     GlassNavigationHeader(title: "")
                         .glassTopBackground()
@@ -472,8 +473,12 @@ extension SettingsView {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
                 .background {
-                    Capsule()
-                        .fill(isSelected ? themeManager.accentColor : themeManager.fillTertiary)
+                    if isSelected {
+                        Capsule().fill(themeManager.accentColor)
+                    } else {
+                        Color.clear
+                            .liquidGlassSurface(cornerRadius: 999, clear: true, live: true, interactive: true)
+                    }
                 }
                 .overlay {
                     Capsule()
@@ -1391,42 +1396,12 @@ struct SettingsIconBadge: View {
     var tint: Color
     var size: CGFloat = 30
 
-    private var glyphColor: Color {
-        tint.isLight ? Color(hex: "#0B1220") : Color.white
-    }
-
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: size * 0.46, weight: .semibold))
-            .foregroundStyle(glyphColor.hdrGlow)
+            .foregroundStyle(tint)
             .frame(width: size, height: size)
-            .background {
-                RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
-                    .fill(tint)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [.white.opacity(0.18), .white.opacity(0.02)],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                            )
-                    }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [.clear, HDRColor.boosted(.white, headroom: 1 + HDRColor.strength * 0.6), .clear],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .frame(height: 1.2)
-                            .offset(y: -size * 0.31)
-                            .clipShape(RoundedRectangle(cornerRadius: size * 0.31, style: .continuous))
-                    }
-            }
+            .liquidGlassActionRounded(cornerRadius: size * 0.31, tint: tint.opacity(0.18))
             .overlay {
                 RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
                     .strokeBorder(.white.opacity(0.20), lineWidth: 0.6)
@@ -1463,12 +1438,9 @@ struct SettingsSoftBadge: View {
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: size * 0.5, weight: .semibold))
-            .foregroundStyle(tint.hdrAccent)
+            .foregroundStyle(tint)
             .frame(width: size, height: size)
-            .background {
-                RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
-                    .fill(tint.hdrGlow.opacity(0.2))
-            }
+            .liquidGlassActionRounded(cornerRadius: size * 0.32, tint: tint.opacity(0.15))
     }
 }
 
@@ -1591,10 +1563,17 @@ extension SettingsView {
     }
 
     private func rowDivider(inset: CGFloat) -> some View {
-        Rectangle()
-            .fill(themeManager.borderSecondary)
-            .frame(height: 0.5)
-            .padding(.leading, inset)
+        LinearGradient(
+            colors: [
+                themeManager.borderSecondary.opacity(0),
+                themeManager.borderSecondary.opacity(0.9),
+                themeManager.borderSecondary.opacity(0)
+            ],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+        .frame(height: 0.5)
+        .padding(.leading, inset)
     }
 }
 

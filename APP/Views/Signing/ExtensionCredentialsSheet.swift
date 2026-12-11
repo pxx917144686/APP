@@ -38,6 +38,8 @@ struct ExtensionCredentialsSheet: View {
                 }
             }
             .listStyle(.insetGrouped)
+.listRowBackground(Color.clear)
+.glassListBackground()
             .navigationTitle("sign_extension_credentials".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -14,10 +14,10 @@ struct IslandAttributes: ActivityAttributes {
         var status: String
         var staleDate: Date?
         var curve: IslandCurveSnapshot? = nil
-        /// Self-animating progress bar window (system ProgressView(timerInterval:)).
+        
         var progressBarStart: Date? = nil
         var progressBarEnd: Date? = nil
-        /// App Group 内 `island-icons/` 下的图标文件名，供小组件渲染对应应用图标。
+        
         var iconFile: String? = nil
 
         var isFinished: Bool {
@@ -225,8 +225,8 @@ enum TaskSnapshotStore {
     }
 }
 
-/// 把下载任务的应用图标缩成小 PNG 写入 App Group，灵动岛/锁屏小组件据此
-/// 渲染“对应应用的图标”，而不是主 App 的通用徽章。
+
+
 enum IslandIconStore {
     static let appGroup = "group.b26d9af3ffccda33.1"
     private static let directoryName = "island-icons"
@@ -262,7 +262,7 @@ enum IslandIconStore {
         try? FileManager.default.removeItem(at: url)
     }
 
-    /// 幂等：图标已存在则直接返回；下载/缩放/写入全部在后台线程。
+    
     static func prepare(forKey key: String, iconURLString: String?) {
         guard let iconURLString, !iconURLString.isEmpty,
               let fileURL = fileURL(forKey: key) else { return }
@@ -292,7 +292,7 @@ enum IslandIconStore {
         }
     }
 
-    /// 任务键按 UUID 生成，图标文件会累积；每天顺手清一次过期文件。
+    
     private static func sweepIfNeeded() {
         let shouldSweep = inflightState.withLock { state -> Bool in
             let should = Date().timeIntervalSince(state.lastSweepAt) > sweepInterval

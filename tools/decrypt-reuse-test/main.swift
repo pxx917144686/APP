@@ -9,6 +9,7 @@ extension String {
 
 enum MachOScanner {
     struct Info {
+        let cpuType: UInt32
         let isEncrypted: Bool
     }
 
@@ -17,9 +18,17 @@ enum MachOScanner {
               let head = try? handle.read(upToCount: 1) else { return [] }
         try? handle.close()
         guard let first = head.first else { return [] }
-        if first == 0xEC { return [Info(isEncrypted: true)] }
-        if first == 0xCF { return [Info(isEncrypted: false)] }
+        
+        if first == 0xEC { return [Info(cpuType: 0x0100_000C, isEncrypted: true)] }
+        if first == 0xCF { return [Info(cpuType: 0x0100_000C, isEncrypted: false)] }
         return []
+    }
+}
+
+extension Array where Element == MachOScanner.Info {
+    var isEncryptedOnModernArchitectures: Bool {
+        let modern = filter { $0.cpuType == 0x0100_000C }
+        return (modern.isEmpty ? self : modern).contains { $0.isEncrypted }
     }
 }
 

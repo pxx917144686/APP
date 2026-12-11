@@ -562,8 +562,7 @@ private struct DecryptJobCard: SwiftUI.View {
             .foregroundStyle(themeManager.textSecondary)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(Capsule().fill(themeManager.subtleFill(0.06)))
-            .overlay(Capsule().strokeBorder(themeManager.hairline(0.12), lineWidth: 0.5))
+            .liquidGlassActionCapsule()
         }
         .buttonStyle(.plain, sound: .tap)
     }

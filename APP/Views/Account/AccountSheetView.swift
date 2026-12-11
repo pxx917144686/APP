@@ -35,6 +35,8 @@ struct AccountSheetView: View {
                 actionSection
             }
             .listStyle(.insetGrouped)
+.listRowBackground(Color.clear)
+.glassListBackground()
             .navigationTitle("apple_id".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

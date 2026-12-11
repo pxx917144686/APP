@@ -134,7 +134,7 @@ enum DecryptService {
             try? handle.close()
             guard MachOScanner.looksLikeMachO(head) else { continue }
             binaries += 1
-            if MachOScanner.scan(fileURL: file).contains(where: { $0.isEncrypted }) {
+            if MachOScanner.scan(fileURL: file).isEncryptedOnModernArchitectures {
                 encrypted += 1
             }
         }

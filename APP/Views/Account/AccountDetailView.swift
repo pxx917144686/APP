@@ -94,6 +94,8 @@ struct AccountDetailView: View {
             }
         }
         .listStyle(.insetGrouped)
+.listRowBackground(Color.clear)
+.glassListBackground()
         .navigationTitle("account_detail".localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
