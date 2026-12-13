@@ -20,24 +20,19 @@ MemoryStream *fat_get_stream(Fat *fat)
 
 int fat_parse_slices(Fat *fat)
 {
-    // Get size of file
     size_t fileSize = memory_stream_get_size(fat->stream);
     if (fileSize == MEMORY_STREAM_SIZE_INVALID) {
         printf("Error: Failed to parse fat slices, memory_stream_get_size returned MEMORY_STREAM_SIZE_INVALID\n");
         return -1;
     }
 
-    // Read the fat header
     struct fat_header fatHeader;
     fat_read_at_offset(fat, 0, sizeof(fatHeader), &fatHeader);
     FAT_HEADER_APPLY_BYTE_ORDER(&fatHeader, BIG_TO_HOST_APPLIER);
 
-    // Check if the file is a fat file
     if (fatHeader.magic == FAT_MAGIC || fatHeader.magic == FAT_MAGIC_64) {
-        //printf("Fat header found! Magic: 0x%x.\n", fatHeader.magic);
         bool is64 = fatHeader.magic == FAT_MAGIC_64;
 
-        // Sanity check the number of MachOs
         if (fatHeader.nfat_arch > 5 || fatHeader.nfat_arch < 1) {
             printf("Error: invalid number of MachO slices (%d), this likely means you are not using an iOS MachO.\n", fatHeader.nfat_arch);
             return -1;
@@ -47,21 +42,17 @@ int fat_parse_slices(Fat *fat)
         fat->slices = malloc(sizeof(MachO*) * fat->slicesCount);
         memset(fat->slices, 0, sizeof(MachO*) * fat->slicesCount);
 
-        // Iterate over all machOs
         for (uint32_t i = 0; i < fatHeader.nfat_arch; i++)  {
             struct fat_arch_64 arch64 = {0};
             if (is64) {
-                // Read the arch descriptor
                 fat_read_at_offset(fat, sizeof(struct fat_header) + i * sizeof(arch64), sizeof(arch64), &arch64);
                 FAT_ARCH_64_APPLY_BYTE_ORDER(&arch64, BIG_TO_HOST_APPLIER);
             }
             else {
-                // Read the fat arch structure
                 struct fat_arch arch = {0};
                 fat_read_at_offset(fat, sizeof(struct fat_header) + i * sizeof(arch), sizeof(arch), &arch);
                 FAT_ARCH_APPLY_BYTE_ORDER(&arch, BIG_TO_HOST_APPLIER);
 
-                // Convert fat_arch to fat_arch_64
                 arch64 = (struct fat_arch_64){
                     .cputype = arch.cputype,
                     .cpusubtype = arch.cpusubtype,
@@ -80,7 +71,6 @@ int fat_parse_slices(Fat *fat)
             }
         }
     } else {
-        // Not Fat? Parse single slice
 
         fat->slicesCount = 1;
         fat->slices = malloc(sizeof(MachO) * fat->slicesCount);
@@ -103,7 +93,6 @@ int fat_parse_slices(Fat *fat)
         if (!singleSlice) return -1;
         fat->slices[0] = singleSlice;
     }
-    //printf("Found %u MachO slice%s\n", fat->slicesCount, fat->slicesCount > 1 ? "s." : ".");
     return 0;
 }
 
@@ -162,12 +151,10 @@ Fat *fat_init_from_memory_stream(MemoryStream *stream)
 
     if (fat_parse_slices(fat) != 0) goto fail;
 
-    //size_t size = memory_stream_get_size(fat->stream);
-    //printf("File size 0x%zx bytes, MachO slice count %u.\n", size, fat->slicesCount);
     return fat;
 
 fail:
-    fat->stream = NULL; // The Fat only "owns" the stream when this function does not fail
+    fat->stream = NULL;
     fat_free(fat);
     return NULL;
 }

@@ -518,7 +518,7 @@
 "dc_err_workdir" = "복호화용 작업 디렉터리를 만들 수 없습니다. App Group 컨테이너에 쓰기가 가능한지 확인하세요";
 "dc_pending_hint" = "스캔 결과: 암호화됨. '복호화'를 탭하여 시작하세요.";
 "dc_done_detail" = "바이너리 %d개 복호화됨, %d개 실패";
-"dc_reused" = "%d reused";
+"dc_reused" = "%d개 재사용됨";
 "dc_err_no_appgroup" = "이 앱에는 앱 그룹 엔타일먼트가 없어 복호화를 사용할 수 없습니다. application-groups를 포함해서 서명하세요.";
 "dc_err_not_decryptable" = "복호화할 수 없습니다: 메인 바이너리가 FairPlay 검사를 통과하지 못했습니다.";
 "dc_done_plain" = "패키지가 암호화되어 있지 않아 복사했습니다";
@@ -554,6 +554,18 @@
 "detail_err_missing" = "파일이 더 이상 존재하지 않습니다. 삭제되었을 수 있습니다.";
 "detail_scanning" = "바이너리 분석 중 %d/%d";
 "dc_err_cancelled" = "복호화가 취소되었습니다";
+"dc_err_crash_guard" = "작업이 중단되었습니다: 보호된 네이티브 호출에서 치명적인 시그널 %@이(가) 감지되었습니다";
+"section_diagnostics" = "진단";
+"diagnostics_crash_log" = "충돌 로그";
+"diagnostics_no_crash" = "충돌 기록 없음";
+"diagnostics_clear" = "지우기";
+"diagnostics_clear_confirm" = "충돌 로그를 지우시겠습니까?";
+"diagnostics_cleared" = "충돌 로그를 지웠습니다";
+"diagnostics_selftest" = "충돌 보호 자가 테스트";
+"diagnostics_test_guarded_segv" = "보호된 널 포인터 역참조(앱 유지됨)";
+"diagnostics_test_guarded_abort" = "보호된 abort() 호출(앱 유지됨)";
+"diagnostics_test_unguarded" = "보호되지 않은 널 포인터 역참조(앱 종료됨)";
+"diagnostics_test_unguarded_confirm" = "치명적인 시그널 기록을 확인하기 위해 앱이 즉시 종료됩니다. 앱을 다시 실행한 후 이 화면으로 돌아오세요.";
 "dc_cancel" = "취소";
 "dc_share_decrypted" = "복호화된 패키지 공유";
 "purchased" = "구매됨";
@@ -760,7 +772,7 @@
 "sign_select_profile" = "프로파일 변경";
 "sign_delete_cert" = "인증서 삭제";
 "sign_delete_profile" = "프로파일 삭제";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "삭제하지 못했습니다";
 "sign_preflight_title" = "아직 서명할 수 없습니다";
 "sign_preflight_cert" = "인증서";
 "sign_preflight_password" = "인증서 암호";
@@ -1498,8 +1510,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "%lld일 남음";
+"tf_expires_today" = "오늘 만료";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1515,18 +1527,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "다운로드됨";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "네트워크 오류: 서버가 HTTP %ld을(를) 반환했습니다. 문제가 계속되면 Apple ID에서 로그아웃한 후 다시 로그인하세요.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "업데이트 대기 중";
+"widget_open" = "열기";
+"widget_cancel" = "취소";
 
 "widget_pause" = "일시 정지";
 "widget_resume" = "재개";

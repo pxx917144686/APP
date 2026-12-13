@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Nu s-a putut crea directorul de lucru pentru decriptare. Verifică dacă containerul App Group permite scrierea";
 "dc_pending_hint" = "Scanat: criptat. Atingeți Decriptează pentru a începe.";
 "dc_done_detail" = "%d fișiere binare decriptate, %d eșuate";
-"dc_reused" = "%d reused";
+"dc_reused" = "%d reutilizate";
 "dc_err_no_appgroup" = "Această aplicație nu are entitlement-ul App Group, deci decriptarea nu este disponibilă. Semnați-o cu application-groups incluse.";
 "dc_err_not_decryptable" = "Nu se poate decripta: fișierul binar principal nu a trecut de verificarea FairPlay.";
 "dc_done_plain" = "Pachetul nu era criptat; copiat la Decriptate";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Fișierul nu mai există. Este posibil să fi fost șters.";
 "detail_scanning" = "Se analizează fișierele binare %d/%d";
 "dc_err_cancelled" = "Decriptare anulată";
+"dc_err_crash_guard" = "Operațiune întreruptă: semnal fatal %@ interceptat într-un apel nativ protejat";
+"section_diagnostics" = "Diagnostic";
+"diagnostics_crash_log" = "Jurnal de blocări";
+"diagnostics_no_crash" = "Nu există înregistrări de blocări";
+"diagnostics_clear" = "Ștergere";
+"diagnostics_clear_confirm" = "Ștergeți jurnalul de blocări?";
+"diagnostics_cleared" = "Jurnalul de blocări a fost șters";
+"diagnostics_selftest" = "Autotest al protecției la blocări";
+"diagnostics_test_guarded_segv" = "Dereferențiere protejată a unui pointer nul (aplicația supraviețuiește)";
+"diagnostics_test_guarded_abort" = "abort() protejat (aplicația supraviețuiește)";
+"diagnostics_test_unguarded" = "Dereferențiere neprotejată a unui pointer nul (aplicația se închide)";
+"diagnostics_test_unguarded_confirm" = "Aplicația se va închide imediat pentru a verifica înregistrarea semnalului fatal. Reporniți-o și reveniți aici.";
 "dc_cancel" = "Anulează";
 "dc_share_decrypted" = "Partajează pachetul decriptat";
 "purchased" = "Achiziționat";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Schimbă profilul";
 "sign_delete_cert" = "Șterge certificatul";
 "sign_delete_profile" = "Șterge profilul";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Ștergerea a eșuat";
 "sign_preflight_title" = "Încă nu se poate semna";
 "sign_preflight_cert" = "Certificat";
 "sign_preflight_password" = "Parola certificatului";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "Zile rămase: %lld";
+"tf_expires_today" = "Expiră astăzi";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Descărcat";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Eroare de rețea: serverul a returnat HTTP %ld. Dacă problema persistă, deconectați-vă și conectați-vă din nou la Apple ID.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Se așteaptă actualizarea";
+"widget_open" = "Deschide";
+"widget_cancel" = "Anulare";
 
 "widget_pause" = "Pauză";
 "widget_resume" = "Reia";

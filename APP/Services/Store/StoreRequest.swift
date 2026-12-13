@@ -23,6 +23,7 @@ final class GUIDCache {
     private var cached: String?
 
     func get() -> String {
+        if let override = StoreIdentityOverride.guid { return override }
         lock.lock()
         let hit = cached
         lock.unlock()
@@ -166,7 +167,7 @@ class StoreRequest {
         var body: [String: Any] = [
             "guid": GUIDCache.shared.get(),
             "salableAdamId": NSNumber(value: UInt64(appIdentifier) ?? 0),
-            "serialNumber": "0"
+            "serialNumber": StoreIdentityOverride.effectiveSerialForRequest
         ]
         if let v = appVersion, !v.isEmpty { body["externalVersionId"] = v }
         return body
@@ -192,8 +193,10 @@ class StoreRequest {
         let kbsync = try await SAPSigner.shared.kbsync(guid: guid, dsid: account.dsPersonId, useCache: true)
         body["kbsync"] = kbsync
         let url = URL(string: "https://downloaddispatch.itunes.apple.com/WebObjects/DownloadDispatch.woa/wa/ent/download?guid=\(guid)")!
+        var headers = authHeaders(account)
+        for (key, value) in deviceIdentityHeaders() { headers[key] = value }
         let (plist, _) = try await storePlist(url, body: HTTPClient.encodePlist(body),
-                                              headers: authHeaders(account), guid: guid)
+                                              headers: headers, guid: guid)
         let ft = plistString(plist["failureType"])
         if ["2034", "2042"].contains(ft), !retried,
            let pwd = storedPassword(for: account.email), !pwd.isEmpty,
@@ -253,9 +256,30 @@ class StoreRequest {
         let kbsync = try await SAPSigner.shared.kbsync(guid: guid, dsid: account.dsPersonId, useCache: true)
         body["kbsync"] = kbsync
         let url = URL(string: "https://downloaddispatch.itunes.apple.com/WebObjects/DownloadDispatch.woa/wa/ent/download?guid=\(guid)")!
+        var headers = authHeaders(account)
+        for (key, value) in deviceIdentityHeaders() { headers[key] = value }
         let (plist, _) = try await storePlist(url, body: HTTPClient.encodePlist(body),
-                                              headers: authHeaders(account), guid: guid)
+                                              headers: headers, guid: guid)
         return plist
+    }
+
+    /// 实验开关打开时，把设备身份头一起带上（Configurator 风格）。
+    private func deviceIdentityHeaders() -> [String: String] {
+        guard StoreIdentityOverride.isActive else {
+            DiagnosticsLog.log("download identity: none (serial/udid/guid all unavailable)")
+            return [:]
+        }
+        var headers: [String: String] = [
+            "X-Apple-Device-Model": StoreIdentityOverride.deviceModel
+        ]
+        if let serial = StoreIdentityOverride.resolvedSerial {
+            headers["X-Apple-I-SRL-NO"] = serial
+        }
+        if let udid = StoreIdentityOverride.deviceUDID {
+            headers["X-Apple-Device-UDID"] = udid
+        }
+        DiagnosticsLog.log("download identity: serial=\(StoreIdentityOverride.effectiveSerialForRequest) udid=\(headers["X-Apple-Device-UDID"] != nil ? "yes" : "no")")
+        return headers
     }
 
     private func accountStub(dsid: String, token: String?, storeFront: String?) -> Account {

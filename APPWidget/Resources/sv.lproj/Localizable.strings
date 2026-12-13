@@ -11,9 +11,9 @@
 "widget_storage_available" = "Tillgängligt";
 "widget_storage_used" = "Använt %d%%";
 "widget_entries_unit" = "objekt";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Väntar på uppdatering";
+"widget_open" = "Öppna";
+"widget_cancel" = "Avbryt";
 "widget_pause" = "Pausa";
 "widget_resume" = "Återuppta";
 "widget_retry" = "Försök igen";

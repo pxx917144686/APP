@@ -22,7 +22,6 @@ int memcmp_masked(const void *str1, const void *str2, unsigned char* mask, size_
             cMask = mask[i];
         }
         if((p[i] & cMask) != (q[i] & cMask)) {
-            // we do not care about 1 / -1
             return -1;
         }
     }

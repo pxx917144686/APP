@@ -112,7 +112,7 @@ class ValueObservationRegionRecordingTests: GRDBTestCase {
         _ = observation.start(
             in: dbQueue,
             onError: { _ in },
-            onChange: { (int: Int, string: String) in }) // <- destructure
+            onChange: { (int: Int, string: String) in })
     }
 
     func testVaryingRegionTrackingImmediateScheduling() throws {
@@ -151,12 +151,12 @@ class ValueObservationRegionRecordingTests: GRDBTestCase {
 
         try withExtendedLifetime(observer) {
             try dbQueue.inDatabase { db in
-                try db.execute(sql: "INSERT INTO a VALUES (1)") // 1
-                try db.execute(sql: "INSERT INTO b VALUES (1)") // -
-                try db.execute(sql: "INSERT INTO b VALUES (1)") // -
-                try db.execute(sql: "UPDATE source SET name = 'b'") // 2
-                try db.execute(sql: "INSERT INTO a VALUES (1)") // -
-                try db.execute(sql: "INSERT INTO b VALUES (1)") // 3
+                try db.execute(sql: "INSERT INTO a VALUES (1)")
+                try db.execute(sql: "INSERT INTO b VALUES (1)")
+                try db.execute(sql: "INSERT INTO b VALUES (1)")
+                try db.execute(sql: "UPDATE source SET name = 'b'")
+                try db.execute(sql: "INSERT INTO a VALUES (1)")
+                try db.execute(sql: "INSERT INTO b VALUES (1)")
             }
 
             waitForExpectations(timeout: 1, handler: nil)
@@ -205,12 +205,12 @@ class ValueObservationRegionRecordingTests: GRDBTestCase {
 
         try withExtendedLifetime(observer) {
             try dbQueue.inDatabase { db in
-                try db.execute(sql: "INSERT INTO a VALUES (1)") // 1
-                try db.execute(sql: "INSERT INTO b VALUES (1)") // -
-                try db.execute(sql: "INSERT INTO b VALUES (1)") // -
-                try db.execute(sql: "UPDATE source SET name = 'b'") // 2
-                try db.execute(sql: "INSERT INTO a VALUES (1)") // -
-                try db.execute(sql: "INSERT INTO b VALUES (1)") // 3
+                try db.execute(sql: "INSERT INTO a VALUES (1)")
+                try db.execute(sql: "INSERT INTO b VALUES (1)")
+                try db.execute(sql: "INSERT INTO b VALUES (1)")
+                try db.execute(sql: "UPDATE source SET name = 'b'")
+                try db.execute(sql: "INSERT INTO a VALUES (1)")
+                try db.execute(sql: "INSERT INTO b VALUES (1)")
             }
 
             waitForExpectations(timeout: 1, handler: nil)

@@ -35,8 +35,8 @@ try! dbQueue.inDatabase { db in
         print("Fetched", title, isFavorite, coordinate)
     }
 
-    let placeCount = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM place")! // Int
-    let placeTitles = try String.fetchAll(db, sql: "SELECT title FROM place") // [String]
+    let placeCount = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM place")!
+    let placeTitles = try String.fetchAll(db, sql: "SELECT title FROM place")
 }
 
 struct Place {
@@ -91,16 +91,16 @@ try dbQueue.inDatabase { db in
         coordinate: CLLocationCoordinate2DMake(52.52437, 13.41053))
 
     try berlin.insert(db)
-    berlin.id // some value
+    berlin.id
 
     berlin.isFavorite = true
     try berlin.update(db)
 
-    let places = try Place.fetchAll(db, sql: "SELECT * FROM place") // [Place]
+    let places = try Place.fetchAll(db, sql: "SELECT * FROM place")
 
-    berlin = try Place.filter { $0.title == "Berlin" }.fetchOne(db)! // Place
-    let paris = try Place.fetchOne(db, key: 1)                   // Place?
-    let favoritePlaces = try Place                               // [Place]
+    berlin = try Place.filter { $0.title == "Berlin" }.fetchOne(db)!
+    let paris = try Place.fetchOne(db, key: 1)
+    let favoritePlaces = try Place
         .filter { $0.isFavorite == true }
         .order { $0.title }
         .fetchAll(db)

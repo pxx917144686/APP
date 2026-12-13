@@ -136,7 +136,7 @@ struct AccountView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     if appStore.selectedAccount != nil {
                         Button("add".localized) { addSheet.toggle() }
-                            .foregroundColor(themeManager.accentColor)
+                            .foregroundColor(themeManager.accentForeground)
                     }
                 }
             }
@@ -274,7 +274,7 @@ struct AccountView: View {
                 .overlay(
                     Text(String(account.email.prefix(1)).uppercased())
                         .font(.app(size: 15, weight: .semibold))
-                        .foregroundColor(themeManager.accentColor)
+                        .foregroundColor(themeManager.accentForeground)
                 )
 
             VStack(alignment: .leading, spacing: 3) {
@@ -293,7 +293,7 @@ struct AccountView: View {
             if isSelected {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 20))
-                    .foregroundColor(themeManager.accentColor)
+                    .foregroundColor(themeManager.accentForeground)
             }
         }
         .padding(.vertical, 2)

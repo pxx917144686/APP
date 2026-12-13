@@ -115,7 +115,7 @@ private struct DecryptedIPARow: View {
                 } else {
                     Image(systemName: "lock.open.fill")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(themeManager.accentColor)
+                        .foregroundStyle(themeManager.accentForeground)
                 }
             }
             .frame(width: 34, height: 34)
@@ -187,7 +187,7 @@ struct CertificateImportSheet: View {
                     HStack(spacing: 10) {
                         Image(systemName: "key.horizontal.fill")
                             .font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(themeManager.accentColor)
+                            .foregroundStyle(themeManager.accentForeground)
                             .frame(width: 38, height: 38)
                             .background(
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)

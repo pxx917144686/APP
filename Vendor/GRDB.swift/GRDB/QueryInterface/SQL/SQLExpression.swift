@@ -245,10 +245,10 @@ public struct SQLExpression: Sendable {
 
         static let jsonExtractSQL = BinaryOperator("->>")
 #else
-        @available(iOS 16, macOS 13.2, tvOS 17, watchOS 9, *) // SQLite 3.38+
+        @available(iOS 16, macOS 13.2, tvOS 17, watchOS 9, *)
         static let jsonExtractJSON = BinaryOperator("->", isJSONValue: true)
 
-        @available(iOS 16, macOS 13.2, tvOS 17, watchOS 9, *) // SQLite 3.38+
+        @available(iOS 16, macOS 13.2, tvOS 17, watchOS 9, *)
         static let jsonExtractSQL = BinaryOperator("->>")
 #endif
     }
@@ -518,8 +518,8 @@ extension SQLExpression {
         "GROUP_CONCAT",
         "JSON_GROUP_ARRAY",
         "JSON_GROUP_OBJECT",
-        "MAX", // when single argument
-        "MIN", // when single argument
+        "MAX",
+        "MIN",
         "SUM",
         "TOTAL",
     ]
@@ -1316,8 +1316,8 @@ struct SQLAggregateFunctionInvocation {
     var name: String
     var arguments: [SQLExpression]
     var isDistinct = false
-    var ordering: SQLOrdering? // SQLite 3.44.0+
-    var filter: SQLExpression? // @available(iOS 14, macOS 10.16, tvOS 14, *) SQLite 3.30+
+    var ordering: SQLOrdering?
+    var filter: SQLExpression?
 
     var isJSONValue: Bool
 
@@ -1402,7 +1402,7 @@ extension SQLExpression {
         }
     }
 #else
-    @available(iOS 16, tvOS 17, watchOS 9, *) // SQLite 3.38+ with exceptions for macOS
+    @available(iOS 16, tvOS 17, watchOS 9, *)
     var jsonBuilderExpression: SQLExpression {
         switch preferredJSONInterpretation {
         case .deferredToSQLite:
@@ -1477,12 +1477,12 @@ extension SQLSpecificExpressible {
         .descNullsFirst(sqlExpression)
     }
     #else
-    @available(iOS 14, macOS 10.16, tvOS 14, *) // SQLite 3.30+
+    @available(iOS 14, macOS 10.16, tvOS 14, *)
     public var ascNullsLast: SQLOrdering {
         .ascNullsLast(sqlExpression)
     }
 
-    @available(iOS 14, macOS 10.16, tvOS 14, *) // SQLite 3.30+
+    @available(iOS 14, macOS 10.16, tvOS 14, *)
     public var descNullsFirst: SQLOrdering {
         .descNullsFirst(sqlExpression)
     }

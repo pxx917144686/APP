@@ -87,7 +87,7 @@ class AssociationPrefetchingCodableRecordTests: GRDBTestCase {
             do {
                 struct Record: FetchableRecord, Decodable, Equatable {
                     var a: A
-                    var bs: [B]? // Support for missing association
+                    var bs: [B]?
                 }
 
                 do {
@@ -116,7 +116,7 @@ class AssociationPrefetchingCodableRecordTests: GRDBTestCase {
             do {
                 struct Record: FetchableRecord, Decodable, Equatable {
                     var a: A
-                    var bs: [B]? // Support for missing association
+                    var bs: [B]?
 
                     init(a: A, bs: [B]?) {
                         self.a = a
@@ -1067,7 +1067,7 @@ class AssociationPrefetchingCodableRecordTests: GRDBTestCase {
                     struct Record: FetchableRecord, Decodable, Equatable {
                         var b: B
                         var a: A?
-                        var cs: [C] // not optional
+                        var cs: [C]
                     }
 
                     do {
@@ -1224,7 +1224,7 @@ class AssociationPrefetchingCodableRecordTests: GRDBTestCase {
                 do {
                     struct Record: FetchableRecord, Decodable, Equatable {
                         var d: D
-                        var bs: [B] // not optional
+                        var bs: [B]
                     }
 
                     do {

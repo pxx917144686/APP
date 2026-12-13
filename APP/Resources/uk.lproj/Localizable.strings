@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Не вдалося створити робочий каталог для розшифрування. Перевірте, чи контейнер App Group доступний для запису";
 "dc_pending_hint" = "Результат сканування: зашифровано. Торкніться «Розшифрувати», щоб почати.";
 "dc_done_detail" = "Розшифровано бінарних файлів: %d, не вдалося: %d";
-"dc_reused" = "%d reused";
+"dc_reused" = "Повторно використано: %d";
 "dc_err_no_appgroup" = "Цей застосунок не має entitlement App Group, тому розшифрування недоступне. Підпишіть його з увімкненим application-groups.";
 "dc_err_not_decryptable" = "Не вдалося розшифрувати: основний бінарний файл не пройшов перевірку FairPlay.";
 "dc_done_plain" = "Пакет не був зашифрований; скопійовано до «Розшифровано»";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Файл більше не існує. Можливо, його було видалено.";
 "detail_scanning" = "Аналіз двійкових файлів %d/%d";
 "dc_err_cancelled" = "Розшифрування скасовано";
+"dc_err_crash_guard" = "Операцію перервано: у захищеному нативному виклику перехоплено фатальний сигнал %@";
+"section_diagnostics" = "Діагностика";
+"diagnostics_crash_log" = "Журнал збоїв";
+"diagnostics_no_crash" = "Записів про збої немає";
+"diagnostics_clear" = "Очистити";
+"diagnostics_clear_confirm" = "Очистити журнал збоїв?";
+"diagnostics_cleared" = "Журнал збоїв очищено";
+"diagnostics_selftest" = "Самоперевірка захисту від збоїв";
+"diagnostics_test_guarded_segv" = "Захищене розіменування нульового вказівника (застосунок виживає)";
+"diagnostics_test_guarded_abort" = "Захищений abort() (застосунок виживає)";
+"diagnostics_test_unguarded" = "Незахищене розіменування нульового вказівника (застосунок завершується)";
+"diagnostics_test_unguarded_confirm" = "Застосунок негайно завершиться, щоб перевірити запис про фатальний сигнал. Запустіть його знову й поверніться сюди.";
 "dc_cancel" = "Скасувати";
 "dc_share_decrypted" = "Поділитися розшифрованим пакетом";
 "purchased" = "Придбано";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Змінити профіль";
 "sign_delete_cert" = "Видалити сертифікат";
 "sign_delete_profile" = "Видалити профіль";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Не вдалося видалити";
 "sign_preflight_title" = "Ще не можна підписати";
 "sign_preflight_cert" = "Сертифікат";
 "sign_preflight_password" = "Пароль сертифіката";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "Залишилося днів: %lld";
+"tf_expires_today" = "Минає сьогодні";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Завантажено";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Помилка мережі: сервер повернув HTTP %ld. Якщо це триває, вийдіть з Apple ID та увійдіть знову.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Очікування оновлення";
+"widget_open" = "Відкрити";
+"widget_cancel" = "Скасувати";
 
 "widget_pause" = "Пауза";
 "widget_resume" = "Продовжити";

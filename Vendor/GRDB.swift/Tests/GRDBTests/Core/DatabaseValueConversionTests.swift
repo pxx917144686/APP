@@ -24,9 +24,9 @@ private extension DatabaseValue {
 private let emojiString = "'fooéı👨👨🏿🇫🇷🇨🇮'"
 private let emojiData = emojiString.data(using: .utf8)
 private let nonUTF8Data = Data([0x80])
-private let invalidString = "\u{FFFD}" // decoded from nonUTF8Data
+private let invalidString = "\u{FFFD}"
 private let jpegData = try! Data(contentsOf: testBundle.url(forResource: "Betty", withExtension: "jpeg")!)
-private let nulString = "foo\u{0}bar" // https://sqlite.org/nulinstr.html
+private let nulString = "foo\u{0}bar"
 private let nulStringData = nulString.data(using: .utf8)
 
 class DatabaseValueConversionTests : GRDBTestCase {

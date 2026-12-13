@@ -197,7 +197,7 @@ struct SigningConfigCard: SwiftUI.View {
                 if count > 0 {
                     Text("\(count)")
                         .font(.system(size: 8.5, weight: .bold, design: .monospaced))
-                        .foregroundStyle(accent)
+                        .foregroundStyle(themeManager.accentForeground)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1.5)
                         .background(Capsule().fill(accent.opacity(0.12)))
@@ -234,7 +234,7 @@ struct SigningConfigCard: SwiftUI.View {
                         Text("sign_fill_from_profile".localized)
                             .font(.app(size: 10, weight: .semibold))
                     }
-                    .foregroundStyle(accent)
+                    .foregroundStyle(themeManager.accentForeground)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
                     .background(Capsule().fill(accent.opacity(0.10)))
@@ -354,7 +354,7 @@ struct SigningConfigCard: SwiftUI.View {
                 HStack(spacing: 6) {
                     Image(systemName: target.kind.icon)
                         .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(accent)
+                        .foregroundStyle(themeManager.accentForeground)
                     Text(target.kind.title)
                         .font(.app(size: 10, weight: .medium))
                         .foregroundStyle(themeManager.textSecondary)
@@ -379,7 +379,7 @@ struct SigningConfigCard: SwiftUI.View {
             HStack(spacing: 10) {
                 Image(systemName: "puzzlepiece.extension.fill")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(themeManager.accentForeground)
                     .frame(width: 24, height: 24)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -393,7 +393,7 @@ struct SigningConfigCard: SwiftUI.View {
                 if extensionChoicesCount > 0 {
                     Text("\(extensionChoicesCount)")
                         .font(.app(size: 10, weight: .bold))
-                        .foregroundStyle(accent)
+                        .foregroundStyle(themeManager.accentForeground)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(accent.opacity(0.12)))
@@ -420,7 +420,7 @@ struct SigningConfigCard: SwiftUI.View {
             HStack(spacing: 9) {
                 Image(systemName: "iphone")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(themeManager.accentForeground)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("sign_device_title".localized)
                         .font(.app(size: 12, weight: .medium))
@@ -449,7 +449,7 @@ struct SigningConfigCard: SwiftUI.View {
             HStack(spacing: 9) {
                 Image(systemName: "checkmark.shield.fill")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(themeManager.accentForeground)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("sign_ent_mode".localized)
                         .font(.app(size: 12, weight: .medium))
@@ -582,7 +582,7 @@ struct SigningConfigCard: SwiftUI.View {
             Text(title)
                 .font(.app(size: 10, weight: .semibold))
         }
-        .foregroundStyle(accent)
+        .foregroundStyle(themeManager.accentForeground)
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
         .background(Capsule().fill(accent.opacity(0.10)))

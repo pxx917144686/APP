@@ -197,7 +197,7 @@ struct SigningCredentialsCenterView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("done".localized) { dismiss() }
+                    Button("back".localized) { dismiss() }
                         .font(.app(size: 14, weight: .semibold))
                 }
             }
@@ -439,7 +439,7 @@ struct SigningCredentialsCenterView: View {
             Button(action: action) {
                 Text(actionTitle)
                     .font(.app(size: 10, weight: .semibold))
-                    .foregroundStyle(themeManager.accentColor)
+                    .foregroundStyle(themeManager.accentForeground)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .liquidGlassActionCapsule()

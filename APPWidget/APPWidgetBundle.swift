@@ -4,8 +4,10 @@ import WidgetKit
 @main
 struct APPWidgetBundle: WidgetBundle {
     var body: some Widget {
-        APPWidgetLiveActivity()
-        DecryptActivityWidget()
-        InstallActivityWidget()
+        if #available(iOSApplicationExtension 16.1, *) {
+            APPWidgetLiveActivity()
+            DecryptActivityWidget()
+            InstallActivityWidget()
+        }
     }
 }

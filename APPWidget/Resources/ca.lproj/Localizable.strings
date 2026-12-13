@@ -11,9 +11,9 @@
 "widget_storage_available" = "Disponible";
 "widget_storage_used" = "Usat %d%%";
 "widget_entries_unit" = "elements";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "S'està esperant l'actualització";
+"widget_open" = "Obre";
+"widget_cancel" = "Cancel·la";
 "widget_pause" = "Pausa";
 "widget_resume" = "Reprèn";
 "widget_retry" = "Reintenta";

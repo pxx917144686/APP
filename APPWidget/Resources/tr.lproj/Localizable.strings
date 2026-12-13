@@ -11,9 +11,9 @@
 "widget_storage_available" = "Kullanılabilir";
 "widget_storage_used" = "Kullanılan %d%%";
 "widget_entries_unit" = "öğe";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Güncelleme bekleniyor";
+"widget_open" = "Aç";
+"widget_cancel" = "İptal";
 "widget_pause" = "Duraklat";
 "widget_resume" = "Devam Et";
 "widget_retry" = "Tekrar Dene";

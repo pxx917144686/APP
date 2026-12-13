@@ -1,12 +1,12 @@
 #if SQLITE_ENABLE_FTS5
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+#if GRDBCIPHER
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else
 import GRDBSQLite
 #endif
 
@@ -19,7 +19,7 @@ public struct FTS5 {
         #if GRDBCUSTOMSQLITE || SQLITE_HAS_CODEC
         case remove
         #else
-        @available(iOS 14, macOS 10.16, tvOS 14, *) // SQLite 3.27+
+        @available(iOS 14, macOS 10.16, tvOS 14, *)
         case remove
         #endif
     }

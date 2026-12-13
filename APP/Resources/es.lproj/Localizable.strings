@@ -519,7 +519,7 @@
 "dc_err_workdir" = "No se pudo crear el directorio de trabajo del descifrado. Comprueba que el contenedor del App Group permita escritura";
 "dc_pending_hint" = "Escaneado: cifrado. Toca «Descifrar» para comenzar.";
 "dc_done_detail" = "%d binarios descifrados, %d con errores";
-"dc_reused" = "%d reused";
+"dc_reused" = "Reutilizados: %d";
 "dc_err_no_appgroup" = "Esta app no tiene el entitlement App Group, por lo que el descifrado no está disponible. Fírmala incluyendo application-groups.";
 "dc_err_not_decryptable" = "No se puede descifrar: el binario principal no pasó FairPlay.";
 "dc_done_plain" = "El paquete no estaba cifrado; se copió a «Descifrar»";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "El archivo ya no existe. Puede que se haya eliminado.";
 "detail_scanning" = "Analizando binarios %d/%d";
 "dc_err_cancelled" = "Descifrado cancelado";
+"dc_err_crash_guard" = "Operación cancelada: se capturó la señal fatal %@ en una llamada nativa protegida";
+"section_diagnostics" = "Diagnóstico";
+"diagnostics_crash_log" = "Registro de fallos";
+"diagnostics_no_crash" = "No hay registros de fallos";
+"diagnostics_clear" = "Limpiar";
+"diagnostics_clear_confirm" = "¿Limpiar el registro de fallos?";
+"diagnostics_cleared" = "Registro de fallos limpio";
+"diagnostics_selftest" = "Autoprueba de la protección contra fallos";
+"diagnostics_test_guarded_segv" = "Desreferencia de puntero nulo protegida (la app sobrevive)";
+"diagnostics_test_guarded_abort" = "abort() protegido (la app sobrevive)";
+"diagnostics_test_unguarded" = "Desreferencia de puntero nulo sin protección (la app se cierra)";
+"diagnostics_test_unguarded_confirm" = "La app se cerrará inmediatamente para verificar el registro de la señal fatal. Vuelve a abrirla y regresa aquí.";
 "dc_cancel" = "Cancelar";
 "dc_share_decrypted" = "Compartir el paquete descifrado";
 "purchased" = "Comprado";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Cambiar perfil";
 "sign_delete_cert" = "Eliminar certificado";
 "sign_delete_profile" = "Eliminar perfil";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "No se pudo eliminar";
 "sign_preflight_title" = "Aún no se puede firmar";
 "sign_preflight_cert" = "Certificado";
 "sign_preflight_password" = "Contraseña del certificado";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "%lld días restantes";
+"tf_expires_today" = "Caduca hoy";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Descargado";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Error de red: el servidor devolvió HTTP %ld. Si el problema persiste, cierra sesión en tu Apple ID y vuelve a iniciarla.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Esperando actualización";
+"widget_open" = "Abrir";
+"widget_cancel" = "Cancelar";
 
 "widget_pause" = "Pausar";
 "widget_resume" = "Reanudar";

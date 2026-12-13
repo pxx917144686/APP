@@ -38,10 +38,8 @@ typedef struct MachO {
     DyldSharedCacheImage *cacheImage;
 } MachO;
 
-// Read data from a MachO at a specified offset
 int macho_read_at_offset(MachO *macho, uint64_t offset, size_t size, void *outBuf);
 
-// Write data from a MachO at a specified offset, auto expands, only works if opened via macho_init_for_writing
 int macho_write_at_offset(MachO *macho, uint64_t offset, size_t size, const void *inBuf);
 
 int macho_read_string_at_offset(MachO *macho, uint64_t offset, char **string);
@@ -54,11 +52,9 @@ size_t macho_get_mach_header_size(MachO *macho);
 size_t macho_get_mach_header_and_commands_size(MachO *macho);
 DyldSharedCache *macho_get_containing_cache(MachO *macho);
 
-// Perform translation between file offsets and virtual addresses
 int macho_translate_fileoff_to_vmaddr(MachO *macho, uint64_t fileoff, uint64_t *vmaddrOut, MachOSegment **segmentOut);
 int macho_translate_vmaddr_to_fileoff(MachO *macho, uint64_t vmaddr, uint64_t *fileoffOut, MachOSegment **segmentOut);
 
-// Wrappers to deal with virtual addresses
 int macho_read_at_vmaddr(MachO *macho, uint64_t vmaddr, size_t size, void *outBuf);
 int macho_write_at_vmaddr(MachO *macho, uint64_t vmaddr, size_t size, const void *inBuf);
 int macho_read_string_at_vmaddr(MachO *macho, uint64_t vmaddr, char **outString);
@@ -75,18 +71,14 @@ int macho_enumerate_function_starts(MachO *macho, void (^enumeratorBlock)(uint64
 int macho_lookup_segment_by_addr(MachO *macho, uint64_t vmaddr, struct segment_command_64 *segmentOut);
 int macho_lookup_section_by_addr(MachO *macho, uint64_t vmaddr, struct section_64 *sectionOut);
 
-// Initialise a MachO object from a MemoryStream and it's corresponding Fat arch descriptor
 MachO *macho_init(MemoryStream *stream, struct fat_arch_64 archDescriptor);
 
-// Initialize a single slice macho for writing to it
 MachO *macho_init_for_writing(const char *filePath);
 
-// Create an array of MachO objects from an array of paths
 MachO **macho_array_create_for_paths(char **inputPaths, int inputPathsCount);
 
-// Check if a MachO is encrypted
 bool macho_is_encrypted(MachO *macho);
 
 void macho_free(MachO *macho);
 
-#endif // MACHO_SLICE_H
+#endif

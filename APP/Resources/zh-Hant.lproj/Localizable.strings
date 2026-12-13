@@ -521,7 +521,7 @@
 
 "dc_pending_hint" = "已掃描：加密。點「脫殼」開始。";
 "dc_done_detail" = "已脫殼 %d 個二進制，%d 個失敗";
-"dc_reused" = "%d reused";
+"dc_reused" = "重複使用 %d 個";
 "dc_err_no_appgroup" = "此 app 沒有 App Group 權限，無法脫殼。簽名時需要包含 application-groups entitlement。";
 "dc_err_not_decryptable" = "無法脫殼此包：主二進制未通過 FairPlay 校驗。";
 "dc_done_plain" = "此包未加密，已複製";
@@ -557,6 +557,18 @@
 "detail_err_missing" = "檔案已不存在，可能已被刪除";
 "detail_scanning" = "正在分析二進制 %d/%d";
 "dc_err_cancelled" = "已取消脫殼";
+"dc_err_crash_guard" = "操作已中止：受保護的本地調用捕獲致命訊號 %@";
+"section_diagnostics" = "診斷";
+"diagnostics_crash_log" = "崩潰日誌";
+"diagnostics_no_crash" = "暫無崩潰記錄";
+"diagnostics_clear" = "清空";
+"diagnostics_clear_confirm" = "確定清空崩潰日誌？";
+"diagnostics_cleared" = "崩潰日誌已清空";
+"diagnostics_selftest" = "崩潰防護自測";
+"diagnostics_test_guarded_segv" = "保護區空指針（進程存活）";
+"diagnostics_test_guarded_abort" = "保護區 abort()（進程存活）";
+"diagnostics_test_unguarded" = "無保護空指針（進程退出）";
+"diagnostics_test_unguarded_confirm" = "進程將立即退出，用於驗證致命訊號記錄。重啟 App 後回到本頁查看。";
 "dc_cancel" = "取消脫殼";
 "dc_share_decrypted" = "分享脫殼後的包";
 "purchased" = "已購";

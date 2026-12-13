@@ -55,7 +55,7 @@ class ValueObservationTests: GRDBTestCase {
             notificationExpectation.expectedFulfillmentCount = 4
             notificationExpectation.isInverted = true
 
-            let nextErrorMutex: Mutex<Error?> = Mutex(nil) // If not null, observation throws an error
+            let nextErrorMutex: Mutex<Error?> = Mutex(nil)
             let observation = ValueObservation.trackingConstantRegion {
                 _ = try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM t")
                 try nextErrorMutex.withLock { error in
@@ -118,7 +118,7 @@ class ValueObservationTests: GRDBTestCase {
             onChange: { _ in })
         withExtendedLifetime(observer) {
             waitForExpectations(timeout: 2, handler: nil)
-            XCTAssertEqual(regionMutex.load()!.description, "t(id,name)") // view is NOT tracked
+            XCTAssertEqual(regionMutex.load()!.description, "t(id,name)")
         }
     }
 
@@ -148,7 +148,7 @@ class ValueObservationTests: GRDBTestCase {
             onChange: { _ in })
         withExtendedLifetime(observer) {
             waitForExpectations(timeout: 2, handler: nil)
-            XCTAssertEqual(regionMutex.load()?.description, "t(id,name)[1]") // pragma_table_xinfo is NOT tracked
+            XCTAssertEqual(regionMutex.load()?.description, "t(id,name)[1]")
         }
     }
 
@@ -530,11 +530,11 @@ class ValueObservationTests: GRDBTestCase {
         }
 
         let undetectedExpectation = expectation(description: "undetected")
-        undetectedExpectation.expectedFulfillmentCount = 2 // initial value and change
+        undetectedExpectation.expectedFulfillmentCount = 2
         undetectedExpectation.isInverted = true
 
         let detectedExpectation = expectation(description: "detected")
-        detectedExpectation.expectedFulfillmentCount = 2 // initial value and change
+        detectedExpectation.expectedFulfillmentCount = 2
 
         let observation = ValueObservation.tracking { db in
             try Table("test").fetchCount(db)
@@ -648,7 +648,7 @@ class ValueObservationTests: GRDBTestCase {
 
             do {
                 nonisolated(unsafe) var cancellable: (any DatabaseCancellable)? = nil
-                _ = cancellable // Avoid "Variable 'cancellable' was written to, but never read" warning
+                _ = cancellable
                 let shouldStopObservationMutex = Mutex(false)
                 let observation = ValueObservation(
                     trackingMode: .nonConstantRegionRecordedFromSelection,
@@ -657,7 +657,7 @@ class ValueObservationTests: GRDBTestCase {
                             fetch: { _ in
                                 shouldStopObservationMutex.withLock { shouldStopObservation in
                                     if shouldStopObservation {
-                                        cancellable = nil /* deallocation */
+                                        cancellable = nil
                                     }
                                     shouldStopObservation = true
                                 }
@@ -693,7 +693,7 @@ class ValueObservationTests: GRDBTestCase {
 
             do {
                 nonisolated(unsafe) var cancellable: (any DatabaseCancellable)? = nil
-                _ = cancellable // Avoid "Variable 'cancellable' was written to, but never read" warning
+                _ = cancellable
                 let shouldStopObservationMutex = Mutex(false)
                 let observation = ValueObservation(
                     trackingMode: .nonConstantRegionRecordedFromSelection,
@@ -703,7 +703,7 @@ class ValueObservationTests: GRDBTestCase {
                             value: { _ in
                                 shouldStopObservationMutex.withLock { shouldStopObservation in
                                     if shouldStopObservation {
-                                        cancellable = nil /* deallocation right before notification */
+                                        cancellable = nil
                                     }
                                     shouldStopObservation = true
                                 }
@@ -823,7 +823,7 @@ class ValueObservationTests: GRDBTestCase {
             try Table("test").fetchCount($0)
         }
 
-        var value = 0 // No mutex necessary!
+        var value = 0
         let expectation = self.expectation(description: "completion")
         let cancellable = observation.start(
             in: dbQueue,
@@ -1101,14 +1101,14 @@ class ValueObservationTests: GRDBTestCase {
                     }
                 })
             cancellables.append(cancellable)
-            try writer.write { try $0.execute(sql: "INSERT INTO s DEFAULT VALUES") } // count = 1
+            try writer.write { try $0.execute(sql: "INSERT INTO s DEFAULT VALUES") }
             wait(for: [installedExpectation], timeout: 2)
 
             let semaphore = DispatchSemaphore(value: 0)
             writer.asyncWriteWithoutTransaction { db in
                 semaphore.wait()
                 do {
-                    try db.execute(sql: "INSERT INTO s DEFAULT VALUES") // count = 2
+                    try db.execute(sql: "INSERT INTO s DEFAULT VALUES")
                 } catch {
                     XCTFail("Unexpected error: \(error)")
                 }
@@ -1241,7 +1241,7 @@ class ValueObservationTests: GRDBTestCase {
         let task = Task {
             for await _ in writeStream { }
             try? await dbQueue.write { db in
-                XCTAssertFalse(Task.isCancelled) // Required for the test to be meaningful
+                XCTAssertFalse(Task.isCancelled)
                 try db.execute(sql: "INSERT INTO test DEFAULT VALUES")
             }
         }

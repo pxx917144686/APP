@@ -327,7 +327,7 @@ final class DatabaseDumpTests: GRDBTestCase {
                 positiveInfinity: "much too much",
                 negativeInfinity: "whoops",
                 nan: "")
-            encoder.outputFormatting = [.prettyPrinted, .sortedKeys /* ignored */]
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             let stream = TestStream()
             try db.dumpSQL("SELECT * FROM t ORDER BY id", format: .json(encoder: encoder), to: stream)
             XCTAssertEqual(stream.output, """

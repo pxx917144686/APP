@@ -11,9 +11,9 @@
 "widget_storage_available" = "Dostupno";
 "widget_storage_used" = "Iskorišteno %d%%";
 "widget_entries_unit" = "stavki";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Čekanje ažuriranja";
+"widget_open" = "Otvori";
+"widget_cancel" = "Otkaži";
 "widget_pause" = "Pauza";
 "widget_resume" = "Nastavi";
 "widget_retry" = "Ponovi";

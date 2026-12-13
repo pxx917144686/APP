@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Δεν ήταν δυνατή η δημιουργία του φακέλου εργασίας για την αποκρυπτογράφηση. Ελέγξτε ότι το κοντέινερ του App Group είναι εγγράψιμο";
 "dc_pending_hint" = "Σάρωση: κρυπτογραφημένο. Πατήστε «Αποκρυπτογράφηση» για να ξεκινήσετε.";
 "dc_done_detail" = "Αποκρυπτογραφήθηκαν %d δυαδικά αρχεία, %d απέτυχαν";
-"dc_reused" = "%d reused";
+"dc_reused" = "Επαναχρησιμοποιήθηκαν: %d";
 "dc_err_no_appgroup" = "Αυτή η εφαρμογή δεν έχει entitlement App Group, επομένως η αποκρυπτογράφηση δεν είναι διαθέσιμη. Υπογράψτε την με συμπεριληφμένα application-groups.";
 "dc_err_not_decryptable" = "Δεν είναι δυνατή η αποκρυπτογράφηση: το κύριο δυαδικό αρχείο δεν πέρασε τον έλεγχο FairPlay.";
 "dc_done_plain" = "Το πακέτο δεν ήταν κρυπτογραφημένο· αντιγράφηκε στα «Αποκρυπτογραφημένα»";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Το αρχείο δεν υπάρχει πλέον. Μπορεί να έχει διαγραφεί.";
 "detail_scanning" = "Ανάλυση δυαδικών %d/%d";
 "dc_err_cancelled" = "Η αποκρυπτογράφηση ακυρώθηκε";
+"dc_err_crash_guard" = "Η λειτουργία ματαιώθηκε: εντοπίστηκε μοιραίο σήμα %@ σε προστατευμένη εγγενή κλήση";
+"section_diagnostics" = "Διαγνωστικά";
+"diagnostics_crash_log" = "Καταγραφή κατάρρευσης";
+"diagnostics_no_crash" = "Δεν υπάρχουν καταγραφές κατάρρευσης";
+"diagnostics_clear" = "Εκκαθάριση";
+"diagnostics_clear_confirm" = "Εκκαθάριση της καταγραφής κατάρρευσης;";
+"diagnostics_cleared" = "Η καταγραφή κατάρρευσης εκκαθαρίστηκε";
+"diagnostics_selftest" = "Αυτοέλεγχος προστασίας από κατάρρευση";
+"diagnostics_test_guarded_segv" = "Προστατευμένη αποαναφορά μηδενικού δείκτη (η εφαρμογή επιβιώνει)";
+"diagnostics_test_guarded_abort" = "Προστατευμένο abort() (η εφαρμογή επιβιώνει)";
+"diagnostics_test_unguarded" = "Μη προστατευμένη αποαναφορά μηδενικού δείκτη (η εφαρμογή τερματίζεται)";
+"diagnostics_test_unguarded_confirm" = "Η εφαρμογή θα τερματιστεί αμέσως για να επαληθευτεί η καταγραφή του μοιραίου σήματος. Εκκινήστε την ξανά και επιστρέψτε εδώ.";
 "dc_cancel" = "Ακύρωση";
 "dc_share_decrypted" = "Κοινοποίηση αποκρυπτογραφημένου πακέτου";
 "purchased" = "Αγορασμένο";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Αλλαγή Προφίλ";
 "sign_delete_cert" = "Διαγραφή Πιστοποιητικού";
 "sign_delete_profile" = "Διαγραφή Προφίλ";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Η διαγραφή απέτυχε";
 "sign_preflight_title" = "Δεν μπορεί να υπογραφεί ακόμη";
 "sign_preflight_cert" = "Πιστοποιητικό";
 "sign_preflight_password" = "Κωδικός πιστοποιητικού";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "Ημέρες που απομένουν: %lld";
+"tf_expires_today" = "Λήγει σήμερα";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Λήφθηκε";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Σφάλμα δικτύου: ο διακομιστής επέστρεψε HTTP %ld. Αν αυτό συνεχίζεται, αποσυνδεθείτε από το Apple ID σας και συνδεθείτε ξανά.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Αναμονή για ενημέρωση";
+"widget_open" = "Άνοιγμα";
+"widget_cancel" = "Ακύρωση";
 
 "widget_pause" = "Παύση";
 "widget_resume" = "Συνέχεια";

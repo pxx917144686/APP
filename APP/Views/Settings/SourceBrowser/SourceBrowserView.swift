@@ -194,7 +194,7 @@ struct SourceBrowserView: View {
     }
 
     private var themeAccent: Color {
-        themeManager.accentColor
+        themeManager.accentForeground
     }
 
     private func loadEntries(force: Bool = false) async {

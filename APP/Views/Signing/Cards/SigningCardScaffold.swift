@@ -34,7 +34,7 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
         HStack(spacing: 9) {
             Image(systemName: icon)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(accent)
+                .foregroundStyle(themeManager.accentForeground)
                 .frame(width: 24, height: 24)
                 .background(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -46,7 +46,7 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
             if let count, count > 0 {
                 Text("\(count)")
                     .font(.system(size: 8.5, weight: .bold, design: .monospaced))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(themeManager.accentForeground)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 1.5)
                     .background(Capsule().fill(accent.opacity(0.12)))
@@ -148,7 +148,7 @@ struct SigningEmptyRow: SwiftUI.View {
                 Spacer(minLength: 4)
                 Text(actionTitle)
                     .font(.app(size: 10, weight: .semibold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(themeManager.accentForeground)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 8, weight: .bold))
                     .foregroundStyle(themeManager.textTertiary)

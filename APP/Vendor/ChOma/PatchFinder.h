@@ -84,10 +84,8 @@ typedef enum {
 typedef struct s_PFXrefMetric {
 	MetricShared shared;
 
-	// Normal xref
 	uint64_t address;
 	
-	// Dynamic xref
 	bool (*dynamicHandler)(PFSection *section, struct s_PFXrefMetric *metric, uint64_t location, uint64_t target);
 	void *ctx;
 

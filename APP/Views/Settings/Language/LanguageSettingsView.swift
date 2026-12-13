@@ -69,7 +69,7 @@ struct LanguageSettingsView: View {
                 if selectedLanguage == language {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(themeManager.accentColor)
+                        .foregroundStyle(themeManager.accentForeground)
                         .transition(.scale(scale: 0.4).combined(with: .opacity))
                 }
             }

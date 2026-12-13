@@ -35,8 +35,8 @@ class SelectStatementTests : GRDBTestCase {
 
             XCTAssertFalse(try cursor.next() == nil)
             XCTAssertFalse(try cursor.next() == nil)
-            XCTAssertTrue(try cursor.next() == nil) // end
-            XCTAssertTrue(try cursor.next() == nil) // past the end
+            XCTAssertTrue(try cursor.next() == nil)
+            XCTAssertTrue(try cursor.next() == nil)
         }
     }
 
@@ -383,7 +383,7 @@ class SelectStatementTests : GRDBTestCase {
             XCTAssertNil(statement.index(ofColumn: "b"))
 
             try db.execute(sql: "ALTER TABLE t ADD COLUMN b")
-            try statement.execute() // Recompile
+            try statement.execute()
             XCTAssertEqual(statement.columnCount, 2)
             XCTAssertEqual(statement.columnNames, ["a", "b"])
             XCTAssertEqual(statement.index(ofColumn: "a"), 0)

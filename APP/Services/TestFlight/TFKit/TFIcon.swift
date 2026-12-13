@@ -32,6 +32,24 @@ public struct TFIconAsset: Codable, Equatable, Hashable, Sendable {
 public enum TFIcon {
     public static let cacheTTL: TimeInterval = 7 * 24 * 3600
 
+    private static let memoryLock = NSLock()
+    private static var memory: [String: URL] = [:]
+
+    /// 进程内图标缓存：解析过的 URL 直接复用，避免滚动/刷新时反复查网络或换 URL。
+    public static func remember(appID: String, url: URL) {
+        guard !appID.isEmpty else { return }
+        memoryLock.lock()
+        memory[appID] = url
+        memoryLock.unlock()
+    }
+
+    public static func memoryURL(appID: String?) -> URL? {
+        guard let appID, !appID.isEmpty else { return nil }
+        memoryLock.lock()
+        defer { memoryLock.unlock() }
+        return memory[appID]
+    }
+
     public static func pickTemplate(from iconSet: [[String: Any]]) -> String? {
         pickAsset(from: iconSet)?.urlTemplate
     }
@@ -119,6 +137,13 @@ public enum TFIcon {
     }
 
     public static func resolvedURL(storedURL: URL?, appID: String?) -> URL? {
+        // 优先磁盘缓存（本地文件稳定、不会随刷新换 URL），其次进程内缓存，最后才用远程 URL。
+        if let appID, !appID.isEmpty, let current = cached(appID: appID) {
+            return current
+        }
+        if let remembered = memoryURL(appID: appID) {
+            return remembered
+        }
         if let storedURL {
             if storedURL.isFileURL {
                 if FileManager.default.fileExists(atPath: storedURL.path) { return storedURL }
@@ -126,9 +151,6 @@ public enum TFIcon {
                       scheme == "http" || scheme == "https" {
                 return storedURL
             }
-        }
-        if let appID, !appID.isEmpty, let current = cached(appID: appID) {
-            return current
         }
         return nil
     }
@@ -210,14 +232,13 @@ public enum TFIcon {
 
     public static func publicArtworkAsset(appID: String, country: String? = nil,
                                           log: @escaping @Sendable (String) -> Void) async -> TFIconAsset? {
-        var countries = ["cn", "us", "hk", "jp", "tw"]
-        if let country, !country.isEmpty {
-            countries = [country.lowercased()] + countries.filter { $0 != country.lowercased() }
-        }
+        var countries: [String] = []
+        if let country, !country.isEmpty { countries.append(country.lowercased()) }
+        if !countries.contains("us") { countries.append("us") }
         for country in countries {
             guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(appID)&country=\(country)") else { continue }
             var request = URLRequest(url: url)
-            request.timeoutInterval = 12
+            request.timeoutInterval = 6
             guard let (data, http) = try? await TFNet.data(for: request, cookieStorage: nil, acceptCookies: false),
                   http.statusCode == 200,
                   let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],

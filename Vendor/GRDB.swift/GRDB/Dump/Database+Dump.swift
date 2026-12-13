@@ -202,7 +202,7 @@ extension Database {
             return table.kind == .shadow
         }
 #else
-        if #available(iOS 15.4, macOS 12.4, tvOS 15.4, watchOS 8.5, *) { // SQLite 3.37+
+        if #available(iOS 15.4, macOS 12.4, tvOS 15.4, watchOS 8.5, *) {
             guard let table = try table(tableName) else {
                 return false
             }

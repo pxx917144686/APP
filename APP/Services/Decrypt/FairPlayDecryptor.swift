@@ -33,6 +33,7 @@ enum FairPlayDecryptor {
         case workDirFailed(String)
         case notEnoughSpace(Int64, Int64)
         case cancelled
+        case crashGuarded(Int32)
 
         var errorDescription: String? {
             switch self {
@@ -53,6 +54,8 @@ enum FairPlayDecryptor {
                 return "dc_err_workdir".localized + "\n" + detail
             case .cancelled:
                 return "dc_err_cancelled".localized
+            case .crashGuarded(let sig):
+                return "dc_err_crash_guard".localized(String(sig))
             case .notEnoughSpace(let free, let needed):
                 let f = ByteCountFormatter.string(fromByteCount: free, countStyle: .file)
                 let n = ByteCountFormatter.string(fromByteCount: needed, countStyle: .file)
@@ -67,6 +70,23 @@ enum FairPlayDecryptor {
         let failed: Int
         let outputURL: URL
         let elapsed: TimeInterval
+    }
+
+    private static func guarded<T>(
+        _ emit: @Sendable (DecryptEvent) -> Void,
+        _ body: @escaping () throws -> T
+    ) throws -> T {
+        do {
+            return try CrashGuard.run(body)
+        } catch let error as CrashGuardError {
+            emit(.line(error.message, .failure))
+            switch error {
+            case .signal(let sig):
+                throw DecryptError.crashGuarded(sig)
+            }
+        } catch {
+            throw error
+        }
     }
 
     static func decrypt(
@@ -150,10 +170,17 @@ enum FairPlayDecryptor {
         emit(.line("app-group: \(groupReport.facts.replacingOccurrences(of: "\n", with: " | "))", groupReport.isUsable ? .detail : .warning))
         emit(.line("source  \(ipaURL.lastPathComponent)  \(formatBytes(sourceSize))", .info))
 
-        var errBuf = [CChar](repeating: 0, count: 1024)
-        let unpackStatus = ipaURL.path.withCString { src in
-            workRoot.path.withCString { dst in
-                fp_zip_unpack(src, dst, &errBuf, Int32(errBuf.count))
+        let errBuf = UnsafeMutablePointer<CChar>.allocate(capacity: 1024)
+        errBuf.initialize(repeating: 0, count: 1024)
+        defer {
+            errBuf.deinitialize(count: 1024)
+            errBuf.deallocate()
+        }
+        let unpackStatus = try guarded(emit) {
+            ipaURL.path.withCString { src in
+                workRoot.path.withCString { dst in
+                    fp_zip_unpack(src, dst, errBuf, 1024)
+                }
             }
         }
         guard unpackStatus == 0 else {
@@ -194,15 +221,45 @@ enum FairPlayDecryptor {
             emit(.line("SINF replicated to \(sinf.replicated) path(s)", .info))
         }
 
-        var totalBytes: Int64 = 0
-        let total = Int(appDir.path.withCString { fp_count_targets($0, &totalBytes) })
+        let licenseScan = SinfInspector.scan(appDir: appDir)
+        if licenseScan.total > 0 {
+            emit(.line("license  \(licenseScan.summary)", .detail))
+            if licenseScan.isGenericOnly {
+                let detail = "包内是 new-cms 通用授权（UUID + PKCS#7），没有绑定账号/设备；"
+                    + "fairplayd 只接受个性化授权，本机解密必然 EPERM。"
+                    + "请到「设置 → 下载 → 设备序列号」填入后重新下载；"
+                    + "或改用旧版本 / 已个性化的 IPA。"
+                emit(.line("通用授权，跳过解密（不是代码问题）", .failure))
+                emit(.line("  → \(detail)", .warning))
+                throw DecryptError.notDecryptable(detail)
+            }
+        }
+
+        let totalBytesPtr = UnsafeMutablePointer<Int64>.allocate(capacity: 1)
+        totalBytesPtr.initialize(repeating: 0, count: 1)
+        defer {
+            totalBytesPtr.deinitialize(count: 1)
+            totalBytesPtr.deallocate()
+        }
+        let total = try guarded(emit) {
+            Int(appDir.path.withCString { fp_count_targets($0, totalBytesPtr) })
+        }
+        let totalBytes = totalBytesPtr.pointee
         emit(.phase("DECRYPT"))
         emit(.total(total))
         emit(.totalBytes(totalBytes))
         emit(.line("\(total) Mach-O found  \(formatBytes(totalBytes))", .info))
 
-        var failedCount: Int32 = 0
-        var skippedCount: Int32 = 0
+        let failedPtr = UnsafeMutablePointer<Int32>.allocate(capacity: 1)
+        failedPtr.initialize(repeating: 0, count: 1)
+        let skippedPtr = UnsafeMutablePointer<Int32>.allocate(capacity: 1)
+        skippedPtr.initialize(repeating: 0, count: 1)
+        defer {
+            failedPtr.deinitialize(count: 1)
+            failedPtr.deallocate()
+            skippedPtr.deinitialize(count: 1)
+            skippedPtr.deallocate()
+        }
         let box = EventBox(emit, cancelToken: cancelToken)
         box.onFailureDetail = { detail in
             if Self.failureDetails.count < 8, !Self.failureDetails.contains(detail) {
@@ -210,37 +267,41 @@ enum FairPlayDecryptor {
             }
         }
 
-        let decrypted = withExtendedLifetime(box) { () -> Int32 in
-            appDir.path.withCString { dir in
-                fp_decrypt_tree(
-                    dir,
-                    { ctx, rel, status, size in
-                        guard let ctx, let rel else { return }
-                        let box = Unmanaged<EventBox>.fromOpaque(ctx).takeUnretainedValue()
-                        box.handler?(.entry(String(cString: rel), status, Int64(size)))
-                    },
-                    { ctx, line in
-                        guard let ctx, let line else { return }
-                        let box = Unmanaged<EventBox>.fromOpaque(ctx).takeUnretainedValue()
-                        let text = String(cString: line)
-                        if text.contains("mremap="), text.contains("pages=") {
-                            box.onFailureDetail?(text)
-                        }
-                        box.handler?(.line(text, .detail))
-                    },
-                    { ctx in
-                        guard let ctx else { return false }
-                        let box = Unmanaged<EventBox>.fromOpaque(ctx).takeUnretainedValue()
-                        return box.cancelToken?.isCancelled ?? false
-                    },
-                    Unmanaged.passUnretained(box).toOpaque(),
-                    &failedCount,
-                    &skippedCount,
-                    &errBuf,
-                    Int32(errBuf.count)
-                )
+        let decrypted = try guarded(emit) {
+            withExtendedLifetime(box) { () -> Int32 in
+                appDir.path.withCString { dir in
+                    fp_decrypt_tree(
+                        dir,
+                        { ctx, rel, status, size in
+                            guard let ctx, let rel else { return }
+                            let box = Unmanaged<EventBox>.fromOpaque(ctx).takeUnretainedValue()
+                            box.handler?(.entry(String(cString: rel), status, Int64(size)))
+                        },
+                        { ctx, line in
+                            guard let ctx, let line else { return }
+                            let box = Unmanaged<EventBox>.fromOpaque(ctx).takeUnretainedValue()
+                            let text = String(cString: line)
+                            if text.contains("mremap="), text.contains("pages=") {
+                                box.onFailureDetail?(text)
+                            }
+                            box.handler?(.line(text, .detail))
+                        },
+                        { ctx in
+                            guard let ctx else { return false }
+                            let box = Unmanaged<EventBox>.fromOpaque(ctx).takeUnretainedValue()
+                            return box.cancelToken?.isCancelled ?? false
+                        },
+                        Unmanaged.passUnretained(box).toOpaque(),
+                        failedPtr,
+                        skippedPtr,
+                        errBuf,
+                        1024
+                    )
+                }
             }
         }
+        let failedCount = failedPtr.pointee
+        let skippedCount = skippedPtr.pointee
 
         if decrypted == 0 && failedCount == 0 && reusedCount == 0 {
             emit(.phase("DONE"))
@@ -318,9 +379,11 @@ enum FairPlayDecryptor {
         }
 
         if !packed {
-            let packStatus = workRoot.path.withCString { src in
-                tempURL.path.withCString { dst in
-                    fp_zip_pack(src, dst, &errBuf, Int32(errBuf.count))
+            let packStatus = try guarded(emit) {
+                workRoot.path.withCString { src in
+                    tempURL.path.withCString { dst in
+                        fp_zip_pack(src, dst, errBuf, 1024)
+                    }
                 }
             }
             guard packStatus == 0 else {

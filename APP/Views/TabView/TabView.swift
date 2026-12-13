@@ -145,6 +145,9 @@ struct TabbarView: View {
         .onChange(of: themeManager.accentColor) { 
             updateTabBarAppearance()
         }
+        .onChange(of: themeManager.selectedTheme) {
+            updateTabBarAppearance()
+        }
         .onChange(of: tabBarStyleManager.currentStyle) { 
             updateTabBarAppearance()
         }
@@ -316,12 +319,12 @@ struct TabbarView: View {
                     .font(.system(size: min(22, height * 0.42), weight: selectedTab == tab ? .semibold : .regular))
                     .modifier(TabIconBounce(isActive: selectedTab == tab))
                     .scaleEffect(selectedTab == tab ? 1.06 : 1)
-                    .foregroundStyle(selectedTab == tab ? themeManager.accentColor : themeManager.textSecondary.opacity(0.85))
+                    .foregroundStyle(selectedTab == tab ? themeManager.accentForeground : themeManager.textSecondary.opacity(0.85))
                     .animation(.spring(response: 0.32, dampingFraction: 0.74), value: selectedTab == tab)
 
                 Text(tab.title)
                     .font(.app(size: min(11, height * 0.2), weight: selectedTab == tab ? .semibold : .regular))
-                    .foregroundStyle(selectedTab == tab ? themeManager.accentColor : themeManager.textSecondary.opacity(0.85))
+                    .foregroundStyle(selectedTab == tab ? themeManager.accentForeground : themeManager.textSecondary.opacity(0.85))
                     .offset(x: 1)
                     .animation(.easeOut(duration: 0.2), value: selectedTab == tab)
             }
@@ -353,8 +356,9 @@ struct TabbarView: View {
             UITabBar.appearance().isHidden = false
         }
 
-        appearance.stackedLayoutAppearance.selected.iconColor = UIColor(themeManager.accentColor)
-        appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: UIColor(themeManager.accentColor)]
+        let selectedColor = UIColor(themeManager.accentForeground)
+        appearance.stackedLayoutAppearance.selected.iconColor = selectedColor
+        appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: selectedColor]
 
         UITabBar.appearance().standardAppearance = appearance
         if #available(iOS 15.0, *) {

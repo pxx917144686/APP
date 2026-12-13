@@ -100,7 +100,7 @@ extension DatabaseUUIDEncodingStrategyTests {
         try test(
             strategy: StrategyUppercaseString.self,
             encodesUUID: uuid,
-            as: uuid.uuidString.uppercased()) // Assert stable casing
+            as: uuid.uuidString.uppercased())
     }
 }
 
@@ -122,7 +122,7 @@ extension DatabaseUUIDEncodingStrategyTests {
         try test(
             strategy: StrategyLowercaseString.self,
             encodesUUID: uuid,
-            as: uuid.uuidString.lowercased()) // Assert stable casing
+            as: uuid.uuidString.lowercased())
     }
 }
 
@@ -347,7 +347,7 @@ extension DatabaseUUIDEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalUUID<StrategyDeferredToUUID>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery)
             }
 
             do {
@@ -367,7 +367,7 @@ extension DatabaseUUIDEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalUUID<StrategyUppercaseString>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery)
             }
 
             do {
@@ -387,7 +387,7 @@ extension DatabaseUUIDEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalUUID<StrategyLowercaseString>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery)
             }
 
             do {

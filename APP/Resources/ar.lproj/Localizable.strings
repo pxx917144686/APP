@@ -519,7 +519,7 @@
 "dc_err_workdir" = "تعذّر إنشاء دليل العمل المخصص لفك التشفير. تحقق من أن حاوية App Group قابلة للكتابة";
 "dc_pending_hint" = "نتيجة الفحص: مشفر. انقر على فك التشفير للبدء.";
 "dc_done_detail" = "تم فك تشفير %d من الملفات الثنائية، وفشل %d";
-"dc_reused" = "%d reused";
+"dc_reused" = "مُعاد استخدامها: %d";
 "dc_err_no_appgroup" = "لا يحتوي هذا التطبيق على صلاحية App Group، لذا فك التشفير غير متاح. وقّعه بتضمين application-groups.";
 "dc_err_not_decryptable" = "لا يمكن فك التشفير: الملف الثنائي الرئيسي لم يجتز FairPlay.";
 "dc_done_plain" = "الحزمة غير مشفرة؛ تم نسخها إلى فك التشفير";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "الملف لم يعد موجودًا. ربما تم حذفه.";
 "detail_scanning" = "جارٍ تحليل الملفات الثنائية %d/%d";
 "dc_err_cancelled" = "تم إلغاء فك التشفير";
+"dc_err_crash_guard" = "تم إيقاف العملية: تم التقاط إشارة فادحة %@ في استدعاء أصلي محمي";
+"section_diagnostics" = "التشخيصات";
+"diagnostics_crash_log" = "سجل الأعطال";
+"diagnostics_no_crash" = "لا توجد سجلات أعطال";
+"diagnostics_clear" = "مسح";
+"diagnostics_clear_confirm" = "هل تريد مسح سجل الأعطال؟";
+"diagnostics_cleared" = "تم مسح سجل الأعطال";
+"diagnostics_selftest" = "اختبار ذاتي للحماية من الأعطال";
+"diagnostics_test_guarded_segv" = "الوصول المحمي إلى مؤشر فارغ (يبقى التطبيق يعمل)";
+"diagnostics_test_guarded_abort" = "استدعاء abort محمي (يبقى التطبيق يعمل)";
+"diagnostics_test_unguarded" = "الوصول غير المحمي إلى مؤشر فارغ (يُغلق التطبيق)";
+"diagnostics_test_unguarded_confirm" = "سيتم إنهاء التطبيق فورًا للتحقق من سجل الإشارة الفادحة. أعد تشغيل التطبيق ثم عُد إلى هنا.";
 "dc_cancel" = "إلغاء";
 "dc_share_decrypted" = "مشاركة الحزمة بعد فك التشفير";
 "purchased" = "تم الشراء";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "تغيير الملف";
 "sign_delete_cert" = "حذف الشهادة";
 "sign_delete_profile" = "حذف الملف";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "فشل الحذف";
 "sign_preflight_title" = "لا يمكن التوقيع بعد";
 "sign_preflight_cert" = "الشهادة";
 "sign_preflight_password" = "كلمة مرور الشهادة";
@@ -1500,8 +1512,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "يتبقى %lld يومًا";
+"tf_expires_today" = "ينتهي اليوم";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1517,18 +1529,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "تم التنزيل";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "خطأ في الشبكة: أعاد الخادم HTTP %ld. إذا استمر ذلك، سجّل الخروج من Apple ID ثم سجّل الدخول مرة أخرى.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "في انتظار التحديث";
+"widget_open" = "فتح";
+"widget_cancel" = "إلغاء";
 
 "widget_pause" = "إيقاف مؤقت";
 "widget_resume" = "استئناف";

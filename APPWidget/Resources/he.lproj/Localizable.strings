@@ -11,9 +11,9 @@
 "widget_storage_available" = "פנוי";
 "widget_storage_used" = "בשימוש %d%%";
 "widget_entries_unit" = "פריטים";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "ממתין לעדכון";
+"widget_open" = "פתח";
+"widget_cancel" = "ביטול";
 "widget_pause" = "השהיה";
 "widget_resume" = "המשך";
 "widget_retry" = "ניסיון חוזר";

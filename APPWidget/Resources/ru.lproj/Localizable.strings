@@ -11,9 +11,9 @@
 "widget_storage_available" = "Доступно";
 "widget_storage_used" = "Занято %d%%";
 "widget_entries_unit" = "записей";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Ожидание обновления";
+"widget_open" = "Открыть";
+"widget_cancel" = "Отмена";
 "widget_pause" = "Пауза";
 "widget_resume" = "Продолжить";
 "widget_retry" = "Повторить";

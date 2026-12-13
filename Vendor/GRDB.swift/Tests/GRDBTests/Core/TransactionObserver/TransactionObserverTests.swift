@@ -504,7 +504,7 @@ class TransactionObserverTests: GRDBTestCase {
             } else {
                 XCTFail("observer should not be deallocated until database is closed")
             }
-        } // <- DatabaseQueue.deinit ... Observer.deinit
+        }
 
         switch deinitSemaphore.wait(timeout: .now() + .seconds(60)) {
         case .success:
@@ -801,10 +801,10 @@ class TransactionObserverTests: GRDBTestCase {
             observer.resetCounts()
             try artist.delete(db)
             #if SQLITE_ENABLE_PREUPDATE_HOOK
-                XCTAssertEqual(observer.willChangeCount, 3) // 3 deletes
+                XCTAssertEqual(observer.willChangeCount, 3)
             #endif
             XCTAssertEqual(observer.didChangeCount, 0)
-            XCTAssertEqual(observer.didChangeWithEventCount, 3) // 3 deletes
+            XCTAssertEqual(observer.didChangeWithEventCount, 3)
             XCTAssertEqual(observer.willCommitCount, 1)
             XCTAssertEqual(observer.didCommitCount, 1)
             XCTAssertEqual(observer.didRollbackCount, 0)
@@ -982,10 +982,10 @@ class TransactionObserverTests: GRDBTestCase {
             observer.resetCounts()
             try artist.delete(db)
             #if SQLITE_ENABLE_PREUPDATE_HOOK
-                XCTAssertEqual(observer.willChangeCount, 3) // 3 deletes
+                XCTAssertEqual(observer.willChangeCount, 3)
             #endif
             XCTAssertEqual(observer.didChangeCount, 0)
-            XCTAssertEqual(observer.didChangeWithEventCount, 3) // 3 deletes
+            XCTAssertEqual(observer.didChangeWithEventCount, 3)
             XCTAssertEqual(observer.willCommitCount, 0)
             XCTAssertEqual(observer.didCommitCount, 0)
             XCTAssertEqual(observer.didRollbackCount, 0)
@@ -1001,7 +1001,7 @@ class TransactionObserverTests: GRDBTestCase {
         XCTAssertEqual(observer.willCommitCount, 1)
         XCTAssertEqual(observer.didCommitCount, 1)
         XCTAssertEqual(observer.didRollbackCount, 0)
-        XCTAssertEqual(observer.lastCommittedEvents.count, 6)  // 3 inserts, and 3 deletes
+        XCTAssertEqual(observer.lastCommittedEvents.count, 6)
 
         let artistInsertEvent = observer.lastCommittedEvents.filter {
             self.match(event: $0, kind: .insert, tableName: "artists", rowId: artist.id!)
@@ -1034,7 +1034,7 @@ class TransactionObserverTests: GRDBTestCase {
         XCTAssertTrue(artwork2DeleteEvent != nil)
 
         #if SQLITE_ENABLE_PREUPDATE_HOOK
-            XCTAssertEqual(observer.lastCommittedPreUpdateEvents.count, 6)  // 3 inserts, and 3 deletes
+            XCTAssertEqual(observer.lastCommittedPreUpdateEvents.count, 6)
             let artistInsertPreUpdateEvent = observer.lastCommittedPreUpdateEvents.filter { event in
                 self.match(preUpdateEvent: event, kind: .insert, tableName: "artists", initialRowID: nil, finalRowID: artist.id!,
                            initialValues: nil, finalValues: [

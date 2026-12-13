@@ -1,11 +1,11 @@
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+#if GRDBCIPHER
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else
 import GRDBSQLite
 #endif
 
@@ -182,7 +182,7 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
                 }
 
                 throw RowDecodingError.keyNotFound(
-                    .columnName(key.stringValue), // <- See above TODO
+                    .columnName(key.stringValue),
                     RowDecodingError.Context(
                         decodingContext: RowDecodingContext(row: decoder.row),
                         debugDescription: "key not found: \(errorDescription)"))

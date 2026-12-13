@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Det gick inte att skapa arbetskatalogen för dekryptering. Kontrollera att containern för App Group är skrivbar";
 "dc_pending_hint" = "Skannad: krypterad. Tryck på Dekryptera för att starta.";
 "dc_done_detail" = "%d binärfiler dekrypterade, %d misslyckades";
-"dc_reused" = "%d reused";
+"dc_reused" = "%d återanvända";
 "dc_err_no_appgroup" = "Appen saknar App Group-entitlement, så dekryptering är inte tillgänglig. Signera den med application-groups inkluderat.";
 "dc_err_not_decryptable" = "Kan inte dekryptera: huvudbinärfilen klarade inte FairPlay.";
 "dc_done_plain" = "Paketet var inte krypterat; kopierat till Dekrypterat";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Filen finns inte längre. Den kan ha raderats.";
 "detail_scanning" = "Analyserar binärfiler %d/%d";
 "dc_err_cancelled" = "Dekrypteringen avbröts";
+"dc_err_crash_guard" = "Åtgärden avbröts: allvarlig signal %@ fångades upp i ett skyddat nativt anrop";
+"section_diagnostics" = "Diagnostik";
+"diagnostics_crash_log" = "Kraschlogg";
+"diagnostics_no_crash" = "Inga kraschposter";
+"diagnostics_clear" = "Rensa";
+"diagnostics_clear_confirm" = "Rensa kraschloggen?";
+"diagnostics_cleared" = "Kraschloggen rensades";
+"diagnostics_selftest" = "Självtest av kraschskyddet";
+"diagnostics_test_guarded_segv" = "Skyddad dereferering av null-pekare (appen överlever)";
+"diagnostics_test_guarded_abort" = "Skyddad abort() (appen överlever)";
+"diagnostics_test_unguarded" = "Oskyddad dereferering av null-pekare (appen avslutas)";
+"diagnostics_test_unguarded_confirm" = "Appen avslutas omedelbart för att verifiera posten för den allvarliga signalen. Starta om den och kom tillbaka hit.";
 "dc_cancel" = "Avbryt";
 "dc_share_decrypted" = "Dela dekrypterat paket";
 "purchased" = "Köpt";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Byt profil";
 "sign_delete_cert" = "Radera certifikat";
 "sign_delete_profile" = "Radera profil";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Det gick inte att radera";
 "sign_preflight_title" = "Kan inte signera ännu";
 "sign_preflight_cert" = "Certifikat";
 "sign_preflight_password" = "Certifikatlösenord";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "%lld dagar kvar";
+"tf_expires_today" = "Går ut i dag";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Hämtad";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Nätverksfel: servern returnerade HTTP %ld. Om det fortsätter loggar du ut och loggar in på ditt Apple ID igen.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Väntar på uppdatering";
+"widget_open" = "Öppna";
+"widget_cancel" = "Avbryt";
 
 "widget_pause" = "Pausa";
 "widget_resume" = "Återuppta";

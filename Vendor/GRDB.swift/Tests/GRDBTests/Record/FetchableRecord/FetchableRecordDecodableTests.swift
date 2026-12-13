@@ -1011,7 +1011,7 @@ extension FetchableRecordDecodableTests {
 
         struct IncorrectRecord: FetchableRecord, Decodable, Equatable {
             static let databaseColumnDecodingStrategy = DatabaseColumnDecodingStrategy.convertFromSnakeCase
-            let requiredID: Int // incorrect: should be requiredId
+            let requiredID: Int
             let optionalName: String?
             let requiredDates: [Date]
             let optionalDates: [Date?]

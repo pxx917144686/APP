@@ -189,7 +189,7 @@ struct AddAccountView: View {
                                 if !infoMessage.isEmpty {
                                     HStack(alignment: .top, spacing: 10) {
                                         Image(systemName: "info.circle.fill")
-                                            .foregroundColor(themeManager.accentColor)
+                                            .foregroundColor(themeManager.accentForeground)
                                             .font(.system(size: 15))
                                         Text(infoMessage)
                                             .font(.app(.subheadline))

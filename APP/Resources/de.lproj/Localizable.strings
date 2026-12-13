@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Das Arbeitsverzeichnis für die Entschlüsselung konnte nicht angelegt werden. Prüfen Sie, ob der App Group-Container beschreibbar ist";
 "dc_pending_hint" = "Gescannt: verschlüsselt. Tippen Sie auf „Entschlüsseln“, um zu starten.";
 "dc_done_detail" = "%d Binaries entschlüsselt, %d fehlgeschlagen";
-"dc_reused" = "%d reused";
+"dc_reused" = "%d wiederverwendet";
 "dc_err_no_appgroup" = "Diese App hat kein App Group-Entitlement, daher ist die Entschlüsselung nicht verfügbar. Signieren Sie sie mit application-groups.";
 "dc_err_not_decryptable" = "Entschlüsselung nicht möglich: Das Haupt-Binary hat FairPlay nicht bestanden.";
 "dc_done_plain" = "Paket war nicht verschlüsselt; zu „Entschlüsseln“ kopiert";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Die Datei existiert nicht mehr. Sie wurde möglicherweise gelöscht.";
 "detail_scanning" = "Binärdateien werden analysiert %d/%d";
 "dc_err_cancelled" = "Entschlüsselung abgebrochen";
+"dc_err_crash_guard" = "Vorgang abgebrochen: fatales Signal %@ in einem geschützten nativen Aufruf abgefangen";
+"section_diagnostics" = "Diagnose";
+"diagnostics_crash_log" = "Absturzprotokoll";
+"diagnostics_no_crash" = "Keine Absturzeinträge";
+"diagnostics_clear" = "Leeren";
+"diagnostics_clear_confirm" = "Absturzprotokoll leeren?";
+"diagnostics_cleared" = "Absturzprotokoll geleert";
+"diagnostics_selftest" = "Selbsttest des Absturzschutzes";
+"diagnostics_test_guarded_segv" = "Geschützte Nullzeiger-Dereferenzierung (App überlebt)";
+"diagnostics_test_guarded_abort" = "Geschütztes abort() (App überlebt)";
+"diagnostics_test_unguarded" = "Ungeschützte Nullzeiger-Dereferenzierung (App wird beendet)";
+"diagnostics_test_unguarded_confirm" = "Die App wird sofort beendet, um den Eintrag zum fatalen Signal zu prüfen. Starten Sie sie neu und kehren Sie hierher zurück.";
 "dc_cancel" = "Abbrechen";
 "dc_share_decrypted" = "Entschlüsseltes Paket teilen";
 "purchased" = "Gekauft";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Profil wechseln";
 "sign_delete_cert" = "Zertifikat löschen";
 "sign_delete_profile" = "Profil löschen";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Löschen fehlgeschlagen";
 "sign_preflight_title" = "Signieren noch nicht möglich";
 "sign_preflight_cert" = "Zertifikat";
 "sign_preflight_password" = "Zertifikat-Passwort";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "Noch %lld Tage";
+"tf_expires_today" = "Läuft heute ab";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Heruntergeladen";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Netzwerkfehler: Der Server hat HTTP %ld zurückgegeben. Falls das Problem bestehen bleibt, melden Sie sich von Ihrer Apple ID ab und wieder an.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Warte auf Aktualisierung";
+"widget_open" = "Öffnen";
+"widget_cancel" = "Abbrechen";
 
 "widget_pause" = "Pause";
 "widget_resume" = "Fortsetzen";

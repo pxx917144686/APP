@@ -85,7 +85,7 @@ struct DecryptedFilesView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("done".localized) { dismiss() }
+                    Button("back".localized) { dismiss() }
                         .font(.app(size: 15, weight: .semibold))
                 }
             }
@@ -130,7 +130,7 @@ struct DecryptedFilesView: View {
         HStack(spacing: 10) {
             Image(systemName: item.isPartial ? "exclamationmark.triangle.fill" : "shippingbox.fill")
                 .font(.system(size: 15))
-                .foregroundStyle(item.isPartial ? .orange : themeManager.accentColor)
+                .foregroundStyle(item.isPartial ? .orange : themeManager.accentForeground)
                 .frame(width: 22)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -166,7 +166,7 @@ struct DecryptedFilesView: View {
             } label: {
                 Image(systemName: "square.and.arrow.up")
                     .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(themeManager.accentColor)
+                    .foregroundStyle(themeManager.accentForeground)
             }
             .buttonStyle(.plain)
         }

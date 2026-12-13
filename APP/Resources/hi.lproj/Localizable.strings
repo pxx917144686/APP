@@ -519,7 +519,7 @@
 "dc_err_workdir" = "डिक्रिप्शन के लिए वर्किंग डायरेक्टरी नहीं बनाई जा सकी। जाँचें कि App Group कंटेनर में लिखा जा सकता है";
 "dc_pending_hint" = "स्कैन: एन्क्रिप्टेड। डिक्रिप्ट पर टैप करके शुरू करें।";
 "dc_done_detail" = "%d बाइनरी डिक्रिप्ट हुईं, %d विफल";
-"dc_reused" = "%d reused";
+"dc_reused" = "%d पुनः उपयोग किए गए";
 "dc_err_no_appgroup" = "इस ऐप में App Group Entitlement नहीं है, इसलिए डिक्रिप्शन उपलब्ध नहीं है। इसे application-groups के साथ साइन करें।";
 "dc_err_not_decryptable" = "डिक्रिप्ट नहीं कर सकते: मुख्य बाइनरी ने FairPlay पास नहीं किया।";
 "dc_done_plain" = "पैकेज एन्क्रिप्टेड नहीं था; डिक्रिप्ट में कॉपी किया गया";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "फ़ाइल अब मौजूद नहीं है। हो सकता है कि इसे हटा दिया गया हो।";
 "detail_scanning" = "बाइनरी का विश्लेषण हो रहा है %d/%d";
 "dc_err_cancelled" = "डिक्रिप्शन रद्द हुआ";
+"dc_err_crash_guard" = "कार्रवाई निरस्त: सुरक्षित नेटिव कॉल में घातक सिग्नल %@ पकड़ा गया";
+"section_diagnostics" = "निदान";
+"diagnostics_crash_log" = "क्रैश लॉग";
+"diagnostics_no_crash" = "कोई क्रैश रिकॉर्ड नहीं";
+"diagnostics_clear" = "साफ़ करें";
+"diagnostics_clear_confirm" = "क्रैश लॉग साफ़ करें?";
+"diagnostics_cleared" = "क्रैश लॉग साफ़ किया गया";
+"diagnostics_selftest" = "क्रैश सुरक्षा सेल्फ-टेस्ट";
+"diagnostics_test_guarded_segv" = "सुरक्षित नल पॉइंटर एक्सेस (ऐप चालू रहता है)";
+"diagnostics_test_guarded_abort" = "सुरक्षित abort() (ऐप चालू रहता है)";
+"diagnostics_test_unguarded" = "असुरक्षित नल पॉइंटर एक्सेस (ऐप बंद हो जाता है)";
+"diagnostics_test_unguarded_confirm" = "घातक सिग्नल रिकॉर्ड को सत्यापित करने के लिए ऐप तुरंत बंद हो जाएगा। ऐप फिर से खोलें और यहां वापस आएं।";
 "dc_cancel" = "रद्द करें";
 "dc_share_decrypted" = "डिक्रिप्टेड पैकेज साझा करें";
 "purchased" = "खरीदा गया";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "प्रोफ़ाइल बदलें";
 "sign_delete_cert" = "प्रमाणपत्र हटाएँ";
 "sign_delete_profile" = "प्रोफ़ाइल हटाएँ";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "हटाना विफल";
 "sign_preflight_title" = "अभी साइन नहीं हो सकता";
 "sign_preflight_cert" = "प्रमाणपत्र";
 "sign_preflight_password" = "प्रमाणपत्र पासवर्ड";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "%lld दिन बाकी";
+"tf_expires_today" = "आज समाप्त";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "डाउनलोड हुआ";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "नेटवर्क त्रुटि: सर्वर ने HTTP %ld लौटाया। यदि यह जारी रहता है, तो अपने Apple ID से साइन आउट करें और दोबारा साइन इन करें।";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "अपडेट की प्रतीक्षा में";
+"widget_open" = "खोलें";
+"widget_cancel" = "रद्द करें";
 
 "widget_pause" = "रोकें";
 "widget_resume" = "फिर शुरू करें";

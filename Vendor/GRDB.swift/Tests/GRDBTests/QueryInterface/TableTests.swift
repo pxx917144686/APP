@@ -512,7 +512,7 @@ class TableTests: GRDBTestCase {
                 FROM "team" \
                 JOIN "player" ON "player"."teamID" = "team"."id"
                 """)
-            _ = team.including(all: association) // TODO: test
+            _ = team.including(all: association)
         }
     }
 
@@ -549,7 +549,7 @@ class TableTests: GRDBTestCase {
                 FROM "team" \
                 JOIN "player" ON "player"."teamID" = "team"."id"
                 """)
-            _ = team.including(all: association) // TODO: test
+            _ = team.including(all: association)
         }
     }
 
@@ -686,7 +686,7 @@ class TableTests: GRDBTestCase {
                 JOIN "player" ON "player"."teamID" = "team"."id" \
                 JOIN "award" ON "award"."playerID" = "player"."id"
                 """)
-            _ = team.including(all: association) // TODO: test
+            _ = team.including(all: association)
         }
     }
 
@@ -834,7 +834,7 @@ class TableTests: GRDBTestCase {
 
                 clearSQLQueries()
                 try Table<Country>("country").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery)
 
                 try Table<Country>("country").deleteAll(db, ids: ["FR", "DE"])
                 XCTAssertEqual(lastSQLQuery, """
@@ -977,7 +977,7 @@ class TableTests: GRDBTestCase {
 
                 clearSQLQueries()
                 try XCTAssertFalse(Table<Country>("country").exists(db, id: nil))
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery)
             }
         }
     }

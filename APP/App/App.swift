@@ -14,6 +14,7 @@ struct App: SwiftUI.App {
 
     init() {
         CrashLogger.install()
+        DiagnosticsLog.log("launch \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-") iOS \(UIDevice.current.systemVersion)")
         MetricKitMonitor.shared.install()
         AppFontResolver.registerBundledFonts()
         AppFontResolver.applyUIKitFonts()
@@ -21,6 +22,7 @@ struct App: SwiftUI.App {
         StartupOrderRecorder.install()
         #endif
         SoundEffects.prepareDeferred()
+        _ = DeviceSerial.resolve()
         #if DEBUG
         Self.runP12SelfTestIfNeeded()
         #endif
@@ -106,6 +108,13 @@ struct App: SwiftUI.App {
                         NSLog("[genieDemo] emerge started=\(started)")
                     }
                 }
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-CGAutoSelfTest") {
+                    DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 1.0) {
+                        CrashGuard.runSelfTestSuiteAndWrite()
+                    }
+                }
+                #endif
             }
         }
     }
@@ -146,9 +155,15 @@ struct App: SwiftUI.App {
 struct LaunchScreenView: View {
     @EnvironmentObject var themeManager: ThemeManager
 
+    private var baseColor: Color {
+        themeManager.useCustomBackground
+            ? themeManager.customBackgroundColor
+            : (themeManager.isDarkMode ? AppPalette.darkBackground : AppPalette.lightBackground)
+    }
+
     var body: some View {
         ZStack {
-            (themeManager.isDarkMode ? Color.black : Color.white)
+            baseColor
                 .ignoresSafeArea()
 
             Image("AppLogo")

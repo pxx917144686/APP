@@ -434,7 +434,7 @@ class PersistableRecordTests: GRDBTestCase {
 
             do {
                 person1.name = "David"
-                try person1.update(db, columns: ["AgE"])    // case insensitivity
+                try person1.update(db, columns: ["AgE"])
                 XCTAssertEqual(self.lastSQLQuery, "UPDATE \"persons\" SET \"age\"=25 WHERE \"id\"=1")
 
                 let rows = try Row.fetchAll(db, sql: "SELECT * FROM persons ORDER BY id")
@@ -755,13 +755,13 @@ class PersistableRecordTests: GRDBTestCase {
 
         XCTAssertEqual(country.callbacks.willUpdateCount, 1)
         XCTAssertEqual(country.callbacks.aroundUpdateEnterCount, 1)
-        XCTAssertEqual(country.callbacks.aroundUpdateExitCount, 0) // last update has failed
-        XCTAssertEqual(country.callbacks.didUpdateCount, 0)        // last update has failed
+        XCTAssertEqual(country.callbacks.aroundUpdateExitCount, 0)
+        XCTAssertEqual(country.callbacks.didUpdateCount, 0)
 
         XCTAssertEqual(country.callbacks.willSaveCount, 1)
         XCTAssertEqual(country.callbacks.aroundSaveEnterCount, 1)
-        XCTAssertEqual(country.callbacks.aroundSaveExitCount, 0) // last update has failed
-        XCTAssertEqual(country.callbacks.didSaveCount, 0)        // last update has failed
+        XCTAssertEqual(country.callbacks.aroundSaveExitCount, 0)
+        XCTAssertEqual(country.callbacks.didSaveCount, 0)
 
         XCTAssertEqual(country.callbacks.willDeleteCount, 0)
         XCTAssertEqual(country.callbacks.aroundDeleteEnterCount, 0)
@@ -829,8 +829,8 @@ class PersistableRecordTests: GRDBTestCase {
 
             XCTAssertEqual(country1.callbacks.willUpdateCount, 1)
             XCTAssertEqual(country1.callbacks.aroundUpdateEnterCount, 1)
-            XCTAssertEqual(country1.callbacks.aroundUpdateExitCount, 0) // last update has failed
-            XCTAssertEqual(country1.callbacks.didUpdateCount, 0)        // last update has failed
+            XCTAssertEqual(country1.callbacks.aroundUpdateExitCount, 0)
+            XCTAssertEqual(country1.callbacks.didUpdateCount, 0)
 
             XCTAssertEqual(country1.callbacks.willSaveCount, 1)
             XCTAssertEqual(country1.callbacks.aroundSaveEnterCount, 1)
@@ -892,8 +892,8 @@ class PersistableRecordTests: GRDBTestCase {
 
             XCTAssertEqual(country1.callbacks.willUpdateCount, 3)
             XCTAssertEqual(country1.callbacks.aroundUpdateEnterCount, 3)
-            XCTAssertEqual(country1.callbacks.aroundUpdateExitCount, 1) // last update has failed
-            XCTAssertEqual(country1.callbacks.didUpdateCount, 1)       // last update has failed
+            XCTAssertEqual(country1.callbacks.aroundUpdateExitCount, 1)
+            XCTAssertEqual(country1.callbacks.didUpdateCount, 1)
 
             XCTAssertEqual(country1.callbacks.willSaveCount, 3)
             XCTAssertEqual(country1.callbacks.aroundSaveEnterCount, 3)
@@ -2441,8 +2441,8 @@ extension PersistableRecordTests {
                     let upserted = try vocabulary.upsertAndFetch(
                         db, onConflict: ["word"],
                         doUpdate: { _ in
-                            [Column("count") += 1,             // increment count
-                             Column("isTainted").noOverwrite] // don't overwrite isTainted
+                            [Column("count") += 1,
+                             Column("isTainted").noOverwrite]
                         })
                     XCTAssertEqual(lastSQLQuery, """
                         INSERT INTO "vocabulary" ("word", "kind", "isTainted") \
@@ -2459,8 +2459,8 @@ extension PersistableRecordTests {
 
                     XCTAssertEqual(upserted.word, "jovial")
                     XCTAssertEqual(upserted.kind, "adjective")
-                    XCTAssertEqual(upserted.isTainted, true)   // Not overwritten
-                    XCTAssertEqual(upserted.count, 2)          // incremented
+                    XCTAssertEqual(upserted.isTainted, true)
+                    XCTAssertEqual(upserted.count, 2)
                 }
 
                 do {
@@ -2568,8 +2568,8 @@ extension PersistableRecordTests {
                         db, onConflict: ["word"],
                         updating: .noColumnUnlessSpecified,
                         doUpdate: { excluded in
-                            [Column("count") += 1,                     // increment count
-                             Column("kind").set(to: excluded["kind"])] // overwrite kind
+                            [Column("count") += 1,
+                             Column("kind").set(to: excluded["kind"])]
                         })
                     XCTAssertEqual(lastSQLQuery, """
                         INSERT INTO "vocabulary" ("word", "kind", "isTainted") \
@@ -2586,8 +2586,8 @@ extension PersistableRecordTests {
 
                     XCTAssertEqual(upserted.word, "jovial")
                     XCTAssertEqual(upserted.kind, "adjective")
-                    XCTAssertEqual(upserted.isTainted, true)   // Not overwritten
-                    XCTAssertEqual(upserted.count, 2)          // incremented
+                    XCTAssertEqual(upserted.isTainted, true)
+                    XCTAssertEqual(upserted.count, 2)
                 }
 
                 do {
@@ -2817,7 +2817,7 @@ extension PersistableRecordTests {
 
         struct Player: Codable, FetchableRecord, PersistableRecord {
             static let databaseTableName = "other_player"
-            var id: Int64 // The primary key
+            var id: Int64
             var name: String
             var score: Int
             var bestScore: Int

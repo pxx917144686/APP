@@ -9,6 +9,7 @@ enum MachOToolkitError: LocalizedError, Equatable {
     case notFound(String)
     case invalidArgument(String)
     case unknown(String)
+    case crash(Int32)
 
     var errorDescription: String? {
         switch self {
@@ -20,6 +21,7 @@ enum MachOToolkitError: LocalizedError, Equatable {
         case .notFound(let detail): return "mach-o entry not found: \(detail)"
         case .invalidArgument(let detail): return "mach-o invalid argument: \(detail)"
         case .unknown(let detail): return "mach-o error: \(detail)"
+        case .crash(let sig): return CrashGuardError.signal(sig).message
         }
     }
 }
@@ -78,16 +80,38 @@ struct MachOSignature: Sendable {
 enum MachOToolkit {
     static let platformIOS: UInt32 = 2
 
+    private static func guardedStatus(_ body: @escaping () throws -> Int32) throws -> Int32 {
+        do {
+            return try CrashGuard.run(body)
+        } catch let error as CrashGuardError {
+            switch error {
+            case .signal(let sig):
+                throw MachOToolkitError.crash(sig)
+            }
+        } catch {
+            throw error
+        }
+    }
+
     static func slices(at url: URL) throws -> [MachOSliceInfo] {
-        var buffer = [choma_slice_info](repeating: choma_slice_info(), count: 8)
-        var count: UInt32 = 0
-        let status = url.path.withCString { path in
-            buffer.withUnsafeMutableBufferPointer { pointer in
-                choma_inspect(path, pointer.baseAddress, UInt32(pointer.count), &count)
+        let capacity: UInt32 = 8
+        let buffer = UnsafeMutablePointer<choma_slice_info>.allocate(capacity: Int(capacity))
+        buffer.initialize(repeating: choma_slice_info(), count: Int(capacity))
+        let countPtr = UnsafeMutablePointer<UInt32>.allocate(capacity: 1)
+        countPtr.initialize(repeating: 0, count: 1)
+        defer {
+            buffer.deinitialize(count: Int(capacity))
+            buffer.deallocate()
+            countPtr.deinitialize(count: 1)
+            countPtr.deallocate()
+        }
+        let status = try guardedStatus {
+            url.path.withCString { path in
+                choma_inspect(path, buffer, capacity, countPtr)
             }
         }
         try check(status)
-        return (0..<Int(min(count, UInt32(buffer.count)))).map { index in
+        return (0..<Int(min(countPtr.pointee, capacity))).map { index in
             let raw = buffer[index]
             return MachOSliceInfo(
                 index: index,
@@ -108,11 +132,19 @@ enum MachOToolkit {
     }
 
     static func signature(at url: URL, slice: Int = -1) throws -> MachOSignature {
-        var info = choma_signature_info()
-        let status = url.path.withCString { path in
-            choma_signature(path, Int32(slice), &info)
+        let infoPtr = UnsafeMutablePointer<choma_signature_info>.allocate(capacity: 1)
+        infoPtr.initialize(repeating: choma_signature_info(), count: 1)
+        defer {
+            infoPtr.deinitialize(count: 1)
+            infoPtr.deallocate()
+        }
+        let status = try guardedStatus {
+            url.path.withCString { path in
+                choma_signature(path, Int32(slice), infoPtr)
+            }
         }
         try check(status)
+        var info = infoPtr.pointee
         let data = withUnsafeBytes(of: info.cdhash) { Data($0) }
         return MachOSignature(
             cdhash: data.map { String(format: "%02x", $0) }.joined(),
@@ -129,61 +161,91 @@ enum MachOToolkit {
 
     @discardableResult
     static func stripSignature(at url: URL, slice: Int = -1) throws -> Bool {
-        var changed = false
-        let status = url.path.withCString { path in
-            choma_strip_signature(path, Int32(slice), &changed)
+        let changedPtr = UnsafeMutablePointer<Bool>.allocate(capacity: 1)
+        changedPtr.initialize(repeating: false, count: 1)
+        defer {
+            changedPtr.deinitialize(count: 1)
+            changedPtr.deallocate()
+        }
+        let status = try guardedStatus {
+            url.path.withCString { path in
+                choma_strip_signature(path, Int32(slice), changedPtr)
+            }
         }
         try check(status)
-        return changed
+        return changedPtr.pointee
     }
 
     @discardableResult
     static func stripAllSignatures(at url: URL) throws -> Int {
         let count = try slices(at: url).count
         var stripped = 0
+        let changedPtr = UnsafeMutablePointer<Bool>.allocate(capacity: 1)
+        changedPtr.initialize(repeating: false, count: 1)
+        defer {
+            changedPtr.deinitialize(count: 1)
+            changedPtr.deallocate()
+        }
         for index in 0..<count {
-            var changed = false
-            let status = url.path.withCString { path in
-                choma_strip_signature(path, Int32(index), &changed)
+            let status = try guardedStatus {
+                url.path.withCString { path in
+                    choma_strip_signature(path, Int32(index), changedPtr)
+                }
             }
             if status == statusCode(choma_error_no_signature) {
                 continue
             }
             try check(status)
-            if changed { stripped += 1 }
+            if changedPtr.pointee { stripped += 1 }
         }
         return stripped
     }
 
     @discardableResult
     static func inject(dylib path: String, into url: URL, weak: Bool = true, slice: Int = -1) throws -> Bool {
-        var changed = false
-        let status = url.path.withCString { filePath in
-            path.withCString { libraryPath in
-                choma_inject_dylib(filePath, Int32(slice), libraryPath, weak, &changed)
+        let changedPtr = UnsafeMutablePointer<Bool>.allocate(capacity: 1)
+        changedPtr.initialize(repeating: false, count: 1)
+        defer {
+            changedPtr.deinitialize(count: 1)
+            changedPtr.deallocate()
+        }
+        let status = try guardedStatus {
+            url.path.withCString { filePath in
+                path.withCString { libraryPath in
+                    choma_inject_dylib(filePath, Int32(slice), libraryPath, weak, changedPtr)
+                }
             }
         }
         try check(status)
-        return changed
+        return changedPtr.pointee
     }
 
     @discardableResult
     static func remove(dylib path: String, from url: URL, slice: Int = -1) throws -> Bool {
-        var changed = false
-        let status = url.path.withCString { filePath in
-            path.withCString { libraryPath in
-                choma_remove_dylib(filePath, Int32(slice), libraryPath, &changed)
+        let changedPtr = UnsafeMutablePointer<Bool>.allocate(capacity: 1)
+        changedPtr.initialize(repeating: false, count: 1)
+        defer {
+            changedPtr.deinitialize(count: 1)
+            changedPtr.deallocate()
+        }
+        let status = try guardedStatus {
+            url.path.withCString { filePath in
+                path.withCString { libraryPath in
+                    choma_remove_dylib(filePath, Int32(slice), libraryPath, changedPtr)
+                }
             }
         }
         try check(status)
-        return changed
+        return changedPtr.pointee
     }
 
     static func setPlatform(_ platform: UInt32, minimumOS: String?, sdk: String?, at url: URL, slice: Int = -1) throws {
-        let status = url.path.withCString { path in
-            withOptionalCString(minimumOS) { minPointer in
-                withOptionalCString(sdk) { sdkPointer in
-                    choma_set_platform(path, Int32(slice), platform, minPointer, sdkPointer)
+        let status = try guardedStatus {
+            url.path.withCString { path in
+                withOptionalCString(minimumOS) { minPointer in
+                    withOptionalCString(sdk) { sdkPointer in
+                        choma_set_platform(path, Int32(slice), platform, minPointer, sdkPointer)
+                    }
                 }
             }
         }
@@ -191,13 +253,20 @@ enum MachOToolkit {
     }
 
     static func linkedLibraries(at url: URL) throws -> [String] {
-        var raw: UnsafeMutablePointer<CChar>?
-        let status = url.path.withCString { path in
-            choma_dylib_list(path, &raw)
+        let rawPtr = UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>.allocate(capacity: 1)
+        rawPtr.initialize(repeating: nil, count: 1)
+        defer {
+            rawPtr.deinitialize(count: 1)
+            rawPtr.deallocate()
+        }
+        let status = try guardedStatus {
+            url.path.withCString { path in
+                choma_dylib_list(path, rawPtr)
+            }
         }
         try check(status)
-        defer { choma_free_bytes(raw) }
-        guard let raw else { return [] }
+        defer { choma_free_bytes(rawPtr.pointee) }
+        guard let raw = rawPtr.pointee else { return [] }
         return String(cString: raw)
             .split(separator: "\n", omittingEmptySubsequences: true)
             .map(String.init)

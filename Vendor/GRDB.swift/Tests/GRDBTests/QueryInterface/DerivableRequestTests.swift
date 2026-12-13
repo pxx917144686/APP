@@ -204,7 +204,7 @@ class DerivableRequestTests: GRDBTestCase {
                 """)
 
             clearSQLQueries()
-            _ /* unorderedAuthors */ = try Author.all()
+            _ = try Author.all()
                 .orderByFullName()
                 .unordered()
                 .fetchAll(db)
@@ -213,7 +213,7 @@ class DerivableRequestTests: GRDBTestCase {
                 """)
 
             clearSQLQueries()
-            _ /* stableOrderAuthors */ = try Author.all()
+            _ = try Author.all()
                 .withStableOrder()
                 .fetchAll(db)
             XCTAssertEqual(lastSQLQuery, """
@@ -221,7 +221,7 @@ class DerivableRequestTests: GRDBTestCase {
                 """)
 
             clearSQLQueries()
-            _ /* stableOrderAuthors */ = try Author.all()
+            _ = try Author.all()
                 .orderByFullName()
                 .withStableOrder()
                 .fetchAll(db)
@@ -230,7 +230,7 @@ class DerivableRequestTests: GRDBTestCase {
                 """)
 
             clearSQLQueries()
-            _ /* authorViewNames */ = try Table("authorView").all()
+            _ = try Table("authorView").all()
                 .order(Column("fullName"))
                 .fetchAll(db)
             XCTAssertEqual(lastSQLQuery, """
@@ -239,7 +239,7 @@ class DerivableRequestTests: GRDBTestCase {
                 """)
 
             clearSQLQueries()
-            _ /* reversedAuthorViewNames */ = try Table("authorView").all()
+            _ = try Table("authorView").all()
                 .order(Column("fullName"))
                 .reversed()
                 .fetchAll(db)
@@ -249,7 +249,7 @@ class DerivableRequestTests: GRDBTestCase {
                 """)
 
             clearSQLQueries()
-            _ /* unorderedAuthorViews */ = try Table("authorView").all()
+            _ = try Table("authorView").all()
                 .order(Column("fullName"))
                 .unordered()
                 .fetchAll(db)
@@ -258,7 +258,7 @@ class DerivableRequestTests: GRDBTestCase {
                 """)
 
             clearSQLQueries()
-            _ /* stableOrderAuthorViews */ = try Table("authorView").all()
+            _ = try Table("authorView").all()
                 .withStableOrder()
                 .fetchAll(db)
             XCTAssertEqual(lastSQLQuery, """
@@ -266,7 +266,7 @@ class DerivableRequestTests: GRDBTestCase {
                 """)
 
             clearSQLQueries()
-            _ /* stableOrderAuthorViews */ = try Table("authorView").all()
+            _ = try Table("authorView").all()
                 .order(Column("fullName"))
                 .withStableOrder()
                 .fetchAll(db)
@@ -308,7 +308,7 @@ class DerivableRequestTests: GRDBTestCase {
                 """)
 
             clearSQLQueries()
-            _ /* unorderedBooks */ = try Book
+            _ = try Book
                 .joining(required: Book.author.orderByFullName())
                 .orderByTitle()
                 .unordered()
@@ -319,7 +319,7 @@ class DerivableRequestTests: GRDBTestCase {
                 """)
 
             clearSQLQueries()
-            _ /* stableOrderBooks */ = try Book
+            _ = try Book
                 .joining(required: Book.author.orderByFullName())
                 .orderByTitle()
                 .withStableOrder()

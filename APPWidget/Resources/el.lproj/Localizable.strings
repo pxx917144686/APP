@@ -11,9 +11,9 @@
 "widget_storage_available" = "Διαθέσιμο";
 "widget_storage_used" = "Σε χρήση %d%%";
 "widget_entries_unit" = "στοιχεία";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Αναμονή για ενημέρωση";
+"widget_open" = "Άνοιγμα";
+"widget_cancel" = "Ακύρωση";
 "widget_pause" = "Παύση";
 "widget_resume" = "Συνέχεια";
 "widget_retry" = "Προσπάθεια ξανά";

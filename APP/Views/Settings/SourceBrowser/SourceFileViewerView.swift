@@ -43,7 +43,7 @@ struct SourceFileViewerView: View {
                     } label: {
                         Text("source_browser_retry".localized)
                             .font(.app(size: 14, weight: .semibold))
-                            .foregroundStyle(themeManager.accentColor)
+                            .foregroundStyle(themeManager.accentForeground)
                             .padding(.horizontal, 18)
                             .padding(.vertical, 8)
                             .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
@@ -129,7 +129,7 @@ struct SourceFileViewerView: View {
                 if !ext.isEmpty {
                     Text(ext.uppercased())
                         .font(.system(size: 9, weight: .bold, design: .monospaced))
-                        .foregroundStyle(themeManager.accentColor)
+                        .foregroundStyle(themeManager.accentForeground)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))

@@ -279,7 +279,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             var migrator = DatabaseMigrator()
             migrator.registerMigration("first", migrate: { _ in })
             let expectation = self.expectation(description: "")
-            expectation.expectedFulfillmentCount = 2 // value + completion
+            expectation.expectedFulfillmentCount = 2
             let cancellable = migrator.migratePublisher(writer).sink(
                 receiveCompletion: { completion in
                     dispatchPrecondition(condition: .onQueue(.main))
@@ -309,7 +309,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             migrator.registerMigration("first", migrate: { _ in })
             let queue = DispatchQueue(label: "test")
             let expectation = self.expectation(description: "")
-            expectation.expectedFulfillmentCount = 2 // value + completion
+            expectation.expectedFulfillmentCount = 2
             let cancellable = migrator.migratePublisher(writer, receiveOn: queue).sink(
                 receiveCompletion: { completion in
                     dispatchPrecondition(condition: .onQueue(queue))
@@ -682,7 +682,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try db.create(table: "player") { t in
                 t.autoIncrementedPrimaryKey("id")
                 t.column("name", .text)
-                t.column("score", .integer) // <- schema change, because reasons (development)
+                t.column("score", .integer)
             }
         }
 
@@ -715,7 +715,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try db.create(table: "player") { t in
                 t.autoIncrementedPrimaryKey("id")
                 t.column("name", .text)
-                t.column("score", .integer) // <- schema change, because reasons (development)
+                t.column("score", .integer)
             }
         }
         migrator2.registerMigration("2") { db in
@@ -755,7 +755,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try db.create(table: "player") { t in
                 t.autoIncrementedPrimaryKey("id")
                 t.column("name", .text)
-                t.column("score", .integer) // <- schema change, because reasons (development)
+                t.column("score", .integer)
             }
         }
         migrator2.registerMigration("2") { db in
@@ -797,7 +797,7 @@ class DatabaseMigratorTests : GRDBTestCase {
             try db.create(table: "player") { t in
                 t.autoIncrementedPrimaryKey("id")
                 t.column("name", .text)
-                t.column("score", .integer) // <- schema change
+                t.column("score", .integer)
             }
             try db.execute(sql: "INSERT INTO player (id, name, score) VALUES (NULL, testFunction(), 1000)")
         }

@@ -189,9 +189,9 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             let record = Pet(UUID: "BobbyUUID", name: "Bobby")
             try record.insert(db)
-            try record.save(db)   // Test that useless update succeeds. It is a proof that save() has performed an UPDATE statement, and not an INSERT statement: INSERT would have throw a database error for duplicated key.
+            try record.save(db)
             record.name = "Carl"
-            try record.save(db)   // Actual update
+            try record.save(db)
 
             let row = try Row.fetchOne(db, sql: "SELECT * FROM pets WHERE UUID = ?", arguments: [record.UUID])!
             try assert(record, isEncodedIn: row)
@@ -271,14 +271,14 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try Pet.fetchCursor(db, keys: [["UUID": record1.UUID], ["UUID": record2.UUID]])
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.UUID! }), Set([record1.UUID!, record2.UUID!]))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
 
             do {
                 let cursor = try Pet.fetchCursor(db, keys: [["UUID": record1.UUID], ["UUID": nil]])
                 let fetchedRecord = try cursor.next()!
                 XCTAssertEqual(fetchedRecord.UUID!, record1.UUID!)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
         }
     }
@@ -380,14 +380,14 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try Pet.filter(keys: [["UUID": record1.UUID], ["UUID": record2.UUID]]).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.UUID! }), Set([record1.UUID!, record2.UUID!]))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
 
             do {
                 let cursor = try Pet.filter(keys: [["UUID": record1.UUID], ["UUID": nil]]).fetchCursor(db)
                 let fetchedRecord = try cursor.next()!
                 XCTAssertEqual(fetchedRecord.UUID!, record1.UUID!)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
         }
     }
@@ -494,7 +494,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try Pet.fetchCursor(db, keys: UUIDs)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.UUID! }), Set(UUIDs))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
         }
     }
@@ -606,7 +606,7 @@ class RecordPrimaryKeySingleTests: GRDBTestCase {
                 let cursor = try Pet.filter(keys: UUIDs).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.UUID! }), Set(UUIDs))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
         }
     }

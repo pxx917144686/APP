@@ -354,7 +354,7 @@ extension DatabaseDateEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalDate<StrategyDeferredToDate>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery)
             }
 
             do {
@@ -374,7 +374,7 @@ extension DatabaseDateEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalDate<StrategyTimeIntervalSinceReferenceDate>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery)
             }
 
             do {

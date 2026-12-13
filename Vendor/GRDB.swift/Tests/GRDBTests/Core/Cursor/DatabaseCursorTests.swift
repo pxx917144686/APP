@@ -7,21 +7,21 @@ class DatabaseCursorTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             do {
                 let cursor = try Int.fetchCursor(db, sql: "SELECT 1 WHERE 0")
-                XCTAssert(try cursor.next() == nil) // end
-                XCTAssert(try cursor.next() == nil) // past the end
+                XCTAssert(try cursor.next() == nil)
+                XCTAssert(try cursor.next() == nil)
             }
             do {
                 let cursor = try Int.fetchCursor(db, sql: "SELECT 1")
                 XCTAssertEqual(try cursor.next()!,  1)
-                XCTAssert(try cursor.next() == nil) // end
-                XCTAssert(try cursor.next() == nil) // past the end
+                XCTAssert(try cursor.next() == nil)
+                XCTAssert(try cursor.next() == nil)
             }
             do {
                 let cursor = try Int.fetchCursor(db, sql: "SELECT 1 UNION ALL SELECT 2")
                 XCTAssertEqual(try cursor.next()!, 1)
                 XCTAssertEqual(try cursor.next()!, 2)
-                XCTAssert(try cursor.next() == nil) // end
-                XCTAssert(try cursor.next() == nil) // past the end
+                XCTAssert(try cursor.next() == nil)
+                XCTAssert(try cursor.next() == nil)
             }
         }
     }
@@ -35,7 +35,7 @@ class DatabaseCursorTests: GRDBTestCase {
                 try cursor.forEach { _ in
                     XCTFail("Cursor iteration should have ended")
                 }
-                XCTAssert(try cursor.next() == nil) // end
+                XCTAssert(try cursor.next() == nil)
             }
             do {
                 let cursor = try Int.fetchCursor(db, sql: "SELECT 1 UNION SELECT 2")
@@ -43,13 +43,13 @@ class DatabaseCursorTests: GRDBTestCase {
                 try cursor.forEach { i in
                     XCTAssertEqual(i,  2)
                 }
-                XCTAssert(try cursor.next() == nil) // end
+                XCTAssert(try cursor.next() == nil)
             }
             do {
                 let cursor = try Int.fetchCursor(db, sql: "SELECT 1 UNION SELECT 2 UNION SELECT 3")
                 XCTAssertEqual(try cursor.next()!,  1)
                 try XCTAssertEqual(Array(cursor), [2, 3])
-                XCTAssert(try cursor.next() == nil) // end
+                XCTAssert(try cursor.next() == nil)
             }
             do {
                 struct Break: Error { }
@@ -66,7 +66,7 @@ class DatabaseCursorTests: GRDBTestCase {
                     XCTAssertEqual(i,  3)
                     throw Break()
                 }
-                XCTAssert(try cursor.next() == nil) // end
+                XCTAssert(try cursor.next() == nil)
             }
         }
     }

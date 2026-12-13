@@ -5,8 +5,8 @@ enum DownloadConnectionSettings {
     private static let migrationKey = "download_max_connections_migrated_v2"
     static let minimum = 8
     static let maximum = 32
-    static let fallback = 16
-    static let presets = [8, 16, 32]
+    static let fallback = 24
+    static let presets = [8, 16, 24, 32]
     static let minSegmentSize: Int64 = 2 * 1024 * 1024
     static let dynamicSplitMinimum: Int64 = 2 * 1024 * 1024
 

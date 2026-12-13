@@ -827,8 +827,8 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
-                t.column("c") // No declared type
+                t.column("b", .init(rawValue: "CUSTOM TYPE"))
+                t.column("c")
                 t.primaryKey(["a", "b", "c"])
             }
 
@@ -933,8 +933,8 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
-                t.column("c") // No declared type
+                t.column("b", .init(rawValue: "CUSTOM TYPE"))
+                t.column("c")
                 t.primaryKey(["a", "b", "c"])
             }
 
@@ -1010,8 +1010,8 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
-                t.column("c") // No declared type
+                t.column("b", .init(rawValue: "CUSTOM TYPE"))
+                t.column("c")
                 t.primaryKey(["a", "b", "c"])
             }
 
@@ -1087,8 +1087,8 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
-                t.column("c") // No declared type
+                t.column("b", .init(rawValue: "CUSTOM TYPE"))
+                t.column("c")
                 t.primaryKey(["a", "b", "c"])
             }
 
@@ -1149,8 +1149,8 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
-                t.column("c") // No declared type
+                t.column("b", .init(rawValue: "CUSTOM TYPE"))
+                t.column("c")
                 t.primaryKey(["a", "b", "c"])
             }
 
@@ -1226,8 +1226,8 @@ class ForeignKeyDefinitionTests: GRDBTestCase {
         try dbQueue.inDatabase { db in
             try db.create(table: "parent") { t in
                 t.column("a", .text)
-                t.column("b", .init(rawValue: "CUSTOM TYPE")) // Custom type
-                t.column("c") // No declared type
+                t.column("b", .init(rawValue: "CUSTOM TYPE"))
+                t.column("c")
                 t.primaryKey(["a", "b", "c"])
             }
 

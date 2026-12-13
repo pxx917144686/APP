@@ -24,7 +24,6 @@ typedef struct DyldSharedCacheMapping {
 	uint32_t maxProt;
 	uint32_t initProt;
 	uint64_t flags;
-	// ABI stable until here
 	void *slideInfoPtr;
 	uint64_t slideInfoSize;
 	struct DyldSharedCacheFile *file;

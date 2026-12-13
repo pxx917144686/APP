@@ -341,7 +341,7 @@ class FTS5TableBuilderTests: GRDBTestCase {
             }
 
             try db.drop(table: "ft_documents")
-            try db.dropFTS5SynchronizationTriggers(forTable: "documents") // legacy GRDB <= 2.3.1
+            try db.dropFTS5SynchronizationTriggers(forTable: "documents")
             try db.dropFTS5SynchronizationTriggers(forTable: "ft_documents")
 
             try db.execute(sql: "UPDATE documents SET content = ?", arguments: ["bar"])

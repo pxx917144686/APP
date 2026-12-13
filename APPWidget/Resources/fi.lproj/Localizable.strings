@@ -11,9 +11,9 @@
 "widget_storage_available" = "Vapaana";
 "widget_storage_used" = "Käytetty %d%%";
 "widget_entries_unit" = "kohdetta";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Odotetaan päivitystä";
+"widget_open" = "Avaa";
+"widget_cancel" = "Peruuta";
 "widget_pause" = "Keskeytä";
 "widget_resume" = "Jatka";
 "widget_retry" = "Yritä uudelleen";

@@ -1024,7 +1024,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                     struct Record: FetchableRecord, Equatable {
                         var b: B
                         var a: A?
-                        var cs: [C] // not optional
+                        var cs: [C]
 
                         init(b: B, a: A?, cs: [C]) {
                             self.b = b
@@ -1211,7 +1211,7 @@ class AssociationPrefetchingFetchableRecordTests: GRDBTestCase {
                 do {
                     struct Record: FetchableRecord, Equatable {
                         var d: D
-                        var bs: [B] // not optional
+                        var bs: [B]
 
                         init(d: D, bs: [B]) {
                             self.d = d

@@ -46,7 +46,7 @@ struct UpdateSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("done".localized) { dismiss() }
+                    Button("back".localized) { dismiss() }
                         .font(.app(size: 14, weight: .semibold))
                 }
             }
@@ -95,7 +95,7 @@ struct UpdateSheet: View {
                 VStack(alignment: .trailing, spacing: 5) {
                     Text(EnvironmentDetector.shared.environmentDescription)
                         .font(.app(size: 10, weight: .semibold))
-                        .foregroundStyle(accent)
+                        .foregroundStyle(themeManager.accentForeground)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .background(Capsule().fill(accent.opacity(0.15)))

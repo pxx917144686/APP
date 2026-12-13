@@ -533,6 +533,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     @Published var selectedTheme: AppTheme = .dark {
         didSet {
             UserDefaults.standard.set(selectedTheme.rawValue, forKey: "Feather.userInterfaceStyle")
+            accentForeground = readableAccent()
 
             DispatchQueue.main.async { [weak self] in
                 self?.updateUserInterfaceStyle()
@@ -624,10 +625,13 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
 
     @Published var accentColor: Color = Color(hex: "#007AFF") {
         didSet {
+            accentForeground = readableAccent()
             updateWindowTintColor()
             saveAccentColor()
         }
     }
+
+    private(set) var accentForeground: Color = Color(hex: "#007AFF")
 
     @Published var useCustomBackground: Bool = UserDefaults.standard.bool(forKey: "APP.customBackgroundOn") {
         didSet {
@@ -851,6 +855,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         _selectedTheme = Published(initialValue: initialTheme)
 
         updateAccentColor()
+        accentForeground = readableAccent()
 
         notificationObserver = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
 
@@ -884,6 +889,27 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         let hex = accentColor.toHex()
         lastAppliedAccentHex = hex
         UserDefaults.standard.set(hex, forKey: "APP.userTintColor")
+    }
+
+    private func readableAccent() -> Color {
+        let dark = isDarkMode
+        let base = dark ? AppPalette.darkCard : AppPalette.lightCard
+        let target: Double = dark ? 5.5 : 4.5
+        let baseLuminance = base.relativeLuminance
+
+        func contrast(_ color: Color) -> Double {
+            let luminance = color.relativeLuminance
+            return (max(luminance, baseLuminance) + 0.05) / (min(luminance, baseLuminance) + 0.05)
+        }
+
+        guard contrast(accentColor) < target else { return accentColor }
+
+        let mixer: Color = dark ? .white : .black
+        for step in 1...12 {
+            let candidate = blended(accentColor, with: mixer, CGFloat(step) / 40)
+            if contrast(candidate) >= target { return candidate }
+        }
+        return blended(accentColor, with: mixer, 0.30)
     }
 
     private func updateWindowTintColor() {
@@ -938,7 +964,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     }
 
     private var darkBase: Color {
-        .black
+        AppPalette.darkBackground
     }
 
     private func tonal(_ amount: CGFloat) -> Color {
@@ -963,7 +989,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
 
     var backgroundSecondary: Color {
         if useCustomBackground { return shaded(customBackgroundColor, 0.045) }
-        return adaptiveColor(light: Color(.secondarySystemBackground), dark: tonal(0.035))
+        return adaptiveColor(light: AppPalette.lightBackgroundSecondary, dark: tonal(0.035))
     }
 
     var backgroundTertiary: Color {
@@ -974,13 +1000,20 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     var surfacePrimary: Color {
         if useCustomSurface { return customSurfaceColor }
         if useCustomBackground { return shaded(customBackgroundColor, 0.05) }
-        return adaptiveColor(light: Color(.systemBackground), dark: tonal(0.075))
+        return adaptiveColor(light: AppPalette.lightCard, dark: AppPalette.darkCard)
+    }
+
+    var defaultSurfaceTint: Color? {
+        guard glassStyle == nil, !useCustomSurface, !useCustomBackground else { return nil }
+        return isDarkMode
+            ? AppPalette.darkCard.opacity(0.62)
+            : AppPalette.lightCard.opacity(0.62)
     }
 
     var surfaceSecondary: Color {
         if useCustomSurface { return shaded(customSurfaceColor, 0.06) }
         if useCustomBackground { return shaded(customBackgroundColor, 0.09) }
-        return adaptiveColor(light: Color(.secondarySystemBackground), dark: tonal(0.12))
+        return adaptiveColor(light: AppPalette.lightSurfaceSecondary, dark: tonal(0.12))
     }
 
     func shaded(_ color: Color, _ delta: CGFloat) -> Color {
@@ -1095,6 +1128,17 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             selectedTheme = appTheme
         }
     }
+}
+
+enum AppPalette {
+    static let lightBackground = Color(hex: "#E4EEF5")
+    static let darkBackground = Color(hex: "#06101A")
+
+    static let lightCard = Color.white
+    static let darkCard = Color(hex: "#0F1C2B")
+
+    static let lightBackgroundSecondary = Color(hex: "#EEF4F9")
+    static let lightSurfaceSecondary = Color(hex: "#F3F7FB")
 }
 
 public struct ModernDarkColors {
@@ -1279,11 +1323,11 @@ struct FloatingThemeOption: View {
 
                 Text(mode.displayName)
                     .font(.app(size: fontSize + 2, weight: isSelected ? .bold : .medium))
-                    .foregroundColor(isSelected ? ThemeManager.shared.accentColor : .primary)
+                    .foregroundColor(isSelected ? ThemeManager.shared.accentForeground : .primary)
 
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(ThemeManager.shared.accentColor)
+                        .foregroundColor(ThemeManager.shared.accentForeground)
                         .font(.system(size: fontSize + 6))
                         .scaleEffect(1.2)
                 }

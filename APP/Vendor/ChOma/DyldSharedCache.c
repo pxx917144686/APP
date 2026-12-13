@@ -137,10 +137,6 @@ DyldSharedCacheFile *_dsc_load_file(const char *dscPath, const char suffix[32])
     
     if (strncmp(file->header.magic, "dyld_v", 6) != 0) goto fail;
 
-    // A lot of version detection works through the mappingOffset attribute
-    // This attribute typically points to the end of the header, since the mappings directly follow the header
-    // To make certain version detection easier, we zero out any fields after it, since these are unused on the version the DSC is from
-    // This reduces the amount of version (mappingOffset) checks neccessary, but does not fully eliminate them
     if (file->header.mappingOffset < sizeof(file->header)) {
         memset((void *)((uintptr_t)&file->header + file->header.mappingOffset), 0, sizeof(file->header) - file->header.mappingOffset);
     }
@@ -185,7 +181,6 @@ DyldSharedCache *dsc_init_from_path_premapped(const char *path, uint32_t premapS
     sharedCache->symbolFile.index = 0;
     sharedCache->premapSlide = premapSlide;
 
-    // Load main DSC file
     DyldSharedCacheFile *mainFile = _dsc_load_file(path, "");
     if (!mainFile) {
         fprintf(stderr, "Error: Failed to load main cache file\n");
@@ -207,7 +202,6 @@ DyldSharedCache *dsc_init_from_path_premapped(const char *path, uint32_t premapS
         sharedCache->cpusubtype = CPU_SUBTYPE_ARM64E;
     }
     else {
-        // Only arm supported for now
         printf("Error: DSC has unsupported architecture\n");
         return NULL;
     }
@@ -221,7 +215,6 @@ DyldSharedCache *dsc_init_from_path_premapped(const char *path, uint32_t premapS
     sharedCache->files[0] = mainFile;
 
     if (subCacheArrayCount > 0) {
-        // If there are sub caches, load them aswell
         int subCacheStructVersion = mainHeader->mappingOffset <= offsetof(struct dyld_cache_header, cacheSubType) ? 1 : 2;
 
         for (uint32_t i = 0; i < subCacheArrayCount; i++) {
@@ -232,7 +225,6 @@ DyldSharedCache *dsc_init_from_path_premapped(const char *path, uint32_t premapS
                 struct dyld_subcache_entry_v1 v1Entry;
                 dsc_file_read_at_offset(mainFile, mainHeader->subCacheArrayOffset + sizeof(v1Entry) * i, sizeof(v1Entry), &v1Entry);
                 
-                // Old format (iOS <=15) had no suffix string, here the suffix is derived from the index
                 memcpy(subcacheEntry.uuid, v1Entry.uuid, sizeof(uuid_t));
                 subcacheEntry.cacheVMOffset = v1Entry.cacheVMOffset;
                 snprintf(subcacheEntry.fileSuffix, sizeof(subcacheEntry.fileSuffix), ".%u", i+1);
@@ -258,7 +250,6 @@ DyldSharedCache *dsc_init_from_path_premapped(const char *path, uint32_t premapS
     }
 
     if (symbolFileExists) {
-        // If there is a .symbols file, load that aswell and use it for getting symbols
         sharedCache->symbolFile.index = sharedCache->fileCount - 1;
 
         sharedCache->files[sharedCache->symbolFile.index] = _dsc_load_file(path, ".symbols");
@@ -283,14 +274,10 @@ DyldSharedCache *dsc_init_from_path_premapped(const char *path, uint32_t premapS
         if (!file) continue;
 
         if (i != 0 && i == sharedCache->symbolFile.index) {
-            // If there is a separate .symbols file (and we don't use the main shared cache for symbols)
-            // then skip any mappings inside it, since this usually only contains a bogus mapping
             continue;
         }
 
         struct dyld_cache_header *header = &file->header;
-
-        //printf("Parsing DSC %s\n", file->filepath);
 
         if (file->filesize < (header->mappingOffset + header->mappingCount * sizeof(struct dyld_cache_mapping_info))) {
             fprintf(stderr, "Warning: Failed to parse DSC %s.\n", file->filepath);
@@ -335,7 +322,6 @@ DyldSharedCache *dsc_init_from_path_premapped(const char *path, uint32_t premapS
                 thisMapping->ptr = mmap(NULL, thisMapping->size, PROT_READ, MAP_FILE | MAP_SHARED, file->fd, thisMapping->fileoff);
             }
 
-            // Find base address on shared caches that don't have sharedRegionStart
             if (!mainHeader->sharedRegionStart) {
                 if (thisMapping->vmaddr < sharedCache->baseAddress) {
                     sharedCache->baseAddress = thisMapping->vmaddr;
@@ -397,8 +383,6 @@ DyldSharedCache *dsc_init_from_path_premapped(const char *path, uint32_t premapS
         for (uint64_t i = 0; i < imagesCount; i++) {
             DyldSharedCacheImage *image = &sharedCache->containedImages[i];
             
-            // There is no size in this format, so we need to calculate it 
-            // Either based on the image after it or based on the end of the mapping
             DyldSharedCacheMapping *mappingForThisImage = dsc_lookup_mapping(sharedCache, imageInfos[i].address, 0);
             if (!mappingForThisImage) {
                 continue;
@@ -406,8 +390,6 @@ DyldSharedCache *dsc_init_from_path_premapped(const char *path, uint32_t premapS
 
             uint64_t mappingEndAddr = mappingForThisImage->vmaddr + mappingForThisImage->size;
 
-            // Some images have the same address and also the list is not sorted
-            // So we need to traverse it to find the next image after this one
             uint64_t endAddr = UINT64_MAX;
             for (int k = 0; k < imagesCount; k++) {
                 if (imageInfos[k].address > imageInfos[i].address) {
@@ -418,8 +400,6 @@ DyldSharedCache *dsc_init_from_path_premapped(const char *path, uint32_t premapS
                 }
             }
 
-            // If there was no image after it or the image after it is in a different mapping
-            // Use the end of the mapping as the end address
             if (endAddr > mappingEndAddr) {
                 endAddr = mappingEndAddr;
             }
@@ -688,7 +668,7 @@ int dsc_image_enumerate_patches(DyldSharedCache *sharedCache, DyldSharedCacheIma
 int dsc_mapping_enumerate_chained_fixups_on_range(DyldSharedCache *sharedCache, DyldSharedCacheMapping *mapping, uint64_t rangeStart, uint64_t rangeEnd, void (^enumeratorBlock)(DyldSharedCachePointer *pointer, bool *stop))
 {
     if (!mapping->slideInfoPtr) return -1;
-    if (sharedCache->premapSlide != 0) return -1; // XXX: Not supported on premapped dscs
+    if (sharedCache->premapSlide != 0) return -1;
 
     uint32_t version = *(uint32_t *)mapping->slideInfoPtr;
     switch (version) {
@@ -713,7 +693,7 @@ int dsc_mapping_enumerate_chained_fixups_on_range(DyldSharedCache *sharedCache, 
                 uint32_t delta = info->page_starts[pageIdx];
                 union dyld_cache_slide_pointer5* loc = (mapping->ptr + (pageAddr - mapping->vmaddr));
                 if (delta != DYLD_CACHE_SLIDE_V5_PAGE_ATTR_NO_REBASE) {
-                    delta /= 8; // The first delta is a direct offset, all further ones are (offset / 8)
+                    delta /= 8;
                     do {
                         loc += delta;
                         delta = loc->auth.next;
@@ -746,7 +726,6 @@ int dsc_mapping_enumerate_chained_fixups_on_range(DyldSharedCache *sharedCache, 
             }
             break;
         }
-        // XXX: What actually uses version 4???
         case 3: {
             struct dyld_cache_slide_info3 *info = mapping->slideInfoPtr;
             uint64_t startAddr = mapping->vmaddr;
@@ -768,7 +747,7 @@ int dsc_mapping_enumerate_chained_fixups_on_range(DyldSharedCache *sharedCache, 
                 uint32_t delta = info->page_starts[pageIdx];
                 union dyld_cache_slide_pointer3* loc = (mapping->ptr + (pageAddr - mapping->vmaddr));
                 if (delta != DYLD_CACHE_SLIDE_V3_PAGE_ATTR_NO_REBASE) {
-                    delta /= 8; // The first delta is a direct offset, all further ones are (offset / 8)
+                    delta /= 8;
                     do {
                         loc += delta;
                         delta = loc->auth.offsetToNextPointer;
@@ -924,17 +903,11 @@ int dsc_enumerate_chained_fixups(DyldSharedCache *sharedCache, void (^enumerator
 
 int dsc_image_enumerate_chained_fixups(DyldSharedCache *sharedCache, DyldSharedCacheImage *image, void (^enumeratorBlock)(DyldSharedCachePointer *pointer, bool *stop))
 {
-    /*
-    Please note that in iOS 18 and macOS Sonoma, GOTs were unified and they are no longer associated to the image machos
-    This means multiple images use the same GOTs, which intern means this function will not enumerate over them
-    This might be fixable by parsing the __auth_stub functions, but that is non trivial
-    */
     MachO *macho = fat_get_single_slice(image->fat);
     if (macho) {
         __block bool stopAll = false;
         macho_enumerate_segments(macho, ^(struct segment_command_64 *segment, bool *stop) {
-            //printf("%.*s %#llx %#llx\n", (int)sizeof(segment->segname), segment->segname, segment->vmaddr, segment->vmsize);
-            if (!strncmp(segment->segname, "__DATA", 6)) /*__DATA, __DATA_DIRTY, __DATA_CONST */ {
+            if (!strncmp(segment->segname, "__DATA", 6)) {
                 DyldSharedCacheMapping* mapping = dsc_lookup_mapping(sharedCache, segment->vmaddr, segment->vmsize);
                 if (mapping) {
                     dsc_mapping_enumerate_chained_fixups_on_range(sharedCache, mapping, segment->vmaddr, segment->vmaddr + segment->vmsize, ^(DyldSharedCachePointer *pointer, bool *stop2){

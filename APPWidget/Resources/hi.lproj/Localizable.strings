@@ -11,9 +11,9 @@
 "widget_storage_available" = "उपलब्ध";
 "widget_storage_used" = "उपयोगित %d%%";
 "widget_entries_unit" = "आइटम";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "अपडेट की प्रतीक्षा में";
+"widget_open" = "खोलें";
+"widget_cancel" = "रद्द करें";
 "widget_pause" = "रोकें";
 "widget_resume" = "फिर शुरू करें";
 "widget_retry" = "पुनः प्रयास करें";

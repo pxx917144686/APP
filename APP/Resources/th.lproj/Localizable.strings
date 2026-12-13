@@ -519,7 +519,7 @@
 "dc_err_workdir" = "ไม่สามารถสร้างไดเรกทอรีทำงานสำหรับถอดรหัสได้ โปรดตรวจสอบว่าคอนเทนเนอร์ของ App Group เขียนได้";
 "dc_pending_hint" = "สแกนแล้ว: เข้ารหัส แตะถอดรหัสเพื่อเริ่ม";
 "dc_done_detail" = "ถอดรหัสไบนารีแล้ว %d รายการ ล้มเหลว %d รายการ";
-"dc_reused" = "%d reused";
+"dc_reused" = "ใช้ซ้ำ %d รายการ";
 "dc_err_no_appgroup" = "แอปนี้ไม่มีสิทธิ์ App Group จึงถอดรหัสไม่ได้ กรุณาลงนามโดยรวม application-groups ไว้ด้วย";
 "dc_err_not_decryptable" = "ถอดรหัสไม่ได้: ไบนารีหลักไม่ผ่านการตรวจสอบ FairPlay";
 "dc_done_plain" = "แพ็กเกจนี้ไม่ได้ถูกเข้ารหัส จึงคัดลอกให้แล้ว";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "ไฟล์ไม่มีอยู่แล้ว อาจถูกลบไปแล้ว";
 "detail_scanning" = "กำลังวิเคราะห์ไบนารี %d/%d";
 "dc_err_cancelled" = "ยกเลิกการถอดรหัสแล้ว";
+"dc_err_crash_guard" = "ยกเลิกการทำงาน: พบสัญญาณร้ายแรง %@ ในการเรียกเนทีฟที่ได้รับการป้องกัน";
+"section_diagnostics" = "การวินิจฉัย";
+"diagnostics_crash_log" = "บันทึกการขัดข้อง";
+"diagnostics_no_crash" = "ไม่มีบันทึกการขัดข้อง";
+"diagnostics_clear" = "ล้าง";
+"diagnostics_clear_confirm" = "ล้างบันทึกการขัดข้องหรือไม่";
+"diagnostics_cleared" = "ล้างบันทึกการขัดข้องแล้ว";
+"diagnostics_selftest" = "ทดสอบตัวเองของการป้องกันการขัดข้อง";
+"diagnostics_test_guarded_segv" = "เข้าถึงพอยน์เตอร์ null แบบมีการป้องกัน (แอปยังทำงานต่อ)";
+"diagnostics_test_guarded_abort" = "abort() แบบมีการป้องกัน (แอปยังทำงานต่อ)";
+"diagnostics_test_unguarded" = "เข้าถึงพอยน์เตอร์ null แบบไม่มีการป้องกัน (แอปจะปิดตัว)";
+"diagnostics_test_unguarded_confirm" = "แอปจะปิดตัวทันทีเพื่อตรวจสอบบันทึกสัญญาณร้ายแรง เปิดแอปอีกครั้งแล้วกลับมาที่นี่";
 "dc_cancel" = "ยกเลิก";
 "dc_share_decrypted" = "แชร์แพ็กเกจที่ถอดรหัสแล้ว";
 "purchased" = "ซื้อแล้ว";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "เปลี่ยนโปรไฟล์";
 "sign_delete_cert" = "ลบใบรับรอง";
 "sign_delete_profile" = "ลบโปรไฟล์";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "ลบไม่สำเร็จ";
 "sign_preflight_title" = "ยังลงนามไม่ได้";
 "sign_preflight_cert" = "ใบรับรอง";
 "sign_preflight_password" = "รหัสผ่านใบรับรอง";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "เหลืออีก %lld วัน";
+"tf_expires_today" = "หมดอายุวันนี้";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "ดาวน์โหลดแล้ว";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "ข้อผิดพลาดของเครือข่าย: เซิร์ฟเวอร์ตอบกลับ HTTP %ld หากยังเกิดขึ้นอยู่ ให้ออกจากระบบแล้วเข้าสู่ระบบ Apple ID อีกครั้ง";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "กำลังรอการอัปเดต";
+"widget_open" = "เปิด";
+"widget_cancel" = "ยกเลิก";
 
 "widget_pause" = "หยุดชั่วคราว";
 "widget_resume" = "ดำเนินต่อ";

@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Pracovný adresár na dešifrovanie sa nepodarilo vytvoriť. Skontrolujte, či je kontajner App Group zapisovateľný";
 "dc_pending_hint" = "Naskenované: zašifrované. Ťuknutím na Dešifrovať spustíte.";
 "dc_done_detail" = "Dešifrovaných %d binárnych súborov, %d zlyhalo";
-"dc_reused" = "%d reused";
+"dc_reused" = "Znovu použité: %d";
 "dc_err_no_appgroup" = "Táto aplikácia nemá entitlement App Group, takže dešifrovanie nie je k dispozícii. Podpíšte ju vrátane application-groups.";
 "dc_err_not_decryptable" = "Nemožno dešifrovať: hlavný binárny súbor neprešiel kontrolou FairPlay.";
 "dc_done_plain" = "Balík nebol zašifrovaný; skopírované do Dešifrované";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Súbor už neexistuje. Mohol byť vymazaný.";
 "detail_scanning" = "Analýza binárnych súborov %d/%d";
 "dc_err_cancelled" = "Dešifrovanie zrušené";
+"dc_err_crash_guard" = "Operácia prerušená: v chránenom natívnom volaní bol zachytený fatálny signál %@";
+"section_diagnostics" = "Diagnostika";
+"diagnostics_crash_log" = "Záznam o páde";
+"diagnostics_no_crash" = "Žiadne záznamy o páde";
+"diagnostics_clear" = "Vymazať";
+"diagnostics_clear_confirm" = "Vymazať záznam o páde?";
+"diagnostics_cleared" = "Záznam o páde bol vymazaný";
+"diagnostics_selftest" = "Samotest ochrany proti pádom";
+"diagnostics_test_guarded_segv" = "Chránené dereferencovanie nulového ukazovateľa (aplikácia prežije)";
+"diagnostics_test_guarded_abort" = "Chránené abort() (aplikácia prežije)";
+"diagnostics_test_unguarded" = "Nechránené dereferencovanie nulového ukazovateľa (aplikácia sa ukončí)";
+"diagnostics_test_unguarded_confirm" = "Aplikácia sa okamžite ukončí, aby sa overil záznam o fatálnom signáli. Znova ju spustite a vráťte sa sem.";
 "dc_cancel" = "Zrušiť";
 "dc_share_decrypted" = "Zdieľať dešifrovaný balík";
 "purchased" = "Zakúpené";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Zmeniť profil";
 "sign_delete_cert" = "Odstrániť certifikát";
 "sign_delete_profile" = "Odstrániť profil";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Odstránenie zlyhalo";
 "sign_preflight_title" = "Zatiaľ nemožno podpísať";
 "sign_preflight_cert" = "Certifikát";
 "sign_preflight_password" = "Heslo certifikátu";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "Zostáva dní: %lld";
+"tf_expires_today" = "Platnosť vyprší dnes";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Stiahnuté";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Chyba siete: server vrátil HTTP %ld. Ak problém pretrváva, odhláste sa od Apple ID a znova sa prihláste.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Čaká sa na aktualizáciu";
+"widget_open" = "Otvoriť";
+"widget_cancel" = "Zrušiť";
 
 "widget_pause" = "Pozastaviť";
 "widget_resume" = "Pokračovať";

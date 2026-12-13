@@ -1,0 +1,13 @@
+[package]
+name = "mdm_bridge"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "mdm_bridge"
+crate-type = ["staticlib"]
+
+[dependencies]
+mdm-engine = { package = "mdm-engine-standalone", path = "../Vendor/mdm-engine-ios" }
+tokio = { version = "1.54", features = ["rt-multi-thread", "time", "sync"] }
+url = "2.5"

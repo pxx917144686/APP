@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Salauksen purkuun tarvittavaa työhakemistoa ei voitu luoda. Tarkista, että App Group -säiliö on kirjoitettavissa";
 "dc_pending_hint" = "Skannattu: salattu. Aloita napauttamalla Pura salaus.";
 "dc_done_detail" = "%d binääritiedostoa purettu salauksesta, %d epäonnistui";
-"dc_reused" = "%d reused";
+"dc_reused" = "Uudelleenkäytetty: %d";
 "dc_err_no_appgroup" = "Sovelluksella ei ole App Group -entitlementia, joten salauksen purku ei ole käytettävissä. Allekirjoita sovellus niin, että application-groups on mukana.";
 "dc_err_not_decryptable" = "Salauksen purku ei onnistu: pääbinääritiedosto ei läpäissyt FairPlaya.";
 "dc_done_plain" = "Paketti ei ollut salattu; kopioitu puretuihin tiedostoihin";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Tiedostoa ei ole enää olemassa. Se on mahdollisesti poistettu.";
 "detail_scanning" = "Analysoidaan binäärejä %d/%d";
 "dc_err_cancelled" = "Salauksen purku peruutettiin";
+"dc_err_crash_guard" = "Toiminto keskeytettiin: vakava signaali %@ siepattiin suojatussa natiivikutsussa";
+"section_diagnostics" = "Diagnostiikka";
+"diagnostics_crash_log" = "Kaatumisloki";
+"diagnostics_no_crash" = "Ei kaatumistietueita";
+"diagnostics_clear" = "Tyhjennä";
+"diagnostics_clear_confirm" = "Tyhjennetäänkö kaatumisloki?";
+"diagnostics_cleared" = "Kaatumisloki tyhjennettiin";
+"diagnostics_selftest" = "Kaatumissuojan itsetesti";
+"diagnostics_test_guarded_segv" = "Suojattu nollaosoittimen dereferointi (sovellus selviää)";
+"diagnostics_test_guarded_abort" = "Suojattu abort() (sovellus selviää)";
+"diagnostics_test_unguarded" = "Suojaamaton nollaosoittimen dereferointi (sovellus sulkeutuu)";
+"diagnostics_test_unguarded_confirm" = "Sovellus sulkeutuu heti, jotta vakavan signaalin tietue voidaan vahvistaa. Käynnistä se uudelleen ja palaa tänne.";
 "dc_cancel" = "Peruuta";
 "dc_share_decrypted" = "Jaa purettu paketti";
 "purchased" = "Ostettu";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Vaihda profiili";
 "sign_delete_cert" = "Poista varmenne";
 "sign_delete_profile" = "Poista profiili";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Poistaminen epäonnistui";
 "sign_preflight_title" = "Ei voi vielä allekirjoittaa";
 "sign_preflight_cert" = "Varmenne";
 "sign_preflight_password" = "Varmenteen salasana";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "%lld päivää jäljellä";
+"tf_expires_today" = "Vanhenee tänään";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Ladattu";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Verkkovirhe: palvelin palautti HTTP-tilakoodin %ld. Jos tämä jatkuu, kirjaudu ulos Apple ID:ltäsi ja takaisin sisään.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Odotetaan päivitystä";
+"widget_open" = "Avaa";
+"widget_cancel" = "Peruuta";
 
 "widget_pause" = "Keskeytä";
 "widget_resume" = "Jatka";

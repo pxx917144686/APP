@@ -349,7 +349,7 @@ class DatabaseWriterTests : GRDBTestCase {
         try await test(setup(makeDatabasePool()))
     }
 
-    @available(iOS 14, macOS 10.16, tvOS 14, *) // async + vacuum into
+    @available(iOS 14, macOS 10.16, tvOS 14, *)
     func testAsyncAwait_vacuumInto() async throws {
         guard Database.sqliteLibVersionNumber >= 3027000 else {
             throw XCTSkip("VACUUM INTO is not available")

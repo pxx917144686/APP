@@ -484,7 +484,7 @@ class TableRecordQueryInterfaceRequestTests: GRDBTestCase {
 
             clearSQLQueries()
             try XCTAssertFalse(Player.exists(db, id: nil))
-            XCTAssertNil(lastSQLQuery) // Database not hit
+            XCTAssertNil(lastSQLQuery)
 
             return .rollback
         }

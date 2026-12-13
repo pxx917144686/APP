@@ -1,6 +1,8 @@
 import Foundation
 import Combine
 import Security
+import SwiftUI
+import Nuke
 import AppleAuth
 
 struct TestFlightApp: Identifiable, Hashable, Codable {
@@ -562,15 +564,21 @@ final class TestFlightDownloadManager: ObservableObject {
                         self.transport.logStage(line)
                     })
                 }
+                var existingIcons: [String: URL] = [:]
+                for current in self.apps {
+                    if let icon = current.iconURL { existingIcons[current.id] = icon }
+                }
                 let mapped = betaApps.map { app in
                     TestFlightApp(bundle: app.bundleID, name: app.name, appID: app.id,
-                                  version: app.latestVersion, iconURL: TFIcon.cached(appID: app.id),
+                                  version: app.latestVersion,
+                                  iconURL: TFIcon.cached(appID: app.id) ?? existingIcons[app.id],
                                   developerName: app.developerName,
                                   buildCount: app.buildCount > 0 ? app.buildCount : nil)
                 }
                 apps = await filteredApps(mapped)
                 transport.logStage("TestFlight catalog: \(apps.count)/\(mapped.count) apps")
                 saveStoredSession()
+                Task { await self.preloadIcons() }
                 return
             }
             let data: Data
@@ -582,7 +590,18 @@ final class TestFlightDownloadManager: ObservableObject {
                 return
             }
             transport.logStage("Catalog success \(data.count) bytes")
-            apps = parseCatalog(data)
+            var existingIcons: [String: URL] = [:]
+            for current in apps {
+                if let icon = current.iconURL { existingIcons[current.id] = icon }
+            }
+            apps = parseCatalog(data).map { app in
+                var copy = app
+                if copy.iconURL == nil {
+                    copy.iconURL = existingIcons[copy.id] ?? TFIcon.cached(appID: copy.appID ?? "")
+                }
+                return copy
+            }
+            Task { await self.preloadIcons() }
         } catch {
             self.error = error.localizedDescription
         }
@@ -661,10 +680,11 @@ final class TestFlightDownloadManager: ObservableObject {
     }
 
     func loadIcon(for app: TestFlightApp) async {
-        guard let appID = app.appID,
-              let index = apps.firstIndex(where: { $0.id == app.id }),
+        guard let index = apps.firstIndex(where: { $0.id == app.id }),
               apps[index].iconURL == nil,
               !loadingIcons.contains(app.id) else { return }
+        let appID = app.appID ?? ""
+        guard !appID.isEmpty || !app.bundle.isEmpty else { return }
         loadingIcons.insert(app.id)
         defer { loadingIcons.remove(app.id) }
 
@@ -672,25 +692,31 @@ final class TestFlightDownloadManager: ObservableObject {
             self?.transport.logStage(line)
         }
         var asset: TFIconAsset?
-        if let session = tfSession {
-            asset = await TFAPI.iconAsset(appID: appID, session: session, log: log)
-        }
-        if asset == nil {
+        if !appID.isEmpty {
             asset = await TFIcon.publicArtworkAsset(appID: appID, log: log)
+        }
+        if asset == nil, !appID.isEmpty, let session = tfSession {
+            asset = await TFAPI.iconAsset(appID: appID, session: session, log: log)
         }
         if asset == nil, !app.bundle.isEmpty {
             asset = await Self.publicArtwork(bundleID: app.bundle, log: log)
         }
         guard let asset else { return }
-        let cached = await TFIcon.cache(appID: appID, asset: asset, log: log)
+        let cached: URL? = appID.isEmpty
+            ? nil
+            : await TFIcon.cache(appID: appID, asset: asset, log: log)
         let url = cached ?? asset.urlTemplate.flatMap { TFIcon.url(from: $0, side: 128) }
         guard let url else { return }
+        if !appID.isEmpty { TFIcon.remember(appID: appID, url: url) }
+        AppImagePipeline.prefetch([
+            AppImagePipeline.request(url: url, pointSize: CGSize(width: 64, height: 64), contentMode: .fill)
+        ])
         if let current = apps.firstIndex(where: { $0.id == app.id }) {
             apps[current].iconURL = url
             if apps[current].iconColors == nil {
                 apps[current].iconColors = asset.colors
             }
-            saveStoredSession()
+            if !appID.isEmpty { saveStoredSession() }
         }
     }
 
@@ -717,51 +743,84 @@ final class TestFlightDownloadManager: ObservableObject {
         return detail
     }
 
-    private func preloadIcons() async {
-        let missing = apps.filter { $0.iconURL == nil && $0.appID != nil }
+    private func preloadIcons(retry: Bool = true) async {
+        // 已有缓存的先塞进图片管线，滚动时直接命中内存/磁盘缓存。
+        let cachedRequests = apps.compactMap { app -> ImageRequest? in
+            guard let url = app.iconURL else { return nil }
+            return AppImagePipeline.request(url: url, pointSize: CGSize(width: 64, height: 64), contentMode: .fill)
+        }
+        AppImagePipeline.prefetch(cachedRequests)
+
+        let missing = apps.filter {
+            $0.iconURL == nil && (!($0.appID ?? "").isEmpty || !$0.bundle.isEmpty)
+        }
         guard !missing.isEmpty else { return }
         let transport = self.transport
         let region = metadataRegion
         let log: @Sendable (String) -> Void = { line in transport.logStage(line) }
 
-        var resolved: [(id: String, url: URL)] = []
-        let batchSize = 12
-        var offset = 0
-        while offset < missing.count {
-            let end = min(offset + batchSize, missing.count)
-            let batch = Array(missing[offset..<end])
-            let results: [(String, URL)] = await withTaskGroup(of: (String, URL)?.self) { group in
-                for app in batch {
-                    guard let appID = app.appID else { continue }
-                    let appIDValue = appID
-                    let id = app.id
-                    group.addTask {
-                        guard let asset = await TFIcon.publicArtworkAsset(appID: appIDValue, country: region, log: log) else {
+        var pending = missing
+        var attempt = 0
+        let batchSize = 16
+        while attempt < 3 && !pending.isEmpty {
+            var resolved: [(id: String, url: URL)] = []
+            var offset = 0
+            while offset < pending.count {
+                let end = min(offset + batchSize, pending.count)
+                let batch = Array(pending[offset..<end])
+                let results: [(String, URL)] = await withTaskGroup(of: (String, URL)?.self) { group in
+                    for app in batch {
+                        let appIDValue = app.appID ?? ""
+                        let bundle = app.bundle
+                        let id = app.id
+                        group.addTask {
+                            if !appIDValue.isEmpty,
+                               let asset = await TFIcon.publicArtworkAsset(appID: appIDValue, country: region, log: log),
+                               let url = asset.urlTemplate.flatMap({ TFIcon.url(from: $0, side: 128) }) {
+                                let cached = await TFIcon.cache(appID: appIDValue, asset: asset, log: log)
+                                return (id, cached ?? url)
+                            }
+                            if !bundle.isEmpty,
+                               let asset = await Self.publicArtwork(bundleID: bundle, log: log),
+                               let url = asset.urlTemplate.flatMap({ TFIcon.url(from: $0, side: 128) }) {
+                                return (id, url)
+                            }
                             return nil
                         }
-                        let cached = await TFIcon.cache(appID: appIDValue, asset: asset, log: log)
-                        guard let url = cached ?? asset.urlTemplate.flatMap({ TFIcon.url(from: $0, side: 128) }) else {
-                            return nil
-                        }
-                        return (id, url)
                     }
+                    var collected: [(String, URL)] = []
+                    for await entry in group {
+                        if let entry { collected.append(entry) }
+                    }
+                    return collected
                 }
-                var collected: [(String, URL)] = []
-                for await entry in group {
-                    if let entry { collected.append(entry) }
-                }
-                return collected
+                resolved.append(contentsOf: results)
+                offset = end
             }
-            resolved.append(contentsOf: results)
-            offset = end
-        }
 
-        for (id, url) in resolved {
-            if let current = apps.firstIndex(where: { $0.id == id }), apps[current].iconURL == nil {
-                apps[current].iconURL = url
+            var prefetch: [ImageRequest] = []
+            for (id, url) in resolved {
+                if let current = apps.firstIndex(where: { $0.id == id }), apps[current].iconURL == nil {
+                    apps[current].iconURL = url
+                }
+                prefetch.append(AppImagePipeline.request(url: url,
+                                                         pointSize: CGSize(width: 64, height: 64),
+                                                         contentMode: .fill))
+                if let appID = apps.first(where: { $0.id == id })?.appID, !appID.isEmpty {
+                    TFIcon.remember(appID: appID, url: url)
+                }
+            }
+            AppImagePipeline.prefetch(prefetch)
+            saveStoredSession()
+
+            pending = apps.filter {
+                $0.iconURL == nil && (!($0.appID ?? "").isEmpty || !$0.bundle.isEmpty)
+            }
+            attempt += 1
+            if !pending.isEmpty && attempt < 3 {
+                try? await Task.sleep(nanoseconds: UInt64(attempt) * 1_500_000_000)
             }
         }
-        saveStoredSession()
     }
 
     func startDownloadFromUI(app: TestFlightApp, buildID: String? = nil) {

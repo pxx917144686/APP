@@ -120,7 +120,7 @@ struct SigningIPACard: SwiftUI.View {
             } else {
                 Image(systemName: "shippingbox.fill")
                     .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(themeManager.accentForeground)
             }
         }
         .frame(width: 46, height: 46)
@@ -203,7 +203,7 @@ struct SigningIPACard: SwiftUI.View {
                     Text("detail_action".localized)
                         .font(.app(size: 10, weight: .semibold))
                 }
-                .foregroundStyle(accent)
+                .foregroundStyle(themeManager.accentForeground)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 6)
                 .background(Capsule().fill(accent.opacity(0.10)))

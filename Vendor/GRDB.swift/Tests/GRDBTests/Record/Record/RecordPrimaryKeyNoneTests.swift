@@ -160,7 +160,7 @@ class RecordPrimaryKeyNoneTests: GRDBTestCase {
                 let fetchedNames = Set(fetchedRecords.map { $0.name! })
                 let expectedNames = Set([record1, record2].map { $0.name! })
                 XCTAssertEqual(fetchedNames, expectedNames)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
         }
     }
@@ -284,7 +284,7 @@ class RecordPrimaryKeyNoneTests: GRDBTestCase {
                 let fetchedNames = Set(fetchedRecords.map { $0.name! })
                 let expectedNames = Set([record1, record2].map { $0.name! })
                 XCTAssertEqual(fetchedNames, expectedNames)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
         }
     }

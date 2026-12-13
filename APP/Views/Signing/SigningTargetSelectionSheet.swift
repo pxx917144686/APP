@@ -29,7 +29,7 @@ struct SigningTargetSelectionSheet: View {
                     HStack(spacing: 8) {
                         Image(systemName: "scope")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(themeManager.accentColor)
+                            .foregroundStyle(themeManager.accentForeground)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("sign_target_title".localized)
                                 .font(.app(size: 13, weight: .semibold))
@@ -49,7 +49,7 @@ struct SigningTargetSelectionSheet: View {
                                 .font(.app(size: 12, weight: .semibold))
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(themeManager.accentColor)
+                        .foregroundStyle(themeManager.accentForeground)
 
                         Button {
                             selected = ["."]
@@ -107,7 +107,7 @@ struct SigningTargetSelectionSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("done".localized) { dismiss() }
+                    Button("back".localized) { dismiss() }
                         .font(.app(size: 14, weight: .semibold))
                 }
             }
@@ -127,7 +127,7 @@ struct SigningTargetSelectionSheet: View {
             HStack(spacing: 9) {
                 Image(systemName: target.kind.icon)
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(isMain ? themeManager.accentColor : .secondary)
+                    .foregroundStyle(isMain ? themeManager.accentForeground : .secondary)
                     .frame(width: 28, height: 28)
                     .background(
                         RoundedRectangle(cornerRadius: 7, style: .continuous)

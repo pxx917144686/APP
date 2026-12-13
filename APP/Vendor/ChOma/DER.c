@@ -16,8 +16,6 @@
 #define ASN1_INTEGER 0x02
 #define ASN1_UTF8_STRING 0x0C
 
-// DER entitlements are a SET of SEQUENCE serialisations, each sequence being an entitlement
-
 void der_free_encoded_item(DEREncodedItem *item) {
     free(item->data);
     free(item);
@@ -126,7 +124,6 @@ DEREncodedItem *der_encode_integer(uint32_t value) {
         return NULL;
     }
 
-    // Convert to big-endian
     value = HOST_TO_BIG(value);
     memcpy(item.data, &value, sizeof(uint32_t));
     item.length = 4;

@@ -510,7 +510,7 @@ class CommonTableExpressionTests: GRDBTestCase {
         struct Post: Codable, FetchableRecord, PersistableRecord, Equatable {
             var id: Int64
             var chatID: Int64
-            var date: Int // easier to test
+            var date: Int
         }
         struct ChatInfo: Decodable, FetchableRecord, Equatable {
             var chat: Chat

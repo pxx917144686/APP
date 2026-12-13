@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Nije bilo moguće stvoriti radnu mapu za dešifriranje. Provjerite je li kontejner App Groupa dostupan za pisanje";
 "dc_pending_hint" = "Skenirano: šifrirano. Dodirnite Dešifriraj za početak.";
 "dc_done_detail" = "Dešifrirano binarnih datoteka: %d, neuspješno: %d";
-"dc_reused" = "%d reused";
+"dc_reused" = "Ponovno iskorišteno: %d";
 "dc_err_no_appgroup" = "Ova aplikacija nema App Group entitlement, pa dešifriranje nije dostupno. Potpišite je s uključenim application-groups.";
 "dc_err_not_decryptable" = "Dešifriranje nije moguće: glavna binarna datoteka nije prošla FairPlay.";
 "dc_done_plain" = "Paket nije bio šifriran; kopirano u Dešifrirano";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Datoteka više ne postoji. Možda je izbrisana.";
 "detail_scanning" = "Analiza binarnih datoteka %d/%d";
 "dc_err_cancelled" = "Dešifriranje otkazano";
+"dc_err_crash_guard" = "Radnja prekinuta: fatalni signal %@ uhvaćen je u zaštićenom nativnom pozivu";
+"section_diagnostics" = "Dijagnostika";
+"diagnostics_crash_log" = "Dnevnik rušenja";
+"diagnostics_no_crash" = "Nema zapisa o rušenju";
+"diagnostics_clear" = "Očisti";
+"diagnostics_clear_confirm" = "Očistiti dnevnik rušenja?";
+"diagnostics_cleared" = "Dnevnik rušenja je očišćen";
+"diagnostics_selftest" = "Samoprovjera zaštite od rušenja";
+"diagnostics_test_guarded_segv" = "Zaštićeno dereferenciranje null pokazivača (aplikacija preživi)";
+"diagnostics_test_guarded_abort" = "Zaštićeni abort() (aplikacija preživi)";
+"diagnostics_test_unguarded" = "Nezaštićeno dereferenciranje null pokazivača (aplikacija se zatvara)";
+"diagnostics_test_unguarded_confirm" = "Aplikacija će se odmah zatvoriti radi provjere zapisa o fatalnom signalu. Ponovno je pokrenite i vratite se ovdje.";
 "dc_cancel" = "Odustani";
 "dc_share_decrypted" = "Podijeli dešifrirani paket";
 "purchased" = "Kupljeno";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Promijeni profil";
 "sign_delete_cert" = "Izbriši certifikat";
 "sign_delete_profile" = "Izbriši profil";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Brisanje nije uspjelo";
 "sign_preflight_title" = "Još se ne može potpisati";
 "sign_preflight_cert" = "Certifikat";
 "sign_preflight_password" = "Lozinka certifikata";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "Preostalo dana: %lld";
+"tf_expires_today" = "Istječe danas";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Preuzeto";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Mrežna pogreška: poslužitelj je vratio HTTP %ld. Ako se to nastavi, odjavite se i ponovno prijavite svojim Apple ID-om.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Čekanje ažuriranja";
+"widget_open" = "Otvori";
+"widget_cancel" = "Otkaži";
 
 "widget_pause" = "Pauza";
 "widget_resume" = "Nastavi";

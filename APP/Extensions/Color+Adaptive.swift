@@ -54,6 +54,18 @@ extension Color {
         self = color
     }
 
+    // Not `light:`/`dark:`: those labels collide with MarkdownUI's `init(light:dark:)`, making every call ambiguous.
+    init(lightAppearance light: Color, darkAppearance dark: Color) {
+        self.init(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
+        })
+    }
+
+    static let orangeForeground = Color(lightAppearance: Color(hex: "#B45309"), darkAppearance: .orange)
+    static let greenForeground = Color(lightAppearance: Color(hex: "#15803D"), darkAppearance: .green)
+    static let redForeground = Color(lightAppearance: Color(hex: "#D02A22"), darkAppearance: .red)
+    static let cyanForeground = Color(lightAppearance: Color(hex: "#0B7A9E"), darkAppearance: .cyan)
+
     var relativeLuminance: Double {
         let uic = UIColor(self)
         var r: CGFloat = 0

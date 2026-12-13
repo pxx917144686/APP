@@ -27,7 +27,6 @@ bool code_directory_calculate_page_hash(CS_CodeDirectory *codeDir, MachO *macho,
     uint32_t pageToReadSize = (uint32_t)(pow(2.0, (double)(codeDir->pageSize)));
     uint32_t pageToReadOffset = slot * pageToReadSize;
 
-    // Special case for reading the code signature itself
     if (slot == codeDir->nCodeSlots - 1) {
         uint32_t csOffset = 0, csSize = 0;
         macho_find_code_signature_bounds(macho, &csOffset, &csSize);
@@ -36,7 +35,6 @@ bool code_directory_calculate_page_hash(CS_CodeDirectory *codeDir, MachO *macho,
         else pageToReadSize = csOffset - pageToReadOffset;
     }
 
-    // Bail out when past EOF
     if ((pageToReadOffset + pageToReadSize) > memory_stream_get_size(macho_get_stream(macho))) return false;
 
     uint8_t page[pageToReadSize];
@@ -136,7 +134,6 @@ int cs_code_directory_get_size(int version) {
         case 0x20500: return 0x60;
         case 0x20400: return 0x58;
         case 0x20300: return 0x40;
-        // 0x20200 matches ChOma's CS_CodeDirectory structure
         default: return 0x34;
     }
 }
@@ -212,7 +209,6 @@ int csd_code_directory_set_team_id(CS_DecodedBlob *codeDirBlob, char *newTeamID)
     uint32_t initalTeamOffset = 0;
     char *previousTeamID = csd_code_directory_copy_team_id(codeDirBlob, &initalTeamOffset);
     if (previousTeamID) {
-        // If there is already a TeamID, delete it
         uint32_t previousTeamIDSize = strlen(previousTeamID)+1;
         csd_blob_delete(codeDirBlob, initalTeamOffset, previousTeamIDSize);
         shift -= previousTeamIDSize;
@@ -233,11 +229,9 @@ int csd_code_directory_set_team_id(CS_DecodedBlob *codeDirBlob, char *newTeamID)
         }
     }
 
-    // Insert new team ID
     csd_blob_insert(codeDirBlob, codeDir.teamOffset, newTeamIDSize, newTeamID);
     shift += newTeamIDSize;
 
-    // Shift other offsets as needed (Since we inserted data in the middle)
     if (codeDir.hashOffset != 0 && codeDir.hashOffset > initalTeamOffset) {
         codeDir.hashOffset += shift;
     }
@@ -245,7 +239,6 @@ int csd_code_directory_set_team_id(CS_DecodedBlob *codeDirBlob, char *newTeamID)
         codeDir.scatterOffset += shift;
     }
 
-    // Write changes to codeDir struct
     CODE_DIRECTORY_APPLY_BYTE_ORDER(&codeDir, HOST_TO_BIG_APPLIER);
     csd_blob_write(codeDirBlob, 0, sizeof(codeDir), &codeDir);
     return 0;
@@ -283,11 +276,9 @@ int csd_code_directory_set_identifier(CS_DecodedBlob *codeDirBlob, char *newIden
         }
     }
 
-    // Insert new identifier
     csd_blob_insert(codeDirBlob, codeDir.identOffset, newIdentifierSize, newIdentifier);
     shift += newIdentifierSize;
 
-    // Shift other offsets as needed (Since we inserted data in the middle)
     if (codeDir.teamOffset != 0 && codeDir.teamOffset > initialIDOffset) {
         codeDir.teamOffset += shift;
     }
@@ -298,7 +289,6 @@ int csd_code_directory_set_identifier(CS_DecodedBlob *codeDirBlob, char *newIden
         codeDir.scatterOffset += shift;
     }
 
-    // Write changes to codeDir struct
     CODE_DIRECTORY_APPLY_BYTE_ORDER(&codeDir, HOST_TO_BIG_APPLIER);
     csd_blob_write(codeDirBlob, 0, sizeof(codeDir), &codeDir);
     return 0;
@@ -331,15 +321,12 @@ void csd_code_directory_set_hash_type(CS_DecodedBlob *codeDirBlob, uint8_t hashT
 
 unsigned csd_code_directory_calculate_rank(CS_DecodedBlob *codeDirBlob)
 {
-    // The supported hash types, ranked from least to most preferred. From XNU's
-	// bsd/kern/ubc_subr.c.
 	static uint32_t rankedHashTypes[] = {
 		CS_HASHTYPE_SHA160_160,
 		CS_HASHTYPE_SHA256_160,
 		CS_HASHTYPE_SHA256_256,
 		CS_HASHTYPE_SHA384_384,
 	};
-	// Define the rank of the code directory as its index in the array plus one.
     uint8_t type = csd_code_directory_get_hash_type(codeDirBlob);
 	for (unsigned i = 0; i < sizeof(rankedHashTypes) / sizeof(rankedHashTypes[0]); i++) {
 		if (rankedHashTypes[i] == type) {
@@ -353,7 +340,6 @@ int csd_code_directory_calculate_hash(CS_DecodedBlob *codeDirBlob, void *cdhashO
 {
     if (!codeDirBlob || !cdhashOut) return -1;
 
-    // Longest possible buffer, will cut it off at the end as cdhash size is fixed
     uint8_t cdhash[CC_SHA384_DIGEST_LENGTH];
 
     size_t cdBlobSize = csd_blob_get_size(codeDirBlob);
@@ -390,7 +376,6 @@ int csd_code_directory_print_content(CS_DecodedBlob *codeDirBlob, MachO *macho, 
     csd_blob_read(codeDirBlob, 0, sizeof(codeDir), &codeDir);
     CODE_DIRECTORY_APPLY_BYTE_ORDER(&codeDir, BIG_TO_HOST_APPLIER);
 
-    // Version 0x20000
     printf("Code directory:\n");
     printf("\tMagic: 0x%X\n", codeDir.magic);
     printf("\tLength: 0x%x\n", codeDir.length);
@@ -413,7 +398,6 @@ int csd_code_directory_print_content(CS_DecodedBlob *codeDirBlob, MachO *macho, 
     printf("\tPlatform: %d\n", codeDir.platform);
     printf("\tPage size: 0x%x\n", codeDir.pageSize);
 
-    // Version 0x20100
     if (codeDir.version >= 0x20100) {
         printf("\tScatter offset: 0x%x\n", codeDir.scatterOffset);
         uint32_t teamOffset = 0;
@@ -429,17 +413,14 @@ int csd_code_directory_print_content(CS_DecodedBlob *codeDirBlob, MachO *macho, 
     bool needsNewline = false;
 
     for (int64_t i = -((int64_t)codeDir.nSpecialSlots); i < (int64_t)codeDir.nCodeSlots; i++) {
-        // Read slot
         uint8_t slotHash[codeDir.hashSize];
         csd_code_directory_read_slot_hash(codeDirBlob, macho, i, slotHash);
         if (printSlots || verifySlots) {
-            // Print the slot number
             needsNewline = true;
             printf("%s%lld: ", i < 0 ? "" : " ",  i);
 
             print_hash(slotHash, codeDir.hashSize);
 
-            // Check if hash is just zeroes
             bool isZero = true;
             for (int j = 0; j < codeDir.hashSize; j++) {
                 if (slotHash[j] != 0) {
@@ -448,11 +429,7 @@ int csd_code_directory_print_content(CS_DecodedBlob *codeDirBlob, MachO *macho, 
                 }
             }
 
-            // TrollStore TODO: Validate that hashes are correct
-            // validateHashes(macho, specialSlots, codeDir.nSpecialSlots * codeDir.hashSize);
-            // Don't print the slot name if the hash is just zeroes
             if (!isZero) {
-                // Print the special slot name (if applicable)
                 printf(" (%s)", cs_slot_to_string(i));
             }
         }
@@ -537,7 +514,6 @@ int csd_code_directory_update_special_slots(CS_DecodedBlob *codeDirBlob, CS_Deco
         uint8_t newHash[hashLen];
         uint32_t hashOffset = codeDir.hashOffset - (i * codeDir.hashSize);
         if (xmlEntitlements && i == CSSLOT_ENTITLEMENTS) {
-            // XXX: memory_stream_get_raw_pointer only works for buffered streams
             hashFunc(memory_stream_get_raw_pointer(xmlEntitlements->stream), memory_stream_get_size(xmlEntitlements->stream), newHash);
             csd_blob_write(codeDirBlob, hashOffset, codeDir.hashSize, newHash);
         } else if (derEntitlements && i == CSSLOT_DER_ENTITLEMENTS) {
@@ -558,18 +534,12 @@ int csd_code_directory_update_code_slots(CS_DecodedBlob *codeDirBlob, MachO *mac
     csd_blob_read(codeDirBlob, 0, sizeof(CS_CodeDirectory), &codeDir);
     CODE_DIRECTORY_APPLY_BYTE_ORDER(&codeDir, BIG_TO_HOST_APPLIER);
 
-    // since this function is only for updating the hashes
-    // we make the assumption here that the nPages of the existing code directory is correct
-    // TODO: maybe check that nCodeSlots lines up with what we expect
-    
     for (uint32_t slotIdx = 0; slotIdx < codeDir.nCodeSlots; slotIdx++) {
-        // Calculate hash
         uint8_t pageHash[codeDir.hashSize];
         if (!code_directory_calculate_page_hash(&codeDir, macho, slotIdx, pageHash)) {
             return -1;
         }
 
-        // Write hash to CodeDirectory
         uint32_t offsetOfBlobToReplace = codeDir.hashOffset + (slotIdx * codeDir.hashSize);
         csd_blob_write(codeDirBlob, offsetOfBlobToReplace, codeDir.hashSize, pageHash);
     }
@@ -583,17 +553,13 @@ CS_DecodedBlob *csd_code_directory_init(MachO *macho, int hashType, bool alterna
     newCodeDir.magic = CSMAGIC_CODEDIRECTORY;
     newCodeDir.version = 0x20200;
 
-    // Default values
-    newCodeDir.nSpecialSlots = 7; // Only go down to DER entitlements hash
+    newCodeDir.nSpecialSlots = 7;
     newCodeDir.hashType = hashType;
     newCodeDir.hashSize = cs_hash_type_to_length(hashType);
-    newCodeDir.pageSize = 0xC; // 0x4000
+    newCodeDir.pageSize = 0xC;
     newCodeDir.hashOffset = sizeof(CS_CodeDirectory) + (newCodeDir.nSpecialSlots * newCodeDir.hashSize);
 
     newCodeDir.nCodeSlots = (int)(align_to_size(memory_stream_get_size(macho->stream), 0x1000) / 0x1000);
-
-    // Code limit
-    // This is everything up to the FADE0CC0 magic
 
     CS_DecodedBlob *blob = malloc(sizeof(CS_DecodedBlob));
     blob->type = alternate ? CSSLOT_ALTERNATE_CODEDIRECTORIES : CSSLOT_CODEDIRECTORY;

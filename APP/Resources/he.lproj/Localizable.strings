@@ -519,7 +519,7 @@
 "dc_err_workdir" = "לא ניתן היה ליצור את תיקיית העבודה לפענוח. ודאו שמכולת App Group ניתנת לכתיבה";
 "dc_pending_hint" = "נסרק: מוצפן. הקש על פענוח כדי להתחיל.";
 "dc_done_detail" = "%d בינאריים פוענחו, %d נכשלו";
-"dc_reused" = "%d reused";
+"dc_reused" = "נעשה שימוש חוזר: %d";
 "dc_err_no_appgroup" = "לאפליקציה הזו אין הרשאת App Group, ולכן הפענוח אינו זמין. חתום עליה עם application-groups כלולים.";
 "dc_err_not_decryptable" = "לא ניתן לפענח: הבינארי הראשי לא עבר את FairPlay.";
 "dc_done_plain" = "החבילה לא הייתה מוצפנת; הועתקה לפענוח";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "הקובץ כבר לא קיים. ייתכן שנמחק.";
 "detail_scanning" = "מנתח קבצים בינאריים %d/%d";
 "dc_err_cancelled" = "הפענוח בוטל";
+"dc_err_crash_guard" = "הפעולה בוטלה: אות קטלני %@ נלכד בקריאה נייטיב מוגנת";
+"section_diagnostics" = "אבחון";
+"diagnostics_crash_log" = "יומן קריסה";
+"diagnostics_no_crash" = "אין רשומות קריסה";
+"diagnostics_clear" = "ניקוי";
+"diagnostics_clear_confirm" = "לנקות את יומן הקריסה?";
+"diagnostics_cleared" = "יומן הקריסה נוקה";
+"diagnostics_selftest" = "בדיקה עצמית של הגנת הקריסה";
+"diagnostics_test_guarded_segv" = "גישה מוגנת למצביע null (האפליקציה שורדת)";
+"diagnostics_test_guarded_abort" = "קריאת abort מוגנת (האפליקציה שורדת)";
+"diagnostics_test_unguarded" = "גישה למצביע null ללא הגנה (האפליקציה נסגרת)";
+"diagnostics_test_unguarded_confirm" = "האפליקציה תיסגר מיד כדי לאמת את רשומת האות הקטלני. הפעל אותה מחדש וחזור לכאן.";
 "dc_cancel" = "ביטול";
 "dc_share_decrypted" = "שיתוף החבילה המפוענחת";
 "purchased" = "נרכש";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "החלפת פרופיל";
 "sign_delete_cert" = "מחק תעודה";
 "sign_delete_profile" = "מחק פרופיל";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "המחיקה נכשלה";
 "sign_preflight_title" = "עדיין לא ניתן לחתום";
 "sign_preflight_cert" = "תעודה";
 "sign_preflight_password" = "סיסמת התעודה";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "נותרו %lld ימים";
+"tf_expires_today" = "פג היום";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "הורד";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "שגיאת רשת: השרת החזיר HTTP %ld. אם הבעיה נמשכת, התנתק והתחבר שוב ל-Apple ID שלך.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "ממתין לעדכון";
+"widget_open" = "פתח";
+"widget_cancel" = "ביטול";
 
 "widget_pause" = "השהיה";
 "widget_resume" = "המשך";

@@ -261,14 +261,14 @@ class RecordPrimaryKeySingleWithReplaceConflictResolutionTests: GRDBTestCase {
                 let cursor = try Email.fetchCursor(db, keys: [["email": record1.email], ["email": record2.email]])
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map(\.email)), Set([record1.email, record2.email]))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
 
             do {
                 let cursor = try Email.fetchCursor(db, keys: [["email": record1.email], ["email": nil]])
                 let fetchedRecord = try cursor.next()!
                 XCTAssertEqual(fetchedRecord.email, record1.email)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
         }
     }
@@ -376,14 +376,14 @@ class RecordPrimaryKeySingleWithReplaceConflictResolutionTests: GRDBTestCase {
                 let cursor = try Email.filter(keys: [["email": record1.email], ["email": record2.email]]).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map(\.email)), Set([record1.email, record2.email]))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
 
             do {
                 let cursor = try Email.filter(keys: [["email": record1.email], ["email": nil]]).fetchCursor(db)
                 let fetchedRecord = try cursor.next()!
                 XCTAssertEqual(fetchedRecord.email, record1.email)
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
         }
     }
@@ -496,7 +496,7 @@ class RecordPrimaryKeySingleWithReplaceConflictResolutionTests: GRDBTestCase {
                 let cursor = try Email.fetchCursor(db, keys: emails)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.email! }), Set(emails))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
         }
     }
@@ -614,7 +614,7 @@ class RecordPrimaryKeySingleWithReplaceConflictResolutionTests: GRDBTestCase {
                 let cursor = try Email.filter(keys: emails).fetchCursor(db)
                 let fetchedRecords = try [cursor.next()!, cursor.next()!]
                 XCTAssertEqual(Set(fetchedRecords.map { $0.email! }), Set(emails))
-                XCTAssertTrue(try cursor.next() == nil) // end
+                XCTAssertTrue(try cursor.next() == nil)
             }
         }
     }

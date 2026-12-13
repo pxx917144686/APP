@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "fpcore.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif

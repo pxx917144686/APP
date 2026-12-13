@@ -48,7 +48,7 @@ struct GlassSurface<Content: View>: View {
     private var nativeTint: Color? {
         
         if style?.isClear == true { return nil }
-        guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return nil }
+        guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return themeManager.defaultSurfaceTint }
         return themeManager.surfacePrimary.opacity(skin.tintAlpha)
     }
 
@@ -93,7 +93,14 @@ struct GlassSurface<Content: View>: View {
             } else {
                 content
 
-                    .background { shape.fill(fillGradient) }
+                    .background {
+                        ZStack {
+                            shape.fill(fillGradient)
+                            if let tint = themeManager.defaultSurfaceTint {
+                                shape.fill(tint)
+                            }
+                        }
+                    }
                     .background {
                         GlassBackdropViewRepresentable(
                             blur: skin.blur,
@@ -354,7 +361,7 @@ struct ThemedGlassCardModifier: ViewModifier {
     private var nativeTint: Color? {
         
         if style?.isClear == true { return nil }
-        guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return nil }
+        guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return themeManager.defaultSurfaceTint }
         return themeManager.surfacePrimary.opacity(skin.tintAlpha)
     }
 
@@ -376,6 +383,9 @@ struct ThemedGlassCardModifier: ViewModifier {
                     reduced: false
                 )
                 shape.fill(fillGradient)
+                if let tint = themeManager.defaultSurfaceTint {
+                    shape.fill(tint)
+                }
             }
             .clipShape(shape)
         }

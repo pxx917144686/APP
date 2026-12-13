@@ -11,9 +11,9 @@
 "widget_storage_available" = "Dostupné";
 "widget_storage_used" = "Obsazeno %d%%";
 "widget_entries_unit" = "položek";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Čekání na aktualizaci";
+"widget_open" = "Otevřít";
+"widget_cancel" = "Zrušit";
 "widget_pause" = "Pozastavit";
 "widget_resume" = "Pokračovat";
 "widget_retry" = "Zkusit znovu";

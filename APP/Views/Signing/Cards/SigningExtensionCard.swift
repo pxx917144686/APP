@@ -40,7 +40,7 @@ struct SigningExtensionCard: SwiftUI.View {
         HStack(spacing: 9) {
             Image(systemName: injection.isFramework ? "shippingbox.fill" : "link")
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(accent)
+                .foregroundStyle(themeManager.accentForeground)
                 .frame(width: 30, height: 30)
                 .background(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -78,7 +78,7 @@ struct SigningExtensionCard: SwiftUI.View {
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 6, weight: .bold))
                         }
-                        .foregroundStyle(accent)
+                        .foregroundStyle(themeManager.accentForeground)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1.5)
                         .background(Capsule().fill(accent.opacity(0.10)))

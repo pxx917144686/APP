@@ -320,7 +320,7 @@ struct SignView: SwiftUI.View {
                         } label: {
                             Text("sign_injection_add".localized)
                                 .font(.app(size: 11, weight: .semibold))
-                                .foregroundStyle(accent)
+                                .foregroundStyle(themeManager.accentForeground)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 40)
                                 .background(
@@ -385,7 +385,7 @@ struct SignView: SwiftUI.View {
                         } else {
                             Image(systemName: "shippingbox.fill")
                                 .font(.system(size: 17, weight: .semibold))
-                                .foregroundStyle(accent)
+                                .foregroundStyle(themeManager.accentForeground)
                         }
                     }
                     .frame(width: 36, height: 36)
@@ -421,7 +421,7 @@ struct SignView: SwiftUI.View {
                     } label: {
                         Text("sign_choose_ipa".localized)
                             .font(.app(size: 10.5, weight: .semibold))
-                            .foregroundStyle(accent)
+                            .foregroundStyle(themeManager.accentForeground)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                             .background(Capsule().fill(accent.opacity(0.12)))
@@ -773,7 +773,7 @@ struct SignView: SwiftUI.View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("done".localized) { showAdvancedSettings = false }
+                        Button("back".localized) { showAdvancedSettings = false }
                     }
                 }
                 .environmentObject(themeManager)

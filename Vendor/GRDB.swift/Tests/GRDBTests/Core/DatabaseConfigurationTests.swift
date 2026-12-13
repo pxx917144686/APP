@@ -19,22 +19,22 @@ class DatabaseConfigurationTests: GRDBTestCase {
 
         connectionCountMutex.store(0)
         let pool = try makeDatabasePool(configuration: configuration)
-        XCTAssertEqual(connectionCountMutex.load(), 1) // writer
+        XCTAssertEqual(connectionCountMutex.load(), 1)
 
         connectionCountMutex.store(0)
         try pool.read { _ in }
-        XCTAssertEqual(connectionCountMutex.load(), 1) // 1st reader
+        XCTAssertEqual(connectionCountMutex.load(), 1)
 
         connectionCountMutex.store(0)
         try pool.makeSnapshot().read { _ in }
-        XCTAssertEqual(connectionCountMutex.load(), 1) // snapshot
+        XCTAssertEqual(connectionCountMutex.load(), 1)
 
 #if SQLITE_ENABLE_SNAPSHOT && !SQLITE_DISABLE_SNAPSHOT
         connectionCountMutex.store(0)
         let snapshotPool = try pool.makeSnapshotPool()
-        XCTAssertEqual(connectionCountMutex.load(), 1) // snapshot
+        XCTAssertEqual(connectionCountMutex.load(), 1)
         try snapshotPool.read { _ in }
-        XCTAssertEqual(connectionCountMutex.load(), 2) // 1st reader
+        XCTAssertEqual(connectionCountMutex.load(), 2)
 #endif
     }
 

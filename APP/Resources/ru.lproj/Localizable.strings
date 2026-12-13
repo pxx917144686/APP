@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Не удалось создать рабочий каталог для расшифровки. Проверьте, что контейнер App Group доступен для записи";
 "dc_pending_hint" = "Результат сканирования: зашифровано. Нажмите «Расшифровать», чтобы начать.";
 "dc_done_detail" = "Расшифровано бинарных файлов: %d, не удалось: %d";
-"dc_reused" = "%d reused";
+"dc_reused" = "Повторно использовано: %d";
 "dc_err_no_appgroup" = "У этого приложения нет entitlement App Group, поэтому расшифрование недоступно. Подпишите его с включённым application-groups.";
 "dc_err_not_decryptable" = "Не удалось расшифровать: основной бинарный файл не прошёл проверку FairPlay.";
 "dc_done_plain" = "Пакет не был зашифрован; скопировано в «Расшифровано»";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Файл больше не существует. Возможно, он был удалён.";
 "detail_scanning" = "Анализ двоичных файлов %d/%d";
 "dc_err_cancelled" = "Расшифрование отменено";
+"dc_err_crash_guard" = "Операция прервана: в защищённом нативном вызове перехвачен фатальный сигнал %@";
+"section_diagnostics" = "Диагностика";
+"diagnostics_crash_log" = "Журнал сбоев";
+"diagnostics_no_crash" = "Записей о сбоях нет";
+"diagnostics_clear" = "Очистить";
+"diagnostics_clear_confirm" = "Очистить журнал сбоев?";
+"diagnostics_cleared" = "Журнал сбоев очищен";
+"diagnostics_selftest" = "Самопроверка защиты от сбоев";
+"diagnostics_test_guarded_segv" = "Защищённое разыменование нулевого указателя (приложение выживает)";
+"diagnostics_test_guarded_abort" = "Защищённый abort() (приложение выживает)";
+"diagnostics_test_unguarded" = "Незащищённое разыменование нулевого указателя (приложение завершается)";
+"diagnostics_test_unguarded_confirm" = "Приложение немедленно завершится, чтобы проверить запись о фатальном сигнале. Запустите его снова и вернитесь сюда.";
 "dc_cancel" = "Отмена";
 "dc_share_decrypted" = "Поделиться расшифрованным пакетом";
 "purchased" = "Куплено";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Сменить профиль";
 "sign_delete_cert" = "Удалить сертификат";
 "sign_delete_profile" = "Удалить профиль";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Не удалось удалить";
 "sign_preflight_title" = "Пока невозможно подписать";
 "sign_preflight_cert" = "Сертификат";
 "sign_preflight_password" = "Пароль сертификата";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "Осталось дней: %lld";
+"tf_expires_today" = "Истекает сегодня";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Загружено";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Ошибка сети: сервер вернул HTTP %ld. Если это повторяется, выйдите из Apple ID и войдите снова.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Ожидание обновления";
+"widget_open" = "Открыть";
+"widget_cancel" = "Отмена";
 
 "widget_pause" = "Пауза";
 "widget_resume" = "Продолжить";

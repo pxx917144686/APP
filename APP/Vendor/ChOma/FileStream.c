@@ -19,14 +19,11 @@ static int file_stream_write(MemoryStream *stream, uint64_t offset, size_t size,
 {
     FileStreamContext *context = stream->context;
 
-    // we can't write to non mutable files
     if ((stream->flags & MEMORY_STREAM_FLAG_MUTABLE) == 0) return -1;
 
-    // we can't write to files we don't own
     if ((stream->flags & MEMORY_STREAM_FLAG_OWNS_DATA) == 0) return -1;
 
     size_t sizeToExpand = 0;
-    // only expand when possible
     if ((context->bufferStart + offset + size) > context->fileSize) {
         if (((stream->flags | MEMORY_STREAM_FLAG_AUTO_EXPAND) == 0) || _file_stream_context_is_trimmed(context)) {
             printf("Error: file_stream_write failed, file is not auto expandable.\n");
@@ -35,7 +32,6 @@ static int file_stream_write(MemoryStream *stream, uint64_t offset, size_t size,
         sizeToExpand = (context->bufferStart + offset + size) - context->fileSize;
     }
 
-    // this is not supported for now: TODO fill with 0's then append the rest
     if (context->bufferStart + offset > context->fileSize) return -1;
 
     context->fileSize += sizeToExpand;
@@ -79,13 +75,11 @@ static int file_stream_trim(MemoryStream *stream, size_t trimAtStart, size_t tri
     }
 
     if ((stream->flags & MEMORY_STREAM_FLAG_MUTABLE) && !_file_stream_context_is_trimmed(context)) {
-        // If this stream is mutable, we want to actually trim the file itself
         uint32_t newSize = context->bufferSize - trimAtStart - trimAtEnd;
         memory_stream_copy_data(stream, trimAtStart, stream, 0, newSize);
         ftruncate(context->fd, newSize);
     }
     else {
-        // Else just trim the part of the file that this buffer represents
         context->bufferStart += trimAtStart; 
         context->bufferSize -= (trimAtStart + trimAtEnd);
     }
@@ -97,10 +91,8 @@ static int file_stream_expand(MemoryStream *stream, size_t expandAtStart, size_t
 {
     FileStreamContext *context = stream->context;
 
-    // Expanding at start is not supported (for now?)
     if (expandAtStart != 0) return -1;
     
-    // If this buffer is trimmed, expanding is also not supported
     if (_file_stream_context_is_trimmed(context)) return -1;
 
     lseek(context->fd, 0, SEEK_END);

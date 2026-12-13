@@ -4,11 +4,9 @@
 #include "Util.h"
 
 typedef enum {
-	// registers
 	ARM64_REG_TYPE_X,
 	ARM64_REG_TYPE_W,
 
-	// vector shit
 	ARM64_REG_TYPE_Q,
 	ARM64_REG_TYPE_D,
 	ARM64_REG_TYPE_S,
@@ -28,7 +26,7 @@ enum {
 };
 
 typedef enum {
-	LDR_STR_TYPE_ANY, // NOTE: "ANY" will inevitably also match STUR and LDUR instructions
+	LDR_STR_TYPE_ANY,
 	LDR_STR_TYPE_POST_INDEX,
 	LDR_STR_TYPE_PRE_INDEX,
 	LDR_STR_TYPE_UNSIGNED,

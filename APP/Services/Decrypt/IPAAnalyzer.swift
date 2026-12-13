@@ -4,6 +4,7 @@ enum IPAAnalyzer {
     enum AnalysisError: LocalizedError {
         case badArchive(String)
         case noPayload
+        case crashGuarded(Int32)
 
         var errorDescription: String? {
             switch self {
@@ -11,6 +12,8 @@ enum IPAAnalyzer {
                 return "dc_err_unzip".localized + " (\(detail))"
             case .noPayload:
                 return "dc_err_no_binary".localized
+            case .crashGuarded(let sig):
+                return "dc_err_crash_guard".localized(String(sig))
             }
         }
     }
@@ -23,10 +26,25 @@ enum IPAAnalyzer {
         try manager.createDirectory(at: work, withIntermediateDirectories: true)
 
         progress?("UNPACK")
-        var errBuf = [CChar](repeating: 0, count: 512)
-        let status = ipaURL.path.withCString { src in
-            work.path.withCString { dst in
-                fp_zip_unpack(src, dst, &errBuf, Int32(errBuf.count))
+        let errBuf = UnsafeMutablePointer<CChar>.allocate(capacity: 512)
+        errBuf.initialize(repeating: 0, count: 512)
+        defer {
+            errBuf.deinitialize(count: 512)
+            errBuf.deallocate()
+        }
+        let status: Int32
+        do {
+            status = try CrashGuard.run {
+                ipaURL.path.withCString { src in
+                    work.path.withCString { dst in
+                        fp_zip_unpack(src, dst, errBuf, 512)
+                    }
+                }
+            }
+        } catch let error as CrashGuardError {
+            switch error {
+            case .signal(let sig):
+                throw AnalysisError.crashGuarded(sig)
             }
         }
         guard status == 0 else {

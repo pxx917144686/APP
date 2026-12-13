@@ -11,9 +11,9 @@
 "widget_storage_available" = "Szabad";
 "widget_storage_used" = "Használt %d%%";
 "widget_entries_unit" = "elem";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Frissítésre vár";
+"widget_open" = "Megnyitás";
+"widget_cancel" = "Mégse";
 "widget_pause" = "Szünet";
 "widget_resume" = "Folytatás";
 "widget_retry" = "Újrapróbálkozás";

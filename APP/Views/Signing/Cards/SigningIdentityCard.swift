@@ -51,7 +51,7 @@ struct SigningIdentityCard: SwiftUI.View {
             HStack(spacing: 9) {
                 Image(systemName: "key.horizontal.fill")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(themeManager.accentForeground)
                     .frame(width: 22)
                 Text("sign_center_title".localized)
                     .font(.app(size: 12, weight: .medium))
@@ -78,7 +78,7 @@ struct SigningIdentityCard: SwiftUI.View {
         HStack(alignment: .center, spacing: 11) {
             Image(systemName: "key.horizontal.fill")
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(accent)
+                .foregroundStyle(themeManager.accentForeground)
                 .frame(width: 40, height: 40)
                 .background(
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
@@ -143,7 +143,7 @@ struct SigningIdentityCard: SwiftUI.View {
         Button(action: action) {
             Image(systemName: name)
                 .font(.system(size: size, weight: .semibold))
-                .foregroundStyle(accent)
+                .foregroundStyle(themeManager.accentForeground)
                 .frame(width: 26, height: 26)
                 .background(Circle().fill(accent.opacity(0.10)))
         }

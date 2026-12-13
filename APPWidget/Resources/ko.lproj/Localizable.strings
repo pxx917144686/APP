@@ -11,9 +11,9 @@
 "widget_storage_available" = "사용 가능";
 "widget_storage_used" = "사용함 %d%%";
 "widget_entries_unit" = "항목";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "업데이트 대기 중";
+"widget_open" = "열기";
+"widget_cancel" = "취소";
 "widget_pause" = "일시 정지";
 "widget_resume" = "재개";
 "widget_retry" = "다시 시도";

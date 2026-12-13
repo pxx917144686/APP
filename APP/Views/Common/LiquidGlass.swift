@@ -17,7 +17,7 @@ struct LiquidGlassButton: View {
                 Text(title)
                     .font(.app(size: 15, weight: .semibold))
             }
-            .foregroundColor(tint ?? themeManager.accentColor)
+            .foregroundColor(tint ?? themeManager.accentForeground)
             .padding(.horizontal, 18)
             .padding(.vertical, 11)
             .background {
@@ -55,7 +55,7 @@ struct LiquidGlassTabs<Option: Hashable>: View {
                 } label: {
                     Text(label(option))
                         .font(.app(size: 13, weight: isSelected ? .semibold : .medium))
-                        .foregroundColor(isSelected ? themeManager.accentColor : themeManager.textPrimary.opacity(0.62))
+                        .foregroundColor(isSelected ? themeManager.accentForeground : themeManager.textPrimary.opacity(0.62))
                         .padding(.horizontal, 14)
                         .padding(.vertical, 7)
                         .frame(maxWidth: .infinity)
@@ -297,7 +297,7 @@ struct LiquidGlassActionButton: View {
         case .idle:
             Text(title)
                 .font(.app(size: 15, weight: .semibold))
-                .foregroundColor(tint ?? themeManager.accentColor)
+                .foregroundColor(tint ?? themeManager.accentForeground)
         case .working:
             ProgressView()
                 .controlSize(.regular)
@@ -322,7 +322,7 @@ struct LiquidGlassActionButton: View {
                 )
             Image(systemName: "arrow.right")
                 .font(.app(size: 13, weight: .bold))
-                .foregroundColor(tint ?? themeManager.accentColor)
+                .foregroundColor(tint ?? themeManager.accentForeground)
                 .opacity(phase == .done ? 0 : 1)
         }
         .frame(width: 36, height: 36)

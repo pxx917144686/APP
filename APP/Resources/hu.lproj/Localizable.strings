@@ -519,7 +519,7 @@
 "dc_err_workdir" = "A visszafejtés munkakönyvtárát nem sikerült létrehozni. Ellenőrizze, hogy az App Group konténer írható-e";
 "dc_pending_hint" = "Vizsgálva: titkosított. Koppintson a Visszafejtés gombra az indításhoz.";
 "dc_done_detail" = "%d bináris fájl visszafejtve, %d sikertelen";
-"dc_reused" = "%d reused";
+"dc_reused" = "%d újrahasznosítva";
 "dc_err_no_appgroup" = "Ennek az alkalmazásnak nincs App Group entitlementje, ezért a visszafejtés nem érhető el. Írja alá az application-groups belefoglalásával.";
 "dc_err_not_decryptable" = "Nem lehet visszafejteni: a fő bináris fájl nem ment át a FairPlay-ellenőrzésen.";
 "dc_done_plain" = "A csomag nem volt titkosítva; átmásolva a Visszafejtésbe";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "A fájl már nem létezik. Lehet, hogy törölték.";
 "detail_scanning" = "Binárisok elemzése %d/%d";
 "dc_err_cancelled" = "Visszafejtés megszakítva";
+"dc_err_crash_guard" = "A művelet megszakadt: védett natív hívásban végzetes szignál (%@) lépett fel";
+"section_diagnostics" = "Diagnosztika";
+"diagnostics_crash_log" = "Összeomlási napló";
+"diagnostics_no_crash" = "Nincsenek összeomlási bejegyzések";
+"diagnostics_clear" = "Törlés";
+"diagnostics_clear_confirm" = "Törli az összeomlási naplót?";
+"diagnostics_cleared" = "Összeomlási napló törölve";
+"diagnostics_selftest" = "Összeomlás elleni védelem öntesztje";
+"diagnostics_test_guarded_segv" = "Védett nullmutató-dereferálás (az app túléli)";
+"diagnostics_test_guarded_abort" = "Védett abort() (az app túléli)";
+"diagnostics_test_unguarded" = "Védelem nélküli nullmutató-dereferálás (az app kilép)";
+"diagnostics_test_unguarded_confirm" = "Az app azonnal kilép a végzetes szignál bejegyzésének ellenőrzéséhez. Indítsa újra, és térjen vissza ide.";
 "dc_cancel" = "Mégse";
 "dc_share_decrypted" = "Visszafejtett csomag megosztása";
 "purchased" = "Megvásárolva";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Profil módosítása";
 "sign_delete_cert" = "Tanúsítvány törlése";
 "sign_delete_profile" = "Profil törlése";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "A törlés nem sikerült";
 "sign_preflight_title" = "Még nem lehet aláírni";
 "sign_preflight_cert" = "Tanúsítvány";
 "sign_preflight_password" = "Tanúsítvány jelszava";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "%lld nap hátra";
+"tf_expires_today" = "Ma lejár";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Letöltve";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Hálózati hiba: a kiszolgáló HTTP %ld választ adott. Ha ez továbbra is fennáll, jelentkezzen ki az Apple ID-jéből, majd jelentkezzen be újra.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Frissítésre vár";
+"widget_open" = "Megnyitás";
+"widget_cancel" = "Mégse";
 
 "widget_pause" = "Szünet";
 "widget_resume" = "Folytatás";

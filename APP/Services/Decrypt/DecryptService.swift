@@ -187,6 +187,7 @@ enum DecryptService {
             return updated
         }
 
+        DiagnosticsLog.log("decrypt start \(URL(fileURLWithPath: path).lastPathComponent)")
         do {
             let outcome = try await Task.detached(priority: .userInitiated) {
                 try FairPlayDecryptor.decrypt(
@@ -197,6 +198,7 @@ enum DecryptService {
                 )
             }.value
             updated.status = .completed
+            DiagnosticsLog.log("decrypt done \(outcome.outputURL.lastPathComponent) decrypted=\(outcome.decrypted) failed=\(outcome.failed)")
             updated.outputPath = outcome.outputURL.path
             updated.binaryCount = outcome.decrypted + outcome.plain + outcome.failed
             updated.encryptedCount = outcome.decrypted
@@ -205,6 +207,7 @@ enum DecryptService {
                 : "dc_done_detail".localized(outcome.decrypted, outcome.failed)
         } catch {
             updated.status = .failed
+            DiagnosticsLog.log("decrypt failed \(error.localizedDescription)")
             updated.message = error.localizedDescription
         }
         return updated

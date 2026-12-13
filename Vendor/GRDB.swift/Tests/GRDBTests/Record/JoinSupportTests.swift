@@ -195,7 +195,7 @@ private struct CodableNestedModel: FetchableRecord, Codable {
                 T3.numberOfSelectedColumns(db)])
             return ScopeAdapter([
                 CodingKeys.t1.stringValue: adapters[0],
-                CodingKeys.optionalT2Pair.stringValue: ScopeAdapter(base: EmptyRowAdapter(), scopes: [ // EmptyRowAdapter base so that optionalT2Pair only instantiates when its scopes contain non-null values
+                CodingKeys.optionalT2Pair.stringValue: ScopeAdapter(base: EmptyRowAdapter(), scopes: [
                     "left": adapters[1],
                     "right": adapters[2]]),
                 CodingKeys.t2Pair.stringValue: ScopeAdapter([

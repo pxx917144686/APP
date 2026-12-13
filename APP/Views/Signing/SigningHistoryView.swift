@@ -391,7 +391,7 @@ struct SigningHistoryView: View {
         return HStack(spacing: 8) {
             Image(systemName: "clock.arrow.circlepath")
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(themeManager.accentColor)
+                .foregroundStyle(themeManager.accentForeground)
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(format: "sign_history_records".localized, displayedCount))
                     .font(.app(size: 12, weight: .semibold))

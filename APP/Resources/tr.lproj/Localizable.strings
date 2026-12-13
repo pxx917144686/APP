@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Şifre çözme çalışma dizini oluşturulamadı. App Group kapsayıcısının yazılabilir olduğunu kontrol edin";
 "dc_pending_hint" = "Tarama sonucu: şifreli. Başlatmak için Şifre Çöz'e dokunun.";
 "dc_done_detail" = "%d ikili dosyanın şifresi çözüldü, %d başarısız";
-"dc_reused" = "%d reused";
+"dc_reused" = "%d yeniden kullanıldı";
 "dc_err_no_appgroup" = "Bu uygulamanın App Group entitlement'ı yok, bu yüzden şifre çözme kullanılamıyor. Uygulamayı application-groups dahil edilmiş şekilde imzalayın.";
 "dc_err_not_decryptable" = "Şifre çözülemedi: ana ikili dosya FairPlay doğrulamasını geçemedi.";
 "dc_done_plain" = "Paket şifrelenmemişti; Çözülenler bölümüne kopyalandı";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Dosya artık mevcut değil. Silinmiş olabilir.";
 "detail_scanning" = "İkili dosyalar analiz ediliyor %d/%d";
 "dc_err_cancelled" = "Şifre çözme iptal edildi";
+"dc_err_crash_guard" = "İşlem durduruldu: korumalı yerel çağrıda kritik sinyal %@ yakalandı";
+"section_diagnostics" = "Tanılama";
+"diagnostics_crash_log" = "Çökme günlüğü";
+"diagnostics_no_crash" = "Çökme kaydı yok";
+"diagnostics_clear" = "Temizle";
+"diagnostics_clear_confirm" = "Çökme günlüğü temizlensin mi?";
+"diagnostics_cleared" = "Çökme günlüğü temizlendi";
+"diagnostics_selftest" = "Çökme koruması öz testi";
+"diagnostics_test_guarded_segv" = "Korumalı null işaretçi erişimi (uygulama çalışmaya devam eder)";
+"diagnostics_test_guarded_abort" = "Korumalı abort() (uygulama çalışmaya devam eder)";
+"diagnostics_test_unguarded" = "Korumasız null işaretçi erişimi (uygulama kapanır)";
+"diagnostics_test_unguarded_confirm" = "Kritik sinyal kaydını doğrulamak için uygulama hemen kapanacak. Uygulamayı yeniden başlatıp buraya geri dönün.";
 "dc_cancel" = "İptal";
 "dc_share_decrypted" = "Şifresi çözülmüş paketi paylaş";
 "purchased" = "Satın Alındı";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Profili Değiştir";
 "sign_delete_cert" = "Sertifikayı Sil";
 "sign_delete_profile" = "Profili Sil";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Silinemedi";
 "sign_preflight_title" = "Henüz imzalanamaz";
 "sign_preflight_cert" = "Sertifika";
 "sign_preflight_password" = "Sertifika şifresi";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "%lld gün kaldı";
+"tf_expires_today" = "Bugün sona eriyor";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "İndirildi";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Ağ hatası: sunucu HTTP %ld döndürdü. Bu sürerse Apple Kimliğinizdeki oturumu kapatıp yeniden açın.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Güncelleme bekleniyor";
+"widget_open" = "Aç";
+"widget_cancel" = "İptal";
 
 "widget_pause" = "Duraklat";
 "widget_resume" = "Devam Et";

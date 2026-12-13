@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Không thể tạo thư mục làm việc để giải mã. Hãy kiểm tra xem vùng chứa App Group có ghi được hay không";
 "dc_pending_hint" = "Đã quét: được mã hóa. Nhấn Giải mã để bắt đầu.";
 "dc_done_detail" = "Đã giải mã %d binary, %d thất bại";
-"dc_reused" = "%d reused";
+"dc_reused" = "Đã tái sử dụng %d";
 "dc_err_no_appgroup" = "Ứng dụng này không có entitlement App Group nên không thể giải mã. Hãy ký với application-groups được bao gồm.";
 "dc_err_not_decryptable" = "Không thể giải mã: binary chính không vượt qua kiểm tra FairPlay.";
 "dc_done_plain" = "Gói không được mã hóa; đã sao chép";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Tệp không còn tồn tại. Có thể nó đã bị xóa.";
 "detail_scanning" = "Đang phân tích tệp nhị phân %d/%d";
 "dc_err_cancelled" = "Đã hủy giải mã";
+"dc_err_crash_guard" = "Thao tác đã bị hủy: bắt được tín hiệu nghiêm trọng %@ trong lệnh gọi native được bảo vệ";
+"section_diagnostics" = "Chẩn đoán";
+"diagnostics_crash_log" = "Nhật ký sự cố";
+"diagnostics_no_crash" = "Không có bản ghi sự cố";
+"diagnostics_clear" = "Xóa";
+"diagnostics_clear_confirm" = "Xóa nhật ký sự cố?";
+"diagnostics_cleared" = "Đã xóa nhật ký sự cố";
+"diagnostics_selftest" = "Tự kiểm tra bảo vệ khỏi sự cố";
+"diagnostics_test_guarded_segv" = "Truy cập con trỏ null có bảo vệ (ứng dụng vẫn chạy)";
+"diagnostics_test_guarded_abort" = "abort() có bảo vệ (ứng dụng vẫn chạy)";
+"diagnostics_test_unguarded" = "Truy cập con trỏ null không bảo vệ (ứng dụng thoát)";
+"diagnostics_test_unguarded_confirm" = "Ứng dụng sẽ thoát ngay để xác minh bản ghi tín hiệu nghiêm trọng. Hãy mở lại ứng dụng và quay lại đây.";
 "dc_cancel" = "Hủy";
 "dc_share_decrypted" = "Chia sẻ gói đã giải mã";
 "purchased" = "Đã mua";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Đổi hồ sơ";
 "sign_delete_cert" = "Xóa chứng chỉ";
 "sign_delete_profile" = "Xóa hồ sơ";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Xóa thất bại";
 "sign_preflight_title" = "Chưa thể ký";
 "sign_preflight_cert" = "Chứng chỉ";
 "sign_preflight_password" = "Mật khẩu chứng chỉ";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "Còn %lld ngày";
+"tf_expires_today" = "Hết hạn hôm nay";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Đã tải";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Lỗi mạng: máy chủ trả về HTTP %ld. Nếu tình trạng này tiếp diễn, hãy đăng xuất rồi đăng nhập lại Apple ID của bạn.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Đang chờ cập nhật";
+"widget_open" = "Mở";
+"widget_cancel" = "Hủy";
 
 "widget_pause" = "Tạm dừng";
 "widget_resume" = "Tiếp tục";

@@ -112,7 +112,7 @@ int arm64_gen_b_c_cond(optional_bool optIsBc, optional_uint64_t optOrigin, optio
         uint64_t origin = OPT_UINT64_GET_VAL(optOrigin);
         uint64_t target = OPT_UINT64_GET_VAL(optTarget);
         int64_t offset = (int64_t)target - (int64_t)origin;
-        if (offset < -0x100000 || offset > 0x100000) return -1; // +/-1MB max
+        if (offset < -0x100000 || offset > 0x100000) return -1;
         inst |= ((offset / 4) << 5);
         mask |= (0x7ffff << 5);
     }
@@ -178,9 +178,7 @@ int arm64_gen_adr_p(optional_bool optIsAdrp, optional_uint64_t optOrigin, option
             offset = (offset >> 12);
         }
 
-        // +- 1MB
         if (offset > 0x100000 || offset < -0x100000) {
-            // Offset too big
             return -1;
         }
 
@@ -237,7 +235,7 @@ int arm64_gen_mov_imm(char type, arm64_register destinationReg, optional_uint64_
     if (ARM64_REG_IS_ANY_VECTOR(destinationReg)) return -1;
 
     uint32_t inst = 0x12800000;
-    uint32_t mask = 0x7f800000; // Note this mask includes the type as it's not optional
+    uint32_t mask = 0x7f800000;
 
     switch (type) {
         case 'k': {
@@ -386,14 +384,12 @@ int arm64_gen_add_imm(arm64_register destinationReg, arm64_register sourceReg, o
     if (ARM64_REG_IS_ANY_VECTOR(sourceReg)) return -1;
 
     if (!ARM64_REG_IS_ANY(destinationReg) && !ARM64_REG_IS_ANY(sourceReg)) {
-        // if both regs are set and have a mismatching width, abort
         if (ARM64_REG_IS_W(destinationReg) != ARM64_REG_IS_W(sourceReg)) return -1;
     }
 
     uint32_t inst = 0x11000000;
     uint32_t mask = 0x7f800000;
 
-    // if one is set and 32 bit, include 32 bit in mask and set it in inst
     if (!ARM64_REG_IS_ANY(destinationReg)) {
         mask |= (1 << 31);
         inst |= ((uint32_t)(ARM64_REG_IS_X(destinationReg)) << 31);
@@ -538,7 +534,6 @@ int arm64_gen_sub_imm(arm64_register destinationReg, arm64_register sourceReg, o
   if (ARM64_REG_IS_ANY_VECTOR(sourceReg)) return -1;
 
   if (!ARM64_REG_IS_ANY(destinationReg) && !ARM64_REG_IS_ANY(sourceReg)) {
-    // if both regs are set and have a mismatching width, abort
     if (ARM64_REG_IS_W(destinationReg) != ARM64_REG_IS_W(sourceReg)) return -1;
   }
 
@@ -553,7 +548,6 @@ int arm64_gen_sub_imm(arm64_register destinationReg, arm64_register sourceReg, o
     }
   }
 
-  // if one is set and 32 bit, include 32 bit in mask and set it in inst
   if (!ARM64_REG_IS_ANY(destinationReg)) {
     mask |= (1 << 31);
     inst |= ((uint32_t)(ARM64_REG_IS_X(destinationReg)) << 31);
@@ -636,7 +630,6 @@ static int _arm64_gen_str_ldr_imm(uint32_t inst, uint32_t mask, char type, arm64
         }
         else {
             mask |= (1 << 23) | (1 << 26);
-            //inst |= (0 << 23) | (0 << 26);
 
             inst |= ARM64_REG_GET_NUM(sourceDestinationReg);
             mask |= 0x1f;
@@ -687,7 +680,6 @@ static int _arm64_gen_str_ldr_imm(uint32_t inst, uint32_t mask, char type, arm64
 
     if (type != 0) {
         mask |= (1 << 23) | (1 << 26);
-        //inst |= (0 << 23) | (0 << 26);
 
         uint8_t size = 0b00;
         if (type == 'h') {
@@ -705,8 +697,6 @@ static int _arm64_gen_str_ldr_imm(uint32_t inst, uint32_t mask, char type, arm64
     if (instType != LDR_STR_TYPE_ANY) {
         mask |= (1 << 24);
         if (instType == LDR_STR_TYPE_PRE_INDEX || instType == LDR_STR_TYPE_POST_INDEX) {
-            // Bit 10: Mask out LDUR / STUR
-            // Bit 11: post index or not?
             mask |= (1 << 10) | (1 << 11);
             inst |= (1 << 10) | ((instType == LDR_STR_TYPE_PRE_INDEX) << 11);
         }

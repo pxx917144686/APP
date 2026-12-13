@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include <libkern/OSByteOrder.h>
 
-// 8-bit integers needed for CodeDirectory
 #define BIG_TO_HOST(n) _Generic((n), \
     int8_t: n, \
     uint8_t: n, \
@@ -226,4 +225,4 @@
     LOAD_COMMAND_APPLY_BYTE_ORDER(rpcmd, applier); \
     applier(rpcmd, path.offset);
 
-#endif // MACHO_BYTE_ORDER_H
+#endif

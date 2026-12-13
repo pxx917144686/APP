@@ -45,7 +45,7 @@ struct AccountSheetView: View {
                         dismiss()
                     }
                     .font(.app(size: 17, weight: .semibold))
-                    .foregroundColor(themeManager.accentColor)
+                    .foregroundColor(themeManager.accentForeground)
                 }
             }
             .sheet(isPresented: $showAddAccount) {
@@ -216,7 +216,7 @@ struct AccountSheetView: View {
                             .overlay(
                                 Text(String(account.email.prefix(1)).uppercased())
                                     .font(.app(size: 14, weight: .semibold))
-                                    .foregroundColor(themeManager.accentColor)
+                                    .foregroundColor(themeManager.accentForeground)
                             )
 
                         VStack(alignment: .leading, spacing: 2) {
@@ -235,7 +235,7 @@ struct AccountSheetView: View {
                         if index == appStore.selectedAccountIndex {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.system(size: 20, weight: .semibold))
-                                .foregroundStyle(themeManager.accentColor)
+                                .foregroundStyle(themeManager.accentForeground)
                                 .transition(.scale(scale: 0.4).combined(with: .opacity))
                         }
                     }
@@ -255,7 +255,7 @@ struct AccountSheetView: View {
                 HStack(spacing: 12) {
                     Image(systemName: "plus.circle.fill")
                         .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(themeManager.accentColor)
+                        .foregroundStyle(themeManager.accentForeground)
                     Text("add_account".localized)
                         .font(.app(size: 15))
                         .foregroundColor(themeManager.textPrimary)

@@ -65,7 +65,7 @@ struct SigningDeviceUDIDSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("done".localized) { dismiss() }
+                    Button("back".localized) { dismiss() }
                         .font(.app(size: 14, weight: .semibold))
                 }
             }
@@ -122,13 +122,13 @@ struct SigningDeviceUDIDSheet: View {
                     HStack(spacing: 8) {
                         Text(udid)
                             .font(.system(size: 10.5, design: .monospaced))
-                            .foregroundStyle(selected ? themeManager.accentColor : themeManager.textPrimary)
+                            .foregroundStyle(selected ? themeManager.accentForeground : themeManager.textPrimary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                         Spacer(minLength: 4)
                         Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(selected ? themeManager.accentColor : themeManager.textSecondary.opacity(0.5))
+                            .foregroundStyle(selected ? themeManager.accentForeground : themeManager.textSecondary.opacity(0.5))
                     }
                     .padding(9)
                     .background(
@@ -181,7 +181,7 @@ struct SigningDeviceUDIDSheet: View {
                 } label: {
                     Label("sign_device_paste".localized, systemImage: "doc.on.clipboard")
                         .font(.app(size: 10, weight: .semibold))
-                        .foregroundStyle(themeManager.accentColor)
+                        .foregroundStyle(themeManager.accentForeground)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
                         .liquidGlassActionCapsule()

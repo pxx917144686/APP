@@ -11,9 +11,9 @@
 "widget_storage_available" = "Disponibil";
 "widget_storage_used" = "Folosit %d%%";
 "widget_entries_unit" = "elemente";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Se așteaptă actualizarea";
+"widget_open" = "Deschide";
+"widget_cancel" = "Anulare";
 "widget_pause" = "Pauză";
 "widget_resume" = "Reia";
 "widget_retry" = "Reîncercare";

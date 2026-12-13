@@ -11,9 +11,9 @@
 "widget_storage_available" = "Verfügbar";
 "widget_storage_used" = "Belegt %d%%";
 "widget_entries_unit" = "Einträge";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Warte auf Aktualisierung";
+"widget_open" = "Öffnen";
+"widget_cancel" = "Abbrechen";
 "widget_pause" = "Pause";
 "widget_resume" = "Fortsetzen";
 "widget_retry" = "Erneut versuchen";

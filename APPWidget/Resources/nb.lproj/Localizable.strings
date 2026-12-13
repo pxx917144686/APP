@@ -11,9 +11,9 @@
 "widget_storage_available" = "Tilgjengelig";
 "widget_storage_used" = "Brukt %d%%";
 "widget_entries_unit" = "elementer";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Venter på oppdatering";
+"widget_open" = "Åpne";
+"widget_cancel" = "Avbryt";
 "widget_pause" = "Pause";
 "widget_resume" = "Fortsett";
 "widget_retry" = "Prøv igjen";

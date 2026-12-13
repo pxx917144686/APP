@@ -505,7 +505,9 @@ enum SigningEngine {
                     loadPath = "@executable_path/Frameworks/\(destinationName)"
                 }
 
-                var injected = Zsign.injectDyLib(appExecutable: executable.path, with: loadPath, weak: injection.weak)
+                var injected = (try? CrashGuard.run {
+                    Zsign.injectDyLib(appExecutable: executable.path, with: loadPath, weak: injection.weak)
+                }) ?? false
                 if !injected {
                     injected = (try? MachOToolkit.inject(dylib: loadPath, into: executable, weak: injection.weak)) ?? false
                     if injected {
@@ -534,23 +536,31 @@ enum SigningEngine {
         let box = ZsignErrorBox()
         let semaphore = DispatchSemaphore(value: 0)
         DispatchQueue.global(qos: .userInitiated).async {
-            let ok = Zsign.sign(
-                appPath: targetURL.path,
-                provisionPath: profileURL.path,
-                p12Path: certificateURL.path,
-                p12Password: password,
-                entitlementsPath: entitlementsPath,
-                customIdentifier: customIdentifier,
-                customName: "",
-                customVersion: "",
-                adhoc: false,
-                removeProvision: !removeProvision,
-                completion: { _, error in
-                    box.set(error)
+            do {
+                let ok = try CrashGuard.run {
+                    Zsign.sign(
+                        appPath: targetURL.path,
+                        provisionPath: profileURL.path,
+                        p12Path: certificateURL.path,
+                        p12Password: password,
+                        entitlementsPath: entitlementsPath,
+                        customIdentifier: customIdentifier,
+                        customName: "",
+                        customVersion: "",
+                        adhoc: false,
+                        removeProvision: !removeProvision,
+                        completion: { _, error in
+                            box.set(error)
+                        }
+                    )
                 }
-            )
-            if !ok {
-                box.set(box.get() ?? SigningEngineError.signFailed("Zsign returned false"))
+                if !ok {
+                    box.set(box.get() ?? SigningEngineError.signFailed("Zsign returned false"))
+                }
+            } catch let error as CrashGuardError {
+                box.set(SigningEngineError.signFailed(error.message))
+            } catch {
+                box.set(error)
             }
             semaphore.signal()
         }
@@ -642,23 +652,31 @@ enum SigningEngine {
         let semaphore = DispatchSemaphore(value: 0)
         let zsignEmbedsProfile = !task.removeProvision
         DispatchQueue.global(qos: .userInitiated).async {
-            let ok = Zsign.sign(
-                appPath: appPath,
-                provisionPath: task.profileURL.path,
-                p12Path: task.certificateURL.path,
-                p12Password: task.password,
-                entitlementsPath: entitlementsPath,
-                customIdentifier: task.bundleIdentifier,
-                customName: task.displayName,
-                customVersion: task.version,
-                adhoc: false,
-                removeProvision: zsignEmbedsProfile,
-                completion: { _, error in
-                    box.set(error)
+            do {
+                let ok = try CrashGuard.run {
+                    Zsign.sign(
+                        appPath: appPath,
+                        provisionPath: task.profileURL.path,
+                        p12Path: task.certificateURL.path,
+                        p12Password: task.password,
+                        entitlementsPath: entitlementsPath,
+                        customIdentifier: task.bundleIdentifier,
+                        customName: task.displayName,
+                        customVersion: task.version,
+                        adhoc: false,
+                        removeProvision: zsignEmbedsProfile,
+                        completion: { _, error in
+                            box.set(error)
+                        }
+                    )
                 }
-            )
-            if !ok {
-                box.set(box.get() ?? SigningEngineError.signFailed("Zsign returned false"))
+                if !ok {
+                    box.set(box.get() ?? SigningEngineError.signFailed("Zsign returned false"))
+                }
+            } catch let error as CrashGuardError {
+                box.set(SigningEngineError.signFailed(error.message))
+            } catch {
+                box.set(error)
             }
             semaphore.signal()
         }
@@ -724,11 +742,23 @@ enum SigningEngine {
     }
 
     private static func unpack(_ source: URL, to destination: URL) throws {
-        var errorBuffer = [CChar](repeating: 0, count: 1024)
-        let status = source.path.withCString { sourcePath in
-            destination.path.withCString { destinationPath in
-                fp_zip_unpack(sourcePath, destinationPath, &errorBuffer, Int32(errorBuffer.count))
+        let errorBuffer = UnsafeMutablePointer<CChar>.allocate(capacity: 1024)
+        errorBuffer.initialize(repeating: 0, count: 1024)
+        defer {
+            errorBuffer.deinitialize(count: 1024)
+            errorBuffer.deallocate()
+        }
+        let status: Int32
+        do {
+            status = try CrashGuard.run {
+                source.path.withCString { sourcePath in
+                    destination.path.withCString { destinationPath in
+                        fp_zip_unpack(sourcePath, destinationPath, errorBuffer, 1024)
+                    }
+                }
             }
+        } catch let error as CrashGuardError {
+            throw SigningEngineError.unpackFailed(error.message)
         }
         guard status == 0 else {
             throw SigningEngineError.unpackFailed(String(cString: errorBuffer))
@@ -736,11 +766,23 @@ enum SigningEngine {
     }
 
     private static func pack(_ source: URL, to destination: URL) throws {
-        var errorBuffer = [CChar](repeating: 0, count: 1024)
-        let status = source.path.withCString { sourcePath in
-            destination.path.withCString { destinationPath in
-                fp_zip_pack(sourcePath, destinationPath, &errorBuffer, Int32(errorBuffer.count))
+        let errorBuffer = UnsafeMutablePointer<CChar>.allocate(capacity: 1024)
+        errorBuffer.initialize(repeating: 0, count: 1024)
+        defer {
+            errorBuffer.deinitialize(count: 1024)
+            errorBuffer.deallocate()
+        }
+        let status: Int32
+        do {
+            status = try CrashGuard.run {
+                source.path.withCString { sourcePath in
+                    destination.path.withCString { destinationPath in
+                        fp_zip_pack(sourcePath, destinationPath, errorBuffer, 1024)
+                    }
+                }
             }
+        } catch let error as CrashGuardError {
+            throw SigningEngineError.packFailed(error.message)
         }
         guard status == 0 else {
             throw SigningEngineError.packFailed(String(cString: errorBuffer))

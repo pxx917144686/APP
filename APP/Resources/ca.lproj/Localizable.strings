@@ -519,7 +519,7 @@
 "dc_err_workdir" = "No s'ha pogut crear el directori de treball per al desxifratge. Comproveu que el contenidor de l'App Group es pugui escriure";
 "dc_pending_hint" = "Escanejat: xifrat. Toca Desxifra per començar.";
 "dc_done_detail" = "%d binaris desxifrats, %d han fallat";
-"dc_reused" = "%d reused";
+"dc_reused" = "Reutilitzats: %d";
 "dc_err_no_appgroup" = "Aquesta app no té l'entitlement d'App Group, per tant el desxifrat no està disponible. Signa-la amb application-groups inclòs.";
 "dc_err_not_decryptable" = "No es pot desxifrar: el binari principal no ha passat FairPlay.";
 "dc_done_plain" = "El paquet no estava xifrat; s'ha copiat a Desxifra";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "El fitxer ja no existeix. Potser s'ha eliminat.";
 "detail_scanning" = "S'estan analitzant els binaris %d/%d";
 "dc_err_cancelled" = "Desxifrat cancel·lat";
+"dc_err_crash_guard" = "Operació aturada: s'ha capturat un senyal fatal %@ en una crida nativa protegida";
+"section_diagnostics" = "Diagnòstic";
+"diagnostics_crash_log" = "Registre de fallades";
+"diagnostics_no_crash" = "No hi ha cap registre de fallades";
+"diagnostics_clear" = "Neteja";
+"diagnostics_clear_confirm" = "Vols netejar el registre de fallades?";
+"diagnostics_cleared" = "S'ha netejat el registre de fallades";
+"diagnostics_selftest" = "Autoprova de la protecció contra fallades";
+"diagnostics_test_guarded_segv" = "Desreferència de punter nul protegida (l'app sobreviu)";
+"diagnostics_test_guarded_abort" = "abort() protegit (l'app sobreviu)";
+"diagnostics_test_unguarded" = "Desreferència de punter nul sense protecció (l'app es tanca)";
+"diagnostics_test_unguarded_confirm" = "L'app es tancarà immediatament per verificar el registre del senyal fatal. Torna a obrir-la i torna aquí.";
 "dc_cancel" = "Cancel·la";
 "dc_share_decrypted" = "Comparteix el paquet desxifrat";
 "purchased" = "Comprada";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Canvia el perfil";
 "sign_delete_cert" = "Suprimeix el certificat";
 "sign_delete_profile" = "Suprimeix el perfil";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "No s'ha pogut suprimir";
 "sign_preflight_title" = "Encara no es pot signar";
 "sign_preflight_cert" = "Certificat";
 "sign_preflight_password" = "Contrasenya del certificat";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "%lld dies restants";
+"tf_expires_today" = "Venç avui";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Baixat";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Error de xarxa: el servidor ha retornat HTTP %ld. Si persisteix, tanca la sessió de l'Apple ID i torna a iniciar-la.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "S'està esperant l'actualització";
+"widget_open" = "Obre";
+"widget_cancel" = "Cancel·la";
 
 "widget_pause" = "Pausa";
 "widget_resume" = "Reprèn";

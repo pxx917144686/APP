@@ -85,7 +85,6 @@ PFSection *pfsec_init_from_macho(MachO *macho, const char *filesetEntryId, const
     PFSection *pfSection = NULL;
     MachO *machoToUse = NULL;
     if (filesetEntryId) {
-        // try to find a fileset macho with this identifier
         for (uint32_t i = 0; i < macho->filesetCount; i++) {
             FilesetMachO *filesetMacho = &macho->filesetMachos[i];
             if (filesetMacho->underlyingMachO->slicesCount == 1) {
@@ -185,8 +184,6 @@ int pfsec_read_reloff(PFSection *section, uint64_t rel, size_t size, void *outBu
         return 0;
     }
     else {
-        // XXX: This does not work for MachOs that are inside the DSC
-        // This code path will never be used for that however, since all DSC MachOs have a raw pointer
         return memory_stream_read(section->stream, rel, size, outBuf);
     }
 
@@ -208,7 +205,6 @@ int pfsec_read_string_reloff(PFSection *section, uint64_t rel, char **outString)
     if (rawPtr) {
         const char *curString = (const char *)&rawPtr[rel];
 
-        // make sure we don't end up reading OOB memory
         if ((uint8_t *)&curString[strnlen(curString, section->info.size - rel)] >= &rawPtr[section->info.size]) {
             return -1;
         }
@@ -217,8 +213,6 @@ int pfsec_read_string_reloff(PFSection *section, uint64_t rel, char **outString)
         return 0;
     }
     else if (section->stream) {
-        // XXX: This does not work for MachOs that are inside the DSC
-        // This code path will never be used for that however, since all DSC MachOs have a raw pointer
         return memory_stream_read_string(section->stream, rel, outString);
     }
 
@@ -268,7 +262,6 @@ int pfsec_set_cached(PFSection *section, bool cached)
     bool isCachedAlready = (bool)section->cache;
     if (cached != isCachedAlready && section->stream) {
         if (cached) {
-            // If we already have a raw pointer, caching is obsolete
             if (pfsec_get_raw_pointer(section)) return 0;
 
             void *cache = malloc(section->info.size);
@@ -321,8 +314,6 @@ int pfsec_find_memory_rel(PFSection *section, uint64_t searchStartOffset, uint64
         return raw_buffer_find_memory(rawPtr, searchStartOffset, searchEndOffset, bytes, mask, nbytes, alignment, foundRelOffsetOut);
     }
     else if (section->stream) {
-        // XXX: This does not work for MachOs that are inside the DSC
-        // This code path will never be used for that however, since all DSC MachOs have a raw pointer
         return memory_stream_find_memory(section->stream, searchStartOffset, searchEndOffset, bytes, mask, nbytes, alignment, foundRelOffsetOut);
     }
 
@@ -331,7 +322,6 @@ int pfsec_find_memory_rel(PFSection *section, uint64_t searchStartOffset, uint64
 
 int pfsec_find_memory(PFSection *section, uint64_t searchStartAddr, uint64_t searchEndAddr, void *bytes, void *mask, size_t nbytes, uint16_t alignment, uint64_t *foundAddrOut)
 {
-    // Ensure searchStartAddr and searchEndAddr stay within section bounds
     if (searchStartAddr < section->info.vmaddr) searchStartAddr = section->info.vmaddr;
     if (searchEndAddr < section->info.vmaddr) searchEndAddr = section->info.vmaddr;
     if (searchStartAddr > (section->info.vmaddr + section->info.size)) searchStartAddr = section->info.vmaddr + section->info.size;
@@ -346,10 +336,6 @@ int pfsec_find_memory(PFSection *section, uint64_t searchStartAddr, uint64_t sea
     return r;
 }
 
-// pfsec_find_prev_inst will start searching at the instruction *before* the instruction at startAddr
-// + 0x1000: [first search comparison]
-// + 0x1004: [startAddr]
-
 uint64_t pfsec_find_prev_inst(PFSection *section, uint64_t startAddr, uint32_t searchCount, uint32_t inst, uint32_t mask)
 {
     uint64_t out = 0;
@@ -358,9 +344,6 @@ uint64_t pfsec_find_prev_inst(PFSection *section, uint64_t startAddr, uint32_t s
     if (!out) return 0;
     return out;
 }
-
-// pfsec_find_next_inst will start searching at the instruction at startAddr
-// + 0x1000: [startAddr, first search comparison]
 
 uint64_t pfsec_find_next_inst(PFSection *section, uint64_t startAddr, uint32_t searchCount, uint32_t inst, uint32_t mask)
 {
@@ -382,7 +365,6 @@ uint64_t pfsec_find_function_start(PFSection *section, uint64_t midAddr)
         cputype = macho->machHeader.cputype;
         cpusubtype = macho->machHeader.cpusubtype;
 
-        // If the MachO contains function starts, use those to determine the function start
         __block uint64_t start = 0;
         if (macho_enumerate_function_starts(macho, ^(uint64_t funcAddr, bool *stop){
             if (funcAddr <= midAddr) {
@@ -402,10 +384,8 @@ uint64_t pfsec_find_function_start(PFSection *section, uint64_t midAddr)
         cpusubtype = sharedCache->cpusubtype;
     }
 
-    // If there are no function starts, try to find them based on a heuristic approach
     if (cputype == CPU_TYPE_ARM64) {
         if ((cpusubtype & ~CPU_SUBTYPE_MASK) == CPU_SUBTYPE_ARM64E) {
-            // Find start of function by going back until we find a "PACIBSP" or a "BTI c"
             uint64_t addr = midAddr;
             while (addr > section->info.vmaddr && addr < (section->info.vmaddr + section->info.size)) {
                 uint32_t curInst = pfsec_read32(section, addr);
@@ -414,13 +394,11 @@ uint64_t pfsec_find_function_start(PFSection *section, uint64_t midAddr)
             }
         }
         else if ((cpusubtype & ~CPU_SUBTYPE_MASK) == CPU_SUBTYPE_ARM64_ALL) {
-            // Find start of function by going back until we find a stack frame push
-            // Technique adapted from pongoOS
-            uint64_t frameAddr = pfsec_find_prev_inst(section, midAddr, 0, 0x910003fd, 0xff8003ff); // add x29, sp, ?
+            uint64_t frameAddr = pfsec_find_prev_inst(section, midAddr, 0, 0x910003fd, 0xff8003ff);
             if (frameAddr) {
-                uint64_t start = pfsec_find_prev_inst(section, frameAddr, 10, 0x29a003e0, 0x3be003e0); // stp ?, ?, [sp, ?]!
+                uint64_t start = pfsec_find_prev_inst(section, frameAddr, 10, 0x29a003e0, 0x3be003e0);
                 if (!start) {
-                    start = pfsec_find_prev_inst(section, frameAddr, 10, 0xd10003ff, 0xff8003ff); // sub sp, sp, ?
+                    start = pfsec_find_prev_inst(section, frameAddr, 10, 0xd10003ff, 0xff8003ff);
                 }
                 return start;
             }
@@ -456,8 +434,6 @@ void _pfsec_run_pattern_metric(PFSection *section, uint64_t startAddr, uint64_t 
             startAddr += alignment;
         }
         else {
-            // When searching backwards, the search will automatically start one instruction before startAddr
-            // Due to that, we do not need to decrement it by anything
         }
     }
 }

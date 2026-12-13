@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Direktori kerja untuk nyahsulit tidak dapat dibuat. Semak sama ada bekas App Group boleh ditulis";
 "dc_pending_hint" = "Imbasan: disulitkan. Ketik Nyahsulit untuk mula.";
 "dc_done_detail" = "%d binari dinyahsulit, %d gagal";
-"dc_reused" = "%d reused";
+"dc_reused" = "%d digunakan semula";
 "dc_err_no_appgroup" = "Aplikasi ini tidak mempunyai entitlement App Group, jadi penyahsulitan tidak tersedia. Tandatanganinya dengan application-groups disertakan.";
 "dc_err_not_decryptable" = "Tidak boleh dinyahsulit: binari utama tidak lulus FairPlay.";
 "dc_done_plain" = "Pakej tidak disulitkan; disalin ke Nyahsulit";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Fail tidak wujud lagi. Mungkin telah dipadam.";
 "detail_scanning" = "Menganalisis binari %d/%d";
 "dc_err_cancelled" = "Penyahsulitan dibatalkan";
+"dc_err_crash_guard" = "Operasi dibatalkan: isyarat maut %@ ditangkap dalam panggilan natif yang dilindungi";
+"section_diagnostics" = "Diagnostik";
+"diagnostics_crash_log" = "Log ranap";
+"diagnostics_no_crash" = "Tiada rekod ranap";
+"diagnostics_clear" = "Kosongkan";
+"diagnostics_clear_confirm" = "Kosongkan log ranap?";
+"diagnostics_cleared" = "Log ranap dikosongkan";
+"diagnostics_selftest" = "Uji kendiri perlindungan ranap";
+"diagnostics_test_guarded_segv" = "Akses penunjuk null yang dilindungi (app terus berjalan)";
+"diagnostics_test_guarded_abort" = "abort() yang dilindungi (app terus berjalan)";
+"diagnostics_test_unguarded" = "Akses penunjuk null tanpa perlindungan (app ditamatkan)";
+"diagnostics_test_unguarded_confirm" = "App akan ditamatkan serta-merta untuk mengesahkan rekod isyarat maut. Buka semula app dan kembali ke sini.";
 "dc_cancel" = "Batal";
 "dc_share_decrypted" = "Kongsi pakej yang dinyahsulit";
 "purchased" = "Dibeli";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Tukar Profil";
 "sign_delete_cert" = "Padam Sijil";
 "sign_delete_profile" = "Padam Profil";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Gagal memadam";
 "sign_preflight_title" = "Belum boleh menandatangani";
 "sign_preflight_cert" = "Sijil";
 "sign_preflight_password" = "Kata laluan sijil";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "%lld hari lagi";
+"tf_expires_today" = "Tamat tempoh hari ini";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Dimuat turun";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Ralat rangkaian: pelayan mengembalikan HTTP %ld. Jika ini berterusan, log keluar dan log masuk semula ke Apple ID anda.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Menunggu kemas kini";
+"widget_open" = "Buka";
+"widget_cancel" = "Batal";
 
 "widget_pause" = "Jeda";
 "widget_resume" = "Sambung";

@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import GRDB // TODO: remove @testable when RowDecodingError is public
+@testable import GRDB
 
 private protocol StrategyProvider {
     static var strategy: DatabaseDataDecodingStrategy { get }

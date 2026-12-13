@@ -262,9 +262,9 @@ class AssociationTableAliasTestsSQLTests : GRDBTestCase {
     func testUserDefinedAlias() throws {
         let dbQueue = try makeDatabaseQueue()
         try dbQueue.inDatabase { db in
-            let aAlias1 = TableAlias(name: "customA1")  // On TableMapping and QueryInterfaceRequest
-            let bAlias = TableAlias(name: "customB")    // On BelongsToAssociation
-            let aAlias2 = TableAlias(name: "customA2")  // On HasOneAssociation
+            let aAlias1 = TableAlias(name: "customA1")
+            let bAlias = TableAlias(name: "customB")
+            let aAlias2 = TableAlias(name: "customA2")
             let expectedSQL = """
                 SELECT "customA1".*, "customB".*, "customA2".* \
                 FROM "a" "customA1" \

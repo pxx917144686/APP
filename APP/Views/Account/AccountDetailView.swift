@@ -67,7 +67,7 @@ struct AccountDetailView: View {
                             isPasswordVisible.toggle()
                         }) {
                             Image(systemName: isPasswordVisible ? "eye.slash.fill" : "eye.fill")
-                                .foregroundColor(themeManager.accentColor)
+                                .foregroundColor(themeManager.accentForeground)
                                 .font(.system(size: 14))
                         }
                         .padding(.leading, 4)
@@ -104,7 +104,7 @@ struct AccountDetailView: View {
                     dismiss()
                 }
                 .font(.app(size: 17, weight: .semibold))
-                .foregroundColor(themeManager.accentColor)
+                .foregroundColor(themeManager.accentForeground)
             }
         }
         .alert("delete_account".localized, isPresented: $showingDeleteAlert) {

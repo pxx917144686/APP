@@ -374,7 +374,7 @@ struct LiquidGlassMenu<Items: View>: View {
                     .font(.app(size: 10, weight: .semibold))
                     .opacity(0.5)
             }
-            .foregroundColor(themeManager.accentColor)
+            .foregroundColor(themeManager.accentForeground)
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
             .background {

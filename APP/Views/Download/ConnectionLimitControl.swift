@@ -40,12 +40,18 @@ struct ConnectionLimitControl: View {
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                                         .fill(accent)
                                 } else {
-                                    Color.clear
-                                        .liquidGlassSurface(cornerRadius: 8, clear: true, live: true, interactive: true)
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(Color.clear)
+                                        .cachedGlassHighlight(cornerRadius: 8)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5)
+                                        )
                                 }
                             }
                     }
                     .buttonStyle(PlainButtonStyle())
+                    .animation(.easeInOut(duration: 0.15), value: current)
                 }
             }
 

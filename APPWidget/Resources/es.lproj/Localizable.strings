@@ -11,9 +11,9 @@
 "widget_storage_available" = "Disponible";
 "widget_storage_used" = "Usado %d%%";
 "widget_entries_unit" = "elementos";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Esperando actualización";
+"widget_open" = "Abrir";
+"widget_cancel" = "Cancelar";
 "widget_pause" = "Pausar";
 "widget_resume" = "Reanudar";
 "widget_retry" = "Reintentar";

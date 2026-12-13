@@ -11,9 +11,9 @@
 "widget_storage_available" = "Beschikbaar";
 "widget_storage_used" = "Gebruikt %d%%";
 "widget_entries_unit" = "items";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Wachten op update";
+"widget_open" = "Openen";
+"widget_cancel" = "Annuleren";
 "widget_pause" = "Pauzeren";
 "widget_resume" = "Hervatten";
 "widget_retry" = "Opnieuw proberen";

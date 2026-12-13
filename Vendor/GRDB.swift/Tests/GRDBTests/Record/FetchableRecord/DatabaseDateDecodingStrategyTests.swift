@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import GRDB // TODO: remove @testable when RowDecodingError is public
+@testable import GRDB
 
 private protocol StrategyProvider {
     static var strategy: DatabaseDateDecodingStrategy { get }
@@ -144,7 +144,7 @@ extension DatabaseDateDecodingStrategyTests {
                 XCTAssertEqual(calendar.component(.hour, from: date), 1)
                 XCTAssertEqual(calendar.component(.minute, from: date), 2)
                 XCTAssertEqual(calendar.component(.second, from: date), 3)
-                XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  // We actually get 4_000_008. Some precision is lost during the DateComponents -> Date conversion. Not a big deal.
+                XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)
             }
 
             try test(db, strategy: StrategyDeferredToDate.self, databaseValue: 1437526920) { date in
@@ -184,7 +184,7 @@ extension DatabaseDateDecodingStrategyTests {
                 XCTAssertEqual(calendar.component(.hour, from: date), 1)
                 XCTAssertEqual(calendar.component(.minute, from: date), 2)
                 XCTAssertEqual(calendar.component(.second, from: date), 3)
-                XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)  // We actually get 4_000_008. Some precision is lost during the DateComponents -> Date conversion. Not a big deal.
+                XCTAssertTrue(abs(calendar.component(.nanosecond, from: date) - 4_000_000) < 10)
             }
 
             do {

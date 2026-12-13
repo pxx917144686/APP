@@ -145,8 +145,32 @@ struct IPADetailsView: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        Button {
+                            SoundEffects.play(.tap)
+                            FileActivityPresenter.shared.presentSaveToFiles(fileURL: ipaURL)
+                        } label: {
+                            Label("save".localized, systemImage: "folder.badge.plus")
+                        }
+
+                        Button {
+                            SoundEffects.play(.swoosh)
+                            FileActivityPresenter.shared.presentShare(
+                                fileURL: ipaURL,
+                                subject: "share_ipa".localized
+                            )
+                        } label: {
+                            Label("share".localized, systemImage: "square.and.arrow.up")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.system(size: 16, weight: .medium))
+                    }
+                }
+
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("done".localized) { dismiss() }
+                    Button("back".localized) { dismiss() }
                         .font(.app(size: 15, weight: .semibold))
                 }
             }
@@ -348,7 +372,7 @@ struct IPADetailsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.key)
                             .font(.system(size: 10, weight: .medium, design: .monospaced))
-                            .foregroundColor(item.isHighlighted ? themeManager.accentColor : .secondary)
+                            .foregroundColor(item.isHighlighted ? themeManager.accentForeground : .secondary)
                         Text(item.value)
                             .font(.system(size: 11, design: .monospaced))
                             .foregroundColor(.primary.opacity(0.8))
@@ -369,7 +393,7 @@ struct IPADetailsView: View {
                 HStack(spacing: 9) {
                     Image(systemName: component.kind.icon)
                         .font(.system(size: 12))
-                        .foregroundColor(themeManager.accentColor.opacity(0.85))
+                        .foregroundColor(themeManager.accentForeground.opacity(0.85))
                         .frame(width: 18)
 
                     VStack(alignment: .leading, spacing: 1) {

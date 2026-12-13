@@ -66,7 +66,7 @@ struct SQLRelation: Sendable {
     var selectionPromise: DatabasePromise<[SQLSelection]>
     var filterPromise: DatabasePromise<SQLExpression>?
     var ordering = SQLRelation.Ordering()
-    var ctes: OrderedDictionary<String, SQLCTE> = [:] // See also `allCTEs`
+    var ctes: OrderedDictionary<String, SQLCTE> = [:]
     var children: OrderedDictionary<String, Child> = [:]
 
     var isDistinct = false
@@ -273,7 +273,7 @@ extension SQLRelation {
         var reducedAssociation = _SQLAssociation(steps: Array(initialSteps))
 
         reducedAssociation.destination.relation = reducedAssociation.destination.relation
-            .select([]) // Intermediate steps are not prefetched
+            .select([])
             .appendingChild(child, forKey: childKey)
 
         switch kind {
@@ -362,7 +362,7 @@ extension SQLRelation {
             return try fetchTrivialCount(db)
         }
 
-        if children.contains(where: { $0.value.impactsParentCount }) { // TODO: not tested
+        if children.contains(where: { $0.value.impactsParentCount }) {
             return try fetchTrivialCount(db)
         }
 

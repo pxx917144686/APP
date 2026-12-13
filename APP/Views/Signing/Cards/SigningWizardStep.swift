@@ -34,7 +34,7 @@ struct SigningWizardStep<Content: SwiftUI.View>: SwiftUI.View {
                         .font(.app(size: 9.5, weight: .semibold))
                         .lineLimit(1)
                 }
-                .foregroundStyle(isReady ? themeManager.accentColor : themeManager.textSecondary)
+                .foregroundStyle(isReady ? themeManager.accentForeground : themeManager.textSecondary)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
                 .background(

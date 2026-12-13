@@ -11,6 +11,7 @@ private enum SettingsSection: Int, CaseIterable, Identifiable {
     case sound
     case island
     case download
+    case serial
     case icon
     case about
 
@@ -57,6 +58,7 @@ struct SettingsView: View {
     @AppStorage(SoundEffects.modeKey) private var soundModeRaw = SoundMode.standard.rawValue
     @ObservedObject private var islandSettings = IslandSettings.shared
     @AppStorage(DownloadConnectionSettings.key) private var downloadConnections = DownloadConnectionSettings.fallback
+    @State private var showDeviceIdentitySheet = false
 
     var body: some View {
         NavigationStack {
@@ -92,7 +94,6 @@ struct SettingsView: View {
                 .modifier(HideTopScrollEdgeEffect())
                 .background(Color.clear)
             }
-            .modifier(FastScrollEnvironment(tracker: scrollTracker))
             .animation(.easeInOut(duration: 0.32), value: themeManager.activePresetID)
             .animation(.easeInOut(duration: 0.28), value: themeManager.glassStyle)
             .navigationBarTitleDisplayMode(.inline)
@@ -109,6 +110,10 @@ struct SettingsView: View {
                         window.tintColor = UIColor(Color(hex: newValue))
                     }
                 }
+            }
+            .sheet(isPresented: $showDeviceIdentitySheet) {
+                DeviceIdentityView()
+                    .environmentObject(themeManager)
             }
             .sheet(isPresented: $showAccountSheet) {
                 AccountSheetView()
@@ -315,7 +320,7 @@ extension SettingsView {
             }
         } label: {
             HStack(spacing: 12) {
-                SettingsIconBadge(systemName: "arrow.triangle.2.circlepath", tint: themeManager.accentColor)
+                SettingsIconBadge(systemName: "arrow.triangle.2.circlepath", tint: themeManager.accentForeground)
 
                 Text("check_updates".localized)
                     .font(.app(size: 16))
@@ -354,7 +359,7 @@ extension SettingsView {
                 Image(systemName: "arrow.up.right")
                     .font(.system(size: 11, weight: .semibold))
             }
-            .foregroundStyle(themeManager.accentColor)
+            .foregroundStyle(themeManager.accentForeground)
         case .failed(let message):
             Text(message)
                 .font(.app(size: 11))
@@ -384,7 +389,7 @@ extension SettingsView {
     private var fontInlineSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                SettingsIconBadge(systemName: "textformat", tint: themeManager.accentColor)
+                SettingsIconBadge(systemName: "textformat", tint: themeManager.accentForeground)
 
                 Text("font".localized)
                     .font(.app(size: 16))
@@ -428,7 +433,7 @@ extension SettingsView {
             HStack(spacing: 10) {
                 Image(systemName: "character.cursor.ibeam")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(themeManager.accentColor)
+                    .foregroundStyle(themeManager.accentForeground)
                     .frame(width: 18)
 
                 Text("system_font".localized)
@@ -570,8 +575,13 @@ extension SettingsView {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
             .background {
-                Capsule()
-                    .fill(isSelected ? themeManager.accentColor : themeManager.fillTertiary)
+                if isSelected {
+                    Capsule().fill(themeManager.accentColor)
+                } else {
+                    Capsule().fill(Color.clear)
+                        .cachedGlassHighlight(cornerRadius: 18)
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5))
+                }
             }
             .overlay {
                 Capsule()
@@ -585,7 +595,7 @@ extension SettingsView {
     private var connectionsRow: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                SettingsIconBadge(systemName: "bolt.horizontal.fill", tint: themeManager.accentColor)
+                SettingsIconBadge(systemName: "bolt.horizontal.fill", tint: themeManager.accentForeground)
 
                 Text("download_connections".localized)
                     .font(.app(size: 16))
@@ -596,7 +606,7 @@ extension SettingsView {
 
                 Text("\(DownloadConnectionSettings.clamp(downloadConnections))")
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(themeManager.accentColor)
+                    .foregroundStyle(themeManager.accentForeground)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
@@ -614,7 +624,7 @@ extension SettingsView {
     private var islandSettingsContent: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                SettingsIconBadge(systemName: "dot.radiowaves.left.and.right", tint: themeManager.accentColor)
+                SettingsIconBadge(systemName: "dot.radiowaves.left.and.right", tint: themeManager.accentForeground)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("live_island".localized)
@@ -676,7 +686,7 @@ extension SettingsView {
 
     private func islandToggleRow(icon: String, title: String, isOn: Binding<Bool>) -> some View {
         HStack(spacing: 12) {
-            SettingsSoftBadge(systemName: icon, tint: themeManager.accentColor)
+            SettingsSoftBadge(systemName: icon, tint: themeManager.accentForeground)
 
             Text(title)
                 .font(.app(size: 15))
@@ -696,7 +706,7 @@ extension SettingsView {
         card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
-                    SettingsIconBadge(systemName: "circle.lefthalf.filled", tint: themeManager.accentColor)
+                    SettingsIconBadge(systemName: "circle.lefthalf.filled", tint: themeManager.accentForeground)
 
                     Text("theme".localized)
                         .font(.app(size: 16))
@@ -741,7 +751,7 @@ extension SettingsView {
 
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
-                SettingsSoftBadge(systemName: "sun.max.fill", tint: themeManager.accentColor)
+                SettingsSoftBadge(systemName: "sun.max.fill", tint: themeManager.accentForeground)
 
                 Text("hdr_color".localized)
                     .font(.app(size: 15))
@@ -856,7 +866,7 @@ extension SettingsView {
 
                 Text(String(format: "×%.2f", themeManager.cornerScale))
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(themeManager.accentColor)
+                    .foregroundStyle(themeManager.accentForeground)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
                     .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
@@ -899,7 +909,7 @@ extension SettingsView {
     private var colorSlotCard: some View {
         card {
             HStack(spacing: 10) {
-                SettingsIconBadge(systemName: "paintpalette.fill", tint: themeManager.accentColor)
+                SettingsIconBadge(systemName: "paintpalette.fill", tint: themeManager.accentForeground)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("color".localized)
@@ -973,7 +983,7 @@ extension SettingsView {
             } label: {
                 Text("reset".localized)
                     .font(.app(size: 12, weight: .medium))
-                    .foregroundColor(isCustomized ? themeManager.accentColor : themeManager.textTertiary)
+                    .foregroundColor(isCustomized ? themeManager.accentForeground : themeManager.textTertiary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(
@@ -1034,7 +1044,7 @@ extension SettingsView {
 
                 Image(systemName: "checkmark")
                     .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(themeManager.accentColor)
+                    .foregroundColor(themeManager.accentForeground)
                     .opacity(tabBarStyleManager.currentStyle == style ? 1 : 0)
             }
             .padding(.horizontal, 16)
@@ -1121,7 +1131,7 @@ extension SettingsView {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
         }
-        .foregroundStyle(tab == .settings ? themeManager.accentColor : themeManager.textSecondary)
+        .foregroundStyle(tab == .settings ? themeManager.accentForeground : themeManager.textSecondary)
     }
 
     private var iconGridContent: some View {
@@ -1156,7 +1166,7 @@ extension SettingsView {
                 }) {
                     Text("reset".localized)
                         .font(.app(size: 14, weight: .medium))
-                        .foregroundColor(themeManager.accentColor)
+                        .foregroundColor(themeManager.accentForeground)
                 }
             }
             .padding(.horizontal, 16)
@@ -1236,7 +1246,7 @@ extension SettingsView {
 
                 Text(String(format: "%.0f %@", value.wrappedValue, unit))
                     .font(.system(size: 14, weight: .medium, design: .monospaced))
-                    .foregroundColor(themeManager.accentColor)
+                    .foregroundColor(themeManager.accentForeground)
             }
 
             Slider(value: value, in: minValue...maxValue, step: 1)
@@ -1247,7 +1257,7 @@ extension SettingsView {
     private var tabOrderRow: some View {
         NavigationLink(destination: TabOrderSettingsView().environmentObject(themeManager)) {
             HStack(spacing: 12) {
-                SettingsIconBadge(systemName: "square.grid.2x2.fill", tint: themeManager.accentColor)
+                SettingsIconBadge(systemName: "square.grid.2x2.fill", tint: themeManager.accentForeground)
 
                 Text("tab_order_title".localized)
                     .font(.app(size: 16))
@@ -1269,7 +1279,7 @@ extension SettingsView {
     private var sourceBrowserRow: some View {
         NavigationLink(destination: SourceBrowserView()) {
             HStack(spacing: 12) {
-                SettingsIconBadge(systemName: "chevron.left.forwardslash.chevron.right", tint: themeManager.accentColor)
+                SettingsIconBadge(systemName: "chevron.left.forwardslash.chevron.right", tint: themeManager.accentForeground)
 
                 Text("source_browser".localized)
                     .font(.app(size: 16))
@@ -1522,6 +1532,12 @@ extension SettingsView {
                     connectionsRow
                 }
             }
+        case .serial:
+            settingsSection("脱壳") {
+                card {
+                    deviceIdentityRow
+                }
+            }
         case .icon:
             settingsSection("icon") {
                 card {
@@ -1552,6 +1568,36 @@ extension SettingsView {
 
             content()
         }
+    }
+
+    private var deviceIdentityRow: some View {
+        Button {
+            showDeviceIdentitySheet = true
+        } label: {
+            HStack(spacing: 12) {
+                SettingsIconBadge(systemName: "simcard.fill", tint: themeManager.accentForeground)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("设备序列号 · 脱壳")
+                        .font(.app(size: 16))
+                        .foregroundStyle(themeManager.textPrimary)
+                    Text("iOS 26+ 的 UUID 通用授权，靠它换个性化授权")
+                        .font(.app(size: 11))
+                        .foregroundStyle(themeManager.textSecondary)
+                }
+                Spacer()
+                Text(DeviceSerial.resolve() ?? "未设置")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(DeviceSerial.resolve() == nil ? Color.red : themeManager.textSecondary)
+                    .lineLimit(1)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(themeManager.textTertiary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SettingsRowPressStyle(sound: .tick))
     }
 
     private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {

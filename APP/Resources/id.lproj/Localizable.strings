@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Direktori kerja untuk dekripsi tidak dapat dibuat. Periksa apakah kontainer App Group dapat ditulisi";
 "dc_pending_hint" = "Hasil pemindaian: terenkripsi. Ketuk Dekripsi untuk memulai.";
 "dc_done_detail" = "%d binary didekripsi, %d gagal";
-"dc_reused" = "%d reused";
+"dc_reused" = "%d digunakan ulang";
 "dc_err_no_appgroup" = "Aplikasi ini tidak memiliki entitlement App Group sehingga dekripsi tidak tersedia. Tandatangani dengan menyertakan application-groups.";
 "dc_err_not_decryptable" = "Tidak dapat mendekripsi: binary utama tidak lolos pemeriksaan FairPlay.";
 "dc_done_plain" = "Paket tidak terenkripsi; telah disalin";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "File tidak ada lagi. Mungkin sudah dihapus.";
 "detail_scanning" = "Menganalisis biner %d/%d";
 "dc_err_cancelled" = "Dekripsi dibatalkan";
+"dc_err_crash_guard" = "Operasi dibatalkan: sinyal fatal %@ tertangkap dalam panggilan native yang dilindungi";
+"section_diagnostics" = "Diagnostik";
+"diagnostics_crash_log" = "Log crash";
+"diagnostics_no_crash" = "Tidak ada catatan crash";
+"diagnostics_clear" = "Hapus";
+"diagnostics_clear_confirm" = "Hapus log crash?";
+"diagnostics_cleared" = "Log crash dihapus";
+"diagnostics_selftest" = "Uji mandiri perlindungan crash";
+"diagnostics_test_guarded_segv" = "Dereferensi pointer null yang dilindungi (app tetap berjalan)";
+"diagnostics_test_guarded_abort" = "abort() yang dilindungi (app tetap berjalan)";
+"diagnostics_test_unguarded" = "Dereferensi pointer null tanpa perlindungan (app keluar)";
+"diagnostics_test_unguarded_confirm" = "App akan segera keluar untuk memverifikasi catatan sinyal fatal. Buka kembali app dan kembali ke sini.";
 "dc_cancel" = "Batal";
 "dc_share_decrypted" = "Bagikan Paket Terdekripsi";
 "purchased" = "Dibeli";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Ganti Profil";
 "sign_delete_cert" = "Hapus Sertifikat";
 "sign_delete_profile" = "Hapus Profil";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Gagal menghapus";
 "sign_preflight_title" = "Belum dapat menandatangani";
 "sign_preflight_cert" = "Sertifikat";
 "sign_preflight_password" = "Kata sandi sertifikat";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "Sisa %lld hari";
+"tf_expires_today" = "Kedaluwarsa hari ini";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Terunduh";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Kesalahan jaringan: server mengembalikan HTTP %ld. Jika ini terus berlanjut, keluar lalu masuk lagi ke Apple ID Anda.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Menunggu pembaruan";
+"widget_open" = "Buka";
+"widget_cancel" = "Batal";
 
 "widget_pause" = "Jeda";
 "widget_resume" = "Lanjutkan";

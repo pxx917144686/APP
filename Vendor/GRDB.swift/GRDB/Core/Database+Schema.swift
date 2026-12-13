@@ -1,11 +1,11 @@
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+#if GRDBCIPHER
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else
 import GRDBSQLite
 #endif
 
@@ -15,7 +15,7 @@ extension Database {
 
         fileprivate var schemas: [DatabaseSchemaID: DatabaseSchemaCache] = [:]
 
-        subscript(schemaID: DatabaseSchemaID) -> DatabaseSchemaCache { // internal so that it can be tested
+        subscript(schemaID: DatabaseSchemaID) -> DatabaseSchemaCache {
             get {
                 schemas[schemaID] ?? DatabaseSchemaCache()
             }
@@ -40,10 +40,10 @@ extension Database {
         self.schemaSource = schemaSource
         defer {
             self.schemaSource = previousSchemaSource
-            clearSchemaCache() // Clear from cache the information loaded from the new schema source.
+            clearSchemaCache()
         }
 
-        clearSchemaCache() // Clear from cache the information loaded from the previous schema source.
+        clearSchemaCache()
         return try block()
     }
 
@@ -110,7 +110,7 @@ extension Database {
         return try _table(for: table)
     }
 #else
-    @available(iOS 15.4, macOS 12.4, tvOS 15.4, watchOS 8.5, *) // SQLite 3.37+
+    @available(iOS 15.4, macOS 12.4, tvOS 15.4, watchOS 8.5, *)
     func table(_ tableName: String) throws -> TableInfo? {
         for schemaID in try fetchSchemaIdentifiers() {
             if let result = try table(for: DatabaseObjectID(name: tableName, schemaID: schemaID)) {
@@ -120,7 +120,7 @@ extension Database {
         return nil
     }
 
-    @available(iOS 15.4, macOS 12.4, tvOS 15.4, watchOS 8.5, *) // SQLite 3.37+
+    @available(iOS 15.4, macOS 12.4, tvOS 15.4, watchOS 8.5, *)
     func table(for table: DatabaseObjectID) throws -> TableInfo? {
         try _table(for: table)
     }
@@ -326,7 +326,7 @@ extension Database {
             return info
         }
 
-        return .regular(pkInfos, tableHasRowID: false /* views have no rowid */)
+        return .regular(pkInfos, tableHasRowID: false)
     }
 
     func columnIsRowID(_ column: String, of tableName: String) throws -> Bool {
@@ -340,7 +340,7 @@ extension Database {
             return try self.table(for: table)!.isWithoutRowIDTable == false
         }
 #else
-        if #available(iOS 15.4, macOS 12.4, tvOS 15.4, watchOS 8.5, *) { // SQLite 3.37+
+        if #available(iOS 15.4, macOS 12.4, tvOS 15.4, watchOS 8.5, *) {
             return try self.table(for: table)!.isWithoutRowIDTable == false
         }
 #endif

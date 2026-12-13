@@ -11,9 +11,9 @@
 "widget_storage_available" = "Tilgængelig";
 "widget_storage_used" = "Brugt %d%%";
 "widget_entries_unit" = "elementer";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Venter på opdatering";
+"widget_open" = "Åbn";
+"widget_cancel" = "Annuller";
 "widget_pause" = "Sæt på pause";
 "widget_resume" = "Genoptag";
 "widget_retry" = "Prøv igen";

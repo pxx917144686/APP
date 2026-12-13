@@ -214,21 +214,21 @@ class RecordEditedTests: GRDBTestCase {
                 let person = Person(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.name != nil)
-                person.name = "Bobby"           // non-nil vs. non-nil
+                person.name = "Bobby"
                 XCTAssertTrue(person.hasDatabaseChanges)
             }
             do {
                 let person = Person(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.name != nil)
-                person.name = nil               // non-nil vs. nil
+                person.name = nil
                 XCTAssertTrue(person.hasDatabaseChanges)
             }
             do {
                 let person = Person(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.age == nil)
-                person.age = 41                 // nil vs. non-nil
+                person.age = 41
                 XCTAssertTrue(person.hasDatabaseChanges)
             }
         }
@@ -237,21 +237,21 @@ class RecordEditedTests: GRDBTestCase {
                 let person = PersonWithModifiedCaseColumns(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.name != nil)
-                person.name = "Bobby"           // non-nil vs. non-nil
+                person.name = "Bobby"
                 XCTAssertTrue(person.hasDatabaseChanges)
             }
             do {
                 let person = PersonWithModifiedCaseColumns(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.name != nil)
-                person.name = nil               // non-nil vs. nil
+                person.name = nil
                 XCTAssertTrue(person.hasDatabaseChanges)
             }
             do {
                 let person = PersonWithModifiedCaseColumns(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.age == nil)
-                person.age = 41                 // nil vs. non-nil
+                person.age = 41
                 XCTAssertTrue(person.hasDatabaseChanges)
             }
         }
@@ -264,14 +264,14 @@ class RecordEditedTests: GRDBTestCase {
                 let person = Person(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.name != nil)
-                person.name = "Arthur"           // non-nil vs. non-nil
+                person.name = "Arthur"
                 XCTAssertFalse(person.hasDatabaseChanges)
             }
             do {
                 let person = Person(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.age == nil)
-                person.age = nil                 // nil vs. nil
+                person.age = nil
                 XCTAssertFalse(person.hasDatabaseChanges)
             }
         }
@@ -280,14 +280,14 @@ class RecordEditedTests: GRDBTestCase {
                 let person = PersonWithModifiedCaseColumns(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.name != nil)
-                person.name = "Arthur"           // non-nil vs. non-nil
+                person.name = "Arthur"
                 XCTAssertFalse(person.hasDatabaseChanges)
             }
             do {
                 let person = PersonWithModifiedCaseColumns(name: "Arthur")
                 try person.insert(db)
                 XCTAssertTrue(person.age == nil)
-                person.age = nil                 // nil vs. nil
+                person.age = nil
                 XCTAssertFalse(person.hasDatabaseChanges)
             }
         }
@@ -484,9 +484,9 @@ class RecordEditedTests: GRDBTestCase {
             let person = Person(name: "Arthur", age: nil)
             try person.insert(db)
 
-            person.name = "Bobby"           // non-nil -> non-nil
-            person.age = 41                 // nil -> non-nil
-            person.creationDate = nil       // non-nil -> nil
+            person.name = "Bobby"
+            person.age = 41
+            person.creationDate = nil
             let changes = try person.databaseChanges
             XCTAssertEqual(changes.count, 3)
             for (column, old) in changes {
@@ -506,9 +506,9 @@ class RecordEditedTests: GRDBTestCase {
             let person = PersonWithModifiedCaseColumns(name: "Arthur", age: nil)
             try person.insert(db)
 
-            person.name = "Bobby"           // non-nil -> non-nil
-            person.age = 41                 // nil -> non-nil
-            person.creationDate = nil       // non-nil -> nil
+            person.name = "Bobby"
+            person.age = 41
+            person.creationDate = nil
             let changes = try person.databaseChanges
             XCTAssertEqual(changes.count, 3)
             for (column, old) in changes {

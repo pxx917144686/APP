@@ -397,7 +397,7 @@ struct SearchView: SwiftUI.View {
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
                             ToolbarItem(placement: .topBarTrailing) {
-                                Button("done".localized) { showPurchasedSheet = false }
+                                Button("back".localized) { showPurchasedSheet = false }
                             }
                         }
                 }
@@ -557,7 +557,7 @@ struct SearchView: SwiftUI.View {
                         Image(systemName: "chevron.down")
                             .font(.system(size: 12, weight: .medium))
                     }
-                    .foregroundColor(themeManager.accentColor)
+                    .foregroundColor(themeManager.accentForeground)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 8)
                     .liquidGlassCapsule()
@@ -569,7 +569,7 @@ struct SearchView: SwiftUI.View {
                 }) {
                     Text("delisted_apps_short".localized)
                         .font(.app(size: 13, weight: .medium))
-                        .foregroundColor(themeManager.accentColor)
+                        .foregroundColor(themeManager.accentForeground)
                         .multilineTextAlignment(.center)
                         .lineLimit(1)
                         .padding(.horizontal, 10)
@@ -589,7 +589,7 @@ struct SearchView: SwiftUI.View {
                         Text("tab_purchased".localized)
                             .font(.app(size: 13, weight: .medium))
                     }
-                    .foregroundColor(themeManager.accentColor)
+                    .foregroundColor(themeManager.accentForeground)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
                     .padding(.horizontal, 9)
@@ -1223,7 +1223,7 @@ struct SearchView: SwiftUI.View {
                     resultCardView(item: item)
                 }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 16)
         }
     }
 
@@ -1758,7 +1758,7 @@ struct SearchView: SwiftUI.View {
                     Button("back".localized) {
                         showVersionPicker = false
                     }
-                    .foregroundColor(themeManager.accentColor)
+                    .foregroundColor(themeManager.accentForeground)
                     .font(.app(size: 16, weight: .medium))
                 }
                 .padding(.horizontal, 24)
@@ -1881,7 +1881,7 @@ struct SearchView: SwiftUI.View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(getVersionNumber(version: version))
                         .font(.app(size: 17, weight: .bold))
-                        .foregroundColor(themeManager.accentColor)
+                        .foregroundColor(themeManager.accentForeground)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
                         .background(
@@ -1892,7 +1892,7 @@ struct SearchView: SwiftUI.View {
                     if let date = getVersionDate(version: version) {
                         Text(date)
                             .font(.app(size: 17, weight: .bold))
-                            .foregroundColor(themeManager.accentColor)
+                            .foregroundColor(themeManager.accentForeground)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 2)
                             .background(
@@ -2070,7 +2070,7 @@ struct SearchView: SwiftUI.View {
                     showAccountSheet = true
                 }
                 .font(.app(.caption))
-                .foregroundColor(themeManager.accentColor)
+                .foregroundColor(themeManager.accentForeground)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
                 .background(
@@ -2181,7 +2181,7 @@ struct SearchView: SwiftUI.View {
                     } label: {
                         Image(systemName: "arrow.forward.circle.fill")
                             .font(.system(size: 18))
-                            .foregroundColor(themeManager.accentColor)
+                            .foregroundColor(themeManager.accentForeground)
                     }
                     .buttonStyle(.plain)
                     .disabled(directInput.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -2241,8 +2241,8 @@ struct SearchView: SwiftUI.View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("done".localized) { showDirectSheet = false }
-                        .foregroundColor(themeManager.accentColor)
+                    Button("back".localized) { showDirectSheet = false }
+                        .foregroundColor(themeManager.accentForeground)
                 }
             }
         }

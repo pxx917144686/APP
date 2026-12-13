@@ -836,6 +836,27 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         let tempFileURL = URL(fileURLWithPath: tempDir).appendingPathComponent("\(downloadId).tmp")
         locked { foregroundTransfer(downloadId).tempFileURL = tempFileURL }
 
+        if MisterDownloader.shared.start(
+            downloadId: downloadId,
+            url: downloadURL,
+            destination: tempFileURL,
+            connections: maxConnections,
+            onProgress: { [weak self] bytesDownloaded, totalBytes, activeConnections in
+                self?.handleSegmentedProgress(
+                    downloadId: downloadId,
+                    bytesDownloaded: bytesDownloaded,
+                    totalBytes: totalBytes,
+                    activeConnections: activeConnections
+                )
+            },
+            onFinish: { [weak self] result in
+                self?.handleSegmentedCompletion(downloadId: downloadId, result: result)
+            }
+        ) {
+            locked { sessions[downloadId]?.sessionType = "mister" }
+            return
+        }
+
         await SegmentedIPADownloader.shared.start(
             downloadId: downloadId,
             url: downloadURL,
@@ -872,6 +893,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         _ = locked { sessions[downloadId]?.isSegmented = false }
         switch result {
         case .success(let payload):
+            DiagnosticsLog.log("download file ready \(downloadId) bytes=\(payload.totalBytes)")
             let pipeline: DownloadProgressPipeline = locked { progressPipeline(for: downloadId) }
             pipeline.send(
                 bytes: payload.totalBytes,
@@ -886,6 +908,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
                 expectedSize: payload.totalBytes
             )
         case .failure(let error):
+            DiagnosticsLog.log("download failed \(downloadId): \(error.localizedDescription)")
             safeComplete(downloadId: downloadId, result: .failure(error))
         }
     }
@@ -968,7 +991,11 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         }
         tasks.forEach { $0.suspend() }
         if locked({ sessions[downloadId]?.isSegmented == true }) {
-            SegmentedIPADownloader.shared.pause(downloadId: downloadId)
+            if MisterDownloader.shared.isActive(downloadId: downloadId) {
+                MisterDownloader.shared.cancel(downloadId: downloadId)
+            } else {
+                SegmentedIPADownloader.shared.pause(downloadId: downloadId)
+            }
         }
     }
 
@@ -1035,13 +1062,18 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         }
         tasks.forEach { $0.cancel() }
         if locked({ sessions[downloadId]?.isSegmented == true }) {
-            SegmentedIPADownloader.shared.cancel(downloadId: downloadId)
+            if MisterDownloader.shared.isActive(downloadId: downloadId) {
+                MisterDownloader.shared.cancel(downloadId: downloadId)
+            } else {
+                SegmentedIPADownloader.shared.cancel(downloadId: downloadId)
+            }
         }
         _ = locked { sessions[downloadId]?.isStarting = false }
     }
 
     func purgeDownloadArtifacts(downloadId: String) {
         _ = locked { sessions[downloadId]?.isSegmented = false }
+        MisterDownloader.shared.discard(downloadId: downloadId)
         SegmentedIPADownloader.shared.discard(downloadId: downloadId)
         cleanupDownload(downloadId: downloadId)
     }
@@ -1915,6 +1947,7 @@ extension AppStoreDownloadManager {
         if !expectedMD5.isEmpty,
            !verifyFileIntegrity(fileURL: tempFileURL, expectedMD5: expectedMD5) {
             safeComplete(downloadId: downloadId, result: .failure(.networkError(NSError(domain: "DownloadManager", code: -4, userInfo: [NSLocalizedDescriptionKey: "dl_err_checksum_failed".localized]))))
+            return
             return
         }
         _ = locked { takeForegroundResponseError(downloadId) }

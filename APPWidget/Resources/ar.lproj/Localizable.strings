@@ -11,9 +11,9 @@
 "widget_storage_available" = "متاح";
 "widget_storage_used" = "مستخدم %d%%";
 "widget_entries_unit" = "عناصر";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "في انتظار التحديث";
+"widget_open" = "فتح";
+"widget_cancel" = "إلغاء";
 "widget_pause" = "إيقاف مؤقت";
 "widget_resume" = "استئناف";
 "widget_retry" = "إعادة المحاولة";

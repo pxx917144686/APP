@@ -153,7 +153,7 @@ struct DecryptView: SwiftUI.View {
                         } else {
                             Image(systemName: "square.and.arrow.down.on.square")
                                 .font(.system(size: 17, weight: .semibold))
-                                .foregroundStyle(themeManager.accentColor)
+                                .foregroundStyle(themeManager.accentForeground)
                         }
                     }
                     .frame(width: 42, height: 42)
@@ -367,7 +367,7 @@ private struct DecryptJobCard: SwiftUI.View {
                             .fill(themeManager.accentColor.opacity(0.14))
                         Image(systemName: job.state == .completed ? "lock.open.fill" : "shippingbox.fill")
                             .font(.system(size: 18, weight: .semibold))
-                            .foregroundStyle(themeManager.accentColor)
+                            .foregroundStyle(themeManager.accentForeground)
                     }
                 }
             }
@@ -392,7 +392,7 @@ private struct DecryptJobCard: SwiftUI.View {
 
                 Text(outputLine)
                     .font(.app(size: 10))
-                    .foregroundStyle(job.outputURL == nil ? Color.secondary.opacity(0.7) : themeManager.accentColor.opacity(0.9))
+                    .foregroundStyle(job.outputURL == nil ? Color.secondary.opacity(0.7) : themeManager.accentForeground.opacity(0.9))
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -458,7 +458,7 @@ private struct DecryptJobCard: SwiftUI.View {
         switch job.state {
         case .importing: return .secondary
         case .ready: return .secondary
-        case .running: return themeManager.accentColor
+        case .running: return themeManager.accentForeground
         case .completed: return .green
         case .failed: return .red
         case .cancelled: return .orange
@@ -474,7 +474,7 @@ private struct DecryptJobCard: SwiftUI.View {
             HStack(spacing: 7) {
                 Image(systemName: "lock.open.fill")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(themeManager.accentColor)
+                    .foregroundStyle(themeManager.accentForeground)
                 Text("dc_console_title".localized)
                     .font(.app(size: 11, weight: .semibold))
                 Text(job.state.title)
@@ -568,7 +568,7 @@ private struct DecryptJobCard: SwiftUI.View {
     }
 
     private func primaryButton(_ title: String, icon: String, tint: Color? = nil, action: @escaping () -> Void) -> some SwiftUI.View {
-        let color = tint ?? themeManager.accentColor
+        let color = tint ?? themeManager.accentForeground
         return Button(action: action) {
             HStack(spacing: 4) {
                 Image(systemName: icon)

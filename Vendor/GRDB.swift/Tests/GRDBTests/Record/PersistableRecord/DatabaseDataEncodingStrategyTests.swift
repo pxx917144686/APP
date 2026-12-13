@@ -254,7 +254,7 @@ extension DatabaseDataEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalData<StrategyDeferredToData>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery)
             }
 
             do {
@@ -274,7 +274,7 @@ extension DatabaseDataEncodingStrategyTests {
             do {
                 clearSQLQueries()
                 try Table<RecordWithOptionalData<StrategyTextUTF8>>("t").deleteOne(db, id: nil)
-                XCTAssertNil(lastSQLQuery) // Database not hit
+                XCTAssertNil(lastSQLQuery)
             }
 
             do {

@@ -202,7 +202,7 @@ struct CertificateDetailSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("done".localized) { dismiss() }
+                    Button("back".localized) { dismiss() }
                         .font(.app(size: 14, weight: .semibold))
                 }
             }
@@ -261,7 +261,7 @@ struct CertificateDetailSheet: View {
             HStack(spacing: 7) {
                 Image(systemName: "sparkles")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(themeManager.accentColor)
+                    .foregroundStyle(themeManager.accentForeground)
                 Text("sign_cert_detail_overview".localized)
                     .font(.app(size: 13, weight: .bold))
             }
@@ -393,7 +393,7 @@ struct CertificateDetailSheet: View {
                         HStack(spacing: 6) {
                             Text(udid)
                                 .font(.system(size: 9, design: .monospaced))
-                                .foregroundStyle(isCurrent ? themeManager.accentColor : themeManager.textSecondary)
+                                .foregroundStyle(isCurrent ? themeManager.accentForeground : themeManager.textSecondary)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                                 .textSelection(.enabled)
@@ -401,7 +401,7 @@ struct CertificateDetailSheet: View {
                             if isCurrent {
                                 Text("sign_cert_detail_current_device".localized)
                                     .font(.app(size: 7, weight: .bold))
-                                    .foregroundStyle(themeManager.accentColor)
+                                    .foregroundStyle(themeManager.accentForeground)
                                     .padding(.horizontal, 4)
                                     .padding(.vertical, 1)
                                     .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
@@ -521,7 +521,7 @@ struct CertificateDetailSheet: View {
             HStack(spacing: 7) {
                 Image(systemName: "checkmark.shield.fill")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(themeManager.accentColor)
+                    .foregroundStyle(themeManager.accentForeground)
                 Text("sign_cert_detail_entitlements".localized)
                     .font(.app(size: 13, weight: .bold))
                 Spacer()
@@ -550,7 +550,7 @@ struct CertificateDetailSheet: View {
                                 Text("\(item.count)")
                                     .font(.system(size: 8, weight: .bold, design: .monospaced))
                             }
-                            .foregroundStyle(themeManager.accentColor)
+                            .foregroundStyle(themeManager.accentForeground)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
                             .background(Capsule().fill(themeManager.accentColor.opacity(0.09)))
@@ -572,7 +572,7 @@ struct CertificateDetailSheet: View {
                             Text("sign_entitlements_open".localized)
                                 .font(.app(size: 11, weight: .semibold))
                         }
-                        .foregroundStyle(themeManager.accentColor)
+                        .foregroundStyle(themeManager.accentForeground)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 7)
                         .liquidGlassActionCapsule()
@@ -590,7 +590,7 @@ struct CertificateDetailSheet: View {
             HStack(spacing: 6) {
                 Image(systemName: item.info.category.icon)
                     .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(themeManager.accentColor)
+                    .foregroundStyle(themeManager.accentForeground)
                 Text(item.info.title)
                     .font(.app(size: 11.5, weight: .semibold))
                     .foregroundStyle(themeManager.textPrimary)
@@ -652,7 +652,7 @@ struct CertificateDetailSheet: View {
         HStack(spacing: 6) {
             Image(systemName: icon)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(themeManager.accentColor)
+                .foregroundStyle(themeManager.accentForeground)
             Text(title)
                 .font(.app(size: 12.5, weight: .bold))
             Spacer()

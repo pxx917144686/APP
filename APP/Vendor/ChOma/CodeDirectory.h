@@ -12,7 +12,6 @@
 #include "MachOLoadCommand.h"
 #include "MemoryStream.h"
 
-// Code directory blob header
 typedef struct __CodeDirectory {
 	uint32_t magic;
 	uint32_t length;
@@ -29,10 +28,8 @@ typedef struct __CodeDirectory {
 	uint8_t	pageSize;
 	uint32_t spare2;
 
-	/* Version 0x20100 */
 	uint32_t scatterOffset;
 
-	/* Version 0x20200 */
 	uint32_t teamOffset;
 } CS_CodeDirectory
 __attribute__ ((aligned(1)));
@@ -63,4 +60,4 @@ int csd_code_directory_update_special_slots(CS_DecodedBlob *codeDirBlob, CS_Deco
 int csd_code_directory_update_code_slots(CS_DecodedBlob *codeDirBlob, MachO *macho);
 CS_DecodedBlob *csd_code_directory_init(MachO *macho, int hashType, bool alternate);
 
-#endif // CODE_DIRECTORY_H
+#endif

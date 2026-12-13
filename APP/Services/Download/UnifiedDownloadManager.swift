@@ -48,6 +48,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     private var islandTicker: Timer?
     private var hasRestoredTasks = false
     private var downloadAttempts: [UUID: UUID] = [:]
+    private var identityRetries: Set<UUID> = []
 
     private var documentsDirectory: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
@@ -213,6 +214,12 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
                     switch result {
                     case .success(let downloadResult):
+                        if self.scheduleIdentityRetryIfNeeded(request: request, result: downloadResult) {
+                            self.activeDownloads.remove(request.id)
+                            self.processNextInQueue()
+                            self.syncBackgroundKeepAlive()
+                            return
+                        }
                         request.runtime.markCompleted(fileSize: self.completedFileSize(downloadResult))
                         request.runtime.transition(to: DownloadStatus.completed)
                         request.localFilePath = downloadResult.fileURL.path
@@ -294,6 +301,12 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
                     switch result {
                     case .success(let downloadResult):
+                        if self.scheduleIdentityRetryIfNeeded(request: request, result: downloadResult) {
+                            self.activeDownloads.remove(request.id)
+                            self.processNextInQueue()
+                            self.syncBackgroundKeepAlive()
+                            return
+                        }
                         request.runtime.markCompleted(fileSize: self.completedFileSize(downloadResult))
                         request.runtime.transition(to: .completed)
                         request.localFilePath = downloadResult.fileURL.path
@@ -686,6 +699,15 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     switch result {
                     case .success(let downloadResult):
 
+                        if self.scheduleIdentityRetryIfNeeded(request: request, result: downloadResult) {
+                            self.reservedDestinationPaths.remove(downloadResult.fileURL.path)
+                            self.requestDestinationPaths.removeValue(forKey: request.id)
+                            self.activeDownloads.remove(request.id)
+                            self.processNextInQueue()
+                            self.syncBackgroundKeepAlive()
+                            return
+                        }
+
                         request.runtime.markCompleted(fileSize: self.completedFileSize(downloadResult))
                         request.runtime.transition(to: DownloadStatus.completed)
 
@@ -721,6 +743,28 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                 }
             }
         )
+    }
+
+    @discardableResult
+    private func scheduleIdentityRetryIfNeeded(request: DownloadRequest,
+                                               result: DownloadResult) -> Bool {
+        let scan = SinfInspector.scan(ipaURL: result.fileURL)
+        guard scan.isGenericOnly,
+              !identityRetries.contains(request.id),
+              DeviceSerial.resolve() != nil || StoreIdentityOverride.deviceUDID != nil else {
+            return false
+        }
+        identityRetries.insert(request.id)
+        DiagnosticsLog.log("generic license detected, auto re-download with device identity: \(request.package.identifier)")
+        try? FileManager.default.removeItem(at: result.fileURL)
+        request.localFilePath = nil
+        request.runtime.error = "通用授权，正在用设备身份重新获取个性化授权…"
+        request.runtime.transition(to: .waiting)
+        completedRequests.remove(request.id)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            self?.startDownload(for: request)
+        }
+        return true
     }
 
     private func completedFileSize(_ result: DownloadResult) -> Int64 {

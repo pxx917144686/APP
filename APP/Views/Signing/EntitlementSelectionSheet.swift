@@ -306,7 +306,7 @@ struct EntitlementSelectionSheet: View {
                                 .font(.app(size: 10.5, weight: .semibold))
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(themeManager.accentColor)
+                        .foregroundStyle(themeManager.accentForeground)
 
                         Button {
                             exportEntitlements()
@@ -376,7 +376,7 @@ struct EntitlementSelectionSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("done".localized) { dismiss() }
+                    Button("back".localized) { dismiss() }
                         .font(.app(size: 14, weight: .semibold))
                 }
             }
@@ -409,7 +409,7 @@ struct EntitlementSelectionSheet: View {
             HStack(spacing: 9) {
                 Image(systemName: "checkmark.shield.fill")
                     .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(themeManager.accentColor)
+                    .foregroundStyle(themeManager.accentForeground)
                     .frame(width: 36, height: 36)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -439,7 +439,7 @@ struct EntitlementSelectionSheet: View {
                         .font(.app(size: 11, weight: .semibold))
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(themeManager.accentColor)
+                .foregroundStyle(themeManager.accentForeground)
 
                 Button {
                     selectedKeys.removeAll()

@@ -228,14 +228,9 @@ struct TestFlightDownloadView: View {
                     .padding(.bottom, 32)
                     .disabled(manager.isLoggingIn || appleID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || applePassword.isEmpty)
 
-                    if manager.isLoggingIn {
-                        Text("testflight_logging_in".localized)
-                            .font(.app(size: 12, weight: .medium))
-                            .foregroundStyle(themeManager.textSecondary)
-                            .padding(.top, -20)
-                            .padding(.bottom, 20)
-                    } else if let error = manager.error,
-                              !error.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    if !manager.isLoggingIn,
+                       let error = manager.error,
+                       !error.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Text(error)
                             .font(.app(size: 11))
                             .foregroundStyle(.red)
@@ -292,7 +287,7 @@ struct TestFlightDownloadView: View {
         .toolbar {
             if showsCloseButton {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("done".localized) { dismiss() }
+                    Button("back".localized) { dismiss() }
                         .foregroundColor(themeManager.textPrimary)
                 }
             }
@@ -359,6 +354,7 @@ struct TestFlightDownloadView: View {
 
                     catalogActions
                 }
+                .padding(.horizontal, 16)
                 .padding(.top, 4)
                 .padding(.bottom, 28)
             }
@@ -381,7 +377,7 @@ struct TestFlightDownloadView: View {
         .toolbar {
             if showsCloseButton {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("done".localized) { dismiss() }
+                    Button("back".localized) { dismiss() }
                 }
             }
         }
@@ -449,7 +445,7 @@ struct TestFlightDownloadView: View {
                     Image(systemName: "chevron.down")
                         .font(.system(size: 8, weight: .semibold))
                 }
-                .foregroundStyle(themeManager.accentColor)
+                .foregroundStyle(themeManager.accentForeground)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
                 .liquidGlassActionCapsule()
@@ -693,7 +689,7 @@ private struct TestFlightBuildsSheet: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("done".localized) { dismiss() }
+                    Button("back".localized) { dismiss() }
                 }
             }
             .task {
@@ -715,7 +711,7 @@ private struct TestFlightBuildsSheet: View {
                         .overlay(
                             Image(systemName: "paperplane.fill")
                                 .font(.system(size: 22, weight: .semibold))
-                                .foregroundStyle(themeManager.accentColor)
+                                .foregroundStyle(themeManager.accentForeground)
                         )
                 }
             }
@@ -744,7 +740,7 @@ private struct TestFlightBuildsSheet: View {
             VStack(alignment: .trailing, spacing: 1) {
                 Text("\(manager.builds.count)")
                     .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundStyle(themeManager.accentColor)
+                    .foregroundStyle(themeManager.accentForeground)
                 Text("testflight_builds_unit".localized)
                     .font(.app(size: 10, weight: .medium))
                     .foregroundStyle(themeManager.textSecondary)
@@ -838,7 +834,7 @@ private struct TestFlightBuildsSheet: View {
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(themeManager.accentColor.opacity(0.14)))
-                        .foregroundStyle(themeManager.accentColor)
+                        .foregroundStyle(themeManager.accentForeground)
                 }
 
                 Spacer(minLength: 6)
@@ -934,13 +930,13 @@ private struct TestFlightRegionSheet: View {
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: "globe")
-                                .foregroundStyle(themeManager.accentColor)
+                                .foregroundStyle(themeManager.accentForeground)
                             Text("testflight_region_auto".localized)
                                 .foregroundStyle(themeManager.textPrimary)
                             Spacer(minLength: 6)
                             if manager.preferredRegion.isEmpty {
                                 Image(systemName: "checkmark")
-                                    .foregroundStyle(themeManager.accentColor)
+                                    .foregroundStyle(themeManager.accentForeground)
                             }
                         }
                     }
@@ -964,7 +960,7 @@ private struct TestFlightRegionSheet: View {
                                     .foregroundStyle(themeManager.textSecondary)
                                 if code == manager.preferredRegion {
                                     Image(systemName: "checkmark")
-                                        .foregroundStyle(themeManager.accentColor)
+                                        .foregroundStyle(themeManager.accentForeground)
                                 }
                             }
                         }
@@ -1016,7 +1012,7 @@ private struct TestFlightAccountsSheet: View {
                                     Spacer(minLength: 6)
                                     if email == manager.accountEmail?.lowercased() {
                                         Image(systemName: "checkmark")
-                                            .foregroundStyle(themeManager.accentColor)
+                                            .foregroundStyle(themeManager.accentForeground)
                                     }
                                 }
                             }

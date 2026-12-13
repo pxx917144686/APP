@@ -3,14 +3,14 @@ import GRDB
 
 private struct Hacker : TableRecord {
     static let databaseTableName = "hackers"
-    var id: Int64? // Optional
+    var id: Int64?
 }
 
 extension Hacker: Identifiable { }
 
 private struct Person : Codable, PersistableRecord, FetchableRecord, Hashable {
     static let databaseTableName = "persons"
-    var id: Int64 // Non-optional
+    var id: Int64
     var name: String
     var email: String
 
@@ -28,7 +28,7 @@ private struct Citizenship : TableRecord {
 
 private struct PersonView : Codable, PersistableRecord, FetchableRecord, Hashable {
     static let databaseTableName = "personsView"
-    var id: Int64 // Non-optional
+    var id: Int64
     var name: String
     var email: String
 

@@ -519,7 +519,7 @@
 "dc_err_workdir" = "De werkmap voor ontsleuteling kon niet worden aangemaakt. Controleer of de container van de App Group beschrijfbaar is";
 "dc_pending_hint" = "Gescand: versleuteld. Tik op Ontsleutelen om te starten.";
 "dc_done_detail" = "%d binaries ontsleuteld, %d mislukt";
-"dc_reused" = "%d reused";
+"dc_reused" = "%d hergebruikt";
 "dc_err_no_appgroup" = "Deze app heeft geen App Group-entitlement, dus ontsleutelen is niet beschikbaar. Onderteken de app met application-groups inbegrepen.";
 "dc_err_not_decryptable" = "Kan niet ontsleutelen: de hoofdbinary heeft FairPlay niet doorstaan.";
 "dc_done_plain" = "Pakket was niet versleuteld; gekopieerd naar Ontsleuteld";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Het bestand bestaat niet meer. Het is mogelijk verwijderd.";
 "detail_scanning" = "Binaire bestanden analyseren %d/%d";
 "dc_err_cancelled" = "Ontsleuteling geannuleerd";
+"dc_err_crash_guard" = "Bewerking afgebroken: fataal signaal %@ opgevangen in een beveiligde native aanroep";
+"section_diagnostics" = "Diagnose";
+"diagnostics_crash_log" = "Crashlogboek";
+"diagnostics_no_crash" = "Geen crashregistraties";
+"diagnostics_clear" = "Wissen";
+"diagnostics_clear_confirm" = "Crashlogboek wissen?";
+"diagnostics_cleared" = "Crashlogboek gewist";
+"diagnostics_selftest" = "Zelftest van de crashbeveiliging";
+"diagnostics_test_guarded_segv" = "Beveiligde dereferentie van null-pointer (app blijft draaien)";
+"diagnostics_test_guarded_abort" = "Beveiligde abort() (app blijft draaien)";
+"diagnostics_test_unguarded" = "Onbeveiligde dereferentie van null-pointer (app stopt)";
+"diagnostics_test_unguarded_confirm" = "De app stopt onmiddellijk om de registratie van het fatale signaal te controleren. Start de app opnieuw en kom hier terug.";
 "dc_cancel" = "Annuleren";
 "dc_share_decrypted" = "Ontsleuteld pakket delen";
 "purchased" = "Gekocht";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Profiel wijzigen";
 "sign_delete_cert" = "Certificaat verwijderen";
 "sign_delete_profile" = "Profiel verwijderen";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Verwijderen mislukt";
 "sign_preflight_title" = "Kan nog niet ondertekenen";
 "sign_preflight_cert" = "Certificaat";
 "sign_preflight_password" = "Certificaatwachtwoord";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "%lld dagen over";
+"tf_expires_today" = "Verloopt vandaag";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Gedownload";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Netwerkfout: de server retourneerde HTTP %ld. Als dit aanhoudt, log dan uit en log opnieuw in met je Apple ID.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Wachten op update";
+"widget_open" = "Openen";
+"widget_cancel" = "Annuleren";
 
 "widget_pause" = "Pauzeren";
 "widget_resume" = "Hervatten";

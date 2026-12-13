@@ -327,7 +327,7 @@ class AssociationAggregateTests: GRDBTestCase {
         try dbQueue.read { db in
             let request = Team
                 .annotated(with: Team.players.max { $0.score })
-                .joining(required: Team.players) // <- the tested technique
+                .joining(required: Team.players)
                 .orderByPrimaryKey()
                 .asRequest(of: TeamInfo.self)
             try assertEqualSQL(db, request, """

@@ -9,6 +9,7 @@ struct QuoteDownloadProgressView: View {
     let accentColor: Color
     let samples: [DownloadRuntime.SpeedSample]
     var onOpenDetails: () -> Void = {}
+    var onDiagnostics: (() -> Void)? = nil
 
     private var color: Color {
         switch status {
@@ -197,6 +198,27 @@ struct QuoteDownloadProgressView: View {
             .buttonStyle(ScaleButtonStyle())
             .accessibilityLabel("detail_action".localized)
 
+            if status == .completed, let onDiagnostics {
+                Button {
+                    SoundEffects.play(.tap)
+                    onDiagnostics()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "info.circle")
+                            .font(.system(size: 9, weight: .semibold))
+                        Text("关于脱壳")
+                            .font(.app(size: 9.5, weight: .semibold))
+                    }
+                    .foregroundStyle(color)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 4.5)
+                    .liquidGlassActionCapsule(tint: color.opacity(0.14))
+                    .contentShape(Capsule(style: .continuous))
+                }
+                .buttonStyle(ScaleButtonStyle())
+                .accessibilityLabel("关于脱壳")
+            }
+
             Spacer(minLength: 4)
 
             if !footerTrailing.isEmpty {
@@ -294,6 +316,8 @@ private struct QuoteCurveChart: View {
                                     style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round)
                                 )
                                 .shadow(color: color.opacity(0.35), radius: 1.6, x: 0, y: 0)
+
+                            headDot(at: points.last, reveal: reveal)
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     }
@@ -332,6 +356,28 @@ private struct QuoteCurveChart: View {
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64((revealDuration + 0.08) * 1_000_000_000))
             isRevealing = false
+        }
+    }
+
+    @ViewBuilder
+    private func headDot(at point: CGPoint?, reveal: CGFloat) -> some View {
+        if let point {
+            let opacity = min(1, max(0, (reveal - 0.9) / 0.1))
+            ZStack {
+                Circle()
+                    .fill(color.opacity(0.20))
+                    .frame(width: 14, height: 14)
+                Circle()
+                    .fill(color)
+                    .frame(width: 5.5, height: 5.5)
+                Circle()
+                    .fill(Color.white.opacity(0.9))
+                    .frame(width: 1.8, height: 1.8)
+            }
+            .frame(width: 14, height: 14)
+            .offset(x: point.x - 7, y: point.y - 7)
+            .opacity(opacity)
+            .allowsHitTesting(false)
         }
     }
 

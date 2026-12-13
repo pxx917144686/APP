@@ -139,7 +139,6 @@ int macho_replace_code_signature(MachO *macho, CS_SuperBlob *superblob)
 
     uint64_t newCodeSignatureSize = BIG_TO_HOST(superblob->length);
 
-    // See how much space we have to write the new code signature
     uint64_t entireFileSize = memory_stream_get_size(macho->stream);
     uint64_t freeSpace = entireFileSize - csSegmentOffset;
     uint64_t paddingSize = freeSpace - sizeOfCodeSignature;
@@ -269,7 +268,6 @@ CS_DecodedSuperBlob *csd_superblob_decode(CS_SuperBlob *superblob)
     for (uint32_t i = 0; i < BIG_TO_HOST(superblob->count); i++) {
         CS_BlobIndex curIndex = superblob->index[i];
         BLOB_INDEX_APPLY_BYTE_ORDER(&curIndex, BIG_TO_HOST_APPLIER);
-        //printf("decoding %u (type: %x, offset: 0x%x)\n", i, curIndex.type, curIndex.offset);
 
         CS_GenericBlob *curBlobData = (CS_GenericBlob *)(((uint8_t*)superblob) + curIndex.offset);
 
@@ -283,7 +281,6 @@ CS_SuperBlob *csd_superblob_encode(CS_DecodedSuperBlob *decodedSuperblob)
 {
     uint32_t blobCount = 0, blobSize = 0;
 
-    // Determine amount and size of contained blobs
     CS_DecodedBlob *nextBlob = decodedSuperblob->firstBlob;
     while (nextBlob) {
         blobCount++;
@@ -294,24 +291,20 @@ CS_SuperBlob *csd_superblob_encode(CS_DecodedSuperBlob *decodedSuperblob)
     uint32_t superblobLength = sizeof(CS_SuperBlob) + (sizeof(CS_BlobIndex) * blobCount) + blobSize;
     CS_SuperBlob *superblob = malloc(superblobLength);
 
-    // Populate superblob fields
     superblob->count = blobCount;
     superblob->length = superblobLength;
     superblob->magic = decodedSuperblob->magic;
     SUPERBLOB_APPLY_BYTE_ORDER(superblob, HOST_TO_BIG_APPLIER)
 
-    // Populate indexes and write actual backing data
     uint32_t idx = 0;
     uint32_t dataStartOffset = sizeof(CS_SuperBlob) + (sizeof(CS_BlobIndex) * blobCount);
     uint8_t *superblobData = ((uint8_t*)superblob) + dataStartOffset;
     uint8_t *superblobDataCur = superblobData;
     nextBlob = decodedSuperblob->firstBlob;
     while (nextBlob) {
-        // Populate blob data
         uint32_t curSize = csd_blob_get_size(nextBlob);
         csd_blob_read(nextBlob, 0, curSize, superblobDataCur);
 
-        // Populate index
         CS_BlobIndex *curIndex = &superblob->index[idx];
         curIndex->offset = dataStartOffset + (superblobDataCur - superblobData);
         curIndex->type = nextBlob->type;

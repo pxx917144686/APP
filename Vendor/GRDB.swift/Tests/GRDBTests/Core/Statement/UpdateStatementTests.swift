@@ -1,11 +1,11 @@
-#if GRDBCIPHER // CocoaPods (SQLCipher subspec)
+#if GRDBCIPHER
 import SQLCipher
-#elseif GRDBFRAMEWORK // GRDB.xcodeproj or CocoaPods (standard subspec)
+#elseif GRDBFRAMEWORK
 import SQLite3
-#elseif GRDBCUSTOMSQLITE // GRDBCustom Framework
+#elseif GRDBCUSTOMSQLITE
 #elseif SQLCipher
 import SQLCipher
-#else // Default SPM trait must be the default. It impossible to detect from Xcode.
+#else
 import GRDBSQLite
 #endif
 
@@ -35,7 +35,7 @@ class UpdateStatementTests : GRDBTestCase {
             try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Craig'); ; ;").execute()
             try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Daniel');\n \t").execute()
             try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Eugene')\r\n").execute()
-            try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Fiona')\u{000C}" /* \f */).execute()
+            try db.makeStatement(sql: "INSERT INTO persons (name) VALUES ('Fiona')\u{000C}").execute()
             return .commit
         }
         try dbQueue.inDatabase { db in
@@ -52,7 +52,7 @@ class UpdateStatementTests : GRDBTestCase {
             try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\r\n").sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
             try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\t").sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
             try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\n").sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
-            try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\u{000C}" /* \f */).sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
+            try XCTAssertEqual(db.makeStatement(sql: " INSERT INTO persons (name, age) VALUES ('Arthur', ?)\u{000C}").sql, "INSERT INTO persons (name, age) VALUES ('Arthur', ?)")
         }
     }
 
@@ -198,7 +198,7 @@ class UpdateStatementTests : GRDBTestCase {
             try db.execute(sql: ";;")
             try db.execute(sql: " \n;\t; ")
             try db.execute(sql: "\r\n")
-            try db.execute(sql: "\u{000C}") // \f
+            try db.execute(sql: "\u{000C}")
             try db.execute(sql: "-- comment")
             try db.execute(sql: "-- comment\\n; -----ignored")
         }
@@ -472,7 +472,7 @@ class UpdateStatementTests : GRDBTestCase {
             }
 
             try test(value: "Foo")
-            try test(value: "foo\u{0}bar") // https://sqlite.org/nulinstr.html
+            try test(value: "foo\u{0}bar")
             try test(value: "")
             try test(value: "Hello".data(using: .utf8)!)
             try test(value: Data())
@@ -504,7 +504,7 @@ class UpdateStatementTests : GRDBTestCase {
             }
 
             try test(value: "Foo")
-            try test(value: "foo\u{0}bar") // https://sqlite.org/nulinstr.html
+            try test(value: "foo\u{0}bar")
             try test(value: "")
             try test(value: "Hello".data(using: .utf8)!)
             try test(value: Data())
@@ -539,7 +539,7 @@ class UpdateStatementTests : GRDBTestCase {
             }
 
             try test(value: "Foo")
-            try test(value: "foo\u{0}bar") // https://sqlite.org/nulinstr.html
+            try test(value: "foo\u{0}bar")
             try test(value: "")
             try test(value: "Hello".data(using: .utf8)!)
             try test(value: Data())
@@ -572,7 +572,7 @@ class UpdateStatementTests : GRDBTestCase {
             }
 
             try test(value: "Foo")
-            try test(value: "foo\u{0}bar") // https://sqlite.org/nulinstr.html
+            try test(value: "foo\u{0}bar")
             try test(value: "")
             try test(value: "Hello".data(using: .utf8)!)
             try test(value: Data())

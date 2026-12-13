@@ -519,7 +519,7 @@
 "dc_err_workdir" = "Nie można utworzyć katalogu roboczego do odszyfrowywania. Sprawdź, czy kontener App Group ma uprawnienia do zapisu";
 "dc_pending_hint" = "Zeskanowano: zaszyfrowane. Stuknij Odszyfruj, aby rozpocząć.";
 "dc_done_detail" = "Odszyfrowano %d plików binarnych, %d nie powiodło się";
-"dc_reused" = "%d reused";
+"dc_reused" = "Ponownie użyto: %d";
 "dc_err_no_appgroup" = "Ta aplikacja nie ma entitlementu App Group, więc odszyfrowywanie jest niedostępne. Podpisz ją z uwzględnieniem application-groups.";
 "dc_err_not_decryptable" = "Nie można odszyfrować: główny plik binarny nie przeszedł weryfikacji FairPlay.";
 "dc_done_plain" = "Pakiet nie był zaszyfrowany; skopiowano do Odszyfrowane";
@@ -555,6 +555,18 @@
 "detail_err_missing" = "Plik już nie istnieje. Mógł zostać usunięty.";
 "detail_scanning" = "Analizowanie plików binarnych %d/%d";
 "dc_err_cancelled" = "Odszyfrowywanie anulowane";
+"dc_err_crash_guard" = "Operacja przerwana: w chronionym wywołaniu natywnym przechwycono sygnał krytyczny %@";
+"section_diagnostics" = "Diagnostyka";
+"diagnostics_crash_log" = "Dziennik awarii";
+"diagnostics_no_crash" = "Brak zapisów awarii";
+"diagnostics_clear" = "Wyczyść";
+"diagnostics_clear_confirm" = "Wyczyścić dziennik awarii?";
+"diagnostics_cleared" = "Wyczyszczono dziennik awarii";
+"diagnostics_selftest" = "Autotest ochrony przed awariami";
+"diagnostics_test_guarded_segv" = "Chronione wyłuskanie wskaźnika null (aplikacja przetrwa)";
+"diagnostics_test_guarded_abort" = "Chronione abort() (aplikacja przetrwa)";
+"diagnostics_test_unguarded" = "Niechronione wyłuskanie wskaźnika null (aplikacja zakończy działanie)";
+"diagnostics_test_unguarded_confirm" = "Aplikacja natychmiast zakończy działanie, aby zweryfikować zapis sygnału krytycznego. Uruchom ją ponownie i wróć tutaj.";
 "dc_cancel" = "Anuluj";
 "dc_share_decrypted" = "Udostępnij odszyfrowany pakiet";
 "purchased" = "Zakupione";
@@ -761,7 +773,7 @@
 "sign_select_profile" = "Zmień profil";
 "sign_delete_cert" = "Usuń certyfikat";
 "sign_delete_profile" = "Usuń profil";
-"sign_delete_failed" = "Failed to delete";
+"sign_delete_failed" = "Nie udało się usunąć";
 "sign_preflight_title" = "Jeszcze nie można podpisać";
 "sign_preflight_cert" = "Certyfikat";
 "sign_preflight_password" = "Hasło certyfikatu";
@@ -1501,8 +1513,8 @@
 "tf_section_previously" = "Previously Tested";
 "tf_section_incompatible" = "Incompatible";
 "tf_builds_count_fmt" = "%lld Builds";
-"tf_expires_days_fmt" = "%lld days left";
-"tf_expires_today" = "Expires today";
+"tf_expires_days_fmt" = "Dni do wygaśnięcia: %lld";
+"tf_expires_today" = "Wygasa dziś";
 "tf_description" = "Description";
 "tf_whats_new" = "What's New";
 "tf_app_info" = "App Info";
@@ -1518,18 +1530,18 @@
 
 "tf_search_prompt" = "Search TestFlight apps";
 "tf_search_empty" = "No matching apps";
-"tf_downloaded" = "Downloaded";
+"tf_downloaded" = "Pobrano";
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
 
-"dl_err_http_status" = "Network error: server returned HTTP %ld. If this persists, sign out and sign in to your Apple ID again.";
+"dl_err_http_status" = "Błąd sieci: serwer zwrócił HTTP %ld. Jeśli problem się utrzymuje, wyloguj się i ponownie zaloguj na swoje Apple ID.";
 
 
 "island_collected" = "Collected in Dynamic Island";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Oczekiwanie na aktualizację";
+"widget_open" = "Otwórz";
+"widget_cancel" = "Anuluj";
 
 "widget_pause" = "Wstrzymaj";
 "widget_resume" = "Wznów";

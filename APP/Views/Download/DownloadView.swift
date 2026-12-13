@@ -1007,6 +1007,14 @@ struct DownloadView: SwiftUI.View {
         Self.presentShareSheet(for: url)
     }
 
+    private func presentSaveLocal(_ url: URL) {
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        guard pendingDelete == nil else { return }
+        showThemeSelector = false
+        SoundEffects.play(.tap)
+        FileActivityPresenter.shared.presentSaveToFiles(fileURL: url)
+    }
+
     private func openDetails(for request: DownloadRequest) {
         guard request.localFilePath != nil else { return }
         SoundEffects.play(.knock)
@@ -1023,48 +1031,11 @@ struct DownloadView: SwiftUI.View {
     }
 
     private static func presentShareSheet(for url: URL) {
-        #if canImport(UIKit)
-        guard let presenter = topMostViewController() else { return }
         SoundEffects.play(.swoosh)
-
-        let controller = UIActivityViewController(
-            activityItems: [url],
-            applicationActivities: nil
+        FileActivityPresenter.shared.presentShare(
+            fileURL: url,
+            subject: "share_ipa".localized
         )
-        controller.setValue("share_ipa".localized, forKey: "subject")
-
-        if let popover = controller.popoverPresentationController {
-            popover.sourceView = presenter.view
-            popover.sourceRect = CGRect(
-                x: presenter.view.bounds.midX,
-                y: presenter.view.bounds.midY,
-                width: 0,
-                height: 0
-            )
-            popover.permittedArrowDirections = []
-        }
-
-        presenter.present(controller, animated: true)
-        #endif
-    }
-
-    private static func topMostViewController() -> UIViewController? {
-        #if canImport(UIKit)
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first,
-              let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController
-                ?? scene.windows.first?.rootViewController else {
-            return nil
-        }
-
-        var current = root
-        while let presented = current.presentedViewController, !presented.isBeingDismissed {
-            current = presented
-        }
-        return current
-        #else
-        return nil
-        #endif
     }
 
     private var decryptFullScreenMenu: some SwiftUI.View {
@@ -1356,6 +1327,13 @@ struct DownloadView: SwiftUI.View {
                                         Label("share".localized, systemImage: "square.and.arrow.up")
                                     }
                                     .tint(.blue)
+
+                                    Button {
+                                        presentSaveLocal(URL(fileURLWithPath: localFilePath))
+                                    } label: {
+                                        Label("save".localized, systemImage: "folder.badge.plus")
+                                    }
+                                    .tint(.green)
                                 }
 
                                 Button {
@@ -1499,6 +1477,7 @@ struct DownloadCardView: SwiftUI.View {
     @State private var decryptOutcome: DecryptConsoleOutcome = .idle
     @State private var isConsoleCollapsed = false
     @State private var showConnectionsSheet = false
+    @State private var showDiagnostics = false
     @State private var isGenieEmerging = false
     @State private var didStartGenieEmerge = false
     @StateObject private var decryptLog = DecryptLog()
@@ -1509,6 +1488,13 @@ struct DownloadCardView: SwiftUI.View {
 
     private var showsConsole: Bool {
         isDecrypting || !decryptLog.lines.isEmpty
+    }
+
+    private var localFileURL: URL? {
+        guard status == DownloadStatus.completed,
+              let path = request.localFilePath,
+              FileManager.default.fileExists(atPath: path) else { return nil }
+        return URL(fileURLWithPath: path)
     }
 
     private var isRowExpanded: Bool {
@@ -1526,7 +1512,8 @@ struct DownloadCardView: SwiftUI.View {
                     error: request.runtime.error,
                     accentColor: themeManager.accentColor,
                     samples: request.runtime.speedSamples,
-                    onOpenDetails: onOpenDetails
+                    onOpenDetails: onOpenDetails,
+                    onDiagnostics: { showDiagnostics = true }
                 )
 
                 connectionRow
@@ -1587,7 +1574,7 @@ struct DownloadCardView: SwiftUI.View {
                             } label: {
                                 Image(systemName: "square.and.arrow.up")
                                     .font(.system(size: 13, weight: .medium))
-                                    .foregroundColor(themeManager.accentColor)
+                                    .foregroundColor(themeManager.accentForeground)
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("dc_share_decrypted".localized)
@@ -1643,9 +1630,42 @@ struct DownloadCardView: SwiftUI.View {
         .sheet(isPresented: $showConnectionsSheet) {
             connectionSheet
         }
+        .sheet(isPresented: $showDiagnostics) {
+            NavigationStack {
+                DiagnosticsView()
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("back".localized) { showDiagnostics = false }
+                        }
+                    }
+            }
+            .environmentObject(themeManager)
+        }
         .onChange(of: showConnectionsSheet) { _, presented in
             if !presented {
                 UnifiedDownloadManager.shared.saveDownloadTasks()
+            }
+        }
+        .contextMenu {
+            if let url = localFileURL {
+                Button {
+                    onOpenDetails()
+                } label: {
+                    Label("detail_action".localized, systemImage: "waveform.path.ecg")
+                }
+
+                Button {
+                    onShare(url)
+                } label: {
+                    Label("share".localized, systemImage: "square.and.arrow.up")
+                }
+
+                Button {
+                    SoundEffects.play(.tap)
+                    FileActivityPresenter.shared.presentSaveToFiles(fileURL: url)
+                } label: {
+                    Label("save".localized, systemImage: "folder.badge.plus")
+                }
             }
         }
         .id(request.id)
@@ -1687,7 +1707,7 @@ struct DownloadCardView: SwiftUI.View {
                 Image(systemName: decryptOutcome == .completed ? "checkmark.shield.fill" : "lock.open.fill")
                     .font(.system(size: 11, weight: .bold))
                     .symbolSwapTransition()
-                    .foregroundStyle(decryptOutcome == .completed ? Color.green : themeManager.accentColor)
+                    .foregroundStyle(decryptOutcome == .completed ? Color.green : themeManager.accentForeground)
 
                 Text("dc_console_title".localized)
                     .font(.app(size: 11, weight: .semibold))
@@ -1761,7 +1781,7 @@ struct DownloadCardView: SwiftUI.View {
             HStack(spacing: 6) {
                 Image(systemName: "bolt.horizontal.circle.fill")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(themeManager.accentColor.opacity(0.85))
+                    .foregroundStyle(themeManager.accentForeground.opacity(0.85))
                 Text("download_connections".localized)
                     .font(.app(size: 10.5))
                     .foregroundStyle(themeManager.textSecondary)
@@ -1774,7 +1794,7 @@ struct DownloadCardView: SwiftUI.View {
                     } label: {
                         Text(connectionDisplay)
                             .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(themeManager.accentColor)
+                            .foregroundStyle(themeManager.accentForeground)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 2)
                             .liquidGlassActionCapsule()
@@ -1783,7 +1803,7 @@ struct DownloadCardView: SwiftUI.View {
                 } else {
                     Text(connectionDisplay)
                         .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(status == .downloading ? themeManager.accentColor : .secondary)
+                        .foregroundStyle(status == .downloading ? themeManager.accentForeground : .secondary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
                         .background(
@@ -1816,7 +1836,7 @@ struct DownloadCardView: SwiftUI.View {
 
                     Text("\(connectionLimit)")
                         .font(.system(size: 22, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(themeManager.accentColor)
+                        .foregroundStyle(themeManager.accentForeground)
                 }
 
                 ConnectionLimitControl(
@@ -1831,7 +1851,7 @@ struct DownloadCardView: SwiftUI.View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("done".localized) {
+                    Button("back".localized) {
                         UnifiedDownloadManager.shared.saveDownloadTasks()
                         showConnectionsSheet = false
                     }
@@ -2121,7 +2141,7 @@ struct DownloadCardView: SwiftUI.View {
                     Text("download_pause".localized)
                         .font(.app(size: 13, weight: .semibold))
                 }
-                .foregroundColor(themeManager.accentColor)
+                .foregroundColor(themeManager.accentForeground)
                 .frame(width: 76, height: 32)
                 .liquidGlassActionCapsule()
             }
@@ -2139,7 +2159,7 @@ struct DownloadCardView: SwiftUI.View {
                     Text("download_resume".localized)
                         .font(.app(size: 13, weight: .semibold))
                 }
-                .foregroundColor(themeManager.accentColor)
+                .foregroundColor(themeManager.accentForeground)
                 .frame(width: 76, height: 32)
                 .liquidGlassActionCapsule()
             }

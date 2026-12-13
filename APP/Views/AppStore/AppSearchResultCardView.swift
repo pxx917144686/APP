@@ -64,10 +64,15 @@ struct AppSearchResultCardView: View {
                 )
                 .frame(width: 64, height: 64)
             } else {
-                Image(systemName: "app.fill")
-                    .font(.system(size: 24))
-                    .foregroundColor(themeManager.textSecondary)
-                    .frame(width: 64, height: 64)
+                // 占位：名称首字母，避免图标未到时出现空白或“消失”
+                ZStack {
+                    RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                        .fill(themeManager.accentColor.opacity(0.16))
+                    Text(String(app.name.prefix(1)))
+                        .font(.app(size: 26, weight: .semibold))
+                        .foregroundColor(themeManager.accentForeground)
+                }
+                .frame(width: 64, height: 64)
             }
         }
         .liquidGlassSurface(
@@ -155,7 +160,7 @@ struct AppSearchResultCardView: View {
                         Button(action: onHistory) {
                             Image(systemName: "clock.arrow.circlepath")
                                 .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(themeManager.accentColor)
+                                .foregroundStyle(themeManager.accentForeground)
                                 .frame(width: 34, height: 32)
                                 .liquidGlassActionCapsule()
                         }

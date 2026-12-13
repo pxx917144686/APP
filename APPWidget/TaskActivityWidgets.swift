@@ -1,6 +1,8 @@
+import ActivityKit
 import SwiftUI
 import WidgetKit
 
+@available(iOSApplicationExtension 16.1, *)
 private func staleTaskIsland(title: String, phase: String, symbol: String, tab: String) -> DynamicIsland {
     DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
@@ -47,6 +49,14 @@ private func staleTaskIsland(title: String, phase: String, symbol: String, tab: 
     .keylineTint(.gray)
 }
 
+@available(iOSApplicationExtension 16.1, *)
+private func activityIsStale<Attributes: ActivityAttributes>(_ context: ActivityViewContext<Attributes>) -> Bool {
+    if #available(iOSApplicationExtension 16.2, *) {
+        return context.isStale
+    }
+    return false
+}
+
 private struct TaskStaleCard: View {
     let title: String
     let caption: String
@@ -72,11 +82,12 @@ private struct TaskStaleCard: View {
     }
 }
 
+@available(iOSApplicationExtension 16.1, *)
 struct DecryptActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DecryptActivityAttributes.self) { context in
             Group {
-                if context.isStale {
+                if activityIsStale(context) {
                     TaskStaleCard(title: context.state.title, caption: context.state.step)
                 } else {
                     DecryptLockCard(state: context.state)
@@ -89,7 +100,7 @@ struct DecryptActivityWidget: Widget {
             let keyEncoded = context.attributes.taskKey
                 .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
 
-            if context.isStale {
+            if activityIsStale(context) {
                 return staleTaskIsland(title: state.title, phase: state.step, symbol: "lock.open", tab: "decrypt")
             }
 
@@ -165,11 +176,12 @@ struct DecryptActivityWidget: Widget {
     }
 }
 
+@available(iOSApplicationExtension 16.1, *)
 struct InstallActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: InstallActivityAttributes.self) { context in
             Group {
-                if context.isStale {
+                if activityIsStale(context) {
                     TaskStaleCard(title: context.state.title, caption: context.state.step)
                 } else {
                     InstallLockCard(state: context.state)
@@ -180,7 +192,7 @@ struct InstallActivityWidget: Widget {
         } dynamicIsland: { context in
             let state = context.state
 
-            if context.isStale {
+            if activityIsStale(context) {
                 return staleTaskIsland(title: state.title, phase: state.step, symbol: "shippingbox.fill", tab: "downloads")
             }
 

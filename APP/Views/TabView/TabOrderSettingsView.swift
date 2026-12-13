@@ -32,7 +32,7 @@ struct TabOrderSettingsView: View {
         HStack(spacing: 12) {
             Image(systemName: tab.icon)
                 .font(.system(size: 15))
-                .foregroundStyle(themeManager.accentColor)
+                .foregroundStyle(themeManager.accentForeground)
                 .frame(width: 24)
 
             VStack(alignment: .leading, spacing: 1) {
@@ -56,7 +56,7 @@ struct TabOrderSettingsView: View {
             store.reset()
         } label: {
             Text("tab_order_reset".localized)
-                .foregroundStyle(themeManager.accentColor)
+                .foregroundStyle(themeManager.accentForeground)
         }
     }
 }

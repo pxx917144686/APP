@@ -44,7 +44,7 @@ struct ExtensionCredentialsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("done".localized) { dismiss() }
+                    Button("back".localized) { dismiss() }
                 }
             }
         }
@@ -58,14 +58,14 @@ struct ExtensionCredentialsSheet: View {
                 HStack(spacing: 6) {
                     Image(systemName: target.kind.icon)
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(themeManager.accentColor)
+                        .foregroundStyle(themeManager.accentForeground)
                     Text(target.displayName.isEmpty ? target.kind.title : target.displayName)
                         .font(.app(size: 13, weight: .semibold))
                     Spacer()
                     if choice(for: target).certificateID != nil || choice(for: target).profileID != nil {
                         Text("sign_extension_custom_badge".localized)
                             .font(.app(size: 9, weight: .bold))
-                            .foregroundStyle(themeManager.accentColor)
+                            .foregroundStyle(themeManager.accentForeground)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))

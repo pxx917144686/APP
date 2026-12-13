@@ -11,9 +11,9 @@
 "widget_storage_available" = "Tersedia";
 "widget_storage_used" = "Terpakai %d%%";
 "widget_entries_unit" = "item";
-"widget_activity_stale" = "Waiting for update";
-"widget_open" = "Open";
-"widget_cancel" = "Cancel";
+"widget_activity_stale" = "Menunggu pembaruan";
+"widget_open" = "Buka";
+"widget_cancel" = "Batal";
 "widget_pause" = "Jeda";
 "widget_resume" = "Lanjutkan";
 "widget_retry" = "Coba Lagi";
