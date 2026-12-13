@@ -61,8 +61,8 @@ enum AppImagePipeline {
 
     private static let prefetcher = ImagePrefetcher(
         pipeline: .shared,
-        destination: .memoryCache,
-        maxConcurrentRequestCount: 3
+        destination: .diskCache,
+        maxConcurrentRequestCount: 4
     )
 
     static func prefetch(_ requests: [ImageRequest]) {

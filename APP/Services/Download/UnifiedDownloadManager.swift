@@ -1515,6 +1515,24 @@ extension UnifiedDownloadManager {
     nonisolated private static let persistenceQueue = DispatchQueue(label: "download.persistence", qos: .utility)
     nonisolated(unsafe) private static var lastPersistedSequence = 0
 
+    nonisolated(unsafe) private static var protectedDataRetryInstalled = false
+
+    private func installProtectedDataRetry() {
+        guard !Self.protectedDataRetryInstalled else { return }
+        Self.protectedDataRetryInstalled = true
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.protectedDataDidBecomeAvailableNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                guard DownloadStore.shared.reopenIfNeeded() else { return }
+                self.restoreDownloadTasks()
+            }
+        }
+    }
+
     func saveDownloadTasks() {
         guard hasRestoredTasks else { return }
         persistSequence += 1
@@ -1633,6 +1651,11 @@ extension UnifiedDownloadManager {
     }
 
     func restoreDownloadTasks() {
+        guard DownloadStore.shared.isAvailable else {
+            hasRestoredTasks = false
+            installProtectedDataRetry()
+            return
+        }
         guard let data = Self.loadPersistedTasksData(),
               let saveData = try? JSONDecoder().decode(DownloadTasksSaveData.self, from: data) else {
             hasRestoredTasks = true

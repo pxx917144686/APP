@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import Combine
+import UIKit
 
 @MainActor
 class AppStore: ObservableObject {
@@ -16,7 +17,32 @@ class AppStore: ObservableObject {
 
     private init() {
         loadAccounts()
+        observeProtectedData()
         Task { await restoreSessionIfNeeded() }
+    }
+
+    private func observeProtectedData() {
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.protectedDataDidBecomeAvailableNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.savedAccounts.isEmpty else { return }
+                self.loadAccounts()
+                await self.restoreSessionIfNeeded()
+            }
+        }
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.willEnterForegroundNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.savedAccounts.isEmpty else { return }
+                self.loadAccounts()
+            }
+        }
     }
 
     private func loadAccounts() {

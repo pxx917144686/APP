@@ -41,6 +41,13 @@ struct TestFlightApp: Identifiable, Hashable, Codable {
         if iconColors == nil {
             iconColors = detail.iconAsset?.colors
         }
+        if iconURL == nil, let template = detail.iconAsset?.urlTemplate,
+           let resolved = TFIcon.url(from: template, side: 128) {
+            iconURL = resolved
+            if let appID, !appID.isEmpty {
+                TFIcon.remember(appID: appID, url: resolved)
+            }
+        }
         if (version ?? "").isEmpty, !detail.shortVersion.isEmpty {
             version = detail.shortVersion
         }
@@ -575,10 +582,14 @@ final class TestFlightDownloadManager: ObservableObject {
                                   developerName: app.developerName,
                                   buildCount: app.buildCount > 0 ? app.buildCount : nil)
                 }
-                apps = await filteredApps(mapped)
-                transport.logStage("TestFlight catalog: \(apps.count)/\(mapped.count) apps")
+                apps = mapped
                 saveStoredSession()
                 Task { await self.preloadIcons() }
+                let filtered = await filteredApps(mapped)
+                if !filtered.isEmpty { apps = filtered }
+                Task { await self.preloadIcons() }
+                transport.logStage("TestFlight catalog: \(apps.count)/\(mapped.count) apps")
+                saveStoredSession()
                 return
             }
             let data: Data
@@ -692,11 +703,11 @@ final class TestFlightDownloadManager: ObservableObject {
             self?.transport.logStage(line)
         }
         var asset: TFIconAsset?
-        if !appID.isEmpty {
-            asset = await TFIcon.publicArtworkAsset(appID: appID, log: log)
-        }
-        if asset == nil, !appID.isEmpty, let session = tfSession {
+        if !appID.isEmpty, let session = tfSession {
             asset = await TFAPI.iconAsset(appID: appID, session: session, log: log)
+        }
+        if asset == nil, !appID.isEmpty {
+            asset = await TFIcon.publicArtworkAsset(appID: appID, log: log)
         }
         if asset == nil, !app.bundle.isEmpty {
             asset = await Self.publicArtwork(bundleID: app.bundle, log: log)
@@ -769,11 +780,18 @@ final class TestFlightDownloadManager: ObservableObject {
                 let end = min(offset + batchSize, pending.count)
                 let batch = Array(pending[offset..<end])
                 let results: [(String, URL)] = await withTaskGroup(of: (String, URL)?.self) { group in
+                    let session = self.tfSession
                     for app in batch {
                         let appIDValue = app.appID ?? ""
                         let bundle = app.bundle
                         let id = app.id
                         group.addTask {
+                            if !appIDValue.isEmpty, let session,
+                               let asset = await TFAPI.iconAsset(appID: appIDValue, session: session, log: log),
+                               let url = asset.urlTemplate.flatMap({ TFIcon.url(from: $0, side: 128) }) {
+                                let cached = await TFIcon.cache(appID: appIDValue, asset: asset, log: log)
+                                return (id, cached ?? url)
+                            }
                             if !appIDValue.isEmpty,
                                let asset = await TFIcon.publicArtworkAsset(appID: appIDValue, country: region, log: log),
                                let url = asset.urlTemplate.flatMap({ TFIcon.url(from: $0, side: 128) }) {

@@ -10,6 +10,7 @@ struct AppSearchResultCardView: View {
     var onHistory: (() -> Void)? = nil
     var actionTitle: String? = nil
     var iconURLOverride: String? = nil
+    var previewFallbackIconURL: String? = nil
 
     @EnvironmentObject var themeManager: ThemeManager
     @Environment(\.sizeCategory) private var sizeCategory
@@ -207,7 +208,9 @@ struct AppSearchResultCardView: View {
     @ViewBuilder
     private var screenshotsSection: some View {
         let screenshots = app.screenshotUrls ?? app.ipadScreenshotUrls ?? []
-        if !screenshots.isEmpty {
+        if screenshots.isEmpty, let fallback = previewFallbackIconURL {
+            fallbackPreview(fallback)
+        } else if !screenshots.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 8) {
                     ForEach(Array(screenshots.enumerated()), id: \.offset) { _, screenshotURL in
@@ -232,6 +235,40 @@ struct AppSearchResultCardView: View {
                 .padding(.horizontal, 0)
             }
         }
+    }
+
+    private func fallbackPreview(_ iconURL: String) -> some View {
+        HStack(spacing: 12) {
+            if let url = URL(string: iconURL) {
+                ResourceImage(
+                    url: url,
+                    pointSize: CGSize(width: 56, height: 56),
+                    contentMode: .fill,
+                    cornerRadius: AppCorner.r(14),
+                    showsBorder: true
+                )
+                .frame(width: 56, height: 56)
+            } else {
+                RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                    .fill(themeManager.accentColor.opacity(0.16))
+                    .frame(width: 56, height: 56)
+            }
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(app.trackName)
+                    .font(.app(size: 13, weight: .semibold))
+                    .foregroundStyle(themeManager.textPrimary)
+                    .lineLimit(1)
+                Text("TestFlight Beta · 暂无商店预览")
+                    .font(.app(size: 10))
+                    .foregroundStyle(themeManager.textSecondary)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(themeManager.surfaceSecondary, in: RoundedRectangle(cornerRadius: 12))
     }
 
     private var screenshotWidth: CGFloat {

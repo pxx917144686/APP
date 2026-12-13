@@ -11,7 +11,6 @@ private enum SettingsSection: Int, CaseIterable, Identifiable {
     case sound
     case island
     case download
-    case serial
     case icon
     case about
 
@@ -1530,12 +1529,6 @@ extension SettingsView {
             settingsSection("download") {
                 card {
                     connectionsRow
-                }
-            }
-        case .serial:
-            settingsSection("脱壳") {
-                card {
-                    deviceIdentityRow
                 }
             }
         case .icon:

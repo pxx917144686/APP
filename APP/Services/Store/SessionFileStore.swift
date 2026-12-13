@@ -28,7 +28,7 @@ enum SessionFileStore {
             try? fm.createDirectory(at: sessionsDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             let env = Envelope(flowVersion: flowVersion, savedAt: Date().timeIntervalSince1970, accounts: accounts)
             let data = try JSONEncoder().encode(env)
-            try data.write(to: fileURL, options: .atomic)
+            try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
         } catch {
         }
@@ -37,8 +37,13 @@ enum SessionFileStore {
     static func load() -> [Account] {
         let fm = FileManager.default
         guard fm.fileExists(atPath: fileURL.path) else { return [] }
+        let data: Data
         do {
-            let data = try Data(contentsOf: fileURL)
+            data = try Data(contentsOf: fileURL)
+        } catch {
+            return []
+        }
+        do {
             let env = try JSONDecoder().decode(Envelope.self, from: data)
             guard env.flowVersion == flowVersion else {
                 clear()

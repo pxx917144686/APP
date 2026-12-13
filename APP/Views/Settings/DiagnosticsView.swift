@@ -6,11 +6,13 @@ struct DiagnosticsView: View {
 
     @State private var crashText: String?
     @State private var showClearCrashConfirm = false
+    @State private var showDeviceIdentity = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 infoCard
+                serialCard
                 pageCard("流程", icon: "arrow.triangle.branch") {
                     Text("新格式仍是少数，但 iOS 26+ 的新构建默认发 UUID 通用授权。特殊的是授权，不是加密。")
                         .font(.app(size: 11))
@@ -40,19 +42,6 @@ struct DiagnosticsView: View {
                             .foregroundStyle(themeManager.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("自动处理")
-                            .font(.app(size: 12, weight: .semibold))
-                            .foregroundStyle(themeManager.textPrimary)
-                        autoRow("下载带身份", "serialNumber · X-Apple-I-SRL-NO · UDID · Model")
-                        autoRow("下载完先判定", "扫 SC_Info：sinf 直接脱；UUID 走下一步")
-                        autoRow("UUID 自动重下", "删包、重置、带身份再下一次，只试一次")
-                        autoRow("仍然 UUID", "脱壳前直接跳过，给出原因，不做无用尝试")
-                    }
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(themeManager.surfaceSecondary, in: RoundedRectangle(cornerRadius: 10))
 
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {
@@ -89,6 +78,10 @@ struct DiagnosticsView: View {
         .navigationTitle("关于脱壳")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
+        .sheet(isPresented: $showDeviceIdentity) {
+            DeviceIdentityView()
+                .environmentObject(themeManager)
+        }
         .alert("清空崩溃日志？", isPresented: $showClearCrashConfirm) {
             Button("清空", role: .destructive) {
                 CrashLogger.clear()
@@ -122,6 +115,44 @@ struct DiagnosticsView: View {
         }
     }
 
+    private var serialCard: some View {
+        Button {
+            showDeviceIdentity = true
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "simcard.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(themeManager.accentForeground)
+                    .frame(width: 28, height: 28)
+                    .background(themeManager.accentForeground.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("设备序列号")
+                        .font(.app(size: 15, weight: .semibold))
+                        .foregroundStyle(themeManager.textPrimary)
+                    Text("iOS 26+ 的 UUID 通用授权，靠它换个性化授权")
+                        .font(.app(size: 11))
+                        .foregroundStyle(themeManager.textSecondary)
+                }
+
+                Spacer(minLength: 0)
+
+                Text(DeviceSerial.resolve() ?? "未设置")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(DeviceSerial.resolve() == nil ? Color.red : themeManager.textSecondary)
+                    .lineLimit(1)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(themeManager.textSecondary)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(themeManager.surfacePrimary, in: RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+    }
+
     private func flowLane(title: String, subtitle: String, color: Color, steps: [String], note: String?) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
@@ -134,19 +165,12 @@ struct DiagnosticsView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
                     ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                        HStack(spacing: 4) {
-                            Text("\(index + 1)")
-                                .font(.system(size: 9, weight: .bold, design: .monospaced))
-                                .foregroundStyle(.white)
-                                .frame(width: 15, height: 15)
-                                .background(color, in: Circle())
-                            Text(step)
-                                .font(.app(size: 10, weight: .medium))
-                                .foregroundStyle(themeManager.textPrimary)
-                        }
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 5)
-                        .background(color.opacity(0.12), in: Capsule())
+                        Text(step)
+                            .font(.app(size: 10, weight: .medium))
+                            .foregroundStyle(themeManager.textPrimary)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 6)
+                            .background(color.opacity(0.12), in: Capsule())
                         if index < steps.count - 1 {
                             Image(systemName: "arrow.right")
                                 .font(.system(size: 8, weight: .bold))
@@ -210,25 +234,6 @@ struct DiagnosticsView: View {
             pipeArrow(.blue)
             pipeRow(domain: "APP", color: .blue, title: "重签",
                     detail: "cryptid=0 后原签名失效，安装前重签")
-        }
-    }
-
-    private func autoRow(_ title: String, _ detail: String) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            Circle()
-                .fill(themeManager.accentForeground)
-                .frame(width: 5, height: 5)
-                .padding(.top, 5)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .font(.app(size: 11, weight: .semibold))
-                    .foregroundStyle(themeManager.textPrimary)
-                Text(detail)
-                    .font(.system(size: 9.5, design: .monospaced))
-                    .foregroundStyle(themeManager.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
         }
     }
 

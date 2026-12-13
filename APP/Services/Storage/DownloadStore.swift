@@ -48,6 +48,10 @@ final class DownloadStore {
             let db = try DatabaseQueue(path: databaseURL.path)
             try migrator.migrate(db)
             dbQueue = db
+            try? FileManager.default.setAttributes(
+                [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+                ofItemAtPath: databaseURL.path
+            )
         } catch {
             dbQueue = nil
         }
@@ -110,6 +114,12 @@ final class DownloadStore {
     }
 
     var isAvailable: Bool { dbQueue != nil }
+
+    @discardableResult
+    func reopenIfNeeded() -> Bool {
+        if dbQueue == nil { open() }
+        return dbQueue != nil
+    }
 
     func save(_ data: DownloadTasksSaveData) {
         guard let dbQueue else { return }

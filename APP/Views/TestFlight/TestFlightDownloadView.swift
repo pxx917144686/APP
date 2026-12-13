@@ -17,6 +17,8 @@ struct TestFlightDownloadView: View {
     @State private var focusTag: Int? = 0
     @State private var buildsApp: TestFlightApp?
     @State private var metadata: [String: iTunesSearchResult] = [:]
+    @State private var metadataLoading: Set<String> = []
+    @State private var metadataCache: [String: TFMetadataCache.Entry] = [:]
     @State private var showAccounts = false
     @State private var showRegions = false
     @State private var showTFAppsWeb = ProcessInfo.processInfo.arguments.contains("-showTFApps")
@@ -336,7 +338,8 @@ struct TestFlightDownloadView: View {
                                 onTap: { buildsApp = app },
                                 onGetAction: { buildsApp = app },
                                 isDownloading: manager.downloadingBundle == app.bundle,
-                                iconURLOverride: TFIcon.resolvedURL(storedURL: app.iconURL, appID: app.appID)?.absoluteString
+                                iconURLOverride: TFIcon.resolvedURL(storedURL: app.iconURL, appID: app.appID)?.absoluteString,
+                                previewFallbackIconURL: TFIcon.resolvedURL(storedURL: app.iconURL, appID: app.appID)?.absoluteString
                             )
                             .environmentObject(themeManager)
                             .overlay(alignment: .bottom) {
@@ -344,10 +347,9 @@ struct TestFlightDownloadView: View {
                                     .padding(.leading, 92)
                                     .padding(.trailing, 16)
                             }
-                            .task(id: app.id) {
-                                async let icon: Void = manager.loadIcon(for: app)
-                                async let meta: Void = loadMetadata(for: app)
-                                _ = await (icon, meta)
+                            .onAppear {
+                                Task { await manager.loadIcon(for: app) }
+                                Task { await loadMetadata(for: app) }
                             }
                         }
                     }
@@ -362,6 +364,9 @@ struct TestFlightDownloadView: View {
             .refreshable {
                 await manager.refreshCatalog()
                 SoundEffects.play(.refresh)
+            }
+            .onChange(of: manager.apps.count, initial: true) { _, _ in
+                Task { await prefetchMetadata() }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 if !showsNavigationStack {
@@ -584,27 +589,60 @@ struct TestFlightDownloadView: View {
     }
 
     @MainActor
+    private func prefetchMetadata() async {
+        let apps = manager.apps
+        guard !apps.isEmpty else { return }
+        var offset = 0
+        let batch = 6
+        while offset < apps.count {
+            let slice = Array(apps[offset..<min(offset + batch, apps.count)])
+            await withTaskGroup(of: Void.self) { group in
+                for app in slice {
+                    group.addTask { @MainActor in
+                        await loadMetadata(for: app)
+                    }
+                }
+            }
+            offset += batch
+        }
+    }
+
+    @MainActor
     private func loadMetadata(for app: TestFlightApp) async {
-        guard metadata[app.id] == nil else { return }
+        if let cached = metadataCache[app.id] {
+            if metadata[app.id] == nil { metadata[app.id] = cached.result }
+            if TFMetadataCache.isFresh(cached) { return }
+        } else if metadata[app.id] != nil {
+            return
+        }
+        guard !metadataLoading.contains(app.id) else { return }
+        metadataLoading.insert(app.id)
+        defer { metadataLoading.remove(app.id) }
         let preferred = manager.metadataRegion
         var regions = [preferred]
         if preferred.lowercased() != "us" { regions.append("us") }
 
         var result: iTunesSearchResult?
+        var lastError = ""
         for region in regions {
-            if !app.bundle.isEmpty,
-               let value = try? await iTunesClient.shared.lookup(bundleIdentifier: app.bundle, countryCode: region) {
+            async let byBundle: (iTunesSearchResult?, String) = {
+                guard !app.bundle.isEmpty else { return (nil, "no bundle") }
+                do { return (try await iTunesClient.shared.lookup(bundleIdentifier: app.bundle, countryCode: region), "") }
+                catch { return (nil, error.localizedDescription) }
+            }()
+            async let byTrack: (iTunesSearchResult?, String) = {
+                guard let trackID = Int(app.appID ?? "") else { return (nil, "no trackID") }
+                do { return (try await iTunesClient.shared.lookup(trackId: trackID, countryCode: region), "") }
+                catch { return (nil, error.localizedDescription) }
+            }()
+            let pair = await (byBundle, byTrack)
+            if let value = pair.0.0 ?? pair.1.0 {
                 result = value
                 break
             }
-            
-            
-            if let trackID = Int(app.appID ?? ""),
-               let value = try? await iTunesClient.shared.lookup(trackId: trackID, countryCode: region) {
-                result = value
-                break
-            }
+            lastError = [pair.0.1, pair.1.1].filter { !$0.isEmpty }.joined(separator: " | ")
         }
+        DiagnosticsLog.log("tf meta \(app.bundle) id=\(app.appID ?? "-") region=\(preferred) shots=\(result?.screenshotUrls?.count ?? -1) err=\(lastError)")
         
         
         let hasScreenshots = !(result?.screenshotUrls?.isEmpty ?? true)
@@ -624,6 +662,16 @@ struct TestFlightDownloadView: View {
 
         if let result {
             metadata[app.id] = result
+            metadataCache[app.id] = TFMetadataCache.Entry(result: result, savedAt: Date().timeIntervalSince1970)
+            TFMetadataCache.save(metadataCache)
+        }
+    }
+
+    private func restoreCachedMetadata() {
+        guard metadataCache.isEmpty else { return }
+        metadataCache = TFMetadataCache.load()
+        for (key, entry) in metadataCache where metadata[key] == nil {
+            metadata[key] = entry.result
         }
     }
 

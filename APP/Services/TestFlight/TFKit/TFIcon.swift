@@ -234,11 +234,13 @@ public enum TFIcon {
                                           log: @escaping @Sendable (String) -> Void) async -> TFIconAsset? {
         var countries: [String] = []
         if let country, !country.isEmpty { countries.append(country.lowercased()) }
-        if !countries.contains("us") { countries.append("us") }
+        for candidate in ["cn", "us", "hk", "jp", "tw"] where !countries.contains(candidate) {
+            countries.append(candidate)
+        }
         for country in countries {
             guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(appID)&country=\(country)") else { continue }
             var request = URLRequest(url: url)
-            request.timeoutInterval = 6
+            request.timeoutInterval = 10
             guard let (data, http) = try? await TFNet.data(for: request, cookieStorage: nil, acceptCookies: false),
                   http.statusCode == 200,
                   let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
