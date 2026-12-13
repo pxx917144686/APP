@@ -45,8 +45,8 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
     static var stallTimeout: TimeInterval = 45
     private static let stallCheckInterval: TimeInterval = 5
     private static let alignment: Int64 = 4 * 1024
-    private static let resumeWriteInterval: TimeInterval = 0.5
-    private static let resumeWriteBytes: Int64 = 1 * 1024 * 1024
+    private static let resumeWriteInterval: TimeInterval = 0.05
+    private static let resumeWriteBytes: Int64 = 256 * 1024
 
     typealias ProgressHandler = @Sendable (Int64, Int64, Int) -> Void
     typealias FinishHandler = @Sendable (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void
@@ -65,26 +65,19 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         let offset: Int64
         let expectedLength: Int64
         let startedAt: Double
-        var buffer: Data
+        var received: Int64 = 0
         var task: URLSessionDataTask?
 
         init(offset: Int64, expectedLength: Int64) {
             self.offset = offset
             self.expectedLength = expectedLength
             self.startedAt = CFAbsoluteTimeGetCurrent()
-            self.buffer = Data()
-            if expectedLength > 0 && expectedLength <= 16 * 1024 * 1024 {
-                self.buffer.reserveCapacity(Int(expectedLength))
-            }
         }
 
         var range: Range<Int64> {
             offset ..< offset + expectedLength
         }
 
-        var received: Int64 {
-            Int64(buffer.count)
-        }
     }
 
     private struct ResumeStateV2: Codable {
@@ -347,8 +340,8 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             state.stallTimer?.cancel()
             state.stallTimer = nil
             for (offset, part) in state.fetching {
-                if !part.buffer.isEmpty, let file = state.file, file.write(part.buffer, at: offset) {
-                    state.filled.insert(contentsOf: offset ..< offset + Int64(part.buffer.count))
+                if state.rangeSupported, part.received > 0 {
+                    state.filled.insert(contentsOf: offset ..< offset + part.received)
                 }
             }
             let tasks = state.fetching.values.compactMap { $0.task }
@@ -372,8 +365,8 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
 
             var tasks: [URLSessionTask] = []
             for (offset, part) in state.fetching {
-                if !part.buffer.isEmpty, let file = state.file, file.write(part.buffer, at: offset) {
-                    state.filled.insert(contentsOf: offset ..< offset + Int64(part.buffer.count))
+                if state.rangeSupported, part.received > 0 {
+                    state.filled.insert(contentsOf: offset ..< offset + part.received)
                 }
                 if let task = part.task {
                     tasks.append(task)
@@ -419,8 +412,8 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             state.stallTimer?.cancel()
             state.stallTimer = nil
             for (offset, part) in state.fetching {
-                if !part.buffer.isEmpty, let file = state.file, file.write(part.buffer, at: offset) {
-                    state.filled.insert(contentsOf: offset ..< offset + Int64(part.buffer.count))
+                if state.rangeSupported, part.received > 0 {
+                    state.filled.insert(contentsOf: offset ..< offset + part.received)
                 }
             }
             let tasks = state.fetching.values.compactMap { $0.task }
@@ -683,7 +676,12 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             guard let part = state.fetching[offset] else { return }
             let remaining = max(0, part.expectedLength - part.received)
             if remaining > 0 {
-                part.buffer.append(data.prefix(Int(min(Int64(data.count), remaining))))
+                let chunk = data.prefix(Int(min(Int64(data.count), remaining)))
+                if let file = state.file, file.write(chunk, at: offset + part.received) {
+                    part.received += Int64(chunk.count)
+                } else {
+                    ioFailure = true
+                }
             }
             state.lastDataAt = Date()
 
@@ -694,7 +692,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
 
             let now = Date()
             let delta = state.filled.totalLength - state.lastResumeWriteBytes
-            let dueByTime = state.rangeSupported && !state.filled.isEmpty
+            let dueByTime = state.rangeSupported
                 && now.timeIntervalSince(state.lastResumeWriteAt) >= Self.resumeWriteInterval
             if dueByTime || delta >= Self.resumeWriteBytes {
                 state.lastResumeWriteAt = now
@@ -771,22 +769,8 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             }
 
             var wrote = true
-            if !part.buffer.isEmpty {
-                if let file = state.file, file.write(part.buffer, at: part.offset) {
-                    state.filled.insert(contentsOf: part.offset ..< part.offset + Int64(part.buffer.count))
-                } else {
-                    wrote = false
-                    if state.rangeSupported {
-                        let retries = state.retries[offset, default: 0] + 1
-                        state.retries[offset] = retries
-                        if retries > Self.maxSegmentRetries {
-                            fatalError = .fileSystemError("dl_err_file_system".localized)
-                        }
-                        shouldCheck = true
-                    } else {
-                        fatalError = .fileSystemError("dl_err_file_system".localized)
-                    }
-                }
+            if state.rangeSupported, part.received > 0 {
+                state.filled.insert(contentsOf: part.offset ..< part.offset + part.received)
             }
             if state.rangeSupported, fatalError == nil, wrote {
                 state.retries.removeValue(forKey: offset)
@@ -848,7 +832,11 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         let payload: (URL, URL, Int64, [Range<Int64>])? = locked {
             guard let state = states[downloadId], state.rangeSupported, state.totalSize > 0,
                   (!state.userCancelled || force), (!state.finished || force) else { return nil }
-            return (state.tempFileURL, state.url, state.totalSize, state.filled.ranges)
+            var ranges = state.filled.ranges
+            for part in state.fetching.values where part.received > 0 {
+                ranges.append(part.offset ..< part.offset + part.received)
+            }
+            return (state.tempFileURL, state.url, state.totalSize, ranges)
         }
         guard let payload else { return }
         Self.writeResumeState(tempFileURL: payload.0, url: payload.1, totalSize: payload.2, ranges: payload.3)
