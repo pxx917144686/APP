@@ -23,3 +23,28 @@ extension View {
         modifier(RevealOnAppearModifier(delay: delay, offset: offset))
     }
 }
+
+enum InteractionTiming {
+    static let standard: TimeInterval = 0.1
+
+    @MainActor
+    static func perform(
+        after delay: TimeInterval = standard,
+        action: @escaping @MainActor () -> Void
+    ) {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            action()
+        }
+    }
+}
+
+struct PressScaleButtonStyle: ButtonStyle {
+    var scale: CGFloat = 0.95
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? scale : 1)
+            .animation(.spring(response: 0.22, dampingFraction: 0.72), value: configuration.isPressed)
+    }
+}

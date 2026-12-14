@@ -161,7 +161,7 @@ struct AppSearchResultCardView: View {
                         Button(action: onHistory) {
                             Image(systemName: "clock.arrow.circlepath")
                                 .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(themeManager.accentForeground)
+                                .foregroundStyle(themeManager.capsuleForeground)
                                 .frame(width: 34, height: 32)
                                 .liquidGlassActionCapsule()
                         }

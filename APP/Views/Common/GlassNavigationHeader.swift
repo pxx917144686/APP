@@ -102,9 +102,17 @@ private struct GlassTopBackgroundModifier: ViewModifier {
                     themeManager.surfacePrimary
                         .frame(width: proxy.size.width, height: proxy.size.height + 64)
                         .offset(y: -64)
+                } else if !themeManager.liquidGlassEnabled {
+                    Color.clear
+                        .frame(width: proxy.size.width, height: proxy.size.height + 64)
+                        .offset(y: -64)
                 } else {
                     ZStack {
-                        GlassTopBlurViewRepresentable()
+                        GlassTopBlurViewRepresentable(style: themeManager.glassBlurStyle)
+
+                        if let tint = themeManager.presetCardTint {
+                            tint
+                        }
 
                         LinearGradient(
                             colors: [
@@ -126,22 +134,28 @@ private struct GlassTopBackgroundModifier: ViewModifier {
 }
 
 private struct GlassTopBlurViewRepresentable: UIViewRepresentable {
+    let style: UIBlurEffect.Style
+
     func makeUIView(context: Context) -> GlassTopBlurUIView {
-        GlassTopBlurUIView()
+        GlassTopBlurUIView(style: style)
     }
 
     func updateUIView(_ uiView: GlassTopBlurUIView, context: Context) {
+        uiView.updateBlurStyle(style)
     }
 }
 
 private final class GlassTopBlurUIView: UIView {
     private var backdropLayer: CALayer?
     private var maskSourceLayer: CALayer?
-    private let effectView = UIVisualEffectView(effect: UIBlurEffect(style: .systemThinMaterial))
+    private let effectView: UIVisualEffectView
     private let gradientMask = CAGradientLayer()
+    private var currentBlurStyle: UIBlurEffect.Style
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(style: UIBlurEffect.Style) {
+        currentBlurStyle = style
+        effectView = UIVisualEffectView(effect: UIBlurEffect(style: style))
+        super.init(frame: .zero)
 
         isUserInteractionEnabled = false
         backgroundColor = .clear
@@ -166,6 +180,12 @@ private final class GlassTopBlurUIView: UIView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    func updateBlurStyle(_ style: UIBlurEffect.Style) {
+        guard currentBlurStyle != style else { return }
+        currentBlurStyle = style
+        effectView.effect = UIBlurEffect(style: style)
     }
 
     override func layoutSubviews() {

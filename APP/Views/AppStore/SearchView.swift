@@ -512,13 +512,22 @@ struct SearchView: SwiftUI.View {
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .background {
-                Color.clear
-                    .liquidGlassSurface(
-                        cornerRadius: AppCorner.r(16),
-                        live: true,
-                        interactive: false,
-                        showsRim: !themeManager.isDarkMode
-                    )
+                if themeManager.liquidGlassEnabled {
+                    Color.clear
+                        .liquidGlassSurface(
+                            cornerRadius: AppCorner.r(16),
+                            live: true,
+                            interactive: false,
+                            showsRim: !themeManager.isDarkMode
+                        )
+                } else {
+                    RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                        .fill(themeManager.surfacePrimary.opacity(0.32))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                                .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.6)
+                        )
+                }
             }
             .overlay(
                 RoundedRectangle(cornerRadius: AppCorner.r(16))

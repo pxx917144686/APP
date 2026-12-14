@@ -245,7 +245,7 @@ private struct QuoteCurveChart: View {
     @State private var isRevealing = false
     @State private var didReveal = false
 
-    private let chartHeight: CGFloat = 112
+    private let chartHeight: CGFloat = 128
     private let leftInset: CGFloat = 32
     private let rightInset: CGFloat = 5
     private let topInset: CGFloat = 7
@@ -295,7 +295,7 @@ private struct QuoteCurveChart: View {
                     )
 
                     TimelineView(
-                        .animation(minimumInterval: 1.0 / 30.0, paused: !isRevealing)
+                        .animation(minimumInterval: 1.0 / 60.0, paused: !isRevealing)
                     ) { timeline in
                         let reveal = revealValue(at: timeline.date)
 
@@ -418,11 +418,11 @@ private struct QuoteCurveChart: View {
         if average < minSpeed { minSpeed = average }
         if peak < minSpeed { minSpeed = peak }
         let span = max(maxSpeed - minSpeed, maxSpeed * 0.25, 1)
-        let step = Self.niceStep(span / 3)
+        let step = Self.niceStep(span / 4)
         let lower = floor(max(0, minSpeed - span * 0.12) / step) * step
         var upper = ceil((maxSpeed + span * 0.12) / step) * step
-        if upper <= lower { upper = lower + step * 3 }
-        while (upper - lower) / step < 3 { upper += step }
+        if upper <= lower { upper = lower + step * 4 }
+        while (upper - lower) / step < 4 { upper += step }
         return QuoteAxisRange(lower: lower, upper: upper, step: step)
     }
 
@@ -439,7 +439,7 @@ private struct QuoteCurveChart: View {
     private func makePoints(plot: CGRect, range: QuoteAxisRange) -> [CGPoint] {
         guard samples.count >= 2 else { return [] }
 
-        let limit = 480
+        let limit = 900
         let stride = max(1, Int(ceil(Double(samples.count) / Double(limit))))
         var picked: [DownloadRuntime.SpeedSample] = []
         var index = 0

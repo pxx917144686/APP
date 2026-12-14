@@ -5,9 +5,9 @@ import Foundation
 private enum SettingsSection: Int, CaseIterable, Identifiable {
     case account
     case appearance
-    case colorSlots
     case general
     case tabBar
+    case tabOrder
     case sound
     case island
     case download
@@ -16,14 +16,7 @@ private enum SettingsSection: Int, CaseIterable, Identifiable {
 
     var id: Int { rawValue }
 
-    var showsTitle: Bool {
-        switch self {
-        case .colorSlots: return false
-        default: return true
-        }
-    }
-
-    var topSpacing: CGFloat { showsTitle ? 22 : 10 }
+    var topSpacing: CGFloat { 22 }
 }
 
 struct SettingsView: View {
@@ -42,9 +35,10 @@ struct SettingsView: View {
     @State private var showAccountSheet = false
     @State private var showUpdateSheet = false
     @State private var showSystemFontPicker = false
+    @State private var showPresetSheet = false
     @State private var cachedIcons: [AltIcon] = []
     @State private var scrollTracker = ScrollVelocityTracker()
-    @Namespace private var themeSelectionNS
+    @Namespace private var soundModeNS
 
     private var allIcons: [AltIcon] {
         cachedIcons.isEmpty ? Self.builtinIcons : cachedIcons
@@ -55,6 +49,7 @@ struct SettingsView: View {
     @AppStorage(SoundEffects.enabledKey) private var soundEffects = true
     @AppStorage(SoundEffects.volumeKey) private var soundVolume = 1.0
     @AppStorage(SoundEffects.modeKey) private var soundModeRaw = SoundMode.standard.rawValue
+    @AppStorage(SoundEffects.tabSwitchKey) private var tabSwitchSound = true
     @ObservedObject private var islandSettings = IslandSettings.shared
     @AppStorage(DownloadConnectionSettings.key) private var downloadConnections = DownloadConnectionSettings.fallback
     @State private var showDeviceIdentitySheet = false
@@ -138,6 +133,10 @@ struct SettingsView: View {
                 Button("ok".localized, role: .cancel) { }
             } message: {
                 Text(iconErrorMessage)
+            }
+            .sheet(isPresented: $showPresetSheet) {
+                ThemePresetSheet()
+                    .environmentObject(themeManager)
             }
 
         }
@@ -493,6 +492,17 @@ extension SettingsView {
         .buttonStyle(SettingsRowPressStyle(cornerRadius: 18))
     }
 
+    private var currentSoundMode: SoundMode {
+        SoundMode(rawValue: soundModeRaw) ?? .standard
+    }
+
+    private var soundVolumeSymbol: String {
+        if soundVolume <= 0.001 { return "speaker.slash.fill" }
+        if soundVolume < 0.34 { return "speaker.wave.1.fill" }
+        if soundVolume < 0.67 { return "speaker.wave.2.fill" }
+        return "speaker.wave.3.fill"
+    }
+
     private var soundCard: some View {
         card {
             VStack(alignment: .leading, spacing: 12) {
@@ -515,11 +525,15 @@ extension SettingsView {
 
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 10) {
-                        Image(systemName: "speaker.fill")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(themeManager.textSecondary)
+                        Image(systemName: soundVolumeSymbol)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(themeManager.accentColor)
+                            .frame(width: 18)
+                            .contentTransition(.symbolEffect(.replace))
 
-                        Slider(value: $soundVolume, in: 0...1)
+                        Slider(value: $soundVolume, in: 0...1, onEditingChanged: { editing in
+                            if !editing { SoundEffects.play(.tap) }
+                        })
                             .tint(themeManager.accentColor)
                             .onChange(of: soundVolume) { _, newValue in
                                 SoundEffects.setVolume(newValue)
@@ -531,15 +545,50 @@ extension SettingsView {
                             .frame(width: 38, alignment: .trailing)
                     }
 
-                    Text("sound_mode".localized)
-                        .font(.app(size: 12, weight: .medium))
-                        .foregroundStyle(themeManager.textSecondary)
-                        .padding(.top, 2)
+                    HStack {
+                        Text("sound_mode".localized)
+                            .font(.app(size: 12, weight: .medium))
+                            .foregroundStyle(themeManager.textSecondary)
+
+                        Spacer()
+
+                        Text(currentSoundMode.titleKey.localized)
+                            .font(.app(size: 11, weight: .semibold))
+                            .foregroundStyle(themeManager.accentForeground)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(themeManager.accentColor.opacity(0.16)))
+                    }
 
                     HStack(spacing: 8) {
                         ForEach(SoundMode.allCases) { mode in
                             modeChip(mode)
                         }
+                    }
+
+                    Text(currentSoundMode.subtitleKey.localized)
+                        .font(.app(size: 11))
+                        .foregroundStyle(themeManager.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .animation(.easeInOut(duration: 0.2), value: soundModeRaw)
+
+                    rowDivider(inset: 16)
+
+                    HStack(spacing: 12) {
+                        Image(systemName: "arrow.left.arrow.right")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(themeManager.accentColor)
+                            .frame(width: 18)
+
+                        Text("sound_tab_switch".localized)
+                            .font(.app(size: 14))
+                            .foregroundStyle(themeManager.textPrimary)
+
+                        Spacer()
+
+                        Toggle("", isOn: $tabSwitchSound)
+                            .labelsHidden()
+                            .toggleStyle(SoundingToggleStyle())
                     }
                 }
                 .disabled(!soundEffects)
@@ -552,12 +601,16 @@ extension SettingsView {
     }
 
     private func modeChip(_ mode: SoundMode) -> some View {
-        let isSelected = (SoundMode(rawValue: soundModeRaw) ?? .standard) == mode
+        let isSelected = currentSoundMode == mode
 
         return Button {
-            soundModeRaw = mode.rawValue
             SoundEffects.setMode(mode)
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            SoundEffects.play(.tap)
+            InteractionTiming.perform {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.76)) {
+                    soundModeRaw = mode.rawValue
+                }
+            }
         } label: {
             HStack(spacing: 4) {
                 Text(mode.titleKey.localized)
@@ -568,6 +621,7 @@ extension SettingsView {
                 if isSelected {
                     Image(systemName: "checkmark")
                         .font(.system(size: 8, weight: .bold))
+                        .symbolEffect(.bounce, value: isSelected)
                 }
             }
             .foregroundStyle(isSelected ? themeManager.onAccent : themeManager.textPrimary)
@@ -575,7 +629,16 @@ extension SettingsView {
             .padding(.vertical, 8)
             .background {
                 if isSelected {
-                    Capsule().fill(themeManager.accentColor)
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [themeManager.accentColor, themeManager.accentColor.opacity(0.75)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .matchedGeometryEffect(id: "soundMode.selected", in: soundModeNS)
+                        .shadow(color: themeManager.accentColor.opacity(0.4), radius: 6, y: 2)
                 } else {
                     Capsule().fill(Color.clear)
                         .cachedGlassHighlight(cornerRadius: 18)
@@ -586,9 +649,56 @@ extension SettingsView {
                 Capsule()
                     .strokeBorder(themeManager.hairline(0.08), lineWidth: 0.6)
             }
+            .scaleEffect(isSelected ? 1 : 0.97)
+            .animation(.spring(response: 0.32, dampingFraction: 0.74), value: isSelected)
             .contentShape(Capsule())
         }
         .buttonStyle(SettingsRowPressStyle(cornerRadius: 16))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var soundPreviewCard: some View {
+        card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    SettingsIconBadge(systemName: "waveform", tint: themeManager.accentColor)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("sound_preview_title".localized)
+                            .font(.app(size: 16))
+                            .foregroundStyle(themeManager.textPrimary)
+                        Text("sound_preview_hint".localized)
+                            .font(.app(size: 11))
+                            .foregroundStyle(themeManager.textSecondary)
+                            .lineLimit(2)
+                    }
+
+                    Spacer(minLength: 0)
+
+                    Text(currentSoundMode.titleKey.localized)
+                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(themeManager.accentForeground)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(themeManager.accentColor.opacity(0.14)))
+                }
+
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4),
+                    spacing: 8
+                ) {
+                    ForEach(SoundSample.allCases) { sample in
+                        SoundPreviewButton(sample: sample)
+                            .environmentObject(themeManager)
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 13)
+            .disabled(!soundEffects)
+            .opacity(soundEffects ? 1 : 0.45)
+            .animation(.easeInOut(duration: 0.2), value: soundEffects)
+        }
     }
 
     private var connectionsRow: some View {
@@ -701,7 +811,7 @@ extension SettingsView {
         .padding(.vertical, 10)
     }
 
-    private var appearanceCoreCard: some View {
+    private var appearanceThemeCard: some View {
         card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
@@ -727,16 +837,279 @@ extension SettingsView {
             }
             .padding(.horizontal, 16)
             .padding(.top, 14)
-            .padding(.bottom, 14)
+            .padding(.bottom, 10)
 
             rowDivider(inset: 16)
 
+            themePresetRow
+        }
+    }
+
+    private var appearanceEffectsCard: some View {
+        card {
             cornerSection
+
+            rowDivider(inset: 16)
+
+            glassModeSection
 
             rowDivider(inset: 16)
 
             hdrColorRow
         }
+    }
+
+    private var themePresetRow: some View {
+        Button {
+            showPresetSheet = true
+        } label: {
+            HStack(spacing: 12) {
+                presetHeroSwatch
+                    .frame(width: 62, height: 46)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.28), lineWidth: 1)
+                    )
+                    .shadow(color: themeManager.accentColor.opacity(0.35), radius: 8, x: 0, y: 3)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text("theme_preset".localized)
+                            .font(.app(size: 16, weight: .bold))
+                            .foregroundStyle(themeManager.textPrimary)
+
+                        Text("NEW")
+                            .font(.system(size: 8, weight: .black, design: .rounded))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(Color.orange))
+                    }
+
+                    Text(presetSummaryText)
+                        .font(.app(size: 11))
+                        .foregroundStyle(themeManager.textSecondary)
+                        .lineLimit(1)
+                }
+
+                Spacer(minLength: 6)
+
+                Text("theme_preset_browse".localized)
+                    .font(.app(size: 12, weight: .bold))
+                    .foregroundStyle(themeManager.onAccent)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(Capsule().fill(themeManager.accentColor))
+                    .shadow(color: themeManager.accentColor.opacity(0.35), radius: 8, x: 0, y: 3)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(themeManager.textTertiary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(presetRowWash)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [themeManager.accentColor.opacity(0.55), themeManager.accentColor.opacity(0.12)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 1.5
+                            )
+                    )
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var presetSummaryText: String {
+        guard let preset = themeManager.activePreset else {
+            return "theme_preset_hint".localized
+        }
+        return preset.subtitle.isEmpty ? preset.displayName : "\(preset.displayName) · \(preset.subtitle)"
+    }
+
+    private var presetRowWash: LinearGradient {
+        if let backdrop = themeManager.activePreset?.backdrop(isDark: themeManager.isDarkMode) {
+            return LinearGradient(
+                colors: [
+                    Color(hex: backdrop.top).opacity(0.32),
+                    Color(hex: backdrop.mid).opacity(0.22),
+                    Color(hex: backdrop.bottom).opacity(0.14)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        }
+        return LinearGradient(
+            colors: [themeManager.accentColor.opacity(0.15), themeManager.accentColor.opacity(0.04)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
+    @ViewBuilder
+    private var presetHeroSwatch: some View {
+        if let preset = themeManager.activePreset {
+            presetHeroSwatch(preset)
+        } else {
+            ZStack {
+                LinearGradient(
+                    colors: [themeManager.backgroundPrimary, themeManager.surfacePrimary, themeManager.fillPrimary],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(themeManager.surfacePrimary.opacity(0.55))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 7)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func presetHeroSwatch(_ preset: ColorPreset) -> some View {
+        let palette = preset.palette(isDark: themeManager.isDarkMode)
+        if let backdrop = preset.backdrop(isDark: themeManager.isDarkMode) {
+            ZStack {
+                LinearGradient(
+                    colors: [Color(hex: backdrop.top), Color(hex: backdrop.mid), Color(hex: backdrop.bottom)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+
+                if let blob = backdrop.blobs.first {
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [Color(hex: blob.color).opacity(blob.opacity), Color(hex: blob.color).opacity(0)],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: 30
+                            )
+                        )
+                        .frame(width: 60, height: 60)
+                        .offset(x: 9, y: -10)
+                }
+
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(Color(hex: palette.surface).opacity(0.62))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.62), lineWidth: 0.7)
+                    )
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 8)
+            }
+        } else {
+            HStack(spacing: 0) {
+                Color(hex: palette.background)
+                Color(hex: palette.surface)
+                Color(hex: palette.fill)
+                Color(hex: palette.accent)
+            }
+        }
+    }
+
+    private var glassModeSection: some View {
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Text("glass_mode".localized)
+                    .font(.app(size: 15))
+                    .foregroundStyle(themeManager.textPrimary)
+
+                Spacer()
+
+                Text("\(Int((themeManager.glassIntensity * 100).rounded()))%")
+                    .font(.app(size: 13, weight: .semibold))
+                    .foregroundStyle(themeManager.textSecondary)
+                    .monospacedDigit()
+            }
+
+            glassAppearanceBar
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+    }
+
+    private var glassAppearanceBar: some View {
+        HStack(spacing: 6) {
+            ForEach(GlassAppearance.allCases) { appearance in
+                glassAppearanceButton(appearance)
+            }
+        }
+        .animation(.spring(response: 0.42, dampingFraction: 0.78), value: themeManager.glassAppearance)
+    }
+
+    private func glassAppearanceButton(_ appearance: GlassAppearance) -> some View {
+        let selected = themeManager.glassAppearance == appearance
+        return Button {
+            guard !selected else { return }
+            SoundEffects.play(.tap)
+            InteractionTiming.perform {
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.78)) {
+                    themeManager.applyGlassAppearance(appearance)
+                }
+            }
+        } label: {
+            HStack(spacing: 3) {
+                if !appearance.symbol.isEmpty {
+                    Image(systemName: appearance.symbol)
+                        .font(.system(size: 9, weight: .semibold))
+                        .symbolEffect(.bounce, value: selected)
+                }
+                Text(appearance.titleKey.localized)
+                    .font(.app(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+            }
+            .foregroundStyle(selected ? themeManager.onAccent : themeManager.textSecondary)
+            .frame(maxWidth: .infinity)
+            .frame(height: 38)
+            .background {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(
+                        selected
+                            ? AnyShapeStyle(
+                                LinearGradient(
+                                    colors: [
+                                        themeManager.accentColor,
+                                        themeManager.accentColor.opacity(0.72)
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            : AnyShapeStyle(themeManager.surfacePrimary.opacity(themeManager.isDarkMode ? 0.42 : 0.56))
+                    )
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(
+                        selected ? themeManager.accentColor.opacity(0.55) : themeManager.borderSecondary.opacity(0.5),
+                        lineWidth: selected ? 0.9 : 0.6
+                    )
+            }
+            .shadow(
+                color: selected ? themeManager.accentColor.opacity(0.42) : .clear,
+                radius: selected ? 8 : 0,
+                x: 0,
+                y: selected ? 3 : 0
+            )
+            .animation(.easeInOut(duration: 0.18), value: selected)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScaleButtonStyle(scale: 0.94))
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 
     private var hdrHintKey: String {
@@ -795,17 +1168,18 @@ extension SettingsView {
     }
 
     private var themeSegmentedControl: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 8) {
             ForEach(AppTheme.allCases, id: \.self) { theme in
                 let isSelected = themeManager.selectedTheme == theme
 
                 Button {
                     guard !isSelected else { return }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
-                        themeManager.selectedTheme = theme
-                    }
                     SoundEffects.play(.sparkle)
+                    InteractionTiming.perform {
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                            themeManager.selectedTheme = theme
+                        }
+                    }
                 } label: {
                     HStack(spacing: 5) {
                         Image(systemName: themeSymbol(theme))
@@ -817,36 +1191,44 @@ extension SettingsView {
                     }
                     .foregroundStyle(isSelected ? themeManager.onAccent : themeManager.textSecondary)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 34)
+                    .frame(height: 40)
                     .background {
-                        if isSelected {
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [
-                                            themeManager.accentColor.opacity(0.86).hdrAccent,
-                                            themeManager.accentColor.hdrAccent
-                                        ],
-                                        startPoint: .top,
-                                        endPoint: .bottom
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(
+                                isSelected
+                                    ? AnyShapeStyle(
+                                        LinearGradient(
+                                            colors: [
+                                                themeManager.accentColor.opacity(0.86).hdrAccent,
+                                                themeManager.accentColor.hdrAccent
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
                                     )
-                                )
-                                .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.32), radius: 5, x: 0, y: 2)
-                                .matchedGeometryEffect(id: "theme-selection", in: themeSelectionNS)
-                        }
+                                    : AnyShapeStyle(themeManager.surfacePrimary.opacity(themeManager.isDarkMode ? 0.42 : 0.56))
+                            )
                     }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(
+                                isSelected ? themeManager.accentColor.opacity(0.55) : themeManager.borderSecondary.opacity(0.5),
+                                lineWidth: isSelected ? 0.9 : 0.6
+                            )
+                    }
+                    .shadow(
+                        color: isSelected ? themeManager.accentColor.hdrGlow.opacity(0.32) : .clear,
+                        radius: isSelected ? 8 : 0,
+                        x: 0,
+                        y: isSelected ? 3 : 0
+                    )
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle(scale: 0.95))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(3)
-        .background {
-            Color.clear
-                .liquidGlassSurface(cornerRadius: 13, live: true, interactive: false, showsRim: false)
-        }
     }
-
     private func themeSymbol(_ theme: AppTheme) -> String {
         switch theme {
         case .light: return "sun.max.fill"
@@ -1019,11 +1401,11 @@ extension SettingsView {
 
     private func tabBarStyleItem(style: TabBarStyle) -> some View {
         Button(action: {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                tabBarStyleManager.currentStyle = style
+            InteractionTiming.perform {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.74)) {
+                    tabBarStyleManager.currentStyle = style
+                }
             }
-            let impactFeedback = UIImpactFeedbackGenerator(style: .light)
-            impactFeedback.impactOccurred()
         }) {
             HStack(alignment: .center, spacing: 16) {
                 tabBarStylePreview(style: style)
@@ -1160,8 +1542,6 @@ extension SettingsView {
                         tabBarStyleManager.resetFloatingConfig()
                     }
                     SoundEffects.play(.tap)
-                    let impactFeedback = UIImpactFeedbackGenerator(style: .light)
-                    impactFeedback.impactOccurred()
                 }) {
                     Text("reset".localized)
                         .font(.app(size: 14, weight: .medium))
@@ -1253,28 +1633,6 @@ extension SettingsView {
         }
     }
 
-    private var tabOrderRow: some View {
-        NavigationLink(destination: TabOrderSettingsView().environmentObject(themeManager)) {
-            HStack(spacing: 12) {
-                SettingsIconBadge(systemName: "square.grid.2x2.fill", tint: themeManager.accentForeground)
-
-                Text("tab_order_title".localized)
-                    .font(.app(size: 16))
-                    .foregroundStyle(themeManager.textPrimary)
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(themeManager.textTertiary)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(SettingsRowPressStyle(sound: .tick))
-    }
-
     private var sourceBrowserRow: some View {
         NavigationLink(destination: SourceBrowserView()) {
             HStack(spacing: 12) {
@@ -1355,7 +1713,6 @@ extension SettingsView {
                     pendingIconID = nil
                     if success {
                         currentIcon = AppIconManager.shared.currentAlternateIconName
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
                     } else {
                         iconErrorMessage = error?.localizedDescription ?? "icon_set_failed_desc".localized
                         showingIconError = true
@@ -1453,6 +1810,48 @@ struct SettingsSoftBadge: View {
     }
 }
 
+private struct SoundPreviewButton: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+    let sample: SoundSample
+    @State private var pulse = false
+
+    var body: some View {
+        Button {
+            pulse.toggle()
+            SoundEffects.play(sample.sound)
+        } label: {
+            VStack(spacing: 6) {
+                Image(systemName: sample.symbol)
+                    .font(.system(size: 16, weight: .semibold))
+                    .symbolEffect(.bounce, value: pulse)
+                    .foregroundStyle(themeManager.accentForeground)
+                    .frame(width: 32, height: 32)
+                    .background(
+                        Circle().fill(themeManager.accentColor.opacity(0.16))
+                    )
+
+                Text(sample.titleKey.localized)
+                    .font(.app(size: 10, weight: .medium))
+                    .foregroundStyle(themeManager.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(
+                themeManager.surfacePrimary.opacity(themeManager.isDarkMode ? 0.32 : 0.46),
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(themeManager.borderSecondary.opacity(0.45), lineWidth: 0.6)
+            }
+        }
+        .buttonStyle(SettingsRowPressStyle(cornerRadius: 14, scales: true))
+        .accessibilityLabel(sample.titleKey.localized)
+    }
+}
+
 struct SettingsRowPressStyle: ButtonStyle {
     var cornerRadius: CGFloat = 16
     var highlight: Color = Color.primary.opacity(0.05)
@@ -1467,10 +1866,11 @@ struct SettingsRowPressStyle: ButtonStyle {
                     .padding(.horizontal, scales ? 0 : 4)
                     .padding(.vertical, scales ? 0 : 2)
             }
-            .scaleEffect(scales && configuration.isPressed ? 0.988 : 1)
-            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
+            .scaleEffect(scales && configuration.isPressed ? 0.97 : 1)
+            .animation(.spring(response: 0.24, dampingFraction: 0.72), value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed, let sound {
+                guard pressed else { return }
+                if let sound {
                     SoundEffects.play(sound)
                 }
             }
@@ -1487,18 +1887,18 @@ extension SettingsView {
             }
         case .appearance:
             settingsSection("appearance") {
-                appearanceCoreCard
+                VStack(spacing: 10) {
+                    appearanceThemeCard
+                    colorSlotCard
+                    appearanceEffectsCard
+                }
             }
-        case .colorSlots:
-            colorSlotCard
         case .general:
             settingsSection("general") {
                 card {
                     fontInlineSection
                     rowDivider(inset: 16)
                     languageRow
-                    rowDivider(inset: 58)
-                    tabOrderRow
                 }
             }
         case .tabBar:
@@ -1515,9 +1915,19 @@ extension SettingsView {
                     }
                 }
             }
+        case .tabOrder:
+            settingsSection("tab_order_title") {
+                card {
+                    TabOrderInlineView()
+                        .environmentObject(themeManager)
+                }
+            }
         case .sound:
             settingsSection("section_sound") {
-                soundCard
+                VStack(spacing: 10) {
+                    soundCard
+                    soundPreviewCard
+                }
             }
         case .island:
             settingsSection("live_island") {
@@ -1674,6 +2084,155 @@ extension View {
                 )
                 .frame(width: width)
             }
+        }
+    }
+}
+
+struct ThemePresetSheet: View {
+    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(\.dismiss) private var dismiss
+
+    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    ForEach(ColorPreset.Group.allCases, id: \.self) { group in
+                        let presets = ColorPreset.all.filter { $0.group == group }
+                        if !presets.isEmpty {
+                            VStack(alignment: .leading, spacing: 10) {
+                                let title = groupTitle(group)
+                                if !title.isEmpty {
+                                    Text(title)
+                                        .font(.app(size: 14, weight: .semibold))
+                                        .foregroundStyle(themeManager.textSecondary)
+                                }
+
+                                LazyVGrid(columns: columns, spacing: 12) {
+                                    ForEach(presets) { preset in
+                                        presetCard(preset)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(16)
+            }
+            .background {
+                LiquidGlassBackdrop()
+                    .ignoresSafeArea()
+            }
+            .navigationTitle("theme_preset".localized)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("done".localized) { dismiss() }
+                        .foregroundStyle(themeManager.accentColor)
+                }
+            }
+        }
+    }
+
+    private func groupTitle(_ group: ColorPreset.Group) -> String {
+        switch group {
+        case .glass: return ""
+        case .classic: return "theme_group_classic".localized
+        case .colorful: return "theme_group_colorful".localized
+        }
+    }
+
+    private func presetCard(_ preset: ColorPreset) -> some View {
+        let selected = themeManager.activePresetID == preset.id
+        let palette = preset.palette(isDark: themeManager.isDarkMode)
+
+        return Button {
+            SoundEffects.play(.tap)
+            InteractionTiming.perform {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                    themeManager.applyPreset(preset)
+                }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                presetSwatch(preset, palette: palette)
+
+                Text(preset.displayName)
+                    .font(.app(size: 13, weight: .semibold))
+                    .foregroundStyle(themeManager.textPrimary)
+                    .lineLimit(1)
+
+                Text(preset.subtitle)
+                    .font(.app(size: 10))
+                    .foregroundStyle(themeManager.textSecondary)
+                    .lineLimit(1)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(themeManager.surfacePrimary)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(selected ? themeManager.accentColor : Color.clear, lineWidth: 2)
+            )
+        }
+        .buttonStyle(PressScaleButtonStyle(scale: 0.96))
+    }
+
+    @ViewBuilder
+    private func presetSwatch(_ preset: ColorPreset, palette: ColorPreset.Palette) -> some View {
+        if let backdrop = preset.backdrop(isDark: themeManager.isDarkMode) {
+            ZStack {
+                LinearGradient(
+                    colors: [Color(hex: backdrop.top), Color(hex: backdrop.mid), Color(hex: backdrop.bottom)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+
+                GeometryReader { proxy in
+                    ForEach(Array(backdrop.blobs.prefix(2).enumerated()), id: \.offset) { _, blob in
+                        let diameter = proxy.size.width * blob.width * 2
+                        Circle()
+                            .fill(
+                                RadialGradient(
+                                    colors: [Color(hex: blob.color).opacity(blob.opacity), Color(hex: blob.color).opacity(0)],
+                                    center: .center,
+                                    startRadius: 0,
+                                    endRadius: diameter / 2
+                                )
+                            )
+                            .frame(width: diameter, height: diameter)
+                            .position(x: proxy.size.width * blob.x, y: proxy.size.height * blob.y)
+                    }
+                }
+
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Color(hex: palette.surface).opacity(themeManager.isDarkMode ? 0.22 : 0.55))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .strokeBorder(Color.white.opacity(themeManager.isDarkMode ? 0.30 : 0.70), lineWidth: 0.8)
+                    )
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+            }
+            .frame(height: 44)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(Color(hex: backdrop.border).opacity(0.65), lineWidth: 0.6)
+            )
+        } else {
+            HStack(spacing: 0) {
+                Rectangle().fill(Color(hex: palette.background))
+                Rectangle().fill(Color(hex: palette.surface))
+                Rectangle().fill(Color(hex: palette.fill))
+                Rectangle().fill(Color(hex: palette.accent))
+            }
+            .frame(height: 28)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
     }
 }

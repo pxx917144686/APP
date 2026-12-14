@@ -86,6 +86,7 @@ struct LiquidGlassBadge: View {
     let text: String
     var tint: Color = .blue
     var width: CGFloat = 64
+    @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var flowing = false
     private var unit: String { " \(text)  ▪" }
@@ -93,7 +94,13 @@ struct LiquidGlassBadge: View {
         ZStack {
             Capsule()
                 .fill(tint.opacity(0.82))
-                .background(Capsule().fill(.ultraThinMaterial))
+                .background {
+                    if themeManager.liquidGlassEnabled {
+                        Capsule().fill(themeManager.glassMaterial)
+                    } else {
+                        Capsule().fill(themeManager.surfacePrimary)
+                    }
+                }
                 .overlay(Capsule().strokeBorder(Color.white.opacity(0.35), lineWidth: 0.8))
             HStack(spacing: 0) {
                 Text(unit + unit + unit)
@@ -223,7 +230,6 @@ struct LiquidGlassSlideToConfirm: View {
             }
     }
     private func confirm() {
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
             celebrating = true
             dragX = 0
@@ -263,7 +269,6 @@ struct LiquidGlassActionButton: View {
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.72)) {
                     phase = .done
                 }
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
                     withAnimation(.easeInOut(duration: 0.3)) {
                         phase = .idle
@@ -346,7 +351,11 @@ struct LiquidGlassToggle: View {
                 .overlay(Capsule().strokeBorder(Color.white.opacity(isOn ? 0.25 : 0.18), lineWidth: 0.8))
                 .background {
                     if !isOn {
-                        Capsule().fill(.ultraThinMaterial)
+                        Capsule().fill(
+                            themeManager.liquidGlassEnabled
+                                ? AnyShapeStyle(themeManager.glassMaterial)
+                                : AnyShapeStyle(themeManager.surfacePrimary)
+                        )
                     }
                 }
             Circle()

@@ -205,7 +205,6 @@ final class OwnedAppCell: UICollectionViewCell {
     }
 
     @objc private func handleAction() {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         action?()
     }
 }

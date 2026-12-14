@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Nuke
 
 @MainActor
@@ -56,6 +57,46 @@ enum AppPrewarmer {
         }
         BrowserState.shared.prewarmWebView()
         warmKBSync()
+        warmPurchasedIcons()
+        prewarmVisualCaches()
+    }
+
+    private static func prewarmVisualCaches() {
+        let accent = UIColor(ThemeManager.shared.accentColor)
+        let lightBase = UIColor(AppPalette.lightBackground)
+        let darkBase = UIColor(AppPalette.darkBackground)
+        let darkCard = UIColor(AppPalette.darkCard)
+        let lightCard = UIColor(AppPalette.lightCard)
+        let shadeDark = UIColor.black
+        let shadeLight = UIColor(Color(hex: "#24404F"))
+        Task.detached(priority: .utility) {
+            for dark in [false, true] {
+                let base = dark ? darkBase : lightBase
+                _ = BackdropImageCache.shared.image(
+                    base: base, accent: accent, dark: dark, style: nil, backdrop: nil
+                )
+                let card = dark ? darkCard : lightCard
+                let shade = dark ? shadeDark : shadeLight
+                let top = card.withAlphaComponent(dark ? 0.40 : 0.52)
+                let bottom = card.withAlphaComponent(dark ? 0.26 : 0.36)
+                _ = GlossBackgroundCache.shared.image(top: top, bottom: bottom, shade: shade, dark: dark)
+            }
+        }
+    }
+
+    private static func warmPurchasedIcons() {
+        guard let account = AppStore.this.selectedAccount else { return }
+        let key = account.dsPersonId
+        Task.detached(priority: .utility) {
+            guard let list = PurchasedListCache.shared.list(for: key), !list.isEmpty else { return }
+            let urls = list.prefix(24).compactMap(\.iconURL)
+            guard !urls.isEmpty else { return }
+            IconImageStore.shared.prefetch(
+                urls,
+                pointSize: OwnedAppCell.iconPointSize,
+                cornerRadius: OwnedAppCell.iconCornerRadius
+            )
+        }
     }
 
     private static func warmKBSync() {

@@ -7,7 +7,7 @@ struct AppStoreButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.app(size: 13, weight: .semibold))
-            .foregroundColor(themeManager.accentForeground)
+            .foregroundColor(themeManager.capsuleForeground)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
             .frame(width: width, height: 32)
@@ -24,13 +24,13 @@ struct AppStoreProgressButtonStyle: View {
     var body: some View {
         HStack(spacing: 5) {
             ProgressView()
-                .progressViewStyle(CircularProgressViewStyle(tint: themeManager.accentForeground))
+                .progressViewStyle(CircularProgressViewStyle(tint: themeManager.capsuleForeground))
                 .scaleEffect(0.6)
                 .frame(width: 13, height: 13)
 
             Text("purchasing".localized)
                 .font(.app(size: 12, weight: .semibold))
-                .foregroundColor(themeManager.accentForeground)
+                .foregroundColor(themeManager.capsuleForeground)
                 .lineLimit(1)
         }
         .frame(width: width, height: 32)

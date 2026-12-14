@@ -1306,7 +1306,7 @@ class DownloadRuntime: ObservableObject {
             emaSpeed = max(0, speed)
         }
 
-        let shouldSample = activeSeconds - lastSampleElapsed >= 0.25 || speedSamples.isEmpty
+        let shouldSample = activeSeconds - lastSampleElapsed >= 0.1 || speedSamples.isEmpty
         if shouldSample {
             speedSamples.append(SpeedSample(
                 time: Date().timeIntervalSince1970,
@@ -1315,7 +1315,7 @@ class DownloadRuntime: ObservableObject {
                 elapsed: activeSeconds
             ))
             lastSampleElapsed = activeSeconds
-            let overflow = speedSamples.count - 4000
+            let overflow = speedSamples.count - 12000
             if overflow > 0 {
                 speedSamples.removeFirst(overflow)
             }
@@ -1389,7 +1389,7 @@ class DownloadRuntime: ObservableObject {
     private func persistCurve(force: Bool = false) {
         guard let curveIdentifier, !speedSamples.isEmpty else { return }
         samplesSincePersist += 1
-        guard force || samplesSincePersist >= 40 else { return }
+        guard force || samplesSincePersist >= 100 else { return }
         samplesSincePersist = 0
         let snapshot = speedSamples
         Task.detached(priority: .utility) {

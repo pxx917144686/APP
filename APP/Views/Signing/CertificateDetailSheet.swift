@@ -572,7 +572,7 @@ struct CertificateDetailSheet: View {
                             Text("sign_entitlements_open".localized)
                                 .font(.app(size: 11, weight: .semibold))
                         }
-                        .foregroundStyle(themeManager.accentForeground)
+                        .foregroundStyle(themeManager.capsuleForeground)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 7)
                         .liquidGlassActionCapsule()

@@ -46,11 +46,42 @@ struct GlassSkin {
     }
 }
 
+enum GlassAppearance: String, CaseIterable, Identifiable {
+    case transparent
+    case clear
+    case glossy
+    case shiny
+    case frosted
+
+    var id: String { rawValue }
+
+    var titleKey: String {
+        switch self {
+        case .transparent: return "glass_appearance_transparent"
+        case .clear: return "glass_appearance_clear"
+        case .glossy: return "glass_appearance_glossy"
+        case .shiny: return "glass_appearance_shiny"
+        case .frosted: return "theme_glass_frosted"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .transparent: return "square.dashed"
+        case .clear: return "circle.dashed"
+        case .glossy: return ""
+        case .shiny: return "sun.max.fill"
+        case .frosted: return "square.filled.on.square"
+        }
+    }
+}
+
 enum GlassStyle: String, CaseIterable, Identifiable {
     case frosted
     case glossy
     case water
     case clear
+    case shiny
 
     var id: String { rawValue }
 
@@ -62,6 +93,7 @@ enum GlassStyle: String, CaseIterable, Identifiable {
         case .glossy: return 0.85
         case .water: return 0.55
         case .clear: return 0.60
+        case .shiny: return 0.95
         }
     }
 
@@ -71,6 +103,7 @@ enum GlassStyle: String, CaseIterable, Identifiable {
         case .glossy: return 0.9
         case .water: return 0.8
         case .clear: return 0.7
+        case .shiny: return 1.0
         }
     }
 
@@ -80,6 +113,7 @@ enum GlassStyle: String, CaseIterable, Identifiable {
         case .glossy: return 0.18
         case .water: return 0.14
         case .clear: return 0.08
+        case .shiny: return 0.20
         }
     }
 
@@ -89,6 +123,7 @@ enum GlassStyle: String, CaseIterable, Identifiable {
         case .glossy: return 24
         case .water: return 22
         case .clear: return 18
+        case .shiny: return 26
         }
     }
 
@@ -98,6 +133,7 @@ enum GlassStyle: String, CaseIterable, Identifiable {
         case .glossy: return 10
         case .water: return 9
         case .clear: return 7
+        case .shiny: return 11
         }
     }
 
@@ -151,6 +187,18 @@ enum GlassStyle: String, CaseIterable, Identifiable {
                             tintAlpha: 0.03, sheen: 0.05, specular: 0.02, shade: 0.03,
                             rimTop: 0.34, rimMid: 0.05, rimBottom: 0.18, rimWidth: 0.9,
                             shadowOpacity: 0.08, shadowRadius: 22, shadowY: 8, innerGlow: 0)
+        case .shiny:
+            return dark
+                ? GlassSkin(blur: 14, saturation: 1.65, material: .systemMaterial,
+                            fillTop: .white.opacity(0.12), fillBottom: .white.opacity(0.05),
+                            tintAlpha: 0.12, sheen: 0.32, specular: 0.36, shade: 0.26,
+                            rimTop: 0.55, rimMid: 0.08, rimBottom: 0.26, rimWidth: 1.0,
+                            shadowOpacity: 0.60, shadowRadius: 28, shadowY: 12, innerGlow: 0)
+                : GlassSkin(blur: 28, saturation: 1.15, material: .systemThickMaterial,
+                            fillTop: .white.opacity(0.55), fillBottom: .white.opacity(0.32),
+                            tintAlpha: 0.12, sheen: 0.14, specular: 0.06, shade: 0.02,
+                            rimTop: 0.42, rimMid: 0.06, rimBottom: 0.18, rimWidth: 1.0,
+                            shadowOpacity: 0.10, shadowRadius: 26, shadowY: 11, innerGlow: 0)
         }
     }
 
@@ -160,6 +208,7 @@ enum GlassStyle: String, CaseIterable, Identifiable {
         case .glossy: return dark ? 0.42 : 0.12
         case .water: return dark ? 0.36 : 0.11
         case .clear: return dark ? 0.38 : 0.12
+        case .shiny: return dark ? 0.50 : 0.16
         }
     }
 
@@ -169,6 +218,7 @@ enum GlassStyle: String, CaseIterable, Identifiable {
         case .clear: return dark ? 0.06 : 0.05
         case .frosted: return dark ? 0.04 : 0.05
         case .water: return dark ? 0.06 : 0.06
+        case .shiny: return dark ? 0.14 : 0.08
         }
     }
 
@@ -176,6 +226,30 @@ enum GlassStyle: String, CaseIterable, Identifiable {
     func nativeGlass(tint: Color?, interactive: Bool) -> Glass {
         let base = isClear ? Glass.clear : .regular
         return base.tint(tint).interactive(interactive)
+    }
+}
+
+struct ThemeBackdrop {
+    struct Blob {
+        let color: String
+        let x: CGFloat
+        let y: CGFloat
+        let width: CGFloat
+        let opacity: Double
+    }
+
+    let top: String
+    let mid: String
+    let bottom: String
+    let blobs: [Blob]
+    let border: String
+    var cardOpacity: Double = 0.42
+
+    var signature: String {
+        let blobKey = blobs
+            .map { "\($0.color)-\($0.x)-\($0.y)-\($0.width)-\($0.opacity)" }
+            .joined(separator: "|")
+        return "\(top)-\(mid)-\(bottom)-\(border)-\(cardOpacity)-\(blobKey)"
     }
 }
 
@@ -187,7 +261,7 @@ struct ColorPreset: Identifiable {
         let accent: String
     }
 
-    enum Group: String {
+    enum Group: String, CaseIterable {
         case glass
         case classic
         case colorful
@@ -198,9 +272,12 @@ struct ColorPreset: Identifiable {
     var titleKey: String? = nil
     var subtitleKey: String? = nil
     var glass: GlassStyle? = nil
+    var isGlassPreset: Bool = false
     var number: Int? = nil
     let light: Palette
     let dark: Palette
+    var lightBackdrop: ThemeBackdrop? = nil
+    var darkBackdrop: ThemeBackdrop? = nil
 
     var displayName: String {
         if let number {
@@ -215,7 +292,7 @@ struct ColorPreset: Identifiable {
     }
 
     var group: Group {
-        glass == nil ? (Self.classicIDs.contains(id) ? .classic : .colorful) : .glass
+        (glass == nil && !isGlassPreset) ? (Self.classicIDs.contains(id) ? .classic : .colorful) : .glass
     }
 
     private static let classicIDs: Set<String> = [
@@ -227,42 +304,38 @@ struct ColorPreset: Identifiable {
         isDark ? dark : light
     }
 
+    func backdrop(isDark: Bool) -> ThemeBackdrop? {
+        isDark ? darkBackdrop : lightBackdrop
+    }
+
     static let all: [ColorPreset] = [
-        ColorPreset(id: "glass-frosted",
-                    name: "Frosted Glass",
-                    titleKey: "theme_glass_frosted",
-                    subtitleKey: "theme_preset_glass_frosted_sub",
-                    glass: .frosted,
-                    light: Palette(background: "#DCE4EF", surface: "#F5F8FC", fill: "#BFCADD", accent: "#3C6FD9"),
-                    dark: Palette(background: "#111822", surface: "#1D2836", fill: "#2B3A4C", accent: "#8FB8FF")),
-        ColorPreset(id: "glass-glossy",
-                    name: "Glossy Glass",
-                    titleKey: "theme_glass_glossy",
+        ColorPreset(id: "glass-classic",
+                    name: "Classic Glass",
+                    titleKey: "theme_glass_classic",
                     subtitleKey: "theme_preset_glass_glossy_sub",
                     glass: .glossy,
                     light: Palette(background: "#DEEAFF", surface: "#F5F9FF", fill: "#BBD4FB", accent: "#0066FF"),
                     dark: Palette(background: "#0B1018", surface: "#17202E", fill: "#243146", accent: "#7FD4FF")),
-        ColorPreset(id: "glass-water",
-                    name: "Water Glass",
-                    titleKey: "theme_glass_water",
-                    subtitleKey: "theme_preset_glass_water_sub",
-                    glass: .water,
-                    light: Palette(background: "#D4F0F4", surface: "#F2FCFD", fill: "#A9DCE6", accent: "#008A9E"),
-                    dark: Palette(background: "#05222B", surface: "#0C3A47", fill: "#135361", accent: "#66E5F0")),
-        ColorPreset(id: "glass-clear",
-                    name: "Clear Glass",
-                    titleKey: "theme_glass_clear",
-                    subtitleKey: "theme_preset_glass_clear_sub",
-                    glass: .clear,
-                    light: Palette(background: "#DDE9F2", surface: "#F3F8FC", fill: "#C9DAE6", accent: "#2D6E9C"),
-                    dark: Palette(background: "#07131F", surface: "#102130", fill: "#1A3143", accent: "#8FD3F0")),
         ColorPreset(id: "catppuccin-macchiato",
                     name: "Macchiato",
                     titleKey: "theme_preset_macchiato",
                     subtitleKey: "theme_preset_catppuccin_macchiato_sub",
                     number: 1,
-                    light: Palette(background: "#EDE9F6", surface: "#FAF7FF", fill: "#D9CFEE", accent: "#6C4BD8"),
-                    dark: Palette(background: "#1B1626", surface: "#2A2240", fill: "#3B3055", accent: "#B39DFF")),
+                    light: Palette(background: "#C2C3C8", surface: "#E3E4E6", fill: "#C8C9CD", accent: "#989EB8"),
+                    dark: Palette(background: "#141520", surface: "#242630", fill: "#191A21", accent: "#D5DCF7"),
+                    lightBackdrop: ThemeBackdrop(top: "#C2C3C8", mid: "#C2C3C8", bottom: "#BEBFC2",
+                                                 blobs: [
+                                                     .init(color: "#F2F4FC", x: 0.75, y: 0.20, width: 0.55, opacity: 0.60),
+                                                     .init(color: "#EAEDFB", x: 0.25, y: 0.75, width: 0.90, opacity: 0.30)
+                                                 ],
+                                                 border: "#D4D5D8"),
+                    darkBackdrop: ThemeBackdrop(top: "#141520", mid: "#141520", bottom: "#0D0E15",
+                                                blobs: [
+                                                    .init(color: "#83899F", x: 0.75, y: 0.20, width: 0.55, opacity: 0.40),
+                                                    .init(color: "#8D94AC", x: 0.25, y: 0.75, width: 0.90, opacity: 0.35)
+                                                ],
+                                                border: "#66676E")),
+
         ColorPreset(id: "catppuccin-mocha",
                     name: "Mocha",
                     titleKey: "theme_preset_mocha",
@@ -310,8 +383,21 @@ struct ColorPreset: Identifiable {
                     titleKey: "theme_preset_shaded_purple",
                     subtitleKey: "theme_preset_shaded_purple_sub",
                     number: 8,
-                    light: Palette(background: "#EADCF5", surface: "#F9F2FD", fill: "#D4BCEA", accent: "#8B2FC0"),
-                    dark: Palette(background: "#3B2352", surface: "#51316D", fill: "#68418A", accent: "#D46BFF")),
+                    light: Palette(background: "#E4DEEB", surface: "#F3F0F6", fill: "#EBE1EF", accent: "#765686"),
+                    dark: Palette(background: "#574B66", surface: "#6C5674", fill: "#5F4D6B", accent: "#B18EC1"),
+                    lightBackdrop: ThemeBackdrop(top: "#E4DEEB", mid: "#E9DDED", bottom: "#E4DAEA",
+                                                 blobs: [
+                                                     .init(color: "#EAE6F0", x: 0.75, y: 0.25, width: 0.55, opacity: 0.60),
+                                                     .init(color: "#D8C7E0", x: 0.25, y: 0.75, width: 0.90, opacity: 0.30)
+                                                 ],
+                                                 border: "#F0E7F2"),
+                    darkBackdrop: ThemeBackdrop(top: "#574B66", mid: "#614A69", bottom: "#564463",
+                                                blobs: [
+                                                    .init(color: "#70667F", x: 0.75, y: 0.25, width: 0.55, opacity: 0.40),
+                                                    .init(color: "#6E507D", x: 0.25, y: 0.75, width: 0.90, opacity: 0.35)
+                                                ],
+                                                border: "#98899E")),
+
         ColorPreset(id: "amoled",
                     name: "Black Hole",
                     titleKey: "theme_preset_black_hole",
@@ -472,7 +558,198 @@ struct ColorPreset: Identifiable {
                     subtitleKey: "theme_preset_paper_sub",
                     number: 31,
                     light: Palette(background: "#F2EAD8", surface: "#FDF9EF", fill: "#E2D5B8", accent: "#8A6A2F"),
-                    dark: Palette(background: "#1E1B14", surface: "#312C20", fill: "#463F2D", accent: "#E8CE95"))
+                    dark: Palette(background: "#1E1B14", surface: "#312C20", fill: "#463F2D", accent: "#E8CE95")),
+        ColorPreset(id: "beach-blue",
+                    name: "Beach Blue",
+                    titleKey: "theme_preset_beach_blue",
+                    subtitleKey: "theme_preset_beach_blue_sub",
+                    number: 32,
+                    light: Palette(background: "#C1C8E9", surface: "#E3E6F5", fill: "#CFD3E4", accent: "#19287C"),
+                    dark: Palette(background: "#132062", surface: "#333A5E", fill: "#4F4B54", accent: "#4D5EB7"),
+                    lightBackdrop: ThemeBackdrop(top: "#C1C8E9", mid: "#CACEE1", bottom: "#DBD9DE",
+                                                 blobs: [
+                                                     .init(color: "#C8CDE8", x: 0.25, y: 0.25, width: 0.55, opacity: 0.60),
+                                                     .init(color: "#A6AFDB", x: 0.25, y: 0.25, width: 0.90, opacity: 0.30)
+                                                 ],
+                                                 border: "#DADDEA"),
+                    darkBackdrop: ThemeBackdrop(top: "#132062", mid: "#232B51", bottom: "#46414B",
+                                                blobs: [
+                                                    .init(color: "#15236B", x: 0.25, y: 0.25, width: 0.55, opacity: 0.40),
+                                                    .init(color: "#172674", x: 0.25, y: 0.25, width: 0.90, opacity: 0.35)
+                                                ],
+                                                border: "#70758E")),
+        ColorPreset(id: "winter-snow",
+                    name: "Winter Snow",
+                    titleKey: "theme_preset_winter_snow",
+                    subtitleKey: "theme_preset_winter_snow_sub",
+                    number: 33,
+                    light: Palette(background: "#D0D2D1", surface: "#EAEBEA", fill: "#D5D7D6", accent: "#2E3736"),
+                    dark: Palette(background: "#2F3433", surface: "#3F4241", fill: "#363C3B", accent: "#646D6D"),
+                    lightBackdrop: ThemeBackdrop(top: "#D0D2D1", mid: "#D1D2D1", bottom: "#CDD1D1",
+                                                 blobs: [
+                                                     .init(color: "#D6D8D8", x: 0.75, y: 0.75, width: 0.55, opacity: 0.60),
+                                                     .init(color: "#B1B6B6", x: 0.25, y: 0.75, width: 0.90, opacity: 0.30)
+                                                 ],
+                                                 border: "#DEE0DF"),
+                    darkBackdrop: ThemeBackdrop(top: "#2F3433", mid: "#313433", bottom: "#2B3231",
+                                                blobs: [
+                                                    .init(color: "#3A403F", x: 0.75, y: 0.75, width: 0.55, opacity: 0.40),
+                                                    .init(color: "#2B3332", x: 0.25, y: 0.75, width: 0.90, opacity: 0.35)
+                                                ],
+                                                border: "#797B7A")),
+        ColorPreset(id: "thassos-sea",
+                    name: "Thassos Sea",
+                    titleKey: "theme_preset_thassos_sea",
+                    subtitleKey: "theme_preset_thassos_sea_sub",
+                    number: 34,
+                    light: Palette(background: "#F1F0F2", surface: "#F9F8F9", fill: "#D6DFE6", accent: "#37596C"),
+                    dark: Palette(background: "#706E74", surface: "#415361", fill: "#38505D", accent: "#6D92A6"),
+                    lightBackdrop: ThemeBackdrop(top: "#F1F0F2", mid: "#D2DBE3", bottom: "#CFDBE2",
+                                                 blobs: [
+                                                     .init(color: "#EDEDF0", x: 0.75, y: 0.25, width: 0.55, opacity: 0.60),
+                                                     .init(color: "#B6C9D3", x: 0.25, y: 0.75, width: 0.90, opacity: 0.30)
+                                                 ],
+                                                 border: "#DFE6EB"),
+                    darkBackdrop: ThemeBackdrop(top: "#706E74", mid: "#334655", bottom: "#2D4654",
+                                                blobs: [
+                                                    .init(color: "#76767E", x: 0.75, y: 0.25, width: 0.55, opacity: 0.40),
+                                                    .init(color: "#335365", x: 0.25, y: 0.75, width: 0.90, opacity: 0.35)
+                                                ],
+                                                border: "#7A8790")),
+        ColorPreset(id: "minimalist-forest",
+                    name: "Minimalist Forest",
+                    titleKey: "theme_preset_minimalist_forest",
+                    subtitleKey: "theme_preset_minimalist_forest_sub",
+                    number: 35,
+                    light: Palette(background: "#CBD7E9", surface: "#E8EDF5", fill: "#CBD5E3", accent: "#345684"),
+                    dark: Palette(background: "#263E60", surface: "#2A3F5C", fill: "#191D24", accent: "#6B8FC0"),
+                    lightBackdrop: ThemeBackdrop(top: "#CBD7E9", mid: "#C5D1E0", bottom: "#BEC0C4",
+                                                 blobs: [
+                                                     .init(color: "#D2DDEC", x: 0.75, y: 0.25, width: 0.55, opacity: 0.60),
+                                                     .init(color: "#B5C7DF", x: 0.25, y: 0.25, width: 0.90, opacity: 0.30)
+                                                 ],
+                                                 border: "#D6DEE9"),
+                    darkBackdrop: ThemeBackdrop(top: "#263E60", mid: "#1A314F", bottom: "#0D1119",
+                                                blobs: [
+                                                    .init(color: "#2F4D74", x: 0.75, y: 0.25, width: 0.55, opacity: 0.40),
+                                                    .init(color: "#31507B", x: 0.25, y: 0.25, width: 0.90, opacity: 0.35)
+                                                ],
+                                                border: "#6A798D")),
+        ColorPreset(id: "green-peaceful",
+                    name: "Green Peaceful",
+                    titleKey: "theme_preset_green_peaceful",
+                    subtitleKey: "theme_preset_green_peaceful_sub",
+                    number: 36,
+                    light: Palette(background: "#C0D0C5", surface: "#E3EAE5", fill: "#C9DCC9", accent: "#1A491F"),
+                    dark: Palette(background: "#11301A", surface: "#264D26", fill: "#1F4323", accent: "#4F8154"),
+                    lightBackdrop: ThemeBackdrop(top: "#C0D0C5", mid: "#C3D8C3", bottom: "#C1D5C3",
+                                                 blobs: [
+                                                     .init(color: "#C9DCCA", x: 0.75, y: 0.75, width: 0.55, opacity: 0.60),
+                                                     .init(color: "#A7C0A9", x: 0.25, y: 0.25, width: 0.90, opacity: 0.30)
+                                                 ],
+                                                 border: "#D5E4D5"),
+                    darkBackdrop: ThemeBackdrop(top: "#11301A", mid: "#163F15", bottom: "#133917",
+                                                blobs: [
+                                                    .init(color: "#19491B", x: 0.75, y: 0.75, width: 0.55, opacity: 0.40),
+                                                    .init(color: "#18441D", x: 0.25, y: 0.25, width: 0.90, opacity: 0.35)
+                                                ],
+                                                border: "#688267")),
+        ColorPreset(id: "relaxing-night",
+                    name: "Relaxing Night",
+                    titleKey: "theme_preset_relaxing_night",
+                    subtitleKey: "theme_preset_relaxing_night_sub",
+                    number: 37,
+                    light: Palette(background: "#CDE4F4", surface: "#E9F3FA", fill: "#BFCDE9", accent: "#164B87"),
+                    dark: Palette(background: "#2B5676", surface: "#133068", fill: "#0D1B49", accent: "#4A83C3"),
+                    lightBackdrop: ThemeBackdrop(top: "#CDE4F4", mid: "#B8C8E7", bottom: "#B8BFD8",
+                                                 blobs: [
+                                                     .init(color: "#D2E8FA", x: 0.75, y: 0.25, width: 0.55, opacity: 0.60),
+                                                     .init(color: "#A5C1E1", x: 0.25, y: 0.25, width: 0.90, opacity: 0.30)
+                                                 ],
+                                                 border: "#CED8EE"),
+                    darkBackdrop: ThemeBackdrop(top: "#2B5676", mid: "#02205C", bottom: "#010F40",
+                                                blobs: [
+                                                    .init(color: "#316B97", x: 0.75, y: 0.25, width: 0.55, opacity: 0.40),
+                                                    .init(color: "#14467E", x: 0.25, y: 0.25, width: 0.90, opacity: 0.35)
+                                                ],
+                                                border: "#5A6E95")),
+        ColorPreset(id: "color-fusion",
+                    name: "Color Fusion",
+                    titleKey: "theme_preset_color_fusion",
+                    subtitleKey: "theme_preset_color_fusion_sub",
+                    number: 38,
+                    light: Palette(background: "#F9E8E0", surface: "#FCF5F1", fill: "#F2E8E4", accent: "#A6565B"),
+                    dark: Palette(background: "#805F4F", surface: "#79665E", fill: "#52504C", accent: "#E48F94"),
+                    lightBackdrop: ThemeBackdrop(top: "#F9E8E0", mid: "#F0E6E1", bottom: "#DDDBD9",
+                                                 blobs: [
+                                                     .init(color: "#F8F8E9", x: 0.75, y: 0.25, width: 0.55, opacity: 0.60),
+                                                     .init(color: "#F1C7C9", x: 0.25, y: 0.25, width: 0.90, opacity: 0.30)
+                                                 ],
+                                                 border: "#F5EDEA"),
+                    darkBackdrop: ThemeBackdrop(top: "#805F4F", mid: "#6F5A52", bottom: "#494643",
+                                                blobs: [
+                                                    .init(color: "#94936C", x: 0.75, y: 0.25, width: 0.55, opacity: 0.40),
+                                                    .init(color: "#9B5055", x: 0.25, y: 0.25, width: 0.90, opacity: 0.35)
+                                                ],
+                                                border: "#A1948F")),
+        ColorPreset(id: "forest-environment",
+                    name: "Forest Environment",
+                    titleKey: "theme_preset_forest_environment",
+                    subtitleKey: "theme_preset_forest_environment_sub",
+                    number: 39,
+                    light: Palette(background: "#C0D3D9", surface: "#E3EBEE", fill: "#D7D9DB", accent: "#25505F"),
+                    dark: Palette(background: "#103543", surface: "#42474C", fill: "#162836", accent: "#5A8899"),
+                    lightBackdrop: ThemeBackdrop(top: "#C0D3D9", mid: "#D2D4D7", bottom: "#BCC6CE",
+                                                 blobs: [
+                                                     .init(color: "#CCDADF", x: 0.25, y: 0.25, width: 0.55, opacity: 0.60),
+                                                     .init(color: "#ADC3CC", x: 0.25, y: 0.25, width: 0.90, opacity: 0.30)
+                                                 ],
+                                                 border: "#E0E1E3"),
+                    darkBackdrop: ThemeBackdrop(top: "#103543", mid: "#34393E", bottom: "#091D2B",
+                                                blobs: [
+                                                    .init(color: "#204553", x: 0.25, y: 0.25, width: 0.55, opacity: 0.40),
+                                                    .init(color: "#224A59", x: 0.25, y: 0.25, width: 0.90, opacity: 0.35)
+                                                ],
+                                                border: "#7B7E82")),
+        ColorPreset(id: "lavender-blossom",
+                    name: "Lavender Blossom",
+                    titleKey: "theme_preset_lavender_blossom",
+                    subtitleKey: "theme_preset_lavender_blossom_sub",
+                    number: 40,
+                    light: Palette(background: "#E3DFE7", surface: "#F2F1F4", fill: "#DCD8E6", accent: "#4D406A"),
+                    dark: Palette(background: "#554E5E", surface: "#4E4461", fill: "#453D59", accent: "#8577A5"),
+                    lightBackdrop: ThemeBackdrop(top: "#E3DFE7", mid: "#D9D3E3", bottom: "#D6D1E0",
+                                                 blobs: [
+                                                     .init(color: "#E3DEEA", x: 0.75, y: 0.25, width: 0.55, opacity: 0.60),
+                                                     .init(color: "#C2BBD2", x: 0.25, y: 0.75, width: 0.90, opacity: 0.30)
+                                                 ],
+                                                 border: "#E4E0EB"),
+                    darkBackdrop: ThemeBackdrop(top: "#554E5E", mid: "#413655", bottom: "#3B3350",
+                                                blobs: [
+                                                    .init(color: "#5C516E", x: 0.75, y: 0.25, width: 0.55, opacity: 0.40),
+                                                    .init(color: "#483C63", x: 0.25, y: 0.75, width: 0.90, opacity: 0.35)
+                                                ],
+                                                border: "#837D91")),
+        ColorPreset(id: "onemonokai-80s",
+                    name: "OneMonokai 80s",
+                    titleKey: "theme_preset_onemonokai_80s",
+                    subtitleKey: "theme_preset_onemonokai_80s_sub",
+                    number: 41,
+                    light: Palette(background: "#BBBCC0", surface: "#E0E1E3", fill: "#C9CAD0", accent: "#A4A4BF"),
+                    dark: Palette(background: "#070810", surface: "#262934", fill: "#13141C", accent: "#E2E2FF"),
+                    lightBackdrop: ThemeBackdrop(top: "#BBBCC0", mid: "#C3C4CA", bottom: "#BBBCC0",
+                                                 blobs: [
+                                                     .init(color: "#F6F6FF", x: 0.75, y: 0.20, width: 0.55, opacity: 0.60),
+                                                     .init(color: "#C9CDDF", x: 0.25, y: 0.75, width: 0.90, opacity: 0.30)
+                                                 ],
+                                                 border: "#D5D6DA"),
+                    darkBackdrop: ThemeBackdrop(top: "#070810", mid: "#161925", bottom: "#070810",
+                                                blobs: [
+                                                    .init(color: "#8E8EA6", x: 0.75, y: 0.20, width: 0.55, opacity: 0.40),
+                                                    .init(color: "#555C7A", x: 0.25, y: 0.75, width: 0.90, opacity: 0.35)
+                                                ],
+                                                border: "#686971")),
+
     ]
 
     static func preset(id: String?) -> ColorPreset? {
@@ -547,6 +824,29 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     }() {
         didSet {
             UserDefaults.standard.set(liquidGlassEnabled, forKey: "APP.liquidGlass")
+        }
+    }
+
+    @Published var glassIntensity: Double = {
+        if let value = UserDefaults.standard.object(forKey: "APP.glassIntensity") as? Double {
+            return min(max(value, 0), 1)
+        }
+        if UserDefaults.standard.object(forKey: "APP.liquidGlass") != nil,
+           !UserDefaults.standard.bool(forKey: "APP.liquidGlass") {
+            return 0
+        }
+        return 1
+    }() {
+        didSet {
+            let clamped = min(max(glassIntensity, 0), 1)
+            if clamped != glassIntensity { glassIntensity = clamped; return }
+            UserDefaults.standard.set(clamped, forKey: "APP.glassIntensity")
+            let enabled = clamped > 0.01
+            if liquidGlassEnabled != enabled { liquidGlassEnabled = enabled }
+            let style = Self.style(for: clamped)
+            if glassStyle == nil, clamped > 0.01 {
+                glassStyle = style
+            }
         }
     }
 
@@ -706,17 +1006,94 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         ColorPreset.preset(id: activePresetID)
     }
 
+    static func style(for intensity: Double) -> GlassStyle? {
+        if intensity <= 0.01 { return nil }
+        if intensity < 0.34 { return .clear }
+        if intensity < 0.67 { return .glossy }
+        return .shiny
+    }
+
+    var glassAppearance: GlassAppearance {
+        if !liquidGlassEnabled || glassIntensity <= 0.01 { return .transparent }
+        switch glassStyle {
+        case .clear: return .clear
+        case .glossy, .water: return .glossy
+        case .shiny: return .shiny
+        case .frosted: return .frosted
+        case nil: break
+        }
+        if glassIntensity < 0.34 { return .clear }
+        if glassIntensity < 0.67 { return .glossy }
+        return .shiny
+    }
+
+    var glassMaterial: Material {
+        switch glassStyle {
+        case .clear: return .ultraThinMaterial
+        case .glossy: return .thinMaterial
+        case .frosted: return .regularMaterial
+        case .water: return .thinMaterial
+        case .shiny: return .thinMaterial
+        case nil: return .ultraThinMaterial
+        }
+    }
+
+    var glassBlurStyle: UIBlurEffect.Style {
+        switch glassStyle {
+        case .clear: return .systemUltraThinMaterial
+        case .glossy: return .systemMaterial
+        case .frosted: return .systemThickMaterial
+        case .water: return .systemThinMaterial
+        case .shiny: return .systemMaterial
+        case nil: return .systemThinMaterial
+        }
+    }
+
+    func applyGlassAppearance(_ appearance: GlassAppearance) {
+        let targetStyle: GlassStyle?
+        let targetIntensity: Double
+        switch appearance {
+        case .transparent:
+            targetStyle = nil
+            targetIntensity = 0
+        case .clear:
+            targetStyle = .clear
+            targetIntensity = 0.2
+        case .glossy:
+            targetStyle = .glossy
+            targetIntensity = 0.5
+        case .frosted:
+            targetStyle = .frosted
+            targetIntensity = 0.5
+        case .shiny:
+            targetStyle = .shiny
+            targetIntensity = 1
+        }
+        if glassIntensity != targetIntensity { glassIntensity = targetIntensity }
+        if glassStyle != targetStyle { glassStyle = targetStyle }
+        let enabled = targetStyle != nil
+        if liquidGlassEnabled != enabled { liquidGlassEnabled = enabled }
+    }
+
     func applyPreset(_ preset: ColorPreset) {
-        let leavingGlassPreset = glassStyle != nil
         activePresetID = preset.id
-        if let glass = preset.glass {
-            glassStyle = glass
-            liquidGlassEnabled = !glass.isClear
-        } else if leavingGlassPreset {
-            glassStyle = nil
-            liquidGlassEnabled = true
+        if preset.glass != nil || preset.isGlassPreset {
+            let targetIntensity = Self.glassIntensity(for: preset.glass)
+            if glassIntensity != targetIntensity { glassIntensity = targetIntensity }
+            if glassStyle != preset.glass { glassStyle = preset.glass }
+            let enabled = preset.glass != nil
+            if liquidGlassEnabled != enabled { liquidGlassEnabled = enabled }
         }
         applyActivePresetColors()
+    }
+
+    private static func glassIntensity(for style: GlassStyle?) -> Double {
+        switch style {
+        case .clear: return 0.2
+        case .glossy, .frosted, .water: return 0.5
+        case .shiny: return 1
+        case nil: return 0
+        }
     }
 
     func clearPreset() {
@@ -744,7 +1121,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         if !useCustomFill { useCustomFill = true }
 
         let textHex = darkText ? "#1C1C1E" : "#F5F5F7"
-        let borderHex = darkText ? "#8A8A8E" : "#5A5A5E"
+        let borderHex = preset.backdrop(isDark: isDarkMode)?.border ?? (darkText ? "#8A8A8E" : "#5A5A5E")
         if customTextColor.toHex() != textHex { customTextColor = Color(hex: textHex) }
         if customBorderColor.toHex() != borderHex { customBorderColor = Color(hex: borderHex) }
         if !useCustomText { useCustomText = true }
@@ -841,6 +1218,10 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         useCustomText = false
     }
 
+    private static let legacyGlassPresetIDs: Set<String> = [
+        "glass-none", "glass-clear", "glass-glossy", "glass-shiny", "glass-frosted", "glass-water"
+    ]
+
     private var notificationObserver: Any?
     private var lastAppliedAccentHex: String?
 
@@ -856,6 +1237,20 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
 
         updateAccentColor()
         accentForeground = readableAccent()
+
+        if let preset = activePreset, preset.glass != nil || preset.isGlassPreset {
+            let targetIntensity = Self.glassIntensity(for: preset.glass)
+            if glassIntensity != targetIntensity { glassIntensity = targetIntensity }
+            if glassStyle != preset.glass { glassStyle = preset.glass }
+        } else if glassStyle == nil, glassIntensity > 0.01 {
+            let syncedStyle = Self.style(for: glassIntensity)
+            if glassStyle != syncedStyle { glassStyle = syncedStyle }
+        }
+        if let id = activePresetID, Self.legacyGlassPresetIDs.contains(id) {
+            activePresetID = "glass-classic"
+        }
+        let syncedEnabled = glassIntensity > 0.01
+        if liquidGlassEnabled != syncedEnabled { liquidGlassEnabled = syncedEnabled }
 
         notificationObserver = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
 
@@ -939,6 +1334,10 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         accentColor.isLight ? Color(hex: "#0B1220") : Color.white
     }
 
+    var capsuleForeground: Color {
+        liquidGlassEnabled ? accentForeground : accentColor
+    }
+
     private static var lastResolvedStyle: UIUserInterfaceStyle = .dark
 
     static func currentInterfaceStyle() -> UIUserInterfaceStyle {
@@ -972,7 +1371,12 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     }
 
     var backgroundColor: Color {
-        if useCustomBackground { return customBackgroundColor }
+        if useCustomBackground {
+            if let backdrop = activePreset?.backdrop(isDark: isDarkMode) {
+                return Color(hex: backdrop.mid)
+            }
+            return customBackgroundColor
+        }
         if liquidGlassEnabled { return .clear }
         switch selectedTheme {
         case .light:
@@ -1008,6 +1412,15 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         return isDarkMode
             ? AppPalette.darkCard.opacity(0.62)
             : AppPalette.lightCard.opacity(0.62)
+    }
+
+    var presetCardOpacity: Double? {
+        activePreset?.backdrop(isDark: isDarkMode)?.cardOpacity
+    }
+
+    var presetCardTint: Color? {
+        guard let presetCardOpacity else { return nil }
+        return surfacePrimary.opacity(presetCardOpacity)
     }
 
     var surfaceSecondary: Color {

@@ -69,7 +69,10 @@ struct DeviceIdentityView: View {
                 }
                 .padding(16)
             }
-            .background(themeManager.backgroundColor.ignoresSafeArea())
+            .background {
+                LiquidGlassBackdrop()
+                    .ignoresSafeArea()
+            }
             .navigationTitle("设备序列号")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

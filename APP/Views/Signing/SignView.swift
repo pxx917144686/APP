@@ -776,36 +776,44 @@ struct SignView: SwiftUI.View {
                         Button("back".localized) { showAdvancedSettings = false }
                     }
                 }
+                .sheet(isPresented: $showCertificateDetail) {
+                    if let certificate {
+                        CertificateDetailSheet(
+                            certificate: certificate,
+                            profile: profile,
+                            onShowEntitlements: {
+                                showCertificateDetail = false
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                    showEntitlements = true
+                                }
+                            },
+                            currentDeviceUDID: deviceUDID
+                        )
+                        .environmentObject(themeManager)
+                    }
+                }
+                .sheet(isPresented: $showEntitlements) {
+                    if let profile {
+                        EntitlementSelectionSheet(
+                            profile: profile,
+                            selectedKeys: $selectedEntitlementKeys,
+                            requiredKeys: selectedIPA?.requiredEntitlementKeys ?? [],
+                            requiredKeysKnown: selectedIPA?.hasOriginalProfile ?? false,
+                            mode: $entitlementsMode
+                        )
+                        .environmentObject(themeManager)
+                    }
+                }
+                .sheet(isPresented: $showDeviceSheet) {
+                    SigningDeviceUDIDSheet(
+                        deviceUDID: $deviceUDID,
+                        serviceURL: $udidServiceURL,
+                        profile: profile
+                    )
+                    .environmentObject(themeManager)
+                }
                 .environmentObject(themeManager)
                 .environmentObject(tabBarStyleManager)
-            }
-        }
-        .sheet(isPresented: $showCertificateDetail) {
-            if let certificate {
-                CertificateDetailSheet(
-                    certificate: certificate,
-                    profile: profile,
-                    onShowEntitlements: {
-                        showCertificateDetail = false
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                            showEntitlements = true
-                        }
-                    },
-                    currentDeviceUDID: deviceUDID
-                )
-                .environmentObject(themeManager)
-            }
-        }
-        .sheet(isPresented: $showEntitlements) {
-            if let profile {
-                EntitlementSelectionSheet(
-                    profile: profile,
-                    selectedKeys: $selectedEntitlementKeys,
-                    requiredKeys: selectedIPA?.requiredEntitlementKeys ?? [],
-                    requiredKeysKnown: selectedIPA?.hasOriginalProfile ?? false,
-                    mode: $entitlementsMode
-                )
-                .environmentObject(themeManager)
             }
         }
         .sheet(isPresented: $showTargetSheet) {
@@ -832,15 +840,6 @@ struct SignView: SwiftUI.View {
             )
             .environmentObject(themeManager)
         }
-        .sheet(isPresented: $showDeviceSheet) {
-            SigningDeviceUDIDSheet(
-                deviceUDID: $deviceUDID,
-                serviceURL: $udidServiceURL,
-                profile: profile
-            )
-            .environmentObject(themeManager)
-        }
-
         .onAppear {
             resetEntitlementSelection()
             autofillDeviceUDIDIfNeeded()
@@ -951,7 +950,10 @@ struct SignView: SwiftUI.View {
             isCheckingRevocation: ocspChecking,
             onAdd: {
                 SoundEffects.play(.pop)
-                showIdentityImportMenu = true
+                showAdvancedSettings = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    showIdentityImportMenu = true
+                }
             },
             onShowDetail: {
                 SoundEffects.play(.tap)
@@ -973,11 +975,17 @@ struct SignView: SwiftUI.View {
             },
             onImportCertificate: {
                 SoundEffects.play(.pop)
-                showCertificateImporter = true
+                showAdvancedSettings = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    showCertificateImporter = true
+                }
             },
             onImportProfile: {
                 SoundEffects.play(.pop)
-                showProfileImporter = true
+                showAdvancedSettings = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    showProfileImporter = true
+                }
             },
             onDeleteCertificate: {
                 SoundEffects.play(.swipe)
@@ -989,7 +997,10 @@ struct SignView: SwiftUI.View {
             },
             onManage: {
                 SoundEffects.play(.pop)
-                showCredentialsCenter = true
+                showAdvancedSettings = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    showCredentialsCenter = true
+                }
             },
             initiallyCollapsed: true
         )
@@ -1403,11 +1414,21 @@ struct SignView: SwiftUI.View {
             accent: accent,
             colorScheme: colorScheme,
             effectiveExtensionID: { effectiveExtensionID(for: $0) },
-            onShowExtensionCredentials: { showExtensionCredentials = true },
+            onShowExtensionCredentials: {
+                showAdvancedSettings = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    showExtensionCredentials = true
+                }
+            },
             onShowDeviceSheet: { showDeviceSheet = true },
             onShowEntitlements: { showEntitlements = true },
             onFillCertificateID: { fillCertificateIDFromProfile() },
-            onPickIconFromFiles: { showIconImporter = true }
+            onPickIconFromFiles: {
+                showAdvancedSettings = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    showIconImporter = true
+                }
+            }
         )
     }
 
@@ -1483,8 +1504,6 @@ struct SignView: SwiftUI.View {
             profileID: profile.id
         )
         didAutoInstall = false
-        let impact = UIImpactFeedbackGenerator(style: .medium)
-        impact.impactOccurred()
         MotionTransition.smooth.run {
             session.start(taskRequest)
         }

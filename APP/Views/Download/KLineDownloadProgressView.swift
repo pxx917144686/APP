@@ -73,7 +73,7 @@ struct KLineDownloadProgressView: View {
                 color: color,
                 isLive: status == .downloading
             )
-            .frame(height: 112)
+            .frame(height: 128)
 
             HStack(spacing: 8) {
                 Text(sizeText)
@@ -120,7 +120,7 @@ private struct HeartbeatTracePanel: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.isFastScrolling) private var isFastScrolling
 
-    private let maxPoints = 480
+    private let maxPoints = 900
     private let leftInset: CGFloat = 30
     private let rightInset: CGFloat = 6
     private let topInset: CGFloat = 23
@@ -179,7 +179,7 @@ private struct HeartbeatTracePanel: View {
                     .allowsHitTesting(false)
                 }
 
-                TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !isLive || isStale || isFastScrolling)) { timeline in
+                TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: !isLive || isStale || isFastScrolling)) { timeline in
                     Canvas { context, _ in
                         let hasData = points.count >= 2
 
@@ -231,7 +231,7 @@ private struct HeartbeatTracePanel: View {
             return (0, 1_048_576, 262_144)
         }
         let rawSpan = max(maxSpeed - minSpeed, maxSpeed * 0.12, 1)
-        let step = niceStep(rawSpan / 4)
+        let step = niceStep(rawSpan / 5)
         let lower = floor(max(0, minSpeed - rawSpan * 0.15) / step) * step
         let upper = max(ceil((maxSpeed + rawSpan * 0.15) / step) * step, lower + step * 4)
         return (lower, upper, step)

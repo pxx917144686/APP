@@ -181,7 +181,7 @@ struct SigningDeviceUDIDSheet: View {
                 } label: {
                     Label("sign_device_paste".localized, systemImage: "doc.on.clipboard")
                         .font(.app(size: 10, weight: .semibold))
-                        .foregroundStyle(themeManager.accentForeground)
+                        .foregroundStyle(themeManager.capsuleForeground)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
                         .liquidGlassActionCapsule()

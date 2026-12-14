@@ -26,7 +26,6 @@ struct ConnectionLimitControl: View {
             HStack(spacing: 6) {
                 ForEach(DownloadConnectionSettings.presets, id: \.self) { preset in
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         SoundEffects.play(.tick)
                         value = preset
                     } label: {

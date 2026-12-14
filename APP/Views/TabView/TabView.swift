@@ -74,18 +74,6 @@ struct TabIconBounce: ViewModifier {
     }
 }
 
-struct SelectionFeedback<Value: Equatable>: ViewModifier {
-    let trigger: Value
-
-    func body(content: Content) -> some View {
-        if #available(iOS 17.0, *) {
-            content.sensoryFeedback(.selection, trigger: trigger)
-        } else {
-            content
-        }
-    }
-}
-
 struct TabbarView: View {
     @State private var selectedTab: TabEnum = .search
     @ObservedObject private var tabOrder = TabOrderStore.shared
@@ -101,6 +89,9 @@ struct TabbarView: View {
 
     var body: some View {
         ZStack {
+            LiquidGlassBackdrop()
+                .ignoresSafeArea()
+
             Group {
                 if #available(iOS 18.0, *) {
                     if usesFloatingTabBar {
@@ -209,16 +200,18 @@ struct TabbarView: View {
 
     private var floatingCardTabView: some View {
         GeometryReader { geo in
+            let barHeight = floatingEffectiveHeight(for: geo.size.width)
+            let bottomPadding = floatingBottomPadding(safeAreaBottom: geo.safeAreaInsets.bottom)
             ZStack(alignment: .bottom) {
                 standardTabView
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         Color.clear
-                            .frame(height: tabBarStyleManager.floatingConfig.height + tabBarStyleManager.floatingConfig.bottomOffset)
+                            .frame(height: max(0, barHeight + tabBarStyleManager.floatingConfig.bottomOffset))
                     }
 
-                floatingTabBarContent
-                    .padding(.horizontal, floatingHorizontalPadding(for: geo.size.width))
-                    .padding(.bottom, max(geo.safeAreaInsets.bottom + tabBarStyleManager.floatingConfig.bottomOffset - 16, 4))
+                floatingTabBarContent(height: barHeight)
+                    .padding(.horizontal, floatingHorizontalPadding(for: geo.size.width, barHeight: barHeight))
+                    .padding(.bottom, bottomPadding)
             }
             .ignoresSafeArea(edges: .bottom)
         }
@@ -233,12 +226,30 @@ struct TabbarView: View {
                 for: .tabBar
             )
             .toolbarBackground(.hidden, for: .tabBar)
+            #if DEBUG
+            .onAppear { FrameHitchMonitor.shared.start(label: tab.rawValue, duration: 7) }
+            #endif
     }
 
-    private func floatingHorizontalPadding(for width: CGFloat) -> CGFloat {
+    private func floatingTabsMinWidth() -> CGFloat {
+        CGFloat(TabOrderStore.reorderable.count - 1) * Self.floatingTabMinWidth + 16
+    }
+
+    private func floatingEffectiveHeight(for width: CGFloat) -> CGFloat {
         let config = tabBarStyleManager.floatingConfig
-        let tabsMinWidth = CGFloat(TabOrderStore.reorderable.count - 1) * Self.floatingTabMinWidth + 16
-        let contentMinWidth = tabsMinWidth + 16 + config.height
+        let reserved = floatingTabsMinWidth() + 16 + 16
+        let roomForBar = width - reserved
+        return max(FloatingTabBarConfig.minHeight, min(config.height, roomForBar))
+    }
+
+    private func floatingBottomPadding(safeAreaBottom: CGFloat) -> CGFloat {
+        let config = tabBarStyleManager.floatingConfig
+        return max(safeAreaBottom + config.bottomOffset, 8)
+    }
+
+    private func floatingHorizontalPadding(for width: CGFloat, barHeight: CGFloat) -> CGFloat {
+        let config = tabBarStyleManager.floatingConfig
+        let contentMinWidth = floatingTabsMinWidth() + 16 + barHeight
         let roomForPadding = max(0, width - contentMinWidth)
         return min(config.horizontalPadding, roomForPadding / 2)
     }
@@ -249,9 +260,11 @@ struct TabbarView: View {
 
     private var glassShadowOffsetY: CGFloat { themeManager.glassStyle?.shadowOffsetY ?? 8 }
 
-    private var floatingTabBarContent: some View {
+    private func floatingTabBarContent(height: CGFloat) -> some View {
         let config = tabBarStyleManager.floatingConfig
-        let tabHeight = config.height
+        let tabHeight = height
+        let cornerRadius = min(config.cornerRadius, tabHeight / 2)
+        let verticalPadding = max(4, min(10, tabHeight * 0.125))
 
         return HStack(spacing: 16) {
             HStack(spacing: 0) {
@@ -261,18 +274,19 @@ struct TabbarView: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 10)
+            .padding(.vertical, verticalPadding)
             .frame(height: tabHeight)
-            .modifier(SelectionFeedback(trigger: selectedTab))
-            .liquidGlassSurface(cornerRadius: config.cornerRadius, live: true, interactive: true, showsRim: !themeManager.isDarkMode)
+            .animation(.spring(response: 0.38, dampingFraction: 0.76), value: selectedTab)
+            .liquidGlassSurface(cornerRadius: cornerRadius, live: true, interactive: true, showsRim: !themeManager.isDarkMode)
 
             Button(action: {
-                if selectedTab == .search { SoundEffects.play(.tab) }
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                    selectedTab = .search
+                if selectedTab == .search {
+                    SoundEffects.play(.tab)
                 }
-                if #unavailable(iOS 17.0) {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                InteractionTiming.perform {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.74)) {
+                        selectedTab = .search
+                    }
                 }
             }) {
                 ZStack {
@@ -300,25 +314,28 @@ struct TabbarView: View {
     }
 
     private func tabButton(for tab: TabEnum, height: CGFloat) -> some View {
-        Button(action: {
-            if selectedTab == tab { SoundEffects.play(.tab) }
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                selectedTab = tab
+        let verticalPadding = max(4, min(10, height * 0.125))
+        let contentHeight = max(12, height - verticalPadding * 2)
+        return Button(action: {
+            if selectedTab == tab {
+                SoundEffects.play(.tab)
             }
-            if #unavailable(iOS 17.0) {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            InteractionTiming.perform {
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.74)) {
+                    selectedTab = tab
+                }
             }
         }) {
-            VStack(spacing: 4) {
+            VStack(spacing: max(1, min(4, contentHeight * 0.07))) {
                 Image(systemName: tab.icon)
-                    .font(.system(size: min(22, height * 0.42), weight: selectedTab == tab ? .semibold : .regular))
+                    .font(.system(size: min(22, contentHeight * 0.54), weight: selectedTab == tab ? .semibold : .regular))
                     .modifier(TabIconBounce(isActive: selectedTab == tab))
                     .scaleEffect(selectedTab == tab ? 1.06 : 1)
                     .foregroundStyle(selectedTab == tab ? themeManager.accentForeground : themeManager.textSecondary.opacity(0.85))
                     .animation(.spring(response: 0.32, dampingFraction: 0.74), value: selectedTab == tab)
 
                 Text(tab.title)
-                    .font(.app(size: min(11, height * 0.2), weight: selectedTab == tab ? .semibold : .regular))
+                    .font(.app(size: max(8, min(11, contentHeight * 0.25)), weight: selectedTab == tab ? .semibold : .regular))
                     .foregroundStyle(selectedTab == tab ? themeManager.accentForeground : themeManager.textSecondary.opacity(0.85))
                     .offset(x: 1)
                     .animation(.easeOut(duration: 0.2), value: selectedTab == tab)
@@ -327,7 +344,7 @@ struct TabbarView: View {
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
         }
-        .buttonStyle(PlainButtonStyle())
+        .buttonStyle(PressScaleButtonStyle(scale: 0.9))
     }
 
     private func updateTabBarAppearance() {

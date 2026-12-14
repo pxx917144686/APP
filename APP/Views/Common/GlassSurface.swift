@@ -47,22 +47,27 @@ struct GlassSurface<Content: View>: View {
 
     private var nativeTint: Color? {
         
-        if style?.isClear == true { return nil }
+        if style?.isClear == true, themeManager.presetCardOpacity == nil { return nil }
         guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return themeManager.defaultSurfaceTint }
-        return themeManager.surfacePrimary.opacity(skin.tintAlpha)
+        return themeManager.surfacePrimary.opacity(themeManager.presetCardOpacity ?? skin.tintAlpha)
     }
 
     @available(iOS 26.0, *)
     private var nativeGlass: Glass {
-        let base = (style?.isClear == true || style == nil) ? Glass.clear : Glass.regular
+        let base = (style?.isClear == true || style == nil) && themeManager.presetCardOpacity == nil
+            ? Glass.clear
+            : Glass.regular
         return base.tint(nativeTint)
     }
 
-    private var glossIntensity: Double { 1 }
+    private var glossIntensity: Double { themeManager.glassIntensity }
 
     var body: some View {
         Group {
-            if reduceTransparency {
+            if !themeManager.liquidGlassEnabled {
+                content
+                    .background(themeManager.surfacePrimary, in: shape)
+            } else if reduceTransparency {
                 content
                     .background(themeManager.surfacePrimary, in: shape)
                     .overlay {
@@ -96,7 +101,7 @@ struct GlassSurface<Content: View>: View {
                     .background {
                         ZStack {
                             shape.fill(fillGradient)
-                            if let tint = themeManager.defaultSurfaceTint {
+                            if let tint = themeManager.presetCardTint ?? themeManager.defaultSurfaceTint {
                                 shape.fill(tint)
                             }
                         }
@@ -362,11 +367,15 @@ struct ThemedGlassCardModifier: ViewModifier {
         colorScheme == .dark ? Color.black : Color(hex: "#0E2839")
     }
 
+    private var presetBackdrop: ThemeBackdrop? {
+        themeManager.activePreset?.backdrop(isDark: colorScheme == .dark)
+    }
+
     private var nativeTint: Color? {
         
-        if style?.isClear == true { return nil }
+        if style?.isClear == true, themeManager.presetCardOpacity == nil { return nil }
         guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return themeManager.defaultSurfaceTint }
-        return themeManager.surfacePrimary.opacity(skin.tintAlpha)
+        return themeManager.surfacePrimary.opacity(themeManager.presetCardOpacity ?? skin.tintAlpha)
     }
 
     @ViewBuilder
@@ -374,9 +383,12 @@ struct ThemedGlassCardModifier: ViewModifier {
         if reduceTransparency {
             shape.fill(themeManager.surfacePrimary)
         } else if #available(iOS 26.0, *) {
+            let base = (style?.isClear == true || style == nil) && themeManager.presetCardOpacity == nil
+                ? Glass.clear
+                : Glass.regular
             shape
                 .fill(Color.clear)
-                .glassEffect(((style?.isClear == true || style == nil) ? Glass.clear : Glass.regular).tint(nativeTint), in: shape)
+                .glassEffect(base.tint(nativeTint), in: shape)
         } else {
             ZStack {
 
@@ -387,7 +399,7 @@ struct ThemedGlassCardModifier: ViewModifier {
                     reduced: false
                 )
                 shape.fill(fillGradient)
-                if let tint = themeManager.defaultSurfaceTint {
+                if let tint = themeManager.presetCardTint ?? themeManager.defaultSurfaceTint {
                     shape.fill(tint)
                 }
             }
@@ -396,28 +408,41 @@ struct ThemedGlassCardModifier: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content
-            .background(cardBackground)
-            .overlay {
-                GlassGlossOverlay(
-                    shape: shape,
-                    intensity: 1,
-                    showsRim: true,
-                    style: style,
-                    hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
-                )
-            }
-            .overlay {
-                if themeManager.useCustomBorder && style == nil {
-                    shape.strokeBorder(themeManager.borderPrimary.opacity(0.55), lineWidth: 0.6)
+        if !themeManager.liquidGlassEnabled {
+            content
+                .background { shape.fill(themeManager.surfacePrimary) }
+                .overlay {
+                    if themeManager.useCustomBorder {
+                        shape.strokeBorder(themeManager.borderPrimary.opacity(0.4), lineWidth: 0.6)
+                    }
                 }
-            }
-            .shadow(
-                color: shadowColor.opacity(shadow && !isFastScrolling ? skin.shadowOpacity : 0),
-                radius: shadow && !isFastScrolling ? skin.shadowRadius : 0,
-                x: 0,
-                y: shadow && !isFastScrolling ? skin.shadowY : 0
-            )
+        } else {
+            content
+                .background(cardBackground)
+                .overlay {
+                    GlassGlossOverlay(
+                        shape: shape,
+                        intensity: themeManager.glassIntensity,
+                        showsRim: true,
+                        style: style,
+                        hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
+                    )
+                }
+                .overlay {
+                    if themeManager.useCustomBorder, presetBackdrop != nil || style == nil {
+                        shape.strokeBorder(
+                            themeManager.borderPrimary.opacity(presetBackdrop != nil ? 0.55 : 0.55 * themeManager.glassIntensity),
+                            lineWidth: presetBackdrop != nil ? 0.8 : 0.6
+                        )
+                    }
+                }
+                .shadow(
+                    color: shadowColor.opacity(shadow && !isFastScrolling ? skin.shadowOpacity * themeManager.glassIntensity : 0),
+                    radius: shadow && !isFastScrolling ? skin.shadowRadius * themeManager.glassIntensity : 0,
+                    x: 0,
+                    y: shadow && !isFastScrolling ? skin.shadowY : 0
+                )
+        }
     }
 }
 

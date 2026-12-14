@@ -56,23 +56,26 @@ struct App: SwiftUI.App {
 
     var body: some SwiftUI.Scene {
         WindowGroup {
-            Group {
-                if isAppInitialized {
-                    rootView
-                        .environmentObject(themeManager)
-                        .environmentObject(tabBarStyleManager)
-                        .environmentObject(AppStore.this)
-                        .environmentObject(languageManager)
-                        .id(languageToggle)
-                        .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("AppLanguageChanged"))) { _ in
-                            languageToggle.toggle()
-                        }
-                        .appPresentationHost()
-                        .actionMenuHost()
-                } else {
-                    LaunchScreenView()
-                        .environmentObject(themeManager)
+            ZStack(alignment: .topTrailing) {
+                Group {
+                    if isAppInitialized {
+                        rootView
+                            .environmentObject(themeManager)
+                            .environmentObject(tabBarStyleManager)
+                            .environmentObject(AppStore.this)
+                            .environmentObject(languageManager)
+                            .id(languageToggle)
+                            .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("AppLanguageChanged"))) { _ in
+                                languageToggle.toggle()
+                            }
+                            .appPresentationHost()
+                            .actionMenuHost()
+                    } else {
+                        LaunchScreenView()
+                            .environmentObject(themeManager)
+                    }
                 }
+
             }
             .environmentObject(themeManager)
             .environment(\.font, themeManager.fontFamily.hasNativeFont ? .app(size: 17) : nil)
@@ -84,12 +87,14 @@ struct App: SwiftUI.App {
             .glassOnChange(of: scenePhase) { phase in
                 switch phase {
                 case .active:
+                    FrameRateGovernor.shared.activate()
                     IslandGenie.cancelAll()
                     AppPresenceActivityManager.shared.sceneDidBecomeActive()
                     IslandLiveActivityIntentBridge.processPending()
                 case .inactive:
                     AppPresenceActivityManager.shared.sceneWillResignActive()
                 case .background:
+                    FrameRateGovernor.shared.deactivate()
                     break
                 @unknown default:
                     break
@@ -99,6 +104,7 @@ struct App: SwiftUI.App {
                 IslandGenie.updateTint(UIColor(themeManager.accentColor))
             }
             .onAppear {
+                FrameRateGovernor.shared.activate()
                 IslandGenie.updateTint(UIColor(themeManager.accentColor))
                 performDelayedInitialization()
                 if ProcessInfo.processInfo.arguments.contains("-genieDemo") {
@@ -129,17 +135,8 @@ struct App: SwiftUI.App {
     private func performDelayedInitialization() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             isAppInitialized = true
-        }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             Task { @MainActor in
                 AppPrewarmer.warm()
-            }
-        }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            Task { @MainActor in
-                _ = UnifiedDownloadManager.shared
             }
         }
 
@@ -155,15 +152,9 @@ struct App: SwiftUI.App {
 struct LaunchScreenView: View {
     @EnvironmentObject var themeManager: ThemeManager
 
-    private var baseColor: Color {
-        themeManager.useCustomBackground
-            ? themeManager.customBackgroundColor
-            : (themeManager.isDarkMode ? AppPalette.darkBackground : AppPalette.lightBackground)
-    }
-
     var body: some View {
         ZStack {
-            baseColor
+            LiquidGlassBackdrop()
                 .ignoresSafeArea()
 
             Image("AppLogo")

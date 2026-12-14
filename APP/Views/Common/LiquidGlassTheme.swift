@@ -17,7 +17,9 @@ struct LiquidGlassBackdrop: View {
         BackdropImageCache.shared.image(
             base: UIColor(baseColor).resolvedColor(with: UITraitCollection.current),
             accent: UIColor(themeManager.accentColor).resolvedColor(with: UITraitCollection.current),
-            dark: colorScheme == .dark
+            dark: colorScheme == .dark,
+            style: themeManager.glassStyle,
+            backdrop: themeManager.activePreset?.backdrop(isDark: colorScheme == .dark)
         )
     }
 
@@ -157,9 +159,9 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
 
     private var surfaceTint: Color? {
         
-        if glassStyle?.isClear == true { return nil }
+        if glassStyle?.isClear == true, themeManager.presetCardOpacity == nil { return nil }
         guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return themeManager.defaultSurfaceTint }
-        let alpha = isGlassPreset ? skin.tintAlpha : (colorScheme == .dark ? 0.55 : 0.72)
+        let alpha = (themeManager.presetCardOpacity ?? (isGlassPreset ? skin.tintAlpha : (colorScheme == .dark ? 0.55 : 0.72))) * themeManager.glassIntensity
         return themeManager.surfacePrimary.opacity(alpha)
     }
 
@@ -174,7 +176,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
     private var backdropFill: some View {
         ZStack {
             shape.fill(fillGradient)
-            if let tint = themeManager.defaultSurfaceTint {
+            if let tint = themeManager.presetCardTint ?? themeManager.defaultSurfaceTint {
                 shape.fill(tint)
             }
         }
@@ -183,7 +185,8 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
     private var fillColors: (top: Color, bottom: Color) {
         if themeManager.useCustomSurface || themeManager.useCustomBackground {
             let base = themeManager.surfacePrimary
-            return (base.opacity(isGlassPreset ? 0.42 : 0.55), base.opacity(isGlassPreset ? 0.32 : 0.42))
+            let top = themeManager.presetCardOpacity ?? (isGlassPreset ? 0.42 : 0.55)
+            return (base.opacity(top), base.opacity(top * 0.72))
         }
         return colorScheme == .dark
             ? (AppPalette.darkCard.opacity(0.40), AppPalette.darkCard.opacity(0.26))
@@ -198,15 +201,25 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
         colorScheme == .dark ? Color.black : Color(hex: "#24404F")
     }
 
+    private var presetBackdrop: ThemeBackdrop? {
+        themeManager.activePreset?.backdrop(isDark: colorScheme == .dark)
+    }
+
     @ViewBuilder
     private var themedBorder: some View {
-        if showsRim && themeManager.useCustomBorder && !isGlassPreset {
-            shape.strokeBorder(themeManager.borderPrimary.opacity(0.55), lineWidth: 0.6)
+        if showsRim, themeManager.useCustomBorder, presetBackdrop != nil || !isGlassPreset {
+            shape.strokeBorder(
+                themeManager.borderPrimary.opacity(presetBackdrop != nil ? 0.55 : 0.55 * themeManager.glassIntensity),
+                lineWidth: presetBackdrop != nil ? 0.8 : 0.6
+            )
         }
     }
 
     @available(iOS 26.0, *)
     private func resolvedGlass() -> Glass {
+        if themeManager.presetCardOpacity != nil {
+            return Glass.regular.tint(surfaceTint).interactive(interactive)
+        }
         if let glassStyle {
             return glassStyle.nativeGlass(tint: surfaceTint, interactive: interactive)
         }
@@ -228,6 +241,33 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                 }
             }
             .overlay(themedBorder)
+    }
+
+    private func solidGradientSurface(_ content: Content) -> some View {
+        content
+            .background {
+                Image(uiImage: glossImage)
+                    .resizable(resizingMode: .stretch)
+                    .clipShape(shape)
+            }
+            .overlay {
+                if showsRim {
+                    GlassGlossOverlay(
+                        shape: shape,
+                        intensity: themeManager.glassIntensity,
+                        showsRim: showsRim,
+                        style: glassStyle,
+                        hdrHeadroom: hdrHeadroom
+                    )
+                }
+            }
+            .overlay(themedBorder)
+            .shadow(
+                color: shadowColor.opacity(skin.shadowOpacity * themeManager.glassIntensity),
+                radius: isFastScrolling ? 0 : skin.shadowRadius,
+                x: 0,
+                y: skin.shadowY
+            )
     }
 
     private var glossImage: UIImage {
@@ -255,7 +295,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         Group {
-            if flat {
+            if flat || !themeManager.liquidGlassEnabled {
                 content
                     .background(themeManager.surfacePrimary, in: shape)
                     .overlay(themedBorder)
@@ -264,24 +304,24 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                     .background(themeManager.surfacePrimary, in: shape)
                     .overlay(themedBorder)
                     .shadow(
-                        color: shadowColor.opacity(skin.shadowOpacity * 0.6),
+                        color: shadowColor.opacity(skin.shadowOpacity * 0.6 * themeManager.glassIntensity),
                         radius: isFastScrolling ? 0 : skin.shadowRadius,
                         x: 0,
                         y: skin.shadowY
                     )
             } else if solid {
-                solidSurface(content)
+                solidGradientSurface(content)
             } else if #available(iOS 26.0, *) {
                 content
                     .glassEffect(resolvedGlass(), in: shape)
                     .overlay {
                         if !flat {
-                            GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
+                            GlassGlossOverlay(shape: shape, intensity: themeManager.glassIntensity, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
                         }
                     }
                     .overlay(themedBorder)
                     .shadow(
-                        color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity),
+                        color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity * themeManager.glassIntensity),
                         radius: flat ? 0 : (isFastScrolling ? 0 : skin.shadowRadius),
                         x: 0,
                         y: flat ? 0 : skin.shadowY
@@ -299,12 +339,12 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                     }
                     .overlay {
                         if !flat {
-                            GlassGlossOverlay(shape: shape, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
+                            GlassGlossOverlay(shape: shape, intensity: themeManager.glassIntensity, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
                         }
                     }
                     .overlay(themedBorder)
                     .shadow(
-                        color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity),
+                        color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity * themeManager.glassIntensity),
                         radius: flat ? 0 : (isFastScrolling ? 0 : skin.shadowRadius),
                         x: 0,
                         y: flat ? 0 : skin.shadowY
@@ -413,7 +453,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
     private var backdropFill: some View {
         ZStack {
             Circle().fill(fillGradient)
-            if let tint = themeManager.defaultSurfaceTint {
+            if let tint = themeManager.presetCardTint ?? themeManager.defaultSurfaceTint {
                 Circle().fill(tint)
             }
         }
@@ -421,28 +461,31 @@ struct LiquidGlassCircleModifier: ViewModifier {
 
     @available(iOS 26.0, *)
     private func resolvedGlass() -> Glass {
+        if themeManager.presetCardOpacity != nil {
+            return Glass.regular.tint(themeManager.presetCardTint).interactive(interactive)
+        }
         if let glassStyle {
             return glassStyle.nativeGlass(tint: nil, interactive: interactive)
         }
         return (useClearGlass ? Glass.clear : .regular)
-            .tint(themeManager.defaultSurfaceTint)
+            .tint(themeManager.presetCardTint ?? themeManager.defaultSurfaceTint)
             .interactive(interactive)
     }
 
     func body(content: Content) -> some View {
         Group {
-            if reduceTransparency {
+            if reduceTransparency || !themeManager.liquidGlassEnabled {
                 content
                     .background(themeManager.surfacePrimary, in: Circle())
-                    .shadow(color: shadowColor.opacity(skin.shadowOpacity * 0.6), radius: isFastScrolling ? 0 : skin.shadowRadius, x: 0, y: skin.shadowY)
+                    .shadow(color: shadowColor.opacity(skin.shadowOpacity * 0.6 * themeManager.glassIntensity), radius: isFastScrolling ? 0 : skin.shadowRadius, x: 0, y: skin.shadowY)
             } else if #available(iOS 26.0, *) {
                 content
                     .glassEffect(resolvedGlass(), in: Circle())
                     .overlay {
-                        GlassGlossOverlay(shape: Circle(), showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
+                        GlassGlossOverlay(shape: Circle(), intensity: themeManager.glassIntensity, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
                     }
                     .shadow(
-                        color: shadowColor.opacity(skin.shadowOpacity),
+                        color: shadowColor.opacity(skin.shadowOpacity * themeManager.glassIntensity),
                         radius: isFastScrolling ? 0 : skin.shadowRadius,
                         x: 0,
                         y: skin.shadowY
@@ -459,10 +502,10 @@ struct LiquidGlassCircleModifier: ViewModifier {
                         .clipShape(Circle())
                     }
                     .overlay {
-                        GlassGlossOverlay(shape: Circle(), showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
+                        GlassGlossOverlay(shape: Circle(), intensity: themeManager.glassIntensity, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
                     }
                     .shadow(
-                        color: shadowColor.opacity(skin.shadowOpacity),
+                        color: shadowColor.opacity(skin.shadowOpacity * themeManager.glassIntensity),
                         radius: isFastScrolling ? 0 : skin.shadowRadius,
                         x: 0,
                         y: skin.shadowY
@@ -471,10 +514,10 @@ struct LiquidGlassCircleModifier: ViewModifier {
                 content
                     .background { Circle().fill(fillGradient) }
                     .overlay {
-                        GlassGlossOverlay(shape: Circle(), showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
+                        GlassGlossOverlay(shape: Circle(), intensity: themeManager.glassIntensity, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
                     }
                     .shadow(
-                        color: shadowColor.opacity(skin.shadowOpacity * 0.8),
+                        color: shadowColor.opacity(skin.shadowOpacity * 0.8 * themeManager.glassIntensity),
                         radius: isFastScrolling ? 0 : skin.shadowRadius,
                         x: 0,
                         y: skin.shadowY
@@ -497,27 +540,45 @@ struct LiquidGlassActionCapsuleModifier: ViewModifier {
 
     private var shape: Capsule { Capsule(style: .continuous) }
 
+    private var effectiveTint: Color? { tint ?? themeManager.presetCardTint }
+
+    @available(iOS 26.0, *)
+    private var resolvedGlass: Glass {
+        if themeManager.presetCardOpacity != nil {
+            return Glass.regular.tint(effectiveTint).interactive(interactive)
+        }
+        if let style = themeManager.glassStyle {
+            return style.nativeGlass(tint: effectiveTint, interactive: interactive)
+        }
+        return (themeManager.liquidGlassEnabled ? Glass.clear : Glass.regular)
+            .tint(effectiveTint)
+            .interactive(interactive)
+    }
+
     func body(content: Content) -> some View {
-        if reduceTransparency {
-            content.background(shape.fill(themeManager.surfacePrimary))
+        if reduceTransparency || !themeManager.liquidGlassEnabled {
+            content
+                .background(shape.fill(tint ?? .clear))
+                .background(shape.fill(themeManager.surfaceSecondary))
         } else if #available(iOS 26.0, *) {
             content
-                .glassEffect(.regular.tint(tint).interactive(interactive), in: shape)
+                .glassEffect(resolvedGlass, in: shape)
                 .overlay {
                     GlassGlossOverlay(
                         shape: shape,
+                        intensity: themeManager.glassIntensity,
                         showsRim: showsRim,
                         style: themeManager.glassStyle,
                         hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
                     )
                 }
-                .shadow(color: Color.black.opacity(0.16), radius: isFastScrolling ? 0 : 8, x: 0, y: 3)
+                .shadow(color: Color.black.opacity(0.16 * themeManager.glassIntensity), radius: isFastScrolling ? 0 : 8, x: 0, y: 3)
         } else {
             content
-                .background(.ultraThinMaterial, in: shape)
-                .background(shape.fill(tint ?? .clear))
+                .background(themeManager.glassMaterial, in: shape)
+                .background(shape.fill(effectiveTint ?? .clear))
                 .overlay(shape.strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
-                .shadow(color: Color.black.opacity(0.12), radius: isFastScrolling ? 0 : 6, x: 0, y: 2)
+                .shadow(color: Color.black.opacity(0.12 * themeManager.glassIntensity), radius: isFastScrolling ? 0 : 6, x: 0, y: 2)
         }
     }
 }
@@ -538,27 +599,45 @@ struct LiquidGlassActionRoundedModifier: ViewModifier {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
     }
 
+    private var effectiveTint: Color? { tint ?? themeManager.presetCardTint }
+
+    @available(iOS 26.0, *)
+    private var resolvedGlass: Glass {
+        if themeManager.presetCardOpacity != nil {
+            return Glass.regular.tint(effectiveTint).interactive(interactive)
+        }
+        if let style = themeManager.glassStyle {
+            return style.nativeGlass(tint: effectiveTint, interactive: interactive)
+        }
+        return (themeManager.liquidGlassEnabled ? Glass.clear : Glass.regular)
+            .tint(effectiveTint)
+            .interactive(interactive)
+    }
+
     func body(content: Content) -> some View {
-        if reduceTransparency {
-            content.background(shape.fill(themeManager.surfacePrimary))
+        if reduceTransparency || !themeManager.liquidGlassEnabled {
+            content
+                .background(shape.fill(tint ?? .clear))
+                .background(shape.fill(themeManager.surfaceSecondary))
         } else if #available(iOS 26.0, *) {
             content
-                .glassEffect(.regular.tint(tint).interactive(interactive), in: shape)
+                .glassEffect(resolvedGlass, in: shape)
                 .overlay {
                     GlassGlossOverlay(
                         shape: shape,
+                        intensity: themeManager.glassIntensity,
                         showsRim: showsRim,
                         style: themeManager.glassStyle,
                         hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
                     )
                 }
-                .shadow(color: Color.black.opacity(0.16), radius: isFastScrolling ? 0 : 8, x: 0, y: 3)
+                .shadow(color: Color.black.opacity(0.16 * themeManager.glassIntensity), radius: isFastScrolling ? 0 : 8, x: 0, y: 3)
         } else {
             content
-                .background(.ultraThinMaterial, in: shape)
-                .background(shape.fill(tint ?? .clear))
+                .background(themeManager.glassMaterial, in: shape)
+                .background(shape.fill(effectiveTint ?? .clear))
                 .overlay(shape.strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
-                .shadow(color: Color.black.opacity(0.12), radius: isFastScrolling ? 0 : 6, x: 0, y: 2)
+                .shadow(color: Color.black.opacity(0.12 * themeManager.glassIntensity), radius: isFastScrolling ? 0 : 6, x: 0, y: 2)
         }
     }
 }
@@ -567,6 +646,15 @@ final class GlossBackgroundCache {
     static let shared = GlossBackgroundCache()
     private var cache: [String: UIImage] = [:]
     private let lock = NSLock()
+
+    func warm(dark: Bool) {
+        let base = UIColor(AppPalette.darkCard).resolvedColor(with: UITraitCollection.current)
+        let lightBase = UIColor(AppPalette.lightCard).resolvedColor(with: UITraitCollection.current)
+        let shade = UIColor(dark ? Color.black : Color(hex: "#24404F")).resolvedColor(with: UITraitCollection.current)
+        let top = dark ? base.withAlphaComponent(0.40) : lightBase.withAlphaComponent(0.52)
+        let bottom = dark ? base.withAlphaComponent(0.26) : lightBase.withAlphaComponent(0.36)
+        _ = image(top: top, bottom: bottom, shade: shade, dark: dark)
+    }
 
     func image(top: UIColor, bottom: UIColor, shade: UIColor, dark: Bool) -> UIImage {
         let key = "\(dark)-\(hex(top))-\(hex(bottom))-\(hex(shade))"
@@ -631,13 +719,19 @@ final class BackdropImageCache {
     private var cache: [String: UIImage] = [:]
     private let lock = NSLock()
 
-    func image(base: UIColor, accent: UIColor, dark: Bool) -> UIImage {
-        let key = "\(dark)-\(hex(base))-\(hex(accent))"
+    func warm(dark: Bool, accent: UIColor) {
+        let base = UIColor(dark ? AppPalette.darkBackground : AppPalette.lightBackground)
+            .resolvedColor(with: UITraitCollection.current)
+        _ = image(base: base, accent: accent, dark: dark, style: nil, backdrop: nil)
+    }
+
+    func image(base: UIColor, accent: UIColor, dark: Bool, style: GlassStyle? = nil, backdrop: ThemeBackdrop? = nil) -> UIImage {
+        let key = "\(dark)-\(hex(base))-\(hex(accent))-\(style?.rawValue ?? "none")-\(backdrop?.signature ?? "none")"
         lock.lock()
         if let cached = cache[key] { lock.unlock(); return cached }
         lock.unlock()
 
-        let made = render(base: base, accent: accent, dark: dark)
+        let made = render(base: base, accent: accent, dark: dark, style: style, backdrop: backdrop)
         lock.lock()
         cache[key] = made
         lock.unlock()
@@ -663,12 +757,29 @@ final class BackdropImageCache {
         )
     }
 
-    private func render(base: UIColor, accent: UIColor, dark: Bool) -> UIImage {
+    private func render(base: UIColor, accent: UIColor, dark: Bool, style: GlassStyle? = nil, backdrop: ThemeBackdrop? = nil) -> UIImage {
+        if let backdrop {
+            return renderBackdrop(backdrop)
+        }
         let size = CGSize(width: 64, height: 256)
         let renderer = UIGraphicsImageRenderer(size: size)
+        let sheenBoost: CGFloat = {
+            switch style {
+            case .glossy: return 1.5
+            case .clear: return 0.5
+            default: return 1
+            }
+        }()
+        let glowBoost: CGFloat = {
+            switch style {
+            case .glossy: return 1.4
+            case .clear: return 0.5
+            default: return 1
+            }
+        }()
         return renderer.image { ctx in
             let cg = ctx.cgContext
-            let top = mix(base, .white, dark ? 0.05 : 0.16)
+            let top = mix(base, .white, (dark ? 0.05 : 0.16) * sheenBoost)
             let bottom = mix(base, .black, dark ? 0.30 : 0.06)
             let colors = [top, base, bottom].map { $0.cgColor }
             if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: [0, 0.48, 1]) {
@@ -679,7 +790,7 @@ final class BackdropImageCache {
                     options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
                 )
             }
-            let glow = mix(base, accent, dark ? 0.16 : 0.10)
+            let glow = mix(base, accent, (dark ? 0.16 : 0.10) * glowBoost)
             if let radial = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [glow.cgColor, glow.withAlphaComponent(0).cgColor] as CFArray, locations: [0, 1]) {
                 cg.drawRadialGradient(
                     radial,
@@ -689,6 +800,43 @@ final class BackdropImageCache {
                     endRadius: size.width * 0.9,
                     options: []
                 )
+            }
+        }
+    }
+
+    private func renderBackdrop(_ backdrop: ThemeBackdrop) -> UIImage {
+        let size = CGSize(width: 256, height: 512)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { ctx in
+            let cg = ctx.cgContext
+            let stops = [backdrop.top, backdrop.mid, backdrop.bottom].map { UIColor(Color(hex: $0)).cgColor }
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: stops as CFArray, locations: [0, 0.55, 1]) {
+                cg.drawLinearGradient(
+                    gradient,
+                    start: .zero,
+                    end: CGPoint(x: 0, y: size.height),
+                    options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+                )
+            }
+            let diameter = max(size.width, size.height)
+            for blob in backdrop.blobs {
+                let color = UIColor(Color(hex: blob.color))
+                let center = CGPoint(x: size.width * blob.x, y: size.height * blob.y)
+                let colors = [
+                    color.withAlphaComponent(blob.opacity).cgColor,
+                    color.withAlphaComponent(blob.opacity * 0.45).cgColor,
+                    color.withAlphaComponent(0).cgColor
+                ]
+                if let radial = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: [0, 0.5, 1]) {
+                    cg.drawRadialGradient(
+                        radial,
+                        startCenter: center,
+                        startRadius: 0,
+                        endCenter: center,
+                        endRadius: diameter * blob.width,
+                        options: []
+                    )
+                }
             }
         }
     }

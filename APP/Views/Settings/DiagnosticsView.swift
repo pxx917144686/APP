@@ -74,7 +74,10 @@ struct DiagnosticsView: View {
             .padding(.top, 14)
             .padding(.bottom, 110)
         }
-        .background(themeManager.backgroundColor.ignoresSafeArea())
+        .background {
+            LiquidGlassBackdrop()
+                .ignoresSafeArea()
+        }
         .navigationTitle("关于脱壳")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)

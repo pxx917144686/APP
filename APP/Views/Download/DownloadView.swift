@@ -875,8 +875,6 @@ struct DownloadView: SwiftUI.View {
                             tint: themeManager.selectedTheme == .light ? .orange : .blue,
                             accessibilityLabel: "theme".localized,
                             action: {
-                                let impactMed = UIImpactFeedbackGenerator(style: .light)
-                                impactMed.impactOccurred()
                                 SoundEffects.play(.sparkle)
                                 withAnimation(.easeInOut(duration: 0.3)) {
                                     showThemeSelector.toggle()
@@ -1401,7 +1399,6 @@ struct DownloadView: SwiftUI.View {
                 .foregroundColor(themeManager.textPrimary)
 
             Button {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 guard let url = URL(string: "https://github.com/pxx917144686"),
                       UIApplication.shared.canOpenURL(url) else {
                     return
@@ -1574,7 +1571,7 @@ struct DownloadCardView: SwiftUI.View {
                             } label: {
                                 Image(systemName: "square.and.arrow.up")
                                     .font(.system(size: 13, weight: .medium))
-                                    .foregroundColor(themeManager.accentForeground)
+                                    .foregroundColor(themeManager.accentColor)
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("dc_share_decrypted".localized)
@@ -1781,20 +1778,19 @@ struct DownloadCardView: SwiftUI.View {
             HStack(spacing: 6) {
                 Image(systemName: "bolt.horizontal.circle.fill")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(themeManager.accentForeground.opacity(0.85))
+                    .foregroundStyle(themeManager.accentColor.opacity(0.9))
                 Text("download_connections".localized)
                     .font(.app(size: 10.5))
                     .foregroundStyle(themeManager.textSecondary)
                 Spacer(minLength: 4)
                 if connectionEditable {
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         SoundEffects.play(.tap)
                         showConnectionsSheet = true
                     } label: {
                         Text(connectionDisplay)
                             .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(themeManager.accentForeground)
+                            .foregroundStyle(themeManager.capsuleForeground)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 2)
                             .liquidGlassActionCapsule()
@@ -1836,7 +1832,7 @@ struct DownloadCardView: SwiftUI.View {
 
                     Text("\(connectionLimit)")
                         .font(.system(size: 22, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(themeManager.accentForeground)
+                        .foregroundStyle(themeManager.accentColor)
                 }
 
                 ConnectionLimitControl(
@@ -2132,7 +2128,6 @@ struct DownloadCardView: SwiftUI.View {
         switch request.runtime.status {
         case .downloading:
             Button {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 UnifiedDownloadManager.shared.pauseDownload(request: request)
             } label: {
                 HStack(spacing: 5) {
@@ -2141,7 +2136,7 @@ struct DownloadCardView: SwiftUI.View {
                     Text("download_pause".localized)
                         .font(.app(size: 13, weight: .semibold))
                 }
-                .foregroundColor(themeManager.accentForeground)
+                .foregroundColor(themeManager.capsuleForeground)
                 .frame(width: 76, height: 32)
                 .liquidGlassActionCapsule()
             }
@@ -2150,7 +2145,6 @@ struct DownloadCardView: SwiftUI.View {
 
         case .paused:
             Button {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 UnifiedDownloadManager.shared.resumeDownload(request: request)
             } label: {
                 HStack(spacing: 5) {
@@ -2159,7 +2153,7 @@ struct DownloadCardView: SwiftUI.View {
                     Text("download_resume".localized)
                         .font(.app(size: 13, weight: .semibold))
                 }
-                .foregroundColor(themeManager.accentForeground)
+                .foregroundColor(themeManager.capsuleForeground)
                 .frame(width: 76, height: 32)
                 .liquidGlassActionCapsule()
             }
@@ -2171,7 +2165,6 @@ struct DownloadCardView: SwiftUI.View {
 
         case .failed, .cancelled:
             Button {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 retryDownload()
             } label: {
                 HStack(spacing: 5) {
@@ -2193,7 +2186,6 @@ struct DownloadCardView: SwiftUI.View {
             } else if request.localFilePath != nil {
                 Button {
                     guard !isInstalling else { return }
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     startInstallation(for: request)
                 } label: {
                     HStack(spacing: 4) {

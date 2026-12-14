@@ -23,13 +23,10 @@ final class IslandGenieOverlayView: UIView {
     private let tint: SIMD4<Float>
     private let showIsland: Bool
     private let completion: (() -> Void)?
-    private let haptic = UIImpactFeedbackGenerator(style: .rigid)
 
     private var displayLink: CADisplayLink?
     private var startTimestamp: CFTimeInterval = 0
     private var finished = false
-    private var didPlayHaptic = false
-
     private var metalLayer: CAMetalLayer? { layer as? CAMetalLayer }
 
     init(
@@ -101,7 +98,6 @@ final class IslandGenieOverlayView: UIView {
         if initialProgress > 0.001 {
             render(raw: initialProgress, elapsed: 0)
         }
-        haptic.prepare()
         let link = CADisplayLink(target: self, selector: #selector(step(_:)))
         link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 120, preferred: 120)
         link.add(to: .main, forMode: .common)
@@ -147,14 +143,6 @@ final class IslandGenieOverlayView: UIView {
             progress = 0
             presence = CGFloat(sin(Double(raw) * .pi))
             gulp = presence * 0.8
-        }
-
-        if mode == .swallow, !didPlayHaptic, progress > 0.72 {
-            didPlayHaptic = true
-            haptic.impactOccurred(intensity: 0.7)
-        } else if mode == .emerge, !didPlayHaptic, raw > 0.8 {
-            didPlayHaptic = true
-            haptic.impactOccurred(intensity: 0.5)
         }
 
         let fadeOut = mode == .emerge ? 1 : 1 - IslandGenieMath.smoothstep(0.92, 1, raw)

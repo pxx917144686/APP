@@ -109,10 +109,8 @@ extension AppIconView {
 					if success {
 						currentIcon = icon.key
 						SoundEffects.play(.sparkle)
-						UINotificationFeedbackGenerator().notificationOccurred(.success)
 					} else {
 						SoundEffects.play(.error)
-						UINotificationFeedbackGenerator().notificationOccurred(.error)
 					}
 				}
 			}

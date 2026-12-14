@@ -367,9 +367,6 @@ struct LiquidGlassToasterHost: ViewModifier {
         withAnimation(.easeOut(duration: leanIn)) {
             pageLean = 1
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + leanIn * ToastCenter.ARRIVE.wait) {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        }
         DispatchQueue.main.asyncAfter(deadline: .now() + leanIn * 0.7) {
             withAnimation(.spring(response: 0.42, dampingFraction: 0.6)) {
                 pageLean = 0

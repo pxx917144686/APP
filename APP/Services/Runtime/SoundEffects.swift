@@ -50,6 +50,15 @@ enum SoundMode: String, CaseIterable, Identifiable {
         }
     }
 
+    var subtitleKey: String {
+        switch self {
+        case .standard: return "sound_mode_standard_sub"
+        case .crisp: return "sound_mode_crisp_sub"
+        case .soft: return "sound_mode_soft_sub"
+        case .mechanical: return "sound_mode_mechanical_sub"
+        }
+    }
+
     var pitchScale: Double {
         switch self {
         case .standard: return 1
@@ -96,10 +105,63 @@ enum SoundMode: String, CaseIterable, Identifiable {
     }
 }
 
+enum SoundSample: String, CaseIterable, Identifiable {
+    case tap
+    case tick
+    case pop
+    case copy
+    case success
+    case warning
+    case sparkle
+    case chime
+
+    var id: String { rawValue }
+
+    var sound: UISound {
+        switch self {
+        case .tap: return .tap
+        case .tick: return .tick
+        case .pop: return .pop
+        case .copy: return .copy
+        case .success: return .success
+        case .warning: return .warning
+        case .sparkle: return .sparkle
+        case .chime: return .chime
+        }
+    }
+
+    var titleKey: String {
+        switch self {
+        case .tap: return "sound_sample_tap"
+        case .tick: return "sound_sample_tick"
+        case .pop: return "sound_sample_pop"
+        case .copy: return "sound_sample_copy"
+        case .success: return "sound_sample_success"
+        case .warning: return "sound_sample_warning"
+        case .sparkle: return "sound_sample_sparkle"
+        case .chime: return "sound_sample_chime"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .tap: return "hand.tap.fill"
+        case .tick: return "timer"
+        case .pop: return "circle.dotted"
+        case .copy: return "doc.on.doc.fill"
+        case .success: return "checkmark.circle.fill"
+        case .warning: return "exclamationmark.triangle.fill"
+        case .sparkle: return "sparkles"
+        case .chime: return "bell.fill"
+        }
+    }
+}
+
 enum SoundEffects {
     static let enabledKey = "soundEffects"
     static let volumeKey = "soundVolume"
     static let modeKey = "soundMode"
+    static let tabSwitchKey = "soundTabSwitch"
 
     static var mode: SoundMode {
         guard let raw = UserDefaults.standard.string(forKey: modeKey),
@@ -112,14 +174,15 @@ enum SoundEffects {
         queue.async {
             players.removeAll()
             configureSession()
-            for sound in UISound.allCases {
-                _ = player(for: sound)
-            }
         }
     }
 
     static var isEnabled: Bool {
         UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
+    }
+
+    static var isTabSwitchSoundEnabled: Bool {
+        UserDefaults.standard.object(forKey: tabSwitchKey) as? Bool ?? true
     }
 
     static var volume: Double {
@@ -138,6 +201,7 @@ enum SoundEffects {
     }
 
     static func play(_ sound: UISound) {
+        if sound == .tab, !isTabSwitchSoundEnabled { return }
         guard isEnabled else { return }
         queue.async {
             guard let player = player(for: sound) else { return }

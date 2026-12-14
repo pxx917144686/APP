@@ -439,7 +439,7 @@ struct SigningCredentialsCenterView: View {
             Button(action: action) {
                 Text(actionTitle)
                     .font(.app(size: 10, weight: .semibold))
-                    .foregroundStyle(themeManager.accentForeground)
+                    .foregroundStyle(themeManager.capsuleForeground)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .liquidGlassActionCapsule()

@@ -451,7 +451,7 @@ struct TestFlightDownloadView: View {
                     Image(systemName: "chevron.down")
                         .font(.system(size: 8, weight: .semibold))
                 }
-                .foregroundStyle(themeManager.accentForeground)
+                .foregroundStyle(themeManager.capsuleForeground)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
                 .liquidGlassActionCapsule()

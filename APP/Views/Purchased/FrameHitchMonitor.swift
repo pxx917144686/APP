@@ -13,6 +13,8 @@ final class FrameHitchMonitor {
     private var label = ""
     private var expectedInterval: CFTimeInterval = 1.0 / 60.0
     private var generation = 0
+    private var startTime: CFTimeInterval = 0
+    private let warmupWindow: CFTimeInterval = 1.0
 
     private init() {}
 
@@ -26,6 +28,7 @@ final class FrameHitchMonitor {
         hitches = 0
         worst = 0
         lastTimestamp = 0
+        startTime = 0
 
         let link = CADisplayLink(target: self, selector: #selector(tick))
         if #available(iOS 15.0, *) {
@@ -41,12 +44,15 @@ final class FrameHitchMonitor {
     }
 
     @objc private func tick(_ link: CADisplayLink) {
+        if startTime == 0 { startTime = link.timestamp }
+        // 跳过首 1 秒的视图构建预热窗口，只统计稳定交互期
+        let pastWarmup = link.timestamp - startTime >= warmupWindow
         let interval = link.targetTimestamp - link.timestamp
         if interval > 0 {
             expectedInterval = interval
         }
 
-        if lastTimestamp > 0 {
+        if pastWarmup, lastTimestamp > 0 {
             let delta = link.timestamp - lastTimestamp
             if delta > expectedInterval * 1.5 {
                 hitches += 1
@@ -54,7 +60,7 @@ final class FrameHitchMonitor {
             }
         }
         lastTimestamp = link.timestamp
-        frames += 1
+        if pastWarmup { frames += 1 }
     }
 
     private func stop() {
