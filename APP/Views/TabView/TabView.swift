@@ -87,13 +87,7 @@ struct SelectionFeedback<Value: Equatable>: ViewModifier {
 }
 
 struct TabbarView: View {
-    @State private var selectedTab: TabEnum = {
-        if let raw = UserDefaults.standard.string(forKey: "initialTab"),
-           let tab = TabEnum(rawValue: raw) {
-            return tab
-        }
-        return .settings
-    }()
+    @State private var selectedTab: TabEnum = .search
     @ObservedObject private var tabOrder = TabOrderStore.shared
     @ObservedObject private var router = TabRouter.shared
     @EnvironmentObject var themeManager: ThemeManager
@@ -123,6 +117,7 @@ struct TabbarView: View {
         .tint(themeManager.accentColor)
         .background(themeManager.backgroundColor)
         .onAppear {
+            UserDefaults.standard.removeObject(forKey: "initialTab")
             AnalyticsManager.shared.trackScreen(selectedTab.rawValue)
             updateTabBarAppearance()
             if let requested = router.requested {

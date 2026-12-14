@@ -265,7 +265,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                     .overlay(themedBorder)
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity * 0.6),
-                        radius: skin.shadowRadius,
+                        radius: isFastScrolling ? 0 : skin.shadowRadius,
                         x: 0,
                         y: skin.shadowY
                     )
@@ -282,7 +282,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                     .overlay(themedBorder)
                     .shadow(
                         color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity),
-                        radius: flat ? 0 : skin.shadowRadius,
+                        radius: flat ? 0 : (isFastScrolling ? 0 : skin.shadowRadius),
                         x: 0,
                         y: flat ? 0 : skin.shadowY
                     )
@@ -305,7 +305,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                     .overlay(themedBorder)
                     .shadow(
                         color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity),
-                        radius: flat ? 0 : skin.shadowRadius,
+                        radius: flat ? 0 : (isFastScrolling ? 0 : skin.shadowRadius),
                         x: 0,
                         y: flat ? 0 : skin.shadowY
                     )
@@ -383,6 +383,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     let clear: Bool
     var live: Bool = false
@@ -433,7 +434,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
             if reduceTransparency {
                 content
                     .background(themeManager.surfacePrimary, in: Circle())
-                    .shadow(color: shadowColor.opacity(skin.shadowOpacity * 0.6), radius: skin.shadowRadius, x: 0, y: skin.shadowY)
+                    .shadow(color: shadowColor.opacity(skin.shadowOpacity * 0.6), radius: isFastScrolling ? 0 : skin.shadowRadius, x: 0, y: skin.shadowY)
             } else if #available(iOS 26.0, *) {
                 content
                     .glassEffect(resolvedGlass(), in: Circle())
@@ -442,7 +443,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                     }
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity),
-                        radius: skin.shadowRadius,
+                        radius: isFastScrolling ? 0 : skin.shadowRadius,
                         x: 0,
                         y: skin.shadowY
                     )
@@ -462,7 +463,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                     }
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity),
-                        radius: skin.shadowRadius,
+                        radius: isFastScrolling ? 0 : skin.shadowRadius,
                         x: 0,
                         y: skin.shadowY
                     )
@@ -474,7 +475,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                     }
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity * 0.8),
-                        radius: skin.shadowRadius,
+                        radius: isFastScrolling ? 0 : skin.shadowRadius,
                         x: 0,
                         y: skin.shadowY
                     )
@@ -510,13 +511,13 @@ struct LiquidGlassActionCapsuleModifier: ViewModifier {
                         hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
                     )
                 }
-                .shadow(color: Color.black.opacity(0.16), radius: 8, x: 0, y: 3)
+                .shadow(color: Color.black.opacity(0.16), radius: isFastScrolling ? 0 : 8, x: 0, y: 3)
         } else {
             content
                 .background(.ultraThinMaterial, in: shape)
                 .background(shape.fill(tint ?? .clear))
                 .overlay(shape.strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
-                .shadow(color: Color.black.opacity(0.12), radius: 6, x: 0, y: 2)
+                .shadow(color: Color.black.opacity(0.12), radius: isFastScrolling ? 0 : 6, x: 0, y: 2)
         }
     }
 }
@@ -551,13 +552,13 @@ struct LiquidGlassActionRoundedModifier: ViewModifier {
                         hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
                     )
                 }
-                .shadow(color: Color.black.opacity(0.16), radius: 8, x: 0, y: 3)
+                .shadow(color: Color.black.opacity(0.16), radius: isFastScrolling ? 0 : 8, x: 0, y: 3)
         } else {
             content
                 .background(.ultraThinMaterial, in: shape)
                 .background(shape.fill(tint ?? .clear))
                 .overlay(shape.strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
-                .shadow(color: Color.black.opacity(0.12), radius: 6, x: 0, y: 2)
+                .shadow(color: Color.black.opacity(0.12), radius: isFastScrolling ? 0 : 6, x: 0, y: 2)
         }
     }
 }

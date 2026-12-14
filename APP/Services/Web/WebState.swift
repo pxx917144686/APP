@@ -120,11 +120,14 @@ final class WebState: NSObject {
     private var urlObservation: NSKeyValueObservation?
     private var titleObservation: NSKeyValueObservation?
 
+    private(set) var contentIsReady: Bool
+
     var canGoBack: Bool { webView.canGoBack }
     var canGoForward: Bool { webView.canGoForward }
 
-    init(webView: WKWebView) {
+    init(webView: WKWebView, contentIsReady: Bool = false) {
         self.webView = webView
+        self.contentIsReady = contentIsReady
         super.init()
         webView.navigationDelegate = self
         webView.allowsBackForwardNavigationGestures = true

@@ -6,6 +6,21 @@ enum AppPrewarmer {
     private static var warmed = false
     private static let prefetcher = ImagePrefetcher(destination: .diskCache, maxConcurrentRequestCount: 3)
 
+    private static let preconnectOrigins: [URL] = [
+        URL(string: "https://itunes.apple.com")!,
+        URL(string: "https://buy.itunes.apple.com")!,
+        URL(string: "https://apps.apple.com")!,
+        WebCacheManager.appsURL
+    ]
+
+    private static let dnsWarmHosts: [String] = [
+        "itunes.apple.com",
+        "buy.itunes.apple.com",
+        "apps.apple.com",
+        "testflight.apple.com",
+        "departures.to"
+    ]
+
     static func warm() {
         guard !warmed else { return }
         warmed = true
@@ -27,12 +42,28 @@ enum AppPrewarmer {
             plannedMaxPreloadingType: .kPrefetch,
             networkIsolationKey: WebCacheManager.shared.networkIsolationKey
         )
-        PreconnectManager.shared.maybePreconnect(
-            WebCacheManager.appsURL,
-            networkIsolationKey: WebCacheManager.shared.networkIsolationKey
-        )
-        for iconURL in iconURLs.prefix(4) {
+        for origin in Self.preconnectOrigins {
+            PreconnectManager.shared.maybePreconnect(
+                origin,
+                networkIsolationKey: NetworkIsolationKey(url: origin)
+            )
+        }
+        for host in Self.dnsWarmHosts {
+            DNSWarmer.warm(host: host)
+        }
+        for iconURL in iconURLs.prefix(6) {
             DNSWarmer.warm(iconURL)
+        }
+        BrowserState.shared.prewarmWebView()
+        warmKBSync()
+    }
+
+    private static func warmKBSync() {
+        Task { @MainActor in
+            guard let account = AppStore.this.selectedAccount else { return }
+            let guid = GUIDCache.shared.get()
+            guard !guid.isEmpty, UInt64(account.dsPersonId) != nil else { return }
+            _ = try? await SAPSigner.shared.kbsync(guid: guid, dsid: account.dsPersonId, useCache: true)
         }
     }
 }

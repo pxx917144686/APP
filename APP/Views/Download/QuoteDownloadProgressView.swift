@@ -218,7 +218,6 @@ struct QuoteDownloadProgressView: View {
                 .buttonStyle(ScaleButtonStyle())
                 .accessibilityLabel("关于脱壳")
             }
-
             Spacer(minLength: 4)
 
             if !footerTrailing.isEmpty {
@@ -405,12 +404,19 @@ private struct QuoteCurveChart: View {
 
 
     private func axisRange() -> QuoteAxisRange {
-        var speeds = samples.map { max(0, $0.speed) }
-        speeds.append(max(0, metrics.instantSpeed))
-        speeds.append(max(0, metrics.averageSpeed))
-        speeds.append(max(0, metrics.peakSpeed))
-        let maxSpeed = speeds.max() ?? 0
-        let minSpeed = speeds.min() ?? 0
+        var maxSpeed = max(0, metrics.instantSpeed)
+        var minSpeed = maxSpeed
+        for sample in samples {
+            let speed = max(0, sample.speed)
+            if speed > maxSpeed { maxSpeed = speed }
+            if speed < minSpeed { minSpeed = speed }
+        }
+        let average = max(0, metrics.averageSpeed)
+        let peak = max(0, metrics.peakSpeed)
+        if average > maxSpeed { maxSpeed = average }
+        if peak > maxSpeed { maxSpeed = peak }
+        if average < minSpeed { minSpeed = average }
+        if peak < minSpeed { minSpeed = peak }
         let span = max(maxSpeed - minSpeed, maxSpeed * 0.25, 1)
         let step = Self.niceStep(span / 3)
         let lower = floor(max(0, minSpeed - span * 0.12) / step) * step

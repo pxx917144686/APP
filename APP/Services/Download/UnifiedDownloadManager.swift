@@ -6,19 +6,26 @@ import Combine
 class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     static let shared = UnifiedDownloadManager()
 
-    @Published var downloadRequests: [DownloadRequest] = []
+    @Published var downloadRequests: [DownloadRequest] = [] {
+        didSet { recomputeSortedRequests() }
+    }
     @Published var completedRequests: Set<UUID> = []
     @Published var activeDownloads: Set<UUID> = []
     @Published var waitingDownloads: Set<UUID> = []
 
-    var sortedDownloadRequests: [DownloadRequest] {
-        downloadRequests.sorted { req1, req2 in
+    private(set) var sortedDownloadRequests: [DownloadRequest] = []
+
+    private func recomputeSortedRequests() {
+        let sorted = downloadRequests.sorted { req1, req2 in
             let priority1 = downloadPriority(for: req1)
             let priority2 = downloadPriority(for: req2)
             if priority1 != priority2 {
                 return priority1 > priority2
             }
             return req1.createdAt > req2.createdAt
+        }
+        if sorted.map(\.id) != sortedDownloadRequests.map(\.id) {
+            sortedDownloadRequests = sorted
         }
     }
 
@@ -1174,6 +1181,7 @@ class DownloadRuntime: ObservableObject {
     private var sessionActive = false
     private var hasStarted = false
     private var samplesSincePersist = 0
+    private var lastMetricsPublish: TimeInterval = 0
 
     var completedBytes: Int64 { metrics.completedBytes }
     var totalBytes: Int64 { metrics.totalBytes }
@@ -1322,10 +1330,15 @@ class DownloadRuntime: ObservableObject {
         )
         next.averageSpeed = averageSpeed(for: next)
         next.remainingTime = remainingTime(for: next)
-        if next != metrics { metrics = next }
+        let nowPublish = Date().timeIntervalSince1970
+        let reachedEnd = totalValue > 0 && completedValue >= totalValue
+        if nowPublish - lastMetricsPublish >= 1.0 / 30.0 || reachedEnd || metrics.totalBytes == 0 {
+            lastMetricsPublish = nowPublish
+            if next != metrics { metrics = next }
 
-        let speedText = emaSpeed > 0 ? TransferFormat.speed(emaSpeed) : ""
-        if self.speed != speedText { self.speed = speedText }
+            let speedText = emaSpeed > 0 ? TransferFormat.speed(emaSpeed) : ""
+            if self.speed != speedText { self.speed = speedText }
+        }
 
         if shouldSample {
             persistCurve()
@@ -1464,9 +1477,11 @@ class DownloadRequest: Identifiable, ObservableObject, Equatable, @unchecked Sen
         self.runtime.curveIdentifier = id.uuidString
         let curveID = id.uuidString
         let runtime = self.runtime
-        Task { @MainActor in
-            let stored = await SpeedCurveStore.shared.load(id: curveID)
-            runtime.applyStoredSamples(stored)
+        Task.detached(priority: .utility) {
+            let stored = SpeedCurveStore.shared.load(id: curveID)
+            await MainActor.run {
+                runtime.applyStoredSamples(stored)
+            }
         }
 
         bindRuntime()
@@ -1661,7 +1676,6 @@ extension UnifiedDownloadManager {
             hasRestoredTasks = true
             return
         }
-
         let documentsPath = documentsDirectory.path
         let downloadsPath = downloadsDirectory.path
         let descriptors: [(id: UUID, bundleId: String, version: String, relativePath: String?)] = saveData.downloadRequests.map {
@@ -1674,6 +1688,29 @@ extension UnifiedDownloadManager {
                 self.finishRestore(saveData: saveData, resolvedPaths: resolved)
             }
         }
+    }
+
+    private nonisolated static func buildIPAIndex(
+        in directories: [URL],
+        scanLimitPerDirectory: Int = 5000
+    ) -> [String: [String]] {
+        var byName: [String: [String]] = [:]
+        let fileManager = FileManager.default
+        for dir in directories {
+            guard let enumerator = fileManager.enumerator(
+                at: dir,
+                includingPropertiesForKeys: [.isDirectoryKey, .fileSizeKey],
+                options: [.skipsHiddenFiles, .skipsPackageDescendants]
+            ) else { continue }
+            var scanned = 0
+            for case let url as URL in enumerator {
+                scanned += 1
+                if scanned > scanLimitPerDirectory { break }
+                guard url.pathExtension.lowercased() == "ipa" else { continue }
+                byName[url.lastPathComponent, default: []].append(url.path)
+            }
+        }
+        return byName
     }
 
     private nonisolated static func resolveLocalFiles(
@@ -1695,6 +1732,31 @@ extension UnifiedDownloadManager {
             appSupportDir.map { URL(fileURLWithPath: $0).appendingPathComponent("Downloads") },
             appSupportDir.map { URL(fileURLWithPath: $0) }
         ].compactMap { $0 }
+
+        var cachedIndex: [String: [String]]?
+        var needsFallback = false
+        for desc in descriptors {
+            guard let relativePath = desc.relativePath else { continue }
+            let fullPath = (documentsPath as NSString).appendingPathComponent(relativePath)
+            if fileManager.fileExists(atPath: fullPath) { continue }
+            let fileName = (relativePath as NSString).lastPathComponent
+            let standardFileName = "\(desc.bundleId)_\(desc.version).ipa"
+            var foundDirectly = false
+            for dir in searchDirectories {
+                if fileManager.fileExists(atPath: dir.appendingPathComponent(fileName).path)
+                    || fileManager.fileExists(atPath: dir.appendingPathComponent(standardFileName).path) {
+                    foundDirectly = true
+                    break
+                }
+            }
+            if !foundDirectly {
+                needsFallback = true
+                break
+            }
+        }
+        if needsFallback {
+            cachedIndex = buildIPAIndex(in: searchDirectories)
+        }
 
         for desc in descriptors {
             guard let relativePath = desc.relativePath else {
@@ -1723,24 +1785,20 @@ extension UnifiedDownloadManager {
                     if resolvedPath != nil { break }
                 }
 
-                if resolvedPath == nil {
-                    for dir in searchDirectories {
-                        guard let enumerator = fileManager.enumerator(
-                            at: dir,
-                            includingPropertiesForKeys: [.isDirectoryKey, .fileSizeKey],
-                            options: [.skipsHiddenFiles, .skipsPackageDescendants]
-                        ) else { continue }
-
-                        for case let url as URL in enumerator {
-                            guard url.pathExtension.lowercased() == "ipa" else { continue }
-                            let matchByName = searchFileNames.contains(url.lastPathComponent)
-                            let matchById = url.lastPathComponent.contains(desc.bundleId) && url.lastPathComponent.contains(desc.version)
-                            if matchByName || matchById {
-                                resolvedPath = url.path
+                if resolvedPath == nil, let index = cachedIndex {
+                    for fname in searchFileNames {
+                        if let path = index[fname]?.first {
+                            resolvedPath = path
+                            break
+                        }
+                    }
+                    if resolvedPath == nil {
+                        for (name, paths) in index {
+                            if name.contains(desc.bundleId) && name.contains(desc.version), let path = paths.first {
+                                resolvedPath = path
                                 break
                             }
                         }
-                        if resolvedPath != nil { break }
                     }
                 }
             }

@@ -142,6 +142,11 @@ public struct TFPlatformBuild: Codable, Equatable, Hashable, Sendable, Identifia
 
     public var id: String { "\(platform):\(buildID)" }
 
+    public var isExpired: Bool {
+        guard let expirationISO, let date = ISO8601DateFormatter().date(from: expirationISO) else { return false }
+        return date < Date()
+    }
+
     public var supportsIPADownload: Bool {
         let p = platform.lowercased()
         return (p == "ios" && !isWatchOnly) || p == "appletvos" || p == "xros"

@@ -135,6 +135,7 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
     var hdrHeadroom: Double? = nil
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     private var skin: GlassSkin {
         style?.skin(dark: colorScheme == .dark) ?? .neutral(dark: colorScheme == .dark)
@@ -154,12 +155,14 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
         ZStack {
             if !rimOnly {
                 veil
-                surfaceSheen
-                if style == .glossy || style == nil {
-                    specular
-                }
-                if style == .water {
-                    innerGlow
+                if !isFastScrolling {
+                    surfaceSheen
+                    if style == .glossy || style == nil {
+                        specular
+                    }
+                    if style == .water {
+                        innerGlow
+                    }
                 }
             }
             if showsRim {
@@ -167,6 +170,7 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
                 rim
             }
         }
+        .drawingGroup(opaque: false, colorMode: .linear)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -409,10 +413,10 @@ struct ThemedGlassCardModifier: ViewModifier {
                 }
             }
             .shadow(
-                color: shadowColor.opacity(shadow ? skin.shadowOpacity : 0),
-                radius: shadow ? skin.shadowRadius : 0,
+                color: shadowColor.opacity(shadow && !isFastScrolling ? skin.shadowOpacity : 0),
+                radius: shadow && !isFastScrolling ? skin.shadowRadius : 0,
                 x: 0,
-                y: shadow ? skin.shadowY : 0
+                y: shadow && !isFastScrolling ? skin.shadowY : 0
             )
     }
 }

@@ -1,24 +1,8 @@
 import Foundation
 
 enum PreloadingPredictor: String, CaseIterable {
-    case onLCPTiming = "OnLCPTimingPredictor"
-    case onPointerDown = "OnPointerDownPredictor"
-    case onPointerHover = "OnPointerHoverPredictor"
     case viewportHeuristic = "ViewportHeuristicPredictor"
-    case speculationRulesPointerDown = "SpeculationRulesPointerDownPredictor"
-    case speculationRulesPointerHover = "SpeculationRulesPointerHoverPredictor"
-    case speculationRules = "SpeculationRulesPredictor"
     case embedder = "EmbedderPredictor"
-    case batchEmbedder = "BatchEmbedderPredictor"
-
-    var isSpeculationRules: Bool {
-        switch self {
-        case .speculationRules, .speculationRulesPointerDown, .speculationRulesPointerHover:
-            return true
-        default:
-            return false
-        }
-    }
 }
 
 enum PreloadingTriggeringOutcome: String {
@@ -45,7 +29,6 @@ enum PreloadingFailureReason: String {
     case exceededLimits
     case invalidEagerness
     case crossOriginNotAllowed
-    case noMatchingRule
 }
 
 struct PreloadingConfig {
@@ -168,14 +151,12 @@ final class PreloadingDecider {
 
     struct PreloadingDecision {
         let allowed: Bool
-        let action: SpeculationRuleAction?
         let eagerness: SpeculationEagerness
         let failureReason: PreloadingFailureReason?
         let attempt: PreloadingAttempt?
     }
 
     private(set) var config = PreloadingConfig.default
-    private var ruleSets: [SpeculationRuleSet] = []
     private let recentPredictions = LRUCache<PrefetchKey, Date>(maxSize: 256)
     private var attempts: [PrefetchKey: PreloadingAttempt] = [:]
     private let duplicateWindow: TimeInterval = 60
@@ -186,18 +167,6 @@ final class PreloadingDecider {
 
     func setConfig(_ config: PreloadingConfig) {
         self.config = config
-    }
-
-    func setRuleSets(_ ruleSets: [SpeculationRuleSet]) {
-        self.ruleSets = ruleSets
-    }
-
-    func addRuleSet(_ ruleSet: SpeculationRuleSet) {
-        ruleSets.append(ruleSet)
-    }
-
-    func clearRuleSets() {
-        ruleSets.removeAll()
     }
 
     func attempt(for key: PrefetchKey) -> PreloadingAttempt? {
@@ -217,7 +186,6 @@ final class PreloadingDecider {
         guard config.enabledPredictors.contains(predictor) else {
             return PreloadingDecision(
                 allowed: false,
-                action: nil,
                 eagerness: requestedEagerness,
                 failureReason: .preloadingDisabled,
                 attempt: nil
@@ -226,34 +194,15 @@ final class PreloadingDecider {
         guard config.enabledPreloadingTypes.contains(plannedMaxPreloadingType) else {
             return PreloadingDecision(
                 allowed: false,
-                action: nil,
                 eagerness: requestedEagerness,
                 failureReason: .preloadingNotSupported,
                 attempt: nil
             )
         }
 
-        var action: SpeculationRuleAction?
         var eagerness = requestedEagerness
 
-        if predictor.isSpeculationRules {
-            guard let matched = bestRule(for: url, action: nil) else {
-                return PreloadingDecision(
-                    allowed: false,
-                    action: nil,
-                    eagerness: requestedEagerness,
-                    failureReason: .noMatchingRule,
-                    attempt: nil
-                )
-            }
-            action = matched.rule.action
-            eagerness = matched.rule.eagerness
-        } else if let matched = bestRule(for: url, action: nil) {
-            action = matched.rule.action
-            eagerness = min(eagerness, matched.rule.eagerness)
-        }
-
-        if let action, action == .prefetch, isCrossOrigin, !config.allowCrossOriginPrefetch {
+        if plannedMaxPreloadingType == .kPrefetch, isCrossOrigin, !config.allowCrossOriginPrefetch {
             let attempt = makeAttempt(
                 key: key,
                 predictor: predictor,
@@ -263,7 +212,6 @@ final class PreloadingDecider {
             attempt.setFailure(.crossOriginNotAllowed)
             return PreloadingDecision(
                 allowed: false,
-                action: action,
                 eagerness: eagerness,
                 failureReason: .crossOriginNotAllowed,
                 attempt: attempt
@@ -286,7 +234,6 @@ final class PreloadingDecider {
             attempt.setFailure(.holdback)
             return PreloadingDecision(
                 allowed: false,
-                action: action,
                 eagerness: eagerness,
                 failureReason: .holdback,
                 attempt: attempt
@@ -304,7 +251,6 @@ final class PreloadingDecider {
             attempt.setFailure(.duplicate)
             return PreloadingDecision(
                 allowed: false,
-                action: action,
                 eagerness: eagerness,
                 failureReason: .duplicate,
                 attempt: attempt
@@ -321,7 +267,6 @@ final class PreloadingDecider {
         attempt.setOutcome(.running)
         return PreloadingDecision(
             allowed: true,
-            action: action,
             eagerness: eagerness,
             failureReason: nil,
             attempt: attempt
@@ -365,20 +310,5 @@ final class PreloadingDecider {
         )
         attempts[key] = attempt
         return attempt
-    }
-
-    private func bestRule(for url: URL, action: SpeculationRuleAction?) -> (rule: SpeculationRule, ruleSetIndex: Int)? {
-        var best: (rule: SpeculationRule, ruleSetIndex: Int)?
-        for (index, ruleSet) in ruleSets.enumerated() {
-            let rules = action.map { ruleSet.rules(for: $0) } ?? (ruleSet.prefetch + ruleSet.prerender)
-            for rule in rules where rule.matches(url) {
-                if let current = best {
-                    if rule.score > current.rule.score { best = (rule, index) }
-                } else {
-                    best = (rule, index)
-                }
-            }
-        }
-        return best
     }
 }

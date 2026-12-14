@@ -22,6 +22,38 @@ class PurchaseManager: @unchecked Sendable {
         return result.map { $0.owned }
     }
 
+    private struct OwnershipCacheEntry: Codable {
+        let owned: Bool
+        let songListData: Data?
+    }
+
+    private static let ownershipCacheMaxAge: TimeInterval = 7 * 24 * 60 * 60
+
+    private func ownershipCacheKey(trackId: String, account: Account) -> String {
+        "ownership_\(trackId)_\(account.dsPersonId.isEmpty ? account.email : account.dsPersonId)"
+    }
+
+    private func cachedOwnership(trackId: String, account: Account) -> (owned: Bool, songList: [[String: Any]]?)? {
+        let key = ownershipCacheKey(trackId: trackId, account: account)
+        guard let entry = DiskCache.shared.read(
+            OwnershipCacheEntry.self,
+            key: key,
+            maxAge: Self.ownershipCacheMaxAge
+        ), entry.owned else { return nil }
+        var songList: [[String: Any]]?
+        if let data = entry.songListData,
+           let obj = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [[String: Any]] {
+            songList = obj
+        }
+        return (true, songList)
+    }
+
+    private func cacheOwnership(trackId: String, account: Account, songList: [[String: Any]]?) {
+        let data = songList.flatMap { try? PropertyListSerialization.data(fromPropertyList: $0, format: .binary, options: 0) }
+        let entry = OwnershipCacheEntry(owned: true, songListData: data)
+        DiskCache.shared.write(entry, key: ownershipCacheKey(trackId: trackId, account: account))
+    }
+
     func checkAppOwnershipDetailed(
         appIdentifier: String,
         account: Account,
@@ -31,12 +63,17 @@ class PurchaseManager: @unchecked Sendable {
         do {
             let trackId = try await resolveTrackId(appIdentifier: appIdentifier, countryCode: countryCode)
 
+            if let cached = cachedOwnership(trackId: trackId, account: account) {
+                return .success(cached)
+            }
+
             do {
                 let downloadResult = try await StoreRequest.shared.downloadWithRawSongList(
                     appIdentifier: trackId,
                     account: account
                 )
                 let owned = !downloadResult.response.songList.isEmpty
+                if owned { cacheOwnership(trackId: trackId, account: account, songList: downloadResult.rawSongList) }
                 return .success((owned: owned,
                                  songList: owned ? downloadResult.rawSongList : nil))
             } catch let storeError as StoreError {
@@ -47,7 +84,9 @@ class PurchaseManager: @unchecked Sendable {
                             appIdentifier: trackId,
                             account: account
                         )
-                        return .success((owned: !redownloadResponse.songList.isEmpty, songList: nil))
+                        let owned = !redownloadResponse.songList.isEmpty
+                        if owned { cacheOwnership(trackId: trackId, account: account, songList: nil) }
+                        return .success((owned: owned, songList: nil))
                     } catch {
                         return handleOwnershipError(error, isFree: isFree).map { (owned: $0, songList: nil) }
                     }
@@ -112,16 +151,27 @@ class PurchaseManager: @unchecked Sendable {
         deviceFamily: DeviceFamily = .phone
     ) async -> Result<PurchaseResult, PurchaseError> {
         if isFree {
-            let purchaseRes = await performPurchase(appIdentifier: appIdentifier, account: account)
-            if case .success = purchaseRes {
-                return purchaseRes
+            if let cached = cachedOwnership(trackId: appIdentifier, account: account) {
+                return .success(PurchaseResult(
+                    trackId: appIdentifier,
+                    success: true,
+                    message: "purchase_ok_existing_license".localized,
+                    licenseInfo: nil,
+                    downloadSongList: cached.songList
+                ))
             }
-            let ownershipFallback = await checkAppOwnershipDetailed(
+            async let purchasePending = performPurchase(appIdentifier: appIdentifier, account: account)
+            async let ownershipPending = checkAppOwnershipDetailed(
                 appIdentifier: appIdentifier,
                 account: account,
                 countryCode: countryCode,
                 isFree: true
             )
+            let purchaseRes = await purchasePending
+            let ownershipFallback = await ownershipPending
+            if case .success = purchaseRes {
+                return purchaseRes
+            }
             switch ownershipFallback {
             case .success(let fallback):
                 if fallback.owned {

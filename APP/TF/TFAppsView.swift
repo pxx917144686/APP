@@ -444,18 +444,22 @@ struct TFAppsView: View {
     }
 
     private func loadInitialContent(into state: WebState) {
-        if let prefetched = PrefetchService.shared.take(url) {
-            BrowserState.shared.cache.saveCachedContent(prefetched, for: url)
+        if state.contentIsReady {
             hasCachedContent = true
-            state.loadHTML(prefetched, baseURL: url)
-            return
-        }
-        if let cached = BrowserState.shared.cache.getCachedContent(for: url) {
-            hasCachedContent = true
-            state.loadHTML(cached, baseURL: url)
             return
         }
         Task { @MainActor in
+            if let prefetched = await PrefetchService.shared.resolve(url) {
+                BrowserState.shared.cache.saveCachedContent(prefetched, for: url)
+                hasCachedContent = true
+                state.loadHTML(prefetched, baseURL: url)
+                return
+            }
+            if let cached = BrowserState.shared.cache.getCachedContent(for: url) {
+                hasCachedContent = true
+                state.loadHTML(cached, baseURL: url)
+                return
+            }
             if let html = await BrowserState.shared.cache.loadHTML(for: url) {
                 hasCachedContent = true
                 state.loadHTML(html, baseURL: url)

@@ -403,6 +403,7 @@ struct TestFlightDownloadView: View {
                 .environmentObject(themeManager)
         }
         .task {
+            await restoreCachedMetadataAsync()
             await manager.revalidateCatalog()
         }
         .task {
@@ -592,18 +593,22 @@ struct TestFlightDownloadView: View {
     private func prefetchMetadata() async {
         let apps = manager.apps
         guard !apps.isEmpty else { return }
-        var offset = 0
-        let batch = 6
-        while offset < apps.count {
-            let slice = Array(apps[offset..<min(offset + batch, apps.count)])
-            await withTaskGroup(of: Void.self) { group in
-                for app in slice {
-                    group.addTask { @MainActor in
-                        await loadMetadata(for: app)
-                    }
+        let maxConcurrent = 8
+        await withTaskGroup(of: Void.self) { group in
+            var index = 0
+            let initial = min(maxConcurrent, apps.count)
+            while index < initial {
+                let app = apps[index]
+                group.addTask { @MainActor in await self.loadMetadata(for: app) }
+                index += 1
+            }
+            while await group.next() != nil {
+                if index < apps.count {
+                    let app = apps[index]
+                    group.addTask { @MainActor in await self.loadMetadata(for: app) }
+                    index += 1
                 }
             }
-            offset += batch
         }
     }
 
@@ -664,6 +669,18 @@ struct TestFlightDownloadView: View {
             metadata[app.id] = result
             metadataCache[app.id] = TFMetadataCache.Entry(result: result, savedAt: Date().timeIntervalSince1970)
             TFMetadataCache.save(metadataCache)
+        }
+    }
+
+    private func restoreCachedMetadataAsync() async {
+        guard metadataCache.isEmpty else { return }
+        let loaded = await Task.detached(priority: .userInitiated) {
+            TFMetadataCache.load()
+        }.value
+        guard !loaded.isEmpty else { return }
+        metadataCache = loaded
+        for (key, entry) in loaded where metadata[key] == nil {
+            metadata[key] = entry.result
         }
     }
 
@@ -750,19 +767,15 @@ private struct TestFlightBuildsSheet: View {
 
     private var appHeader: some View {
         HStack(spacing: 14) {
-            AsyncImage(url: app.iconURL) { phase in
-                if case .success(let image) = phase {
-                    image.resizable().scaledToFill()
-                } else {
-                    RoundedRectangle(cornerRadius: AppCorner.r(14))
-                        .fill(themeManager.accentColor.opacity(0.12))
-                        .overlay(
-                            Image(systemName: "paperplane.fill")
-                                .font(.system(size: 22, weight: .semibold))
-                                .foregroundStyle(themeManager.accentForeground)
-                        )
-                }
-            }
+            ArtworkView(
+                url: app.iconURL,
+                pointSize: CGSize(width: 58, height: 58),
+                placeholderColor: themeManager.accentColor.opacity(0.12),
+                contentMode: .fill,
+                cornerRadius: AppCorner.r(14),
+                showsBorder: false,
+                loadingAnimation: false
+            )
             .frame(width: 58, height: 58)
             .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous))
 
@@ -833,7 +846,7 @@ private struct TestFlightBuildsSheet: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 40)
-        } else if manager.builds.isEmpty {
+        } else if validBuilds.isEmpty {
             VStack(spacing: 10) {
                 Image(systemName: "clock.arrow.circlepath")
                     .font(.system(size: 40, weight: .light))
@@ -847,11 +860,15 @@ private struct TestFlightBuildsSheet: View {
             .padding(.vertical, 44)
         } else {
             VStack(spacing: 10) {
-                ForEach(manager.builds) { build in
+                ForEach(validBuilds) { build in
                     buildCard(build)
                 }
             }
         }
+    }
+
+    private var validBuilds: [TFBuild] {
+        manager.builds.filter { !$0.isExpired }
     }
 
     private func buildCard(_ build: TFBuild) -> some View {

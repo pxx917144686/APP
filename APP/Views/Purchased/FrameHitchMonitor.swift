@@ -12,11 +12,15 @@ final class FrameHitchMonitor {
     private var lastTimestamp: CFTimeInterval = 0
     private var label = ""
     private var expectedInterval: CFTimeInterval = 1.0 / 60.0
+    private var generation = 0
 
     private init() {}
 
     func start(label: String, duration: TimeInterval = 8) {
-        guard link == nil else { return }
+        link?.invalidate()
+        link = nil
+        generation &+= 1
+        let currentGeneration = generation
         self.label = label
         frames = 0
         hitches = 0
@@ -24,11 +28,15 @@ final class FrameHitchMonitor {
         lastTimestamp = 0
 
         let link = CADisplayLink(target: self, selector: #selector(tick))
+        if #available(iOS 15.0, *) {
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        }
         link.add(to: .main, forMode: .common)
         self.link = link
 
         DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in
-            self?.stop()
+            guard let self, self.generation == currentGeneration else { return }
+            self.stop()
         }
     }
 

@@ -119,6 +119,7 @@ final class TestFlightDownloadManager: ObservableObject {
     private var loadingIcons: Set<String> = []
     private var loadingDetails: Set<String> = []
     private var lastDetailSync: Date? = nil
+    private var sessionDetailRefreshed = false
 
     private static let detailRefreshInterval: TimeInterval = 24 * 3600
     private let transport = TestFlightHTTPTransport()
@@ -572,20 +573,32 @@ final class TestFlightDownloadManager: ObservableObject {
                     })
                 }
                 var existingIcons: [String: URL] = [:]
+                var existingApps: [String: TestFlightApp] = [:]
                 for current in self.apps {
                     if let icon = current.iconURL { existingIcons[current.id] = icon }
+                    existingApps[current.id] = current
                 }
-                let mapped = betaApps.map { app in
-                    TestFlightApp(bundle: app.bundleID, name: app.name, appID: app.id,
+                let mapped = betaApps.map { app -> TestFlightApp in
+                    var mappedApp = TestFlightApp(bundle: app.bundleID, name: app.name, appID: app.id,
                                   version: app.latestVersion,
                                   iconURL: TFIcon.cached(appID: app.id) ?? existingIcons[app.id],
                                   developerName: app.developerName,
                                   buildCount: app.buildCount > 0 ? app.buildCount : nil)
+                    if let old = existingApps[app.id] {
+                        mappedApp.detail = old.detail
+                        mappedApp.availability = old.availability
+                        mappedApp.incompatiblePlatforms = old.incompatiblePlatforms
+                        mappedApp.iconColors = old.iconColors
+                        if (mappedApp.developerName ?? "").isEmpty, let dev = old.developerName, !dev.isEmpty {
+                            mappedApp.developerName = dev
+                        }
+                    }
+                    return mappedApp
                 }
                 apps = mapped
                 saveStoredSession()
                 Task { await self.preloadIcons() }
-                let filtered = await filteredApps(mapped)
+                let filtered = await filteredApps(mapped, forceNetwork: true)
                 if !filtered.isEmpty { apps = filtered }
                 Task { await self.preloadIcons() }
                 transport.logStage("TestFlight catalog: \(apps.count)/\(mapped.count) apps")
@@ -1386,13 +1399,14 @@ final class TestFlightDownloadManager: ObservableObject {
     private func filterUnavailableApps() async {
         guard !isValidatingCatalog, tfSession != nil else { return }
         let hasMissingDetails = apps.contains { $0.appID != nil && $0.detail == nil }
-        if let last = lastDetailSync, !hasMissingDetails,
+        if sessionDetailRefreshed, let last = lastDetailSync, !hasMissingDetails,
            Date().timeIntervalSince(last) < Self.detailRefreshInterval {
             return
         }
         isValidatingCatalog = true
         defer { isValidatingCatalog = false }
-        let kept = await filteredApps(apps)
+        let kept = await filteredApps(apps, forceNetwork: true)
+        sessionDetailRefreshed = true
         transport.logStage("availability: kept \(kept.count)/\(apps.count) apps")
         if kept != apps {
             apps = kept
@@ -1400,7 +1414,12 @@ final class TestFlightDownloadManager: ObservableObject {
         }
     }
 
-    private func filteredApps(_ list: [TestFlightApp]) async -> [TestFlightApp] {
+    private func filteredApps(_ list: [TestFlightApp], forceNetwork: Bool = false) async -> [TestFlightApp] {
+        let allHaveDetail = list.allSatisfy { $0.appID == nil || $0.detail != nil }
+        if !forceNetwork, allHaveDetail, let last = lastDetailSync,
+           Date().timeIntervalSince(last) < Self.detailRefreshInterval {
+            return Self.filterIOSOnly(list)
+        }
         var seen = Set<String>()
         let catalog = list.compactMap { app -> TFBetaApp? in
             guard let appID = app.appID, !appID.isEmpty, seen.insert(appID).inserted else { return nil }
@@ -1427,13 +1446,23 @@ final class TestFlightDownloadManager: ObservableObject {
         }
         transport.logStage("availability: enriched \(enrichedCount)/\(enriched.count) apps")
         lastDetailSync = Date()
-        let kept = enriched.filter { app in
-            guard let detail = app.detail else { return true }
-            let builds = detail.platformBuilds ?? []
-            return builds.contains { $0.platform.lowercased().contains("ios") }
-        }
+        let kept = Self.filterIOSOnly(enriched)
         transport.logStage("availability: \(kept.count)/\(enriched.count) apps have an iOS build")
         return kept
+    }
+
+    private static func filterIOSOnly(_ list: [TestFlightApp]) -> [TestFlightApp] {
+        list.filter { app in
+            guard let detail = app.detail else { return true }
+            if let incompatible = detail.incompatiblePlatforms,
+               incompatible.contains(where: { $0.lowercased().contains("ios") }) {
+                return false
+            }
+            let builds = detail.platformBuilds ?? []
+            let iosBuilds = builds.filter { $0.platform.lowercased().contains("ios") }
+            guard !iosBuilds.isEmpty else { return false }
+            return iosBuilds.contains { !$0.isExpired }
+        }
     }
 
     private func normalizeIconURLs() {

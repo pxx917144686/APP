@@ -10,12 +10,12 @@ actor SpeedCurveStore {
         var elapsed: [Double]?
     }
 
-    private var directory: URL {
+    private nonisolated var directory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return base.appendingPathComponent("TransferCurves", isDirectory: true)
     }
 
-    private func fileURL(_ id: String) -> URL {
+    private nonisolated func fileURL(_ id: String) -> URL {
         directory.appendingPathComponent(id + ".json")
     }
 
@@ -35,7 +35,7 @@ actor SpeedCurveStore {
         }
     }
 
-    func load(id: String) -> [DownloadRuntime.SpeedSample] {
+    nonisolated func load(id: String) -> [DownloadRuntime.SpeedSample] {
         guard let data = try? Data(contentsOf: fileURL(id)),
               let stored = try? JSONDecoder().decode(Stored.self, from: data),
               stored.time.count == stored.bytes.count,

@@ -14,10 +14,30 @@ final class BrowserState {
     let decider = PreloadingDecider.shared
 
     private(set) weak var activeWebState: WebState?
+    private var prewarmedWebViews: [WKWebView] = []
+    private let prewarmPoolLimit = 2
 
     var networkIsolationKey: NetworkIsolationKey { cache.networkIsolationKey }
 
-    private init() {}
+    private init() {
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.discardPrewarmedWebViews() }
+        }
+    }
+
+    func prewarmWebView() {
+        guard prewarmedWebViews.count < prewarmPoolLimit else { return }
+        let webView = WKWebView(frame: .zero, configuration: makeWebViewConfiguration())
+        prewarmedWebViews.append(webView)
+    }
+
+    func discardPrewarmedWebViews() {
+        prewarmedWebViews.removeAll()
+    }
 
     func makeWebViewConfiguration() -> WKWebViewConfiguration {
         let configuration = WKWebViewConfiguration()
@@ -41,15 +61,17 @@ final class BrowserState {
     }
 
     func createWebState(for url: URL) -> WebState {
-        let webView: WKWebView
+        let state: WebState
         if let prepared = prerender.takeReadyWebView(for: url) {
-            webView = prepared
+            state = WebState(webView: prepared, contentIsReady: true)
         } else if let restored = backForwardCache.take(for: url) {
-            webView = restored.webView
+            state = WebState(webView: restored.webView, contentIsReady: true)
+        } else if let prewarmed = prewarmedWebViews.popLast() {
+            state = WebState(webView: prewarmed)
         } else {
-            webView = WKWebView(frame: .zero, configuration: makeWebViewConfiguration())
+            state = WebState(webView: WKWebView(frame: .zero, configuration: makeWebViewConfiguration()))
         }
-        let state = WebState(webView: webView)
+        if prewarmedWebViews.isEmpty { prewarmWebView() }
         activeWebState = state
         return state
     }
