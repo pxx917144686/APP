@@ -5,7 +5,6 @@ struct GlassSurface<Content: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.isFastScrolling) private var isFastScrolling
 
     var cornerRadius: CGFloat = 16
     var blur: CGFloat = 24
@@ -143,7 +142,6 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
     var hdrHeadroom: Double? = nil
 
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.isFastScrolling) private var isFastScrolling
 
     private var skin: GlassSkin {
         style?.skin(dark: colorScheme == .dark) ?? .neutral(dark: colorScheme == .dark)
@@ -163,14 +161,12 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
         ZStack {
             if !rimOnly {
                 veil
-                if !isFastScrolling {
-                    surfaceSheen
-                    if style == .glossy || style == nil {
-                        specular
-                    }
-                    if style == .water {
-                        innerGlow
-                    }
+                surfaceSheen
+                if style == .glossy || style == nil || style == .clear || style == .shiny || style == .frosted {
+                    specular
+                }
+                if style == .water || style == .clear {
+                    innerGlow
                 }
             }
             if showsRim {
@@ -189,9 +185,9 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
             shape.fill(
                 LinearGradient(
                     stops: [
-                        .init(color: Color.clear, location: 0.18),
+                        .init(color: Color.clear, location: 0.22),
                         .init(color: (colorScheme == .dark ? Color(hex: "#06131C") : Color(hex: "#4E7488"))
-                            .opacity((colorScheme == .dark ? 0.30 : 0.05) * intensity), location: 1)
+                            .opacity((colorScheme == .dark ? 0.22 : 0.04) * intensity), location: 1)
                     ],
                     startPoint: .top,
                     endPoint: .bottom
@@ -326,7 +322,6 @@ struct ThemedGlassCardModifier: ViewModifier {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.isFastScrolling) private var isFastScrolling
 
     let cornerRadius: CGFloat
     var shadow: Bool = true
@@ -418,12 +413,17 @@ struct ThemedGlassCardModifier: ViewModifier {
                         )
                     }
                 }
-                .shadow(
-                    color: shadowColor.opacity(shadow && !isFastScrolling ? skin.shadowOpacity * themeManager.glassIntensity : 0),
-                    radius: shadow && !isFastScrolling ? skin.shadowRadius * themeManager.glassIntensity : 0,
-                    x: 0,
-                    y: shadow && !isFastScrolling ? skin.shadowY : 0
-                )
+                .background {
+                    if shadow {
+                        CachedShadowBackground(
+                            cornerRadius: cornerRadius,
+                            blur: skin.shadowRadius * themeManager.glassIntensity,
+                            offsetY: skin.shadowY,
+                            color: shadowColor,
+                            opacity: skin.shadowOpacity * themeManager.glassIntensity
+                        )
+                    }
+                }
         }
     }
 }

@@ -100,6 +100,7 @@ class GlobalInstallationManager: ObservableObject, @unchecked Sendable {
 class HTTPServerManager: ObservableObject, @unchecked Sendable {
     static let shared = HTTPServerManager()
     private var activeServers: [UUID: SimpleHTTPServer] = [:]
+    private var localServers: [UUID: LocalInstallServer] = [:]
 
     private init() {}
 
@@ -115,12 +116,21 @@ class HTTPServerManager: ObservableObject, @unchecked Sendable {
         InstallHeartbeat.shared.start(for: 600)
     }
 
+    func storeLocalServer(_ server: LocalInstallServer, for requestId: UUID) {
+        stopServer(for: requestId)
+        localServers[requestId] = server
+        InstallHeartbeat.shared.start(for: 600)
+    }
+
     func stopServer(for requestId: UUID) {
         if let server = activeServers[requestId] {
             server.stop()
             activeServers.removeValue(forKey: requestId)
         }
-        if activeServers.isEmpty {
+        if let server = localServers.removeValue(forKey: requestId) {
+            server.stop()
+        }
+        if activeServers.isEmpty && localServers.isEmpty {
             InstallHeartbeat.shared.stop()
         }
     }
@@ -130,6 +140,10 @@ class HTTPServerManager: ObservableObject, @unchecked Sendable {
             server.stop()
         }
         activeServers.removeAll()
+        for server in localServers.values {
+            server.stop()
+        }
+        localServers.removeAll()
         InstallHeartbeat.shared.stop()
     }
 
@@ -2317,14 +2331,6 @@ struct DownloadCardView: SwiftUI.View {
                 if displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { displayName = bundleIdentifier }
                 if version.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { version = "1.0" }
 
-                let appInfo = AppInfo(
-                    name: displayName,
-                    version: version,
-                    bundleIdentifier: bundleIdentifier,
-                    path: localFilePath,
-                    localPath: localFilePath
-                )
-
                 await MainActor.run {
                     installationProgress = 0.2
                     installationMessage = "verifying_package".localized
@@ -2341,16 +2347,26 @@ struct DownloadCardView: SwiftUI.View {
                     installationMessage = "starting_install_service".localized
                 }
 
-                let port = HTTPServerManager.shared.allocatePort()
-                let host = currentLocalIPv4() ?? "127.0.0.1"
+                let installServer = LocalInstallServer()
+                do {
+                    _ = try await installServer.start(
+                        ipa: URL(fileURLWithPath: localFilePath),
+                        bundleId: bundleIdentifier,
+                        bundleVersion: version,
+                        title: displayName
+                    )
+                } catch {
+                    throw PackageInstallationError.installationFailed(error.localizedDescription)
+                }
 
-                HTTPServerManager.shared.startServer(
-                    for: request.id,
-                    port: port,
-                    host: host,
-                    ipaPath: localFilePath,
-                    appInfo: appInfo
-                )
+                await MainActor.run {
+                    HTTPServerManager.shared.storeLocalServer(installServer, for: request.id)
+                    installServer.onIPAProgress = { fraction in
+                        Task { @MainActor in
+                            installationProgress = 0.8 + 0.2 * max(0, min(1, fraction))
+                        }
+                    }
+                }
 
                 await MainActor.run {
                     installationProgress = 0.6
@@ -2365,9 +2381,8 @@ struct DownloadCardView: SwiftUI.View {
                     return configuration
                 }())
 
-                let healthURL = "https://\(installServerHost):\(port)/health"
+                let healthURL = "\(installServer.installBaseURL)/health"
                 var serverReady = false
-                var lastProbeError: Error?
                 for _ in 1...20 {
                     try await Task.sleep(nanoseconds: 500_000_000)
                     guard let url = URL(string: healthURL) else { break }
@@ -2379,59 +2394,15 @@ struct DownloadCardView: SwiftUI.View {
                             break
                         }
                     } catch {
-                        lastProbeError = error
                     }
                 }
 
                 guard serverReady else {
                     SoundEffects.play(.error)
-                    let resolvedAddress = resolveIPv4(installServerHost)
-                    let detail = lastProbeError?.localizedDescription ?? resolvedAddress ?? "unavailable"
                     await MainActor.run {
                         installationMessage = "install_failed_title".localized
-                        if let resolvedAddress, resolvedAddress != "127.0.0.1" {
-                            presentInstallAlert(
-                                String(format: "install_dns_failed".localized, resolvedAddress),
-                                title: "install_dns_failed_title".localized
-                            )
-                        } else {
-                            presentInstallAlert(
-                                String(format: "install_tls_failed".localized, detail),
-                                title: "install_tls_failed_title".localized
-                            )
-                        }
-                        cleanupInstallation(request.id, failureReason: installationMessage)
-                    }
-                    if backgroundTaskID != .invalid {
-                        UIApplication.shared.endBackgroundTask(backgroundTaskID)
-                        backgroundTaskID = .invalid
-                    }
-                    return
-                }
-
-                let manifestURL = "https://\(installServerHost):\(port)/plist/\(bundleIdentifier)"
-                var manifestReady = false
-                var manifestError: Error?
-                if let url = URL(string: manifestURL) {
-                    do {
-                        let (data, response) = try await installSession.data(from: url)
-                        if let httpResponse = response as? HTTPURLResponse,
-                           httpResponse.statusCode == 200,
-                           String(data: data, encoding: .utf8)?.contains("<plist") == true {
-                            manifestReady = true
-                        }
-                    } catch {
-                        manifestError = error
-                    }
-                }
-
-                guard manifestReady else {
-                    SoundEffects.play(.error)
-                    let detail = manifestError?.localizedDescription ?? "unavailable"
-                    await MainActor.run {
-                        installationMessage = "install_manifest_failed".localized
                         presentInstallAlert(
-                            String(format: "install_manifest_failed_detail".localized, detail),
+                            "sign_install_server_unavailable".localized,
                             title: "install_failed_title".localized
                         )
                         cleanupInstallation(request.id, failureReason: installationMessage)
@@ -2451,7 +2422,7 @@ struct DownloadCardView: SwiftUI.View {
                         step: "install_stage_opening_system".localized
                     )
 
-                    let itmsURLString = "itms-services://?action=download-manifest&url=" + queryEncoded(manifestURL)
+                    let itmsURLString = installServer.itmsServicesURL
 
                     guard let itmsURL = URL(string: itmsURLString) else {
                         SoundEffects.play(.error)

@@ -761,10 +761,6 @@ extension SettingsView {
             .padding(.horizontal, 16)
             .padding(.top, 14)
             .padding(.bottom, 10)
-
-            rowDivider(inset: 16)
-
-            themePresetRow
         }
     }
 
@@ -788,27 +784,17 @@ extension SettingsView {
         } label: {
             HStack(spacing: 12) {
                 presetHeroSwatch
-                    .frame(width: 62, height: 46)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .frame(width: 44, height: 32)
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.28), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.22), lineWidth: 0.8)
                     )
-                    .shadow(color: themeManager.accentColor.opacity(0.35), radius: 8, x: 0, y: 3)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text("theme_preset".localized)
-                            .font(.app(size: 16, weight: .bold))
-                            .foregroundStyle(themeManager.textPrimary)
-
-                        Text("NEW")
-                            .font(.system(size: 8, weight: .black, design: .rounded))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 2)
-                            .background(Capsule().fill(Color.orange))
-                    }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("color_preset".localized)
+                        .font(.app(size: 16))
+                        .foregroundStyle(themeManager.textPrimary)
 
                     Text(presetSummaryText)
                         .font(.app(size: 11))
@@ -818,129 +804,64 @@ extension SettingsView {
 
                 Spacer(minLength: 6)
 
-                Text("theme_preset_browse".localized)
-                    .font(.app(size: 12, weight: .bold))
-                    .foregroundStyle(themeManager.onAccent)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(Capsule().fill(themeManager.accentColor))
-                    .shadow(color: themeManager.accentColor.opacity(0.35), radius: 8, x: 0, y: 3)
-
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(themeManager.textTertiary)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.tertiary)
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(presetRowWash)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(
-                                LinearGradient(
-                                    colors: [themeManager.accentColor.opacity(0.55), themeManager.accentColor.opacity(0.12)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1.5
-                            )
-                    )
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-            }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SettingsRowPressStyle(sound: .tap))
     }
 
     private var presetSummaryText: String {
         guard let preset = themeManager.activePreset else {
             return "theme_preset_hint".localized
         }
-        return preset.subtitle.isEmpty ? preset.displayName : "\(preset.displayName) · \(preset.subtitle)"
-    }
-
-    private var presetRowWash: LinearGradient {
-        if let backdrop = themeManager.activePreset?.backdrop(isDark: themeManager.isDarkMode) {
-            return LinearGradient(
-                colors: [
-                    Color(hex: backdrop.top).opacity(0.32),
-                    Color(hex: backdrop.mid).opacity(0.22),
-                    Color(hex: backdrop.bottom).opacity(0.14)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        }
-        return LinearGradient(
-            colors: [themeManager.accentColor.opacity(0.15), themeManager.accentColor.opacity(0.04)],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+        return preset.displayName
     }
 
     @ViewBuilder
     private var presetHeroSwatch: some View {
-        if let preset = themeManager.activePreset {
-            presetHeroSwatch(preset)
-        } else {
-            ZStack {
-                LinearGradient(
-                    colors: [themeManager.backgroundPrimary, themeManager.surfacePrimary, themeManager.fillPrimary],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .fill(themeManager.surfacePrimary.opacity(0.55))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 7)
-            }
-        }
+        presetHeroSwatch(themeManager.activePreset ?? ColorPreset.all[0])
     }
 
     @ViewBuilder
     private func presetHeroSwatch(_ preset: ColorPreset) -> some View {
         let palette = preset.palette(isDark: themeManager.isDarkMode)
-        if let backdrop = preset.backdrop(isDark: themeManager.isDarkMode) {
-            ZStack {
-                LinearGradient(
-                    colors: [Color(hex: backdrop.top), Color(hex: backdrop.mid), Color(hex: backdrop.bottom)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+        let backdrop = preset.backdrop(isDark: themeManager.isDarkMode)!
+        ZStack {
+            LinearGradient(
+                colors: [Color(hex: backdrop.top), Color(hex: backdrop.mid), Color(hex: backdrop.bottom)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
 
-                if let blob = backdrop.blobs.first {
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [Color(hex: blob.color).opacity(blob.opacity), Color(hex: blob.color).opacity(0)],
-                                center: .center,
-                                startRadius: 0,
-                                endRadius: 30
-                            )
+            if let blob = backdrop.blobs.first {
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [Color(hex: blob.color).opacity(blob.opacity), Color(hex: blob.color).opacity(0)],
+                            center: .center,
+                            startRadius: 0,
+                            endRadius: 30
                         )
-                        .frame(width: 60, height: 60)
-                        .offset(x: 9, y: -10)
-                }
-
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color(hex: palette.surface).opacity(0.62))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.62), lineWidth: 0.7)
                     )
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 8)
+                    .frame(width: 60, height: 60)
+                    .offset(x: 9, y: -10)
             }
-        } else {
-            HStack(spacing: 0) {
-                Color(hex: palette.background)
-                Color(hex: palette.surface)
-                Color(hex: palette.fill)
-                Color(hex: palette.accent)
-            }
+
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(Color(hex: palette.surface).opacity(0.62))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.62), lineWidth: 0.7)
+                )
+                .padding(.horizontal, 9)
+                .padding(.vertical, 8)
         }
+        .allowsHitTesting(false)
     }
 
     private var glassModeSection: some View {
@@ -962,6 +883,9 @@ extension SettingsView {
 
             Slider(value: $themeManager.glassIntensity, in: 0...1, step: 0.01)
                 .tint(themeManager.accentColor)
+                .onChange(of: themeManager.glassIntensity) { _, _ in
+                    themeManager.syncGlassStyleToIntensity()
+                }
 
             glassAppearanceBar
         }
@@ -1254,6 +1178,10 @@ extension SettingsView {
             .padding(.horizontal, 16)
             .padding(.top, 14)
             .padding(.bottom, 10)
+
+            rowDivider(inset: 16)
+
+            themePresetRow
 
             rowDivider(inset: 16)
 
@@ -1922,7 +1850,7 @@ struct ThemePresetSheet: View {
                 LiquidGlassBackdrop()
                     .ignoresSafeArea()
             }
-            .navigationTitle("theme_preset".localized)
+            .navigationTitle("color_preset".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -1953,20 +1881,8 @@ struct ThemePresetSheet: View {
                 }
             }
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                presetSwatch(preset, palette: palette)
-
-                Text(preset.displayName)
-                    .font(.app(size: 13, weight: .semibold))
-                    .foregroundStyle(themeManager.textPrimary)
-                    .lineLimit(1)
-
-                Text(preset.subtitle)
-                    .font(.app(size: 10))
-                    .foregroundStyle(themeManager.textSecondary)
-                    .lineLimit(1)
-            }
-            .padding(10)
+            presetSwatch(preset, palette: palette)
+                .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -1982,55 +1898,46 @@ struct ThemePresetSheet: View {
 
     @ViewBuilder
     private func presetSwatch(_ preset: ColorPreset, palette: ColorPreset.Palette) -> some View {
-        if let backdrop = preset.backdrop(isDark: themeManager.isDarkMode) {
-            ZStack {
-                LinearGradient(
-                    colors: [Color(hex: backdrop.top), Color(hex: backdrop.mid), Color(hex: backdrop.bottom)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-
-                GeometryReader { proxy in
-                    ForEach(Array(backdrop.blobs.prefix(2).enumerated()), id: \.offset) { _, blob in
-                        let diameter = proxy.size.width * blob.width * 2
-                        Circle()
-                            .fill(
-                                RadialGradient(
-                                    colors: [Color(hex: blob.color).opacity(blob.opacity), Color(hex: blob.color).opacity(0)],
-                                    center: .center,
-                                    startRadius: 0,
-                                    endRadius: diameter / 2
-                                )
-                            )
-                            .frame(width: diameter, height: diameter)
-                            .position(x: proxy.size.width * blob.x, y: proxy.size.height * blob.y)
-                    }
-                }
-
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(Color(hex: palette.surface).opacity(themeManager.isDarkMode ? 0.22 : 0.55))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .strokeBorder(Color.white.opacity(themeManager.isDarkMode ? 0.30 : 0.70), lineWidth: 0.8)
-                    )
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-            }
-            .frame(height: 44)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(Color(hex: backdrop.border).opacity(0.65), lineWidth: 0.6)
+        let backdrop = preset.backdrop(isDark: themeManager.isDarkMode)!
+        ZStack {
+            LinearGradient(
+                colors: [Color(hex: backdrop.top), Color(hex: backdrop.mid), Color(hex: backdrop.bottom)],
+                startPoint: .top,
+                endPoint: .bottom
             )
-        } else {
-            HStack(spacing: 0) {
-                Rectangle().fill(Color(hex: palette.background))
-                Rectangle().fill(Color(hex: palette.surface))
-                Rectangle().fill(Color(hex: palette.fill))
-                Rectangle().fill(Color(hex: palette.accent))
+
+            GeometryReader { proxy in
+                ForEach(Array(backdrop.blobs.prefix(2).enumerated()), id: \.offset) { _, blob in
+                    let diameter = proxy.size.width * blob.width * 2
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [Color(hex: blob.color).opacity(blob.opacity), Color(hex: blob.color).opacity(0)],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: diameter / 2
+                            )
+                        )
+                        .frame(width: diameter, height: diameter)
+                        .position(x: proxy.size.width * blob.x, y: proxy.size.height * blob.y)
+                }
             }
-            .frame(height: 28)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(Color(hex: palette.surface).opacity(themeManager.isDarkMode ? 0.22 : 0.55))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .strokeBorder(Color.white.opacity(themeManager.isDarkMode ? 0.30 : 0.70), lineWidth: 0.8)
+                )
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
         }
+        .frame(height: 44)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(Color(hex: backdrop.border).opacity(0.65), lineWidth: 0.6)
+        )
+        .allowsHitTesting(false)
     }
 }

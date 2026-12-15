@@ -573,7 +573,7 @@
 					"$(PROJECT_DIR)/APP",
 					"$(SRCROOT)/Vendor/MDMEngine",
 				);
-				MARKETING_VERSION = 3.1.8;
+				MARKETING_VERSION = 3.1.9;
 				OTHER_LDFLAGS = (
 					"-framework",
 					CoreFoundation,
@@ -648,7 +648,7 @@
 					"$(PROJECT_DIR)/APP",
 					"$(SRCROOT)/Vendor/MDMEngine",
 				);
-				MARKETING_VERSION = 3.1.8;
+				MARKETING_VERSION = 3.1.9;
 				OTHER_LDFLAGS = (
 					"-Wl,-order_file,$(SRCROOT)/APP/launch.order",
 					"-framework",
@@ -695,7 +695,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 3.1.8;
+				MARKETING_VERSION = 3.1.9;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pxx917144686.App.APPWidgetExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -727,7 +727,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 3.1.8;
+				MARKETING_VERSION = 3.1.9;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pxx917144686.App.APPWidgetExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

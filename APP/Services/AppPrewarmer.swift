@@ -87,6 +87,60 @@ enum AppPrewarmer {
         warmKBSync(account: account)
     }
 
+    private static var visualPrewarmTask: Task<Void, Never>?
+
+    static func scheduleVisualCachePrewarm() {
+        visualPrewarmTask?.cancel()
+        visualPrewarmTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 40_000_000)
+            guard !Task.isCancelled else { return }
+            prewarmCurrentVisualCaches()
+        }
+    }
+
+    private static func prewarmCurrentVisualCaches() {
+        let tm = ThemeManager.shared
+        let accent = UIColor(tm.accentColor)
+        let style = tm.glassStyle
+        let preset = tm.activePreset
+        let customBackground = tm.useCustomBackground
+        let customBackgroundColor = tm.customBackgroundColor
+        let useCustomSurface = tm.useCustomSurface
+        let surface = tm.surfacePrimary
+        let cardOpacity = tm.presetCardOpacity
+        Task.detached(priority: .utility) {
+            for dark in [false, true] {
+                let backdrop = preset?.backdrop(isDark: dark)
+                let base: UIColor
+                if customBackground, let backdrop {
+                    base = UIColor(Color(hex: backdrop.mid))
+                } else if customBackground {
+                    base = UIColor(customBackgroundColor)
+                } else {
+                    base = dark ? UIColor(AppPalette.darkBackground) : UIColor(AppPalette.lightBackground)
+                }
+                _ = BackdropImageCache.shared.image(
+                    base: base, accent: accent, dark: dark, style: style, backdrop: backdrop
+                )
+
+                let shade = dark ? UIColor.black : UIColor(Color(hex: "#24404F"))
+                let top: UIColor
+                let bottom: UIColor
+                if useCustomSurface || customBackground {
+                    let alpha = cardOpacity ?? (style != nil ? 0.42 : 0.55)
+                    let baseColor = UIColor(surface)
+                    top = baseColor.withAlphaComponent(alpha)
+                    bottom = baseColor.withAlphaComponent(alpha * 0.72)
+                } else {
+                    let card = dark ? UIColor(AppPalette.darkCard) : UIColor(AppPalette.lightCard)
+                    top = card.withAlphaComponent(dark ? 0.40 : 0.52)
+                    bottom = card.withAlphaComponent(dark ? 0.26 : 0.36)
+                }
+                _ = GlossBackgroundCache.shared.image(top: top, bottom: bottom, shade: shade, dark: dark)
+            }
+        }
+    }
+
     private static func prewarmVisualCaches() {
         let accent = UIColor(ThemeManager.shared.accentColor)
         let lightBase = UIColor(AppPalette.lightBackground)
@@ -108,6 +162,7 @@ enum AppPrewarmer {
                 _ = GlossBackgroundCache.shared.image(top: top, bottom: bottom, shade: shade, dark: dark)
             }
         }
+        scheduleVisualCachePrewarm()
     }
 
     private static func warmPurchasedIcons(account: Account) {

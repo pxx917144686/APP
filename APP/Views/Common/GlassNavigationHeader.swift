@@ -93,7 +93,6 @@ private struct GlassTopBackgroundModifier: ViewModifier {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.isFastScrolling) private var isFastScrolling
 
     func body(content: Content) -> some View {
         content.background {

@@ -146,28 +146,28 @@ enum GlassStyle: String, CaseIterable, Identifiable {
         switch self {
         case .frosted:
             return dark
-                ? GlassSkin(blur: 34, saturation: 1.15, material: .systemThickMaterial,
-                            fillTop: .white.opacity(0.105), fillBottom: .white.opacity(0.058),
-                            tintAlpha: 0.16, sheen: 0.14, specular: 0.08, shade: 0.22,
-                            rimTop: 0.30, rimMid: 0.05, rimBottom: 0.14, rimWidth: 0.7,
-                            shadowOpacity: 0.48, shadowRadius: 24, shadowY: 10, innerGlow: 0)
-                : GlassSkin(blur: 44, saturation: 1.05, material: .systemThickMaterial,
-                            fillTop: .white.opacity(0.50), fillBottom: .white.opacity(0.34),
-                            tintAlpha: 0.12, sheen: 0.06, specular: 0.02, shade: 0.02,
-                            rimTop: 0.28, rimMid: 0.04, rimBottom: 0.12, rimWidth: 0.7,
-                            shadowOpacity: 0.06, shadowRadius: 24, shadowY: 8, innerGlow: 0)
+                ? GlassSkin(blur: 40, saturation: 1.15, material: .systemThickMaterial,
+                            fillTop: .white.opacity(0.12), fillBottom: .white.opacity(0.07),
+                            tintAlpha: 0.16, sheen: 0.22, specular: 0.14, shade: 0.20,
+                            rimTop: 0.50, rimMid: 0.08, rimBottom: 0.26, rimWidth: 0.85,
+                            shadowOpacity: 0.45, shadowRadius: 24, shadowY: 10, innerGlow: 0)
+                : GlassSkin(blur: 48, saturation: 1.05, material: .systemThickMaterial,
+                            fillTop: .white.opacity(0.54), fillBottom: .white.opacity(0.38),
+                            tintAlpha: 0.12, sheen: 0.14, specular: 0.10, shade: 0.02,
+                            rimTop: 0.46, rimMid: 0.07, rimBottom: 0.22, rimWidth: 0.85,
+                            shadowOpacity: 0.08, shadowRadius: 24, shadowY: 8, innerGlow: 0)
         case .glossy:
             return dark
-                ? GlassSkin(blur: 20, saturation: 1.60, material: .systemMaterial,
-                            fillTop: .white.opacity(0.078), fillBottom: .white.opacity(0.034),
-                            tintAlpha: 0.10, sheen: 0.22, specular: 0.26, shade: 0.26,
-                            rimTop: 0.42, rimMid: 0.06, rimBottom: 0.20, rimWidth: 0.9,
-                            shadowOpacity: 0.55, shadowRadius: 26, shadowY: 12, innerGlow: 0)
-                : GlassSkin(blur: 36, saturation: 1.10, material: .systemUltraThinMaterial,
-                            fillTop: .white.opacity(0.42), fillBottom: .white.opacity(0.26),
-                            tintAlpha: 0.10, sheen: 0.08, specular: 0.03, shade: 0.02,
-                            rimTop: 0.30, rimMid: 0.05, rimBottom: 0.14, rimWidth: 0.9,
-                            shadowOpacity: 0.08, shadowRadius: 24, shadowY: 10, innerGlow: 0)
+                ? GlassSkin(blur: 22, saturation: 1.55, material: .systemMaterial,
+                            fillTop: .white.opacity(0.11), fillBottom: .white.opacity(0.05),
+                            tintAlpha: 0.10, sheen: 0.30, specular: 0.38, shade: 0.20,
+                            rimTop: 0.60, rimMid: 0.09, rimBottom: 0.30, rimWidth: 1.0,
+                            shadowOpacity: 0.50, shadowRadius: 26, shadowY: 12, innerGlow: 0)
+                : GlassSkin(blur: 38, saturation: 1.08, material: .systemUltraThinMaterial,
+                            fillTop: .white.opacity(0.48), fillBottom: .white.opacity(0.30),
+                            tintAlpha: 0.10, sheen: 0.18, specular: 0.12, shade: 0.02,
+                            rimTop: 0.52, rimMid: 0.08, rimBottom: 0.26, rimWidth: 1.0,
+                            shadowOpacity: 0.10, shadowRadius: 24, shadowY: 10, innerGlow: 0)
         case .water:
             return dark
                 ? GlassSkin(blur: 24, saturation: 1.50, material: .systemThinMaterial,
@@ -182,28 +182,28 @@ enum GlassStyle: String, CaseIterable, Identifiable {
                             shadowOpacity: 0.07, shadowRadius: 24, shadowY: 9, innerGlow: 0.22)
         case .clear:
             return dark
-                ? GlassSkin(blur: 18, saturation: 1.40, material: .systemUltraThinMaterial,
-                            fillTop: .white.opacity(0.062), fillBottom: Color(hex: "#0E2433").opacity(0.50),
-                            tintAlpha: 0.03, sheen: 0.10, specular: 0.07, shade: 0.28,
-                            rimTop: 0.44, rimMid: 0.05, rimBottom: 0.22, rimWidth: 0.9,
-                            shadowOpacity: 0.55, shadowRadius: 24, shadowY: 10, innerGlow: 0)
-                : GlassSkin(blur: 34, saturation: 1.05, material: .systemThickMaterial,
-                            fillTop: .white.opacity(0.26), fillBottom: Color(hex: "#D9E6EE").opacity(0.20),
-                            tintAlpha: 0.03, sheen: 0.05, specular: 0.02, shade: 0.03,
-                            rimTop: 0.34, rimMid: 0.05, rimBottom: 0.18, rimWidth: 0.9,
-                            shadowOpacity: 0.08, shadowRadius: 22, shadowY: 8, innerGlow: 0)
+                ? GlassSkin(blur: 24, saturation: 1.35, material: .systemUltraThinMaterial,
+                            fillTop: .white.opacity(0.11), fillBottom: Color(hex: "#0E2433").opacity(0.40),
+                            tintAlpha: 0.04, sheen: 0.20, specular: 0.16, shade: 0.22,
+                            rimTop: 0.64, rimMid: 0.09, rimBottom: 0.32, rimWidth: 1.0,
+                            shadowOpacity: 0.50, shadowRadius: 24, shadowY: 10, innerGlow: 0.12)
+                : GlassSkin(blur: 40, saturation: 1.05, material: .systemThickMaterial,
+                            fillTop: .white.opacity(0.36), fillBottom: Color(hex: "#D9E6EE").opacity(0.16),
+                            tintAlpha: 0.04, sheen: 0.14, specular: 0.10, shade: 0.02,
+                            rimTop: 0.54, rimMid: 0.08, rimBottom: 0.28, rimWidth: 1.0,
+                            shadowOpacity: 0.10, shadowRadius: 22, shadowY: 8, innerGlow: 0.08)
         case .shiny:
             return dark
-                ? GlassSkin(blur: 14, saturation: 1.65, material: .systemMaterial,
-                            fillTop: .white.opacity(0.12), fillBottom: .white.opacity(0.05),
-                            tintAlpha: 0.12, sheen: 0.32, specular: 0.36, shade: 0.26,
-                            rimTop: 0.55, rimMid: 0.08, rimBottom: 0.26, rimWidth: 1.0,
-                            shadowOpacity: 0.60, shadowRadius: 28, shadowY: 12, innerGlow: 0)
-                : GlassSkin(blur: 28, saturation: 1.15, material: .systemThickMaterial,
-                            fillTop: .white.opacity(0.55), fillBottom: .white.opacity(0.32),
-                            tintAlpha: 0.12, sheen: 0.14, specular: 0.06, shade: 0.02,
-                            rimTop: 0.42, rimMid: 0.06, rimBottom: 0.18, rimWidth: 1.0,
-                            shadowOpacity: 0.10, shadowRadius: 26, shadowY: 11, innerGlow: 0)
+                ? GlassSkin(blur: 18, saturation: 1.60, material: .systemMaterial,
+                            fillTop: .white.opacity(0.15), fillBottom: .white.opacity(0.07),
+                            tintAlpha: 0.12, sheen: 0.40, specular: 0.46, shade: 0.20,
+                            rimTop: 0.70, rimMid: 0.10, rimBottom: 0.34, rimWidth: 1.0,
+                            shadowOpacity: 0.55, shadowRadius: 28, shadowY: 12, innerGlow: 0)
+                : GlassSkin(blur: 32, saturation: 1.12, material: .systemThickMaterial,
+                            fillTop: .white.opacity(0.60), fillBottom: .white.opacity(0.36),
+                            tintAlpha: 0.12, sheen: 0.26, specular: 0.16, shade: 0.02,
+                            rimTop: 0.62, rimMid: 0.09, rimBottom: 0.30, rimWidth: 1.0,
+                            shadowOpacity: 0.12, shadowRadius: 26, shadowY: 11, innerGlow: 0)
         }
     }
 
@@ -289,9 +289,6 @@ struct ColorPreset: Identifiable {
     var darkBackdrop: ThemeBackdrop? = nil
 
     var displayName: String {
-        if let number {
-            return "theme_preset_numbered".localized(number)
-        }
         return titleKey.map { $0.localized } ?? name
     }
 
@@ -314,29 +311,29 @@ struct ColorPreset: Identifiable {
     }
 
     func backdrop(isDark: Bool) -> ThemeBackdrop? {
-        isDark ? darkBackdrop : lightBackdrop
+        if isDark {
+            return darkBackdrop ?? generatedBackdrop(dark: true)
+        }
+        return lightBackdrop ?? generatedBackdrop(dark: false)
+    }
+
+    private func generatedBackdrop(dark: Bool) -> ThemeBackdrop {
+        let p = palette(isDark: dark)
+        let blobColor = p.accent
+        let surfaceColor = p.surface
+        return ThemeBackdrop(
+            top: p.background,
+            mid: p.surface,
+            bottom: p.fill,
+            blobs: [
+                .init(color: surfaceColor, x: 0.74, y: 0.24, width: 0.58, opacity: dark ? 0.42 : 0.62),
+                .init(color: blobColor, x: 0.26, y: 0.76, width: 0.88, opacity: dark ? 0.26 : 0.30)
+            ],
+            border: p.accent
+        )
     }
 
     static let all: [ColorPreset] = [
-        ColorPreset(id: "glass-classic",
-                    name: "Classic Glass",
-                    titleKey: "theme_glass_classic",
-                    subtitleKey: "theme_preset_glass_glossy_sub",
-                    glass: .glossy,
-                    light: Palette(background: "#DEEAFF", surface: "#F5F9FF", fill: "#BBD4FB", accent: "#0066FF"),
-                    dark: Palette(background: "#0B1018", surface: "#17202E", fill: "#243146", accent: "#7FD4FF"),
-                    lightBackdrop: ThemeBackdrop(top: "#DEEAFF", mid: "#EAF2FF", bottom: "#BBD4FB",
-                                                 blobs: [
-                                                     .init(color: "#FFFFFF", x: 0.72, y: 0.22, width: 0.60, opacity: 0.70),
-                                                     .init(color: "#0066FF", x: 0.28, y: 0.78, width: 0.85, opacity: 0.25)
-                                                 ],
-                                                 border: "#A8C4F0"),
-                    darkBackdrop: ThemeBackdrop(top: "#0B1018", mid: "#131C2A", bottom: "#243146",
-                                                blobs: [
-                                                    .init(color: "#7FD4FF", x: 0.72, y: 0.22, width: 0.60, opacity: 0.28),
-                                                    .init(color: "#0066FF", x: 0.28, y: 0.78, width: 0.85, opacity: 0.22)
-                                                ],
-                                                border: "#35507A")),
         ColorPreset(id: "catppuccin-macchiato",
                     name: "Macchiato",
                     titleKey: "theme_preset_macchiato",
@@ -357,13 +354,6 @@ struct ColorPreset: Identifiable {
                                                 ],
                                                 border: "#66676E")),
 
-        ColorPreset(id: "catppuccin-mocha",
-                    name: "Mocha",
-                    titleKey: "theme_preset_mocha",
-                    subtitleKey: "theme_preset_catppuccin_mocha_sub",
-                    number: 2,
-                    light: Palette(background: "#E8E4F2", surface: "#F7F4FC", fill: "#D2C9E8", accent: "#7B4FD1"),
-                    dark: Palette(background: "#181426", surface: "#27213A", fill: "#38304E", accent: "#C6A8FF")),
         ColorPreset(id: "nord",
                     name: "Nord",
                     titleKey: "theme_preset_nord",
@@ -378,13 +368,6 @@ struct ColorPreset: Identifiable {
                     number: 4,
                     light: Palette(background: "#F6E8F7", surface: "#FDF6FD", fill: "#E8C9EA", accent: "#A426A8"),
                     dark: Palette(background: "#241A2B", surface: "#3A2A45", fill: "#4E395C", accent: "#FF79E6")),
-        ColorPreset(id: "solarized",
-                    name: "Solarized",
-                    titleKey: "theme_preset_solarized",
-                    subtitleKey: "theme_preset_solarized_sub",
-                    number: 5,
-                    light: Palette(background: "#F7EBCC", surface: "#FFF8E4", fill: "#EDE0BC", accent: "#B8860B"),
-                    dark: Palette(background: "#042C33", surface: "#0B404A", fill: "#145762", accent: "#2AD4C4")),
         ColorPreset(id: "github",
                     name: "GitHub",
                     titleKey: "theme_preset_github",
@@ -392,33 +375,6 @@ struct ColorPreset: Identifiable {
                     number: 6,
                     light: Palette(background: "#F0F3F8", surface: "#FFFFFF", fill: "#DDE4EE", accent: "#0B57D0"),
                     dark: Palette(background: "#0B1220", surface: "#172338", fill: "#223451", accent: "#79B8FF")),
-        ColorPreset(id: "material",
-                    name: "Material Dark",
-                    titleKey: "theme_preset_material",
-                    subtitleKey: "theme_preset_material_sub",
-                    number: 7,
-                    light: Palette(background: "#EDE8F7", surface: "#FBF8FE", fill: "#D8CBEF", accent: "#5B3FA8"),
-                    dark: Palette(background: "#201B2E", surface: "#332C47", fill: "#47405F", accent: "#D0B4FF")),
-        ColorPreset(id: "shaded-purple",
-                    name: "Shaded Purple",
-                    titleKey: "theme_preset_shaded_purple",
-                    subtitleKey: "theme_preset_shaded_purple_sub",
-                    number: 8,
-                    light: Palette(background: "#E4DEEB", surface: "#F3F0F6", fill: "#EBE1EF", accent: "#765686"),
-                    dark: Palette(background: "#574B66", surface: "#6C5674", fill: "#5F4D6B", accent: "#B18EC1"),
-                    lightBackdrop: ThemeBackdrop(top: "#E4DEEB", mid: "#E9DDED", bottom: "#E4DAEA",
-                                                 blobs: [
-                                                     .init(color: "#EAE6F0", x: 0.75, y: 0.25, width: 0.55, opacity: 0.60),
-                                                     .init(color: "#D8C7E0", x: 0.25, y: 0.75, width: 0.90, opacity: 0.30)
-                                                 ],
-                                                 border: "#F0E7F2"),
-                    darkBackdrop: ThemeBackdrop(top: "#574B66", mid: "#614A69", bottom: "#564463",
-                                                blobs: [
-                                                    .init(color: "#70667F", x: 0.75, y: 0.25, width: 0.55, opacity: 0.40),
-                                                    .init(color: "#6E507D", x: 0.25, y: 0.75, width: 0.90, opacity: 0.35)
-                                                ],
-                                                border: "#98899E")),
-
         ColorPreset(id: "amoled",
                     name: "Black Hole",
                     titleKey: "theme_preset_black_hole",
@@ -426,13 +382,6 @@ struct ColorPreset: Identifiable {
                     number: 9,
                     light: Palette(background: "#F0F0F0", surface: "#FFFFFF", fill: "#DADADA", accent: "#E07B00"),
                     dark: Palette(background: "#000000", surface: "#141414", fill: "#242424", accent: "#FFB020")),
-        ColorPreset(id: "chrome",
-                    name: "Chrome",
-                    titleKey: "theme_preset_chrome",
-                    subtitleKey: "theme_preset_chrome_sub",
-                    number: 10,
-                    light: Palette(background: "#E8F0FE", surface: "#FFFFFF", fill: "#CFE0FA", accent: "#1060C9"),
-                    dark: Palette(background: "#131A24", surface: "#1F2A38", fill: "#2D3B4D", accent: "#8CC4FF")),
         ColorPreset(id: "ocean",
                     name: "Ocean",
                     titleKey: "theme_preset_ocean",
@@ -447,13 +396,6 @@ struct ColorPreset: Identifiable {
                     number: 12,
                     light: Palette(background: "#FFE3D0", surface: "#FFF6ED", fill: "#FFC9A8", accent: "#D9480F"),
                     dark: Palette(background: "#2B120A", surface: "#452014", fill: "#5E2E1D", accent: "#FF9E5E")),
-        ColorPreset(id: "forest",
-                    name: "Forest",
-                    titleKey: "theme_preset_forest",
-                    subtitleKey: "theme_preset_forest_sub",
-                    number: 13,
-                    light: Palette(background: "#DAF0DF", surface: "#F2FBF4", fill: "#B6DEBF", accent: "#1B7A3D"),
-                    dark: Palette(background: "#0A2415", surface: "#133A22", fill: "#1D5230", accent: "#5DEB8C")),
         ColorPreset(id: "sakura",
                     name: "Sakura",
                     titleKey: "theme_preset_sakura",
@@ -468,13 +410,6 @@ struct ColorPreset: Identifiable {
                     number: 15,
                     light: Palette(background: "#E9DCFA", surface: "#F8F2FF", fill: "#D2B9F3", accent: "#6D28D9"),
                     dark: Palette(background: "#160A2B", surface: "#271245", fill: "#381C61", accent: "#C08CFF")),
-        ColorPreset(id: "coffee",
-                    name: "Coffee",
-                    titleKey: "theme_preset_coffee",
-                    subtitleKey: "theme_preset_coffee_sub",
-                    number: 16,
-                    light: Palette(background: "#EFE0CF", surface: "#FBF3E9", fill: "#DCC4A8", accent: "#7A4A22"),
-                    dark: Palette(background: "#241811", surface: "#3A271B", fill: "#503626", accent: "#E0A96D")),
         ColorPreset(id: "mint",
                     name: "Mint",
                     titleKey: "theme_preset_mint",
@@ -482,83 +417,6 @@ struct ColorPreset: Identifiable {
                     number: 17,
                     light: Palette(background: "#D3F5EA", surface: "#F1FDF8", fill: "#AEE6D5", accent: "#008573"),
                     dark: Palette(background: "#06241E", surface: "#0D3C32", fill: "#155548", accent: "#5FE8CE")),
-        ColorPreset(id: "aurora",
-                    name: "Aurora",
-                    titleKey: "theme_preset_aurora",
-                    subtitleKey: "theme_preset_aurora_sub",
-                    number: 18,
-                    light: Palette(background: "#D8EDF5", surface: "#F2FBFE", fill: "#B4DBEA", accent: "#0B7C99"),
-                    dark: Palette(background: "#06212D", surface: "#0D3949", fill: "#155165", accent: "#5FE0F5")),
-        ColorPreset(id: "graphite",
-                    name: "Graphite",
-                    titleKey: "theme_preset_graphite",
-                    subtitleKey: "theme_preset_graphite_sub",
-                    number: 19,
-                    light: Palette(background: "#E4E6EA", surface: "#F7F8FA", fill: "#CBD0D6", accent: "#3F4752"),
-                    dark: Palette(background: "#131417", surface: "#1F2126", fill: "#2C2F36", accent: "#B8C0CC")),
-        ColorPreset(id: "neon",
-                    name: "Neon",
-                    titleKey: "theme_preset_neon",
-                    subtitleKey: "theme_preset_neon_sub",
-                    number: 20,
-                    light: Palette(background: "#F0DAFB", surface: "#FBF3FF", fill: "#DEB9F5", accent: "#A21CAF"),
-                    dark: Palette(background: "#1E052B", surface: "#330C47", fill: "#471362", accent: "#FF7BFF")),
-        ColorPreset(id: "vaporwave",
-                    name: "Vaporwave",
-                    titleKey: "theme_preset_vaporwave",
-                    subtitleKey: "theme_preset_vaporwave_sub",
-                    number: 21,
-                    light: Palette(background: "#FBDDF3", surface: "#FFF2FB", fill: "#F2B8E3", accent: "#B5179E"),
-                    dark: Palette(background: "#1D0A2E", surface: "#30124A", fill: "#441B66", accent: "#7BE8FF")),
-        ColorPreset(id: "retro",
-                    name: "Retro",
-                    titleKey: "theme_preset_retro",
-                    subtitleKey: "theme_preset_retro_sub",
-                    number: 22,
-                    light: Palette(background: "#FFE8C7", surface: "#FFF7E9", fill: "#F5CE96", accent: "#C26A00"),
-                    dark: Palette(background: "#2A0F22", surface: "#431736", fill: "#5C204B", accent: "#FFC857")),
-        ColorPreset(id: "matrix",
-                    name: "Matrix",
-                    titleKey: "theme_preset_matrix",
-                    subtitleKey: "theme_preset_matrix_sub",
-                    number: 23,
-                    light: Palette(background: "#D9F2D9", surface: "#F3FDF3", fill: "#B6E0B6", accent: "#167C36"),
-                    dark: Palette(background: "#041C0D", surface: "#0A3318", fill: "#124A23", accent: "#5CF58A")),
-        ColorPreset(id: "lava",
-                    name: "Lava",
-                    titleKey: "theme_preset_lava",
-                    subtitleKey: "theme_preset_lava_sub",
-                    number: 24,
-                    light: Palette(background: "#FFDCD8", surface: "#FFF2F0", fill: "#F5B5AE", accent: "#C92A1A"),
-                    dark: Palette(background: "#2A0B08", surface: "#45130E", fill: "#5E1C15", accent: "#FF8A75")),
-        ColorPreset(id: "ice",
-                    name: "Ice",
-                    titleKey: "theme_preset_ice",
-                    subtitleKey: "theme_preset_ice_sub",
-                    number: 25,
-                    light: Palette(background: "#D8EEFF", surface: "#F2FAFF", fill: "#B4D8F5", accent: "#0B74C4"),
-                    dark: Palette(background: "#071E33", surface: "#0E3455", fill: "#164A73", accent: "#70CFFF")),
-        ColorPreset(id: "lavender",
-                    name: "Lavender",
-                    titleKey: "theme_preset_lavender",
-                    subtitleKey: "theme_preset_lavender_sub",
-                    number: 26,
-                    light: Palette(background: "#EAE3FA", surface: "#F8F5FE", fill: "#D2C6F0", accent: "#5B3CB5"),
-                    dark: Palette(background: "#1B1530", surface: "#2C2249", fill: "#3D3163", accent: "#B9A5FF")),
-        ColorPreset(id: "rosegold",
-                    name: "Rose Gold",
-                    titleKey: "theme_preset_rose_gold",
-                    subtitleKey: "theme_preset_rosegold_sub",
-                    number: 27,
-                    light: Palette(background: "#F9E2DA", surface: "#FFF5F1", fill: "#EFC4B5", accent: "#A85C43"),
-                    dark: Palette(background: "#2A1713", surface: "#43251F", fill: "#5C332A", accent: "#F3BA9E")),
-        ColorPreset(id: "emerald",
-                    name: "Emerald",
-                    titleKey: "theme_preset_emerald",
-                    subtitleKey: "theme_preset_emerald_sub",
-                    number: 28,
-                    light: Palette(background: "#D6F2E5", surface: "#F3FCF7", fill: "#ADE2C8", accent: "#0B7A5A"),
-                    dark: Palette(background: "#06231B", surface: "#0C3B2D", fill: "#135440", accent: "#5EEBB0")),
         ColorPreset(id: "midnight",
                     name: "Midnight",
                     titleKey: "theme_preset_midnight",
@@ -566,211 +424,382 @@ struct ColorPreset: Identifiable {
                     number: 29,
                     light: Palette(background: "#DBE3F7", surface: "#F4F7FE", fill: "#BAC9EC", accent: "#1E3FA8"),
                     dark: Palette(background: "#080D1E", surface: "#111B36", fill: "#1C2A4D", accent: "#7CA8FF")),
+        ColorPreset(id: "catppuccin-mocha",
+                    name: "Mocha", titleKey: "theme_preset_mocha", subtitleKey: "theme_preset_catppuccin_mocha_sub", number: 2,
+                    light: Palette(background: "#E8E4F2", surface: "#F7F4FC", fill: "#D2C9E8", accent: "#7B4FD1"),
+                    dark: Palette(background: "#181426", surface: "#27213A", fill: "#38304E", accent: "#C6A8FF")),
+        ColorPreset(id: "solarized",
+                    name: "Solarized", titleKey: "theme_preset_solarized", subtitleKey: "theme_preset_solarized_sub", number: 5,
+                    light: Palette(background: "#F7EBCC", surface: "#FFF8E4", fill: "#EDE0BC", accent: "#B8860B"),
+                    dark: Palette(background: "#042C33", surface: "#0B404A", fill: "#145762", accent: "#2AD4C4")),
+        ColorPreset(id: "material",
+                    name: "Material Dark", titleKey: "theme_preset_material", subtitleKey: "theme_preset_material_sub", number: 7,
+                    light: Palette(background: "#EDE8F7", surface: "#FBF8FE", fill: "#D8CBEF", accent: "#5B3FA8"),
+                    dark: Palette(background: "#201B2E", surface: "#332C47", fill: "#47405F", accent: "#D0B4FF")),
+        ColorPreset(id: "shaded-purple",
+                    name: "Shaded Purple", titleKey: "theme_preset_shaded_purple", subtitleKey: "theme_preset_shaded_purple_sub", number: 8,
+                    light: Palette(background: "#E4DEEB", surface: "#F3F0F6", fill: "#EBE1EF", accent: "#765686"),
+                    dark: Palette(background: "#574B66", surface: "#6C5674", fill: "#5F4D6B", accent: "#B18EC1")),
+        ColorPreset(id: "amoled-black",
+                    name: "Black Hole", titleKey: "theme_preset_black_hole", subtitleKey: "theme_preset_amoled_sub", number: 9,
+                    light: Palette(background: "#F0F0F0", surface: "#FFFFFF", fill: "#DADADA", accent: "#E07B00"),
+                    dark: Palette(background: "#000000", surface: "#141414", fill: "#242424", accent: "#FFB020")),
+        ColorPreset(id: "chrome",
+                    name: "Chrome", titleKey: "theme_preset_chrome", subtitleKey: "theme_preset_chrome_sub", number: 10,
+                    light: Palette(background: "#E8F0FE", surface: "#FFFFFF", fill: "#CFE0FA", accent: "#1060C9"),
+                    dark: Palette(background: "#131A24", surface: "#1F2A38", fill: "#2D3B4D", accent: "#8CC4FF")),
+        ColorPreset(id: "forest",
+                    name: "Forest", titleKey: "theme_preset_forest", subtitleKey: "theme_preset_forest_sub", number: 13,
+                    light: Palette(background: "#E3EFE3", surface: "#F5FAF5", fill: "#C6DFC6", accent: "#2E7D32"),
+                    dark: Palette(background: "#0E1F14", surface: "#17301F", fill: "#22452C", accent: "#7BD88F")),
+        ColorPreset(id: "coffee",
+                    name: "Coffee", titleKey: "theme_preset_coffee", subtitleKey: "theme_preset_coffee_sub", number: 16,
+                    light: Palette(background: "#EFE6DC", surface: "#FBF6F0", fill: "#DAC9B6", accent: "#6F4E37"),
+                    dark: Palette(background: "#231A13", surface: "#352718", fill: "#4A3623", accent: "#D2A679")),
+        ColorPreset(id: "aurora",
+                    name: "Aurora", titleKey: "theme_preset_aurora", subtitleKey: "theme_preset_aurora_sub", number: 19,
+                    light: Palette(background: "#E4EAF7", surface: "#F6F8FD", fill: "#C6D4F0", accent: "#5B4FC7"),
+                    dark: Palette(background: "#101A2E", surface: "#1B2B47", fill: "#274064", accent: "#8BE0D0")),
+        ColorPreset(id: "graphite",
+                    name: "Graphite", titleKey: "theme_preset_graphite", subtitleKey: "theme_preset_graphite_sub", number: 20,
+                    light: Palette(background: "#E8E9EB", surface: "#F8F9FA", fill: "#D2D4D8", accent: "#42474D"),
+                    dark: Palette(background: "#16181B", surface: "#22252A", fill: "#30343B", accent: "#AAB2BD")),
+        ColorPreset(id: "neon",
+                    name: "Neon", titleKey: "theme_preset_neon", subtitleKey: "theme_preset_neon_sub", number: 21,
+                    light: Palette(background: "#F0E9F7", surface: "#FBF7FE", fill: "#DAC7F0", accent: "#B026FF"),
+                    dark: Palette(background: "#160D24", surface: "#26143D", fill: "#3A1D5C", accent: "#00F0FF")),
+        ColorPreset(id: "vaporwave",
+                    name: "Vaporwave", titleKey: "theme_preset_vaporwave", subtitleKey: "theme_preset_vaporwave_sub", number: 22,
+                    light: Palette(background: "#F3E8F5", surface: "#FDF6FE", fill: "#E3C9EA", accent: "#C042A8"),
+                    dark: Palette(background: "#1E1030", surface: "#301A4A", fill: "#472668", accent: "#FF71CE")),
+        ColorPreset(id: "retro",
+                    name: "Retro", titleKey: "theme_preset_retro", subtitleKey: "theme_preset_retro_sub", number: 23,
+                    light: Palette(background: "#F2EADA", surface: "#FBF7EF", fill: "#DFD1B8", accent: "#A66A2E"),
+                    dark: Palette(background: "#241E16", surface: "#362C20", fill: "#4C3D2C", accent: "#E8B874")),
+        ColorPreset(id: "matrix",
+                    name: "Matrix", titleKey: "theme_preset_matrix", subtitleKey: "theme_preset_matrix_sub", number: 24,
+                    light: Palette(background: "#E4EFE4", surface: "#F6FBF6", fill: "#C8E2C8", accent: "#1B7A2E"),
+                    dark: Palette(background: "#051008", surface: "#0C1F12", fill: "#12331C", accent: "#4AF626")),
+        ColorPreset(id: "lava",
+                    name: "Lava", titleKey: "theme_preset_lava", subtitleKey: "theme_preset_lava_sub", number: 25,
+                    light: Palette(background: "#F8EAE4", surface: "#FEF7F3", fill: "#EDD0C2", accent: "#C23B22"),
+                    dark: Palette(background: "#24100A", surface: "#3A1A10", fill: "#54281A", accent: "#FF6B35")),
+        ColorPreset(id: "ice",
+                    name: "Ice", titleKey: "theme_preset_ice", subtitleKey: "theme_preset_ice_sub", number: 26,
+                    light: Palette(background: "#E6F4F8", surface: "#F7FCFE", fill: "#C8E5EF", accent: "#1B8AA8"),
+                    dark: Palette(background: "#0A1E26", surface: "#123039", fill: "#1B4652", accent: "#7FEAFF")),
+        ColorPreset(id: "lavender",
+                    name: "Lavender", titleKey: "theme_preset_lavender", subtitleKey: "theme_preset_lavender_sub", number: 27,
+                    light: Palette(background: "#EFEAF7", surface: "#F9F6FD", fill: "#D9CEEF", accent: "#7B5BB5"),
+                    dark: Palette(background: "#1D162B", surface: "#2E2342", fill: "#423259", accent: "#C0A3F5")),
+        ColorPreset(id: "rosegold",
+                    name: "Rose Gold", titleKey: "theme_preset_rose_gold", subtitleKey: "theme_preset_rosegold_sub", number: 28,
+                    light: Palette(background: "#F8EAE9", surface: "#FEF7F6", fill: "#EED3CF", accent: "#B76E62"),
+                    dark: Palette(background: "#261917", surface: "#3A2724", fill: "#4F3732", accent: "#E8A79B")),
+        ColorPreset(id: "emerald",
+                    name: "Emerald", titleKey: "theme_preset_emerald", subtitleKey: "theme_preset_emerald_sub", number: 30,
+                    light: Palette(background: "#E2F2EA", surface: "#F5FBF8", fill: "#C4E4D3", accent: "#1E8A5A"),
+                    dark: Palette(background: "#0C2018", surface: "#143526", fill: "#1D4C36", accent: "#5FE0A0")),
         ColorPreset(id: "candy",
-                    name: "Candy",
-                    titleKey: "theme_preset_candy",
-                    subtitleKey: "theme_preset_candy_sub",
-                    number: 30,
-                    light: Palette(background: "#FFDDEC", surface: "#FFF4F9", fill: "#F7BBD6", accent: "#D62E70"),
-                    dark: Palette(background: "#2A0A18", surface: "#451226", fill: "#5E1A34", accent: "#FF8FBE")),
+                    name: "Candy", titleKey: "theme_preset_candy", subtitleKey: "theme_preset_candy_sub", number: 31,
+                    light: Palette(background: "#FBE9F0", surface: "#FEF6F9", fill: "#F2CEDD", accent: "#E0559B"),
+                    dark: Palette(background: "#2A1320", surface: "#3F1E31", fill: "#592B46", accent: "#FF8CC6")),
         ColorPreset(id: "paper",
-                    name: "Paper",
-                    titleKey: "theme_preset_paper",
-                    subtitleKey: "theme_preset_paper_sub",
-                    number: 31,
-                    light: Palette(background: "#F2EAD8", surface: "#FDF9EF", fill: "#E2D5B8", accent: "#8A6A2F"),
-                    dark: Palette(background: "#1E1B14", surface: "#312C20", fill: "#463F2D", accent: "#E8CE95")),
+                    name: "Paper", titleKey: "theme_preset_paper", subtitleKey: "theme_preset_paper_sub", number: 32,
+                    light: Palette(background: "#F5F2EB", surface: "#FDFCF8", fill: "#E5DFD1", accent: "#6B6455"),
+                    dark: Palette(background: "#1E1D19", surface: "#2B2A24", fill: "#3B3930", accent: "#C9C0A8")),
         ColorPreset(id: "beach-blue",
-                    name: "Beach Blue",
-                    titleKey: "theme_preset_beach_blue",
-                    subtitleKey: "theme_preset_beach_blue_sub",
-                    number: 32,
-                    light: Palette(background: "#C1C8E9", surface: "#E3E6F5", fill: "#CFD3E4", accent: "#19287C"),
-                    dark: Palette(background: "#132062", surface: "#333A5E", fill: "#4F4B54", accent: "#4D5EB7"),
-                    lightBackdrop: ThemeBackdrop(top: "#C1C8E9", mid: "#CACEE1", bottom: "#DBD9DE",
-                                                 blobs: [
-                                                     .init(color: "#C8CDE8", x: 0.25, y: 0.25, width: 0.55, opacity: 0.60),
-                                                     .init(color: "#A6AFDB", x: 0.25, y: 0.25, width: 0.90, opacity: 0.30)
-                                                 ],
-                                                 border: "#DADDEA"),
-                    darkBackdrop: ThemeBackdrop(top: "#132062", mid: "#232B51", bottom: "#46414B",
-                                                blobs: [
-                                                    .init(color: "#15236B", x: 0.25, y: 0.25, width: 0.55, opacity: 0.40),
-                                                    .init(color: "#172674", x: 0.25, y: 0.25, width: 0.90, opacity: 0.35)
-                                                ],
-                                                border: "#70758E")),
+                    name: "Beach Blue", titleKey: "theme_preset_beach_blue", subtitleKey: "theme_preset_beach_blue_sub", number: 33,
+                    light: Palette(background: "#E3F2F8", surface: "#F6FCFE", fill: "#C4E3F0", accent: "#1E86B8"),
+                    dark: Palette(background: "#0B1F2A", surface: "#123542", fill: "#1B4C5E", accent: "#7FD8F5")),
         ColorPreset(id: "winter-snow",
-                    name: "Winter Snow",
-                    titleKey: "theme_preset_winter_snow",
-                    subtitleKey: "theme_preset_winter_snow_sub",
-                    number: 33,
-                    light: Palette(background: "#D0D2D1", surface: "#EAEBEA", fill: "#D5D7D6", accent: "#2E3736"),
-                    dark: Palette(background: "#2F3433", surface: "#3F4241", fill: "#363C3B", accent: "#646D6D"),
-                    lightBackdrop: ThemeBackdrop(top: "#D0D2D1", mid: "#D1D2D1", bottom: "#CDD1D1",
-                                                 blobs: [
-                                                     .init(color: "#D6D8D8", x: 0.75, y: 0.75, width: 0.55, opacity: 0.60),
-                                                     .init(color: "#B1B6B6", x: 0.25, y: 0.75, width: 0.90, opacity: 0.30)
-                                                 ],
-                                                 border: "#DEE0DF"),
-                    darkBackdrop: ThemeBackdrop(top: "#2F3433", mid: "#313433", bottom: "#2B3231",
-                                                blobs: [
-                                                    .init(color: "#3A403F", x: 0.75, y: 0.75, width: 0.55, opacity: 0.40),
-                                                    .init(color: "#2B3332", x: 0.25, y: 0.75, width: 0.90, opacity: 0.35)
-                                                ],
-                                                border: "#797B7A")),
+                    name: "Winter Snow", titleKey: "theme_preset_winter_snow", subtitleKey: "theme_preset_winter_snow_sub", number: 34,
+                    light: Palette(background: "#EEF3F7", surface: "#FBFCFE", fill: "#D8E3EC", accent: "#5A7086"),
+                    dark: Palette(background: "#161E26", surface: "#23303C", fill: "#324351", accent: "#B8D2E8")),
         ColorPreset(id: "thassos-sea",
-                    name: "Thassos Sea",
-                    titleKey: "theme_preset_thassos_sea",
-                    subtitleKey: "theme_preset_thassos_sea_sub",
-                    number: 34,
-                    light: Palette(background: "#F1F0F2", surface: "#F9F8F9", fill: "#D6DFE6", accent: "#37596C"),
-                    dark: Palette(background: "#706E74", surface: "#415361", fill: "#38505D", accent: "#6D92A6"),
-                    lightBackdrop: ThemeBackdrop(top: "#F1F0F2", mid: "#D2DBE3", bottom: "#CFDBE2",
-                                                 blobs: [
-                                                     .init(color: "#EDEDF0", x: 0.75, y: 0.25, width: 0.55, opacity: 0.60),
-                                                     .init(color: "#B6C9D3", x: 0.25, y: 0.75, width: 0.90, opacity: 0.30)
-                                                 ],
-                                                 border: "#DFE6EB"),
-                    darkBackdrop: ThemeBackdrop(top: "#706E74", mid: "#334655", bottom: "#2D4654",
-                                                blobs: [
-                                                    .init(color: "#76767E", x: 0.75, y: 0.25, width: 0.55, opacity: 0.40),
-                                                    .init(color: "#335365", x: 0.25, y: 0.75, width: 0.90, opacity: 0.35)
-                                                ],
-                                                border: "#7A8790")),
+                    name: "Thassos Sea", titleKey: "theme_preset_thassos_sea", subtitleKey: "theme_preset_thassos_sea_sub", number: 35,
+                    light: Palette(background: "#E1F1F2", surface: "#F6FCFC", fill: "#C2E3E6", accent: "#1C8A96"),
+                    dark: Palette(background: "#082024", surface: "#10363C", fill: "#1A5058", accent: "#7FE3EA")),
         ColorPreset(id: "minimalist-forest",
-                    name: "Minimalist Forest",
-                    titleKey: "theme_preset_minimalist_forest",
-                    subtitleKey: "theme_preset_minimalist_forest_sub",
-                    number: 35,
-                    light: Palette(background: "#CBD7E9", surface: "#E8EDF5", fill: "#CBD5E3", accent: "#345684"),
-                    dark: Palette(background: "#263E60", surface: "#2A3F5C", fill: "#191D24", accent: "#6B8FC0"),
-                    lightBackdrop: ThemeBackdrop(top: "#CBD7E9", mid: "#C5D1E0", bottom: "#BEC0C4",
-                                                 blobs: [
-                                                     .init(color: "#D2DDEC", x: 0.75, y: 0.25, width: 0.55, opacity: 0.60),
-                                                     .init(color: "#B5C7DF", x: 0.25, y: 0.25, width: 0.90, opacity: 0.30)
-                                                 ],
-                                                 border: "#D6DEE9"),
-                    darkBackdrop: ThemeBackdrop(top: "#263E60", mid: "#1A314F", bottom: "#0D1119",
-                                                blobs: [
-                                                    .init(color: "#2F4D74", x: 0.75, y: 0.25, width: 0.55, opacity: 0.40),
-                                                    .init(color: "#31507B", x: 0.25, y: 0.25, width: 0.90, opacity: 0.35)
-                                                ],
-                                                border: "#6A798D")),
+                    name: "Minimalist Forest", titleKey: "theme_preset_minimalist_forest", subtitleKey: "theme_preset_minimalist_forest_sub", number: 36,
+                    light: Palette(background: "#E8EEE6", surface: "#F8FAF7", fill: "#D0DCCB", accent: "#4A7A3D"),
+                    dark: Palette(background: "#141C13", surface: "#202C1E", fill: "#2E4028", accent: "#9ACF82")),
         ColorPreset(id: "green-peaceful",
-                    name: "Green Peaceful",
-                    titleKey: "theme_preset_green_peaceful",
-                    subtitleKey: "theme_preset_green_peaceful_sub",
-                    number: 36,
-                    light: Palette(background: "#C0D0C5", surface: "#E3EAE5", fill: "#C9DCC9", accent: "#1A491F"),
-                    dark: Palette(background: "#11301A", surface: "#264D26", fill: "#1F4323", accent: "#4F8154"),
-                    lightBackdrop: ThemeBackdrop(top: "#C0D0C5", mid: "#C3D8C3", bottom: "#C1D5C3",
-                                                 blobs: [
-                                                     .init(color: "#C9DCCA", x: 0.75, y: 0.75, width: 0.55, opacity: 0.60),
-                                                     .init(color: "#A7C0A9", x: 0.25, y: 0.25, width: 0.90, opacity: 0.30)
-                                                 ],
-                                                 border: "#D5E4D5"),
-                    darkBackdrop: ThemeBackdrop(top: "#11301A", mid: "#163F15", bottom: "#133917",
-                                                blobs: [
-                                                    .init(color: "#19491B", x: 0.75, y: 0.75, width: 0.55, opacity: 0.40),
-                                                    .init(color: "#18441D", x: 0.25, y: 0.25, width: 0.90, opacity: 0.35)
-                                                ],
-                                                border: "#688267")),
+                    name: "Green Peaceful", titleKey: "theme_preset_green_peaceful", subtitleKey: "theme_preset_green_peaceful_sub", number: 37,
+                    light: Palette(background: "#E6F0E4", surface: "#F7FBF6", fill: "#CBE2C6", accent: "#3A8A32"),
+                    dark: Palette(background: "#101E10", surface: "#1B301B", fill: "#274527", accent: "#8EDD80")),
         ColorPreset(id: "relaxing-night",
-                    name: "Relaxing Night",
-                    titleKey: "theme_preset_relaxing_night",
-                    subtitleKey: "theme_preset_relaxing_night_sub",
-                    number: 37,
-                    light: Palette(background: "#CDE4F4", surface: "#E9F3FA", fill: "#BFCDE9", accent: "#164B87"),
-                    dark: Palette(background: "#2B5676", surface: "#133068", fill: "#0D1B49", accent: "#4A83C3"),
-                    lightBackdrop: ThemeBackdrop(top: "#CDE4F4", mid: "#B8C8E7", bottom: "#B8BFD8",
-                                                 blobs: [
-                                                     .init(color: "#D2E8FA", x: 0.75, y: 0.25, width: 0.55, opacity: 0.60),
-                                                     .init(color: "#A5C1E1", x: 0.25, y: 0.25, width: 0.90, opacity: 0.30)
-                                                 ],
-                                                 border: "#CED8EE"),
-                    darkBackdrop: ThemeBackdrop(top: "#2B5676", mid: "#02205C", bottom: "#010F40",
-                                                blobs: [
-                                                    .init(color: "#316B97", x: 0.75, y: 0.25, width: 0.55, opacity: 0.40),
-                                                    .init(color: "#14467E", x: 0.25, y: 0.25, width: 0.90, opacity: 0.35)
-                                                ],
-                                                border: "#5A6E95")),
+                    name: "Relaxing Night", titleKey: "theme_preset_relaxing_night", subtitleKey: "theme_preset_relaxing_night_sub", number: 38,
+                    light: Palette(background: "#E6E9F2", surface: "#F7F8FC", fill: "#CBD1E6", accent: "#3F4A80"),
+                    dark: Palette(background: "#0B1024", surface: "#151C38", fill: "#202A4D", accent: "#8FA8F0")),
         ColorPreset(id: "color-fusion",
-                    name: "Color Fusion",
-                    titleKey: "theme_preset_color_fusion",
-                    subtitleKey: "theme_preset_color_fusion_sub",
-                    number: 38,
-                    light: Palette(background: "#F9E8E0", surface: "#FCF5F1", fill: "#F2E8E4", accent: "#A6565B"),
-                    dark: Palette(background: "#805F4F", surface: "#79665E", fill: "#52504C", accent: "#E48F94"),
-                    lightBackdrop: ThemeBackdrop(top: "#F9E8E0", mid: "#F0E6E1", bottom: "#DDDBD9",
-                                                 blobs: [
-                                                     .init(color: "#F8F8E9", x: 0.75, y: 0.25, width: 0.55, opacity: 0.60),
-                                                     .init(color: "#F1C7C9", x: 0.25, y: 0.25, width: 0.90, opacity: 0.30)
-                                                 ],
-                                                 border: "#F5EDEA"),
-                    darkBackdrop: ThemeBackdrop(top: "#805F4F", mid: "#6F5A52", bottom: "#494643",
-                                                blobs: [
-                                                    .init(color: "#94936C", x: 0.75, y: 0.25, width: 0.55, opacity: 0.40),
-                                                    .init(color: "#9B5055", x: 0.25, y: 0.25, width: 0.90, opacity: 0.35)
-                                                ],
-                                                border: "#A1948F")),
+                    name: "Color Fusion", titleKey: "theme_preset_color_fusion", subtitleKey: "theme_preset_color_fusion_sub", number: 39,
+                    light: Palette(background: "#F0E8F6", surface: "#FAF6FD", fill: "#DBC9EF", accent: "#8A3FC7"),
+                    dark: Palette(background: "#1C1030", surface: "#2C1B47", fill: "#402962", accent: "#C77FFF")),
         ColorPreset(id: "forest-environment",
-                    name: "Forest Environment",
-                    titleKey: "theme_preset_forest_environment",
-                    subtitleKey: "theme_preset_forest_environment_sub",
-                    number: 39,
-                    light: Palette(background: "#C0D3D9", surface: "#E3EBEE", fill: "#D7D9DB", accent: "#25505F"),
-                    dark: Palette(background: "#103543", surface: "#42474C", fill: "#162836", accent: "#5A8899"),
-                    lightBackdrop: ThemeBackdrop(top: "#C0D3D9", mid: "#D2D4D7", bottom: "#BCC6CE",
-                                                 blobs: [
-                                                     .init(color: "#CCDADF", x: 0.25, y: 0.25, width: 0.55, opacity: 0.60),
-                                                     .init(color: "#ADC3CC", x: 0.25, y: 0.25, width: 0.90, opacity: 0.30)
-                                                 ],
-                                                 border: "#E0E1E3"),
-                    darkBackdrop: ThemeBackdrop(top: "#103543", mid: "#34393E", bottom: "#091D2B",
-                                                blobs: [
-                                                    .init(color: "#204553", x: 0.25, y: 0.25, width: 0.55, opacity: 0.40),
-                                                    .init(color: "#224A59", x: 0.25, y: 0.25, width: 0.90, opacity: 0.35)
-                                                ],
-                                                border: "#7B7E82")),
+                    name: "Forest Environment", titleKey: "theme_preset_forest_environment", subtitleKey: "theme_preset_forest_environment_sub", number: 40,
+                    light: Palette(background: "#E7EEE0", surface: "#F7FAF3", fill: "#CFDDC0", accent: "#5A7A32"),
+                    dark: Palette(background: "#121A0E", surface: "#1E2B17", fill: "#2B3E20", accent: "#A8D46E")),
         ColorPreset(id: "lavender-blossom",
-                    name: "Lavender Blossom",
-                    titleKey: "theme_preset_lavender_blossom",
-                    subtitleKey: "theme_preset_lavender_blossom_sub",
-                    number: 40,
-                    light: Palette(background: "#E3DFE7", surface: "#F2F1F4", fill: "#DCD8E6", accent: "#4D406A"),
-                    dark: Palette(background: "#554E5E", surface: "#4E4461", fill: "#453D59", accent: "#8577A5"),
-                    lightBackdrop: ThemeBackdrop(top: "#E3DFE7", mid: "#D9D3E3", bottom: "#D6D1E0",
-                                                 blobs: [
-                                                     .init(color: "#E3DEEA", x: 0.75, y: 0.25, width: 0.55, opacity: 0.60),
-                                                     .init(color: "#C2BBD2", x: 0.25, y: 0.75, width: 0.90, opacity: 0.30)
-                                                 ],
-                                                 border: "#E4E0EB"),
-                    darkBackdrop: ThemeBackdrop(top: "#554E5E", mid: "#413655", bottom: "#3B3350",
-                                                blobs: [
-                                                    .init(color: "#5C516E", x: 0.75, y: 0.25, width: 0.55, opacity: 0.40),
-                                                    .init(color: "#483C63", x: 0.25, y: 0.75, width: 0.90, opacity: 0.35)
-                                                ],
-                                                border: "#837D91")),
-        ColorPreset(id: "onemonokai-80s",
+                    name: "Lavender Blossom", titleKey: "theme_preset_lavender_blossom", subtitleKey: "theme_preset_lavender_blossom_sub", number: 42,
+                    light: Palette(background: "#F0EAF8", surface: "#FAF7FE", fill: "#DBCFF0", accent: "#9060C8"),
+                    dark: Palette(background: "#1E1630", surface: "#2F2347", fill: "#443260", accent: "#C9A6F0")),
+        ColorPreset(id: "spring-flowers",
+                    name: "春日花开", titleKey: "theme_preset_spring-flowers",
+                    light: Palette(background: "#FBE9EE", surface: "#FEF6F8", fill: "#F2CFDA", accent: "#D65B85"),
+                    dark: Palette(background: "#26161D", surface: "#3B2430", fill: "#543343", accent: "#F092B5"),
+                    lightBackdrop: ThemeBackdrop(top: "#FBE9EE", mid: "#FEF6F8", bottom: "#F2CFDA", blobs: [.init(color: "#D65B85", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FEF6F8", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#D65B85"),
+                    darkBackdrop: ThemeBackdrop(top: "#26161D", mid: "#3B2430", bottom: "#543343", blobs: [.init(color: "#F092B5", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#3B2430", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#F092B5")),
+        ColorPreset(id: "cherry-blossom",
+                    name: "樱花", titleKey: "theme_preset_cherry-blossom",
+                    light: Palette(background: "#FBE8EC", surface: "#FEF5F7", fill: "#F2D0D9", accent: "#D96A8E"),
+                    dark: Palette(background: "#29171F", surface: "#3E2531", fill: "#573444", accent: "#F4A0BC"),
+                    lightBackdrop: ThemeBackdrop(top: "#FBE8EC", mid: "#FEF5F7", bottom: "#F2D0D9", blobs: [.init(color: "#D96A8E", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FEF5F7", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#D96A8E"),
+                    darkBackdrop: ThemeBackdrop(top: "#29171F", mid: "#3E2531", bottom: "#573444", blobs: [.init(color: "#F4A0BC", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#3E2531", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#F4A0BC")),
+        ColorPreset(id: "black-white",
+                    name: "黑白", titleKey: "theme_preset_black-white",
+                    light: Palette(background: "#EFEFEF", surface: "#FFFFFF", fill: "#D8D8D8", accent: "#1A1A1A"),
+                    dark: Palette(background: "#000000", surface: "#141414", fill: "#262626", accent: "#FFFFFF"),
+                    lightBackdrop: ThemeBackdrop(top: "#EFEFEF", mid: "#FFFFFF", bottom: "#D8D8D8", blobs: [.init(color: "#1A1A1A", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FFFFFF", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#1A1A1A"),
+                    darkBackdrop: ThemeBackdrop(top: "#000000", mid: "#141414", bottom: "#262626", blobs: [.init(color: "#FFFFFF", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#141414", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#FFFFFF")),
+        ColorPreset(id: "slate",
+                    name: "石板灰", titleKey: "theme_preset_slate",
+                    light: Palette(background: "#E4E9EC", surface: "#F6F9FA", fill: "#CBD5DA", accent: "#4A5D6A"),
+                    dark: Palette(background: "#151D22", surface: "#212D34", fill: "#2E3E47", accent: "#9DB3C0"),
+                    lightBackdrop: ThemeBackdrop(top: "#E4E9EC", mid: "#F6F9FA", bottom: "#CBD5DA", blobs: [.init(color: "#4A5D6A", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F6F9FA", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#4A5D6A"),
+                    darkBackdrop: ThemeBackdrop(top: "#151D22", mid: "#212D34", bottom: "#2E3E47", blobs: [.init(color: "#9DB3C0", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#212D34", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#9DB3C0")),
+        ColorPreset(id: "gloss-dark",
+                    name: "暗色光泽", titleKey: "theme_preset_gloss-dark",
+                    light: Palette(background: "#E6E8EB", surface: "#F8F9FA", fill: "#D0D5DA", accent: "#3D4650"),
+                    dark: Palette(background: "#12161A", surface: "#1E252B", fill: "#2B353D", accent: "#9AA7B2"),
+                    lightBackdrop: ThemeBackdrop(top: "#E6E8EB", mid: "#F8F9FA", bottom: "#D0D5DA", blobs: [.init(color: "#3D4650", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F8F9FA", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#3D4650"),
+                    darkBackdrop: ThemeBackdrop(top: "#12161A", mid: "#1E252B", bottom: "#2B353D", blobs: [.init(color: "#9AA7B2", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#1E252B", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#9AA7B2")),
+        ColorPreset(id: "void",
+                    name: "虚空黑", titleKey: "theme_preset_void",
+                    light: Palette(background: "#ECECEC", surface: "#FAFAFA", fill: "#D6D6D6", accent: "#2A2A2A"),
+                    dark: Palette(background: "#000000", surface: "#0A0A0A", fill: "#181818", accent: "#E0E0E0"),
+                    lightBackdrop: ThemeBackdrop(top: "#ECECEC", mid: "#FAFAFA", bottom: "#D6D6D6", blobs: [.init(color: "#2A2A2A", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FAFAFA", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#2A2A2A"),
+                    darkBackdrop: ThemeBackdrop(top: "#000000", mid: "#0A0A0A", bottom: "#181818", blobs: [.init(color: "#E0E0E0", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#0A0A0A", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#E0E0E0")),
+        ColorPreset(id: "spring-forest",
+                    name: "春日森林", titleKey: "theme_preset_spring-forest",
+                    light: Palette(background: "#E5EEE2", surface: "#F6FAF4", fill: "#C8DEBF", accent: "#4B7E3A"),
+                    dark: Palette(background: "#101C10", surface: "#1C2E1B", fill: "#294125", accent: "#93CE7E"),
+                    lightBackdrop: ThemeBackdrop(top: "#E5EEE2", mid: "#F6FAF4", bottom: "#C8DEBF", blobs: [.init(color: "#4B7E3A", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F6FAF4", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#4B7E3A"),
+                    darkBackdrop: ThemeBackdrop(top: "#101C10", mid: "#1C2E1B", bottom: "#294125", blobs: [.init(color: "#93CE7E", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#1C2E1B", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#93CE7E")),
+        ColorPreset(id: "carbon-black",
+                    name: "碳纤维", titleKey: "theme_preset_carbon-black",
+                    light: Palette(background: "#E5E7E9", surface: "#F7F8F9", fill: "#CDD1D5", accent: "#33393E"),
+                    dark: Palette(background: "#0E1012", surface: "#191C1F", fill: "#262B30", accent: "#8E979E"),
+                    lightBackdrop: ThemeBackdrop(top: "#E5E7E9", mid: "#F7F8F9", bottom: "#CDD1D5", blobs: [.init(color: "#33393E", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F7F8F9", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#33393E"),
+                    darkBackdrop: ThemeBackdrop(top: "#0E1012", mid: "#191C1F", bottom: "#262B30", blobs: [.init(color: "#8E979E", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#191C1F", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#8E979E")),
+        ColorPreset(id: "material-dark-grey",
+                    name: "深灰材料", titleKey: "theme_preset_material-dark-grey",
+                    light: Palette(background: "#E8EAEC", surface: "#F7F8F9", fill: "#D0D4D8", accent: "#455A64"),
+                    dark: Palette(background: "#212121", surface: "#303030", fill: "#424242", accent: "#90A4AE"),
+                    lightBackdrop: ThemeBackdrop(top: "#E8EAEC", mid: "#F7F8F9", bottom: "#D0D4D8", blobs: [.init(color: "#455A64", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F7F8F9", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#455A64"),
+                    darkBackdrop: ThemeBackdrop(top: "#212121", mid: "#303030", bottom: "#424242", blobs: [.init(color: "#90A4AE", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#303030", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#90A4AE")),
+        ColorPreset(id: "slinky",
+                    name: "典雅", titleKey: "theme_preset_slinky",
+                    light: Palette(background: "#EFEAE4", surface: "#F9F6F2", fill: "#DDD2C6", accent: "#7A6A58"),
+                    dark: Palette(background: "#1C1815", surface: "#2A2420", fill: "#3C342D", accent: "#C4B19C"),
+                    lightBackdrop: ThemeBackdrop(top: "#EFEAE4", mid: "#F9F6F2", bottom: "#DDD2C6", blobs: [.init(color: "#7A6A58", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F9F6F2", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#7A6A58"),
+                    darkBackdrop: ThemeBackdrop(top: "#1C1815", mid: "#2A2420", bottom: "#3C342D", blobs: [.init(color: "#C4B19C", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#2A2420", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#C4B19C")),
+        ColorPreset(id: "deep-dark",
+                    name: "深黑", titleKey: "theme_preset_deep-dark",
+                    light: Palette(background: "#E4E7EA", surface: "#F5F7F8", fill: "#CBD0D5", accent: "#2A4A7A"),
+                    dark: Palette(background: "#0A0A0C", surface: "#151518", fill: "#222228", accent: "#5B9BFF"),
+                    lightBackdrop: ThemeBackdrop(top: "#E4E7EA", mid: "#F5F7F8", bottom: "#CBD0D5", blobs: [.init(color: "#2A4A7A", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F5F7F8", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#2A4A7A"),
+                    darkBackdrop: ThemeBackdrop(top: "#0A0A0C", mid: "#151518", bottom: "#222228", blobs: [.init(color: "#5B9BFF", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#151518", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#5B9BFF")),
+        ColorPreset(id: "aero-black",
+                    name: "极致黑", titleKey: "theme_preset_aero-black",
+                    light: Palette(background: "#EBEBEB", surface: "#FAFAFA", fill: "#D4D4D4", accent: "#2B2B2B"),
+                    dark: Palette(background: "#030303", surface: "#0F0F0F", fill: "#1C1C1C", accent: "#D0D0D0"),
+                    lightBackdrop: ThemeBackdrop(top: "#EBEBEB", mid: "#FAFAFA", bottom: "#D4D4D4", blobs: [.init(color: "#2B2B2B", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FAFAFA", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#2B2B2B"),
+                    darkBackdrop: ThemeBackdrop(top: "#030303", mid: "#0F0F0F", bottom: "#1C1C1C", blobs: [.init(color: "#D0D0D0", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#0F0F0F", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#D0D0D0")),
+        ColorPreset(id: "all-black",
+                    name: "纯黑", titleKey: "theme_preset_all-black",
+                    light: Palette(background: "#EDEDED", surface: "#FCFCFC", fill: "#D7D7D7", accent: "#111111"),
+                    dark: Palette(background: "#000000", surface: "#050505", fill: "#121212", accent: "#F0F0F0"),
+                    lightBackdrop: ThemeBackdrop(top: "#EDEDED", mid: "#FCFCFC", bottom: "#D7D7D7", blobs: [.init(color: "#111111", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FCFCFC", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#111111"),
+                    darkBackdrop: ThemeBackdrop(top: "#000000", mid: "#050505", bottom: "#121212", blobs: [.init(color: "#F0F0F0", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#050505", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#F0F0F0")),
+        ColorPreset(id: "chrome-dark",
+                    name: "Chrome 暗黑", titleKey: "theme_preset_chrome-dark",
+                    light: Palette(background: "#E6EAF0", surface: "#F7F9FC", fill: "#CDD6E2", accent: "#3C5A78"),
+                    dark: Palette(background: "#0D1117", surface: "#171D26", fill: "#232C38", accent: "#8AB4F8"),
+                    lightBackdrop: ThemeBackdrop(top: "#E6EAF0", mid: "#F7F9FC", bottom: "#CDD6E2", blobs: [.init(color: "#3C5A78", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F7F9FC", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#3C5A78"),
+                    darkBackdrop: ThemeBackdrop(top: "#0D1117", mid: "#171D26", bottom: "#232C38", blobs: [.init(color: "#8AB4F8", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#171D26", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#8AB4F8")),
+        ColorPreset(id: "blue-grey",
+                    name: "蓝灰", titleKey: "theme_preset_blue-grey",
+                    light: Palette(background: "#E4EAEE", surface: "#F6F9FA", fill: "#C9D6DE", accent: "#455A64"),
+                    dark: Palette(background: "#121A20", surface: "#1D2930", fill: "#2A3B45", accent: "#90B0C0"),
+                    lightBackdrop: ThemeBackdrop(top: "#E4EAEE", mid: "#F6F9FA", bottom: "#C9D6DE", blobs: [.init(color: "#455A64", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F6F9FA", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#455A64"),
+                    darkBackdrop: ThemeBackdrop(top: "#121A20", mid: "#1D2930", bottom: "#2A3B45", blobs: [.init(color: "#90B0C0", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#1D2930", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#90B0C0")),
+        ColorPreset(id: "just-black",
+                    name: "午夜黑", titleKey: "theme_preset_just-black",
+                    light: Palette(background: "#EAEAEA", surface: "#F8F8F8", fill: "#D2D2D2", accent: "#1A1A1A"),
+                    dark: Palette(background: "#050508", surface: "#101014", fill: "#1B1B22", accent: "#C8C8D8"),
+                    lightBackdrop: ThemeBackdrop(top: "#EAEAEA", mid: "#F8F8F8", bottom: "#D2D2D2", blobs: [.init(color: "#1A1A1A", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F8F8F8", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#1A1A1A"),
+                    darkBackdrop: ThemeBackdrop(top: "#050508", mid: "#101014", bottom: "#1B1B22", blobs: [.init(color: "#C8C8D8", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#101014", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#C8C8D8")),
+        ColorPreset(id: "morpheon-dark",
+                    name: "极简暗", titleKey: "theme_preset_morpheon-dark",
+                    light: Palette(background: "#E9E9EB", surface: "#F8F8F9", fill: "#D1D1D5", accent: "#3A3A40"),
+                    dark: Palette(background: "#0C0C0E", surface: "#17171A", fill: "#242428", accent: "#A8A8B2"),
+                    lightBackdrop: ThemeBackdrop(top: "#E9E9EB", mid: "#F8F8F9", bottom: "#D1D1D5", blobs: [.init(color: "#3A3A40", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F8F8F9", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#3A3A40"),
+                    darkBackdrop: ThemeBackdrop(top: "#0C0C0E", mid: "#17171A", bottom: "#242428", blobs: [.init(color: "#A8A8B2", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#17171A", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#A8A8B2")),
+        ColorPreset(id: "marguerite",
+                    name: "雏菊", titleKey: "theme_preset_marguerite",
+                    light: Palette(background: "#F7F3E6", surface: "#FDFBF3", fill: "#EDE3C4", accent: "#D9A627"),
+                    dark: Palette(background: "#221E12", surface: "#342E1C", fill: "#483F28", accent: "#F0CE77"),
+                    lightBackdrop: ThemeBackdrop(top: "#F7F3E6", mid: "#FDFBF3", bottom: "#EDE3C4", blobs: [.init(color: "#D9A627", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FDFBF3", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#D9A627"),
+                    darkBackdrop: ThemeBackdrop(top: "#221E12", mid: "#342E1C", bottom: "#483F28", blobs: [.init(color: "#F0CE77", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#342E1C", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#F0CE77")),
+        ColorPreset(id: "japanese-sakura",
+                    name: "日式樱花", titleKey: "theme_preset_japanese-sakura",
+                    light: Palette(background: "#FBEDEF", surface: "#FEF7F8", fill: "#F3D6DC", accent: "#D9667F"),
+                    dark: Palette(background: "#2A1A1F", surface: "#402831", fill: "#593844", accent: "#F5A8BB"),
+                    lightBackdrop: ThemeBackdrop(top: "#FBEDEF", mid: "#FEF7F8", bottom: "#F3D6DC", blobs: [.init(color: "#D9667F", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FEF7F8", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#D9667F"),
+                    darkBackdrop: ThemeBackdrop(top: "#2A1A1F", mid: "#402831", bottom: "#593844", blobs: [.init(color: "#F5A8BB", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#402831", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#F5A8BB")),
+        ColorPreset(id: "sakura-tree",
+                    name: "樱花树", titleKey: "theme_preset_sakura-tree",
+                    light: Palette(background: "#FAE9EE", surface: "#FEF5F8", fill: "#F0CFDA", accent: "#CC6B90"),
+                    dark: Palette(background: "#25171E", surface: "#3A2530", fill: "#503542", accent: "#F0A0C0"),
+                    lightBackdrop: ThemeBackdrop(top: "#FAE9EE", mid: "#FEF5F8", bottom: "#F0CFDA", blobs: [.init(color: "#CC6B90", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FEF5F8", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#CC6B90"),
+                    darkBackdrop: ThemeBackdrop(top: "#25171E", mid: "#3A2530", bottom: "#503542", blobs: [.init(color: "#F0A0C0", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#3A2530", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#F0A0C0")),
+        ColorPreset(id: "spring-bird",
+                    name: "春鸟", titleKey: "theme_preset_spring-bird",
+                    light: Palette(background: "#E9F3E8", surface: "#F7FCF6", fill: "#CDE3C9", accent: "#4E8A5C"),
+                    dark: Palette(background: "#111E13", surface: "#1C3020", fill: "#28442D", accent: "#8FD69C"),
+                    lightBackdrop: ThemeBackdrop(top: "#E9F3E8", mid: "#F7FCF6", bottom: "#CDE3C9", blobs: [.init(color: "#4E8A5C", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F7FCF6", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#4E8A5C"),
+                    darkBackdrop: ThemeBackdrop(top: "#111E13", mid: "#1C3020", bottom: "#28442D", blobs: [.init(color: "#8FD69C", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#1C3020", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#8FD69C")),
+        ColorPreset(id: "beautiful-day",
+                    name: "美好一天", titleKey: "theme_preset_beautiful-day",
+                    light: Palette(background: "#E6F1DE", surface: "#F7FCF2", fill: "#C9E2B8", accent: "#5A9E3C"),
+                    dark: Palette(background: "#12200E", surface: "#1E3317", fill: "#2C4922", accent: "#96D46B"),
+                    lightBackdrop: ThemeBackdrop(top: "#E6F1DE", mid: "#F7FCF2", bottom: "#C9E2B8", blobs: [.init(color: "#5A9E3C", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F7FCF2", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#5A9E3C"),
+                    darkBackdrop: ThemeBackdrop(top: "#12200E", mid: "#1E3317", bottom: "#2C4922", blobs: [.init(color: "#96D46B", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#1E3317", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#96D46B")),
+        ColorPreset(id: "texas-bluebonnet",
+                    name: "德州蓝帽花", titleKey: "theme_preset_texas-bluebonnet",
+                    light: Palette(background: "#E4EDF8", surface: "#F6FAFE", fill: "#C6D9F0", accent: "#3B62A8"),
+                    dark: Palette(background: "#0D1A2C", surface: "#172A44", fill: "#233D5E", accent: "#7FA8E8"),
+                    lightBackdrop: ThemeBackdrop(top: "#E4EDF8", mid: "#F6FAFE", bottom: "#C6D9F0", blobs: [.init(color: "#3B62A8", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F6FAFE", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#3B62A8"),
+                    darkBackdrop: ThemeBackdrop(top: "#0D1A2C", mid: "#172A44", bottom: "#233D5E", blobs: [.init(color: "#7FA8E8", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#172A44", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#7FA8E8")),
+        ColorPreset(id: "colorful-spring",
+                    name: "缤纷春日", titleKey: "theme_preset_colorful-spring",
+                    light: Palette(background: "#F5E9F2", surface: "#FDF7FB", fill: "#E8CFE4", accent: "#B04A9E"),
+                    dark: Palette(background: "#20132A", surface: "#321F40", fill: "#472C57", accent: "#E085D0"),
+                    lightBackdrop: ThemeBackdrop(top: "#F5E9F2", mid: "#FDF7FB", bottom: "#E8CFE4", blobs: [.init(color: "#B04A9E", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FDF7FB", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#B04A9E"),
+                    darkBackdrop: ThemeBackdrop(top: "#20132A", mid: "#321F40", bottom: "#472C57", blobs: [.init(color: "#E085D0", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#321F40", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#E085D0")),
+        ColorPreset(id: "nature-spring",
+                    name: "自然之春", titleKey: "theme_preset_nature-spring",
+                    light: Palette(background: "#E8F0E2", surface: "#F7FBF4", fill: "#CCE0C1", accent: "#568C44"),
+                    dark: Palette(background: "#131E0F", surface: "#203018", fill: "#2E4423", accent: "#92CC7B"),
+                    lightBackdrop: ThemeBackdrop(top: "#E8F0E2", mid: "#F7FBF4", bottom: "#CCE0C1", blobs: [.init(color: "#568C44", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F7FBF4", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#568C44"),
+                    darkBackdrop: ThemeBackdrop(top: "#131E0F", mid: "#203018", bottom: "#2E4423", blobs: [.init(color: "#92CC7B", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#203018", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#92CC7B")),
+        ColorPreset(id: "leopard",
+                    name: "豹纹", titleKey: "theme_preset_leopard",
+                    light: Palette(background: "#F3E7D0", surface: "#FBF5E8", fill: "#E0C99E", accent: "#9A6B26"),
+                    dark: Palette(background: "#241A0D", surface: "#382915", fill: "#4E3A1F", accent: "#D9A548"),
+                    lightBackdrop: ThemeBackdrop(top: "#F3E7D0", mid: "#FBF5E8", bottom: "#E0C99E", blobs: [.init(color: "#9A6B26", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FBF5E8", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#9A6B26"),
+                    darkBackdrop: ThemeBackdrop(top: "#241A0D", mid: "#382915", bottom: "#4E3A1F", blobs: [.init(color: "#D9A548", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#382915", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#D9A548")),
+        ColorPreset(id: "frenchie",
+                    name: "法斗", titleKey: "theme_preset_frenchie",
+                    light: Palette(background: "#EFE9E1", surface: "#F9F6F1", fill: "#DACFBE", accent: "#8A7358"),
+                    dark: Palette(background: "#1E1A16", surface: "#2E2822", fill: "#403830", accent: "#C0A583"),
+                    lightBackdrop: ThemeBackdrop(top: "#EFE9E1", mid: "#F9F6F1", bottom: "#DACFBE", blobs: [.init(color: "#8A7358", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F9F6F1", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#8A7358"),
+                    darkBackdrop: ThemeBackdrop(top: "#1E1A16", mid: "#2E2822", bottom: "#403830", blobs: [.init(color: "#C0A583", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#2E2822", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#C0A583")),
+        ColorPreset(id: "horse",
+                    name: "骏马", titleKey: "theme_preset_horse",
+                    light: Palette(background: "#EDE6DC", surface: "#F9F5EF", fill: "#D8C9B5", accent: "#7A5E42"),
+                    dark: Palette(background: "#201912", surface: "#32281E", fill: "#483A2C", accent: "#C0A075"),
+                    lightBackdrop: ThemeBackdrop(top: "#EDE6DC", mid: "#F9F5EF", bottom: "#D8C9B5", blobs: [.init(color: "#7A5E42", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F9F5EF", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#7A5E42"),
+                    darkBackdrop: ThemeBackdrop(top: "#201912", mid: "#32281E", bottom: "#483A2C", blobs: [.init(color: "#C0A075", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#32281E", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#C0A075")),
+        ColorPreset(id: "wolf",
+                    name: "狼", titleKey: "theme_preset_wolf",
+                    light: Palette(background: "#E6E9EB", surface: "#F6F8F9", fill: "#CBD2D7", accent: "#54646F"),
+                    dark: Palette(background: "#14191D", surface: "#202A30", fill: "#2E3C44", accent: "#9AAFB9"),
+                    lightBackdrop: ThemeBackdrop(top: "#E6E9EB", mid: "#F6F8F9", bottom: "#CBD2D7", blobs: [.init(color: "#54646F", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F6F8F9", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#54646F"),
+                    darkBackdrop: ThemeBackdrop(top: "#14191D", mid: "#202A30", bottom: "#2E3C44", blobs: [.init(color: "#9AAFB9", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#202A30", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#9AAFB9")),
+        ColorPreset(id: "llamas",
+                    name: "羊驼", titleKey: "theme_preset_llamas",
+                    light: Palette(background: "#F2EBE0", surface: "#FBF7F0", fill: "#E0D2BC", accent: "#A07D52"),
+                    dark: Palette(background: "#211B14", surface: "#332B20", fill: "#483C2C", accent: "#CFB183"),
+                    lightBackdrop: ThemeBackdrop(top: "#F2EBE0", mid: "#FBF7F0", bottom: "#E0D2BC", blobs: [.init(color: "#A07D52", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FBF7F0", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#A07D52"),
+                    darkBackdrop: ThemeBackdrop(top: "#211B14", mid: "#332B20", bottom: "#483C2C", blobs: [.init(color: "#CFB183", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#332B20", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#CFB183")),
+        ColorPreset(id: "cow",
+                    name: "奶牛", titleKey: "theme_preset_cow",
+                    light: Palette(background: "#ECECEE", surface: "#FAFAFB", fill: "#D2D2D6", accent: "#2E2E33"),
+                    dark: Palette(background: "#121214", surface: "#1D1D20", fill: "#29292E", accent: "#E8E8EC"),
+                    lightBackdrop: ThemeBackdrop(top: "#ECECEE", mid: "#FAFAFB", bottom: "#D2D2D6", blobs: [.init(color: "#2E2E33", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FAFAFB", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#2E2E33"),
+                    darkBackdrop: ThemeBackdrop(top: "#121214", mid: "#1D1D20", bottom: "#29292E", blobs: [.init(color: "#E8E8EC", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#1D1D20", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#E8E8EC")),
+        ColorPreset(id: "snake",
+                    name: "蛇", titleKey: "theme_preset_snake",
+                    light: Palette(background: "#E7EEE3", surface: "#F7FAF5", fill: "#CCDDC2", accent: "#4E7A3A"),
+                    dark: Palette(background: "#121C0F", surface: "#1E2D18", fill: "#2B4022", accent: "#8FC774"),
+                    lightBackdrop: ThemeBackdrop(top: "#E7EEE3", mid: "#F7FAF5", bottom: "#CCDDC2", blobs: [.init(color: "#4E7A3A", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F7FAF5", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#4E7A3A"),
+                    darkBackdrop: ThemeBackdrop(top: "#121C0F", mid: "#1E2D18", bottom: "#2B4022", blobs: [.init(color: "#8FC774", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#1E2D18", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#8FC774")),
+        ColorPreset(id: "tiger",
+                    name: "虎", titleKey: "theme_preset_tiger",
+                    light: Palette(background: "#F6EADC", surface: "#FDF8F0", fill: "#EAD2B4", accent: "#C26A1E"),
+                    dark: Palette(background: "#271A0D", surface: "#3C2915", fill: "#533B20", accent: "#E89B3C"),
+                    lightBackdrop: ThemeBackdrop(top: "#F6EADC", mid: "#FDF8F0", bottom: "#EAD2B4", blobs: [.init(color: "#C26A1E", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FDF8F0", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#C26A1E"),
+                    darkBackdrop: ThemeBackdrop(top: "#271A0D", mid: "#3C2915", bottom: "#533B20", blobs: [.init(color: "#E89B3C", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#3C2915", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#E89B3C")),
+        ColorPreset(id: "dog",
+                    name: "狗", titleKey: "theme_preset_dog",
+                    light: Palette(background: "#EFE9E0", surface: "#F9F6F0", fill: "#DBCFBC", accent: "#8B6E4A"),
+                    dark: Palette(background: "#1F1A14", surface: "#2F2820", fill: "#41382C", accent: "#C4A97F"),
+                    lightBackdrop: ThemeBackdrop(top: "#EFE9E0", mid: "#F9F6F0", bottom: "#DBCFBC", blobs: [.init(color: "#8B6E4A", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F9F6F0", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#8B6E4A"),
+                    darkBackdrop: ThemeBackdrop(top: "#1F1A14", mid: "#2F2820", bottom: "#41382C", blobs: [.init(color: "#C4A97F", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#2F2820", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#C4A97F")),
+        ColorPreset(id: "sheep",
+                    name: "绵羊", titleKey: "theme_preset_sheep",
+                    light: Palette(background: "#F2F2F0", surface: "#FBFBF9", fill: "#DEDED8", accent: "#7A7A6E"),
+                    dark: Palette(background: "#1A1A18", surface: "#282824", fill: "#383832", accent: "#D8D8CE"),
+                    lightBackdrop: ThemeBackdrop(top: "#F2F2F0", mid: "#FBFBF9", bottom: "#DEDED8", blobs: [.init(color: "#7A7A6E", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FBFBF9", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#7A7A6E"),
+                    darkBackdrop: ThemeBackdrop(top: "#1A1A18", mid: "#282824", bottom: "#383832", blobs: [.init(color: "#D8D8CE", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#282824", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#D8D8CE")),
+        ColorPreset(id: "rooster",
+                    name: "公鸡", titleKey: "theme_preset_rooster",
+                    light: Palette(background: "#F5E9DC", surface: "#FDF8F1", fill: "#EAD3B8", accent: "#C2452E"),
+                    dark: Palette(background: "#271812", surface: "#3C261C", fill: "#533626", accent: "#E87850"),
+                    lightBackdrop: ThemeBackdrop(top: "#F5E9DC", mid: "#FDF8F1", bottom: "#EAD3B8", blobs: [.init(color: "#C2452E", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FDF8F1", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#C2452E"),
+                    darkBackdrop: ThemeBackdrop(top: "#271812", mid: "#3C261C", bottom: "#533626", blobs: [.init(color: "#E87850", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#3C261C", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#E87850")),
+        ColorPreset(id: "ox",
+                    name: "牛", titleKey: "theme_preset_ox",
+                    light: Palette(background: "#EAE7E0", surface: "#F8F6F1", fill: "#D4CFC0", accent: "#6E6552"),
+                    dark: Palette(background: "#1B1915", surface: "#292620", fill: "#39362C", accent: "#B8AE95"),
+                    lightBackdrop: ThemeBackdrop(top: "#EAE7E0", mid: "#F8F6F1", bottom: "#D4CFC0", blobs: [.init(color: "#6E6552", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F8F6F1", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#6E6552"),
+                    darkBackdrop: ThemeBackdrop(top: "#1B1915", mid: "#292620", bottom: "#39362C", blobs: [.init(color: "#B8AE95", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#292620", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#B8AE95")),
+        ColorPreset(id: "monkey",
+                    name: "猴子", titleKey: "theme_preset_monkey",
+                    light: Palette(background: "#F0E8DA", surface: "#FBF6EE", fill: "#DED0B8", accent: "#9A7442"),
+                    dark: Palette(background: "#221B12", surface: "#352B1D", fill: "#4B3D29", accent: "#CBA267"),
+                    lightBackdrop: ThemeBackdrop(top: "#F0E8DA", mid: "#FBF6EE", bottom: "#DED0B8", blobs: [.init(color: "#9A7442", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FBF6EE", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#9A7442"),
+                    darkBackdrop: ThemeBackdrop(top: "#221B12", mid: "#352B1D", bottom: "#4B3D29", blobs: [.init(color: "#CBA267", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#352B1D", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#CBA267")),
+        ColorPreset(id: "rat",
+                    name: "鼠", titleKey: "theme_preset_rat",
+                    light: Palette(background: "#EAEAEC", surface: "#F8F8F9", fill: "#D2D2D6", accent: "#6A6A72"),
+                    dark: Palette(background: "#161618", surface: "#232326", fill: "#303036", accent: "#AEAEB8"),
+                    lightBackdrop: ThemeBackdrop(top: "#EAEAEC", mid: "#F8F8F9", bottom: "#D2D2D6", blobs: [.init(color: "#6A6A72", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F8F8F9", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#6A6A72"),
+                    darkBackdrop: ThemeBackdrop(top: "#161618", mid: "#232326", bottom: "#303036", blobs: [.init(color: "#AEAEB8", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#232326", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#AEAEB8")),
+        ColorPreset(id: "pig",
+                    name: "猪", titleKey: "theme_preset_pig",
+                    light: Palette(background: "#F8E8EC", surface: "#FEF6F8", fill: "#EFD0D9", accent: "#D1688B"),
+                    dark: Palette(background: "#28171E", surface: "#3E2530", fill: "#573444", accent: "#F2A0BE"),
+                    lightBackdrop: ThemeBackdrop(top: "#F8E8EC", mid: "#FEF6F8", bottom: "#EFD0D9", blobs: [.init(color: "#D1688B", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FEF6F8", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#D1688B"),
+                    darkBackdrop: ThemeBackdrop(top: "#28171E", mid: "#3E2530", bottom: "#573444", blobs: [.init(color: "#F2A0BE", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#3E2530", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#F2A0BE")),
+        ColorPreset(id: "rabbit",
+                    name: "兔", titleKey: "theme_preset_rabbit",
+                    light: Palette(background: "#F2ECE6", surface: "#FBF8F4", fill: "#E0D4C6", accent: "#9A8068"),
+                    dark: Palette(background: "#201B16", surface: "#312A22", fill: "#443A2F", accent: "#CCB79E"),
+                    lightBackdrop: ThemeBackdrop(top: "#F2ECE6", mid: "#FBF8F4", bottom: "#E0D4C6", blobs: [.init(color: "#9A8068", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#FBF8F4", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#9A8068"),
+                    darkBackdrop: ThemeBackdrop(top: "#201B16", mid: "#312A22", bottom: "#443A2F", blobs: [.init(color: "#CCB79E", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#312A22", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#CCB79E")),
+        ColorPreset(id: "dragon",
+                    name: "龙", titleKey: "theme_preset_dragon",
+                    light: Palette(background: "#E6EEE4", surface: "#F6FAF4", fill: "#C8DDC0", accent: "#3E7A32"),
+                    dark: Palette(background: "#101C0E", surface: "#1C2E18", fill: "#294223", accent: "#88C86E"),
+                    lightBackdrop: ThemeBackdrop(top: "#E6EEE4", mid: "#F6FAF4", bottom: "#C8DDC0", blobs: [.init(color: "#3E7A32", x: 0.72, y: 0.24, width: 0.60, opacity: 0.55), .init(color: "#F6FAF4", x: 0.26, y: 0.76, width: 0.85, opacity: 0.30)], border: "#3E7A32"),
+                    darkBackdrop: ThemeBackdrop(top: "#101C0E", mid: "#1C2E18", bottom: "#294223", blobs: [.init(color: "#88C86E", x: 0.72, y: 0.24, width: 0.60, opacity: 0.30), .init(color: "#1C2E18", x: 0.26, y: 0.76, width: 0.85, opacity: 0.22)], border: "#88C86E")),
+        ColorPreset(id: "onemonokai",
                     name: "OneMonokai 80s",
-                    titleKey: "theme_preset_onemonokai_80s",
-                    subtitleKey: "theme_preset_onemonokai_80s_sub",
-                    number: 41,
-                    light: Palette(background: "#BBBCC0", surface: "#E0E1E3", fill: "#C9CAD0", accent: "#A4A4BF"),
-                    dark: Palette(background: "#070810", surface: "#262934", fill: "#13141C", accent: "#E2E2FF"),
-                    lightBackdrop: ThemeBackdrop(top: "#BBBCC0", mid: "#C3C4CA", bottom: "#BBBCC0",
-                                                 blobs: [
-                                                     .init(color: "#F6F6FF", x: 0.75, y: 0.20, width: 0.55, opacity: 0.60),
-                                                     .init(color: "#C9CDDF", x: 0.25, y: 0.75, width: 0.90, opacity: 0.30)
-                                                 ],
-                                                 border: "#D5D6DA"),
-                    darkBackdrop: ThemeBackdrop(top: "#070810", mid: "#161925", bottom: "#070810",
-                                                blobs: [
-                                                    .init(color: "#8E8EA6", x: 0.75, y: 0.20, width: 0.55, opacity: 0.40),
-                                                    .init(color: "#555C7A", x: 0.25, y: 0.75, width: 0.90, opacity: 0.35)
-                                                ],
-                                                border: "#686971")),
-
+                    light: Palette(background: "#EAE9E3", surface: "#F7F6F0", fill: "#D4D2C4", accent: "#A07AB8"),
+                    dark: Palette(background: "#0E0E12", surface: "#191920", fill: "#26262F", accent: "#E0A0E8")),
     ]
 
     static func preset(id: String?) -> ColorPreset? {
@@ -836,6 +865,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             DispatchQueue.main.async { [weak self] in
                 self?.updateUserInterfaceStyle()
             }
+            Task { @MainActor in AppPrewarmer.scheduleVisualCachePrewarm() }
         }
     }
 
@@ -861,10 +891,6 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             let clamped = min(max(glassIntensity, 0), 1)
             if clamped != glassIntensity { glassIntensity = clamped; return }
             UserDefaults.standard.set(clamped, forKey: "APP.glassIntensity")
-            let enabled = clamped > 0.01
-            if liquidGlassEnabled != enabled { liquidGlassEnabled = enabled }
-            let style = Self.style(for: clamped)
-            if glassStyle != style { glassStyle = style }
         }
     }
 
@@ -878,6 +904,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             } else {
                 UserDefaults.standard.removeObject(forKey: "APP.glassStyle")
             }
+            Task { @MainActor in AppPrewarmer.scheduleVisualCachePrewarm() }
         }
     }
 
@@ -946,6 +973,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             accentForeground = readableAccent()
             updateWindowTintColor()
             saveAccentColor()
+            Task { @MainActor in AppPrewarmer.scheduleVisualCachePrewarm() }
         }
     }
 
@@ -1011,7 +1039,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    @Published var activePresetID: String? = UserDefaults.standard.string(forKey: "APP.activePreset") {       didSet {
+    @Published var activePresetID: String? = UserDefaults.standard.string(forKey: "APP.activePreset") ?? "catppuccin-macchiato" {       didSet {
             if let activePresetID {
                 UserDefaults.standard.set(activePresetID, forKey: "APP.activePreset")
             } else {
@@ -1067,6 +1095,13 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
+    func syncGlassStyleToIntensity() {
+        let style = Self.style(for: glassIntensity)
+        if glassStyle != style { glassStyle = style }
+        let enabled = glassIntensity > 0.01
+        if liquidGlassEnabled != enabled { liquidGlassEnabled = enabled }
+    }
+
     func applyGlassAppearance(_ appearance: GlassAppearance) {
         let targetStyle: GlassStyle?
         let targetIntensity: Double
@@ -1076,7 +1111,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             targetIntensity = 0
         case .clear:
             targetStyle = .clear
-            targetIntensity = 0.2
+            targetIntensity = 0.32
         case .glossy:
             targetStyle = .glossy
             targetIntensity = 0.5
@@ -1091,6 +1126,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         if glassStyle != targetStyle { glassStyle = targetStyle }
         let enabled = targetStyle != nil
         if liquidGlassEnabled != enabled { liquidGlassEnabled = enabled }
+        Task { @MainActor in AppPrewarmer.scheduleVisualCachePrewarm() }
     }
 
     func applyPreset(_ preset: ColorPreset) {
@@ -1103,11 +1139,12 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             if liquidGlassEnabled != enabled { liquidGlassEnabled = enabled }
         }
         applyActivePresetColors()
+        Task { @MainActor in AppPrewarmer.scheduleVisualCachePrewarm() }
     }
 
     private static func glassIntensity(for style: GlassStyle?) -> Double {
         switch style {
-        case .clear: return 0.2
+        case .clear: return 0.32
         case .glossy, .frosted, .water: return 0.5
         case .shiny: return 1
         case nil: return 0
@@ -1255,7 +1292,12 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         if defaults.string(forKey: "APP.glassStyle") == GlassStyle.frosted.rawValue {
             defaults.set(GlassStyle.clear.rawValue, forKey: "APP.glassStyle")
         }
-        let glassExplicitlyEnabled = defaults.bool(forKey: "APP.liquidGlass")
+        if defaults.string(forKey: "APP.glassStyle") == GlassStyle.clear.rawValue,
+           let stored = defaults.object(forKey: "APP.glassIntensity") as? Double,
+           stored == 0.2 {
+            defaults.set(0.32, forKey: "APP.glassIntensity")
+            glassIntensity = 0.32
+        }
 
         let initialTheme: AppTheme
         if let theme = Self.storedTheme() {
@@ -1269,20 +1311,8 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         updateAccentColor()
         accentForeground = readableAccent()
 
-        if glassExplicitlyEnabled, let preset = activePreset, preset.glass != nil || preset.isGlassPreset {
-            let targetIntensity = Self.glassIntensity(for: preset.glass)
-            if glassIntensity != targetIntensity { glassIntensity = targetIntensity }
-            if glassStyle != preset.glass { glassStyle = preset.glass }
-        } else if glassStyle == nil, glassIntensity > 0.01 {
-            let syncedStyle = Self.style(for: glassIntensity)
-            if glassStyle != syncedStyle { glassStyle = syncedStyle }
-        }
         if let id = activePresetID, Self.legacyGlassPresetIDs.contains(id) {
-            activePresetID = "glass-classic"
-        }
-        if glassExplicitlyEnabled {
-            let syncedEnabled = glassIntensity > 0.01
-            if liquidGlassEnabled != syncedEnabled { liquidGlassEnabled = syncedEnabled }
+            activePresetID = "catppuccin-macchiato"
         }
 
         notificationObserver = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
