@@ -5,6 +5,7 @@ import Nuke
 @MainActor
 enum AppPrewarmer {
     private static var warmed = false
+    private static var accountsObserver: NSObjectProtocol?
     private static let prefetcher = ImagePrefetcher(destination: .diskCache, maxConcurrentRequestCount: 3)
 
     private static let preconnectOrigins: [URL] = [
@@ -55,10 +56,35 @@ enum AppPrewarmer {
         for iconURL in iconURLs.prefix(6) {
             DNSWarmer.warm(iconURL)
         }
-        BrowserState.shared.prewarmWebView()
-        warmKBSync()
-        warmPurchasedIcons()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            BrowserState.shared.prewarmWebView()
+        }
+        if let account = AppStore.this.selectedAccount {
+            runAccountWarmup(account: account)
+        } else {
+            observeAccountsLoaded()
+        }
         prewarmVisualCaches()
+    }
+
+    private static func observeAccountsLoaded() {
+        accountsObserver = NotificationCenter.default.addObserver(
+            forName: .appAccountsDidLoad, object: nil, queue: .main
+        ) { _ in
+            Task { @MainActor in
+                if let token = accountsObserver {
+                    NotificationCenter.default.removeObserver(token)
+                    accountsObserver = nil
+                }
+                guard let account = AppStore.this.selectedAccount else { return }
+                runAccountWarmup(account: account)
+            }
+        }
+    }
+
+    private static func runAccountWarmup(account: Account) {
+        warmPurchasedIcons(account: account)
+        warmKBSync(account: account)
     }
 
     private static func prewarmVisualCaches() {
@@ -84,10 +110,10 @@ enum AppPrewarmer {
         }
     }
 
-    private static func warmPurchasedIcons() {
-        guard let account = AppStore.this.selectedAccount else { return }
+    private static func warmPurchasedIcons(account: Account) {
         let key = account.dsPersonId
         Task.detached(priority: .utility) {
+            _ = PurchasedIconCache.shared
             guard let list = PurchasedListCache.shared.list(for: key), !list.isEmpty else { return }
             let urls = list.prefix(24).compactMap(\.iconURL)
             guard !urls.isEmpty else { return }
@@ -99,9 +125,8 @@ enum AppPrewarmer {
         }
     }
 
-    private static func warmKBSync() {
+    private static func warmKBSync(account: Account) {
         Task { @MainActor in
-            guard let account = AppStore.this.selectedAccount else { return }
             let guid = GUIDCache.shared.get()
             guard !guid.isEmpty, UInt64(account.dsPersonId) != nil else { return }
             _ = try? await SAPSigner.shared.kbsync(guid: guid, dsid: account.dsPersonId, useCache: true)

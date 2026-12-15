@@ -54,6 +54,9 @@ struct GlassSurface<Content: View>: View {
 
     @available(iOS 26.0, *)
     private var nativeGlass: Glass {
+        if let style, style != .frosted {
+            return Glass.clear.tint(nativeTint)
+        }
         let base = (style?.isClear == true || style == nil) && themeManager.presetCardOpacity == nil
             ? Glass.clear
             : Glass.regular
@@ -81,7 +84,7 @@ struct GlassSurface<Content: View>: View {
                             )
                         }
                     }
-            } else if #available(iOS 26.0, *) {
+            } else if #available(iOS 26.0, *), style?.usesSystemGlass != false {
                 content
                     .glassEffect(nativeGlass, in: shape)
                     .overlay {
@@ -175,7 +178,7 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
                 rim
             }
         }
-        .drawingGroup(opaque: false, colorMode: .linear)
+        .id(style?.rawValue ?? "none")
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -188,7 +191,7 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
                     stops: [
                         .init(color: Color.clear, location: 0.18),
                         .init(color: (colorScheme == .dark ? Color(hex: "#06131C") : Color(hex: "#4E7488"))
-                            .opacity((colorScheme == .dark ? 0.30 : 0.16) * intensity), location: 1)
+                            .opacity((colorScheme == .dark ? 0.30 : 0.05) * intensity), location: 1)
                     ],
                     startPoint: .top,
                     endPoint: .bottom
@@ -205,7 +208,7 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
                     .init(color: highlightWhite(skin.sheen * 0.34 * intensity), location: 0.16),
                     .init(color: Color.clear, location: 0.40),
                     .init(color: Color.clear, location: 0.55),
-                    .init(color: shadeColor.opacity(skin.shade * intensity), location: 1)
+                    .init(color: colorScheme == .dark ? shadeColor.opacity(skin.shade * intensity) : Color.clear, location: 1)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -314,29 +317,8 @@ final class GlassBackdropUIView: UIVisualEffectView {
             self.reduced = reduced
             effect = reduced ? nil : UIBlurEffect(style: style)
         }
-        guard self.blur != blur || self.saturation != saturation else { return }
         self.blur = blur
         self.saturation = saturation
-        setNeedsLayout()
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        guard bounds.width > 1, bounds.height > 1 else { return }
-        let backdrop = subviews.first { String(describing: type(of: $0)).contains("Backdrop") } ?? subviews.first
-        guard let layer = backdrop?.layer,
-              let filters = layer.value(forKey: "filters") as? [NSObject] else {
-            return
-        }
-
-        for filter in filters {
-            let name = (filter.value(forKey: "name") as? String) ?? String(describing: type(of: filter))
-            if name.localizedCaseInsensitiveContains("gaussian") {
-                filter.setValue(blur, forKey: "inputRadius")
-            } else if name.localizedCaseInsensitiveContains("saturate") {
-                filter.setValue(saturation, forKey: "inputAmount")
-            }
-        }
     }
 }
 
@@ -382,10 +364,10 @@ struct ThemedGlassCardModifier: ViewModifier {
     private var cardBackground: some View {
         if reduceTransparency {
             shape.fill(themeManager.surfacePrimary)
-        } else if #available(iOS 26.0, *) {
-            let base = (style?.isClear == true || style == nil) && themeManager.presetCardOpacity == nil
-                ? Glass.clear
-                : Glass.regular
+        } else if #available(iOS 26.0, *), style?.usesSystemGlass != false {
+            let base: Glass = (style?.usesSystemBase ?? true)
+                ? ((style?.isClear == true || style == nil) && themeManager.presetCardOpacity == nil ? Glass.clear : Glass.regular)
+                : Glass.clear
             shape
                 .fill(Color.clear)
                 .glassEffect(base.tint(nativeTint), in: shape)

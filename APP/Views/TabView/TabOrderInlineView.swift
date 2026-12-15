@@ -6,10 +6,7 @@ struct TabOrderInlineView: View {
     @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
 
     private var visibleTabs: [TabEnum] {
-        if tabBarStyleManager.currentStyle == .floatingCard {
-            return store.order.filter { $0 != .search }
-        }
-        return store.order
+        store.order.filter { $0 != .search }
     }
 
     var body: some View {

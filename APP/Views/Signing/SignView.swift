@@ -658,9 +658,7 @@ struct SignView: SwiftUI.View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    private var bottomContentPadding: CGFloat {
-        tabBarStyleManager.currentStyle == .floatingCard ? 110 : 28
-    }
+    private var bottomContentPadding: CGFloat { 110 }
 
     private var signingPageImportSheets: some SwiftUI.View {
         signingPageContent
@@ -866,9 +864,9 @@ struct SignView: SwiftUI.View {
         }
         .overlay {
             signingMenuOverlayContent
+                .animation(.spring(response: 0.35, dampingFraction: 0.85), value: showInjectionMenu)
+                .animation(.spring(response: 0.35, dampingFraction: 0.85), value: showIdentityImportMenu)
         }
-        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: showInjectionMenu)
-        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: showIdentityImportMenu)
     }
 
     private var signingPage: some SwiftUI.View {

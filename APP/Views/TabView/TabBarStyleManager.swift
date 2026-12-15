@@ -2,23 +2,16 @@ import Foundation
 import SwiftUI
 
 enum TabBarStyle: String, CaseIterable, Identifiable {
-    case systemDefault
     case floatingCard
 
     var id: String { rawValue }
 
     var name: String {
-        switch self {
-        case .systemDefault: return "tab_style_default".localized
-        case .floatingCard: return "tab_style_floating".localized
-        }
+        "tab_style_floating".localized
     }
 
     var icon: String {
-        switch self {
-        case .systemDefault: return "square"
-        case .floatingCard: return "square.stack.3d.up"
-        }
+        "square.stack.3d.up"
     }
 }
 
@@ -48,11 +41,7 @@ struct FloatingTabBarConfig: Equatable {
 final class TabBarStyleManager: ObservableObject {
     static let shared = TabBarStyleManager()
 
-    @Published var currentStyle: TabBarStyle {
-        didSet {
-            UserDefaults.standard.set(currentStyle.rawValue, forKey: "TabBarStyle")
-        }
-    }
+    let currentStyle: TabBarStyle = .floatingCard
 
     @Published var floatingConfig: FloatingTabBarConfig {
         didSet {
@@ -61,13 +50,6 @@ final class TabBarStyleManager: ObservableObject {
     }
 
     private init() {
-        if let saved = UserDefaults.standard.string(forKey: "TabBarStyle"),
-           let style = TabBarStyle(rawValue: saved) {
-            self.currentStyle = style
-        } else {
-            self.currentStyle = .systemDefault
-        }
-
         self.floatingConfig = .default
         self.loadFloatingConfig()
     }

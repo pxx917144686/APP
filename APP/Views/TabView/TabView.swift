@@ -83,26 +83,14 @@ struct TabbarView: View {
 
     private static let floatingTabMinWidth: CGFloat = 44
 
-    private var usesFloatingTabBar: Bool {
-        tabBarStyleManager.currentStyle == .floatingCard
-    }
+    private var usesFloatingTabBar: Bool { true }
 
     var body: some View {
         ZStack {
             LiquidGlassBackdrop()
                 .ignoresSafeArea()
 
-            Group {
-                if #available(iOS 18.0, *) {
-                    if usesFloatingTabBar {
-                        floatingCardTabView
-                    } else {
-                        systemTabView
-                    }
-                } else {
-                    standardTabView
-                }
-            }
+            tabRoot
         }
         .navigationViewStyle(.stack)
         .tint(themeManager.accentColor)
@@ -128,25 +116,22 @@ struct TabbarView: View {
                 selectedTab = newValue
             }
         }
-        .onChange(of: themeManager.accentColor) { 
+        .onChange(of: themeManager.accentColor) {
             updateTabBarAppearance()
         }
         .onChange(of: themeManager.selectedTheme) {
             updateTabBarAppearance()
         }
-        .onChange(of: tabBarStyleManager.currentStyle) { 
+        .onChange(of: themeManager.useCustomBackground) {
             updateTabBarAppearance()
         }
-        .onChange(of: themeManager.useCustomBackground) { 
-            updateTabBarAppearance()
-        }
-        .onChange(of: themeManager.liquidGlassEnabled) { 
+        .onChange(of: themeManager.liquidGlassEnabled) {
             updateTabBarAppearance()
         }
     }
 
-    private var systemTabView: some View {
-        standardTabView
+    private var tabRoot: some View {
+        floatingCardTabView
     }
 
     @ViewBuilder
@@ -196,8 +181,6 @@ struct TabbarView: View {
         .animation(.easeInOut(duration: 0.22), value: selectedTab)
     }
 
-    @available(iOS 18.0, *)
-
     private var floatingCardTabView: some View {
         GeometryReader { geo in
             let barHeight = floatingEffectiveHeight(for: geo.size.width)
@@ -229,6 +212,17 @@ struct TabbarView: View {
             #if DEBUG
             .onAppear { FrameHitchMonitor.shared.start(label: tab.rawValue, duration: 7) }
             #endif
+    }
+
+    private func select(_ tab: TabEnum) {
+        if selectedTab == tab {
+            SoundEffects.play(.tab)
+        }
+        InteractionTiming.perform {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.74)) {
+                selectedTab = tab
+            }
+        }
     }
 
     private func floatingTabsMinWidth() -> CGFloat {
@@ -279,16 +273,9 @@ struct TabbarView: View {
             .animation(.spring(response: 0.38, dampingFraction: 0.76), value: selectedTab)
             .liquidGlassSurface(cornerRadius: cornerRadius, live: true, interactive: true, showsRim: !themeManager.isDarkMode)
 
-            Button(action: {
-                if selectedTab == .search {
-                    SoundEffects.play(.tab)
-                }
-                InteractionTiming.perform {
-                    withAnimation(.spring(response: 0.42, dampingFraction: 0.74)) {
-                        selectedTab = .search
-                    }
-                }
-            }) {
+            Button {
+                select(.search)
+            } label: {
                 ZStack {
                     if selectedTab == .search {
                         Circle()
@@ -316,16 +303,9 @@ struct TabbarView: View {
     private func tabButton(for tab: TabEnum, height: CGFloat) -> some View {
         let verticalPadding = max(4, min(10, height * 0.125))
         let contentHeight = max(12, height - verticalPadding * 2)
-        return Button(action: {
-            if selectedTab == tab {
-                SoundEffects.play(.tab)
-            }
-            InteractionTiming.perform {
-                withAnimation(.spring(response: 0.42, dampingFraction: 0.74)) {
-                    selectedTab = tab
-                }
-            }
-        }) {
+        return Button {
+            select(tab)
+        } label: {
             VStack(spacing: max(1, min(4, contentHeight * 0.07))) {
                 Image(systemName: tab.icon)
                     .font(.system(size: min(22, contentHeight * 0.54), weight: selectedTab == tab ? .semibold : .regular))

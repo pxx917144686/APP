@@ -1258,7 +1258,7 @@ struct DownloadView: SwiftUI.View {
         }
         .buttonStyle(.plain)
         .padding(.trailing, 18)
-        .padding(.bottom, tabBarStyleManager.currentStyle == .floatingCard ? 112 : 24)
+        .padding(.bottom, 112)
     }
 
     private func refreshDecryptedCount() {

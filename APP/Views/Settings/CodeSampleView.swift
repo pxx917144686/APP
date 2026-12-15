@@ -22,15 +22,10 @@ enum CodeSamples {
     ]
 
     private static let code0 = #"""
-#! /usr/bin/env python3
-# pwn0rz tools/sinf_view.py
-# 作用：解析 SC_Info/*.sinf 的 atom 树，打印 frma / schm / schi / righ / priv / sign。
-# 注意：priv 去掉尾部 8 字节再打印；righ 是 4CC + u32 平铺。
 
 from typing import Tuple
 import struct
 
-# 读 atom 头：大端 u32 长度 + 4 字节类型
 def read_ltv(buff : bytes) -> Tuple[int,str,bytes]:
     assert(len(buff) >= 8)
     (l,t) = struct.unpack('>I4s',buff[0:8])
@@ -43,9 +38,7 @@ def read_kv(buff : bytes) -> Tuple[str,bytes]:
     (key,) = struct.unpack('>4s',buff[0:4])
     return (key.decode(),buff[4:8]) 
 
-# 逐层拆：sinf → frma/schm/schi/sign；schi → user/iviv/righ/name/priv
 def dump_sinf(filename : str):
-    # 打开并读取文件
     f = open(filename,'rb')
     buff : bytes = f.read()
     f.close()
@@ -57,7 +50,6 @@ def dump_sinf(filename : str):
     assert(magic == 'sinf')
     pos += 8
 
-    # 遍历 sinf 下的 atom
     while pos < len(buff):
         (length,magic,data) = read_ltv(buff[pos:])
         sinf[magic] = data
@@ -71,7 +63,6 @@ def dump_sinf(filename : str):
     schi = {}
     schi_data = sinf['schi']
     pos = 0
-    # 遍历 schi 下的字段
     while pos < len(schi_data):
         (length,magic,data) = read_ltv(schi_data[pos:])
         schi[magic] = data
@@ -79,10 +70,8 @@ def dump_sinf(filename : str):
 
     pos = 0
     righ = {}
-    # 打印 schi 各项
     for k in schi:
         if k == 'righ':
-            # 遍历权利字典
             righ_data = schi['righ']
             while pos < len(righ_data):
                 (kname,val)  = read_kv(righ_data[pos:pos+8])
@@ -101,7 +90,6 @@ def dump_sinf(filename : str):
         else:
             print(f'sinf.schi.{k}:', '0x' + schi[k].hex())
 
-    # 打印签名
     print('sinf.sign:',sinf['sign'].hex())
 
 
@@ -115,17 +103,12 @@ if __name__ == '__main__':
 """#
 
     private static let code1 = #"""
-#! /usr/bin/env python3
-# pwn0rz tools/supf_view.py
-# 作用：解析 .supf / .v5.supf，magic 是 0x03 + "507"，每个架构一段。
-# 每段含 sha1、npages、key_data；证书用 OpenSSL 解，RSA 签名 128B 打印 hex。
 
 import struct
 from sys import argv
 from OpenSSL import crypto
 from typing import Tuple
 
-# CPU 类型映射：0x0100000C=arm64，0x0C=armv7/v8
 def cpu_type_to_str(cpu_type : int, cpu_subtype: int) -> str:
     if cpu_type == 0x0100000c:
         if cpu_subtype == 0x0 or cpu_subtype == 0x1:
@@ -149,9 +132,7 @@ def read_lv(buff : bytes) -> Tuple[int,bytes]:
 
     return (l,buff[4:l+4])
 
-# 先逐段读 KeyPairSegments，再读证书和签名
 def dump_supf(filename : str):
-    # 打开并读取文件
     f = open(filename,'rb')
     buff : bytes = f.read()
     f.close()
@@ -202,9 +183,6 @@ if __name__ == '__main__':
 """#
 
     private static let code2 = #"""
-# FairFree fairfree.py
-# 作用：Frida attach 到 fairplayd.H2，加载 fairfree.js。
-# 用途：改 SINF 的 mode；明文和 priv 里的加密 mode 必须一起改。
 
 import frida
 import sys
@@ -230,9 +208,6 @@ sys.stdin.read()
 """#
 
     private static let code3 = #"""
-// pwn0rz tools/fprpc.c
-// 作用：直接给 fairplayd 发 MIG 502，把 Mach-O 路径用 OOL 传过去，拿回解密数据。
-// 关键：msgh_id 502、msgh_size 0x48、cpu_type 0x0100000C、响应两个 OOL。
 
 #include <stdio.h>
 #include <stdint.h>
@@ -285,7 +260,6 @@ struct FPResponse{
 };
 #pragma pack(pop)
 
-// 组 MIG 请求：header + body + OOL 描述符 + NDR + size/cpu_type
 int fairplay_rpc(mach_port_t fp_port,const char *filepath,struct FPResponse *res){
     union Message
     {
@@ -297,9 +271,7 @@ int fairplay_rpc(mach_port_t fp_port,const char *filepath,struct FPResponse *res
     bzero(&msg,sizeof(msg));
     struct FPRequest *req = &msg.In;
 
-    // 满足校验器的要求
     req->header.msgh_bits = MACH_MSGH_BITS_COMPLEX | MACH_MSGH_BITS(19, MACH_MSG_TYPE_MAKE_SEND);
-    // fairplay MIG 编号 502，定长头 0x48
     req->header.msgh_size = 0x48;
     req->header.msgh_id = 502;
     req->header.msgh_remote_port = fp_port;
@@ -331,7 +303,6 @@ int fairplay_rpc(mach_port_t fp_port,const char *filepath,struct FPResponse *res
     return 0;
 }
 
-// 取 unfreed port，发一次 MIG，打印两个 OOL 和 SHA1
 int main(int argc,char *argv[])
 {
     if(argc != 2){
@@ -354,7 +325,6 @@ int main(int argc,char *argv[])
     printf("size : %#x, id : %d, ool vm1 : %p, size = %#x, ool vm2 : %p, size = %#x\n",res.header.msgh_size,res.header.msgh_id,res.ool1.address,res.ool1.size,res.ool2.address,res.ool2.size);
 
     if(res.header.msgh_size <= 0x24){
-        // 响应无效
        printf("[!] mig response invalid\n");
         return -1;
     }
@@ -392,13 +362,7 @@ int main(int argc,char *argv[])
 """#
 
     private static let code4 = #"""
-//
-// pwn0rz 创建于 2021/2/5
-//
 
-// pwn0rz src/krt.h
-// 作用：uloader 需要的内核符号声明（内存 / Mach 端口 / MIG / VM / AES / IOKit）。
-// 目的：让 FairPlayIOKit.kext 在用户态跑起来，再用 LLDB 跟。
 
 #ifndef ULOADER_KRT_H
 #define ULOADER_KRT_H
@@ -476,7 +440,6 @@ void *IOService_serviceMatching(const char *class_name, void *table);
 void *IOService_waitForService(void *matching, mach_timespec_t *timeout);
 
 #define IOAES_ACC_VTABLE_COUNT 512
-// 硬件 AES 加速器，vtable 512 项
 struct IOAESAccelerator {
   uint64_t *vtable;
   uint64_t field;
@@ -492,7 +455,6 @@ int IOAESAccelerator_performAES(struct IOAESAccelerator *aesAcc,
                                 void (*cb)(void *, int), void *arg);
 
 #define IOBUFFMEM_DESC_VTABLE_COUNT 512
-// 内核缓冲区描述符
 struct IOBufferMemoryDescriptor {
   uint64_t *vtable;
   void *buff;
@@ -511,13 +473,10 @@ uint32_t IOBufferMemoryDescriptor_prepare(struct IOBufferMemoryDescriptor *desc,
 void *IOBufferMemoryDescriptor_getVirtualAddress(
     struct IOBufferMemoryDescriptor *desc);
 
-#endif // ULOADER_KRT_H
+#endif
 """#
 
     private static let code5 = #"""
-// pwn0rz src/main.c
-// 作用：载入 FairPlayIOKit.kext、注册符号、给未注册符号生成 32B stub、初始化 runtime。
-// 入口：macho_load_file 的符号回调；最后调 fairplay_init。
 
 #include "krt.h"
 #include "ulinker.h"
@@ -551,7 +510,6 @@ void no_op() {
           (uint8_t *)pc - g_image_slide - 4);
 }
 
-// 符号注册表：驱动要调的内核函数，用用户态实现顶替
 struct symbol_register sym_regs[SYM_REG_COUNT_MAX] = {
 
     {"_memcpy", (void *)fp_memcpy},
@@ -625,12 +583,10 @@ void unhandled_imports(uint64_t tagged_id) {
 const char *kext_path = "files/FairPlayIOKit_macOS_11.2_20D64";
 
 int fairplay_init(struct mach_header_64 *kext){
-  // 服务启动相关
   void (*LSKDKext_start)() =
   macho_loaded_resolve_sym(kext, "__Z14LSKDKext_startv");
   int (*cmam7f)() = macho_loaded_resolve_sym(kext, "_cmam7f");
 
-  // ucRunversiond：走硬件 AES
   int (*UeFdbi)(uint32_t task, uint32_t unk1, uint32_t unk2, uint32_t unk3,
                 uint8_t * in_sec1, uint8_t * in_sec2, size_t in_size,
                 uint8_t * out_sec1, uint8_t * out_se2) =
@@ -651,7 +607,6 @@ int fairplay_init(struct mach_header_64 *kext){
 
 uint32_t fairplay_open(struct mach_header_64 *kext,const char *exec_file){
   uint32_t fp_handle;
-  // 打开 fairplay
   int (*fcHfFIGhsx)(const char *path, uint32_t cputype, uint32_t cpusubtype,
                     void *handle) =
   macho_loaded_resolve_sym(kext, "_fcHfFIGhsx");
@@ -671,7 +626,6 @@ uint32_t fairplay_open(struct mach_header_64 *kext,const char *exec_file){
 }
 
 int fairplay_decrypt_macho64(struct mach_header_64 *kext, uint32_t fp_handle, const struct mach_header_64 *mh_in, struct mach_header_64 *mh_out){
-  // 解密一页
   int (*EQlZPp)(uint32_t handle, uint64_t offset, const char *src, char *dst) =
   macho_loaded_resolve_sym(kext, "_EQlZPp");
 
@@ -710,7 +664,6 @@ int fairplay_decrypt_macho64(struct mach_header_64 *kext, uint32_t fp_handle, co
 }
 
 int fairplay_decrypt_macho32(struct mach_header_64 *kext, uint32_t fp_handle, const struct mach_header *mh_in, struct mach_header *mh_out){
-  // 解密一页
   int (*EQlZPp)(uint32_t handle, uint64_t offset, const char *src, char *dst) =
   macho_loaded_resolve_sym(kext, "_EQlZPp");
 
@@ -754,7 +707,6 @@ int fairplay_decrypt(struct mach_header_64 *kext, const char *filename_in,const 
     return -1;
   }
 
-  // 把 Mach-O 映射进内存
   int fd_in = open(filename_in, O_RDONLY);
   if (fd_in < 0) {
     perror("open macho");
@@ -776,7 +728,6 @@ int fairplay_decrypt(struct mach_header_64 *kext, const char *filename_in,const 
     return -1;
   }
 
-  // 创建输出文件
   int fd_out = open(filename_out,O_RDWR | O_CREAT | O_TRUNC, (mode_t)0777);
   if(fd_out < 0){
     perror("create decrypted file");
@@ -821,7 +772,6 @@ int main(int argc, char** argv)
     return 1;
   }
 
-  // 分配 stub 空间
   mach_vm_address_t stub_code_start;
   mach_vm_size_t stub_code_size = mach_vm_round_page(SYM_REG_COUNT_MAX * 32);
   kern_return_t kr = mach_vm_allocate(mach_task_self(), &stub_code_start,
@@ -833,7 +783,6 @@ int main(int argc, char** argv)
   struct mach_header_64 *kext = macho_load_file(
       kext_path,
       &g_image_slide, ^const void *(const char *sym, const uint64_t *addr) {
-        // 已注册符号：直接返回用户态实现
         uint32_t i = 0;
         for (; i < SYM_REG_COUNT_MAX; i++) {
           if (!sym_regs[i].symbol) {
@@ -844,23 +793,20 @@ int main(int argc, char** argv)
           }
         }
 
-        // 未注册：生成一个 32B stub 跳板
         assert(i + 1 < (SYM_REG_COUNT_MAX - 1));
         sym_regs[i].symbol = sym;
         uint8_t stub_code[32] =
-            "\x80\x00\x00\x58" // LDR X0, #16
-            "\xa8\x00\x00\x58" // LDR X8, #20
-            //"\x00\x00\x20\xd4" //BRK #0
-            "\x00\x01\x1f\xd6" // BR X8
-            "\x1f\x20\x03\xd5" // NOP
-            "SYM_REG_"         // qword : 0xdeadbeef00000000 | sym_reg_id
-            "HAN_DLR_";        // qword : handle function
+            "\x80\x00\x00\x58"
+            "\xa8\x00\x00\x58"
+            "\x00\x01\x1f\xd6"
+            "\x1f\x20\x03\xd5"
+            "SYM_REG_"
+            "HAN_DLR_";
 
         uint64_t *stub_datas = (uint64_t *)((uint8_t *)stub_code + 16);
         stub_datas[0] = 0xdeadbeef00000000 | i;
         stub_datas[1] = (uint64_t)unhandled_imports;
 
-        // 拷贝 stub 机器码
         memcpy((void *)(stub_code_start + i * 32), (void *)stub_code, 32);
         sym_regs[i].func = (const void *)(stub_code_start + i * 32);
 
@@ -878,11 +824,9 @@ int main(int argc, char** argv)
 
   krt_init((uint64_t)kext);
 
-  // 取 kext 的 __TEXT_EXEC.__text
   struct section_64 *sec_text = macho64_get_sec(kext, "__TEXT_EXEC" , "__text");
   assert(sec_text != NULL);
 
-  // 分配 trace 缓冲并给 text 段插桩
   struct trace_item *buff = malloc(sizeof(struct trace_item) * 1000000);
   set_trace_buff(buff, 1000000);
 
@@ -896,9 +840,6 @@ int main(int argc, char** argv)
     return -1;
   }
 
-  // 示例：4096 字节加密 Mach-O
-  // 示例：FAT 格式 Mach-O
-  // 示例：iOS 单架构 Mach-O
   ret = fairplay_decrypt(kext, argv[1], argv[2]);
 
 
@@ -907,8 +848,6 @@ int main(int argc, char** argv)
 """#
 
     private static let code6 = #"""
-// 本项目 fpcore.h
-// 三种调用模式（R/cid2、RX/cid1、R/cid1）、切片信息、单次尝试结果。
 
 #pragma once
 #include <stdint.h>
@@ -983,14 +922,10 @@ bool fp_is_macho(const char *path);
 #include <mach-o/loader.h>
 #include <TargetConditionals.h>
 
-#pragma mark - mremap_encrypted
 
-// 本项目 fpcore.c
-// 作用：裸 syscall（x16 = 489）+ 边界检查 + mmap + 逐页读回 + 熵/代码字判定 + 写回。
 
 typedef int (*mremap_encrypted_fn)(void *, size_t, uint32_t, uint32_t, uint32_t);
 
-// 裸 syscall：x16=489 SYS_mremap_encrypted，失败时 errno 取 x0
 static int raw_mremap_encrypted(void *addr, size_t len, uint32_t cryptid, uint32_t cputype, uint32_t cpusubtype) {
 #if defined(__arm64__) && TARGET_OS_IPHONE
     register uint64_t x0 __asm__("x0") = (uint64_t)addr;
@@ -1020,7 +955,6 @@ static int do_mremap_encrypted(void *addr, size_t len, uint32_t cryptid, uint32_
     return raw_mremap_encrypted(addr, len, cryptid, cputype, cpusubtype);
 }
 
-#pragma mark - helpers
 
 static void logf_(fp_log_t log, void *ctx, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
 static void logf_(fp_log_t log, void *ctx, const char *fmt, ...) {
@@ -1059,7 +993,6 @@ static uint32_t code_words(const uint8_t *p, size_t n) {
     return c;
 }
 
-// 一次遍历同时算：代码字数量、香农熵、字节是否变化
 static void analyze_pair(const uint8_t *orig, const uint8_t *dec, size_t n,
                          uint32_t *ret_orig, uint32_t *ret_dec,
                          double *ent_orig, double *ent_dec, bool *changed) {
@@ -1127,7 +1060,6 @@ bool fp_is_macho(const char *path) {
     return m == MH_MAGIC_64 || m == MH_MAGIC || m == FAT_CIGAM || m == FAT_CIGAM_64;
 }
 
-#pragma mark - parsing
 
 static int parse_thin(int fd, uint64_t off, uint64_t size, fp_slice_t *s, char *err, size_t errlen) {
     struct mach_header_64 mh;
@@ -1225,9 +1157,7 @@ int fp_parse(const char *path, fp_slice_t *slices, int max, int *count, char *er
     return rc;
 }
 
-#pragma mark - attempt
 
-// 页对齐检查 → mmap → mremap → vm_read_overwrite 逐页读回
 int fp_attempt(const char *path, const fp_slice_t *s, int mode, bool addsigs, uint8_t *out, fp_attempt_t *res) {
     memset(res, 0, sizeof *res);
     res->mode = mode; res->addsigs = addsigs; res->mremap_ret = -1;
@@ -1333,7 +1263,6 @@ void fp_attempt_describe(const fp_attempt_t *a, char *buf, size_t len) {
              a->ret_before, a->ret_after, a->ent_before, a->ent_after, a->ms);
 }
 
-// 判定：熵 < 7.5 且代码字增加，或熵降幅 > 0.25
 static bool attempt_looks_decrypted(const fp_attempt_t *a) {
     if (a->mremap_ret != 0 || a->pages_ok != a->pages_total || !a->changed) return false;
     if (a->ent_after <= 0.001) return false;
@@ -1365,7 +1294,6 @@ int fp_probe_file(const char *path, const int *modes, int nmodes, fp_log_t log, 
     return successes;
 }
 
-#pragma mark - decrypt to file
 
 static int copy_file(const char *src, const char *dst) {
     if (access(dst, F_OK) != 0 && clonefile(src, dst, 0) == 0) return 0;
@@ -1384,7 +1312,6 @@ static int copy_file(const char *src, const char *dst) {
     return rc;
 }
 
-// 六种组合依次试，成功后 pwrite 明文并清零 cryptid
 int fp_decrypt_file(const char *in_path, const char *out_path, fp_log_t log,
                     bool (*should_cancel)(void *), void *ctx) {
     fp_slice_t sl[FP_MAX_SLICES]; int n = 0; char err[256] = {0};
@@ -1471,8 +1398,6 @@ int fp_decrypt_file(const char *in_path, const char *out_path, fp_log_t log,
 """#
 
     private static let code8 = #"""
-// 本项目 FPBridge.c
-// 作用：Swift 侧的 C 桥 —— zip 解包/打包、FTS 遍历解密、执行内存检查、raw deflate。
 
 #include "FPBridge.h"
 
@@ -1598,7 +1523,6 @@ static void fp_quiet_log(void *ctx, const char *msg) {
     (void)msg;
 }
 
-// IPA 解包
 int fp_zip_unpack(const char *ipaPath, const char *destDir, char *err, int errlen) {
     if (!ipaPath || !destDir) {
         if (err && errlen > 0) snprintf(err, (size_t)errlen, "missing argument");
@@ -1670,7 +1594,6 @@ int fp_count_targets(const char *appDir, int64_t *bytes) {
     return count;
 }
 
-// 从 app 目录遍历所有 Mach-O，逐个解密
 int fp_decrypt_tree(const char *appDir,
                     fp_progress_cb cb,
                     fp_line_cb line,
@@ -1744,7 +1667,6 @@ int fp_decrypt_tree(const char *appDir,
     return done;
 }
 
-// 检查能否 mmap 可执行内存（dynamic-codesigning）
 int fp_exec_memory_available(void) {
     void *p = mmap(NULL, 0x4000, PROT_READ | PROT_WRITE | PROT_EXEC,
                    MAP_PRIVATE | MAP_ANON, -1, 0);

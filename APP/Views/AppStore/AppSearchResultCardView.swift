@@ -11,6 +11,7 @@ struct AppSearchResultCardView: View {
     var actionTitle: String? = nil
     var iconURLOverride: String? = nil
     var previewFallbackIconURL: String? = nil
+    var wholeCardTappable: Bool = true
 
     @EnvironmentObject var themeManager: ThemeManager
     @Environment(\.sizeCategory) private var sizeCategory
@@ -31,18 +32,24 @@ struct AppSearchResultCardView: View {
         return true
     }
 
+    @ViewBuilder
     var body: some View {
-        Button(action: onTap) {
-            VStack(alignment: .leading, spacing: 16) {
-                topSection
-                screenshotsSection
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .background(Color.clear)
+        let content = VStack(alignment: .leading, spacing: 16) {
+            topSection
+            screenshotsSection
         }
-        .buttonStyle(PlainButtonStyle())
-        .id(app.trackId)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color.clear)
+
+        if wholeCardTappable {
+            Button(action: onTap) { content }
+                .buttonStyle(PlainButtonStyle())
+                .id(app.trackId)
+        } else {
+            content
+                .id(app.trackId)
+        }
     }
 
     private var topSection: some View {
@@ -304,6 +311,8 @@ extension AppSearchResultCardView: Equatable {
             && lhs.isOwned == rhs.isOwned
             && lhs.showLicenseHint == rhs.showLicenseHint
             && lhs.iconURLOverride == rhs.iconURLOverride
+            && lhs.previewFallbackIconURL == rhs.previewFallbackIconURL
+            && lhs.wholeCardTappable == rhs.wholeCardTappable
             && lhs.actionTitle == rhs.actionTitle
     }
 }

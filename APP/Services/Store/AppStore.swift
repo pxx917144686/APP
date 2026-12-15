@@ -3,6 +3,10 @@ import SwiftUI
 import Combine
 import UIKit
 
+extension Notification.Name {
+    static let appAccountsDidLoad = Notification.Name("appAccountsDidLoad")
+}
+
 @MainActor
 class AppStore: ObservableObject {
     static let this = AppStore()
@@ -15,10 +19,14 @@ class AppStore: ObservableObject {
 
     @Published var selectedAccountIndex: Int = 0
 
+    private var didAnnounceAccountsReady = false
+
     private init() {
-        loadAccounts()
         observeProtectedData()
-        Task { await restoreSessionIfNeeded() }
+        Task { @MainActor in
+            await loadAccountsAsync()
+            await restoreSessionIfNeeded()
+        }
     }
 
     private func observeProtectedData() {
@@ -29,7 +37,7 @@ class AppStore: ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.savedAccounts.isEmpty else { return }
-                self.loadAccounts()
+                await self.loadAccountsAsync()
                 await self.restoreSessionIfNeeded()
             }
         }
@@ -40,13 +48,19 @@ class AppStore: ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.savedAccounts.isEmpty else { return }
-                self.loadAccounts()
+                await self.loadAccountsAsync()
             }
         }
     }
 
-    private func loadAccounts() {
-        let allAccounts = AuthenticationManager.shared.loadAllSavedAccounts()
+    private func loadAccountsAsync() async {
+        let allAccounts = await Task.detached(priority: .userInitiated) {
+            await AuthenticationManager.shared.loadAllSavedAccounts()
+        }.value
+        applyAccounts(allAccounts)
+    }
+
+    private func applyAccounts(_ allAccounts: [Account]) {
         savedAccounts = allAccounts
 
         if !allAccounts.isEmpty {
@@ -54,6 +68,10 @@ class AppStore: ObservableObject {
             let safeIndex = (storedIndex >= 0 && storedIndex < allAccounts.count) ? storedIndex : 0
             selectedAccount = allAccounts[safeIndex]
             selectedAccountIndex = safeIndex
+            if !didAnnounceAccountsReady {
+                didAnnounceAccountsReady = true
+                NotificationCenter.default.post(name: .appAccountsDidLoad, object: nil)
+            }
         } else {
             selectedAccount = nil
             selectedAccountIndex = 0
@@ -145,7 +163,7 @@ class AppStore: ObservableObject {
     }
 
     func refreshAccount() {
-        loadAccounts()
+        Task { await loadAccountsAsync() }
         objectWillChange.send()
     }
 

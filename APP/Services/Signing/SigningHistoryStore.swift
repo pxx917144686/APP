@@ -23,6 +23,7 @@ final class SigningHistoryStore: ObservableObject {
     static let shared = SigningHistoryStore()
 
     @Published private(set) var records: [SigningHistoryRecord] = []
+    @Published private(set) var cachedTotalBytes: Int64 = 0
 
     private let signedDirectory: URL
     private let sourcesDirectory: URL
@@ -33,7 +34,14 @@ final class SigningHistoryStore: ObservableObject {
         signedDirectory = SigningStore.shared.signedOutputDirectory
         sourcesDirectory = signingDirectory.appendingPathComponent("RefreshSources", isDirectory: true)
         try? FileManager.default.createDirectory(at: sourcesDirectory, withIntermediateDirectories: true)
-        load()
+        Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
+            let loaded = self.computeLoadedRecords(previousOutputNames: [])
+            await MainActor.run {
+                self.records = loaded
+                self.save()
+            }
+        }
     }
 
     func refresh() {
@@ -58,13 +66,7 @@ final class SigningHistoryStore: ObservableObject {
         FileManager.default.fileExists(atPath: outputURL(for: record).path)
     }
 
-    var totalBytes: Int64 {
-        records.reduce(0) { partial, record in
-            let path = outputURL(for: record).path
-            let size = (try? FileManager.default.attributesOfItem(atPath: path)[.size] as? Int64) ?? 0
-            return partial + size
-        }
-    }
+    var totalBytes: Int64 { cachedTotalBytes }
 
     @discardableResult
     func append(
@@ -159,7 +161,7 @@ final class SigningHistoryStore: ObservableObject {
         let payload: [SigningHistoryRecord]
     }
 
-    private static func decodeLegacy(_ data: Data) -> [SigningHistoryRecord]? {
+    nonisolated private static func decodeLegacy(_ data: Data) -> [SigningHistoryRecord]? {
         let decoder = JSONDecoder()
         if let envelope = try? decoder.decode(LegacyEnvelope.self, from: data) {
             return envelope.payload
@@ -168,6 +170,23 @@ final class SigningHistoryStore: ObservableObject {
     }
 
     private func load() {
+        let previousNames = records.map(\.outputName)
+        Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
+            let loaded = self.computeLoadedRecords(previousOutputNames: previousNames)
+            await MainActor.run {
+                let changed = loaded.map(\.outputName) != previousNames
+                self.records = loaded
+                if changed {
+                    self.save()
+                } else {
+                    self.recalculateTotalBytes()
+                }
+            }
+        }
+    }
+
+    nonisolated private func computeLoadedRecords(previousOutputNames: [String]) -> [SigningHistoryRecord] {
         var loaded: [SigningHistoryRecord] = []
         if SigningDatabase.isEmpty(collection: "history"),
            let legacy = SigningDatabase.legacyJSON(
@@ -176,7 +195,12 @@ final class SigningHistoryStore: ObservableObject {
            ),
            let decoded = Self.decodeLegacy(legacy) {
             loaded = decoded
-            save()
+            SigningDatabase.save(
+                decoded,
+                collection: "history",
+                key: { $0.id.uuidString },
+                sort: { $0.date.timeIntervalSinceReferenceDate }
+            )
             SigningDatabase.markMigrated(
                 filename: "history.json",
                 in: signedDirectory.deletingLastPathComponent()
@@ -217,9 +241,7 @@ final class SigningHistoryStore: ObservableObject {
         }
 
         let sorted = loaded.sorted { $0.date > $1.date }
-        let changed = sorted.count != loaded.count || sorted.map(\.outputName) != records.map(\.outputName)
-        records = sorted
-        if changed { save() }
+        return sorted
     }
 
     private func save() {
@@ -229,5 +251,24 @@ final class SigningHistoryStore: ObservableObject {
             key: { $0.id.uuidString },
             sort: { $0.date.timeIntervalSinceReferenceDate }
         )
+        recalculateTotalBytes()
+    }
+
+    private func recalculateTotalBytes() {
+        let paths = records.map { outputURL(for: $0).path }
+        guard !paths.isEmpty else {
+            if cachedTotalBytes != 0 { cachedTotalBytes = 0 }
+            return
+        }
+        Task.detached(priority: .utility) {
+            var total: Int64 = 0
+            for path in paths {
+                total += (try? FileManager.default.attributesOfItem(atPath: path)[.size] as? Int64) ?? 0
+            }
+            let result = total
+            await MainActor.run { [weak self] in
+                self?.cachedTotalBytes = result
+            }
+        }
     }
 }

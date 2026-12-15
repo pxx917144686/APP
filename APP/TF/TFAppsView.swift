@@ -555,5 +555,9 @@ struct TFAppsWebSheet: View {
                 }
         }
         .tint(themeManager.accentColor)
+        .swipeDownToDismiss {
+            SoundEffects.play(.tap)
+            dismiss()
+        }
     }
 }

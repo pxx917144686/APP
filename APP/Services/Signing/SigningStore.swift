@@ -115,6 +115,7 @@ final class SigningStore: ObservableObject {
     @Published var selectedCertificateID: UUID?
     @Published var selectedProfileID: UUID?
 
+    private let documentsDirectory: URL
     private let rootURL: URL
     private let certificatesDirectory: URL
     private let profilesDirectory: URL
@@ -125,11 +126,12 @@ final class SigningStore: ObservableObject {
 
     private let selectedCertificateKey = "signing_selected_certificate"
     private let selectedProfileKey = "signing_selected_profile"
+    private var loadGeneration = 0
 
     private init() {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        documentsDirectory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let applicationSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        rootURL = documents.appendingPathComponent("Signing", isDirectory: true)
+        rootURL = documentsDirectory.appendingPathComponent("Signing", isDirectory: true)
         certificatesDirectory = rootURL.appendingPathComponent("Certificates", isDirectory: true)
         profilesDirectory = rootURL.appendingPathComponent("Profiles", isDirectory: true)
         secretsDirectory = applicationSupport
@@ -139,11 +141,17 @@ final class SigningStore: ObservableObject {
         injectionDirectory = rootURL.appendingPathComponent("Injections", isDirectory: true)
         signedOutputDirectory = rootURL.appendingPathComponent("Signed", isDirectory: true)
 
+        Task.detached(priority: .userInitiated) { [weak self] in
+            await self?.prepareStorageAndLoad()
+        }
+    }
+
+    nonisolated private func prepareStorageAndLoad() async {
         for directory in [rootURL, certificatesDirectory, profilesDirectory, secretsDirectory, importedIPADirectory, injectionDirectory, signedOutputDirectory] {
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         }
 
-        let legacySecrets = documents.appendingPathComponent("Signing/Secrets", isDirectory: true)
+        let legacySecrets = documentsDirectory.appendingPathComponent("Signing/Secrets", isDirectory: true)
         if let items = try? FileManager.default.contentsOfDirectory(at: legacySecrets, includingPropertiesForKeys: nil) {
             for item in items {
                 let target = secretsDirectory.appendingPathComponent(item.lastPathComponent)
@@ -157,7 +165,7 @@ final class SigningStore: ObservableObject {
             try? FileManager.default.removeItem(at: legacySecrets)
         }
 
-        load()
+        await load()
     }
 
     var selectedCertificate: SigningCertificate? {
@@ -168,7 +176,7 @@ final class SigningStore: ObservableObject {
         profiles.first(where: { $0.id == selectedProfileID })
     }
 
-    func certificateURL(for certificate: SigningCertificate) -> URL {
+    nonisolated func certificateURL(for certificate: SigningCertificate) -> URL {
         certificatesDirectory.appendingPathComponent(certificate.fileName)
     }
 
@@ -176,7 +184,7 @@ final class SigningStore: ObservableObject {
         profilesDirectory.appendingPathComponent(profile.fileName)
     }
 
-    func password(for certificate: SigningCertificate) -> String? {
+    nonisolated func password(for certificate: SigningCertificate) -> String? {
         if let value = SigningKeychain.password(account: certificate.id.uuidString) {
             return value
         }
@@ -185,6 +193,7 @@ final class SigningStore: ObservableObject {
     }
 
     func importCertificate(data: Data, originalFileName: String, password: String, displayName: String) throws -> SigningCertificate {
+        loadGeneration += 1
         guard !data.isEmpty else { throw SigningStoreError.emptyFile }
         let metadata: SigningParser.CertificateMetadata
         do {
@@ -235,6 +244,7 @@ final class SigningStore: ObservableObject {
     }
 
     func importProfile(data: Data, originalFileName: String) throws -> SigningProfile {
+        loadGeneration += 1
         guard !data.isEmpty else { throw SigningStoreError.emptyFile }
         let metadata = try SigningParser.profile(data: data)
         let id = UUID()
@@ -399,6 +409,7 @@ final class SigningStore: ObservableObject {
     }
 
     func deleteCertificate(_ certificate: SigningCertificate) {
+        loadGeneration += 1
         try? FileManager.default.removeItem(at: certificateURL(for: certificate))
         SigningKeychain.delete(account: certificate.id.uuidString)
         try? FileManager.default.removeItem(at: secretsDirectory.appendingPathComponent("\(certificate.id.uuidString).txt"))
@@ -410,6 +421,7 @@ final class SigningStore: ObservableObject {
     }
 
     func deleteProfile(_ profile: SigningProfile) {
+        loadGeneration += 1
         try? FileManager.default.removeItem(at: profileURL(for: profile))
         profiles.removeAll { $0.id == profile.id }
         if selectedProfileID == profile.id {
@@ -426,14 +438,36 @@ final class SigningStore: ObservableObject {
         return signedOutputDirectory.appendingPathComponent("\(stem)-signed-\(stamp).ipa")
     }
 
+    private struct LoadedSigningState {
+        var certificates: [SigningCertificate] = []
+        var profiles: [SigningProfile] = []
+        var selectedCertificateID: UUID?
+        var selectedProfileID: UUID?
+        var needsSave = false
+    }
+
     private func load() {
+        loadGeneration += 1
+        let generation = loadGeneration
+        Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
+            let state = self.computeLoadedState()
+            await MainActor.run {
+                guard self.loadGeneration == generation else { return }
+                self.applyLoadedState(state)
+            }
+        }
+    }
+
+    nonisolated private func computeLoadedState() -> LoadedSigningState {
+        var state = LoadedSigningState()
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
 
         if SigningDatabase.isEmpty(collection: "certificates"),
            let legacy = SigningDatabase.legacyJSON(named: "certificates.json", in: rootURL),
            let decoded = try? decoder.decode([SigningCertificate].self, from: legacy) {
-            certificates = decoded
+            state.certificates = decoded
             SigningDatabase.save(
                 decoded,
                 collection: "certificates",
@@ -442,16 +476,16 @@ final class SigningStore: ObservableObject {
             )
             SigningDatabase.markMigrated(filename: "certificates.json", in: rootURL)
         } else if let decoded = SigningDatabase.load(SigningCertificate.self, collection: "certificates") {
-            certificates = decoded
+            state.certificates = decoded
         }
-        certificates = certificates.filter {
+        state.certificates = state.certificates.filter {
             FileManager.default.fileExists(atPath: certificatesDirectory.appendingPathComponent($0.fileName).path)
         }
 
         if SigningDatabase.isEmpty(collection: "profiles"),
            let legacy = SigningDatabase.legacyJSON(named: "profiles.json", in: rootURL),
            let decoded = try? decoder.decode([SigningProfile].self, from: legacy) {
-            profiles = decoded
+            state.profiles = decoded
             SigningDatabase.save(
                 decoded,
                 collection: "profiles",
@@ -460,9 +494,9 @@ final class SigningStore: ObservableObject {
             )
             SigningDatabase.markMigrated(filename: "profiles.json", in: rootURL)
         } else if let decoded = SigningDatabase.load(SigningProfile.self, collection: "profiles") {
-            profiles = decoded
+            state.profiles = decoded
         }
-        profiles = profiles.filter {
+        state.profiles = state.profiles.filter {
             FileManager.default.fileExists(atPath: profilesDirectory.appendingPathComponent($0.fileName).path)
         }
 
@@ -472,8 +506,8 @@ final class SigningStore: ObservableObject {
         let parseVersion = 2
         let storedVersion = UserDefaults.standard.integer(forKey: parseVersionKey)
         let needsFullReparse = storedVersion < parseVersion
-        for index in profiles.indices {
-            let item = profiles[index]
+        for index in state.profiles.indices {
+            let item = state.profiles[index]
             guard needsFullReparse
                 || item.certificates == nil
                 || item.entitlementsData == nil
@@ -501,7 +535,7 @@ final class SigningStore: ObservableObject {
             updated.entitlementDescriptions = metadata.entitlementDescriptions
             updated.profileUUID = metadata.uuid
             updated.creationDate = metadata.creationDate
-            profiles[index] = updated
+            state.profiles[index] = updated
             enriched = true
         }
         if needsFullReparse && !reparseFailed {
@@ -512,8 +546,8 @@ final class SigningStore: ObservableObject {
         let certificateEnrichKey = "signing_certificate_enrich_version"
         let certificateEnrichVersion = 1
         if UserDefaults.standard.integer(forKey: certificateEnrichKey) < certificateEnrichVersion {
-            for index in certificates.indices {
-                let item = certificates[index]
+            for index in state.certificates.indices {
+                let item = state.certificates[index]
                 guard item.country == nil,
                       item.organization == nil,
                       item.organizationalUnit == nil,
@@ -531,23 +565,32 @@ final class SigningStore: ObservableObject {
                 if updated.teamID.isEmpty {
                     updated.teamID = metadata.teamID
                 }
-                certificates[index] = updated
+                state.certificates[index] = updated
                 certificatesEnriched = true
             }
             UserDefaults.standard.set(certificateEnrichVersion, forKey: certificateEnrichKey)
         }
 
         if let raw = UserDefaults.standard.string(forKey: selectedCertificateKey), let id = UUID(uuidString: raw) {
-            selectedCertificateID = certificates.contains(where: { $0.id == id }) ? id : certificates.first?.id
+            state.selectedCertificateID = state.certificates.contains(where: { $0.id == id }) ? id : state.certificates.first?.id
         } else {
-            selectedCertificateID = certificates.first?.id
+            state.selectedCertificateID = state.certificates.first?.id
         }
         if let raw = UserDefaults.standard.string(forKey: selectedProfileKey), let id = UUID(uuidString: raw) {
-            selectedProfileID = profiles.contains(where: { $0.id == id }) ? id : profiles.first?.id
+            state.selectedProfileID = state.profiles.contains(where: { $0.id == id }) ? id : state.profiles.first?.id
         } else {
-            selectedProfileID = profiles.first?.id
+            state.selectedProfileID = state.profiles.first?.id
         }
-        if enriched || certificatesEnriched { save() }
+        state.needsSave = enriched || certificatesEnriched
+        return state
+    }
+
+    private func applyLoadedState(_ state: LoadedSigningState) {
+        certificates = state.certificates
+        profiles = state.profiles
+        selectedCertificateID = state.selectedCertificateID
+        selectedProfileID = state.selectedProfileID
+        if state.needsSave { save() }
     }
 
     func refresh() {

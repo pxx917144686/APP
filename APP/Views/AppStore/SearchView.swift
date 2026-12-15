@@ -247,7 +247,7 @@ final class ScrollVelocityTracker {
         return timer
     }()
 
-    func update(offset: CGFloat, threshold: CGFloat = 600) {
+    func update(offset: CGFloat, threshold: CGFloat = 320) {
         
         if offset < -1 {
             fastStreak = 0
@@ -1242,7 +1242,8 @@ struct SearchView: SwiftUI.View {
         }, onGetAction: {
             handleDownloadApp(item)
         }, isDownloading: purchasingTrackId == item.trackId,
-           isOwned: purchasedTrackIds.contains(item.trackId) ? true : nil)
+           isOwned: purchasedTrackIds.contains(item.trackId) ? true : nil,
+           wholeCardTappable: false)
         .environmentObject(themeManager)
     }
 

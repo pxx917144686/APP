@@ -74,6 +74,7 @@ enum GlassAppearance: String, CaseIterable, Identifiable {
         case .frosted: return "square.filled.on.square"
         }
     }
+
 }
 
 enum GlassStyle: String, CaseIterable, Identifiable {
@@ -86,6 +87,10 @@ enum GlassStyle: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     var isClear: Bool { self == .clear }
+
+    var usesSystemBase: Bool { self == .frosted }
+
+    var usesSystemGlass: Bool { self == .clear || self == .frosted }
 
     var rimIntensity: Double {
         switch self {
@@ -158,7 +163,7 @@ enum GlassStyle: String, CaseIterable, Identifiable {
                             tintAlpha: 0.10, sheen: 0.22, specular: 0.26, shade: 0.26,
                             rimTop: 0.42, rimMid: 0.06, rimBottom: 0.20, rimWidth: 0.9,
                             shadowOpacity: 0.55, shadowRadius: 26, shadowY: 12, innerGlow: 0)
-                : GlassSkin(blur: 36, saturation: 1.10, material: .systemThickMaterial,
+                : GlassSkin(blur: 36, saturation: 1.10, material: .systemUltraThinMaterial,
                             fillTop: .white.opacity(0.42), fillBottom: .white.opacity(0.26),
                             tintAlpha: 0.10, sheen: 0.08, specular: 0.03, shade: 0.02,
                             rimTop: 0.30, rimMid: 0.05, rimBottom: 0.14, rimWidth: 0.9,
@@ -224,7 +229,11 @@ enum GlassStyle: String, CaseIterable, Identifiable {
 
     @available(iOS 26.0, *)
     func nativeGlass(tint: Color?, interactive: Bool) -> Glass {
-        let base = isClear ? Glass.clear : .regular
+        let base: Glass
+        switch self {
+        case .clear, .glossy, .water, .shiny: base = .clear
+        case .frosted: base = .regular
+        }
         return base.tint(tint).interactive(interactive)
     }
 }
@@ -315,7 +324,19 @@ struct ColorPreset: Identifiable {
                     subtitleKey: "theme_preset_glass_glossy_sub",
                     glass: .glossy,
                     light: Palette(background: "#DEEAFF", surface: "#F5F9FF", fill: "#BBD4FB", accent: "#0066FF"),
-                    dark: Palette(background: "#0B1018", surface: "#17202E", fill: "#243146", accent: "#7FD4FF")),
+                    dark: Palette(background: "#0B1018", surface: "#17202E", fill: "#243146", accent: "#7FD4FF"),
+                    lightBackdrop: ThemeBackdrop(top: "#DEEAFF", mid: "#EAF2FF", bottom: "#BBD4FB",
+                                                 blobs: [
+                                                     .init(color: "#FFFFFF", x: 0.72, y: 0.22, width: 0.60, opacity: 0.70),
+                                                     .init(color: "#0066FF", x: 0.28, y: 0.78, width: 0.85, opacity: 0.25)
+                                                 ],
+                                                 border: "#A8C4F0"),
+                    darkBackdrop: ThemeBackdrop(top: "#0B1018", mid: "#131C2A", bottom: "#243146",
+                                                blobs: [
+                                                    .init(color: "#7FD4FF", x: 0.72, y: 0.22, width: 0.60, opacity: 0.28),
+                                                    .init(color: "#0066FF", x: 0.28, y: 0.78, width: 0.85, opacity: 0.22)
+                                                ],
+                                                border: "#35507A")),
         ColorPreset(id: "catppuccin-macchiato",
                     name: "Macchiato",
                     titleKey: "theme_preset_macchiato",
@@ -819,7 +840,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     }
 
     @Published var liquidGlassEnabled: Bool = {
-        if UserDefaults.standard.object(forKey: "APP.liquidGlass") == nil { return true }
+        if UserDefaults.standard.object(forKey: "APP.liquidGlass") == nil { return false }
         return UserDefaults.standard.bool(forKey: "APP.liquidGlass")
     }() {
         didSet {
@@ -831,11 +852,10 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         if let value = UserDefaults.standard.object(forKey: "APP.glassIntensity") as? Double {
             return min(max(value, 0), 1)
         }
-        if UserDefaults.standard.object(forKey: "APP.liquidGlass") != nil,
-           !UserDefaults.standard.bool(forKey: "APP.liquidGlass") {
-            return 0
+        if let stored = UserDefaults.standard.object(forKey: "APP.liquidGlass") as? Bool {
+            return stored ? 1 : 0
         }
-        return 1
+        return 0
     }() {
         didSet {
             let clamped = min(max(glassIntensity, 0), 1)
@@ -844,9 +864,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             let enabled = clamped > 0.01
             if liquidGlassEnabled != enabled { liquidGlassEnabled = enabled }
             let style = Self.style(for: clamped)
-            if glassStyle == nil, clamped > 0.01 {
-                glassStyle = style
-            }
+            if glassStyle != style { glassStyle = style }
         }
     }
 
@@ -1226,6 +1244,19 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
     private var lastAppliedAccentHex: String?
 
     private init() {
+        let defaults = UserDefaults.standard
+        let needsGlassReset = !defaults.bool(forKey: "APP.glassDefaultV2")
+        if needsGlassReset {
+            defaults.removeObject(forKey: "APP.liquidGlass")
+            defaults.removeObject(forKey: "APP.glassIntensity")
+            defaults.removeObject(forKey: "APP.glassStyle")
+            defaults.set(true, forKey: "APP.glassDefaultV2")
+        }
+        if defaults.string(forKey: "APP.glassStyle") == GlassStyle.frosted.rawValue {
+            defaults.set(GlassStyle.clear.rawValue, forKey: "APP.glassStyle")
+        }
+        let glassExplicitlyEnabled = defaults.bool(forKey: "APP.liquidGlass")
+
         let initialTheme: AppTheme
         if let theme = Self.storedTheme() {
             initialTheme = theme
@@ -1238,7 +1269,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         updateAccentColor()
         accentForeground = readableAccent()
 
-        if let preset = activePreset, preset.glass != nil || preset.isGlassPreset {
+        if glassExplicitlyEnabled, let preset = activePreset, preset.glass != nil || preset.isGlassPreset {
             let targetIntensity = Self.glassIntensity(for: preset.glass)
             if glassIntensity != targetIntensity { glassIntensity = targetIntensity }
             if glassStyle != preset.glass { glassStyle = preset.glass }
@@ -1249,8 +1280,10 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         if let id = activePresetID, Self.legacyGlassPresetIDs.contains(id) {
             activePresetID = "glass-classic"
         }
-        let syncedEnabled = glassIntensity > 0.01
-        if liquidGlassEnabled != syncedEnabled { liquidGlassEnabled = syncedEnabled }
+        if glassExplicitlyEnabled {
+            let syncedEnabled = glassIntensity > 0.01
+            if liquidGlassEnabled != syncedEnabled { liquidGlassEnabled = syncedEnabled }
+        }
 
         notificationObserver = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
 

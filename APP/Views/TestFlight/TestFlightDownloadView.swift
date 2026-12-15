@@ -339,7 +339,8 @@ struct TestFlightDownloadView: View {
                                 onGetAction: { buildsApp = app },
                                 isDownloading: manager.downloadingBundle == app.bundle,
                                 iconURLOverride: TFIcon.resolvedURL(storedURL: app.iconURL, appID: app.appID)?.absoluteString,
-                                previewFallbackIconURL: TFIcon.resolvedURL(storedURL: app.iconURL, appID: app.appID)?.absoluteString
+                                previewFallbackIconURL: TFIcon.resolvedURL(storedURL: app.iconURL, appID: app.appID)?.absoluteString,
+                                wholeCardTappable: false
                             )
                             .environmentObject(themeManager)
                             .overlay(alignment: .bottom) {

@@ -102,6 +102,21 @@ struct QuoteDownloadProgressView: View {
         }
     }
 
+    private var progressLabels: some View {
+        HStack(spacing: 4) {
+            Text(TransferFormat.bytes(metrics.completedBytes))
+            Text("/")
+                .foregroundStyle(themeManager.textTertiary)
+            Text(metrics.totalBytes > 0 ? TransferFormat.bytes(metrics.totalBytes) : "--")
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: 9, weight: .medium, design: .monospaced))
+        .foregroundStyle(themeManager.textSecondary)
+        .lineLimit(1)
+        .padding(.leading, 32)
+        .padding(.trailing, 5)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             header
@@ -112,6 +127,8 @@ struct QuoteDownloadProgressView: View {
                 status: status,
                 color: color
             )
+
+            progressLabels
 
             footer
 
@@ -286,13 +303,15 @@ private struct QuoteCurveChart: View {
 
             ZStack(alignment: .topLeading) {
                 if points.count >= 2 {
-                    QuoteGridCanvas(
-                        plot: plot,
-                        ticks: ticks,
-                        range: range,
-                        averageY: averageY,
-                        averageColor: averageColor
-                    )
+            QuoteGridCanvas(
+                plot: plot,
+                ticks: ticks,
+                range: range,
+                averageY: averageY,
+                averageColor: averageColor,
+                progress: metrics.progress,
+                progressColor: color
+            )
 
                     TimelineView(
                         .animation(minimumInterval: 1.0 / 60.0, paused: !isRevealing)
@@ -511,8 +530,8 @@ private struct QuoteGridCanvas: View {
     let range: QuoteAxisRange
     let averageY: CGFloat?
     let averageColor: Color
-
-    private let progressMarks: [Double] = [0, 0.25, 0.5, 0.75, 1]
+    let progress: Double
+    let progressColor: Color
     private let labelFont = Font.system(size: 6.5, weight: .medium, design: .monospaced)
 
     var body: some View {
@@ -535,15 +554,6 @@ private struct QuoteGridCanvas: View {
                              anchor: UnitPoint(x: 1, y: 0.5))
             }
 
-            for mark in progressMarks {
-                let x = plot.minX + plot.width * CGFloat(mark)
-                let anchor = UnitPoint(x: mark <= 0 ? 0 : (mark >= 1 ? 1 : 0.5), y: 0)
-                let label = Text("\(Int((mark * 100).rounded()))%")
-                    .font(labelFont)
-                    .foregroundColor(themeManager.textSecondary)
-                context.draw(label, at: CGPoint(x: x, y: plot.maxY + 3), anchor: anchor)
-            }
-
             if let averageY {
                 var dashed = Path()
                 dashed.move(to: CGPoint(x: plot.minX, y: averageY))
@@ -552,6 +562,27 @@ private struct QuoteGridCanvas: View {
                     dashed,
                     with: .color(averageColor.opacity(0.5)),
                     style: StrokeStyle(lineWidth: 0.9, dash: [3, 2.5])
+                )
+            }
+
+            let barHeight: CGFloat = 4
+            let barY = plot.maxY + 4
+            let track = CGRect(x: plot.minX, y: barY, width: plot.width, height: barHeight)
+            context.fill(
+                Path(roundedRect: track, cornerRadius: barHeight / 2),
+                with: .color(themeManager.subtleFill(0.10))
+            )
+            let clamped = max(0, min(1, progress))
+            if clamped > 0 {
+                let fill = CGRect(
+                    x: plot.minX,
+                    y: barY,
+                    width: plot.width * clamped,
+                    height: barHeight
+                )
+                context.fill(
+                    Path(roundedRect: fill, cornerRadius: barHeight / 2),
+                    with: .color(progressColor)
                 )
             }
         }

@@ -49,7 +49,6 @@ struct SettingsView: View {
     @AppStorage(SoundEffects.enabledKey) private var soundEffects = true
     @AppStorage(SoundEffects.volumeKey) private var soundVolume = 1.0
     @AppStorage(SoundEffects.modeKey) private var soundModeRaw = SoundMode.standard.rawValue
-    @AppStorage(SoundEffects.tabSwitchKey) private var tabSwitchSound = true
     @ObservedObject private var islandSettings = IslandSettings.shared
     @AppStorage(DownloadConnectionSettings.key) private var downloadConnections = DownloadConnectionSettings.fallback
     @State private var showDeviceIdentitySheet = false
@@ -88,8 +87,7 @@ struct SettingsView: View {
                 .modifier(HideTopScrollEdgeEffect())
                 .background(Color.clear)
             }
-            .animation(.easeInOut(duration: 0.32), value: themeManager.activePresetID)
-            .animation(.easeInOut(duration: 0.28), value: themeManager.glassStyle)
+            .modifier(FastScrollEnvironment(tracker: scrollTracker))
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarHidden(true)
             .onAppear {
@@ -256,7 +254,7 @@ struct SettingsView: View {
             .contentShape(RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous))
         }
         .buttonStyle(SettingsRowPressStyle(cornerRadius: AppCorner.r(20), highlight: themeManager.subtleFill(0.05), scales: true))
-        .liquidGlassSurface(cornerRadius: AppCorner.r(20), solid: true, showsRim: !themeManager.isDarkMode)
+        .liquidGlassSurface(cornerRadius: AppCorner.r(20), clear: true, live: true, interactive: false, showsRim: !themeManager.isDarkMode)
         .fluentCardOutline(cornerRadius: AppCorner.r(20), accent: themeManager.accentColor)
     }
 
@@ -278,28 +276,6 @@ struct SettingsView: View {
 }
 
 extension SettingsView {
-    private var availableTabStyles: [TabBarStyle] {
-        if #available(iOS 18.0, *) {
-            return TabBarStyle.allCases
-        }
-        return TabBarStyle.allCases.filter { $0 != .floatingCard }
-    }
-
-    @ViewBuilder
-    private var tabBarRowContent: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(availableTabStyles.enumerated()), id: \.element.id) { index, style in
-                tabBarStyleItem(style: style)
-                if index < availableTabStyles.count - 1 {
-                    Divider().overlay(themeManager.borderSecondary)
-                        .padding(.leading, 16)
-                }
-            }
-        }
-        .padding(.horizontal, 0)
-        .padding(.vertical, 0)
-    }
-
     private var appVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-"
     }
@@ -572,23 +548,14 @@ extension SettingsView {
                         .fixedSize(horizontal: false, vertical: true)
                         .animation(.easeInOut(duration: 0.2), value: soundModeRaw)
 
-                    rowDivider(inset: 16)
-
-                    HStack(spacing: 12) {
-                        Image(systemName: "arrow.left.arrow.right")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(themeManager.accentColor)
-                            .frame(width: 18)
-
-                        Text("sound_tab_switch".localized)
-                            .font(.app(size: 14))
-                            .foregroundStyle(themeManager.textPrimary)
-
-                        Spacer()
-
-                        Toggle("", isOn: $tabSwitchSound)
-                            .labelsHidden()
-                            .toggleStyle(SoundingToggleStyle())
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4),
+                        spacing: 8
+                    ) {
+                        ForEach(SoundSample.allCases) { sample in
+                            SoundPreviewButton(sample: sample)
+                                .environmentObject(themeManager)
+                        }
                     }
                 }
                 .disabled(!soundEffects)
@@ -655,50 +622,6 @@ extension SettingsView {
         }
         .buttonStyle(SettingsRowPressStyle(cornerRadius: 16))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private var soundPreviewCard: some View {
-        card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
-                    SettingsIconBadge(systemName: "waveform", tint: themeManager.accentColor)
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("sound_preview_title".localized)
-                            .font(.app(size: 16))
-                            .foregroundStyle(themeManager.textPrimary)
-                        Text("sound_preview_hint".localized)
-                            .font(.app(size: 11))
-                            .foregroundStyle(themeManager.textSecondary)
-                            .lineLimit(2)
-                    }
-
-                    Spacer(minLength: 0)
-
-                    Text(currentSoundMode.titleKey.localized)
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(themeManager.accentForeground)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(themeManager.accentColor.opacity(0.14)))
-                }
-
-                LazyVGrid(
-                    columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4),
-                    spacing: 8
-                ) {
-                    ForEach(SoundSample.allCases) { sample in
-                        SoundPreviewButton(sample: sample)
-                            .environmentObject(themeManager)
-                    }
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 13)
-            .disabled(!soundEffects)
-            .opacity(soundEffects ? 1 : 0.45)
-            .animation(.easeInOut(duration: 0.2), value: soundEffects)
-        }
     }
 
     private var connectionsRow: some View {
@@ -1023,6 +946,8 @@ extension SettingsView {
     private var glassModeSection: some View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
+                SettingsSoftBadge(systemName: "sparkles", tint: themeManager.accentForeground)
+
                 Text("glass_mode".localized)
                     .font(.app(size: 15))
                     .foregroundStyle(themeManager.textPrimary)
@@ -1034,6 +959,9 @@ extension SettingsView {
                     .foregroundStyle(themeManager.textSecondary)
                     .monospacedDigit()
             }
+
+            Slider(value: $themeManager.glassIntensity, in: 0...1, step: 0.01)
+                .tint(themeManager.accentColor)
 
             glassAppearanceBar
         }
@@ -1047,7 +975,6 @@ extension SettingsView {
                 glassAppearanceButton(appearance)
             }
         }
-        .animation(.spring(response: 0.42, dampingFraction: 0.78), value: themeManager.glassAppearance)
     }
 
     private func glassAppearanceButton(_ appearance: GlassAppearance) -> some View {
@@ -1056,9 +983,7 @@ extension SettingsView {
             guard !selected else { return }
             SoundEffects.play(.tap)
             InteractionTiming.perform {
-                withAnimation(.spring(response: 0.42, dampingFraction: 0.78)) {
-                    themeManager.applyGlassAppearance(appearance)
-                }
+                themeManager.applyGlassAppearance(appearance)
             }
         } label: {
             HStack(spacing: 3) {
@@ -1397,122 +1322,6 @@ extension SettingsView {
                 Circle()
                     .strokeBorder(themeManager.hairline(0.18), lineWidth: 0.5)
             )
-    }
-
-    private func tabBarStyleItem(style: TabBarStyle) -> some View {
-        Button(action: {
-            InteractionTiming.perform {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.74)) {
-                    tabBarStyleManager.currentStyle = style
-                }
-            }
-        }) {
-            HStack(alignment: .center, spacing: 16) {
-                tabBarStylePreview(style: style)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(style.name)
-                        .font(.app(size: 17, weight: .semibold))
-                        .foregroundColor(themeManager.textPrimary)
-                        .lineLimit(1)
-
-                    Text(styleDescription(for: style))
-                        .font(.app(size: 13))
-                        .foregroundColor(themeManager.textSecondary)
-                        .lineLimit(2)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Image(systemName: "checkmark")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(themeManager.accentForeground)
-                    .opacity(tabBarStyleManager.currentStyle == style ? 1 : 0)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PlainButtonStyle(), sound: .tick)
-    }
-
-    private func styleDescription(for style: TabBarStyle) -> String {
-        switch style {
-        case .systemDefault:
-            return "tab_style_default_desc".localized
-        case .floatingCard:
-            return "tab_style_floating_desc".localized
-        }
-    }
-
-    private enum TabBarPreviewMetrics {
-        static let width: CGFloat = 180
-    }
-
-    @ViewBuilder
-    private func tabBarStylePreview(style: TabBarStyle) -> some View {
-        switch style {
-        case .systemDefault:
-            HStack(spacing: 0) {
-                ForEach(tabOrder.order, id: \.self) { tab in
-                    tabBarPreviewItem(tab: tab, iconSize: 15, titleSize: 8, spacing: 3)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .padding(.vertical, 8)
-            .frame(width: TabBarPreviewMetrics.width)
-            .background(
-                themeManager.surfaceSecondary,
-                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.5)
-            )
-
-        case .floatingCard:
-            HStack(spacing: 7) {
-                HStack(spacing: 0) {
-                    ForEach(tabOrder.order.filter { $0 != .search }, id: \.self) { tab in
-                        tabBarPreviewItem(tab: tab, iconSize: 13, titleSize: 7, spacing: 2)
-                            .frame(width: 26)
-                    }
-                }
-                .padding(.horizontal, 7)
-                .padding(.vertical, 7)
-                .background(themeManager.surfaceSecondary, in: Capsule())
-                .overlay(
-                    Capsule()
-                        .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.5)
-                )
-
-                Circle()
-                    .fill(themeManager.surfaceSecondary)
-                    .frame(width: 34, height: 34)
-                    .overlay(
-                        Circle()
-                            .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.5)
-                    )
-                    .overlay(
-                        Image(systemName: "magnifyingglass")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(themeManager.textSecondary)
-                    )
-            }
-            .padding(.horizontal, 12)
-            .frame(width: TabBarPreviewMetrics.width)
-        }
-    }
-
-    private func tabBarPreviewItem(tab: TabEnum, iconSize: CGFloat, titleSize: CGFloat, spacing: CGFloat) -> some View {
-        VStack(spacing: spacing) {
-            Image(systemName: tab.icon)
-                .font(.system(size: iconSize, weight: .medium))
-            Text(tab.title)
-                .font(.app(size: titleSize, weight: .medium))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-        }
-        .foregroundStyle(tab == .settings ? themeManager.accentForeground : themeManager.textSecondary)
     }
 
     private var iconGridContent: some View {
@@ -1903,16 +1712,8 @@ extension SettingsView {
             }
         case .tabBar:
             settingsSection("section_tabbar") {
-                VStack(spacing: 10) {
-                    card {
-                        tabBarRowContent
-                    }
-
-                    if tabBarStyleManager.currentStyle == .floatingCard {
-                        card {
-                            floatingTabBarSettingsContent
-                        }
-                    }
+                card {
+                    floatingTabBarSettingsContent
                 }
             }
         case .tabOrder:
@@ -1924,10 +1725,7 @@ extension SettingsView {
             }
         case .sound:
             settingsSection("section_sound") {
-                VStack(spacing: 10) {
-                    soundCard
-                    soundPreviewCard
-                }
+                soundCard
             }
         case .island:
             settingsSection("live_island") {
@@ -2007,7 +1805,7 @@ extension SettingsView {
         VStack(spacing: 0) {
             content()
         }
-        .liquidGlassSurface(cornerRadius: AppCorner.r(20), solid: true, showsRim: !themeManager.isDarkMode)
+        .liquidGlassSurface(cornerRadius: AppCorner.r(20), clear: true, live: true, interactive: false, showsRim: !themeManager.isDarkMode)
         .fluentCardOutline(cornerRadius: AppCorner.r(20), accent: themeManager.accentColor)
     }
 

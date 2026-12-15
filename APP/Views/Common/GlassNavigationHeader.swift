@@ -116,8 +116,8 @@ private struct GlassTopBackgroundModifier: ViewModifier {
 
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(colorScheme == .dark ? 0.10 : 0.22),
-                                Color.white.opacity(colorScheme == .dark ? 0.035 : 0.08),
+                                Color.white.opacity((colorScheme == .dark ? 0.10 : 0.22) * themeManager.glassIntensity),
+                                Color.white.opacity((colorScheme == .dark ? 0.035 : 0.08) * themeManager.glassIntensity),
                                 Color.clear
                             ],
                             startPoint: .top,

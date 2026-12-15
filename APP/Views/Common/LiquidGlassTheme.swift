@@ -218,7 +218,9 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
     @available(iOS 26.0, *)
     private func resolvedGlass() -> Glass {
         if themeManager.presetCardOpacity != nil {
-            return Glass.regular.tint(surfaceTint).interactive(interactive)
+            return (glassStyle?.usesSystemBase == true ? Glass.regular : Glass.clear)
+                .tint(surfaceTint)
+                .interactive(interactive)
         }
         if let glassStyle {
             return glassStyle.nativeGlass(tint: surfaceTint, interactive: interactive)
@@ -305,13 +307,13 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                     .overlay(themedBorder)
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity * 0.6 * themeManager.glassIntensity),
-                        radius: isFastScrolling ? 0 : skin.shadowRadius,
+                        radius: skin.shadowRadius,
                         x: 0,
                         y: skin.shadowY
                     )
             } else if solid {
                 solidGradientSurface(content)
-            } else if #available(iOS 26.0, *) {
+            } else if #available(iOS 26.0, *), glassStyle?.usesSystemGlass != false {
                 content
                     .glassEffect(resolvedGlass(), in: shape)
                     .overlay {
@@ -322,11 +324,11 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                     .overlay(themedBorder)
                     .shadow(
                         color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity * themeManager.glassIntensity),
-                        radius: flat ? 0 : (isFastScrolling ? 0 : skin.shadowRadius),
+                        radius: flat ? 0 : skin.shadowRadius,
                         x: 0,
                         y: flat ? 0 : skin.shadowY
                     )
-            } else if live {
+            } else if live || glassStyle != nil {
                 content
                     .background { backdropFill }
                     .background {
@@ -335,6 +337,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                             saturation: skin.saturation,
                             style: skin.material
                         )
+                        .id(glassStyle?.rawValue ?? "none")
                         .clipShape(shape)
                     }
                     .overlay {
@@ -345,7 +348,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                     .overlay(themedBorder)
                     .shadow(
                         color: flat ? Color.clear : shadowColor.opacity(skin.shadowOpacity * themeManager.glassIntensity),
-                        radius: flat ? 0 : (isFastScrolling ? 0 : skin.shadowRadius),
+                        radius: flat ? 0 : skin.shadowRadius,
                         x: 0,
                         y: flat ? 0 : skin.shadowY
                     )
@@ -462,7 +465,9 @@ struct LiquidGlassCircleModifier: ViewModifier {
     @available(iOS 26.0, *)
     private func resolvedGlass() -> Glass {
         if themeManager.presetCardOpacity != nil {
-            return Glass.regular.tint(themeManager.presetCardTint).interactive(interactive)
+            return (glassStyle?.usesSystemBase == true ? Glass.regular : Glass.clear)
+                .tint(themeManager.presetCardTint)
+                .interactive(interactive)
         }
         if let glassStyle {
             return glassStyle.nativeGlass(tint: nil, interactive: interactive)
@@ -478,7 +483,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                 content
                     .background(themeManager.surfacePrimary, in: Circle())
                     .shadow(color: shadowColor.opacity(skin.shadowOpacity * 0.6 * themeManager.glassIntensity), radius: isFastScrolling ? 0 : skin.shadowRadius, x: 0, y: skin.shadowY)
-            } else if #available(iOS 26.0, *) {
+            } else if #available(iOS 26.0, *), glassStyle?.usesSystemGlass != false {
                 content
                     .glassEffect(resolvedGlass(), in: Circle())
                     .overlay {
@@ -490,7 +495,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                         x: 0,
                         y: skin.shadowY
                     )
-            } else if live {
+            } else if live || glassStyle != nil {
                 content
                     .background { backdropFill }
                     .background {
@@ -499,6 +504,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                             saturation: skin.saturation,
                             style: skin.material
                         )
+                        .id(glassStyle?.rawValue ?? "none")
                         .clipShape(Circle())
                     }
                     .overlay {
@@ -545,7 +551,9 @@ struct LiquidGlassActionCapsuleModifier: ViewModifier {
     @available(iOS 26.0, *)
     private var resolvedGlass: Glass {
         if themeManager.presetCardOpacity != nil {
-            return Glass.regular.tint(effectiveTint).interactive(interactive)
+            return (themeManager.glassStyle?.usesSystemBase == true ? Glass.regular : Glass.clear)
+                .tint(effectiveTint)
+                .interactive(interactive)
         }
         if let style = themeManager.glassStyle {
             return style.nativeGlass(tint: effectiveTint, interactive: interactive)
@@ -560,7 +568,7 @@ struct LiquidGlassActionCapsuleModifier: ViewModifier {
             content
                 .background(shape.fill(tint ?? .clear))
                 .background(shape.fill(themeManager.surfaceSecondary))
-        } else if #available(iOS 26.0, *) {
+        } else if #available(iOS 26.0, *), themeManager.glassStyle?.usesSystemGlass != false {
             content
                 .glassEffect(resolvedGlass, in: shape)
                 .overlay {
@@ -604,7 +612,9 @@ struct LiquidGlassActionRoundedModifier: ViewModifier {
     @available(iOS 26.0, *)
     private var resolvedGlass: Glass {
         if themeManager.presetCardOpacity != nil {
-            return Glass.regular.tint(effectiveTint).interactive(interactive)
+            return (themeManager.glassStyle?.usesSystemBase == true ? Glass.regular : Glass.clear)
+                .tint(effectiveTint)
+                .interactive(interactive)
         }
         if let style = themeManager.glassStyle {
             return style.nativeGlass(tint: effectiveTint, interactive: interactive)
@@ -619,7 +629,7 @@ struct LiquidGlassActionRoundedModifier: ViewModifier {
             content
                 .background(shape.fill(tint ?? .clear))
                 .background(shape.fill(themeManager.surfaceSecondary))
-        } else if #available(iOS 26.0, *) {
+        } else if #available(iOS 26.0, *), themeManager.glassStyle?.usesSystemGlass != false {
             content
                 .glassEffect(resolvedGlass, in: shape)
                 .overlay {
