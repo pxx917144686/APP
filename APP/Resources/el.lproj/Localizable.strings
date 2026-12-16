@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "μερικώς";
 "tab_order_title" = "Σειρά γραμμής καρτελών";
 "tab_order_hint" = "Σύρετε τις λαβές για να αλλάξετε τη σειρά.";
+"tab_order_hint_buttons" = "Χρησιμοποιήστε τα βέλη για αλλαγή σειράς.";
 "tab_order_reset" = "Επαναφορά προεπιλογής";
 "tab_order_search_hint" = "Σταθερό στα δεξιά στο αιωρούμενο στυλ";
 "delisted_apps_short" = "Αποσύρθηκαν";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "Δεν ήταν δυνατή η λήψη της διεύθυνσης λήψης. Ελέγξτε το δίκτυο ή το VPN και δοκιμάστε ξανά.";
 
 "theme_glass_frosted" = "Θαμπό γυαλί";
+"theme_glass_classic" = "Κλασικό γυαλί";
 "theme_glass_glossy" = "Γυαλιστερό γυαλί";
 "theme_glass_water" = "Γυαλί νερού";
 "theme_glass_clear" = "Διαφανές γυαλί";
+"theme_glass_none" = "Χωρίς γυαλί";
+"theme_glass_shiny" = "Λαμπερό";
 
 "theme_preset_macchiato" = "Μακιάτο";
 "theme_preset_mocha" = "Μόκα";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "Μεσάνυχτα";
 "theme_preset_candy" = "Καραμέλα";
 "theme_preset_paper" = "Χαρτί";
+"theme_preset_beach_blue" = "Μπλε παραλίας";
+"theme_preset_winter_snow" = "Χιόνι του χειμώνα";
+"theme_preset_thassos_sea" = "Θάλασσα της Θάσου";
+"theme_preset_minimalist_forest" = "Μινιμαλιστικό δάσος";
+"theme_preset_green_peaceful" = "Ηρεμο πράσινο";
+"theme_preset_relaxing_night" = "Χαλαρωτική νύχτα";
+"theme_preset_color_fusion" = "Σύντηξη χρωμάτων";
+"theme_preset_forest_environment" = "Περιβάλλον δάσους";
+"theme_preset_lavender_blossom" = "Λουλούδι λεβάντας";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "Επιφάνειες γυαλιού";
+"theme_preset" = "Προεπιλεγμένα θέματα";
 "theme_group_classic" = "Κλασικές παλέτες";
 "theme_group_colorful" = "Χρωματιστά θέματα";
 "theme_expand_more" = "Εμφάνιση %d ακόμη";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "Λάμψη καθρέφτη · φωτεινή άκρη";
 "theme_preset_glass_water_sub" = "Διαφανές γυαλί νερού · απαλή άκρη";
 "theme_preset_glass_clear_sub" = "Καθαρή διαφάνεια · χωρίς απόχρωση";
+"theme_preset_glass_none_sub" = "Αδιαφανείς επιφάνειες · χωρίς γυαλί";
+"theme_preset_glass_shiny_sub" = "Κορυφαίες ανταύγειες · κατοπτρισμός";
 "theme_preset_catppuccin_macchiato_sub" = "Απαλό ζεστό · χαμηλή αντίθεση";
 "theme_preset_catppuccin_mocha_sub" = "Πλούσιος καφές · ήρεμο";
 "theme_preset_nord_sub" = "Δροσερό μπλε-γκρι · σκανδιναβικό";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "Μπλε τα μεσάνυχτα · βαθύ";
 "theme_preset_candy_sub" = "Ροζ καραμέλας · γλυκό";
 "theme_preset_paper_sub" = "Μπεζ χαρτιού · ανάγνωση";
+"theme_preset_beach_blue_sub" = "Διαυγές παράκτιο μπλε · ηρεμία";
+"theme_preset_winter_snow_sub" = "Χιονισμένο δροσερό λευκό · φρεσκάδα";
+"theme_preset_thassos_sea_sub" = "Αιγαιοπελαγίτικο πράσινο · θέα θάλασσας";
+"theme_preset_minimalist_forest_sub" = "Μινιμαλιστικό πράσινο του δάσους · φυσικό";
+"theme_preset_green_peaceful_sub" = "Φρέσκο πράσινο · φιλικό για τα μάτια";
+"theme_preset_relaxing_night_sub" = "Νύχτα βαθύ μπλε · χαλάρωση";
+"theme_preset_color_fusion_sub" = "Απαλή σύντηξη · ηρεμία";
+"theme_preset_forest_environment_sub" = "Σούρουπο στο δάσος · γαλήνη";
+"theme_preset_lavender_blossom_sub" = "Λιβάδι λεβάντας · απαλό";
+"theme_preset_onemonokai_80s_sub" = "Ρετρό σκοτεινό · συγκέντρωση";
 
 "sound_settings" = "Επιλογές ήχου";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "Απαλός";
 
 "sound_mode_mechanical" = "Μηχανικός";
+"sound_mode_standard_sub" = "Ισορροπημένος, φυσικός τόνος";
+"sound_mode_crisp_sub" = "Πιο φωτεινή, πιο καθαρή ανάδραση";
+"sound_mode_soft_sub" = "Πιο απαλή πρόσπτωση, μεγαλύτερη αντήχηση";
+"sound_mode_mechanical_sub" = "Σκληρά, μηχανικά κλικ";
+"sound_preview_title" = "Προεπισκόπηση ήχων";
+"sound_preview_hint" = "Πατήστε για να ακούσετε κάθε ήχο με την τρέχουσα λειτουργία και ένταση";
+"sound_sample_tap" = "Πάτημα";
+"sound_sample_tick" = "Τικ";
+"sound_sample_pop" = "Pop";
+"sound_sample_copy" = "Αντιγραφή";
+"sound_sample_success" = "Επιτυχία";
+"sound_sample_warning" = "Προειδοποίηση";
+"sound_sample_sparkle" = "Λάμψη";
+"sound_sample_chime" = "Κουδουνισμός";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Χρώματα HDR";
+"glass_mode" = "Εφέ γυαλιού";
+"glass_mode_off" = "Χωρίς γυαλί 120Hz";
+"glass_mode_full" = "Έντονο γυαλί";
+"glass_appearance_glossy" = "Γυαλιστερό";
+"glass_appearance_shiny" = "Λαμπερό";
+"glass_appearance_clear" = "Καθαρό γυαλί";
+"glass_appearance_transparent" = "Χωρίς γυαλί";
 "hdr_color_hint" = "Επιτρέπει στη λάμψη του φόντου και στις τονισμένες περιοχές να ξεπερνούν το συνηθισμένο λευκό σε οθόνες HDR· η ένταση είναι ρυθμιζόμενη.";
 "hdr_color_unavailable" = "Αυτή η οθόνη δεν υποστηρίζει HDR";
 "hdr_color_requires_ios26" = "Η τονισμένη λάμψη HDR απαιτεί iOS 26 ή νεότερη έκδοση.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "Αλλαγή Πιστοποιητικού";
 "sign_cert_in_advanced" = "Επιλέξτε πιστοποιητικό στις σύνθετες ρυθμίσεις";
 "color_preset" = "Χρώματα";
+"theme_preset_browse" = "Προβολή όλων";
+"theme_preset_hint" = "Φόντο · κάρτες · περίγραμμα · διαφάνεια";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

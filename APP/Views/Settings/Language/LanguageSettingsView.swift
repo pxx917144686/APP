@@ -2,7 +2,7 @@ import SwiftUI
 
 struct LanguageSettingsView: View {
     @ObservedObject private var languageManager = LanguageManager.shared
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.dismiss) private var dismiss
     @State private var showRestartAlert = false
     @State private var selectedLanguage: AppLanguage = .system
@@ -12,9 +12,11 @@ struct LanguageSettingsView: View {
             Section {
                 ForEach(AppLanguage.allCases) { lang in
                     languageRow(language: lang)
+                        .listRowBackground(Color.clear)
                 }
             } header: {
                 Text("language_select".localized)
+                    .foregroundStyle(themeManager.textSecondary)
             }
         }
         .listStyle(.insetGrouped)
@@ -83,6 +85,6 @@ struct LanguageSettingsView: View {
 #Preview {
     NavigationView {
         LanguageSettingsView()
-            .environmentObject(ThemeManager.shared)
+            .environment(ThemeManager.shared)
     }
 }

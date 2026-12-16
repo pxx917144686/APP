@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SigningIdentityCard: SwiftUI.View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let certificate: SigningCertificate?
     let profile: SigningProfile?
     let certificates: [SigningCertificate]

@@ -30,7 +30,7 @@ enum SigningConfigGroup: String, CaseIterable, Identifiable {
 }
 
 struct SigningConfigCard: SwiftUI.View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     @Binding var bundleID: String
     @Binding var displayName: String
@@ -176,7 +176,7 @@ struct SigningConfigCard: SwiftUI.View {
         let expanded = !collapsedGroups.contains(item)
         return Button {
             SoundEffects.play(.bloom)
-            withAnimation(.easeInOut(duration: 0.2)) {
+            withAnimation(.easeInOut(duration: 0.13)) {
                 if expanded {
                     collapsedGroups.insert(item)
                 } else {

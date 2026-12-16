@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "חלקי";
 "tab_order_title" = "סדר סרגל הכרטיסיות";
 "tab_order_hint" = "גררו את הידיות כדי לסדר מחדש.";
+"tab_order_hint_buttons" = "השתמשו בחצים כדי לסדר מחדש.";
 "tab_order_reset" = "איפוס לברירת מחדל";
 "tab_order_search_hint" = "קבוע בצד ימין בסגנון הצף";
 "delisted_apps_short" = "הוסרו";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "לא ניתן לקבל את כתובת ההורדה. בדוק את הרשת או ה-VPN ונסה שוב.";
 
 "theme_glass_frosted" = "זכוכית חלבית";
+"theme_glass_classic" = "זכוכית קלאסית";
 "theme_glass_glossy" = "זכוכית מבריקה";
 "theme_glass_water" = "זכוכית מים";
 "theme_glass_clear" = "זכוכית שקופה";
+"theme_glass_none" = "ללא זכוכית";
+"theme_glass_shiny" = "נוצץ";
 
 "theme_preset_macchiato" = "מקיאטו";
 "theme_preset_mocha" = "מוקה";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "חצות";
 "theme_preset_candy" = "ממתק";
 "theme_preset_paper" = "נייר";
+"theme_preset_beach_blue" = "כחול חוף";
+"theme_preset_winter_snow" = "שלג חורף";
+"theme_preset_thassos_sea" = "ים תאסוס";
+"theme_preset_minimalist_forest" = "יער מינימליסטי";
+"theme_preset_green_peaceful" = "ירוק שליו";
+"theme_preset_relaxing_night" = "לילה מרגיע";
+"theme_preset_color_fusion" = "מיזוג צבעים";
+"theme_preset_forest_environment" = "סביבת יער";
+"theme_preset_lavender_blossom" = "פרח לבנדר";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "גימורי זכוכית";
+"theme_preset" = "ערכות נושא";
 "theme_group_classic" = "לוחות צבעים קלאסיים";
 "theme_group_colorful" = "ערכות נושא צבעוניות";
 "theme_expand_more" = "הצגת %d נוספים";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "ברק מראי · שפה בהירה";
 "theme_preset_glass_water_sub" = "זכוכית מים שקופה · שפה רכה";
 "theme_preset_glass_clear_sub" = "שקוף טהור · ללא גוון";
+"theme_preset_glass_none_sub" = "משטחים אחידים · ללא זכוכית";
+"theme_preset_glass_shiny_sub" = "הדגשות בולטות · ברק מראה";
 "theme_preset_catppuccin_macchiato_sub" = "חם ורך · ניגודיות נמוכה";
 "theme_preset_catppuccin_mocha_sub" = "קפה עשיר · רגוע";
 "theme_preset_nord_sub" = "כחול-אפור קריר · נורדי";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "כחול חצות · עמוק";
 "theme_preset_candy_sub" = "ורוד ממתקים · מתוק";
 "theme_preset_paper_sub" = "בז׳ נייר · קריאה";
+"theme_preset_beach_blue_sub" = "כחול חופי צלול · שקט";
+"theme_preset_winter_snow_sub" = "לבן קר מושלג · רענן";
+"theme_preset_thassos_sea_sub" = "ירוק אגאי · נוף ים";
+"theme_preset_minimalist_forest_sub" = "ירוק יערי מינימליסטי · טבעי";
+"theme_preset_green_peaceful_sub" = "ירוק רענן · נוח לעיניים";
+"theme_preset_relaxing_night_sub" = "לילה כחול עמוק · הרפיה";
+"theme_preset_color_fusion_sub" = "היתוך צבעים רך · רגוע";
+"theme_preset_forest_environment_sub" = "דמדומי יער · שלווה";
+"theme_preset_lavender_blossom_sub" = "שדה לבנדר · עדין";
+"theme_preset_onemonokai_80s_sub" = "כהה רטרו · מיקוד";
 
 "sound_settings" = "אפשרויות צליל";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "רך";
 
 "sound_mode_mechanical" = "מכני";
+"sound_mode_standard_sub" = "צליל מאוזן וטבעי";
+"sound_mode_crisp_sub" = "משוב בהיר וחד יותר";
+"sound_mode_soft_sub" = "פגיעה רכה יותר, הד ממושך יותר";
+"sound_mode_mechanical_sub" = "קליקים קשים ומכניים";
+"sound_preview_title" = "תצוגה מקדימה של צלילים";
+"sound_preview_hint" = "הקישו כדי לשמוע כל צליל עם המצב ועוצמת השמע הנוכחיים";
+"sound_sample_tap" = "הקשה";
+"sound_sample_tick" = "טיק";
+"sound_sample_pop" = "פופ";
+"sound_sample_copy" = "העתקה";
+"sound_sample_success" = "הצלחה";
+"sound_sample_warning" = "אזהרה";
+"sound_sample_sparkle" = "ניצוץ";
+"sound_sample_chime" = "פעמון";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "צבע HDR";
+"glass_mode" = "אפקט זכוכית";
+"glass_mode_off" = "ללא זכוכית 120Hz";
+"glass_mode_full" = "זכוכית מודגשת";
+"glass_appearance_glossy" = "מבריק";
+"glass_appearance_shiny" = "נוצץ";
+"glass_appearance_clear" = "זכוכית שקופה";
+"glass_appearance_transparent" = "ללא זכוכית";
 "hdr_color_hint" = "מאפשר להילת הרקע ולהבהובים לעבור את הלבן הרגיל במסכי HDR; העוצמה ניתנת לכוונון.";
 "hdr_color_unavailable" = "המסך הזה אינו תומך ב-HDR";
 "hdr_color_requires_ios26" = "הבהוב HDR דורש iOS 26 ומעלה.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "החלפת תעודה";
 "sign_cert_in_advanced" = "בחר אישור בהגדרות מתקדמות";
 "color_preset" = "הגדרות צבע";
+"theme_preset_browse" = "הצג הכול";
+"theme_preset_hint" = "רקע · כרטיסים · גבולות · שקיפות";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

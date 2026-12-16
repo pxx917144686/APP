@@ -21,7 +21,7 @@ final class IconChangeNoticePresenter: ObservableObject {
 
     func show(iconName: String?, message: String, duration: TimeInterval = 2.4) {
         dismissTask?.cancel()
-        withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
+        withAnimation(.spring(response: 0.21, dampingFraction: 0.88)) {
             notice = IconChangeNotice(iconName: iconName, message: message)
         }
         dismissTask = Task { @MainActor [weak self] in
@@ -34,14 +34,14 @@ final class IconChangeNoticePresenter: ObservableObject {
     func dismiss() {
         dismissTask?.cancel()
         dismissTask = nil
-        withAnimation(.easeOut(duration: 0.22)) {
+        withAnimation(.easeOut(duration: 0.14)) {
             notice = nil
         }
     }
 }
 
 struct IconChangeNoticeCard: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     let notice: IconChangeNotice
 

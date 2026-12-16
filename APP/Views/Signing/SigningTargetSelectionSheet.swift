@@ -7,7 +7,7 @@ struct SigningTargetSelectionSheet: View {
     let mainProfile: SigningProfile?
 
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
 
     private struct TargetGroup: Identifiable {
         let kind: SigningTarget.Kind
@@ -40,6 +40,7 @@ struct SigningTargetSelectionSheet: View {
                         Spacer()
                     }
                     .padding(.vertical, 2)
+                    .listRowBackground(Color.clear)
 
                     HStack(spacing: 10) {
                         Button {
@@ -60,6 +61,7 @@ struct SigningTargetSelectionSheet: View {
                         .buttonStyle(.plain)
                         .foregroundStyle(themeManager.textSecondary)
                     }
+                    .listRowBackground(Color.clear)
                 }
 
                 if targets.isEmpty {
@@ -67,11 +69,13 @@ struct SigningTargetSelectionSheet: View {
                         .font(.app(size: 12))
                         .foregroundStyle(themeManager.textSecondary)
                         .padding(.vertical, 8)
+                        .listRowBackground(Color.clear)
                 } else {
                     ForEach(groupedTargets) { group in
                         Section {
                             ForEach(group.targets) { target in
                                 targetRow(target)
+                                    .listRowBackground(Color.clear)
                             }
                         } header: {
                             HStack(spacing: 5) {
@@ -90,14 +94,17 @@ struct SigningTargetSelectionSheet: View {
                         .font(.app(size: 10))
                         .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.clear)
                     Text("sign_target_profile_note".localized)
                         .font(.app(size: 9))
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.clear)
                     Text("sign_target_appgroup_note".localized)
                         .font(.app(size: 9))
                         .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.clear)
                 }
             }
             .listStyle(.insetGrouped)

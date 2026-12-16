@@ -6,7 +6,7 @@ import Foundation
 struct AddAccountView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var vm: AppStore
-    @ObservedObject private var themeManager = ThemeManager.shared
+    private let themeManager = ThemeManager.shared
 
     @State private var email: String = ""
     @State private var password: String = ""
@@ -27,7 +27,7 @@ struct AddAccountView: View {
         NavigationView {
             ZStack {
                 LiquidGlassBackdrop()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
 
                 VStack(spacing: 0) {
                     Color.clear.frame(height: 8)
@@ -303,7 +303,7 @@ struct AddAccountView: View {
 
     private func handleTwoFactorAuthRequired() {       errorMessage = ""
         if !showTwoFactorField {
-            withAnimation(.easeInOut(duration: 0.3)) {
+            withAnimation(.easeInOut(duration: 0.19)) {
                 showTwoFactorField = true
                 infoMessage = "two_factor_code_intro".localized
             }

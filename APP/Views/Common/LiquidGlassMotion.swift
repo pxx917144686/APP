@@ -46,7 +46,7 @@ final class SweepCenter: ObservableObject {
         Task { @MainActor in
             self.active = request
             self.phase = .gather
-            try? await Task.sleep(nanoseconds: 120_000_000)
+            try? await Task.sleep(nanoseconds: 60_000_000)
             await work()
             self.phase = .sweep
         }
@@ -71,11 +71,11 @@ struct LiquidGlassSweepHost: ViewModifier {
     @State private var progress: CGFloat = 0
     @State private var bandVisible = false
     @State private var sweepBlur: CGFloat = 0
-    private let gatherDuration: Double = 0.62
+    private let gatherDuration: Double = 0.3
     private let gatherShare: CGFloat = 0.32
-    private let snapDuration: Double = 0.44
-    private let releaseDuration: Double = 0.22
-    private let bandDuration: Double = 2.7
+    private let snapDuration: Double = 0.22
+    private let releaseDuration: Double = 0.14
+    private let bandDuration: Double = 1.5
     func body(content: Content) -> some View {
         GeometryReader { proxy in
             let leanVector = leanVector(in: proxy.size)
@@ -238,7 +238,7 @@ final class ToastCenter: ObservableObject {
         static let lifetime: Double = 4.2
     }
     private var arriveSpring: Animation {
-        .spring(response: 0.55, dampingFraction: 0.6)
+        .spring(response: 0.26, dampingFraction: 0.66)
     }
     func show(
         _ title: String,
@@ -286,7 +286,7 @@ final class ToastCenter: ObservableObject {
     func dismiss(_ id: UUID) {
         timers[id]?.cancel()
         timers[id] = nil
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+        withAnimation(.spring(response: 0.22, dampingFraction: 0.8)) {
             items.removeAll { $0.id == id }
         }
         if items.isEmpty { expanded = false }
@@ -294,7 +294,7 @@ final class ToastCenter: ObservableObject {
     func clear() {
         timers.values.forEach { $0.cancel() }
         timers.removeAll()
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+        withAnimation(.spring(response: 0.22, dampingFraction: 0.8)) {
             items.removeAll()
         }
         expanded = false
@@ -332,7 +332,7 @@ struct LiquidGlassToasterHost: ViewModifier {
             if center.expanded {
                 HStack(spacing: 8) {
                     LiquidGlassButton(title: "收起", systemImage: "chevron.up") {
-                        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
                             center.expanded = false
                         }
                     }
@@ -350,7 +350,7 @@ struct LiquidGlassToasterHost: ViewModifier {
                     .opacity(index == visible.count - 1 || center.expanded ? 1 : 0.55)
                     .onTapGesture {
                         guard !center.expanded, index == visible.count - 1, visible.count > 1 else { return }
-                        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
                             center.expanded = true
                         }
                     }
@@ -368,11 +368,11 @@ struct LiquidGlassToasterHost: ViewModifier {
             pageLean = 1
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + leanIn * 0.7) {
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.6)) {
+            withAnimation(.spring(response: 0.26, dampingFraction: 0.6)) {
                 pageLean = 0
             }
             rippleOpacity = 0.5
-            withAnimation(.easeOut(duration: 0.55)) {
+            withAnimation(.easeOut(duration: 0.26)) {
                 ripple = 1
                 rippleOpacity = 0
             }
@@ -499,7 +499,7 @@ struct LiquidGlassAccordion<Item: Identifiable>: View {
                 Color.clear
             }
         }
-        .animation(.spring(response: 0.5, dampingFraction: 0.66), value: openIDs)
+        .animation(.spring(response: 0.24, dampingFraction: 0.7), value: openIDs)
     }
     private func toggle(_ item: Item) {
         if isOpen(item) {
@@ -519,7 +519,7 @@ struct PartBlurClear: ViewModifier {
         content
             .blur(radius: blurred ? 6 : 0)
             .onAppear {
-                withAnimation(.easeOut(duration: 0.4)) {
+                withAnimation(.easeOut(duration: 0.25)) {
                     blurred = false
                 }
             }

@@ -21,7 +21,7 @@ private enum SettingsSection: Int, CaseIterable, Identifiable {
 
 struct SettingsView: View {
     @State private var currentIcon = AppIconManager.shared.currentAlternateIconName
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @EnvironmentObject private var appStore: AppStore
     @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
     @ObservedObject private var tabOrder = TabOrderStore.shared
@@ -57,18 +57,20 @@ struct SettingsView: View {
         NavigationStack {
             ZStack {
                 LiquidGlassBackdrop()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
                     .ignoresSafeArea()
 
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(SettingsSection.allCases) { section in
+                        ForEach(Array(SettingsSection.allCases.enumerated()), id: \.element) { index, section in
                             sectionContent(section)
                                 .padding(.top, section.topSpacing)
+                                .revealOnAppear(delay: Double(min(index, 6)) * 0.02, offset: 10)
                         }
 
                         versionFooter
                             .padding(.top, 22)
+                            .revealOnAppear(delay: 0.12, offset: 10)
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 10)
@@ -105,16 +107,16 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showDeviceIdentitySheet) {
                 DeviceIdentityView()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
             .sheet(isPresented: $showAccountSheet) {
                 AccountSheetView()
                     .environmentObject(appStore)
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
             .sheet(isPresented: $showUpdateSheet) {
                 UpdateSheet(checker: updateChecker)
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
             .sheet(isPresented: $showSystemFontPicker) {
                 SystemFontPicker(
@@ -134,7 +136,7 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showPresetSheet) {
                 ThemePresetSheet()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
 
         }
@@ -546,7 +548,7 @@ extension SettingsView {
                         .font(.app(size: 11))
                         .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .animation(.easeInOut(duration: 0.2), value: soundModeRaw)
+                        .animation(.easeInOut(duration: 0.13), value: soundModeRaw)
 
                     LazyVGrid(
                         columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4),
@@ -554,13 +556,13 @@ extension SettingsView {
                     ) {
                         ForEach(SoundSample.allCases) { sample in
                             SoundPreviewButton(sample: sample)
-                                .environmentObject(themeManager)
+                                .environment(themeManager)
                         }
                     }
                 }
                 .disabled(!soundEffects)
                 .opacity(soundEffects ? 1 : 0.45)
-                .animation(.easeInOut(duration: 0.2), value: soundEffects)
+                .animation(.easeInOut(duration: 0.13), value: soundEffects)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 13)
@@ -574,7 +576,7 @@ extension SettingsView {
             SoundEffects.setMode(mode)
             SoundEffects.play(.tap)
             InteractionTiming.perform {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.76)) {
+                withAnimation(.spring(response: 0.25, dampingFraction: 0.76)) {
                     soundModeRaw = mode.rawValue
                 }
             }
@@ -617,7 +619,7 @@ extension SettingsView {
                     .strokeBorder(themeManager.hairline(0.08), lineWidth: 0.6)
             }
             .scaleEffect(isSelected ? 1 : 0.97)
-            .animation(.spring(response: 0.32, dampingFraction: 0.74), value: isSelected)
+            .animation(.spring(response: 0.2, dampingFraction: 0.74), value: isSelected)
             .contentShape(Capsule())
         }
         .buttonStyle(SettingsRowPressStyle(cornerRadius: 16))
@@ -713,7 +715,7 @@ extension SettingsView {
                 .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .top)))
             }
         }
-        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: islandSettings.isEnabled)
+        .animation(.spring(response: 0.24, dampingFraction: 0.86), value: islandSettings.isEnabled)
     }
 
     private func islandToggleRow(icon: String, title: String, isOn: Binding<Bool>) -> some View {
@@ -865,6 +867,7 @@ extension SettingsView {
     }
 
     private var glassModeSection: some View {
+        @Bindable var tm = themeManager
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 SettingsSoftBadge(systemName: "sparkles", tint: themeManager.accentForeground)
@@ -879,10 +882,11 @@ extension SettingsView {
                     .font(.app(size: 13, weight: .semibold))
                     .foregroundStyle(themeManager.textSecondary)
                     .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: Int((themeManager.glassIntensity * 100).rounded()))
             }
 
-            Slider(value: $themeManager.glassIntensity, in: 0...1, step: 0.01)
-                .tint(themeManager.accentColor)
+            ThrottledSlider(value: $tm.glassIntensity, range: 0...1, step: 0.01, tint: themeManager.accentColor)
                 .onChange(of: themeManager.glassIntensity) { _, _ in
                     themeManager.syncGlassStyleToIntensity()
                 }
@@ -907,7 +911,9 @@ extension SettingsView {
             guard !selected else { return }
             SoundEffects.play(.tap)
             InteractionTiming.perform {
-                themeManager.applyGlassAppearance(appearance)
+                withAnimation(.spring(response: 0.24, dampingFraction: 0.82)) {
+                    themeManager.applyGlassAppearance(appearance)
+                }
             }
         } label: {
             HStack(spacing: 3) {
@@ -954,7 +960,7 @@ extension SettingsView {
                 x: 0,
                 y: selected ? 3 : 0
             )
-            .animation(.easeInOut(duration: 0.18), value: selected)
+            .animation(.easeInOut(duration: 0.11), value: selected)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleButtonStyle(scale: 0.94))
@@ -969,6 +975,7 @@ extension SettingsView {
 
     private var hdrColorRow: some View {
         let usable = HDRSupport.isAvailable
+        @Bindable var tm = themeManager
 
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
@@ -980,7 +987,7 @@ extension SettingsView {
 
                 Spacer()
 
-                Toggle("", isOn: $themeManager.hdrColorEnabled)
+                Toggle("", isOn: $tm.hdrColorEnabled)
                     .labelsHidden()
                     .toggleStyle(SoundingToggleStyle())
                     .disabled(!usable)
@@ -1000,8 +1007,7 @@ extension SettingsView {
                         .font(.app(size: 11))
                         .foregroundColor(themeManager.textTertiary)
 
-                    Slider(value: $themeManager.hdrStrength, in: 0...1.6, step: 0.1)
-                        .tint(themeManager.accentColor)
+                    ThrottledSlider(value: $tm.hdrStrength, range: 0...1.6, step: 0.1, tint: themeManager.accentColor)
 
                     Text(String(format: "%.1f×", 1 + strength))
                         .font(.app(size: 11, weight: .medium))
@@ -1025,7 +1031,7 @@ extension SettingsView {
                     guard !isSelected else { return }
                     SoundEffects.play(.sparkle)
                     InteractionTiming.perform {
-                        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
                             themeManager.selectedTheme = theme
                         }
                     }
@@ -1108,7 +1114,9 @@ extension SettingsView {
         .padding(.vertical, 13)
     }
 
+    @ViewBuilder
     private var cornerCustomControls: some View {
+        @Bindable var tm = themeManager
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: cornerPreviewRadius, style: .continuous)
                 .fill(themeManager.accentColor.opacity(0.16))
@@ -1117,14 +1125,14 @@ extension SettingsView {
                         .strokeBorder(themeManager.accentColor.opacity(0.5), lineWidth: 1)
                 }
                 .frame(width: 26, height: 26)
-                .animation(.easeOut(duration: 0.15), value: themeManager.cornerScale)
+                .animation(.easeOut(duration: 0.09), value: themeManager.cornerScale)
 
-            Slider(
-                value: $themeManager.cornerScale,
-                in: AppCorner.minScale...AppCorner.maxScale,
-                step: 0.05
+            ThrottledSlider(
+                value: $tm.cornerScale,
+                range: AppCorner.minScale...AppCorner.maxScale,
+                step: 0.05,
+                tint: themeManager.accentColor
             )
-            .tint(themeManager.accentColor)
 
             Image(systemName: "app")
                 .font(.system(size: 13, weight: .semibold))
@@ -1156,7 +1164,7 @@ extension SettingsView {
 
                 if hasAnyCustomColor {
                     Button {
-                        withAnimation(.easeInOut(duration: 0.2)) {
+                        withAnimation(.easeInOut(duration: 0.13)) {
                             themeManager.resetAllColors()
                         }
                         SoundEffects.play(.tick)
@@ -1210,7 +1218,7 @@ extension SettingsView {
             Spacer(minLength: 8)
 
             Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
+                withAnimation(.easeInOut(duration: 0.13)) {
                     themeManager.resetColor(slot)
                 }
                 SoundEffects.play(.tick)
@@ -1275,7 +1283,7 @@ extension SettingsView {
                 Spacer()
 
                 Button(action: {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                    withAnimation(.spring(response: 0.19, dampingFraction: 0.7)) {
                         tabBarStyleManager.resetFloatingConfig()
                     }
                     SoundEffects.play(.tap)
@@ -1548,7 +1556,7 @@ struct SettingsSoftBadge: View {
 }
 
 private struct SoundPreviewButton: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let sample: SoundSample
     @State private var pulse = false
 
@@ -1590,6 +1598,7 @@ private struct SoundPreviewButton: View {
 }
 
 struct SettingsRowPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var cornerRadius: CGFloat = 16
     var highlight: Color = Color.primary.opacity(0.05)
     var sound: UISound? = nil
@@ -1603,14 +1612,159 @@ struct SettingsRowPressStyle: ButtonStyle {
                     .padding(.horizontal, scales ? 0 : 4)
                     .padding(.vertical, scales ? 0 : 2)
             }
-            .scaleEffect(scales && configuration.isPressed ? 0.97 : 1)
-            .animation(.spring(response: 0.24, dampingFraction: 0.72), value: configuration.isPressed)
+            .scaleEffect(scales && configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.94 : 1)
+            .animation(
+                reduceMotion ? nil : .spring(response: 0.12, dampingFraction: 0.72),
+                value: configuration.isPressed
+            )
             .onChange(of: configuration.isPressed) { _, pressed in
                 guard pressed else { return }
+                Haptics.light()
                 if let sound {
                     SoundEffects.play(sound)
                 }
             }
+    }
+}
+
+extension SettingsView {
+    private var availableTabStyles: [TabBarStyle] {
+        if #available(iOS 18.0, *) {
+            return TabBarStyle.allCases
+        }
+        return TabBarStyle.allCases.filter { $0 != .floatingCard }
+    }
+
+    @ViewBuilder
+    private var tabBarRowContent: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(availableTabStyles.enumerated()), id: \.element.id) { index, style in
+                tabBarStyleItem(style: style)
+                if index < availableTabStyles.count - 1 {
+                    Divider().overlay(themeManager.borderSecondary)
+                        .padding(.leading, 16)
+                }
+            }
+        }
+        .padding(.horizontal, 0)
+        .padding(.vertical, 0)
+    }
+
+    private func tabBarStyleItem(style: TabBarStyle) -> some View {
+        Button(action: {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                tabBarStyleManager.currentStyle = style
+            }
+            let impactFeedback = UIImpactFeedbackGenerator(style: .light)
+            impactFeedback.impactOccurred()
+        }) {
+            HStack(alignment: .center, spacing: 16) {
+                tabBarStylePreview(style: style)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(style.name)
+                        .font(.app(size: 17, weight: .semibold))
+                        .foregroundColor(themeManager.textPrimary)
+                        .lineLimit(1)
+
+                    Text(styleDescription(for: style))
+                        .font(.app(size: 13))
+                        .foregroundColor(themeManager.textSecondary)
+                        .lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Image(systemName: "checkmark")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundColor(themeManager.accentForeground)
+                    .opacity(tabBarStyleManager.currentStyle == style ? 1 : 0)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PlainButtonStyle(), sound: .tick)
+    }
+
+    private func styleDescription(for style: TabBarStyle) -> String {
+        switch style {
+        case .systemDefault:
+            return "tab_style_default_desc".localized
+        case .floatingCard:
+            return "tab_style_floating_desc".localized
+        }
+    }
+
+    private enum TabBarPreviewMetrics {
+        static let width: CGFloat = 180
+    }
+
+    @ViewBuilder
+    private func tabBarStylePreview(style: TabBarStyle) -> some View {
+        switch style {
+        case .systemDefault:
+            HStack(spacing: 0) {
+                ForEach(tabOrder.order, id: \.self) { tab in
+                    tabBarPreviewItem(tab: tab, iconSize: 15, titleSize: 8, spacing: 3)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.vertical, 8)
+            .frame(width: TabBarPreviewMetrics.width)
+            .background(
+                themeManager.surfaceSecondary,
+                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.5)
+            )
+
+        case .floatingCard:
+            HStack(spacing: 7) {
+                HStack(spacing: 0) {
+                    ForEach(tabOrder.order.filter { $0 != .search }, id: \.self) { tab in
+                        tabBarPreviewItem(tab: tab, iconSize: 13, titleSize: 7, spacing: 2)
+                            .frame(width: 26)
+                    }
+                }
+                .padding(.horizontal, 7)
+                .padding(.vertical, 7)
+                .background(themeManager.surfaceSecondary, in: Capsule())
+                .overlay(
+                    Capsule()
+                        .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.5)
+                )
+
+                Circle()
+                    .fill(themeManager.surfaceSecondary)
+                    .frame(width: 34, height: 34)
+                    .overlay(
+                        Circle()
+                            .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.5)
+                    )
+                    .overlay(
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(themeManager.textSecondary)
+                    )
+            }
+            .padding(.horizontal, 12)
+            .frame(width: TabBarPreviewMetrics.width)
+        }
+    }
+
+    private func tabBarPreviewItem(tab: TabEnum, iconSize: CGFloat, titleSize: CGFloat, spacing: CGFloat) -> some View {
+        VStack(spacing: spacing) {
+            Image(systemName: tab.icon)
+                .font(.system(size: iconSize, weight: .medium))
+            Text(tab.title)
+                .font(.app(size: titleSize, weight: .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        }
+        .foregroundStyle(tab == .settings ? themeManager.accentForeground : themeManager.textSecondary)
     }
 }
 
@@ -1640,15 +1794,23 @@ extension SettingsView {
             }
         case .tabBar:
             settingsSection("section_tabbar") {
-                card {
-                    floatingTabBarSettingsContent
+                VStack(spacing: 10) {
+                    card {
+                        tabBarRowContent
+                    }
+
+                    if tabBarStyleManager.currentStyle == .floatingCard {
+                        card {
+                            floatingTabBarSettingsContent
+                        }
+                    }
                 }
             }
         case .tabOrder:
             settingsSection("tab_order_title") {
                 card {
                     TabOrderInlineView()
-                        .environmentObject(themeManager)
+                        .environment(themeManager)
                 }
             }
         case .sound:
@@ -1815,7 +1977,7 @@ extension View {
 }
 
 struct ThemePresetSheet: View {
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @Environment(\.dismiss) private var dismiss
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
@@ -1876,7 +2038,7 @@ struct ThemePresetSheet: View {
         return Button {
             SoundEffects.play(.tap)
             InteractionTiming.perform {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
                     themeManager.applyPreset(preset)
                 }
             }
@@ -1939,5 +2101,74 @@ struct ThemePresetSheet: View {
                 .strokeBorder(Color(hex: backdrop.border).opacity(0.65), lineWidth: 0.6)
         )
         .allowsHitTesting(false)
+    }
+}
+
+/// 拖动期间只在本地草稿状态更新、按固定间隔节流写回全局 store 的滑杆。
+/// 全局 store（ThemeManager 等）被上百个视图观察，逐 tick 写入会让整个 App 反复重渲染。
+private struct ThrottledSlider<Value: BinaryFloatingPoint>: View {
+    @Binding var value: Value
+    let range: ClosedRange<Value>
+    let step: Value
+    var commitInterval: TimeInterval = 0.09
+    var tint: Color = .accentColor
+
+    @State private var draft: Value?
+    @State private var isScrubbing = false
+    @State private var throttle = SliderCommitThrottle()
+
+    var body: some View {
+        Slider(
+            value: Binding(
+                get: { Double(draft ?? value) },
+                set: { newValue in
+                    let local = Value(newValue)
+                    draft = local
+                    guard isScrubbing else { return }
+                    throttle.schedule(commit: { value = local }, interval: commitInterval)
+                }
+            ),
+            in: Double(range.lowerBound)...Double(range.upperBound),
+            step: Double(step),
+            onEditingChanged: { editing in
+                if editing {
+                    isScrubbing = true
+                } else {
+                    throttle.cancelPending()
+                    if let draft {
+                        value = draft // 松手立即落最终值，保证样式与显示一致
+                    }
+                    isScrubbing = false
+                    self.draft = nil
+                }
+            }
+        )
+        .tint(tint)
+    }
+}
+
+private final class SliderCommitThrottle {
+    var lastCommitAt: TimeInterval = 0
+    var pending: DispatchWorkItem?
+
+    func cancelPending() {
+        pending?.cancel()
+        pending = nil
+    }
+
+    func schedule(commit: @escaping () -> Void, interval: TimeInterval) {
+        let now = Date().timeIntervalSinceReferenceDate
+        let elapsed = now - lastCommitAt
+        if elapsed >= interval {
+            cancelPending()
+            commit()
+        } else if pending == nil {
+            let item = DispatchWorkItem {
+                self.lastCommitAt = Date().timeIntervalSinceReferenceDate
+                commit()
+            }
+            pending = item
+            DispatchQueue.main.asyncAfter(deadline: .now() + (interval - elapsed), execute: item)
+        }
     }
 }

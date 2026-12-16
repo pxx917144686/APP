@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "một phần";
 "tab_order_title" = "Thứ tự thanh tab";
 "tab_order_hint" = "Kéo tay cầm để sắp xếp lại thứ tự.";
+"tab_order_hint_buttons" = "Dùng mũi tên để sắp xếp lại thứ tự.";
 "tab_order_reset" = "Đặt lại về mặc định";
 "tab_order_search_hint" = "Cố định ở bên phải trong kiểu nổi";
 "delisted_apps_short" = "Đã gỡ";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "Không lấy được URL tải xuống. Kiểm tra mạng hoặc VPN rồi thử lại.";
 
 "theme_glass_frosted" = "Kính mờ";
+"theme_glass_classic" = "Kính cổ điển";
 "theme_glass_glossy" = "Kính bóng";
 "theme_glass_water" = "Kính nước";
 "theme_glass_clear" = "Kính trong suốt";
+"theme_glass_none" = "Không kính";
+"theme_glass_shiny" = "Lấp lánh";
 
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "Nửa đêm";
 "theme_preset_candy" = "Kẹo ngọt";
 "theme_preset_paper" = "Giấy";
+"theme_preset_beach_blue" = "Xanh bãi biển";
+"theme_preset_winter_snow" = "Tuyết mùa đông";
+"theme_preset_thassos_sea" = "Biển Thassos";
+"theme_preset_minimalist_forest" = "Rừng tối giản";
+"theme_preset_green_peaceful" = "Xanh dịu mát";
+"theme_preset_relaxing_night" = "Đêm thư giãn";
+"theme_preset_color_fusion" = "Pha trộn màu";
+"theme_preset_forest_environment" = "Môi trường rừng";
+"theme_preset_lavender_blossom" = "Hoa oải hương";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "Hiệu ứng kính";
+"theme_preset" = "Chủ đề dựng sẵn";
 "theme_group_classic" = "Bảng màu cổ điển";
 "theme_group_colorful" = "Chủ đề nhiều màu";
 "theme_expand_more" = "Hiện thêm %d";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "Bóng gương · viền sáng";
 "theme_preset_glass_water_sub" = "Kính nước trong · viền dịu";
 "theme_preset_glass_clear_sub" = "Trong suốt tinh khiết · không pha màu";
+"theme_preset_glass_none_sub" = "Bề mặt đặc · không kính";
+"theme_preset_glass_shiny_sub" = "Điểm sáng rực nhất · bóng gương";
 "theme_preset_catppuccin_macchiato_sub" = "Ấm áp dịu dàng · tương phản thấp";
 "theme_preset_catppuccin_mocha_sub" = "Cà phê đậm · điềm tĩnh";
 "theme_preset_nord_sub" = "Xanh xám lạnh · Bắc Âu";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "Xanh nửa đêm · thăm thẳm";
 "theme_preset_candy_sub" = "Hồng kẹo · ngọt ngào";
 "theme_preset_paper_sub" = "Vàng nhạt giấy · để đọc";
+"theme_preset_beach_blue_sub" = "Xanh bờ biển trong · bình yên";
+"theme_preset_winter_snow_sub" = "Trắng tuyết mát lạnh · tươi mát";
+"theme_preset_thassos_sea_sub" = "Xanh Aegean · cảnh biển";
+"theme_preset_minimalist_forest_sub" = "Xanh rừng tối giản · tự nhiên";
+"theme_preset_green_peaceful_sub" = "Xanh tươi · dịu mắt";
+"theme_preset_relaxing_night_sub" = "Đêm xanh thẳm · thư giãn";
+"theme_preset_color_fusion_sub" = "Chuyển màu dịu · bình yên";
+"theme_preset_forest_environment_sub" = "Hoàng hôn rừng · thanh bình";
+"theme_preset_lavender_blossom_sub" = "Cánh đồng oải hương · dịu dàng";
+"theme_preset_onemonokai_80s_sub" = "Tối chất retro · tập trung";
 
 "sound_settings" = "Tùy chọn âm thanh";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "Nhẹ nhàng";
 
 "sound_mode_mechanical" = "Cơ học";
+"sound_mode_standard_sub" = "Âm cân bằng, tự nhiên";
+"sound_mode_crisp_sub" = "Phản hồi sáng và sắc hơn";
+"sound_mode_soft_sub" = "Đập nhẹ hơn, vang dài hơn";
+"sound_mode_mechanical_sub" = "Tiếng bấm cứng, cơ khí";
+"sound_preview_title" = "Xem trước âm thanh";
+"sound_preview_hint" = "Chạm để nghe từng âm với chế độ và âm lượng hiện tại";
+"sound_sample_tap" = "Chạm";
+"sound_sample_tick" = "Tích";
+"sound_sample_pop" = "Pop";
+"sound_sample_copy" = "Sao chép";
+"sound_sample_success" = "Thành công";
+"sound_sample_warning" = "Cảnh báo";
+"sound_sample_sparkle" = "Lấp lánh";
+"sound_sample_chime" = "Chuông";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Màu HDR";
+"glass_mode" = "Hiệu ứng kính";
+"glass_mode_off" = "Không kính 120Hz";
+"glass_mode_full" = "Kính đậm";
+"glass_appearance_glossy" = "Bóng kính";
+"glass_appearance_shiny" = "Lấp lánh";
+"glass_appearance_clear" = "Kính trong";
+"glass_appearance_transparent" = "Không kính";
 "hdr_color_hint" = "Cho phép ánh nền và điểm nhấn sáng vượt quá mức trắng thông thường trên màn hình HDR; cường độ có thể điều chỉnh.";
 "hdr_color_unavailable" = "Màn hình này không hỗ trợ HDR";
 "hdr_color_requires_ios26" = "Điểm nhấn HDR yêu cầu iOS 26 trở lên.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "Đổi chứng chỉ";
 "sign_cert_in_advanced" = "Chọn chứng chỉ trong Cài đặt nâng cao";
 "color_preset" = "Cài đặt màu";
+"theme_preset_browse" = "Xem tất cả";
+"theme_preset_hint" = "Nền · thẻ · viền · độ trong suốt";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

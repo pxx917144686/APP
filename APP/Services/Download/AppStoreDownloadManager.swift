@@ -1645,7 +1645,7 @@ extension AppStoreDownloadManager {
         }
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             let responseError = NSError(domain: "DownloadManager", code: http.statusCode,
-                userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (HTTP \(http.statusCode))"])
+                userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_detail".localized("HTTP \(http.statusCode)")])
             locked { foregroundTransfer(downloadId).responseError = responseError }
             completionHandler(.cancel)
             dataTask.cancel()
@@ -1669,7 +1669,7 @@ extension AppStoreDownloadManager {
                     try fileHandle.write(contentsOf: data)
                     foregroundTransfer(downloadId).written = (sessions[downloadId]?.foreground?.written ?? 0) + Int64(data.count)
                 } catch {
-                    writeFailure = NSError(domain: "DownloadManager", code: -4, userInfo: [NSLocalizedDescriptionKey: "dl_err_file_system".localized])
+                    writeFailure = NSError(domain: "DownloadManager", code: -4, userInfo: [NSLocalizedDescriptionKey: "dl_err_write_failed".localized(error.localizedDescription)])
                 }
             }
 
@@ -1793,7 +1793,7 @@ extension AppStoreDownloadManager {
                             autoRetryBackgroundDownload(downloadId: downloadId)
                             return
                         }
-                        safeComplete(downloadId: downloadId, result: .failure(.networkError(NSError(domain: "DownloadManager", code: nsError.code, userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (NSURLError \(nsError.code), \(responseDetail(downloadTask)))"]))))
+                        safeComplete(downloadId: downloadId, result: .failure(.networkError(NSError(domain: "DownloadManager", code: nsError.code, userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_detail".localized("NSURLError \(nsError.code), \(responseDetail(downloadTask))")]))))
                     }
                 } else if nsError.domain == "NSCocoaErrorDomain" {
                     safeComplete(downloadId: downloadId, result: .failure(.fileSystemError("dl_err_file_operation".localized)))
@@ -1891,7 +1891,7 @@ extension AppStoreDownloadManager {
                 case NSURLErrorCancelled:
                     safeComplete(downloadId: downloadId, result: .failure(.unknownError("download_cancelled".localized)))
                 default:
-                    safeComplete(downloadId: downloadId, result: .failure(.networkError(NSError(domain: "DownloadManager", code: nsError.code, userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (NSURLError \(nsError.code))"]))))
+                    safeComplete(downloadId: downloadId, result: .failure(.networkError(NSError(domain: "DownloadManager", code: nsError.code, userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_detail".localized("NSURLError \(nsError.code)")]))))
                 }
                 return
             } else {

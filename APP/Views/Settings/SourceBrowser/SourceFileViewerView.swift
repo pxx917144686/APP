@@ -5,7 +5,7 @@ struct SourceFileViewerView: View {
     let ref: String
 
     private let service = SourceBrowserService.shared
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
     @State private var phase: SourceLoadPhase<SourceFile> = .loading
     @State private var copied = false
@@ -58,7 +58,7 @@ struct SourceFileViewerView: View {
         }
         .background {
             LiquidGlassBackdrop()
-                .environmentObject(themeManager)
+                .environment(themeManager)
         }
         .navigationTitle(fileName)
         .navigationBarTitleDisplayMode(.inline)
@@ -69,6 +69,7 @@ struct SourceFileViewerView: View {
                         copyAll(file)
                     } label: {
                         Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                            .symbolSwapTransition()
                             .font(.system(size: 15, weight: .semibold))
                     }
                     .accessibilityLabel("source_browser_copy".localized)

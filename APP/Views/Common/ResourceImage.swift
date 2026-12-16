@@ -9,7 +9,7 @@ struct ResourceImage: View {
     var showsBorder: Bool = false
     var placeholderColor: Color?
 
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     private var request: ImageRequest? {
         guard let url, !url.absoluteString.isEmpty else { return nil }
@@ -36,7 +36,7 @@ struct ResourceImage: View {
                 }
             }
             .shimmering(active: state.image == nil && state.error == nil)
-            .animation(.easeInOut(duration: 0.22), value: state.image != nil)
+            .animation(.easeInOut(duration: 0.14), value: state.image != nil)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius))

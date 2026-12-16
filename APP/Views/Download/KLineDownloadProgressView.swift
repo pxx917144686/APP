@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct KLineDownloadProgressView: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let metrics: DownloadMetrics
     let status: DownloadStatus
     let error: String?
@@ -117,7 +117,7 @@ private struct HeartbeatTracePanel: View {
     let color: Color
     let isLive: Bool
 
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.isFastScrolling) private var isFastScrolling
 
     private let maxPoints = 900

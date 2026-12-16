@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DeviceIdentityView: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.dismiss) private var dismiss
 
     @State private var serialInput = ""

@@ -4,7 +4,7 @@ import UIKit
 
 struct UpdateSheet: View {
     var checker: UpdateChecker
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.dismiss) private var dismiss
     @StateObject private var downloader = UpdateDownloader()
     @State private var shareItem: ShareFile?
@@ -40,7 +40,7 @@ struct UpdateSheet: View {
             }
             .background {
                 LiquidGlassBackdrop()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
             .navigationTitle("update_title".localized)
             .navigationBarTitleDisplayMode(.inline)

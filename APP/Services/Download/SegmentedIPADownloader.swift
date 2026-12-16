@@ -303,7 +303,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             return
         }
         if setupFailed {
-            onFinish(.failure(.fileSystemError("dl_err_file_system".localized)))
+            onFinish(.failure(.fileSystemError("dl_err_file_operation".localized)))
             return
         }
 
@@ -625,7 +625,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
                     failure = NSError(
                         domain: "DownloadManager",
                         code: -6,
-                        userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (Content-Range \(start) != \(part.offset))"]
+                        userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_detail".localized("Content-Range \(start) != \(part.offset)")]
                     )
                 } else {
                     disposition = .allow
@@ -634,7 +634,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
                 failure = NSError(
                     domain: "DownloadManager",
                     code: http.statusCode,
-                    userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (HTTP \(http.statusCode))"]
+                    userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_detail".localized("HTTP \(http.statusCode)")]
                 )
                 fatal = Self.isFatalStatusCode(http.statusCode)
             }
@@ -703,7 +703,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         }
 
         if ioFailure {
-            emitFinish(downloadId: downloadId, outcome: .failure(.fileSystemError("dl_err_file_system".localized)), cleanup: .keepAll)
+            emitFinish(downloadId: downloadId, outcome: .failure(.fileSystemError("dl_err_file_operation".localized)), cleanup: .keepAll)
             return
         }
         if let onProgress {
@@ -756,7 +756,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
                     fatalError = .networkError(NSError(
                         domain: "DownloadManager",
                         code: -5,
-                        userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (short read \(part.received)/\(part.expectedLength))"]
+                        userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_detail".localized("short read \(part.received)/\(part.expectedLength)")]
                     ))
                 }
                 states[downloadId] = state
@@ -1068,7 +1068,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         case NSURLErrorCancelled:
             return .unknownError("download_cancelled".localized)
         default:
-            return .networkError(NSError(domain: "DownloadManager", code: nsError.code, userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_retry".localized + " (NSURLError \(nsError.code))"]))
+            return .networkError(NSError(domain: "DownloadManager", code: nsError.code, userInfo: [NSLocalizedDescriptionKey: "dl_err_failed_detail".localized("NSURLError \(nsError.code)")]))
         }
     }
 

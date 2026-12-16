@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "čiastočný";
 "tab_order_title" = "Poradie panela kariet";
 "tab_order_hint" = "Preusporiadajte ťahaním úchopov.";
+"tab_order_hint_buttons" = "Poradie zmeňte pomocou šípok.";
 "tab_order_reset" = "Obnoviť predvolené";
 "tab_order_search_hint" = "Pevná pozícia vpravo v plávajúcom štýle";
 "delisted_apps_short" = "Stiahnuté";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "Adresu na stiahnutie sa nepodarilo získať. Skontrolujte sieť alebo VPN a skúste to znova.";
 
 "theme_glass_frosted" = "Matové sklo";
+"theme_glass_classic" = "Klasické sklo";
 "theme_glass_glossy" = "Lesklé sklo";
 "theme_glass_water" = "Vodné sklo";
 "theme_glass_clear" = "Číre sklo";
+"theme_glass_none" = "Bez skla";
+"theme_glass_shiny" = "Trepavé";
 
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "Polnoc";
 "theme_preset_candy" = "Sladkosti";
 "theme_preset_paper" = "Papier";
+"theme_preset_beach_blue" = "Plážová modrá";
+"theme_preset_winter_snow" = "Zimný sneh";
+"theme_preset_thassos_sea" = "Thassoské more";
+"theme_preset_minimalist_forest" = "Minimalistický les";
+"theme_preset_green_peaceful" = "Upokojujúca zeleň";
+"theme_preset_relaxing_night" = "Upokojujúca noc";
+"theme_preset_color_fusion" = "Fúzia farieb";
+"theme_preset_forest_environment" = "Lesné prostredie";
+"theme_preset_lavender_blossom" = "Kvitnúca levanduľa";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "Sklenené povrchy";
+"theme_preset" = "Prednastavené motívy";
 "theme_group_classic" = "Klasické palety";
 "theme_group_colorful" = "Farebné motívy";
 "theme_expand_more" = "Zobraziť ďalších %d";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "Zrkadlový lesk · svetlý okraj";
 "theme_preset_glass_water_sub" = "Priehľadné vodné sklo · mäkký okraj";
 "theme_preset_glass_clear_sub" = "Čisto priehľadná · bez odtieňa";
+"theme_preset_glass_none_sub" = "Plné plochy · bez skla";
+"theme_preset_glass_shiny_sub" = "Najjasnejšie odlesky · zrkadlový lesk";
 "theme_preset_catppuccin_macchiato_sub" = "Mäkko teplá · nízky kontrast";
 "theme_preset_catppuccin_mocha_sub" = "Silná káva · pokojná";
 "theme_preset_nord_sub" = "Chladná modrošedá · severská";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "Polnočná modrá · hlboká";
 "theme_preset_candy_sub" = "Bonbónová ružová · sladká";
 "theme_preset_paper_sub" = "Papierový béž · na čítanie";
+"theme_preset_beach_blue_sub" = "Krištáľová pobrežná modrá · pokoj";
+"theme_preset_winter_snow_sub" = "Snehová chladná biela · svieže";
+"theme_preset_thassos_sea_sub" = "Egejska zeleň · výhľad na more";
+"theme_preset_minimalist_forest_sub" = "Minimalistická lesná zeleň · prirodzené";
+"theme_preset_green_peaceful_sub" = "Svieža zeleň · šetrná k očiam";
+"theme_preset_relaxing_night_sub" = "Noc hlbokej modrej · relax";
+"theme_preset_color_fusion_sub" = "Jemné prelínanie farieb · pokoj";
+"theme_preset_forest_environment_sub" = "Lesný súmrak · pokoj";
+"theme_preset_lavender_blossom_sub" = "Levanduľové pole · jemné";
+"theme_preset_onemonokai_80s_sub" = "Retro tmavá · sústredenie";
 
 "sound_settings" = "Možnosti zvuku";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "Jemný";
 
 "sound_mode_mechanical" = "Mechanický";
+"sound_mode_standard_sub" = "Vyvážený, prirodzený tón";
+"sound_mode_crisp_sub" = "Jasnejšia, ostrejšia odozva";
+"sound_mode_soft_sub" = "Mäkší úder, dlhšia dozvuk";
+"sound_mode_mechanical_sub" = "Tvrdé, mechanické kliknutia";
+"sound_preview_title" = "Náhľad zvukov";
+"sound_preview_hint" = "Ťuknutím si vypočujete každý zvuk s aktuálnym režimom a hlasitosťou";
+"sound_sample_tap" = "Ťuknutie";
+"sound_sample_tick" = "Tik";
+"sound_sample_pop" = "Pop";
+"sound_sample_copy" = "Kopírovať";
+"sound_sample_success" = "Úspech";
+"sound_sample_warning" = "Varovanie";
+"sound_sample_sparkle" = "Iskra";
+"sound_sample_chime" = "Zvonček";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Farba HDR";
+"glass_mode" = "Sklenený efekt";
+"glass_mode_off" = "Bez skla 120Hz";
+"glass_mode_full" = "Silné sklo";
+"glass_appearance_glossy" = "Lesklé";
+"glass_appearance_shiny" = "Trepavé";
+"glass_appearance_clear" = "Priehľadné sklo";
+"glass_appearance_transparent" = "Bez skla";
 "hdr_color_hint" = "Umožňuje, aby žiara pozadia a odlesky na HDR displejoch prekročili bežnú bielu; sila je nastaviteľná.";
 "hdr_color_unavailable" = "Tento displej nepodporuje HDR";
 "hdr_color_requires_ios26" = "Odlesk HDR vyžaduje iOS 26 alebo novší.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "Zmeniť certifikát";
 "sign_cert_in_advanced" = "Vyberte certifikát v rozšírených nastaveniach";
 "color_preset" = "Farebné predvoľby";
+"theme_preset_browse" = "Zobraziť všetko";
+"theme_preset_hint" = "Pozadie · karty · okraje · priehľadnosť";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

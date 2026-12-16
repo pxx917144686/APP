@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "parcial";
 "tab_order_title" = "Ordre de la barra de pestanyes";
 "tab_order_hint" = "Arrossega les nanses per canviar l'ordre.";
+"tab_order_hint_buttons" = "Fes servir les fletxes per reordenar.";
 "tab_order_reset" = "Restableix al valor per defecte";
 "tab_order_search_hint" = "Fixat a la dreta a l'estil flotant";
 "delisted_apps_short" = "Retirades";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "No s'ha pogut obtenir l'URL de descàrrega. Comprova la xarxa o la VPN i torna-ho a provar.";
 
 "theme_glass_frosted" = "Vidre esmerilat";
+"theme_glass_classic" = "Vidre clàssic";
 "theme_glass_glossy" = "Vidre brillant";
 "theme_glass_water" = "Vidre d'aigua";
 "theme_glass_clear" = "Vidre transparent";
+"theme_glass_none" = "Sense vidre";
+"theme_glass_shiny" = "Reluent";
 
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "Mitjanit";
 "theme_preset_candy" = "Caramelles";
 "theme_preset_paper" = "Paper";
+"theme_preset_beach_blue" = "Blau platja";
+"theme_preset_winter_snow" = "Neu d'hivern";
+"theme_preset_thassos_sea" = "Mar de Tasos";
+"theme_preset_minimalist_forest" = "Bosc minimalista";
+"theme_preset_green_peaceful" = "Verd tranquil";
+"theme_preset_relaxing_night" = "Nit relaxant";
+"theme_preset_color_fusion" = "Fusió de color";
+"theme_preset_forest_environment" = "Entorn de bosc";
+"theme_preset_lavender_blossom" = "Flor de lavanda";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "Acabats de vidre";
+"theme_preset" = "Temes predeterminats";
 "theme_group_classic" = "Paletes clàssiques";
 "theme_group_colorful" = "Temes acolorits";
 "theme_expand_more" = "Mostra'n %d més";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "Brillantor de mirall · vora lluent";
 "theme_preset_glass_water_sub" = "Vidre d'aigua transparent · vora suau";
 "theme_preset_glass_clear_sub" = "Transparent pur · sense tint";
+"theme_preset_glass_none_sub" = "Superfícies sólides · sense vidre";
+"theme_preset_glass_shiny_sub" = "Reflexos màxims · brillantor mirall";
 "theme_preset_catppuccin_macchiato_sub" = "Suau i càlid · baix contrast";
 "theme_preset_catppuccin_mocha_sub" = "Cafè intens · serè";
 "theme_preset_nord_sub" = "Blau grisenc fred · nòrdic";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "Blau mitjanit · profund";
 "theme_preset_candy_sub" = "Rosa de caramel · dolç";
 "theme_preset_paper_sub" = "Beix paper · lectura";
+"theme_preset_beach_blue_sub" = "Blau costaner límpid · calma";
+"theme_preset_winter_snow_sub" = "Blanc fred nevat · fresc";
+"theme_preset_thassos_sea_sub" = "Verd egeu · vistes al mar";
+"theme_preset_minimalist_forest_sub" = "Verd boscós minimalista · natural";
+"theme_preset_green_peaceful_sub" = "Verd fresc · amable amb la vista";
+"theme_preset_relaxing_night_sub" = "Nit blau profund · relaxant";
+"theme_preset_color_fusion_sub" = "Fusió suau · calma";
+"theme_preset_forest_environment_sub" = "Capvespre al bosc · serè";
+"theme_preset_lavender_blossom_sub" = "Camp de lavanda · suau";
+"theme_preset_onemonokai_80s_sub" = "Fosc retro · concentrat";
 
 "sound_settings" = "Opcions de so";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "Suau";
 
 "sound_mode_mechanical" = "Mecànic";
+"sound_mode_standard_sub" = "To equilibrat i natural";
+"sound_mode_crisp_sub" = "Resposta més brillant i nítida";
+"sound_mode_soft_sub" = "Pulsació més suau, ressonància més llarga";
+"sound_mode_mechanical_sub" = "Clics durs i mecànics";
+"sound_preview_title" = "Vista prèvia de so";
+"sound_preview_hint" = "Toca per escoltar cada so amb el mode i volum actuals";
+"sound_sample_tap" = "Toc";
+"sound_sample_tick" = "Tic";
+"sound_sample_pop" = "Pop";
+"sound_sample_copy" = "Copia";
+"sound_sample_success" = "Èxit";
+"sound_sample_warning" = "Avís";
+"sound_sample_sparkle" = "Centelleig";
+"sound_sample_chime" = "Campanell";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Color HDR";
+"glass_mode" = "Efecte vidre";
+"glass_mode_off" = "Sense vidre 120Hz";
+"glass_mode_full" = "Vidre intens";
+"glass_appearance_glossy" = "Brillant";
+"glass_appearance_shiny" = "Reluent";
+"glass_appearance_clear" = "Vidre clar";
+"glass_appearance_transparent" = "Sense vidre";
 "hdr_color_hint" = "Permet que la lluentor del fons i els destacats superin el blanc habitual a les pantalles HDR; la intensitat és ajustable.";
 "hdr_color_unavailable" = "Aquesta pantalla no admet HDR";
 "hdr_color_requires_ios26" = "El destacat HDR requereix iOS 26 o posterior.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "Canvia el certificat";
 "sign_cert_in_advanced" = "Tria el certificat a Configuració avançada";
 "color_preset" = "Preajustos de color";
+"theme_preset_browse" = "Mostra-ho tot";
+"theme_preset_hint" = "Fons · targetes · vores · transparència";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

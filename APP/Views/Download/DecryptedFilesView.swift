@@ -42,7 +42,7 @@ struct DecryptedFileItem: Identifiable {
 
 struct DecryptedFilesView: View {
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     @State private var items: [DecryptedFileItem] = []
     @State private var shareItem: ShareFile?
@@ -72,10 +72,12 @@ struct DecryptedFilesView: View {
                     Section {
                         ForEach(items) { item in
                             row(item)
+                                .listRowBackground(Color.clear)
                         }
                         .onDelete(perform: delete)
                     } header: {
                         Text(summary)
+                            .foregroundStyle(themeManager.textSecondary)
                     }
                 }
             }

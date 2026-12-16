@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SigningHistoryCard: SwiftUI.View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let records: [SigningHistoryRecord]
     let accent: Color
     var onSelect: (SigningHistoryRecord) -> Void = { _ in }

@@ -21,7 +21,7 @@ struct SourceBrowserView: View {
     }
 
     private let service = SourceBrowserService.shared
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @State private var entriesPhase: SourceLoadPhase<[SourceEntry]> = .loading
     @State private var filter = ""
     @Namespace private var zoomNamespace
@@ -89,6 +89,7 @@ struct SourceBrowserView: View {
                 }
                 .shimmering()
                 .padding(.vertical, 6)
+                .listRowBackground(Color.clear)
 
             case .failed(let message):
                 VStack(spacing: 12) {
@@ -115,6 +116,7 @@ struct SourceBrowserView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 18)
+                .listRowBackground(Color.clear)
 
             case .loaded(let entries):
                 if entries.isEmpty {
@@ -123,6 +125,7 @@ struct SourceBrowserView: View {
                         .foregroundStyle(themeManager.textSecondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
+                        .listRowBackground(Color.clear)
                 } else {
                     if entries.count >= 8 {
                         HStack(spacing: 8) {
@@ -135,10 +138,12 @@ struct SourceBrowserView: View {
                                 .autocorrectionDisabled()
                         }
                         .padding(.vertical, 2)
+                        .listRowBackground(Color.clear)
                     }
 
                     ForEach(filteredEntries(entries)) { entry in
                         entryRow(entry)
+                            .listRowBackground(Color.clear)
                     }
                 }
             }
@@ -146,6 +151,7 @@ struct SourceBrowserView: View {
             if !isRoot {
                 Text(path)
                     .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(themeManager.textSecondary)
                     .textCase(nil)
             }
         }

@@ -7,7 +7,7 @@ struct SigningDeviceUDIDSheet: View {
     let profile: SigningProfile?
 
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
 
     private var trimmedUDID: String {
         deviceUDID.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -59,7 +59,7 @@ struct SigningDeviceUDIDSheet: View {
             }
             .background {
                 LiquidGlassBackdrop()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
             .navigationTitle("sign_device_title".localized)
             .navigationBarTitleDisplayMode(.inline)

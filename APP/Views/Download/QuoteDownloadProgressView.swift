@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct QuoteDownloadProgressView: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     let metrics: DownloadMetrics
     let status: DownloadStatus
@@ -145,7 +145,7 @@ struct QuoteDownloadProgressView: View {
                 }
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: status)
+        .animation(.easeInOut(duration: 0.16), value: status)
     }
 
 
@@ -249,7 +249,7 @@ struct QuoteDownloadProgressView: View {
 
 
 private struct QuoteCurveChart: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.isFastScrolling) private var isFastScrolling
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -523,7 +523,7 @@ private struct QuoteAxisRange {
 }
 
 private struct QuoteGridCanvas: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     let plot: CGRect
     let ticks: [Double]
@@ -597,7 +597,7 @@ private struct QuoteGridCanvas: View {
 }
 
 private struct QuoteIdleCanvas: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     let plot: CGRect
     let status: DownloadStatus

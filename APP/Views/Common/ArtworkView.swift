@@ -12,7 +12,7 @@ struct ArtworkView: View {
     var loadingAnimation: Bool = true
     var onImageLoaded: ((UIImage) -> Void)?
 
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @State private var loadedImage: UIImage?
     @State private var isLoading = false
     @State private var hasFailed = false
@@ -61,7 +61,7 @@ struct ArtworkView: View {
                     .highDynamicRange()
                     .hdrImageHighlight(headroom: themeManager.hdrColorEnabled ? 1 + themeManager.hdrStrength : 1,
                                        enabled: min(pointSize.width, pointSize.height) >= 96)
-                    .animation(loadingAnimation ? .easeInOut(duration: 0.2) : nil, value: isLoading)
+                    .animation(loadingAnimation ? .easeInOut(duration: 0.13) : nil, value: isLoading)
             }
 
             if isLoading && loadingAnimation && loadedImage == nil {
@@ -132,7 +132,7 @@ struct ArtworkView: View {
 }
 
 private struct LoadingPlaceholderView: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     var body: some View {
         ZStack {
@@ -146,7 +146,7 @@ private struct LoadingPlaceholderView: View {
 }
 
 private struct FailedPlaceholderView: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     var body: some View {
         ZStack {

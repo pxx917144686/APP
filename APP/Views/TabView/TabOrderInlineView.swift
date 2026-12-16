@@ -2,7 +2,7 @@ import SwiftUI
 
 struct TabOrderInlineView: View {
     @ObservedObject private var store = TabOrderStore.shared
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
 
     private var visibleTabs: [TabEnum] {
@@ -110,14 +110,14 @@ struct TabOrderInlineView: View {
               let from = store.order.firstIndex(of: tabs[index]) else { return }
         if up {
             guard index > 0, let to = store.order.firstIndex(of: tabs[index - 1]) else { return }
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
+            withAnimation(.spring(response: 0.18, dampingFraction: 0.86)) {
                 store.move(from: IndexSet(integer: from), to: to)
             }
         } else {
             guard index < tabs.count - 1,
                   let to = store.order.firstIndex(of: tabs[index + 1]) else { return }
             let destination = to > from ? to + 1 : to
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
+            withAnimation(.spring(response: 0.18, dampingFraction: 0.86)) {
                 store.move(from: IndexSet(integer: from), to: destination)
             }
         }

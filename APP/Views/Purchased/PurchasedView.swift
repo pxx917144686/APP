@@ -5,7 +5,7 @@ struct PurchasedView: View {
     var onClose: (() -> Void)? = nil
 
     @EnvironmentObject var appStore: AppStore
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @State private var apps: [OwnedApp] = []
     @State private var isLoading = false
     @State private var errorText: String?
@@ -21,7 +21,7 @@ struct PurchasedView: View {
     var body: some View {
         ZStack {
             LiquidGlassBackdrop()
-                .environmentObject(themeManager)
+                .environment(themeManager)
                 .ignoresSafeArea()
 
             Group {

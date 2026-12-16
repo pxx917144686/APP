@@ -5,7 +5,7 @@ import ZsignSwift
 @main
 struct App: SwiftUI.App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
-    @StateObject private var themeManager = ThemeManager.shared
+    private let themeManager = ThemeManager.shared
     private var tabBarStyleManager = TabBarStyleManager.shared
     private var languageManager = LanguageManager.shared
     @Environment(\.scenePhase) private var scenePhase
@@ -60,7 +60,7 @@ struct App: SwiftUI.App {
                 Group {
                     if isAppInitialized {
                         rootView
-                            .environmentObject(themeManager)
+                            .environment(themeManager)
                             .environmentObject(tabBarStyleManager)
                             .environmentObject(AppStore.this)
                             .environmentObject(languageManager)
@@ -72,12 +72,12 @@ struct App: SwiftUI.App {
                             .actionMenuHost()
                     } else {
                         LaunchScreenView()
-                            .environmentObject(themeManager)
+                            .environment(themeManager)
                     }
                 }
 
             }
-            .environmentObject(themeManager)
+            .environment(themeManager)
             .environment(\.font, themeManager.fontFamily.hasNativeFont ? .app(size: 17) : nil)
             .preferredColorScheme(colorScheme)
             .onOpenURL { url in
@@ -150,7 +150,7 @@ struct App: SwiftUI.App {
 }
 
 struct LaunchScreenView: View {
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
 
     var body: some View {
         ZStack {

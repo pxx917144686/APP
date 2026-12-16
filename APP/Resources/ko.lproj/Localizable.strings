@@ -581,6 +581,7 @@
 "decrypted_files_partial" = "일부";
 "tab_order_title" = "탭 바 순서";
 "tab_order_hint" = "순서를 변경하려면 핸들을 드래그하세요.";
+"tab_order_hint_buttons" = "화살표로 순서를 변경하세요.";
 "tab_order_reset" = "기본값으로 재설정";
 "tab_order_search_hint" = "플로팅 스타일에서는 오른쪽에 고정";
 "delisted_apps_short" = "판매 중지";
@@ -1375,9 +1376,12 @@
 "update_asset_unavailable" = "다운로드 주소를 가져오지 못했습니다. 네트워크 또는 VPN을 확인한 후 다시 시도하세요.";
 
 "theme_glass_frosted" = "서리 유리";
+"theme_glass_classic" = "클래식 글라스";
 "theme_glass_glossy" = "광택 유리";
 "theme_glass_water" = "워터 글래스";
 "theme_glass_clear" = "투명 유리";
+"theme_glass_none" = "글라스 없음";
+"theme_glass_shiny" = "샤이니";
 
 "theme_preset_macchiato" = "카라멜 마키아토";
 "theme_preset_mocha" = "모카";
@@ -1410,8 +1414,19 @@
 "theme_preset_midnight" = "미드나이트";
 "theme_preset_candy" = "캔디";
 "theme_preset_paper" = "페이퍼";
+"theme_preset_beach_blue" = "비치 블루";
+"theme_preset_winter_snow" = "윈터 스노우";
+"theme_preset_thassos_sea" = "타소스 바다";
+"theme_preset_minimalist_forest" = "미니멀 포레스트";
+"theme_preset_green_peaceful" = "그린 피스풀";
+"theme_preset_relaxing_night" = "릴랙스 나잇";
+"theme_preset_color_fusion" = "컬러 퓨전";
+"theme_preset_forest_environment" = "포레스트 환경";
+"theme_preset_lavender_blossom" = "라벤더 블로썸";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "유리 마감";
+"theme_preset" = "테마 프리셋";
 "theme_group_classic" = "클래식 팔레트";
 "theme_group_colorful" = "컬러 테마";
 "theme_expand_more" = "%d개 더 보기";
@@ -1420,6 +1435,8 @@
 "theme_preset_glass_glossy_sub" = "미러 광택 · 밝은 테두리";
 "theme_preset_glass_water_sub" = "맑은 워터 글래스 · 부드러운 테두리";
 "theme_preset_glass_clear_sub" = "맑은 투명 · 무채색";
+"theme_preset_glass_none_sub" = "솔리드 표면 · 글라스 없음";
+"theme_preset_glass_shiny_sub" = "가장 강한 하이라이트 · 거울 광택";
 "theme_preset_catppuccin_macchiato_sub" = "부드러운 웜톤 · 로우 컨트라스트";
 "theme_preset_catppuccin_mocha_sub" = "진한 커피 · 차분함";
 "theme_preset_nord_sub" = "쿨한 블루그레이 · 북유럽풍";
@@ -1451,6 +1468,16 @@
 "theme_preset_midnight_sub" = "미드나이트 블루 · 깊이감";
 "theme_preset_candy_sub" = "캔디 핑크 · 달콤함";
 "theme_preset_paper_sub" = "페이퍼 베이지 · 독서용";
+"theme_preset_beach_blue_sub" = "맑은 해안 블루 · 차분함";
+"theme_preset_winter_snow_sub" = "눈처럼 흰 시원한 화이트 · 산뜻함";
+"theme_preset_thassos_sea_sub" = "에게 해의 초록 · 바다 뷰";
+"theme_preset_minimalist_forest_sub" = "미니멀한 숲의 초록 · 자연스러움";
+"theme_preset_green_peaceful_sub" = "싱그러운 초록 · 눈에 편안함";
+"theme_preset_relaxing_night_sub" = "짙은 파랑의 밤 · 릴랙스";
+"theme_preset_color_fusion_sub" = "부드러운 색 번짐 · 차분함";
+"theme_preset_forest_environment_sub" = "숲의 황혼 · 고요함";
+"theme_preset_lavender_blossom_sub" = "라벤더밭 · 부드러움";
+"theme_preset_onemonokai_80s_sub" = "레트로 다크 · 집중";
 
 "sound_settings" = "사운드 옵션";
 
@@ -1488,9 +1515,30 @@
 "sound_mode_soft" = "부드러움";
 
 "sound_mode_mechanical" = "기계식";
+"sound_mode_standard_sub" = "균형 잡힌 자연스러운 톤";
+"sound_mode_crisp_sub" = "더 밝고 선명한 피드백";
+"sound_mode_soft_sub" = "부드러운 타건감 · 긴 여운";
+"sound_mode_mechanical_sub" = "하드하고 기계적인 클릭";
+"sound_preview_title" = "사운드 미리보기";
+"sound_preview_hint" = "현재 모드와 볼륨으로 각 소리를 들어보려면 탭하세요";
+"sound_sample_tap" = "탭";
+"sound_sample_tick" = "틱";
+"sound_sample_pop" = "팝";
+"sound_sample_copy" = "복사";
+"sound_sample_success" = "성공";
+"sound_sample_warning" = "경고";
+"sound_sample_sparkle" = "스파클";
+"sound_sample_chime" = "차임";
 "font_heiti" = "흑체";
 
 "hdr_color" = "HDR 색상";
+"glass_mode" = "글라스 효과";
+"glass_mode_off" = "글라스 없음 120Hz";
+"glass_mode_full" = "강한 글라스";
+"glass_appearance_glossy" = "광택";
+"glass_appearance_shiny" = "샤이니";
+"glass_appearance_clear" = "클리어 글라스";
+"glass_appearance_transparent" = "글라스 없음";
 "hdr_color_hint" = "HDR 디스플레이에서 배경의 글로우와 하이라이트가 일반적인 흰색보다 밝게 빛나도록 합니다. 강도는 조절할 수 있습니다.";
 "hdr_color_unavailable" = "이 디스플레이는 HDR을 지원하지 않습니다";
 "hdr_color_requires_ios26" = "HDR 하이라이트에는 iOS 26 이상이 필요합니다.";
@@ -1546,6 +1594,8 @@
 "sign_wizard_certificate" = "인증서 변경";
 "sign_cert_in_advanced" = "고급 설정에서 인증서 선택";
 "color_preset" = "색상 프리셋";
+"theme_preset_browse" = "모두 보기";
+"theme_preset_hint" = "배경 · 카드 · 테두리 · 투명도";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

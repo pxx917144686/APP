@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "partiel";
 "tab_order_title" = "Ordre de la barre d'onglets";
 "tab_order_hint" = "Faites glisser les poignées pour réorganiser.";
+"tab_order_hint_buttons" = "Utilisez les flèches pour réorganiser.";
 "tab_order_reset" = "Rétablir par défaut";
 "tab_order_search_hint" = "Fixé à droite en style flottant";
 "delisted_apps_short" = "Retirées";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "Impossible d'obtenir l'URL de téléchargement. Vérifiez le réseau ou le VPN, puis réessayez.";
 
 "theme_glass_frosted" = "Verre dépoli";
+"theme_glass_classic" = "Verre classique";
 "theme_glass_glossy" = "Verre brillant";
 "theme_glass_water" = "Verre d'eau";
 "theme_glass_clear" = "Verre transparent";
+"theme_glass_none" = "Sans verre";
+"theme_glass_shiny" = "Scintillant";
 
 "theme_preset_macchiato" = "Macchiato caramel";
 "theme_preset_mocha" = "Mocha";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "Minuit";
 "theme_preset_candy" = "Candy";
 "theme_preset_paper" = "Papier";
+"theme_preset_beach_blue" = "Bleu plage";
+"theme_preset_winter_snow" = "Neige d'hiver";
+"theme_preset_thassos_sea" = "Mer de Thassos";
+"theme_preset_minimalist_forest" = "Forêt minimaliste";
+"theme_preset_green_peaceful" = "Vert apaisant";
+"theme_preset_relaxing_night" = "Nuit relaxante";
+"theme_preset_color_fusion" = "Fusion des couleurs";
+"theme_preset_forest_environment" = "Ambiance forêt";
+"theme_preset_lavender_blossom" = "Fleurs de lavande";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "Verres";
+"theme_preset" = "Thèmes prédéfinis";
 "theme_group_classic" = "Palettes classiques";
 "theme_group_colorful" = "Thèmes colorés";
 "theme_expand_more" = "Afficher %d de plus";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "Brillant miroir · liseré lumineux";
 "theme_preset_glass_water_sub" = "Verre aquatique clair · liseré doux";
 "theme_preset_glass_clear_sub" = "Transparent pur · sans teinte";
+"theme_preset_glass_none_sub" = "Surfaces unies · sans verre";
+"theme_preset_glass_shiny_sub" = "Reflets éclatants · brillance miroir";
 "theme_preset_catppuccin_macchiato_sub" = "Chaleureux doux · faible contraste";
 "theme_preset_catppuccin_mocha_sub" = "Café corsé · apaisant";
 "theme_preset_nord_sub" = "Bleu-gris froid · nordique";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "Bleu de minuit · profond";
 "theme_preset_candy_sub" = "Rose bonbon · gourmand";
 "theme_preset_paper_sub" = "Beige papier · lecture";
+"theme_preset_beach_blue_sub" = "Bleu côtier limpide · calme";
+"theme_preset_winter_snow_sub" = "Blanc froid enneigé · frais";
+"theme_preset_thassos_sea_sub" = "Vert égéen · vue sur mer";
+"theme_preset_minimalist_forest_sub" = "Vert forestier minimal · naturel";
+"theme_preset_green_peaceful_sub" = "Vert frais · reposant pour les yeux";
+"theme_preset_relaxing_night_sub" = "Nuit bleu profond · détente";
+"theme_preset_color_fusion_sub" = "Fondus doux · calme";
+"theme_preset_forest_environment_sub" = "Crépuscule forestier · serein";
+"theme_preset_lavender_blossom_sub" = "Champ de lavande · doux";
+"theme_preset_onemonokai_80s_sub" = "Sombre rétro · concentré";
 
 "sound_settings" = "Options de son";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "Doux";
 
 "sound_mode_mechanical" = "Mécanique";
+"sound_mode_standard_sub" = "Ton équilibré et naturel";
+"sound_mode_crisp_sub" = "Retour plus lumineux et plus net";
+"sound_mode_soft_sub" = "Attaque plus douce, résonance plus longue";
+"sound_mode_mechanical_sub" = "Clics durs et mécaniques";
+"sound_preview_title" = "Aperçu des sons";
+"sound_preview_hint" = "Touchez pour écouter chaque son avec le mode et le volume actuels";
+"sound_sample_tap" = "Tactile";
+"sound_sample_tick" = "Tic";
+"sound_sample_pop" = "Pop";
+"sound_sample_copy" = "Copier";
+"sound_sample_success" = "Succès";
+"sound_sample_warning" = "Alerte";
+"sound_sample_sparkle" = "Étincelle";
+"sound_sample_chime" = "Carillon";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Couleurs HDR";
+"glass_mode" = "Effet verre";
+"glass_mode_off" = "Sans verre 120Hz";
+"glass_mode_full" = "Verre prononcé";
+"glass_appearance_glossy" = "Brillant";
+"glass_appearance_shiny" = "Scintillant";
+"glass_appearance_clear" = "Verre clair";
+"glass_appearance_transparent" = "Sans verre";
 "hdr_color_hint" = "Laisse les halos d’arrière-plan et les hautes lumières dépasser le blanc habituel sur les écrans HDR ; l’intensité est réglable.";
 "hdr_color_unavailable" = "Cet écran ne prend pas en charge le HDR";
 "hdr_color_requires_ios26" = "La surbrillance HDR nécessite iOS 26 ou version ultérieure.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "Changer de certificat";
 "sign_cert_in_advanced" = "Choisir le certificat dans les réglages avancés";
 "color_preset" = "Préréglages de couleur";
+"theme_preset_browse" = "Tout parcourir";
+"theme_preset_hint" = "Arrière-plan · cartes · bordures · transparence";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "részleges";
 "tab_order_title" = "Lábsáv sorrendje";
 "tab_order_hint" = "Az átrendezéshez húzza meg a fogantyúkat.";
+"tab_order_hint_buttons" = "A nyilakkal rendezheted át a sorrendet.";
 "tab_order_reset" = "Visszaállítás alapértelmezett értékre";
 "tab_order_search_hint" = "Lebegő stílusban jobbra rögzítve";
 "delisted_apps_short" = "Eltávolítva";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "Nem sikerült lekérni a letöltési URL-t. Ellenőrizd a hálózatot vagy a VPN-t, és próbáld újra.";
 
 "theme_glass_frosted" = "Homályos üveg";
+"theme_glass_classic" = "Klasszikus üveg";
 "theme_glass_glossy" = "Fényes üveg";
 "theme_glass_water" = "Vizes üveg";
 "theme_glass_clear" = "Átlátszó üveg";
+"theme_glass_none" = "Üveg nélkül";
+"theme_glass_shiny" = "Csillogó";
 
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "Éjfél";
 "theme_preset_candy" = "Cukorka";
 "theme_preset_paper" = "Papír";
+"theme_preset_beach_blue" = "Tengerparti kék";
+"theme_preset_winter_snow" = "Téli hó";
+"theme_preset_thassos_sea" = "Thasszoszi tenger";
+"theme_preset_minimalist_forest" = "Minimalista erdő";
+"theme_preset_green_peaceful" = "Nyugodt zöld";
+"theme_preset_relaxing_night" = "Ellazító éjszaka";
+"theme_preset_color_fusion" = "Színfúzió";
+"theme_preset_forest_environment" = "Erdői környezet";
+"theme_preset_lavender_blossom" = "Levendulavirág";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "Üveghatások";
+"theme_preset" = "Témák";
 "theme_group_classic" = "Klasszikus paletták";
 "theme_group_colorful" = "Színes témák";
 "theme_expand_more" = "%d további megjelenítése";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "Tükrös fényes · világos perem";
 "theme_preset_glass_water_sub" = "Tiszta vízüveg · puha perem";
 "theme_preset_glass_clear_sub" = "Tiszta átlátszó · színtelen";
+"theme_preset_glass_none_sub" = "Tömör felületek · üveg nélkül";
+"theme_preset_glass_shiny_sub" = "Legerősebb csillanás · tükörfény";
 "theme_preset_catppuccin_macchiato_sub" = "Puha meleg · alacsony kontraszt";
 "theme_preset_catppuccin_mocha_sub" = "Erős kávé · nyugodt";
 "theme_preset_nord_sub" = "Hűvös kékszürke · északi";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "Éjféli kék · mély";
 "theme_preset_candy_sub" = "Cukorkarózsaszín · édes";
 "theme_preset_paper_sub" = "Papírbézs · olvasás";
+"theme_preset_beach_blue_sub" = "Tiszta parti kék · nyugodt";
+"theme_preset_winter_snow_sub" = "Hófehér hűvösség · frissesség";
+"theme_preset_thassos_sea_sub" = "Égei zöld · tengerkilátás";
+"theme_preset_minimalist_forest_sub" = "Minimalista erdei zöld · természetes";
+"theme_preset_green_peaceful_sub" = "Friss zöld · szemkímélő";
+"theme_preset_relaxing_night_sub" = "Mélykék éjszaka · ellazulás";
+"theme_preset_color_fusion_sub" = "Lágy színátmenet · nyugodt";
+"theme_preset_forest_environment_sub" = "Erdői alkonyat · nyugalom";
+"theme_preset_lavender_blossom_sub" = "Levendulamező · gyengéd";
+"theme_preset_onemonokai_80s_sub" = "Retro sötét · fókuszált";
 
 "sound_settings" = "Hangbeállítások";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "Lágy";
 
 "sound_mode_mechanical" = "Mechanikus";
+"sound_mode_standard_sub" = "Kiegyensúlyozott, természetes hangzás";
+"sound_mode_crisp_sub" = "Világosabb, élesebb visszajelzés";
+"sound_mode_soft_sub" = "Lágyabb ütés, hosszabb visszhang";
+"sound_mode_mechanical_sub" = "Kemény, mechanikus kattanások";
+"sound_preview_title" = "Hangelőnézet";
+"sound_preview_hint" = "Érintsd meg, hogy az aktuális móddal és hangerővel hallgasd meg a hangokat";
+"sound_sample_tap" = "Érintés";
+"sound_sample_tick" = "Tikk";
+"sound_sample_pop" = "Pop";
+"sound_sample_copy" = "Másolás";
+"sound_sample_success" = "Siker";
+"sound_sample_warning" = "Figyelmeztetés";
+"sound_sample_sparkle" = "Szikrázás";
+"sound_sample_chime" = "Csengő";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR szín";
+"glass_mode" = "Üveghatás";
+"glass_mode_off" = "Üveg nélkül 120Hz";
+"glass_mode_full" = "Erős üveg";
+"glass_appearance_glossy" = "Fényes";
+"glass_appearance_shiny" = "Csillogó";
+"glass_appearance_clear" = "Átlátszó üveg";
+"glass_appearance_transparent" = "Üveg nélkül";
 "hdr_color_hint" = "A HDR-kijelzőkön a háttér ragyogása és a fényes kiemelések meghaladhatják a megszokott fehéret; az erősség állítható.";
 "hdr_color_unavailable" = "Ez a kijelző nem támogatja a HDR-t";
 "hdr_color_requires_ios26" = "A HDR-kiemelés iOS 26 vagy újabb verziót igényel.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "Tanúsítvány módosítása";
 "sign_cert_in_advanced" = "Válassza ki a tanúsítványt a speciális beállításokban";
 "color_preset" = "Színelőállítások";
+"theme_preset_browse" = "Összes megtekintése";
+"theme_preset_hint" = "Háttér · kártyák · keretek · átláthatóság";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

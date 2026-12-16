@@ -6,7 +6,7 @@ struct SigningWizardStep<Content: SwiftUI.View>: SwiftUI.View {
     let isReady: Bool
     @SwiftUI.ViewBuilder var content: () -> Content
 
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     init(
         title: String,
@@ -30,6 +30,7 @@ struct SigningWizardStep<Content: SwiftUI.View>: SwiftUI.View {
                 HStack(spacing: 4) {
                     Image(systemName: isReady ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 9, weight: .bold))
+                        .symbolSwapTransition()
                     Text(status)
                         .font(.app(size: 9.5, weight: .semibold))
                         .lineLimit(1)

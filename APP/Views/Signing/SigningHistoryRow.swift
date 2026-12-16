@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct SigningHistoryRow: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @State private var icon: UIImage?
     let options: SigningHistoryRowOptions
 
@@ -146,7 +146,7 @@ struct SigningHistoryRow: View {
         .frame(width: 32, height: 32)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .liquidGlassSurface(cornerRadius: 9, clear: true, live: true, interactive: false)
-        .animation(.easeOut(duration: 0.22), value: icon)
+        .animation(.easeOut(duration: 0.14), value: icon)
         .onAppear(perform: loadIcon)
         .onChange(of: options.record.outputName) { _, _ in
             icon = nil

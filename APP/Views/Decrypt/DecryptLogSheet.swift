@@ -6,7 +6,7 @@ struct DecryptLogSheet: SwiftUI.View {
     let title: String
 
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @State private var copied = false
 
     private static let timeFormatter: DateFormatter = {
@@ -19,7 +19,7 @@ struct DecryptLogSheet: SwiftUI.View {
         NavigationView {
             ZStack {
                 LiquidGlassBackdrop()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
 
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -36,7 +36,7 @@ struct DecryptLogSheet: SwiftUI.View {
                         .padding(.vertical, 12)
                     }
                     .onChange(of: log.lines.count) { 
-                        withAnimation(.easeOut(duration: 0.15)) {
+                        withAnimation(.easeOut(duration: 0.09)) {
                             proxy.scrollTo("decrypt-log-bottom", anchor: .bottom)
                         }
                     }

@@ -1,3 +1,5 @@
+import Combine
+import Observation
 import SwiftUI
 import UIKit
 
@@ -854,13 +856,20 @@ enum ThemeColorSlot: String, CaseIterable, Identifiable {
 }
 
 @MainActor
-class ThemeManager: ObservableObject, @unchecked Sendable {
+@Observable
+class ThemeManager: @unchecked Sendable {
     static let shared = ThemeManager()
 
-    @Published var selectedTheme: AppTheme = .dark {
+    /// 供 UIKit 侧（无法用 SwiftUI 观察机制）监听主题相关变化的精确管道，
+    /// 只在真正影响主题外观的属性变化时发送，替代粗粒度的 objectWillChange。
+    private let themeChangeSubject = PassthroughSubject<Void, Never>()
+    var themeDidChange: AnyPublisher<Void, Never> { themeChangeSubject.eraseToAnyPublisher() }
+
+    var selectedTheme: AppTheme = .dark {
         didSet {
             UserDefaults.standard.set(selectedTheme.rawValue, forKey: "Feather.userInterfaceStyle")
             accentForeground = readableAccent()
+            themeChangeSubject.send()
 
             DispatchQueue.main.async { [weak self] in
                 self?.updateUserInterfaceStyle()
@@ -869,7 +878,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    @Published var liquidGlassEnabled: Bool = {
+    var liquidGlassEnabled: Bool = {
         if UserDefaults.standard.object(forKey: "APP.liquidGlass") == nil { return false }
         return UserDefaults.standard.bool(forKey: "APP.liquidGlass")
     }() {
@@ -878,7 +887,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    @Published var glassIntensity: Double = {
+    var glassIntensity: Double = {
         if let value = UserDefaults.standard.object(forKey: "APP.glassIntensity") as? Double {
             return min(max(value, 0), 1)
         }
@@ -894,7 +903,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    @Published var glassStyle: GlassStyle? = {
+    var glassStyle: GlassStyle? = {
         guard let raw = UserDefaults.standard.string(forKey: "APP.glassStyle") else { return nil }
         return GlassStyle(rawValue: raw)
     }() {
@@ -908,7 +917,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    @Published var hdrStrength: Double = {
+    var hdrStrength: Double = {
         if UserDefaults.standard.object(forKey: "APP.hdrStrength") == nil { return 0.8 }
         return UserDefaults.standard.double(forKey: "APP.hdrStrength")
     }() {
@@ -917,7 +926,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    @Published var hdrColorEnabled: Bool = {
+    var hdrColorEnabled: Bool = {
         if UserDefaults.standard.object(forKey: "APP.hdrColorEnabled") == nil { return true }
         return UserDefaults.standard.bool(forKey: "APP.hdrColorEnabled")
     }() {
@@ -926,7 +935,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    @Published var cornerScale: CGFloat = AppCorner.storedScale() {
+    var cornerScale: CGFloat = AppCorner.storedScale() {
         didSet {
             let clamped = min(max(cornerScale, AppCorner.minScale), AppCorner.maxScale)
             UserDefaults.standard.set(Double(clamped), forKey: "APP.cornerScaleCustom")
@@ -934,7 +943,7 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         }
     }
 
-    @Published var fontFamily: AppFontFamily = {
+    var fontFamily: AppFontFamily = {
         guard let raw = UserDefaults.standard.string(forKey: "APP.fontFamily"),
               let family = AppFontFamily(rawValue: raw) else { return .yahei }
         return family
@@ -943,13 +952,14 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             guard oldValue != fontFamily else { return }
             AppFontResolver.activeFamily = fontFamily
             UserDefaults.standard.set(fontFamily.rawValue, forKey: "APP.fontFamily")
+            themeChangeSubject.send()
             DispatchQueue.main.async {
                 AppFontResolver.applyUIKitFonts()
             }
         }
     }
 
-    @Published var customFontFamily: String? = {
+    var customFontFamily: String? = {
         guard let name = UserDefaults.standard.string(forKey: "APP.customFontFamily"),
               !name.isEmpty else { return nil }
         return name
@@ -962,84 +972,86 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
             } else {
                 UserDefaults.standard.removeObject(forKey: "APP.customFontFamily")
             }
+            themeChangeSubject.send()
             DispatchQueue.main.async {
                 AppFontResolver.applyUIKitFonts()
             }
         }
     }
 
-    @Published var accentColor: Color = Color(hex: "#007AFF") {
+    var accentColor: Color = Color(hex: "#007AFF") {
         didSet {
             accentForeground = readableAccent()
             updateWindowTintColor()
             saveAccentColor()
+            themeChangeSubject.send()
             Task { @MainActor in AppPrewarmer.scheduleVisualCachePrewarm() }
         }
     }
 
     private(set) var accentForeground: Color = Color(hex: "#007AFF")
 
-    @Published var useCustomBackground: Bool = UserDefaults.standard.bool(forKey: "APP.customBackgroundOn") {
+    var useCustomBackground: Bool = UserDefaults.standard.bool(forKey: "APP.customBackgroundOn") {
         didSet {
             UserDefaults.standard.set(useCustomBackground, forKey: "APP.customBackgroundOn")
         }
     }
 
-    @Published var customBackgroundColor: Color = Color(hex: UserDefaults.standard.string(forKey: "APP.customBackground") ?? "#121216") {
+    var customBackgroundColor: Color = Color(hex: UserDefaults.standard.string(forKey: "APP.customBackground") ?? "#121216") {
         didSet {
             UserDefaults.standard.set(customBackgroundColor.toHex(), forKey: "APP.customBackground")
         }
     }
 
-    @Published var useCustomSurface: Bool = UserDefaults.standard.bool(forKey: "APP.customSurfaceOn") {
+    var useCustomSurface: Bool = UserDefaults.standard.bool(forKey: "APP.customSurfaceOn") {
         didSet {
             UserDefaults.standard.set(useCustomSurface, forKey: "APP.customSurfaceOn")
         }
     }
 
-    @Published var customSurfaceColor: Color = Color(hex: UserDefaults.standard.string(forKey: "APP.customSurface") ?? "#1E1E22") {
+    var customSurfaceColor: Color = Color(hex: UserDefaults.standard.string(forKey: "APP.customSurface") ?? "#1E1E22") {
         didSet {
             UserDefaults.standard.set(customSurfaceColor.toHex(), forKey: "APP.customSurface")
         }
     }
 
-    @Published var useCustomBorder: Bool = UserDefaults.standard.bool(forKey: "APP.customBorderOn") {
+    var useCustomBorder: Bool = UserDefaults.standard.bool(forKey: "APP.customBorderOn") {
         didSet {
             UserDefaults.standard.set(useCustomBorder, forKey: "APP.customBorderOn")
         }
     }
 
-    @Published var customBorderColor: Color = Color(hex: UserDefaults.standard.string(forKey: "APP.customBorder") ?? "#3D3D42") {
+    var customBorderColor: Color = Color(hex: UserDefaults.standard.string(forKey: "APP.customBorder") ?? "#3D3D42") {
         didSet {
             UserDefaults.standard.set(customBorderColor.toHex(), forKey: "APP.customBorder")
         }
     }
 
-    @Published var useCustomText: Bool = UserDefaults.standard.bool(forKey: "APP.customTextOn") {
+    var useCustomText: Bool = UserDefaults.standard.bool(forKey: "APP.customTextOn") {
         didSet {
             UserDefaults.standard.set(useCustomText, forKey: "APP.customTextOn")
         }
     }
 
-    @Published var customTextColor: Color = Color(hex: UserDefaults.standard.string(forKey: "APP.customText") ?? "#FFFFFF") {
+    var customTextColor: Color = Color(hex: UserDefaults.standard.string(forKey: "APP.customText") ?? "#FFFFFF") {
         didSet {
             UserDefaults.standard.set(customTextColor.toHex(), forKey: "APP.customText")
         }
     }
 
-    @Published var useCustomFill: Bool = UserDefaults.standard.bool(forKey: "APP.customFillOn") {
+    var useCustomFill: Bool = UserDefaults.standard.bool(forKey: "APP.customFillOn") {
         didSet {
             UserDefaults.standard.set(useCustomFill, forKey: "APP.customFillOn")
         }
     }
 
-    @Published var customFillColor: Color = Color(hex: UserDefaults.standard.string(forKey: "APP.customFill") ?? "#3A3A3E") {
+    var customFillColor: Color = Color(hex: UserDefaults.standard.string(forKey: "APP.customFill") ?? "#3A3A3E") {
         didSet {
             UserDefaults.standard.set(customFillColor.toHex(), forKey: "APP.customFill")
         }
     }
 
-    @Published var activePresetID: String? = UserDefaults.standard.string(forKey: "APP.activePreset") ?? "catppuccin-macchiato" {       didSet {
+    var activePresetID: String? = UserDefaults.standard.string(forKey: "APP.activePreset") ?? "catppuccin-macchiato" {       didSet {
             if let activePresetID {
                 UserDefaults.standard.set(activePresetID, forKey: "APP.activePreset")
             } else {
@@ -1277,8 +1289,8 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
         "glass-none", "glass-clear", "glass-glossy", "glass-shiny", "glass-frosted", "glass-water"
     ]
 
-    private var notificationObserver: Any?
-    private var lastAppliedAccentHex: String?
+    @ObservationIgnored private var notificationObserver: Any?
+    @ObservationIgnored private var lastAppliedAccentHex: String?
 
     private init() {
         let defaults = UserDefaults.standard
@@ -1301,12 +1313,8 @@ class ThemeManager: ObservableObject, @unchecked Sendable {
 
         let initialTheme: AppTheme
         if let theme = Self.storedTheme() {
-            initialTheme = theme
-        } else {
-            initialTheme = .dark
+            selectedTheme = theme
         }
-
-        _selectedTheme = Published(initialValue: initialTheme)
 
         updateAccentColor()
         accentForeground = readableAccent()
@@ -1652,7 +1660,7 @@ enum ThemeMode: String, CaseIterable {
 }
 
 struct FloatingThemeSelector: View {
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @Binding var isPresented: Bool
 
     var body: some View {
@@ -1661,7 +1669,7 @@ struct FloatingThemeSelector: View {
                 Color.black.opacity(0.3)
                     .ignoresSafeArea()
                     .onTapGesture {
-                        withAnimation(.easeInOut(duration: 0.3)) {
+                        withAnimation(.easeInOut(duration: 0.19)) {
                             isPresented = false
                         }
                     }
@@ -1676,7 +1684,7 @@ struct FloatingThemeSelector: View {
                                 isSelected: themeManager.selectedTheme == .light,
                                 action: {
                                     themeManager.selectedTheme = .light
-                                    withAnimation(.easeInOut(duration: 0.3)) {
+                                    withAnimation(.easeInOut(duration: 0.19)) {
                                         isPresented = false
                                     }
                                 }
@@ -1687,7 +1695,7 @@ struct FloatingThemeSelector: View {
                                 isSelected: themeManager.selectedTheme == .dark,
                                 action: {
                                     themeManager.selectedTheme = .dark
-                                    withAnimation(.easeInOut(duration: 0.3)) {
+                                    withAnimation(.easeInOut(duration: 0.19)) {
                                         isPresented = false
                                     }
                                 }
@@ -1809,7 +1817,7 @@ struct FloatingThemeOption: View {
                 }
             }
             .scaleEffect(isSelected ? 1.05 : 1.0)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
+            .animation(.spring(response: 0.19, dampingFraction: 0.7), value: isSelected)
         }
         .buttonStyle(PlainButtonStyle())
     }

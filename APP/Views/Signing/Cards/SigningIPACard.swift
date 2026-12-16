@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct SigningIPACard: SwiftUI.View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let selectedIPA: SigningIPAInfo?
     let isLoading: Bool
     let accent: Color

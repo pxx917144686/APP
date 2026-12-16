@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "osittain";
 "tab_order_title" = "Välilehtien järjestys";
 "tab_order_hint" = "Vedä kahvoja järjestyksen muuttamiseksi.";
+"tab_order_hint_buttons" = "Järjestä uudelleen nuolilla.";
 "tab_order_reset" = "Palauta oletusarvoihin";
 "tab_order_search_hint" = "Kiinnitetty oikealle kelluvassa tyylissä";
 "delisted_apps_short" = "Poistetut";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "Latausosoitetta ei saatu. Tarkista verkko tai VPN ja yritä uudelleen.";
 
 "theme_glass_frosted" = "Huurtunut lasi";
+"theme_glass_classic" = "Klassinen lasi";
 "theme_glass_glossy" = "Kiiltävä lasi";
 "theme_glass_water" = "Vesilasi";
 "theme_glass_clear" = "Kirkas lasi";
+"theme_glass_none" = "Ei lasia";
+"theme_glass_shiny" = "Kimallus";
 
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "Keskiyö";
 "theme_preset_candy" = "Karkit";
 "theme_preset_paper" = "Paperi";
+"theme_preset_beach_blue" = "Rantasininen";
+"theme_preset_winter_snow" = "Talvilumi";
+"theme_preset_thassos_sea" = "Thassoksen meri";
+"theme_preset_minimalist_forest" = "Minimalistinen metsä";
+"theme_preset_green_peaceful" = "Rauhallinen vihreä";
+"theme_preset_relaxing_night" = "Rauhoittava yö";
+"theme_preset_color_fusion" = "Värien fuusio";
+"theme_preset_forest_environment" = "Metsäympäristö";
+"theme_preset_lavender_blossom" = "Laventelinkukka";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "Lasipinnat";
+"theme_preset" = "Teemaesiasetukset";
 "theme_group_classic" = "Klassiset paletit";
 "theme_group_colorful" = "Väriteemat";
 "theme_expand_more" = "Näytä %d lisää";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "Peilikirkas · valoisa reuna";
 "theme_preset_glass_water_sub" = "Kirkas vesilasi · pehmeä reuna";
 "theme_preset_glass_clear_sub" = "Kirkas ja puhdas · sävytön";
+"theme_preset_glass_none_sub" = "Yhtenäiset pinnat · ei lasia";
+"theme_preset_glass_shiny_sub" = "Kirkkaimmat kiillot · peilikiilto";
 "theme_preset_catppuccin_macchiato_sub" = "Pehmeä lämmin · matala kontrasti";
 "theme_preset_catppuccin_mocha_sub" = "Vahva kahvi · rauhallinen";
 "theme_preset_nord_sub" = "Viileä sinharmaa · pohjoismainen";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "Keskiyön sininen · syvä";
 "theme_preset_candy_sub" = "Karkkipinkki · makea";
 "theme_preset_paper_sub" = "Paperinbeige · lukeminen";
+"theme_preset_beach_blue_sub" = "Kirkas rannikonsininen · rauhallinen";
+"theme_preset_winter_snow_sub" = "Luminen viileä valkoinen · raikas";
+"theme_preset_thassos_sea_sub" = "Aigeian vihreä · merinäköala";
+"theme_preset_minimalist_forest_sub" = "Minimalistinen metsänvihreä · luonnollinen";
+"theme_preset_green_peaceful_sub" = "Tuore vihreä · silmäystävällinen";
+"theme_preset_relaxing_night_sub" = "Syvänsininen yö · rentouttava";
+"theme_preset_color_fusion_sub" = "Pehmeä väriliu'us · rauhallinen";
+"theme_preset_forest_environment_sub" = "Metsän hämärä · tyyni";
+"theme_preset_lavender_blossom_sub" = "Laventelipelto · hellä";
+"theme_preset_onemonokai_80s_sub" = "Retro-pimeä · keskittynyt";
 
 "sound_settings" = "Ääniasetukset";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "Pehmeä";
 
 "sound_mode_mechanical" = "Mekaaninen";
+"sound_mode_standard_sub" = "Tasapainoinen, luonnollinen sävy";
+"sound_mode_crisp_sub" = "Kirkkaampi, terävämpi palaute";
+"sound_mode_soft_sub" = "Pehmeämpi isku, pidempi kaiku";
+"sound_mode_mechanical_sub" = "Kovat, mekaaniset napsahdukset";
+"sound_preview_title" = "Ääniesikatselu";
+"sound_preview_hint" = "Kuuntele jokainen ääni nykyisellä tilalla ja äänenvoimakkuudella napauttamalla";
+"sound_sample_tap" = "Napautus";
+"sound_sample_tick" = "Tik";
+"sound_sample_pop" = "Pop";
+"sound_sample_copy" = "Kopioi";
+"sound_sample_success" = "Onnistui";
+"sound_sample_warning" = "Varoitus";
+"sound_sample_sparkle" = "Kimalle";
+"sound_sample_chime" = "Kellahdus";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR-väri";
+"glass_mode" = "Lasitehoste";
+"glass_mode_off" = "Ei lasia 120Hz";
+"glass_mode_full" = "Vahva lasi";
+"glass_appearance_glossy" = "Kiiltävä";
+"glass_appearance_shiny" = "Kimallus";
+"glass_appearance_clear" = "Kirkas lasi";
+"glass_appearance_transparent" = "Ei lasia";
 "hdr_color_hint" = "Antaa taustan hehkun ja korostusten ylittää tavallisen valkoisen HDR-näytöissä; voimakkuus on säädettävissä.";
 "hdr_color_unavailable" = "Tämä näyttö ei tue HDR:ää";
 "hdr_color_requires_ios26" = "HDR-korostus vaatii iOS 26:n tai uudemman.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "Vaihda varmenne";
 "sign_cert_in_advanced" = "Valitse varmenne lisäasetuksissa";
 "color_preset" = "Väriasetukset";
+"theme_preset_browse" = "Näytä kaikki";
+"theme_preset_hint" = "Tausta · kortit · reunat · läpinäkyvyys";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

@@ -13,7 +13,7 @@ struct AppSearchResultCardView: View {
     var previewFallbackIconURL: String? = nil
     var wholeCardTappable: Bool = true
 
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @Environment(\.sizeCategory) private var sizeCategory
 
     private var ratingText: String {
@@ -306,7 +306,9 @@ struct AppSearchResultCardView: View {
 
 extension AppSearchResultCardView: Equatable {
     static func == (lhs: AppSearchResultCardView, rhs: AppSearchResultCardView) -> Bool {
-        lhs.app.trackId == rhs.app.trackId
+        // app 必须整体比较：TF 帐户列表里 fallback→iTunes 元数据切换时 trackId 不变，
+        // 只比 trackId 会让 SwiftUI 跳过重绘，预览图/开发者/评分等更新全部丢失。
+        lhs.app == rhs.app
             && lhs.isDownloading == rhs.isDownloading
             && lhs.isOwned == rhs.isOwned
             && lhs.showLicenseHint == rhs.showLicenseHint

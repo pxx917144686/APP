@@ -66,7 +66,7 @@ private struct TopBannerHost: ViewModifier {
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
-            .animation(.spring(response: 0.32, dampingFraction: 0.86), value: presenter.banners)
+            .animation(.spring(response: 0.2, dampingFraction: 0.86), value: presenter.banners)
         }
     }
 }

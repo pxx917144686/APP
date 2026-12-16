@@ -303,7 +303,7 @@ struct SearchView: SwiftUI.View {
     @AppStorage("searchHistory") var searchHistoryData = Data()
     @FocusState var searchKeyFocused
     @State var searchType = DeviceFamily.phone
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
 
     @EnvironmentObject var appStore: AppStore
     @StateObject private var sessionManager = SessionManager.shared
@@ -347,7 +347,7 @@ struct SearchView: SwiftUI.View {
         NavigationStack {
             ZStack {
                 LiquidGlassBackdrop()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
@@ -386,13 +386,13 @@ struct SearchView: SwiftUI.View {
             .sheet(isPresented: $showVersionPicker) {
                 versionPickerSheet
                     .environmentObject(appStore)
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
             .sheet(isPresented: $showPurchasedSheet) {
                 NavigationView {
                     PurchasedView(onClose: { showPurchasedSheet = false })
                         .environmentObject(appStore)
-                        .environmentObject(themeManager)
+                        .environment(themeManager)
                         .navigationTitle("tab_purchased".localized)
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
@@ -406,17 +406,17 @@ struct SearchView: SwiftUI.View {
             .sheet(isPresented: $showAccountSheet) {
                 AccountSheetView()
                     .environmentObject(appStore)
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
             .sheet(isPresented: $showDirectSheet) {
                 directEntrySheet
                     .environmentObject(appStore)
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
             .sheet(isPresented: $showLoginSheet) {
                 AddAccountView()
                     .environmentObject(appStore)
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
         }
         .navigationViewStyle(.stack)
@@ -496,7 +496,7 @@ struct SearchView: SwiftUI.View {
                 if !searchKey.isEmpty {
                     Button {
                         SoundEffects.play(.dismiss)
-                        withAnimation(.easeInOut(duration: 0.2)) {
+                        withAnimation(.easeInOut(duration: 0.13)) {
                             searchKey = ""
                             searchResult = []
                         }
@@ -505,6 +505,8 @@ struct SearchView: SwiftUI.View {
                             .font(.system(size: 16))
                             .foregroundColor(themeManager.textSecondary)
                     }
+                    .buttonStyle(PressScaleButtonStyle(scale: 0.86))
+                    .transition(.scale.combined(with: .opacity))
                     .accessibilityLabel("clear".localized)
                 }
 
@@ -535,6 +537,7 @@ struct SearchView: SwiftUI.View {
                         searchKeyFocused ? themeManager.accentColor : Color.clear,
                         lineWidth: 2
                     )
+                    .animation(.easeOut(duration: 0.14), value: searchKeyFocused)
             )
             .padding(.top, 8)
 
@@ -626,6 +629,8 @@ struct SearchView: SwiftUI.View {
                         Text(String(format: "x_results_found".localized, String(searchResult.count)))
                             .font(.app(.title2))
                             .foregroundColor(themeManager.textPrimary)
+                            .contentTransition(.numericText())
+                            .animation(.snappy, value: searchResult.count)
                     }
                     Spacer()
 
@@ -635,19 +640,31 @@ struct SearchView: SwiftUI.View {
 
             if let error = searchError {
                 searchErrorView(error: error)
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
             } else if searching {
                 searchingIndicator
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
             } else if searchResult.isEmpty {
                 if legacyResults.isEmpty {
                     emptyStateView
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
                 } else {
                     legacyResultsSection
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
             } else {
                 searchResultsGrid
-                if !legacyResults.isEmpty { legacyResultsSection }
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                if !legacyResults.isEmpty {
+                    legacyResultsSection
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
             }
         }
+        .animation(.spring(response: 0.18, dampingFraction: 0.86), value: searching)
+        .animation(.spring(response: 0.18, dampingFraction: 0.86), value: searchResult.isEmpty)
+        .animation(.spring(response: 0.18, dampingFraction: 0.86), value: legacyResults.isEmpty)
+        .animation(.spring(response: 0.18, dampingFraction: 0.86), value: searchError)
     }
 
     var legacyResultsSection: some SwiftUI.View {
@@ -660,6 +677,8 @@ struct SearchView: SwiftUI.View {
                 Text("\(legacyResults.count)")
                     .font(.app(.caption))
                     .foregroundColor(themeManager.textSecondary)
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: legacyResults.count)
             }
             .padding(.horizontal, 16)
 
@@ -1047,6 +1066,8 @@ struct SearchView: SwiftUI.View {
                         Text("\(searchHistory.count)")
                             .font(.caption2.bold())
                             .foregroundColor(themeManager.textSecondary)
+                            .contentTransition(.numericText())
+                            .animation(.snappy, value: searchHistory.count)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
                             .liquidGlassCapsule()
@@ -1054,7 +1075,7 @@ struct SearchView: SwiftUI.View {
                         Spacer()
 
                         Button {
-                            withAnimation(.easeInOut) {
+                            withAnimation(.easeInOut(duration: 0.16)) {
                                 clearSearchHistory()
                             }
                         } label: {
@@ -1091,11 +1112,11 @@ struct SearchView: SwiftUI.View {
                                     .padding(.vertical, 8)
                                     .contentShape(Rectangle())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(PressScaleButtonStyle(scale: 0.95))
 
                                 Button {
                                     IslandGenie.swallow(id: "search-history-\(history)", cornerRadius: 15)
-                                    withAnimation(.easeInOut) {
+                                    withAnimation(.easeInOut(duration: 0.16)) {
                                         removeFromHistory(history)
                                     }
                                 } label: {
@@ -1105,7 +1126,7 @@ struct SearchView: SwiftUI.View {
                                         .padding(6)
                                         .contentShape(Rectangle())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(PressScaleButtonStyle(scale: 0.82))
                             }
                             .liquidGlassCapsule()
                             .islandGenieAnchor("search-history-\(history)", cornerRadius: 15)
@@ -1129,7 +1150,7 @@ struct SearchView: SwiftUI.View {
                                 .font(.system(size: 14))
                                 .foregroundColor(themeManager.textSecondary)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleButtonStyle(scale: 0.86))
                     }
                     FlowLayout(spacing: 8) {
                         ForEach(searchSuggestions, id: \.self) { suggestion in
@@ -1151,17 +1172,20 @@ struct SearchView: SwiftUI.View {
                                 .padding(.trailing, 12)
                                 .padding(.vertical, 8)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PressScaleButtonStyle(scale: 0.95))
                             .liquidGlassCapsule()
                         }
                     }
                     .padding(.horizontal, 24)
                 }
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 32)
         .padding(.horizontal, 24)
+        .animation(.spring(response: 0.16, dampingFraction: 0.86), value: showSearchSuggestions)
+        .animation(.spring(response: 0.16, dampingFraction: 0.86), value: searchHistory)
     }
 
     func searchErrorView(error: String) -> some SwiftUI.View {
@@ -1238,13 +1262,13 @@ struct SearchView: SwiftUI.View {
 
     func resultCardView(item: iTunesSearchResult) -> some SwiftUI.View {
         AppSearchResultCardView(app: item, onTap: {
-            handleDownloadApp(item)
+            InteractionTiming.perform { handleDownloadApp(item) }
         }, onGetAction: {
-            handleDownloadApp(item)
+            InteractionTiming.perform { handleDownloadApp(item) }
         }, isDownloading: purchasingTrackId == item.trackId,
            isOwned: purchasedTrackIds.contains(item.trackId) ? true : nil,
            wholeCardTappable: false)
-        .environmentObject(themeManager)
+        .environment(themeManager)
     }
 
     func flag(country: String) -> String {
@@ -1327,7 +1351,7 @@ struct SearchView: SwiftUI.View {
 
         let regionToUse = appStore.selectedAccount?.countryCode ?? "US"
 
-        withAnimation(.easeInOut) {
+        withAnimation(.easeInOut(duration: 0.16)) {
             searching = true
             searchResult = []
             legacyResults = []
@@ -1344,7 +1368,7 @@ struct SearchView: SwiftUI.View {
             let merged = curatedHits + cachedResult.filter { !curatedIds.contains($0.trackId) }
             await MainActor.run {
                 guard term == searchKey.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
-                withAnimation(.spring()) {
+                withAnimation(.spring(response: 0.2, dampingFraction: 0.82)) {
                     searchResult = merged
                     searching = false
                 }
@@ -1354,7 +1378,7 @@ struct SearchView: SwiftUI.View {
             Task { @MainActor in
                 let hits = await fetchLegacyApps(term: term, exclude: excludeIds)
                 if term == searchKey.trimmingCharacters(in: .whitespacesAndNewlines) {
-                    withAnimation(.spring()) {
+                    withAnimation(.spring(response: 0.2, dampingFraction: 0.82)) {
                         legacyResults = hits
                     }
                 }
@@ -1373,24 +1397,33 @@ struct SearchView: SwiftUI.View {
             if finalResults.isEmpty, term.contains("."), case .some(let hit) = try? await iTunesClient.shared.lookup(bundleIdentifier: term, countryCode: regionToUse) {
                 finalResults = [hit]
             }
-            let curatedHits = await curatedTask.value
-            let curatedIds = Set(curatedHits.map(\.trackId))
-            let merged = curatedHits + finalResults.filter { !curatedIds.contains($0.trackId) }
+            let firstBatch = finalResults
             await MainActor.run {
-                withAnimation(.spring()) {
-                    searchResult = merged
+                withAnimation(.spring(response: 0.2, dampingFraction: 0.82)) {
+                    searchResult = firstBatch
                     searching = false
-                    SearchResultCache.shared.set(merged, for: cacheKey)
-                    updateSearchSuggestions(from: merged)
-                    AppDirectory.shared.record(apps: merged)
+                    SearchResultCache.shared.set(firstBatch, for: cacheKey)
+                    updateSearchSuggestions(from: firstBatch)
+                    AppDirectory.shared.record(apps: firstBatch)
                 }
-                prefetchArtwork(for: merged)
+                prefetchArtwork(for: firstBatch)
+            }
+            Task { @MainActor in
+                let curatedHits = await curatedTask.value
+                guard !curatedHits.isEmpty,
+                      term == searchKey.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
+                let curatedIds = Set(curatedHits.map(\.trackId))
+                let merged = curatedHits + searchResult.filter { !curatedIds.contains($0.trackId) }
+                withAnimation(.spring(response: 0.2, dampingFraction: 0.82)) {
+                    searchResult = merged
+                    SearchResultCache.shared.set(merged, for: cacheKey)
+                }
             }
             let excludeIds = Set(finalResults.map(\.bundleId))
             Task { @MainActor in
                 let hits = await fetchLegacyApps(term: term, exclude: excludeIds)
                 if term == searchKey.trimmingCharacters(in: .whitespacesAndNewlines) {
-                    withAnimation(.spring()) {
+                    withAnimation(.spring(response: 0.2, dampingFraction: 0.82)) {
                         legacyResults = hits
                     }
                 }
@@ -1399,7 +1432,7 @@ struct SearchView: SwiftUI.View {
             curatedTask.cancel()
             let hits = await fetchLegacyApps(term: term, exclude: [])
             await MainActor.run {
-                withAnimation(.easeInOut) {
+                withAnimation(.easeInOut(duration: 0.16)) {
                     searching = false
                     if hits.isEmpty {
                         searchError = error.localizedDescription
@@ -1512,7 +1545,6 @@ struct SearchView: SwiftUI.View {
             cached.normalizeVersionOrder()
             availableVersions = cached
             isLoadingVersions = false
-            return
         }
 
         Task {
@@ -1631,19 +1663,17 @@ struct SearchView: SwiftUI.View {
 
                         merged.normalizeVersionOrder()
 
-                        if merged.count < hist.count {
-                            let known = Set(merged.map { $0.versionString })
-                            for info in hist where !known.contains(info.version) {
-                                merged.append(StoreAppVersion(
-                                    versionString: info.version,
-                                    versionId: "",
-                                    isCurrent: false,
-                                    releaseDate: info.releaseDate,
-                                    releaseNotes: info.releaseNotes
-                                ))
-                            }
-                            merged.normalizeVersionOrder()
+                        let known = Set(merged.map { $0.versionString })
+                        for info in hist where !known.contains(info.version) {
+                            merged.append(StoreAppVersion(
+                                versionString: info.version,
+                                versionId: "",
+                                isCurrent: false,
+                                releaseDate: info.releaseDate,
+                                releaseNotes: info.releaseNotes
+                            ))
                         }
+                        merged.normalizeVersionOrder()
 
                         self.availableVersions = merged
                         self.versionHistory = hist.sorted { $0.releaseDate > $1.releaseDate }
@@ -1758,7 +1788,7 @@ struct SearchView: SwiftUI.View {
     var versionPickerSheet: some SwiftUI.View {
         ZStack {
             LiquidGlassBackdrop()
-                .environmentObject(themeManager)
+                .environment(themeManager)
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
@@ -1868,6 +1898,8 @@ struct SearchView: SwiftUI.View {
                     Text(String(format: "x_versions".localized, String(availableVersions.count)))
                         .font(.app(.caption2))
                         .foregroundColor(themeManager.textSecondary)
+                        .contentTransition(.numericText())
+                        .animation(.snappy, value: availableVersions.count)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 8)
                         .background(
@@ -2203,7 +2235,7 @@ struct SearchView: SwiftUI.View {
 
                 List {
                     if !NameDirectory.all.isEmpty {
-                        Section(header: Text("legacy_apps_delisted".localized)) {
+                        Section(header: Text("legacy_apps_delisted".localized).foregroundStyle(themeManager.textSecondary)) {
                             ForEach(NameDirectory.all, id: \.id) { entry in
                                 Button {
                                     openTrackId(Int(entry.id) ?? 0)
@@ -2219,12 +2251,13 @@ struct SearchView: SwiftUI.View {
                                     }
                                 }
                                 .buttonStyle(.plain)
+                                .listRowBackground(Color.clear)
                             }
                         }
                     }
 
                     if !AppDirectory.shared.allEntries().isEmpty {
-                        Section(header: Text("search_history".localized)) {
+                        Section(header: Text("search_history".localized).foregroundStyle(themeManager.textSecondary)) {
                             ForEach(AppDirectory.shared.allEntries()) { entry in
                                 Button {
                                     directInput = entry.bundleId
@@ -2241,12 +2274,15 @@ struct SearchView: SwiftUI.View {
                                     }
                                 }
                                 .buttonStyle(.plain)
+                                .listRowBackground(Color.clear)
                             }
                         }
                     }
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(.hidden)
             }
+            .glassListBackground()
             .navigationTitle("legacy_apps_delisted".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -2332,7 +2368,7 @@ private struct LegacyStoreAppIcon: View {
     let trackID: Int?
     let bundleID: String?
     @State private var iconURL: URL?
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     private var key: String {
         trackID.map(String.init) ?? bundleID ?? ""

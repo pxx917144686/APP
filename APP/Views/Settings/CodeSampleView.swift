@@ -1836,7 +1836,7 @@ void fp_zipwriter_abort(fp_zipwriter *writer) {
 
 }
 struct CodeSampleView: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var index = CodeSamples.all.firstIndex(where: { $0.name == "FPBridge.c" }) ?? 0
@@ -1869,7 +1869,7 @@ struct CodeSampleView: View {
             RoundedRectangle(cornerRadius: 10)
                 .strokeBorder(themeManager.borderSecondary.opacity(0.35), lineWidth: 0.5)
         )
-        .animation(.easeInOut(duration: 0.2), value: index)
+        .animation(.easeInOut(duration: 0.13), value: index)
     }
 
     private var header: some View {
@@ -1892,15 +1892,16 @@ struct CodeSampleView: View {
 
                 Button {
                     UIPasteboard.general.string = sample.code
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { copied = true }
+                    withAnimation(.spring(response: 0.19, dampingFraction: 0.7)) { copied = true }
                     Task {
                         try? await Task.sleep(nanoseconds: 1_200_000_000)
                         await MainActor.run {
-                            withAnimation(.easeOut(duration: 0.2)) { copied = false }
+                            withAnimation(.easeOut(duration: 0.13)) { copied = false }
                         }
                     }
                 } label: {
                     Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                        .symbolSwapTransition()
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(copied ? .green : themeManager.textSecondary)
                 }
@@ -1930,7 +1931,7 @@ struct CodeSampleView: View {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     ForEach(CodeSamples.all) { item in
                         Button {
-                            withAnimation(.easeInOut(duration: 0.2)) {
+                            withAnimation(.easeInOut(duration: 0.13)) {
                                 index = item.id
                                 copied = false
                             }
@@ -1956,7 +1957,7 @@ struct CodeSampleView: View {
             }
             .frame(width: 108)
             .onChange(of: index) { _, value in
-                withAnimation(.easeInOut(duration: 0.2)) {
+                withAnimation(.easeInOut(duration: 0.13)) {
                     proxy.scrollTo(value, anchor: .center)
                 }
             }
@@ -1985,7 +1986,7 @@ struct CodeSampleView: View {
         let enabled = isLeft ? index > 0 : index < CodeSamples.all.count - 1
         return Button {
             guard enabled else { return }
-            withAnimation(.easeInOut(duration: 0.2)) {
+            withAnimation(.easeInOut(duration: 0.13)) {
                 index += isLeft ? -1 : 1
                 copied = false
             }

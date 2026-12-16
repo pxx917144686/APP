@@ -14,7 +14,7 @@ struct ExtensionCredentialsSheet: View {
     @Binding var choices: [String: ExtensionCredentialChoice]
 
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
 
     var body: some View {
         NavigationView {
@@ -23,6 +23,7 @@ struct ExtensionCredentialsSheet: View {
                     Text("sign_extension_credentials_hint".localized)
                         .font(.app(size: 12))
                         .foregroundStyle(themeManager.textSecondary)
+                        .listRowBackground(Color.clear)
                 }
 
                 if targets.isEmpty {
@@ -30,6 +31,7 @@ struct ExtensionCredentialsSheet: View {
                         Text("sign_extension_credentials_empty".localized)
                             .font(.app(size: 13))
                             .foregroundStyle(themeManager.textSecondary)
+                            .listRowBackground(Color.clear)
                     }
                 } else {
                     ForEach(targets) { target in
@@ -157,8 +159,10 @@ struct ExtensionCredentialsSheet: View {
                 }
             }
             .padding(.vertical, 4)
+            .listRowBackground(Color.clear)
         } header: {
             Text(target.kind.title)
+                .foregroundStyle(themeManager.textSecondary)
         }
     }
 

@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "gedeeltelijk";
 "tab_order_title" = "Volgorde van de tabbladen";
 "tab_order_hint" = "Sleep de grepen om de volgorde te wijzigen.";
+"tab_order_hint_buttons" = "Gebruik de pijltjes om te herschikken.";
 "tab_order_reset" = "Standaard herstellen";
 "tab_order_search_hint" = "Vastgemaakt aan de rechterkant in zwevende stijl";
 "delisted_apps_short" = "Verwijderd";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "Kan de download-URL niet ophalen. Controleer het netwerk of de VPN en probeer opnieuw.";
 
 "theme_glass_frosted" = "Matglas";
+"theme_glass_classic" = "Klassiek glas";
 "theme_glass_glossy" = "Glanzend glas";
 "theme_glass_water" = "Waterglas";
 "theme_glass_clear" = "Helder glas";
+"theme_glass_none" = "Zonder glas";
+"theme_glass_shiny" = "Sprankelend";
 
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "Middernacht";
 "theme_preset_candy" = "Snoep";
 "theme_preset_paper" = "Papier";
+"theme_preset_beach_blue" = "Strandblauw";
+"theme_preset_winter_snow" = "Wintersneeuw";
+"theme_preset_thassos_sea" = "Thassoszee";
+"theme_preset_minimalist_forest" = "Minimalistisch bos";
+"theme_preset_green_peaceful" = "Rustig groen";
+"theme_preset_relaxing_night" = "Ontspannende nacht";
+"theme_preset_color_fusion" = "Kleurfusie";
+"theme_preset_forest_environment" = "Bosomgeving";
+"theme_preset_lavender_blossom" = "Lavendelbloesem";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "Glasafwerkingen";
+"theme_preset" = "Themavoorinstellingen";
 "theme_group_classic" = "Klassieke paletten";
 "theme_group_colorful" = "Kleurthema’s";
 "theme_expand_more" = "%d meer tonen";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "Spiegelglans · lichte rand";
 "theme_preset_glass_water_sub" = "Helder waterglas · zachte rand";
 "theme_preset_glass_clear_sub" = "Helder transparant · zonder tint";
+"theme_preset_glass_none_sub" = "Effen oppervlakken · zonder glas";
+"theme_preset_glass_shiny_sub" = "Felste highlights · spiegelglans";
 "theme_preset_catppuccin_macchiato_sub" = "Zacht warm · laag contrast";
 "theme_preset_catppuccin_mocha_sub" = "Vol koffie · rustig";
 "theme_preset_nord_sub" = "Koel blauwgrijs · Noors";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "Middernachtblauw · diep";
 "theme_preset_candy_sub" = "Snoeproze · zoet";
 "theme_preset_paper_sub" = "Papierbeige · lezen";
+"theme_preset_beach_blue_sub" = "Helder kustblauw · rustig";
+"theme_preset_winter_snow_sub" = "Sneeuwwit koud · fris";
+"theme_preset_thassos_sea_sub" = "Egeïsch groen · zegezicht";
+"theme_preset_minimalist_forest_sub" = "Minimalistisch bosgroen · natuurlijk";
+"theme_preset_green_peaceful_sub" = "Fris groen · oogvriendelijk";
+"theme_preset_relaxing_night_sub" = "Diepblauwe nacht · ontspannend";
+"theme_preset_color_fusion_sub" = "Zachte kleurovergang · rustig";
+"theme_preset_forest_environment_sub" = "Schemering in het bos · sereen";
+"theme_preset_lavender_blossom_sub" = "Lavendelveld · zacht";
+"theme_preset_onemonokai_80s_sub" = "Retro-donker · gericht";
 
 "sound_settings" = "Geluidsopties";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "Zacht";
 
 "sound_mode_mechanical" = "Mechanisch";
+"sound_mode_standard_sub" = "Gebalanceerde, natuurlijke toon";
+"sound_mode_crisp_sub" = "Helderere, scherpere feedback";
+"sound_mode_soft_sub" = "Zachtere aanslag, langere nagalm";
+"sound_mode_mechanical_sub" = "Harde, mechanische klikken";
+"sound_preview_title" = "Geluidsvoorbeeld";
+"sound_preview_hint" = "Tik om elk geluid te horen met de huidige modus en het huidige volume";
+"sound_sample_tap" = "Tik";
+"sound_sample_tick" = "Tik";
+"sound_sample_pop" = "Pop";
+"sound_sample_copy" = "Kopiëren";
+"sound_sample_success" = "Geslaagd";
+"sound_sample_warning" = "Waarschuwing";
+"sound_sample_sparkle" = "Fonkeling";
+"sound_sample_chime" = "Belgeluid";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR-kleur";
+"glass_mode" = "Glaseffect";
+"glass_mode_off" = "Zonder glas 120Hz";
+"glass_mode_full" = "Sterk glas";
+"glass_appearance_glossy" = "Glanzend";
+"glass_appearance_shiny" = "Sprankelend";
+"glass_appearance_clear" = "Helder glas";
+"glass_appearance_transparent" = "Zonder glas";
 "hdr_color_hint" = "Laat gloed op de achtergrond en hooglichten op HDR-displays helderder worden dan gewoon wit; de sterkte is instelbaar.";
 "hdr_color_unavailable" = "Dit scherm ondersteunt geen HDR";
 "hdr_color_requires_ios26" = "HDR-hooglicht vereist iOS 26 of nieuwer.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "Certificaat wijzigen";
 "sign_cert_in_advanced" = "Kies het certificaat in Geavanceerde instellingen";
 "color_preset" = "Kleurvoorkeuren";
+"theme_preset_browse" = "Alles bekijken";
+"theme_preset_hint" = "Achtergrond · kaarten · randen · transparantie";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

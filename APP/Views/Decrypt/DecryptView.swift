@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct DecryptView: SwiftUI.View {
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
     @StateObject private var store = DecryptInboxStore.shared
 
@@ -18,7 +18,7 @@ struct DecryptView: SwiftUI.View {
     var body: some SwiftUI.View {
         ZStack {
             LiquidGlassBackdrop()
-                .environmentObject(themeManager)
+                .environment(themeManager)
                 .ignoresSafeArea()
 
             ScrollViewReader { proxy in
@@ -91,14 +91,14 @@ struct DecryptView: SwiftUI.View {
         }
         .sheet(isPresented: $showDecryptedFiles) {
             DecryptedFilesView()
-                .environmentObject(themeManager)
+                .environment(themeManager)
         }
         .sheet(item: $shareItem) { item in
             ActivityView(items: [item.url])
         }
         .sheet(item: $logJob) { job in
             DecryptLogSheet(log: job.log, title: job.displayName)
-                .environmentObject(themeManager)
+                .environment(themeManager)
         }
         .confirmationDialog(
             "decrypt_clear_finished".localized,
@@ -241,7 +241,7 @@ struct DecryptView: SwiftUI.View {
         guard let id else { return }
         taskFocus.decryptID = nil
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) {
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.86)) {
                 proxy.scrollTo(id, anchor: .center)
             }
             focusedJobID = id
@@ -256,7 +256,7 @@ struct DecryptView: SwiftUI.View {
 
 private struct DecryptJobCard: SwiftUI.View {
     @ObservedObject var job: DecryptJob
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @SwiftUI.Environment(\.colorScheme) private var colorScheme
 
     let onStart: () -> Void
@@ -296,7 +296,7 @@ private struct DecryptJobCard: SwiftUI.View {
                             if let url = job.outputURL { onShare(url) }
                         },
                         onCollapse: {
-                            withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+                            withAnimation(.spring(response: 0.26, dampingFraction: 0.88)) {
                                 isConsoleCollapsed = true
                             }
                         }
@@ -321,7 +321,7 @@ private struct DecryptJobCard: SwiftUI.View {
         .overlay(
             RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
                 .strokeBorder(themeManager.accentColor, lineWidth: isFocused ? 1.6 : 0)
-                .animation(.easeInOut(duration: 0.25), value: isFocused)
+                .animation(.easeInOut(duration: 0.16), value: isFocused)
                 .allowsHitTesting(false)
         )
         .onChange(of: job.state) { _, newValue in
@@ -467,7 +467,7 @@ private struct DecryptJobCard: SwiftUI.View {
 
     private var collapsedBar: some SwiftUI.View {
         Button {
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+            withAnimation(.spring(response: 0.26, dampingFraction: 0.88)) {
                 isConsoleCollapsed = false
             }
         } label: {

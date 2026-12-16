@@ -3,7 +3,7 @@ import UIKit
 
 struct AccountAvatarButton: View {
     @EnvironmentObject private var appStore: AppStore
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     @State private var customAvatarImage: UIImage?
     @State private var showImagePicker = false
@@ -153,7 +153,7 @@ struct ImagePicker: UIViewControllerRepresentable {
 #Preview {
     AccountAvatarButton()
         .environmentObject(AppStore.this)
-        .environmentObject(ThemeManager.shared)
+        .environment(ThemeManager.shared)
 }
 
 private extension UIImage {

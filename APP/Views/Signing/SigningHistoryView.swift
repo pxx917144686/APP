@@ -185,7 +185,7 @@ struct SigningHistoryView: View {
     var onRefresh: (SigningHistoryRecord) -> Void = { _ in }
 
     @ObservedObject private var store = SigningHistoryStore.shared
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appViewFactory) private var appViewFactory
 
@@ -196,7 +196,7 @@ struct SigningHistoryView: View {
     var body: some SwiftUI.View {
         ZStack {
                 LiquidGlassBackdrop()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
 
                 if store.records.isEmpty {
                     emptyState

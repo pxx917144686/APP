@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct GlassSurface<Content: View>: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -174,7 +174,9 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
                 rim
             }
         }
-        .id(style?.rawValue ?? "none")
+        // 静态渐变栈拍平成单层纹理：每表面 4-6 个渐变图层 → 1 层，滚动/动画合成开销大幅下降。
+        // 仅在主题切换时重新栅格化一次。
+        .drawingGroup()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -319,7 +321,7 @@ final class GlassBackdropUIView: UIVisualEffectView {
 }
 
 struct ThemedGlassCardModifier: ViewModifier {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 

@@ -8,7 +8,7 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
     var initiallyCollapsed: Bool = false
     var allowsCollapse: Bool = true
     @SwiftUI.ViewBuilder var content: () -> Content
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @State private var collapsed: Bool = false
 
     init(
@@ -66,7 +66,7 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
             if allowsCollapse {
                 Button {
                     SoundEffects.play(.bloom)
-                    withAnimation(.easeInOut(duration: 0.22)) { collapsed.toggle() }
+                    withAnimation(.easeInOut(duration: 0.14)) { collapsed.toggle() }
                 } label: {
                     headerContent
                         .contentShape(Rectangle())
@@ -96,7 +96,7 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
 }
 
 struct SigningMetricTile: SwiftUI.View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let title: String
     let value: String
     var tint: Color?
@@ -124,7 +124,7 @@ struct SigningMetricTile: SwiftUI.View {
 }
 
 struct SigningEmptyRow: SwiftUI.View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let icon: String
     let title: String
     let actionTitle: String
@@ -165,7 +165,7 @@ struct SigningEmptyRow: SwiftUI.View {
 }
 
 struct SigningMetaText: SwiftUI.View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let title: String
     let value: String
     var warning: Bool = false
@@ -187,7 +187,7 @@ struct SigningMetaText: SwiftUI.View {
 }
 
 struct SigningLabeledField: SwiftUI.View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let title: String
     @Binding var text: String
     let mono: Bool

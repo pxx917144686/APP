@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SigningActionCard: SwiftUI.View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let canSign: Bool
     let isRunning: Bool
     let hint: String
@@ -15,7 +15,9 @@ struct SigningActionCard: SwiftUI.View {
 
     var body: some SwiftUI.View {
         VStack(spacing: 8) {
-            Button(action: onTap) {
+            Button {
+                InteractionTiming.perform { onTap() }
+            } label: {
                 HStack(spacing: 8) {
                     if isRunning {
                         ProgressView()
@@ -34,7 +36,7 @@ struct SigningActionCard: SwiftUI.View {
                 .padding(.vertical, 14)
                 .modifier(SigningPrimaryButtonBackground(enabled: isEnabled, accent: accent))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle(scale: 0.97))
             .disabled(isRunning)
             .opacity(isRunning ? 0.75 : 1)
 
@@ -68,7 +70,7 @@ struct SigningActionCard: SwiftUI.View {
 
 
 private struct SigningPrimaryButtonBackground: ViewModifier {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let enabled: Bool
     let accent: Color
 

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let title: String
     let subtitle: String?
     let onDismiss: () -> Void
@@ -66,7 +66,7 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
 }
 
 struct CenteredChoiceRow: SwiftUI.View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let icon: String
     let title: String
     let subtitle: String

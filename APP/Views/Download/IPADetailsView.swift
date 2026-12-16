@@ -128,7 +128,7 @@ struct IPADetailsView: View {
     var storeIconURL: URL? = nil
 
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @StateObject private var model = IPADetailsModel()
 
     var body: some View {
@@ -292,6 +292,7 @@ struct IPADetailsView: View {
                 Spacer(minLength: 0)
             }
             .padding(.vertical, 4)
+            .listRowBackground(Color.clear)
         }
     }
 
@@ -310,6 +311,7 @@ struct IPADetailsView: View {
             infoRow("detail_binaries".localized, "\(details.binaryCount)")
         } header: {
             Text("detail_section_basics".localized)
+                .foregroundStyle(themeManager.textSecondary)
         } footer: {
             if details.isScanning {
                 HStack(spacing: 6) {
@@ -337,11 +339,13 @@ struct IPADetailsView: View {
                     .font(.system(size: 12, weight: .semibold, design: .monospaced))
                     .foregroundColor(themeManager.textSecondary)
             }
+            .listRowBackground(Color.clear)
             if details.hasSCInfo {
                 infoRow("detail_scinfo".localized, "SC_Info ✓")
             }
         } header: {
             Text("detail_section_encryption".localized)
+                .foregroundStyle(themeManager.textSecondary)
         }
     }
 
@@ -362,6 +366,7 @@ struct IPADetailsView: View {
                         .font(.app(size: 12, weight: .medium))
                         .foregroundColor(expiry < Date() ? .red : .secondary)
                 }
+                .listRowBackground(Color.clear)
             }
             if details.provisionedDevices > 0 {
                 infoRow("detail_devices_count".localized, "\(details.provisionedDevices)")
@@ -380,10 +385,12 @@ struct IPADetailsView: View {
                             .textSelection(.enabled)
                     }
                     .padding(.vertical, 1)
+                    .listRowBackground(Color.clear)
                 }
             }
         } header: {
             Text("detail_section_signing".localized)
+                .foregroundStyle(themeManager.textSecondary)
         }
     }
 
@@ -418,9 +425,11 @@ struct IPADetailsView: View {
                         .foregroundColor(themeManager.textSecondary)
                 }
                 .padding(.vertical, 1)
+                .listRowBackground(Color.clear)
             }
         } header: {
             Text("detail_section_components".localized)
+                .foregroundStyle(themeManager.textSecondary)
         }
     }
 
@@ -433,9 +442,11 @@ struct IPADetailsView: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .textSelection(.enabled)
+                    .listRowBackground(Color.clear)
             }
         } header: {
             Text("detail_section_libraries".localized)
+                .foregroundStyle(themeManager.textSecondary)
         }
     }
 
@@ -451,6 +462,7 @@ struct IPADetailsView: View {
                 .truncationMode(.middle)
                 .textSelection(.enabled)
         }
+        .listRowBackground(Color.clear)
     }
 
     private func componentTitle(_ component: IPADetails.Component) -> String {

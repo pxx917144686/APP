@@ -128,7 +128,7 @@ final class PurchasedListController: UIViewController {
             }
             .store(in: &cancellables)
 
-        ThemeManager.shared.objectWillChange
+        ThemeManager.shared.themeDidChange
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.applyThemeChange()

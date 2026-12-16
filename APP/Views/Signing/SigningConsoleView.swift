@@ -183,7 +183,7 @@ struct SigningConsoleView: SwiftUI.View {
                         .fill(LinearGradient(colors: [.cyan, .blue, .purple.opacity(0.8)], startPoint: .leading, endPoint: .trailing))
                         .frame(width: max(6, geometry.size.width * progress))
                         .shadow(color: .cyan.opacity(0.55), radius: 5)
-                        .animation(.easeOut(duration: 0.35), value: progress)
+                        .animation(.easeOut(duration: 0.22), value: progress)
                     if session.outcome == .running && progress < 0.02 {
                         Capsule()
                             .fill(LinearGradient(colors: [.clear, .cyan, .clear], startPoint: .leading, endPoint: .trailing))
@@ -297,7 +297,7 @@ struct SigningConsoleView: SwiftUI.View {
                     .font(.system(size: 7.5, design: .monospaced))
                     .foregroundStyle(consolePrimary.opacity(0.35))
                 Button {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                    withAnimation(.spring(response: 0.22, dampingFraction: 0.85)) {
                         session.isExpanded.toggle()
                     }
                 } label: {

@@ -352,7 +352,7 @@ struct TFAppsView: View {
     var reloadToken: Int = 0
     @StateObject private var viewModel = WebStateViewModel()
     @State private var hasCachedContent = false
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     private let url = WebCacheManager.appsURL
 
     var body: some View {
@@ -521,13 +521,35 @@ struct WebStateView: UIViewRepresentable {
         webView.frame = container.bounds
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         container.addSubview(webView)
+        forceRepaint(webView)
+    }
+
+    /// 重新挂载的 WebView（BackForwardCache 复用/离屏预渲染）带着旧的坏瓦片，
+    /// 图片区域是空白，要用户滚动几次才逐块重绘。挂载后轻推一次 scroll offset，
+    /// 触发 WebKit 对可视区域立即重新光栅化。
+    private func forceRepaint(_ webView: WKWebView, attempt: Int = 0) {
+        DispatchQueue.main.async { [weak webView] in
+            guard let webView, webView.superview != nil else { return }
+            if webView.bounds.width < 1 || webView.bounds.height < 1 {
+                if attempt < 5 { self.forceRepaint(webView, attempt: attempt + 1) }
+                return
+            }
+            webView.setNeedsLayout()
+            webView.layoutIfNeeded()
+            let scrollView = webView.scrollView
+            let offset = scrollView.contentOffset
+            var nudged = offset
+            nudged.y += 0.5
+            scrollView.setContentOffset(nudged, animated: false)
+            scrollView.setContentOffset(offset, animated: false)
+        }
     }
 }
 
 @MainActor
 struct TFAppsWebSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @State private var webState: WebState?
     @State private var reloadToken = 0
 

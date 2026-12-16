@@ -161,7 +161,7 @@ struct DecryptConsoleView: SwiftUI.View {
                             .fill(LinearGradient(colors: [accentColor, accentColor.opacity(0.65), .cyan], startPoint: .leading, endPoint: .trailing))
                             .frame(width: max(6, geometry.size.width * progress))
                             .shadow(color: accentColor.hdrGlow.opacity(0.55), radius: 5)
-                            .animation(.easeOut(duration: 0.35), value: progress)
+                            .animation(.easeOut(duration: 0.22), value: progress)
                     } else if outcome == .running {
                         Capsule()
                             .fill(LinearGradient(colors: [.clear, accentColor, .clear], startPoint: .leading, endPoint: .trailing))
@@ -302,7 +302,7 @@ struct DecryptConsoleView: SwiftUI.View {
                     .font(.system(size: 7.5, design: .monospaced))
                     .foregroundStyle(consolePrimary.opacity(0.35))
                 Button {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                    withAnimation(.spring(response: 0.22, dampingFraction: 0.85)) {
                         log.isExpanded.toggle()
                     }
                 } label: {

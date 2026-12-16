@@ -225,7 +225,7 @@ struct EntitlementSelectionSheet: View {
     @Binding var mode: SigningEntitlementsMode
 
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @State private var search = ""
     @State private var showImporter = false
     @State private var importedMissingCount = 0
@@ -281,21 +281,25 @@ struct EntitlementSelectionSheet: View {
             List {
                 Section {
                     header
+                        .listRowBackground(Color.clear)
                     Picker("sign_ent_mode".localized, selection: $mode) {
                         ForEach(SigningEntitlementsMode.allCases) { item in
                             Text(item.title).tag(item)
                         }
                     }
                     .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
                     Text(mode.hint)
                         .font(.app(size: 9))
                         .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.clear)
                     if mode != .custom {
                         Text("sign_ent_mode_custom_note".localized)
                             .font(.app(size: 8.5))
                             .foregroundStyle(.orange)
                             .fixedSize(horizontal: false, vertical: true)
+                            .listRowBackground(Color.clear)
                     }
 
                     HStack(spacing: 10) {
@@ -319,12 +323,14 @@ struct EntitlementSelectionSheet: View {
 
                         Spacer()
                     }
+                    .listRowBackground(Color.clear)
 
                     if importedMissingCount > 0 {
                         Text(String(format: "sign_ent_import_missing".localized, importedMissingCount))
                             .font(.app(size: 8.5))
                             .foregroundStyle(.orange)
                             .fixedSize(horizontal: false, vertical: true)
+                            .listRowBackground(Color.clear)
                     }
                 }
 
@@ -332,15 +338,18 @@ struct EntitlementSelectionSheet: View {
                     Text("sign_entitlements_empty".localized)
                         .font(.app(size: 12))
                         .foregroundStyle(themeManager.textSecondary)
+                        .listRowBackground(Color.clear)
                 } else if filteredItems.isEmpty {
                     Text("sign_entitlements_no_search".localized)
                         .font(.app(size: 12))
                         .foregroundStyle(themeManager.textSecondary)
+                        .listRowBackground(Color.clear)
                 } else {
                     ForEach(groupedItems, id: \.category) { group in
                         Section {
                             ForEach(group.items) { item in
                                 entitlementRow(item)
+                                    .listRowBackground(Color.clear)
                             }
                         } header: {
                             HStack(spacing: 6) {
@@ -362,10 +371,12 @@ struct EntitlementSelectionSheet: View {
                         .font(.app(size: 10))
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.clear)
                     Text("sign_entitlements_app_group_hint".localized)
                         .font(.app(size: 9.5))
                         .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.clear)
                 }
             }
             .listStyle(.insetGrouped)

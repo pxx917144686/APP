@@ -6,7 +6,7 @@ import UIKit
 struct AccountView: View {
     @State private var addSheet = false
     @EnvironmentObject var appStore: AppStore
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @State private var showDeleteAlert = false
     @State private var accountToDelete: Account?
     @State private var selectedAccountForDetail: Account?
@@ -42,6 +42,7 @@ struct AccountView: View {
                             }) {
                                 accountRow(account: account, isSelected: index == appStore.selectedAccountIndex)
                             }
+                            .listRowBackground(Color.clear)
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) {
                                     SoundEffects.play(.warning)
@@ -54,6 +55,7 @@ struct AccountView: View {
                         }
                     } header: {
                         Text("all_accounts".localized)
+                            .foregroundStyle(themeManager.textSecondary)
                     }
                 }
 
@@ -75,6 +77,7 @@ struct AccountView: View {
                                 .foregroundColor(.secondary.opacity(0.6))
                         }
                     }
+                    .listRowBackground(Color.clear)
 
                     if appStore.selectedAccount != nil {
                         Button(role: .destructive, action: {
@@ -94,6 +97,7 @@ struct AccountView: View {
                                 Spacer()
                             }
                         }
+                        .listRowBackground(Color.clear)
                     }
                 }
 
@@ -110,6 +114,7 @@ struct AccountView: View {
                                     .foregroundColor(themeManager.textSecondary)
                             }
                         }
+                        .listRowBackground(Color.clear)
 
                         HStack {
                             Text("dsid".localized)
@@ -122,8 +127,10 @@ struct AccountView: View {
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                         }
+                        .listRowBackground(Color.clear)
                     } header: {
                         Text("account_info".localized)
+                            .foregroundStyle(themeManager.textSecondary)
                     }
                 }
             }
@@ -143,14 +150,14 @@ struct AccountView: View {
             .sheet(isPresented: $addSheet) {
                 AddAccountView()
                     .environmentObject(appStore)
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
             .sheet(item: $selectedAccountForDetail) { account in
                 NavigationView {
                     AccountDetailView(account: account)
                 }
                 .environmentObject(appStore)
-                .environmentObject(themeManager)
+                .environment(themeManager)
             }
             .alert("confirm_delete".localized, isPresented: $showDeleteAlert) {
                 Button("cancel".localized, role: .cancel) {
@@ -319,5 +326,5 @@ struct AccountView: View {
 #Preview {
     AccountView()
         .environmentObject(AppStore.this)
-        .environmentObject(ThemeManager.shared)
+        .environment(ThemeManager.shared)
 }

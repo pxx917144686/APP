@@ -65,7 +65,7 @@ final class PrerenderHost {
         let resolvedConfiguration = configuration ?? WKWebViewConfiguration()
         resolvedConfiguration.allowsInlineMediaPlayback = true
         resolvedConfiguration.mediaTypesRequiringUserActionForPlayback = []
-        let webView = WKWebView(frame: .zero, configuration: resolvedConfiguration)
+        let webView = WebViewFactory.makeWebView(configuration: resolvedConfiguration)
         webView.isHidden = true
         webView.navigationDelegate = delegate
         if let html {

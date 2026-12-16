@@ -3,6 +3,18 @@ import UIKit
 import WebKit
 
 @MainActor
+enum WebViewFactory {
+    /// 离屏创建的 WebView（预渲染/预热）必须用真实屏幕尺寸，不能用 .zero：
+    /// WebKit 会按 0×0 视口排版和光栅化，挂载显示后坏瓦片不会自动重绘，
+    /// 页面图片要用户滚动几次才逐步出现。
+    static func makeWebView(configuration: WKWebViewConfiguration) -> WKWebView {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let frame = scenes.first?.screen.bounds ?? UIScreen.main.bounds
+        return WKWebView(frame: frame, configuration: configuration)
+    }
+}
+
+@MainActor
 final class BrowserState {
     static let shared = BrowserState()
 
@@ -31,7 +43,7 @@ final class BrowserState {
 
     func prewarmWebView() {
         guard prewarmedWebViews.count < prewarmPoolLimit else { return }
-        let webView = WKWebView(frame: .zero, configuration: makeWebViewConfiguration())
+        let webView = WebViewFactory.makeWebView(configuration: makeWebViewConfiguration())
         prewarmedWebViews.append(webView)
     }
 
@@ -69,7 +81,7 @@ final class BrowserState {
         } else if let prewarmed = prewarmedWebViews.popLast() {
             state = WebState(webView: prewarmed)
         } else {
-            state = WebState(webView: WKWebView(frame: .zero, configuration: makeWebViewConfiguration()))
+            state = WebState(webView: WebViewFactory.makeWebView(configuration: makeWebViewConfiguration()))
         }
         if prewarmedWebViews.isEmpty { prewarmWebView() }
         activeWebState = state

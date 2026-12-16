@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "parțial";
 "tab_order_title" = "Ordinea barei de file";
 "tab_order_hint" = "Trage mânerele pentru a rearanja.";
+"tab_order_hint_buttons" = "Folosește săgețile pentru a reordona.";
 "tab_order_reset" = "Resetare la valorile implicite";
 "tab_order_search_hint" = "Poziție fixă în dreapta în stilul plutitor";
 "delisted_apps_short" = "Retrase";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "Nu s-a putut obține URL-ul de descărcare. Verifică rețeaua sau VPN-ul și încearcă din nou.";
 
 "theme_glass_frosted" = "Sticlă mată";
+"theme_glass_classic" = "Sticlă clasică";
 "theme_glass_glossy" = "Sticlă lucioasă";
 "theme_glass_water" = "Sticlă cu apă";
 "theme_glass_clear" = "Sticlă transparentă";
+"theme_glass_none" = "Fără sticlă";
+"theme_glass_shiny" = "Strălucitor";
 
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "Miezul nopții";
 "theme_preset_candy" = "Bomboane";
 "theme_preset_paper" = "Hârtie";
+"theme_preset_beach_blue" = "Albastru de plajă";
+"theme_preset_winter_snow" = "Zăpadă de iarnă";
+"theme_preset_thassos_sea" = "Marea Thassos";
+"theme_preset_minimalist_forest" = "Pădure minimalistă";
+"theme_preset_green_peaceful" = "Verde liniștitor";
+"theme_preset_relaxing_night" = "Noapte relaxantă";
+"theme_preset_color_fusion" = "Fuziune de culori";
+"theme_preset_forest_environment" = "Mediu de pădure";
+"theme_preset_lavender_blossom" = "Flori de lavandă";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "Finisaje de sticlă";
+"theme_preset" = "Teme predefinite";
 "theme_group_classic" = "Palete clasice";
 "theme_group_colorful" = "Teme colorate";
 "theme_expand_more" = "Arată încă %d";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "Luciu de oglindă · margine luminoasă";
 "theme_preset_glass_water_sub" = "Sticlă limpede culoarea apei · margine suave";
 "theme_preset_glass_clear_sub" = "Limpede pur · fără tentă";
+"theme_preset_glass_none_sub" = "Suprafețe solide · fără sticlă";
+"theme_preset_glass_shiny_sub" = "Reflexii maxime · luciu de oglindă";
 "theme_preset_catppuccin_macchiato_sub" = "Cald suave · contrast redus";
 "theme_preset_catppuccin_mocha_sub" = "Cafea intensă · calm";
 "theme_preset_nord_sub" = "Albastru-gri rece · nordic";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "Albastru de miezul nopții · profund";
 "theme_preset_candy_sub" = "Roz bomboană · dulce";
 "theme_preset_paper_sub" = "Bej hârtie · lectură";
+"theme_preset_beach_blue_sub" = "Albastru costier limpede · calm";
+"theme_preset_winter_snow_sub" = "Alb rece înzăpezit · proaspăt";
+"theme_preset_thassos_sea_sub" = "Verde egeean · vedere la mare";
+"theme_preset_minimalist_forest_sub" = "Verde forestier minimalist · natural";
+"theme_preset_green_peaceful_sub" = "Verde proaspăt · prietenos cu ochii";
+"theme_preset_relaxing_night_sub" = "Noapte albastru adânc · relaxare";
+"theme_preset_color_fusion_sub" = "Topire blândă de culori · calm";
+"theme_preset_forest_environment_sub" = "Amurg în pădure · senin";
+"theme_preset_lavender_blossom_sub" = "Câmp de lavandă · blând";
+"theme_preset_onemonokai_80s_sub" = "Întunecat retro · concentrare";
 
 "sound_settings" = "Opțiuni sunet";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "Blând";
 
 "sound_mode_mechanical" = "Mecanic";
+"sound_mode_standard_sub" = "Ton echilibrat și natural";
+"sound_mode_crisp_sub" = "Feedback mai luminos și mai clar";
+"sound_mode_soft_sub" = "Lovitură mai blândă, rezonanță mai lungă";
+"sound_mode_mechanical_sub" = "Clicuri tari, mecanice";
+"sound_preview_title" = "Previzualizare sunete";
+"sound_preview_hint" = "Atinge pentru a auzi fiecare sunet cu modul și volumul actuale";
+"sound_sample_tap" = "Atingere";
+"sound_sample_tick" = "Tic";
+"sound_sample_pop" = "Pop";
+"sound_sample_copy" = "Copiază";
+"sound_sample_success" = "Succes";
+"sound_sample_warning" = "Avertisment";
+"sound_sample_sparkle" = "Scânteie";
+"sound_sample_chime" = "Clopoțel";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Culoare HDR";
+"glass_mode" = "Efect de sticlă";
+"glass_mode_off" = "Fără sticlă 120Hz";
+"glass_mode_full" = "Sticlă accentuată";
+"glass_appearance_glossy" = "Lucios";
+"glass_appearance_shiny" = "Strălucitor";
+"glass_appearance_clear" = "Sticlă clară";
+"glass_appearance_transparent" = "Fără sticlă";
 "hdr_color_hint" = "Permite strălucirilor fundalului și accentelor luminoase să depășească albul normal pe ecranele HDR; intensitatea este reglabilă.";
 "hdr_color_unavailable" = "Acest ecran nu acceptă HDR";
 "hdr_color_requires_ios26" = "Accentul luminos HDR necesită iOS 26 sau o versiune mai recentă.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "Schimbă certificatul";
 "sign_cert_in_advanced" = "Alege certificatul în Setări avansate";
 "color_preset" = "Presetări de culoare";
+"theme_preset_browse" = "Afișează tot";
+"theme_preset_hint" = "Fundal · carduri · chenare · transparență";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct LiquidGlassBackdrop: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -33,7 +33,7 @@ struct LiquidGlassBackdrop: View {
 }
 
 struct GlassBackdropLayer: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
 
     let style: GlassStyle
@@ -126,7 +126,7 @@ struct GlassBackdropLayer: View {
 }
 
 struct LiquidGlassSurfaceModifier: ViewModifier {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -344,7 +344,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                             saturation: skin.saturation,
                             style: skin.material
                         )
-                        .id(glassStyle?.rawValue ?? "none")
+                        // 不加 .id：apply() 已原地 diff 模糊样式，切玻璃模式时复用同一 UIVisualEffectView
                         .clipShape(shape)
                     }
                     .overlay {
@@ -435,7 +435,7 @@ extension View {
 }
 
 struct LiquidGlassCircleModifier: ViewModifier {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -515,7 +515,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                             saturation: skin.saturation,
                             style: skin.material
                         )
-                        .id(glassStyle?.rawValue ?? "none")
+                        // 不加 .id：apply() 已原地 diff 模糊样式，切玻璃模式时复用同一 UIVisualEffectView
                         .clipShape(Circle())
                     }
                     .overlay {
@@ -547,7 +547,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
 
 
 struct LiquidGlassActionCapsuleModifier: ViewModifier {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     let tint: Color?
@@ -604,7 +604,7 @@ struct LiquidGlassActionCapsuleModifier: ViewModifier {
 
 
 struct LiquidGlassActionRoundedModifier: ViewModifier {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     let cornerRadius: CGFloat

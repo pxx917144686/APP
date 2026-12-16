@@ -8,7 +8,7 @@ struct TestFlightDownloadView: View {
     @StateObject private var manager = TestFlightDownloadManager.shared
     @State private var scrollTracker = ScrollVelocityTracker()
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     @State private var appleID = ""
     @State private var applePassword = ""
@@ -36,14 +36,14 @@ struct TestFlightDownloadView: View {
         }
         .fullScreenCover(isPresented: $showTFAppsWeb) {
             TFAppsWebSheet()
-                .environmentObject(themeManager)
+                .environment(themeManager)
         }
     }
 
     private var tfAppsFloatingButton: some View {
         Button {
             SoundEffects.play(.tap)
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+            withAnimation(.spring(response: 0.24, dampingFraction: 0.78)) {
                 showTFAppsWeb = true
             }
         } label: {
@@ -72,7 +72,7 @@ struct TestFlightDownloadView: View {
     private var restoringPage: some View {
         ZStack {
             LiquidGlassBackdrop()
-                .environmentObject(themeManager)
+                .environment(themeManager)
             VStack(spacing: 10) {
                 ProgressView()
                 Text("loading".localized)
@@ -87,7 +87,7 @@ struct TestFlightDownloadView: View {
     private var loginPage: some View {
         ZStack(alignment: .topLeading) {
             LiquidGlassBackdrop()
-                .environmentObject(themeManager)
+                .environment(themeManager)
 
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 0) {
@@ -158,6 +158,7 @@ struct TestFlightDownloadView: View {
 
                             Button(action: { showPassword.toggle() }) {
                                 Image(systemName: showPassword ? "eye.slash.fill" : "eye.fill")
+                                    .symbolSwapTransition()
                                     .font(.system(size: 17, weight: .medium))
                                     .foregroundColor(themeManager.textSecondary)
                                     .frame(width: 44, height: 52)
@@ -319,7 +320,7 @@ struct TestFlightDownloadView: View {
     private var appList: some View {
         ZStack {
             LiquidGlassBackdrop()
-                .environmentObject(themeManager)
+                .environment(themeManager)
 
             ScrollView(.vertical, showsIndicators: false) {
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -342,7 +343,7 @@ struct TestFlightDownloadView: View {
                                 previewFallbackIconURL: TFIcon.resolvedURL(storedURL: app.iconURL, appID: app.appID)?.absoluteString,
                                 wholeCardTappable: false
                             )
-                            .environmentObject(themeManager)
+                            .environment(themeManager)
                             .overlay(alignment: .bottom) {
                                 Divider().overlay(themeManager.borderSecondary)
                                     .padding(.leading, 92)
@@ -393,15 +394,15 @@ struct TestFlightDownloadView: View {
                 dismiss()
                 TabRouter.shared.select(.downloads)
             })
-            .environmentObject(themeManager)
+            .environment(themeManager)
         }
         .sheet(isPresented: $showAccounts) {
             TestFlightAccountsSheet(manager: manager)
-                .environmentObject(themeManager)
+                .environment(themeManager)
         }
         .sheet(isPresented: $showRegions) {
             TestFlightRegionSheet(manager: manager)
-                .environmentObject(themeManager)
+                .environment(themeManager)
         }
         .task {
             await restoreCachedMetadataAsync()
@@ -726,7 +727,7 @@ private struct TestFlightBuildsSheet: View {
     let app: TestFlightApp
     @ObservedObject var manager: TestFlightDownloadManager
     var onDownloadStarted: (() -> Void)? = nil
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.dismiss) private var dismiss
     @State private var downloadedBuildIDs: Set<String> = []
 
@@ -734,7 +735,7 @@ private struct TestFlightBuildsSheet: View {
         NavigationStack {
             ZStack {
                 LiquidGlassBackdrop()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
 
                 ScrollView {
                     VStack(spacing: 16) {
@@ -966,7 +967,7 @@ private struct TestFlightBuildsSheet: View {
 
 private struct TestFlightRegionSheet: View {
     @ObservedObject var manager: TestFlightDownloadManager
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.dismiss) private var dismiss
 
     @State private var query = ""
@@ -1006,8 +1007,10 @@ private struct TestFlightRegionSheet: View {
                             }
                         }
                     }
+                    .listRowBackground(Color.clear)
                 } footer: {
                     Text("testflight_region_hint".localized)
+                        .foregroundStyle(themeManager.textSecondary)
                 }
 
                 Section {
@@ -1030,12 +1033,15 @@ private struct TestFlightRegionSheet: View {
                                 }
                             }
                         }
+                        .listRowBackground(Color.clear)
                     }
                 } header: {
                     Text("testflight_region".localized)
+                        .foregroundStyle(themeManager.textSecondary)
                 }
             }
             .listStyle(.insetGrouped)
+            .glassListBackground()
             .searchable(text: $query)
             .navigationTitle("testflight_region".localized)
             .navigationBarTitleDisplayMode(.inline)
@@ -1052,7 +1058,7 @@ private struct TestFlightRegionSheet: View {
 
 private struct TestFlightAccountsSheet: View {
     @ObservedObject var manager: TestFlightDownloadManager
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -1062,6 +1068,7 @@ private struct TestFlightAccountsSheet: View {
                     if manager.savedAccountEmails.isEmpty {
                         Text("sign_in_apple_id".localized)
                             .foregroundStyle(themeManager.textSecondary)
+                            .listRowBackground(Color.clear)
                     } else {
                         ForEach(manager.savedAccountEmails, id: \.self) { email in
                             Button {
@@ -1094,10 +1101,12 @@ private struct TestFlightAccountsSheet: View {
                                 }
                             }
                             .islandGenieAnchor("tf-account-\(email)", cornerRadius: 12)
+                            .listRowBackground(Color.clear)
                         }
                     }
                 } header: {
                     Text("switch_account".localized)
+                        .foregroundStyle(themeManager.textSecondary)
                 }
 
                 Section {
@@ -1109,6 +1118,7 @@ private struct TestFlightAccountsSheet: View {
                     } label: {
                         Label("add_account".localized, systemImage: "person.badge.plus")
                     }
+                    .listRowBackground(Color.clear)
 
                     Button(role: .destructive) {
                         Task {
@@ -1118,9 +1128,11 @@ private struct TestFlightAccountsSheet: View {
                     } label: {
                         Text("sign_out".localized)
                     }
+                    .listRowBackground(Color.clear)
                 }
             }
             .listStyle(.insetGrouped)
+            .glassListBackground()
             .navigationTitle("apple_id".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "частково";
 "tab_order_title" = "Порядок панелі вкладок";
 "tab_order_hint" = "Перетягніть маркери, щоб змінити порядок.";
+"tab_order_hint_buttons" = "Використовуйте стрілки, щоб змінити порядок.";
 "tab_order_reset" = "Відновити за замовчуванням";
 "tab_order_search_hint" = "Закріплено праворуч у плаваючому стилі";
 "delisted_apps_short" = "Знято";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "Не вдалося отримати адресу завантаження. Перевірте мережу або VPN і повторіть спробу.";
 
 "theme_glass_frosted" = "Матове скло";
+"theme_glass_classic" = "Класичне скло";
 "theme_glass_glossy" = "Глянцеве скло";
 "theme_glass_water" = "Водяне скло";
 "theme_glass_clear" = "Прозоре скло";
+"theme_glass_none" = "Без скла";
+"theme_glass_shiny" = "Блискучий";
 
 "theme_preset_macchiato" = "Макіато";
 "theme_preset_mocha" = "Мока";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "Північ";
 "theme_preset_candy" = "Цукерка";
 "theme_preset_paper" = "Папір";
+"theme_preset_beach_blue" = "Пляжний блакитний";
+"theme_preset_winter_snow" = "Зимовий сніг";
+"theme_preset_thassos_sea" = "Море Тасоса";
+"theme_preset_minimalist_forest" = "Мінімалістичний ліс";
+"theme_preset_green_peaceful" = "Спокійна зелень";
+"theme_preset_relaxing_night" = "Розслаблююча ніч";
+"theme_preset_color_fusion" = "Злиття кольорів";
+"theme_preset_forest_environment" = "Лісове середовище";
+"theme_preset_lavender_blossom" = "Цвіт лаванди";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "Скляні поверхні";
+"theme_preset" = "Теми";
 "theme_group_classic" = "Класичні палітри";
 "theme_group_colorful" = "Кольорові теми";
 "theme_expand_more" = "Показати ще %d";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "Дзеркальний блиск · світлий край";
 "theme_preset_glass_water_sub" = "Прозоре водно-блакитне скло · м’який край";
 "theme_preset_glass_clear_sub" = "Чиста прозорість · без відтінку";
+"theme_preset_glass_none_sub" = "Однотонні поверхні · без скла";
+"theme_preset_glass_shiny_sub" = "Найяскравіші відблиски · дзеркальний блиск";
 "theme_preset_catppuccin_macchiato_sub" = "М’яке тепло · низький контраст";
 "theme_preset_catppuccin_mocha_sub" = "Насичена кава · спокійний";
 "theme_preset_nord_sub" = "Холодний синьо-сірий · північний";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "Синій опівночі · глибокий";
 "theme_preset_candy_sub" = "Цукерково-рожевий · солодкий";
 "theme_preset_paper_sub" = "Паперовий бежевий · для читання";
+"theme_preset_beach_blue_sub" = "Прозорий прибережний синій · спокій";
+"theme_preset_winter_snow_sub" = "Сніжно-крижаний білий · свіжість";
+"theme_preset_thassos_sea_sub" = "Егейська зелень · вид на море";
+"theme_preset_minimalist_forest_sub" = "Мінімалістична лісова зелень · природність";
+"theme_preset_green_peaceful_sub" = "Свіжа зелень · приємна для очей";
+"theme_preset_relaxing_night_sub" = "Ніч глибокого синього · розслаблення";
+"theme_preset_color_fusion_sub" = "М'який градієнт · спокій";
+"theme_preset_forest_environment_sub" = "Лісові сутінки · умиротворення";
+"theme_preset_lavender_blossom_sub" = "Лавандове поле · ніжність";
+"theme_preset_onemonokai_80s_sub" = "Ретро-темрява · зосередженість";
 
 "sound_settings" = "Параметри звуку";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "М'який";
 
 "sound_mode_mechanical" = "Механічний";
+"sound_mode_standard_sub" = "Збалансований природний тон";
+"sound_mode_crisp_sub" = "Яскравіший і чіткіший відгук";
+"sound_mode_soft_sub" = "М'якіший натиск, довше звучання";
+"sound_mode_mechanical_sub" = "Тверді механічні клацання";
+"sound_preview_title" = "Прослуховування звуків";
+"sound_preview_hint" = "Торкніться, щоб прослухати кожен звук із поточним режимом і гучністю";
+"sound_sample_tap" = "Дотик";
+"sound_sample_tick" = "Тік";
+"sound_sample_pop" = "Поп";
+"sound_sample_copy" = "Копіювати";
+"sound_sample_success" = "Успіх";
+"sound_sample_warning" = "Попередження";
+"sound_sample_sparkle" = "Мерехтіння";
+"sound_sample_chime" = "Дзвіночки";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "Колір HDR";
+"glass_mode" = "Ефект скла";
+"glass_mode_off" = "Без скла 120 Гц";
+"glass_mode_full" = "Насичене скло";
+"glass_appearance_glossy" = "Глянцевий";
+"glass_appearance_shiny" = "Блискучий";
+"glass_appearance_clear" = "Прозоре скло";
+"glass_appearance_transparent" = "Без скла";
 "hdr_color_hint" = "Дозволяє сяйву тла та відблискам на HDR-екранах бути яскравішими за звичайний білий; інтенсивність регулюється.";
 "hdr_color_unavailable" = "Цей екран не підтримує HDR";
 "hdr_color_requires_ios26" = "Для відблиску HDR потрібна iOS 26 або новіша.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "Змінити сертифікат";
 "sign_cert_in_advanced" = "Виберіть сертифікат у додаткових налаштуваннях";
 "color_preset" = "Кольорові пресети";
+"theme_preset_browse" = "Показати всі";
+"theme_preset_hint" = "Фон · картки · рамки · прозорість";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

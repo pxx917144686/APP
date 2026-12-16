@@ -6,7 +6,7 @@ struct LiquidGlassButton: View {
     var tint: Color? = nil
     var cornerRadius: CGFloat = 14
     let action: () -> Void
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
@@ -30,12 +30,19 @@ struct LiquidGlassButton: View {
     }
 }
 struct LiquidGlassPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var swell: CGFloat = 1.04
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? swell : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? swell : 1)
             .opacity(configuration.isPressed ? 0.92 : 1)
-            .animation(.spring(response: 0.28, dampingFraction: 0.55), value: configuration.isPressed)
+            .animation(
+                reduceMotion ? nil : .spring(response: 0.14, dampingFraction: 0.6),
+                value: configuration.isPressed
+            )
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed { Haptics.soft() }
+            }
     }
 }
 struct LiquidGlassTabs<Option: Hashable>: View {
@@ -43,13 +50,13 @@ struct LiquidGlassTabs<Option: Hashable>: View {
     let label: (Option) -> String
     @Binding var selection: Option
     @Namespace private var lens
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     var body: some View {
         HStack(spacing: 4) {
             ForEach(options, id: \.self) { option in
                 let isSelected = option == selection
                 Button {
-                    withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+                    withAnimation(.spring(response: 0.26, dampingFraction: 0.82)) {
                         selection = option
                     }
                 } label: {
@@ -86,7 +93,7 @@ struct LiquidGlassBadge: View {
     let text: String
     var tint: Color = .blue
     var width: CGFloat = 64
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var flowing = false
     private var unit: String { " \(text)  ▪" }
@@ -135,7 +142,7 @@ struct LiquidGlassSlideToConfirm: View {
     let title: String
     let action: () -> Void
     var tint: Color = .green
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dragX: CGFloat = 0
     @State private var touched = false
@@ -160,7 +167,7 @@ struct LiquidGlassSlideToConfirm: View {
             Text(title)
                 .font(.app(size: 14, weight: .semibold))
                 .foregroundColor(themeManager.textPrimary.opacity(Double(1 - progress) * 0.85))
-                .animation(.easeOut(duration: 0.2), value: progress)
+                .animation(.easeOut(duration: 0.13), value: progress)
             thumb
                 .offset(x: thumbOffset)
                 .gesture(dragGesture)
@@ -212,7 +219,7 @@ struct LiquidGlassSlideToConfirm: View {
         DragGesture(minimumDistance: 4)
             .onChanged { value in
                 if !touched {
-                    withAnimation(.easeOut(duration: 0.2)) {
+                    withAnimation(.easeOut(duration: 0.13)) {
                         nudging = false
                     }
                 }
@@ -223,20 +230,20 @@ struct LiquidGlassSlideToConfirm: View {
                 if dragX >= maxDrag - 12 {
                     confirm()
                 } else {
-                    withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) {
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.55)) {
                         dragX = 0
                     }
                 }
             }
     }
     private func confirm() {
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
+        withAnimation(.spring(response: 0.22, dampingFraction: 0.7)) {
             celebrating = true
             dragX = 0
         }
         action()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
-            withAnimation(.easeOut(duration: 0.3)) {
+            withAnimation(.easeOut(duration: 0.19)) {
                 celebrating = false
             }
             touched = false
@@ -257,20 +264,20 @@ struct LiquidGlassActionButton: View {
     var tint: Color? = nil
     enum Phase { case idle, working, done }
     @State private var phase: Phase = .idle
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     var body: some View {
         Button {
             guard phase == .idle else { return }
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.72)) {
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.72)) {
                 phase = .working
             }
             Task { @MainActor in
                 await action()
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.72)) {
+                withAnimation(.spring(response: 0.25, dampingFraction: 0.72)) {
                     phase = .done
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-                    withAnimation(.easeInOut(duration: 0.3)) {
+                    withAnimation(.easeInOut(duration: 0.19)) {
                         phase = .idle
                     }
                 }
@@ -333,13 +340,13 @@ struct LiquidGlassActionButton: View {
         .frame(width: 36, height: 36)
         .scaleEffect(phase == .working ? 0.35 : 1)
         .opacity(phase == .done ? 0 : 1)
-        .animation(.spring(response: 0.45, dampingFraction: 0.6), value: phase)
+        .animation(.spring(response: 0.28, dampingFraction: 0.6), value: phase)
     }
 }
 struct LiquidGlassToggle: View {
     @Binding var isOn: Bool
     var tint: Color = .green
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @State private var swelling = false
     private let trackW: CGFloat = 51
     private let trackH: CGFloat = 31
@@ -390,7 +397,7 @@ struct LiquidGlassToggle: View {
         .accessibilityAction { toggle() }
     }
     private func toggle() {
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.68)) {
+        withAnimation(.spring(response: 0.2, dampingFraction: 0.68)) {
             isOn.toggle()
         }
         swellWhileCrossing()
@@ -398,7 +405,7 @@ struct LiquidGlassToggle: View {
     private func swellWhileCrossing() {
         swelling = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+            withAnimation(.spring(response: 0.19, dampingFraction: 0.6)) {
                 swelling = false
             }
         }

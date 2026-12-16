@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "delvis";
 "tab_order_title" = "Rækkefølge på fanerne";
 "tab_order_hint" = "Træk i håndtagene for at ændre rækkefølgen.";
+"tab_order_hint_buttons" = "Brug pilene til at omorganisere.";
 "tab_order_reset" = "Nulstil til standard";
 "tab_order_search_hint" = "Fastgjort til højre i svævende stil";
 "delisted_apps_short" = "Fjernet";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "Kunne ikke hente download-adressen. Tjek netværket eller VPN, og prøv igen.";
 
 "theme_glass_frosted" = "Matglas";
+"theme_glass_classic" = "Klassisk glas";
 "theme_glass_glossy" = "Blank glas";
 "theme_glass_water" = "Vandglas";
 "theme_glass_clear" = "Klar glas";
+"theme_glass_none" = "Uden glas";
+"theme_glass_shiny" = "Skinnende";
 
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "Midnat";
 "theme_preset_candy" = "Slik";
 "theme_preset_paper" = "Papir";
+"theme_preset_beach_blue" = "Strandinblå";
+"theme_preset_winter_snow" = "Vintersne";
+"theme_preset_thassos_sea" = "Thassos-hav";
+"theme_preset_minimalist_forest" = "Minimalistisk skov";
+"theme_preset_green_peaceful" = "Rolig grøn";
+"theme_preset_relaxing_night" = "Afslappende nat";
+"theme_preset_color_fusion" = "Farvefusion";
+"theme_preset_forest_environment" = "Skovmiljø";
+"theme_preset_lavender_blossom" = "Lavendelblomst";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "Glasoverflader";
+"theme_preset" = "Temaforindstillinger";
 "theme_group_classic" = "Klassiske paletter";
 "theme_group_colorful" = "Farvetemaer";
 "theme_expand_more" = "Vis %d mere";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "Spejlglans · lys kant";
 "theme_preset_glass_water_sub" = "Klart vandglas · blød kant";
 "theme_preset_glass_clear_sub" = "Rent klart · uden tone";
+"theme_preset_glass_none_sub" = "Massive flader · uden glas";
+"theme_preset_glass_shiny_sub" = "Klareste highlights · spejlskin";
 "theme_preset_catppuccin_macchiato_sub" = "Blødt varm · lav kontrast";
 "theme_preset_catppuccin_mocha_sub" = "Stærk kaffe · rolig";
 "theme_preset_nord_sub" = "Køligt blågrå · nordisk";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "Midnatsblå · dyb";
 "theme_preset_candy_sub" = "Slikrosa · sød";
 "theme_preset_paper_sub" = "Papirbeige · læsning";
+"theme_preset_beach_blue_sub" = "Klar kystblå · rolig";
+"theme_preset_winter_snow_sub" = "Sneklædt kølig hvid · frisk";
+"theme_preset_thassos_sea_sub" = "Ægæisk grøn · havudsigt";
+"theme_preset_minimalist_forest_sub" = "Minimalistisk skovgrøn · naturlig";
+"theme_preset_green_peaceful_sub" = "Frisk grøn · øjenvenlig";
+"theme_preset_relaxing_night_sub" = "Dybblå nat · afslappende";
+"theme_preset_color_fusion_sub" = "Blød farvesmeltning · rolig";
+"theme_preset_forest_environment_sub" = "Skovskumring · fredfyldt";
+"theme_preset_lavender_blossom_sub" = "Lavendelmark · blid";
+"theme_preset_onemonokai_80s_sub" = "Retro-mørk · fokuseret";
 
 "sound_settings" = "Lydindstillinger";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "Blød";
 
 "sound_mode_mechanical" = "Mekanisk";
+"sound_mode_standard_sub" = "Balanceret, naturlig tone";
+"sound_mode_crisp_sub" = "Lysere, skarpere feedback";
+"sound_mode_soft_sub" = "Blødere anslag, længere resonans";
+"sound_mode_mechanical_sub" = "Hårde, mekaniske klik";
+"sound_preview_title" = "Lydforhåndsvisning";
+"sound_preview_hint" = "Tryk for at høre hver lyd med den aktuelle tilstand og lydstyrke";
+"sound_sample_tap" = "Tryk";
+"sound_sample_tick" = "Tik";
+"sound_sample_pop" = "Pop";
+"sound_sample_copy" = "Kopiér";
+"sound_sample_success" = "Succes";
+"sound_sample_warning" = "Advarsel";
+"sound_sample_sparkle" = "Glimt";
+"sound_sample_chime" = "Klokkespil";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR-farve";
+"glass_mode" = "Glaseffekt";
+"glass_mode_off" = "Uden glas 120Hz";
+"glass_mode_full" = "Kraftigt glas";
+"glass_appearance_glossy" = "Blank";
+"glass_appearance_shiny" = "Skinnende";
+"glass_appearance_clear" = "Klar glas";
+"glass_appearance_transparent" = "Uden glas";
 "hdr_color_hint" = "Lader glød i baggrunden og højlys blive lysere end almindeligt hvidt på HDR-skærme; styrken kan justeres.";
 "hdr_color_unavailable" = "Denne skærm understøtter ikke HDR";
 "hdr_color_requires_ios26" = "HDR-højlys kræver iOS 26 eller nyere.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "Skift certifikat";
 "sign_cert_in_advanced" = "Vælg certifikat i avancerede indstillinger";
 "color_preset" = "Farveforhåndsvalg";
+"theme_preset_browse" = "Se alle";
+"theme_preset_hint" = "Baggrund · kort · kanter · gennemsigtighed";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

@@ -246,8 +246,10 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
                     if request.runtime.status == .completed {
                         SoundEffects.play(.success)
+                        Haptics.success()
                     } else if request.runtime.status == .failed {
                         SoundEffects.play(.error)
+                        Haptics.error()
                     }
 
                     self.downloadAttempts[request.id] = nil
@@ -332,8 +334,10 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
                     if request.runtime.status == .completed {
                         SoundEffects.play(.success)
+                        Haptics.success()
                     } else if request.runtime.status == .failed {
                         SoundEffects.play(.error)
+                        Haptics.error()
                     }
 
                     self.activeDownloads.remove(request.id)
@@ -740,8 +744,10 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
                     if request.runtime.status == .completed {
                         SoundEffects.play(.success)
+                        Haptics.success()
                     } else if request.runtime.status == .failed {
                         SoundEffects.play(.error)
+                        Haptics.error()
                     }
 
                     self.activeDownloads.remove(request.id)

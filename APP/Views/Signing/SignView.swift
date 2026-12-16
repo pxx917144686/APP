@@ -13,7 +13,7 @@ struct SignView: SwiftUI.View {
     private static let scrollTopAnchor = "signing.scroll.top"
     private static let scrollBottomAnchor = "signing.scroll.bottom"
 
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
     @StateObject private var store = SigningStore.shared
     @StateObject private var session = SigningSession()
@@ -303,8 +303,10 @@ struct SignView: SwiftUI.View {
             ) {
                 wizardIPAContent
             }
+            .revealOnAppear(delay: 0.0, offset: 10)
 
             advancedSettingsButton
+                .revealOnAppear(delay: 0.03, offset: 10)
 
             SigningWizardStep(
                 title: "sign_pane_plugins".localized,
@@ -332,6 +334,7 @@ struct SignView: SwiftUI.View {
                     }
                 }
             }
+            .revealOnAppear(delay: 0.04, offset: 10)
 
             SigningWizardStep(
                 title: "sign_step_sign".localized,
@@ -367,8 +370,10 @@ struct SignView: SwiftUI.View {
                     signingSessionStack
                 }
             }
+            .revealOnAppear(delay: 0.06, offset: 10)
 
             historyCardView
+                .revealOnAppear(delay: 0.09, offset: 10)
         }
         .frame(maxWidth: 560, alignment: .leading)
     }
@@ -394,7 +399,7 @@ struct SignView: SwiftUI.View {
                         RoundedRectangle(cornerRadius: 9, style: .continuous)
                             .fill(accent.opacity(0.10))
                     )
-                    .animation(.easeOut(duration: 0.2), value: selectedIPAIcon)
+                    .animation(.easeOut(duration: 0.13), value: selectedIPAIcon)
 
                     VStack(alignment: .leading, spacing: 3) {
                         Text(ipa.displayName)
@@ -554,7 +559,7 @@ struct SignView: SwiftUI.View {
                         onShare: { shareOutput() },
                         onInstall: { installOutput() },
                         onCollapse: {
-                            withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+                            withAnimation(.spring(response: 0.26, dampingFraction: 0.88)) {
                                 isSigningConsoleCollapsed = true
                             }
                         }
@@ -571,7 +576,7 @@ struct SignView: SwiftUI.View {
     private var collapsedSigningConsoleBar: some SwiftUI.View {
         Button {
             SoundEffects.play(.bloom)
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+            withAnimation(.spring(response: 0.26, dampingFraction: 0.88)) {
                 isSigningConsoleCollapsed = false
             }
         } label: {
@@ -616,7 +621,7 @@ struct SignView: SwiftUI.View {
     private var signingPageContent: some SwiftUI.View {
         ZStack {
             LiquidGlassBackdrop()
-                .environmentObject(themeManager)
+                .environment(themeManager)
                 .ignoresSafeArea()
 
             GeometryReader { viewport in
@@ -716,7 +721,7 @@ struct SignView: SwiftUI.View {
                     )
                     SoundEffects.play(.rise)
                 }
-                .environmentObject(themeManager)
+                .environment(themeManager)
             }
         }
         .sheet(isPresented: $showIPAPicker) {
@@ -729,7 +734,7 @@ struct SignView: SwiftUI.View {
                     }
                 }
             )
-            .environmentObject(themeManager)
+            .environment(themeManager)
         }
         .sheet(item: $shareFile) { file in
             ActivityView(items: [file.url])
@@ -740,7 +745,7 @@ struct SignView: SwiftUI.View {
                     ipaURL: selectedIPA.url,
                     appName: selectedIPA.displayName
                 )
-                .environmentObject(themeManager)
+                .environment(themeManager)
             }
         }
         .sheet(isPresented: $showCredentialsCenter) {
@@ -756,7 +761,7 @@ struct SignView: SwiftUI.View {
                     }
                 }
             )
-            .environmentObject(themeManager)
+            .environment(themeManager)
         }
         .sheet(isPresented: $showAdvancedSettings) {
             NavigationStack {
@@ -787,7 +792,7 @@ struct SignView: SwiftUI.View {
                             },
                             currentDeviceUDID: deviceUDID
                         )
-                        .environmentObject(themeManager)
+                        .environment(themeManager)
                     }
                 }
                 .sheet(isPresented: $showEntitlements) {
@@ -799,7 +804,7 @@ struct SignView: SwiftUI.View {
                             requiredKeysKnown: selectedIPA?.hasOriginalProfile ?? false,
                             mode: $entitlementsMode
                         )
-                        .environmentObject(themeManager)
+                        .environment(themeManager)
                     }
                 }
                 .sheet(isPresented: $showDeviceSheet) {
@@ -808,9 +813,9 @@ struct SignView: SwiftUI.View {
                         serviceURL: $udidServiceURL,
                         profile: profile
                     )
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
                 }
-                .environmentObject(themeManager)
+                .environment(themeManager)
                 .environmentObject(tabBarStyleManager)
             }
         }
@@ -821,7 +826,7 @@ struct SignView: SwiftUI.View {
                 profiles: store.profiles,
                 mainProfile: profile
             )
-                .environmentObject(themeManager)
+                .environment(themeManager)
         }
         .sheet(isPresented: $showExtensionCredentials) {
             ExtensionCredentialsSheet(
@@ -836,7 +841,7 @@ struct SignView: SwiftUI.View {
                 hasPassword: { store.password(for: $0) != nil },
                 choices: $extensionChoices
             )
-            .environmentObject(themeManager)
+            .environment(themeManager)
         }
         .onAppear {
             resetEntitlementSelection()
@@ -864,8 +869,8 @@ struct SignView: SwiftUI.View {
         }
         .overlay {
             signingMenuOverlayContent
-                .animation(.spring(response: 0.35, dampingFraction: 0.85), value: showInjectionMenu)
-                .animation(.spring(response: 0.35, dampingFraction: 0.85), value: showIdentityImportMenu)
+                .animation(.spring(response: 0.22, dampingFraction: 0.85), value: showInjectionMenu)
+                .animation(.spring(response: 0.22, dampingFraction: 0.85), value: showIdentityImportMenu)
         }
     }
 
@@ -1502,9 +1507,7 @@ struct SignView: SwiftUI.View {
             profileID: profile.id
         )
         didAutoInstall = false
-        MotionTransition.smooth.run {
-            session.start(taskRequest)
-        }
+        session.start(taskRequest)
     }
 
     private func shareOutput() {

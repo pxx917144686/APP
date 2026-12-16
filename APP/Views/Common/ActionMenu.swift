@@ -50,7 +50,7 @@ struct ActionMenuOverlay: View {
     let request: ActionMenuRequest
     let onDismiss: () -> Void
 
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
     @State private var shown = false
 
@@ -67,7 +67,7 @@ struct ActionMenuOverlay: View {
         }
         .onAppear {
             SoundEffects.play(.pop)
-            withAnimation(.spring(response: 0.34, dampingFraction: 0.9)) {
+            withAnimation(.spring(response: 0.22, dampingFraction: 0.9)) {
                 shown = true
             }
         }
@@ -125,10 +125,10 @@ struct ActionMenuOverlay: View {
 
     private func close(then action: (() -> Void)? = nil) {
         if action == nil { SoundEffects.play(.dismiss) }
-        withAnimation(.easeOut(duration: 0.18)) {
+        withAnimation(.easeOut(duration: 0.12)) {
             shown = false
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
             onDismiss()
             action?()
         }

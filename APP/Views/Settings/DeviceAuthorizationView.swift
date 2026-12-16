@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 设备授权：新格式（iOS 26+）App 下载时需要用真实序列号换个性化授权。
 struct DeviceAuthorizationView: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @State private var serialField = ""
     @State private var guidField = ""
     @State private var statusText: String?

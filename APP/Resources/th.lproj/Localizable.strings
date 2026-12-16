@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "บางส่วน";
 "tab_order_title" = "ลำดับแถบแท็บ";
 "tab_order_hint" = "ลากจุดจับเพื่อจัดลำดับใหม่";
+"tab_order_hint_buttons" = "ใช้ลูกศรเพื่อจัดลำดับใหม่";
 "tab_order_reset" = "รีเซ็ตเป็นค่าเริ่มต้น";
 "tab_order_search_hint" = "อยู่ด้านขวาแบบคงที่ในสไตล์ลอย";
 "delisted_apps_short" = "นำออกแล้ว";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "ไม่สามารถรับ URL ดาวน์โหลดได้ ตรวจสอบเครือข่ายหรือ VPN แล้วลองอีกครั้ง";
 
 "theme_glass_frosted" = "กระจกด้าน";
+"theme_glass_classic" = "กระจกคลาสสิก";
 "theme_glass_glossy" = "กระจกเงา";
 "theme_glass_water" = "กระจกน้ำ";
 "theme_glass_clear" = "กระจกใส";
+"theme_glass_none" = "ไม่มีกระจก";
+"theme_glass_shiny" = "แวววาว";
 
 "theme_preset_macchiato" = "มาเกียโต";
 "theme_preset_mocha" = "โมคา";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "เที่ยงคืน";
 "theme_preset_candy" = "ลูกกวาด";
 "theme_preset_paper" = "กระดาษ";
+"theme_preset_beach_blue" = "ฟ้าชายหาด";
+"theme_preset_winter_snow" = "หิมะฤดูหนาว";
+"theme_preset_thassos_sea" = "ทะเลทาสอส";
+"theme_preset_minimalist_forest" = "ป่ามินิมอล";
+"theme_preset_green_peaceful" = "เขียวสงบ";
+"theme_preset_relaxing_night" = "กลางคืนผ่อนคลาย";
+"theme_preset_color_fusion" = "หลอมรวมสี";
+"theme_preset_forest_environment" = "บรรยากาศป่า";
+"theme_preset_lavender_blossom" = "ดอกลาเวนเดอร์";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "พื้นผิวกระจก";
+"theme_preset" = "ชุดธีม";
 "theme_group_classic" = "จานสีคลาสสิก";
 "theme_group_colorful" = "ธีมสีสัน";
 "theme_expand_more" = "แสดงอีก %d รายการ";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "เงาวาวระยิบ · ขอบสว่าง";
 "theme_preset_glass_water_sub" = "กระจกใสสีน้ำ · ขอบนุ่ม";
 "theme_preset_glass_clear_sub" = "ใสสะอาด · ไม่มีสีพื้น";
+"theme_preset_glass_none_sub" = "พื้นผิวทึบ · ไม่มีกระจก";
+"theme_preset_glass_shiny_sub" = "ไฮไลต์สุด · มันเงากระจก";
 "theme_preset_catppuccin_macchiato_sub" = "อบอุ่นนุ่มนวล · คอนทราสต์ต่ำ";
 "theme_preset_catppuccin_mocha_sub" = "กาแฟเข้มข้น · สงบ";
 "theme_preset_nord_sub" = "น้ำเงินเทาเย็น · นอร์ดิก";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "น้ำเงินเที่ยงคืน · ลึก";
 "theme_preset_candy_sub" = "ชมพูลูกกวาด · หวาน";
 "theme_preset_paper_sub" = "ครีมกระดาษ · สำหรับอ่าน";
+"theme_preset_beach_blue_sub" = "ฟ้าชายทะเลใส · สงบ";
+"theme_preset_winter_snow_sub" = "ขาวราวหิมะ · สดชื่น";
+"theme_preset_thassos_sea_sub" = "เขียวอีเจียน · วิวทะเล";
+"theme_preset_minimalist_forest_sub" = "เขียวป่ามินิมอล · เป็นธรรมชาติ";
+"theme_preset_green_peaceful_sub" = "เขียวสด · เป็นมิตรต่อสายตา";
+"theme_preset_relaxing_night_sub" = "ค่ำคืนฟ้าเข้ม · ผ่อนคลาย";
+"theme_preset_color_fusion_sub" = "สีหลอมนุ่มนวล · สงบ";
+"theme_preset_forest_environment_sub" = "พลบค่ำในป่า · เงียบสงบ";
+"theme_preset_lavender_blossom_sub" = "ทุ่งลาเวนเดอร์ · นุ่มนวล";
+"theme_preset_onemonokai_80s_sub" = "ดาร์กย้อยยุค · โฟกัส";
 
 "sound_settings" = "ตัวเลือกเสียง";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "นุ่มนวล";
 
 "sound_mode_mechanical" = "กลไก";
+"sound_mode_standard_sub" = "โทนสมดุล เป็นธรรมชาติ";
+"sound_mode_crisp_sub" = "สัมผัสสว่างและคมชัดขึ้น";
+"sound_mode_soft_sub" = "โจมตีนุ่มขึ้น เสียงก้องนานขึ้น";
+"sound_mode_mechanical_sub" = "เสียงคลิกแข็งแบบกลไก";
+"sound_preview_title" = "ตัวอย่างเสียง";
+"sound_preview_hint" = "แตะเพื่อฟังเสียงแต่ละแบบด้วยโหมดและระดับเสียงปัจจุบัน";
+"sound_sample_tap" = "แตะ";
+"sound_sample_tick" = "ติ๊ก";
+"sound_sample_pop" = "ป๊อป";
+"sound_sample_copy" = "คัดลอก";
+"sound_sample_success" = "สำเร็จ";
+"sound_sample_warning" = "คำเตือน";
+"sound_sample_sparkle" = "ประกาย";
+"sound_sample_chime" = "ระฆัง";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "สี HDR";
+"glass_mode" = "เอฟเฟกต์กระจก";
+"glass_mode_off" = "ไม่มีกระจก 120Hz";
+"glass_mode_full" = "กระจกเข้ม";
+"glass_appearance_glossy" = "มันเงา";
+"glass_appearance_shiny" = "แวววาว";
+"glass_appearance_clear" = "กระจกใส";
+"glass_appearance_transparent" = "ไม่มีกระจก";
 "hdr_color_hint" = "ทำให้แสงเรืองด้านหลังและไฮไลต์สว่างเกินสีขาวปกติบนหน้าจอ HDR ได้ และปรับความแรงได้";
 "hdr_color_unavailable" = "หน้าจอนี้ไม่รองรับ HDR";
 "hdr_color_requires_ios26" = "ไฮไลต์ HDR ต้องใช้ iOS 26 ขึ้นไป";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "เปลี่ยนใบรับรอง";
 "sign_cert_in_advanced" = "เลือกใบรับรองในการตั้งค่าขั้นสูง";
 "color_preset" = "พรีเซ็ตสี";
+"theme_preset_browse" = "ดูทั้งหมด";
+"theme_preset_hint" = "พื้นหลัง · การ์ด · เส้นขอบ · ความโปร่งใส";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

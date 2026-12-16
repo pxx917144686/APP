@@ -8,7 +8,7 @@ struct CertificateDetailSheet: View {
     var currentDeviceUDID: String = ""
 
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
 
     private var profileCertificate: ProfileCertificate? {
         let certs = profile?.certificates ?? []
@@ -196,7 +196,7 @@ struct CertificateDetailSheet: View {
             }
             .background {
                 LiquidGlassBackdrop()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
             .navigationTitle("sign_cert_detail_title".localized)
             .navigationBarTitleDisplayMode(.inline)

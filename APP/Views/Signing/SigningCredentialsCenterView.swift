@@ -120,7 +120,7 @@ struct SigningCredentialsCenterView: View {
 
     @ObservedObject private var store = SigningStore.shared
     @ObservedObject private var history = SigningHistoryStore.shared
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.dismiss) private var dismiss
 
     @State private var tab: Tab = .certificates
@@ -137,7 +137,7 @@ struct SigningCredentialsCenterView: View {
         NavigationStack {
             ZStack {
                 LiquidGlassBackdrop()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
                     .ignoresSafeArea()
 
                 ScrollView {
@@ -223,7 +223,7 @@ struct SigningCredentialsCenterView: View {
                 profile: bestProfile(for: certificate),
                 currentDeviceUDID: currentDeviceUDID
             )
-            .environmentObject(themeManager)
+            .environment(themeManager)
         }
         .sheet(item: $shareFile) { file in
             ActivityView(items: [file.url])
@@ -241,7 +241,7 @@ struct SigningCredentialsCenterView: View {
         HStack(spacing: 9) {
             Button {
                 SoundEffects.play(.tick)
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                withAnimation(.spring(response: 0.19, dampingFraction: 0.85)) {
                     tab = .certificates
                     filter = .all
                 }
@@ -257,7 +257,7 @@ struct SigningCredentialsCenterView: View {
 
             Button {
                 SoundEffects.play(.tick)
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                withAnimation(.spring(response: 0.19, dampingFraction: 0.85)) {
                     tab = .profiles
                     filter = .all
                 }
@@ -274,7 +274,7 @@ struct SigningCredentialsCenterView: View {
             Button {
                 SoundEffects.play(.tick)
                 let unpairedCertificates = store.certificates.filter { profiles(for: $0).isEmpty }.count
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                withAnimation(.spring(response: 0.19, dampingFraction: 0.85)) {
                     tab = unpairedCertificates > 0 ? .certificates : .profiles
                     filter = .unpaired
                 }
@@ -329,7 +329,7 @@ struct SigningCredentialsCenterView: View {
             ForEach(SortOrder.allCases) { item in
                 Button {
                     SoundEffects.play(.tick)
-                    withAnimation(.easeInOut(duration: 0.18)) {
+                    withAnimation(.easeInOut(duration: 0.11)) {
                         sortOrder = item
                     }
                 } label: {
@@ -354,7 +354,7 @@ struct SigningCredentialsCenterView: View {
                 ForEach(Filter.allCases) { item in
                     Button {
                         SoundEffects.play(.tick)
-                        withAnimation(.easeInOut(duration: 0.18)) {
+                        withAnimation(.easeInOut(duration: 0.11)) {
                             filter = item
                         }
                     } label: {

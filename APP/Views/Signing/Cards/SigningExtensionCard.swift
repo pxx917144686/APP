@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SigningExtensionCard: SwiftUI.View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     var title: String = "sign_injection_section".localized
     let injections: [SigningInjection]
     let accent: Color

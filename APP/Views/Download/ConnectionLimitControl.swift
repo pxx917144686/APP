@@ -6,7 +6,7 @@ struct ConnectionLimitControl: View {
     var accent: Color
     var totalBytes: Int64 = 0
     var showsHint: Bool = true
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     private var current: Int {
         DownloadConnectionSettings.clamp(value)
@@ -50,7 +50,7 @@ struct ConnectionLimitControl: View {
                             }
                     }
                     .buttonStyle(PlainButtonStyle())
-                    .animation(.easeInOut(duration: 0.15), value: current)
+                    .animation(.easeInOut(duration: 0.09), value: current)
                 }
             }
 

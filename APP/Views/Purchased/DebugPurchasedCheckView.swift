@@ -24,7 +24,7 @@ struct DebugPurchasedCheckView: View {
 }
 
 struct DebugLegacyPurchasedCheckView: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @ObservedObject private var downloadManager = UnifiedDownloadManager.shared
 
     private let apps: [OwnedApp] = (0..<2000).map(DebugPurchasedCheckView.sample)

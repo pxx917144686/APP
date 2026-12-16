@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct TelegramRadialProgress: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     let progress: Double
     let outcome: SigningOutcome
     let tint: Color
@@ -62,7 +62,7 @@ struct TelegramRadialProgress: View {
                 )
                 .rotationEffect(.degrees(-90))
                 .shadow(color: ringColor.opacity(0.5), radius: 5)
-                .animation(.linear(duration: 0.22), value: shownProgress)
+                .animation(.linear(duration: 0.14), value: shownProgress)
 
             if outcome == .running {
                 Circle()
@@ -84,7 +84,7 @@ struct TelegramRadialProgress: View {
                     .stroke(ringColor.opacity(0.45), lineWidth: 1)
                     .scaleEffect(burst ? 1.38 : 0.9)
                     .opacity(burst ? 0 : 0.85)
-                    .animation(.easeOut(duration: 0.65), value: burst)
+                    .animation(.easeOut(duration: 0.41), value: burst)
             }
 
             icon
@@ -97,10 +97,10 @@ struct TelegramRadialProgress: View {
                 }
             }
             if outcome == .completed {
-                withAnimation(.easeOut(duration: 0.25)) {
+                withAnimation(.easeOut(duration: 0.16)) {
                     reveal = true
                 }
-                withAnimation(.easeOut(duration: 0.65)) {
+                withAnimation(.easeOut(duration: 0.41)) {
                     burst = true
                 }
             }
@@ -116,10 +116,10 @@ struct TelegramRadialProgress: View {
                 }
             case .completed:
                 stopSpin()
-                withAnimation(.easeOut(duration: 0.25)) {
+                withAnimation(.easeOut(duration: 0.16)) {
                     reveal = true
                 }
-                withAnimation(.easeOut(duration: 0.65)) {
+                withAnimation(.easeOut(duration: 0.41)) {
                     burst = true
                 }
             default:
@@ -141,7 +141,7 @@ struct TelegramRadialProgress: View {
                 lineWidth: max(1.6, size * 0.05),
                 progress: reveal ? 1 : 0
             )
-            .animation(.easeOut(duration: 0.21), value: reveal)
+            .animation(.easeOut(duration: 0.13), value: reveal)
         case .failed:
             Image(systemName: "xmark")
                 .font(.system(size: size * 0.30, weight: .black))

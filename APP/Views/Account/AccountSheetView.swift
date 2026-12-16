@@ -2,7 +2,7 @@ import SwiftUI
 
 struct AccountSheetView: View {
     @EnvironmentObject private var appStore: AppStore
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.dismiss) private var dismiss
 
     @State private var showAddAccount = false
@@ -51,14 +51,14 @@ struct AccountSheetView: View {
             .sheet(isPresented: $showAddAccount) {
                 AddAccountView()
                     .environmentObject(appStore)
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
             .sheet(item: $selectedAccountForDetail) { account in
                 NavigationView {
                     AccountDetailView(account: account)
                 }
                 .environmentObject(appStore)
-                .environmentObject(themeManager)
+                .environment(themeManager)
             }
         }
     }
@@ -155,8 +155,10 @@ struct AccountSheetView: View {
                 }
                 .padding(.vertical, 10)
             }
+            .listRowBackground(Color.clear)
         } header: {
             Text("name_email_header".localized)
+                .foregroundStyle(themeManager.textSecondary)
         }
     }
 
@@ -176,8 +178,10 @@ struct AccountSheetView: View {
                 }
                 .padding(.vertical, 10)
             }
+            .listRowBackground(Color.clear)
         } header: {
             Text("account_identifier_header".localized)
+                .foregroundStyle(themeManager.textSecondary)
         }
     }
 
@@ -197,8 +201,10 @@ struct AccountSheetView: View {
                 }
             }
             .padding(.vertical, 10)
+            .listRowBackground(Color.clear)
         } header: {
             Text("region_header".localized)
+                .foregroundStyle(themeManager.textSecondary)
         }
     }
 
@@ -241,9 +247,11 @@ struct AccountSheetView: View {
                     }
                     .padding(.vertical, 4)
                 }
+                .listRowBackground(Color.clear)
             }
         } header: {
             Text("switch_account".localized)
+                .foregroundStyle(themeManager.textSecondary)
         }
     }
 
@@ -265,6 +273,7 @@ struct AccountSheetView: View {
                         .foregroundStyle(.secondary.opacity(0.6))
                 }
             }
+            .listRowBackground(Color.clear)
 
             if appStore.selectedAccount != nil {
                 Button(role: .destructive, action: {
@@ -280,6 +289,7 @@ struct AccountSheetView: View {
                         Spacer()
                     }
                 }
+                .listRowBackground(Color.clear)
             }
         }
     }
@@ -310,5 +320,5 @@ struct AccountSheetView: View {
 #Preview {
     AccountSheetView()
         .environmentObject(AppStore.this)
-        .environmentObject(ThemeManager.shared)
+        .environment(ThemeManager.shared)
 }

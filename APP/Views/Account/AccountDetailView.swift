@@ -4,7 +4,7 @@ struct AccountDetailView: View {
     let account: Account
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var appStore: AppStore
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @State private var showingDeleteAlert = false
     @State private var isPasswordVisible = false
     @State private var areSessionTokensVisible = false
@@ -22,12 +22,14 @@ struct AccountDetailView: View {
                 infoRow(title: "name".localized, value: account.fullName)
             } header: {
                 Text("basic_info".localized)
+                    .foregroundStyle(themeManager.textSecondary)
             }
 
             Section {
                 infoRow(title: "DSID", value: account.dsPersonId, isMonospaced: true)
             } header: {
                 Text("account_identifier".localized)
+                    .foregroundStyle(themeManager.textSecondary)
             }
 
             Section {
@@ -40,8 +42,10 @@ struct AccountDetailView: View {
                         .font(.app(size: 15))
                         .foregroundColor(themeManager.textSecondary)
                 }
+                .listRowBackground(Color.clear)
             } header: {
                 Text("region_title".localized)
+                    .foregroundStyle(themeManager.textSecondary)
             }
 
             Section {
@@ -74,10 +78,13 @@ struct AccountDetailView: View {
                         .accessibilityLabel(isPasswordVisible ? "hide_password".localized : "show_password".localized)
                     }
                 }
+                .listRowBackground(Color.clear)
             } header: {
                 Text("auth_info".localized)
+                    .foregroundStyle(themeManager.textSecondary)
             } footer: {
                 Text("password_token_hint".localized)
+                    .foregroundStyle(themeManager.textSecondary)
             }
 
             Section {
@@ -91,6 +98,7 @@ struct AccountDetailView: View {
                         Spacer()
                     }
                 }
+                .listRowBackground(Color.clear)
             }
         }
         .listStyle(.insetGrouped)
@@ -169,6 +177,7 @@ struct AccountDetailView: View {
             }
         }
         .padding(.vertical, 2)
+        .listRowBackground(Color.clear)
     }
 
     private func flag(country code: String) -> String {

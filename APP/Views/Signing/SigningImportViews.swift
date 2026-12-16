@@ -6,7 +6,7 @@ struct SigningIPAPickerSheet: View {
     let onImportFile: () -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
 
     @State private var decryptedItems: [DecryptedFileItem] = []
 
@@ -24,10 +24,12 @@ struct SigningIPAPickerSheet: View {
                             DecryptedIPARow(item: item)
                         }
                         .buttonStyle(.plain)
+                        .listRowBackground(Color.clear)
                     }
                 }
             }
             .listStyle(.insetGrouped)
+            .glassListBackground()
             .navigationTitle("sign_choose_ipa".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -101,7 +103,7 @@ struct SigningIPAPickerSheet: View {
 }
 
 private struct DecryptedIPARow: View {
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     let item: DecryptedFileItem
     @State private var icon: UIImage?
 
@@ -173,7 +175,7 @@ struct CertificateImportSheet: View {
     let onImport: (String, String) throws -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
 
     @State private var password = ""
     @State private var displayName = ""
@@ -254,7 +256,7 @@ struct CertificateImportSheet: View {
             }
             .background {
                 LiquidGlassBackdrop()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
             .navigationTitle("sign_import_cert_title".localized)
             .navigationBarTitleDisplayMode(.inline)

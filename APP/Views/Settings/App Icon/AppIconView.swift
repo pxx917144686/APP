@@ -69,7 +69,7 @@ extension AppIconView {
 
 struct AppIconView: View {
 	@Binding var currentIcon: String?
-	@EnvironmentObject private var themeManager: ThemeManager
+	@Environment(ThemeManager.self) private var themeManager
 
 	var allIcons: [AltIcon] {
 		AppIconView.getAllIconsFromFolder()

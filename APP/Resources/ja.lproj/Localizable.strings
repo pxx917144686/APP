@@ -581,6 +581,7 @@
 "decrypted_files_partial" = "一部";
 "tab_order_title" = "タブバーの順序";
 "tab_order_hint" = "ハンドルをドラッグして並べ替えます。";
+"tab_order_hint_buttons" = "矢印ボタンで並び順を変更できます。";
 "tab_order_reset" = "デフォルトに戻す";
 "tab_order_search_hint" = "フローティングスタイルでは右側に固定";
 "delisted_apps_short" = "配信終了";
@@ -1375,9 +1376,12 @@
 "update_asset_unavailable" = "ダウンロード URL を取得できません。ネットワークまたは VPN を確認して再試行してください。";
 
 "theme_glass_frosted" = "フロストガラス";
+"theme_glass_classic" = "クラシックガラス";
 "theme_glass_glossy" = "光沢ガラス";
 "theme_glass_water" = "ウォーターガラス";
 "theme_glass_clear" = "クリアガラス";
+"theme_glass_none" = "ガラスなし";
+"theme_glass_shiny" = "シャイニー";
 
 "theme_preset_macchiato" = "キャラメルマキアート";
 "theme_preset_mocha" = "モカ";
@@ -1410,8 +1414,19 @@
 "theme_preset_midnight" = "ミッドナイト";
 "theme_preset_candy" = "キャンディ";
 "theme_preset_paper" = "ペーパー";
+"theme_preset_beach_blue" = "ビーチブルー";
+"theme_preset_winter_snow" = "ウインタースノー";
+"theme_preset_thassos_sea" = "タソスの海";
+"theme_preset_minimalist_forest" = "ミニマリストフォレスト";
+"theme_preset_green_peaceful" = "グリーン平和";
+"theme_preset_relaxing_night" = "リラックスナイト";
+"theme_preset_color_fusion" = "カラーフュージョン";
+"theme_preset_forest_environment" = "フォレスト環境";
+"theme_preset_lavender_blossom" = "ラベンダーの花";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "ガラスの仕上げ";
+"theme_preset" = "テーマプリセット";
 "theme_group_classic" = "クラシックな配色";
 "theme_group_colorful" = "カラーテーマ";
 "theme_expand_more" = "他 %d 件を表示";
@@ -1420,6 +1435,8 @@
 "theme_preset_glass_glossy_sub" = "ミラー光沢 · 明るい縁";
 "theme_preset_glass_water_sub" = "澄んだ水色ガラス · 柔らかな縁";
 "theme_preset_glass_clear_sub" = "純粋な透明 · 色味なし";
+"theme_preset_glass_none_sub" = "ソリッド面 · ガラスなし";
+"theme_preset_glass_shiny_sub" = "最強のハイライト · 鏡面光沢";
 "theme_preset_catppuccin_macchiato_sub" = "柔らかな暖色 · ローコントラスト";
 "theme_preset_catppuccin_mocha_sub" = "深いコーヒー · 落ち着き";
 "theme_preset_nord_sub" = "クールなブルーグレー · 北欧風";
@@ -1451,6 +1468,16 @@
 "theme_preset_midnight_sub" = "ミッドナイトブルー · 深い";
 "theme_preset_candy_sub" = "キャンディピンク · 甘い";
 "theme_preset_paper_sub" = "ペーパーベージュ · 読書向け";
+"theme_preset_beach_blue_sub" = "澄んだ海岸の青 · 穏やか";
+"theme_preset_winter_snow_sub" = "雪の冷白色 · 清爽";
+"theme_preset_thassos_sea_sub" = "エーゲの緑 · 海の眺め";
+"theme_preset_minimalist_forest_sub" = "ミニマルな森の緑 · ナチュラル";
+"theme_preset_green_peaceful_sub" = "鮮やかな緑 · 目に優しい";
+"theme_preset_relaxing_night_sub" = "深青の夜 · リラックス";
+"theme_preset_color_fusion_sub" = "柔らかな色の融解 · 穏やか";
+"theme_preset_forest_environment_sub" = "森の夕暮れ · 静寂";
+"theme_preset_lavender_blossom_sub" = "ラベンダー畑 · 優しい";
+"theme_preset_onemonokai_80s_sub" = "レトロダーク · 集中";
 
 "sound_settings" = "サウンドオプション";
 
@@ -1488,9 +1515,30 @@
 "sound_mode_soft" = "ソフト";
 
 "sound_mode_mechanical" = "メカニカル";
+"sound_mode_standard_sub" = "バランスの取れた自然な音色";
+"sound_mode_crisp_sub" = "明るくシャープなフィードバック";
+"sound_mode_soft_sub" = "柔らかい打鍵感・長い余韻";
+"sound_mode_mechanical_sub" = "硬いメカニカルなクリック";
+"sound_preview_title" = "サウンドプレビュー";
+"sound_preview_hint" = "現在のモードと音量で各サウンドを再生して確認できます";
+"sound_sample_tap" = "タップ";
+"sound_sample_tick" = "ティック";
+"sound_sample_pop" = "ポップ";
+"sound_sample_copy" = "コピー";
+"sound_sample_success" = "成功";
+"sound_sample_warning" = "警告";
+"sound_sample_sparkle" = "スパークル";
+"sound_sample_chime" = "チャイム";
 "font_heiti" = "黒体";
 
 "hdr_color" = "HDR カラー";
+"glass_mode" = "ガラス効果";
+"glass_mode_off" = "ガラスなし 120Hz";
+"glass_mode_full" = "強ガラス";
+"glass_appearance_glossy" = "光沢";
+"glass_appearance_shiny" = "シャイニー";
+"glass_appearance_clear" = "クリアガラス";
+"glass_appearance_transparent" = "ガラスなし";
 "hdr_color_hint" = "HDR ディスプレイで、背景のグローとハイライトを通常の白を超えて輝かせます。強度は調整できます。";
 "hdr_color_unavailable" = "このディスプレイは HDR に対応していません";
 "hdr_color_requires_ios26" = "HDR ハイライトには iOS 26 以降が必要です。";
@@ -1546,6 +1594,8 @@
 "sign_wizard_certificate" = "証明書を変更";
 "sign_cert_in_advanced" = "詳細設定で証明書を選択";
 "color_preset" = "カラープリセット";
+"theme_preset_browse" = "すべて表示";
+"theme_preset_hint" = "背景 · カード · 枠線 · 透明度";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AppStoreButtonStyle: ButtonStyle {
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     var width: CGFloat = 78
 
     func makeBody(configuration: Configuration) -> some View {
@@ -12,13 +12,14 @@ struct AppStoreButtonStyle: ButtonStyle {
             .minimumScaleFactor(0.75)
             .frame(width: width, height: 32)
             .liquidGlassActionCapsule()
-            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-            .animation(.easeInOut(duration: 0.15), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.94 : 1.0)
+            .opacity(configuration.isPressed ? 0.9 : 1)
+            .animation(.spring(response: 0.12, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }
 
 struct AppStoreProgressButtonStyle: View {
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     var width: CGFloat = 78
 
     var body: some View {
@@ -39,7 +40,7 @@ struct AppStoreProgressButtonStyle: View {
 }
 
 struct AppStoreOwnedButtonStyle: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     var width: CGFloat = 78
 
     var body: some View {

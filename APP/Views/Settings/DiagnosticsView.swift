@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct DiagnosticsView: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     @State private var crashText: String?
     @State private var showClearCrashConfirm = false
@@ -83,7 +83,7 @@ struct DiagnosticsView: View {
         .onAppear(perform: reload)
         .sheet(isPresented: $showDeviceIdentity) {
             DeviceIdentityView()
-                .environmentObject(themeManager)
+                .environment(themeManager)
         }
         .alert("清空崩溃日志？", isPresented: $showClearCrashConfirm) {
             Button("清空", role: .destructive) {

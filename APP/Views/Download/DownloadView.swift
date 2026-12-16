@@ -865,7 +865,7 @@ struct DownloadView: SwiftUI.View {
     @ObservedObject private var taskFocus = IslandTaskFocusCenter.shared
     @State private var focusedRequestID: UUID?
 
-    @EnvironmentObject var themeManager: ThemeManager
+    @SwiftUI.Environment(ThemeManager.self) var themeManager
     @EnvironmentObject private var globalInstallManager: GlobalInstallationManager
     @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
 
@@ -874,7 +874,7 @@ struct DownloadView: SwiftUI.View {
     var body: some SwiftUI.View {
         ZStack {
             LiquidGlassBackdrop()
-                .environmentObject(themeManager)
+                .environment(themeManager)
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
@@ -890,7 +890,7 @@ struct DownloadView: SwiftUI.View {
                             accessibilityLabel: "theme".localized,
                             action: {
                                 SoundEffects.play(.sparkle)
-                                withAnimation(.easeInOut(duration: 0.3)) {
+                                withAnimation(.easeInOut(duration: 0.19)) {
                                     showThemeSelector.toggle()
                                 }
                             }
@@ -971,15 +971,15 @@ struct DownloadView: SwiftUI.View {
                         appID: request.identifier > 0 ? String(request.identifier) : nil
                     )
                 )
-                .environmentObject(themeManager)
+                .environment(themeManager)
             }
         case .decryptedFiles:
             DecryptedFilesView()
-                .environmentObject(themeManager)
+                .environment(themeManager)
         case .decryptTool:
             NavigationStack {
                 DecryptView()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
                     .environmentObject(tabBarStyleManager)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
@@ -1055,7 +1055,7 @@ struct DownloadView: SwiftUI.View {
             Color.black.opacity(0.3)
                 .ignoresSafeArea()
                 .onTapGesture {
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+                    withAnimation(.spring(response: 0.24, dampingFraction: 0.78)) {
                         showFloatingDecryptMenu = false
                     }
                 }
@@ -1096,7 +1096,7 @@ struct DownloadView: SwiftUI.View {
                                                           action: @escaping () -> Void) -> some SwiftUI.View {
         Button {
             SoundEffects.play(.tap)
-            action()
+            InteractionTiming.perform { action() }
         } label: {
             ZStack(alignment: .topTrailing) {
                 VStack(spacing: 10) {
@@ -1172,7 +1172,7 @@ struct DownloadView: SwiftUI.View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleButtonStyle(scale: 0.96))
     }
 
     private var decryptedFilesPreview: some SwiftUI.View {
@@ -1244,7 +1244,7 @@ struct DownloadView: SwiftUI.View {
     private var decryptedFilesButton: some SwiftUI.View {
         Button {
             SoundEffects.play(.pop)
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+            withAnimation(.spring(response: 0.24, dampingFraction: 0.78)) {
                 showFloatingDecryptMenu.toggle()
             }
         } label: {
@@ -1270,7 +1270,7 @@ struct DownloadView: SwiftUI.View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleButtonStyle(scale: 0.94))
         .padding(.trailing, 18)
         .padding(.bottom, 112)
     }
@@ -1284,7 +1284,7 @@ struct DownloadView: SwiftUI.View {
             )) ?? []
             let count = urls.filter { $0.pathExtension.lowercased() == "ipa" }.count
             await MainActor.run {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                withAnimation(.spring(response: 0.22, dampingFraction: 0.75)) {
                     decryptedCount = count
                 }
             }
@@ -1388,7 +1388,7 @@ struct DownloadView: SwiftUI.View {
         guard let id else { return }
         taskFocus.downloadID = nil
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) {
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.86)) {
                 proxy.scrollTo(id, anchor: .center)
             }
             focusedRequestID = id
@@ -1470,7 +1470,7 @@ struct DownloadView: SwiftUI.View {
 struct DownloadCardView: SwiftUI.View {
     @ObservedObject var request: DownloadRequest
     @SwiftUI.Environment(\.colorScheme) private var colorScheme
-    @EnvironmentObject var themeManager: ThemeManager
+    @SwiftUI.Environment(ThemeManager.self) var themeManager
     @Binding var expandedRequestIDs: Set<UUID>
     var isFocused: Bool = false
     var onOpenDetails: () -> Void = {}
@@ -1558,7 +1558,7 @@ struct DownloadCardView: SwiftUI.View {
                             },
                             onCollapse: {
                                 SoundEffects.play(.bloom)
-                                withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+                                withAnimation(.spring(response: 0.26, dampingFraction: 0.88)) {
                                     isConsoleCollapsed = true
                                 }
                             }
@@ -1617,7 +1617,7 @@ struct DownloadCardView: SwiftUI.View {
         .overlay(
             RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
                 .strokeBorder(themeManager.accentColor, lineWidth: isFocused ? 1.6 : 0)
-                .animation(.easeInOut(duration: 0.25), value: isFocused)
+                .animation(.easeInOut(duration: 0.16), value: isFocused)
                 .allowsHitTesting(false)
         )
         .onAppear {
@@ -1650,7 +1650,7 @@ struct DownloadCardView: SwiftUI.View {
                         }
                     }
             }
-            .environmentObject(themeManager)
+            .environment(themeManager)
         }
         .onChange(of: showConnectionsSheet) { _, presented in
             if !presented {
@@ -1710,7 +1710,7 @@ struct DownloadCardView: SwiftUI.View {
     private var collapsedConsoleBar: some SwiftUI.View {
         Button {
             SoundEffects.play(.bloom)
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+            withAnimation(.spring(response: 0.26, dampingFraction: 0.88)) {
                 isConsoleCollapsed = false
             }
         } label: {
@@ -2010,7 +2010,7 @@ struct DownloadCardView: SwiftUI.View {
         guard FairPlayDecryptor.isAvailable else {
             let report = AppGroupDiagnostics.inspect()
             decryptMessage = report.headline + "\n" + report.facts
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) {
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
                 decryptOutcome = .failed
             }
             decryptLog.reset(title: "NOGROUP")
@@ -2029,7 +2029,7 @@ struct DownloadCardView: SwiftUI.View {
         
         _ = IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14, showsIsland: true)
 
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) {
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
             isConsoleCollapsed = false
             isDecrypting = true
             decryptOutcome = .running
@@ -2058,7 +2058,7 @@ struct DownloadCardView: SwiftUI.View {
                             UIApplication.shared.endBackgroundTask(backgroundTask)
                         }
                         decryptMessage = "dc_err_tf_no_sinf".localized
-                        withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
                             isDecrypting = false
                             decryptOutcome = .failed
                         }
@@ -2089,7 +2089,7 @@ struct DownloadCardView: SwiftUI.View {
                 } else {
                     finalOutcome = .failed
                 }
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) {
+                withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
                     isDecrypting = false
                     decryptOutcome = finalOutcome
                 }

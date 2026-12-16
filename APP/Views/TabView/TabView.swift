@@ -35,28 +35,28 @@ enum TabEnum: String, CaseIterable, Hashable, Identifiable {
         switch tab {
         case .settings:
             SettingsView()
-                .environmentObject(themeManager)
+                .environment(themeManager)
                 .environmentObject(tabBarStyleManager)
         case .downloads:
             NavigationStack {
                 DownloadView()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
                     .environmentObject(tabBarStyleManager)
             }
         case .testflight:
             NavigationStack {
                 TestFlightDownloadView(showsCloseButton: false, showsNavigationStack: false)
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
             }
         case .sign:
             NavigationStack {
                 SignView()
-                    .environmentObject(themeManager)
+                    .environment(themeManager)
                     .environmentObject(tabBarStyleManager)
             }
         case .search:
             SearchView()
-                .environmentObject(themeManager)
+                .environment(themeManager)
                 .environmentObject(tabBarStyleManager)
         }
     }
@@ -78,12 +78,14 @@ struct TabbarView: View {
     @State private var selectedTab: TabEnum = .search
     @ObservedObject private var tabOrder = TabOrderStore.shared
     @ObservedObject private var router = TabRouter.shared
-    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(ThemeManager.self) var themeManager
     @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
 
     private static let floatingTabMinWidth: CGFloat = 44
 
-    private var usesFloatingTabBar: Bool { true }
+    private var usesFloatingTabBar: Bool {
+        tabBarStyleManager.currentStyle == .floatingCard
+    }
 
     var body: some View {
         ZStack {
@@ -107,19 +109,27 @@ struct TabbarView: View {
         .onChange(of: selectedTab) { _, newValue in
             AnalyticsManager.shared.trackScreen(newValue.rawValue)
             SoundEffects.play(.tab)
+            Haptics.selection()
             updateTabBarAppearance()
         }
         .onChange(of: router.requested) { _, newValue in
             guard let newValue else { return }
             router.requested = nil
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+            if newValue == .sign {
                 selectedTab = newValue
+            } else {
+                withAnimation(.spring(response: 0.18, dampingFraction: 0.65)) {
+                    selectedTab = newValue
+                }
             }
         }
         .onChange(of: themeManager.accentColor) {
             updateTabBarAppearance()
         }
         .onChange(of: themeManager.selectedTheme) {
+            updateTabBarAppearance()
+        }
+        .onChange(of: tabBarStyleManager.currentStyle) {
             updateTabBarAppearance()
         }
         .onChange(of: themeManager.useCustomBackground) {
@@ -130,8 +140,21 @@ struct TabbarView: View {
         }
     }
 
+    @ViewBuilder
     private var tabRoot: some View {
-        floatingCardTabView
+        if #available(iOS 18.0, *) {
+            if usesFloatingTabBar {
+                floatingCardTabView
+            } else {
+                systemTabView
+            }
+        } else {
+            standardTabView
+        }
+    }
+
+    private var systemTabView: some View {
+        standardTabView
     }
 
     @ViewBuilder
@@ -160,7 +183,7 @@ struct TabbarView: View {
                 Label(TabEnum.search.title, systemImage: TabEnum.search.icon)
             }
         }
-        .animation(.easeInOut(duration: 0.22), value: selectedTab)
+        .animation(selectedTab == .sign ? nil : .easeInOut(duration: 0.14), value: selectedTab)
     }
 
     @ViewBuilder
@@ -178,7 +201,7 @@ struct TabbarView: View {
                     .tag(tab)
             }
         }
-        .animation(.easeInOut(duration: 0.22), value: selectedTab)
+        .animation(selectedTab == .sign ? nil : .easeInOut(duration: 0.14), value: selectedTab)
     }
 
     private var floatingCardTabView: some View {
@@ -219,8 +242,12 @@ struct TabbarView: View {
             SoundEffects.play(.tab)
         }
         InteractionTiming.perform {
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.74)) {
+            if tab == .sign {
                 selectedTab = tab
+            } else {
+                withAnimation(.spring(response: 0.2, dampingFraction: 0.74)) {
+                    selectedTab = tab
+                }
             }
         }
     }
@@ -270,7 +297,7 @@ struct TabbarView: View {
             .padding(.horizontal, 8)
             .padding(.vertical, verticalPadding)
             .frame(height: tabHeight)
-            .animation(.spring(response: 0.38, dampingFraction: 0.76), value: selectedTab)
+            .animation(.spring(response: 0.24, dampingFraction: 0.76), value: selectedTab)
             .liquidGlassSurface(cornerRadius: cornerRadius, live: true, interactive: true, showsRim: !themeManager.isDarkMode)
 
             Button {
@@ -312,13 +339,13 @@ struct TabbarView: View {
                     .modifier(TabIconBounce(isActive: selectedTab == tab))
                     .scaleEffect(selectedTab == tab ? 1.06 : 1)
                     .foregroundStyle(selectedTab == tab ? themeManager.accentForeground : themeManager.textSecondary.opacity(0.85))
-                    .animation(.spring(response: 0.32, dampingFraction: 0.74), value: selectedTab == tab)
+                    .animation(.spring(response: 0.2, dampingFraction: 0.74), value: selectedTab == tab)
 
                 Text(tab.title)
                     .font(.app(size: max(8, min(11, contentHeight * 0.25)), weight: selectedTab == tab ? .semibold : .regular))
                     .foregroundStyle(selectedTab == tab ? themeManager.accentForeground : themeManager.textSecondary.opacity(0.85))
                     .offset(x: 1)
-                    .animation(.easeOut(duration: 0.2), value: selectedTab == tab)
+                    .animation(.easeOut(duration: 0.13), value: selectedTab == tab)
             }
             .frame(maxWidth: .infinity)
             .frame(maxHeight: .infinity)

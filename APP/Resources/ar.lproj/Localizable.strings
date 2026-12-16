@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "جزئي";
 "tab_order_title" = "ترتيب شريط التبويبات";
 "tab_order_hint" = "اسحب المقابض لإعادة الترتيب.";
+"tab_order_hint_buttons" = "استخدم الأسهم لإعادة الترتيب.";
 "tab_order_reset" = "إعادة التعيين إلى الافتراضي";
 "tab_order_search_hint" = "ثابت على اليمين في النمط العائم";
 "delisted_apps_short" = "أُزيلت";
@@ -1375,9 +1376,12 @@
 "update_asset_unavailable" = "تعذّر الحصول على رابط التنزيل. تحقق من الشبكة أو VPN وحاول مرة أخرى.";
 
 "theme_glass_frosted" = "زجاج مصنفر";
+"theme_glass_classic" = "زجاج كلاسيكي";
 "theme_glass_glossy" = "زجاج لامع";
 "theme_glass_water" = "زجاج مائي";
 "theme_glass_clear" = "زجاج شفاف";
+"theme_glass_none" = "بدون زجاج";
+"theme_glass_shiny" = "برّاق";
 
 "theme_preset_macchiato" = "ماكياتو";
 "theme_preset_mocha" = "موكا";
@@ -1410,8 +1414,19 @@
 "theme_preset_midnight" = "منتصف الليل";
 "theme_preset_candy" = "الحلوى";
 "theme_preset_paper" = "الورق";
+"theme_preset_beach_blue" = "أزرق الشاطئ";
+"theme_preset_winter_snow" = "ثلج الشتاء";
+"theme_preset_thassos_sea" = "بحر ثاسوس";
+"theme_preset_minimalist_forest" = "غابة بسيطة";
+"theme_preset_green_peaceful" = "أخضر هادئ";
+"theme_preset_relaxing_night" = "ليلة مريحة";
+"theme_preset_color_fusion" = "اندماج الألوان";
+"theme_preset_forest_environment" = "بيئة الغابة";
+"theme_preset_lavender_blossom" = "زهرة الخزامى";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "لمسات زجاجية";
+"theme_preset" = "السمات الجاهزة";
 "theme_group_classic" = "لوحات ألوان كلاسيكية";
 "theme_group_colorful" = "سمات ملونة";
 "theme_expand_more" = "عرض %d أخرى";
@@ -1420,6 +1435,8 @@
 "theme_preset_glass_glossy_sub" = "لمعان مرآتي · حافة ساطعة";
 "theme_preset_glass_water_sub" = "زجاج مائي صافٍ · حافة ناعمة";
 "theme_preset_glass_clear_sub" = "صافٍ خالص · بلا لون";
+"theme_preset_glass_none_sub" = "أسطح صلبة · بدون زجاج";
+"theme_preset_glass_shiny_sub" = "أقوى إبرازات · لمعان مرآتي";
 "theme_preset_catppuccin_macchiato_sub" = "دافئ ناعم · تباين منخفض";
 "theme_preset_catppuccin_mocha_sub" = "قهوة غنية · هادئ";
 "theme_preset_nord_sub" = "أزرق رمادي بارد · شمالي";
@@ -1451,6 +1468,16 @@
 "theme_preset_midnight_sub" = "أزرق منتصف الليل · عميق";
 "theme_preset_candy_sub" = "وردي الحلوى · حلو";
 "theme_preset_paper_sub" = "بيج ورقي · للقراءة";
+"theme_preset_beach_blue_sub" = "أزرق ساحلي صافٍ · هدوء";
+"theme_preset_winter_snow_sub" = "أبيض ثلجي بارد · منعش";
+"theme_preset_thassos_sea_sub" = "أخضر بحر إيجه · منظر بحري";
+"theme_preset_minimalist_forest_sub" = "أخضر غابي بسيط · طبيعي";
+"theme_preset_green_peaceful_sub" = "أخضر منعش · لطيف على العين";
+"theme_preset_relaxing_night_sub" = "ليلة زرقاء عميقة · استرخاء";
+"theme_preset_color_fusion_sub" = "انصهار ألوان ناعم · هدوء";
+"theme_preset_forest_environment_sub" = "غسق الغابة · صفاء";
+"theme_preset_lavender_blossom_sub" = "حقل الخزامى · ناعم";
+"theme_preset_onemonokai_80s_sub" = "داكن بروح الماضي · تركيز";
 
 "sound_settings" = "خيارات الصوت";
 
@@ -1490,9 +1517,30 @@
 "sound_mode_soft" = "ناعم";
 
 "sound_mode_mechanical" = "ميكانيكي";
+"sound_mode_standard_sub" = "نبرة متوازنة وطبيعية";
+"sound_mode_crisp_sub" = "استجابة ألمع وأوضح";
+"sound_mode_soft_sub" = "ضربة أنعم ورنين أطول";
+"sound_mode_mechanical_sub" = "نقرات قوية ميكانيكية";
+"sound_preview_title" = "معاينة الصوت";
+"sound_preview_hint" = "انقر لسماع كل صوت بالوضع ومستوى الصوت الحاليين";
+"sound_sample_tap" = "نقرة";
+"sound_sample_tick" = "تكتكة";
+"sound_sample_pop" = "فرقعة";
+"sound_sample_copy" = "نسخ";
+"sound_sample_success" = "نجاح";
+"sound_sample_warning" = "تحذير";
+"sound_sample_sparkle" = "بريق";
+"sound_sample_chime" = "رنين جرس";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "ألوان HDR";
+"glass_mode" = "تأثير الزجاج";
+"glass_mode_off" = "بدون زجاج 120 هرتز";
+"glass_mode_full" = "زجاج قوي";
+"glass_appearance_glossy" = "لامع";
+"glass_appearance_shiny" = "برّاق";
+"glass_appearance_clear" = "زجاج صافٍ";
+"glass_appearance_transparent" = "بدون زجاج";
 "hdr_color_hint" = "يتيح لتوهج الخلفية والإضاءات الساطعة تجاوز اللون الأبيض العادي على شاشات HDR؛ ويمكن ضبط قوته.";
 "hdr_color_unavailable" = "هذه الشاشة لا تدعم HDR";
 "hdr_color_requires_ios26" = "تتطلب إضاءة HDR نظام iOS 26 أو أحدث.";
@@ -1548,6 +1596,8 @@
 "sign_wizard_certificate" = "تغيير الشهادة";
 "sign_cert_in_advanced" = "اختر الشهادة في الإعدادات المتقدمة";
 "color_preset" = "إعدادات الألوان";
+"theme_preset_browse" = "عرض الكل";
+"theme_preset_hint" = "الخلفية · البطاقات · الحدود · الشفافية";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

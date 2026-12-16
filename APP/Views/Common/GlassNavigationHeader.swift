@@ -7,7 +7,7 @@ struct GlassHeaderButton: View {
     var accessibilityLabel: String? = nil
     var action: () -> Void
 
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     var body: some View {
         Button(action: action) {
@@ -34,7 +34,7 @@ struct GlassNavigationHeader<Trailing: View>: View {
     var trailing: Trailing
     var hidesWhenEmpty: Bool = false
 
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
 
     init(
         title: String,
@@ -90,7 +90,7 @@ extension GlassNavigationHeader where Trailing == EmptyView {
 }
 
 private struct GlassTopBackgroundModifier: ViewModifier {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 

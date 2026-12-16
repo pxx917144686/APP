@@ -582,6 +582,7 @@
 "decrypted_files_partial" = "djelomično";
 "tab_order_title" = "Redoslijed trake kartica";
 "tab_order_hint" = "Povucite ručke za promjenu redoslijeda.";
+"tab_order_hint_buttons" = "Strelicama promijenite redoslijed.";
 "tab_order_reset" = "Vrati na zadano";
 "tab_order_search_hint" = "Fiksirano desno u plutajućem stilu";
 "delisted_apps_short" = "Povučene";
@@ -1376,9 +1377,12 @@
 "update_asset_unavailable" = "Nije moguće dohvatiti adresu za preuzimanje. Provjerite mrežu ili VPN i pokušajte ponovno.";
 
 "theme_glass_frosted" = "Matirano staklo";
+"theme_glass_classic" = "Klasično staklo";
 "theme_glass_glossy" = "Sjajno staklo";
 "theme_glass_water" = "Vodeno staklo";
 "theme_glass_clear" = "Prozirno staklo";
+"theme_glass_none" = "Bez stakla";
+"theme_glass_shiny" = "Blještavo";
 
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
@@ -1411,8 +1415,19 @@
 "theme_preset_midnight" = "Ponoć";
 "theme_preset_candy" = "Slatkiši";
 "theme_preset_paper" = "Papir";
+"theme_preset_beach_blue" = "Plažno plava";
+"theme_preset_winter_snow" = "Zimski snijeg";
+"theme_preset_thassos_sea" = "Tasosko more";
+"theme_preset_minimalist_forest" = "Minimalistička šuma";
+"theme_preset_green_peaceful" = "Mirna zelena";
+"theme_preset_relaxing_night" = "Opuštajuća noć";
+"theme_preset_color_fusion" = "Fuzija boja";
+"theme_preset_forest_environment" = "Šumsko okruženje";
+"theme_preset_lavender_blossom" = "Cvijet lavande";
+"theme_preset_onemonokai_80s" = "OneMonokai 80s";
 
 "theme_group_glass" = "Staklene završne obrade";
+"theme_preset" = "Unaprijed postavljene teme";
 "theme_group_classic" = "Klasične palete";
 "theme_group_colorful" = "Šarene teme";
 "theme_expand_more" = "Prikaži još %d";
@@ -1421,6 +1436,8 @@
 "theme_preset_glass_glossy_sub" = "Zrcalni sjaj · svijetli rub";
 "theme_preset_glass_water_sub" = "Bistro vodeno staklo · meki rub";
 "theme_preset_glass_clear_sub" = "Čisto prozirno · bez nijanse";
+"theme_preset_glass_none_sub" = "Pune površine · bez stakla";
+"theme_preset_glass_shiny_sub" = "Najjači odsjaji · zrcalni sjaj";
 "theme_preset_catppuccin_macchiato_sub" = "Meko toplo · nizak kontrast";
 "theme_preset_catppuccin_mocha_sub" = "Jaka kava · smireno";
 "theme_preset_nord_sub" = "Hladna sivo-plava · nordijski";
@@ -1452,6 +1469,16 @@
 "theme_preset_midnight_sub" = "Ponoćno plava · duboko";
 "theme_preset_candy_sub" = "Ružičasta slatkiša · slatko";
 "theme_preset_paper_sub" = "Papirnata bež · za čitanje";
+"theme_preset_beach_blue_sub" = "Bistro obalno plava · mirno";
+"theme_preset_winter_snow_sub" = "Snježno hladna bijela · svježe";
+"theme_preset_thassos_sea_sub" = "Egejska zelena · pogled na more";
+"theme_preset_minimalist_forest_sub" = "Minimalistička šumska zelena · prirodno";
+"theme_preset_green_peaceful_sub" = "Svježa zelena · nježna za oči";
+"theme_preset_relaxing_night_sub" = "Noć duboke plave · opuštanje";
+"theme_preset_color_fusion_sub" = "Blagi prijelaz boja · mirno";
+"theme_preset_forest_environment_sub" = "Sumrak u šumi · smireno";
+"theme_preset_lavender_blossom_sub" = "Polje lavande · nježno";
+"theme_preset_onemonokai_80s_sub" = "Retro tamno · fokus";
 
 "sound_settings" = "Mogućnosti zvuka";
 
@@ -1491,9 +1518,30 @@
 "sound_mode_soft" = "Meko";
 
 "sound_mode_mechanical" = "Mehanički";
+"sound_mode_standard_sub" = "Uravnotežen, prirodan ton";
+"sound_mode_crisp_sub" = "Svjetlija i oštrija povratna informacija";
+"sound_mode_soft_sub" = "Mekši udar, duže zvonjenje";
+"sound_mode_mechanical_sub" = "Tvrdi, mehanički klikovi";
+"sound_preview_title" = "Pretpregled zvukova";
+"sound_preview_hint" = "Dodirnite da čujete svaki zvuk s trenutnim načinom i glasnoćom";
+"sound_sample_tap" = "Dodir";
+"sound_sample_tick" = "Tik";
+"sound_sample_pop" = "Pop";
+"sound_sample_copy" = "Kopiraj";
+"sound_sample_success" = "Uspjeh";
+"sound_sample_warning" = "Upozorenje";
+"sound_sample_sparkle" = "Iskra";
+"sound_sample_chime" = "Zvonce";
 "font_heiti" = "Heiti";
 
 "hdr_color" = "HDR boja";
+"glass_mode" = "Efekt stakla";
+"glass_mode_off" = "Bez stakla 120Hz";
+"glass_mode_full" = "Izraženo staklo";
+"glass_appearance_glossy" = "Sjajno";
+"glass_appearance_shiny" = "Blještavo";
+"glass_appearance_clear" = "Bistro staklo";
+"glass_appearance_transparent" = "Bez stakla";
 "hdr_color_hint" = "Omogućuje da svjetlucanje pozadine i svijetli naglasci premaše uobičajenu bijelu na HDR zaslonima; jačina je podesiva.";
 "hdr_color_unavailable" = "Ovaj zaslon ne podržava HDR";
 "hdr_color_requires_ios26" = "HDR naglasak zahtijeva iOS 26 ili noviji.";
@@ -1549,6 +1597,8 @@
 "sign_wizard_certificate" = "Promijeni certifikat";
 "sign_cert_in_advanced" = "Odaberite certifikat u naprednim postavkama";
 "color_preset" = "Boje unaprijed";
+"theme_preset_browse" = "Prikaži sve";
+"theme_preset_hint" = "Pozadina · kartice · rubovi · prozirnost";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";
