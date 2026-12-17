@@ -430,6 +430,7 @@ extension View {
                 interactive: interactive,
                 showsRim: showsRim
             )
+            .allowsHitTesting(false)
         }
     }
 }

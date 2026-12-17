@@ -115,7 +115,7 @@ struct TabbarView: View {
         .onChange(of: router.requested) { _, newValue in
             guard let newValue else { return }
             router.requested = nil
-            if newValue == .sign {
+            if newValue == .sign || newValue == .search {
                 selectedTab = newValue
             } else {
                 withAnimation(.spring(response: 0.18, dampingFraction: 0.65)) {
@@ -242,7 +242,7 @@ struct TabbarView: View {
             SoundEffects.play(.tab)
         }
         InteractionTiming.perform {
-            if tab == .sign {
+            if tab == .sign || tab == .search {
                 selectedTab = tab
             } else {
                 withAnimation(.spring(response: 0.2, dampingFraction: 0.74)) {

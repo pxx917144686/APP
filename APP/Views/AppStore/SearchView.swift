@@ -332,6 +332,8 @@ struct SearchView: SwiftUI.View {
     private let searchSuggestionsCache = LRUCache<String, [String]>(capacity: 50)
     @StateObject var vm = AppStore.this
     @State private var animateLogo = false
+    @State private var pageEntered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var scrollTracker = ScrollVelocityTracker()
 
     @State var showVersionPicker = false
@@ -376,8 +378,20 @@ struct SearchView: SwiftUI.View {
                                 .padding(.horizontal, 16)
                         }
                         .glassTopBackground()
+                        .opacity(pageEntered || reduceMotion ? 1 : 0)
+                        .offset(y: pageEntered || reduceMotion ? 0 : -18)
+                        .animation(
+                            reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.8),
+                            value: pageEntered
+                        )
                     }
                 }
+                .opacity(pageEntered || reduceMotion ? 1 : 0)
+                .scaleEffect(pageEntered || reduceMotion ? 1 : 0.98)
+                .animation(
+                    reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.82).delay(0.05),
+                    value: pageEntered
+                )
             }
             .modifier(FastScrollEnvironment(tracker: scrollTracker))
             .navigationTitle("")
@@ -424,6 +438,10 @@ struct SearchView: SwiftUI.View {
             loadSearchHistory()
             sessionManager.startSessionMonitoring()
             animateLogo = true
+            pageEntered = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) {
+                pageEntered = true
+            }
             if let autoTerm = UserDefaults.standard.string(forKey: "autoSearch"), !autoTerm.isEmpty {
                 UserDefaults.standard.removeObject(forKey: "autoSearch")
                 searchKey = autoTerm
@@ -1128,7 +1146,7 @@ struct SearchView: SwiftUI.View {
                                 }
                                 .buttonStyle(PressScaleButtonStyle(scale: 0.82))
                             }
-                            .liquidGlassCapsule()
+                            .liquidGlassCapsule(interactive: false)
                             .islandGenieAnchor("search-history-\(history)", cornerRadius: 15)
                         }
                     }
@@ -1173,7 +1191,7 @@ struct SearchView: SwiftUI.View {
                                 .padding(.vertical, 8)
                             }
                             .buttonStyle(PressScaleButtonStyle(scale: 0.95))
-                            .liquidGlassCapsule()
+                            .liquidGlassCapsule(interactive: false)
                         }
                     }
                     .padding(.horizontal, 24)
