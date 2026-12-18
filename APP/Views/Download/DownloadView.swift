@@ -1252,8 +1252,8 @@ struct DownloadView: SwiftUI.View {
             }
         }
         .buttonStyle(PressScaleButtonStyle(scale: 0.94))
-        .padding(.trailing, 18)
-        .padding(.bottom, 112)
+        .padding(.trailing, 20)
+        .padding(.bottom, 68)
     }
 
     private func refreshDecryptedCount() {
@@ -1512,7 +1512,8 @@ struct DownloadCardView: SwiftUI.View {
                     accentColor: themeManager.accentColor,
                     samples: request.runtime.speedSamples,
                     onOpenDetails: onOpenDetails,
-                    onDiagnostics: { showDiagnostics = true }
+                    onDiagnostics: { showDiagnostics = true },
+                    sweepOrigin: { SweepAnchorStore.shared.center(for: "download-\(request.id)") }
                 )
 
                 connectionRow
@@ -1684,6 +1685,7 @@ struct DownloadCardView: SwiftUI.View {
         }
         .id(request.id)
         .islandGenieAnchor("download-\(request.id)", cornerRadius: 14)
+        .sweepAnchor("download-\(request.id)")
         .opacity(isGenieEmerging ? 0 : 1)
         .allowsHitTesting(!isGenieEmerging)
     }
@@ -1941,8 +1943,39 @@ struct DownloadCardView: SwiftUI.View {
                     .foregroundColor(themeManager.textSecondary)
                     .lineLimit(1)
             }
+
+            HStack(spacing: 12) {
+                infoTextButton(icon: "info.circle", title: "detail_action".localized) {
+                    SoundEffects.play(.pop)
+                    onOpenDetails()
+                }
+
+                if status == .completed {
+                    infoTextButton(icon: "questionmark.circle", title: "关于脱壳") {
+                        SoundEffects.play(.tap)
+                        showDiagnostics = true
+                    }
+                }
+            }
+            .padding(.top, 1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func infoTextButton(icon: String, title: String, action: @escaping () -> Void) -> some SwiftUI.View {
+        Button(action: action) {
+            HStack(alignment: .top, spacing: 3) {
+                Image(systemName: icon)
+                    .font(.system(size: 10))
+                Text(title)
+                    .font(.app(size: 11))
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: 44, alignment: .leading)
+            }
+            .foregroundColor(themeManager.accentColor)
+        }
+        .buttonStyle(.plain)
     }
 
     private var actionButtonView: some SwiftUI.View {

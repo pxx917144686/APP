@@ -11,6 +11,24 @@ struct PurchasedView: View {
     @State private var errorText: String?
     @State private var query = ""
 
+    private var appLayers: [GlassSearchLayer] {
+        [
+            GlassSearchLayer(
+                value: "apps",
+                label: "purchased_title".localized,
+                icon: "bag.fill",
+                items: apps.map { app in
+                    GlassSearchItem(
+                        value: app.bundleID,
+                        label: app.name,
+                        description: app.bundleID,
+                        keywords: [app.name]
+                    )
+                }
+            )
+        ]
+    }
+
     private var filtered: [OwnedApp] {
         guard !query.isEmpty else { return apps }
         return apps.filter {
@@ -41,35 +59,18 @@ struct PurchasedView: View {
     }
 
     private var searchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(themeManager.textSecondary)
-
-            TextField("purchased_search_placeholder".localized, text: $query)
-                .font(.app(.body))
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-
-            if !query.isEmpty {
-                Button {
-                    query = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 15))
-                        .foregroundColor(themeManager.textSecondary)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("clear".localized)
+        GlassSearch(
+            label: "search".localized,
+            placeholder: "purchased_search_placeholder".localized,
+            layers: appLayers,
+            limit: 6,
+            onAction: { item in
+                query = item.label
+            },
+            onQueryChange: { newValue in
+                query = newValue
             }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
-        .themedGlassCard(cornerRadius: 12)
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 6)
+        )
     }
 
     @ViewBuilder

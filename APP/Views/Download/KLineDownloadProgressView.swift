@@ -50,9 +50,10 @@ struct KLineDownloadProgressView: View {
     }
 
     private var sizeText: String {
-        let completed = TransferFormat.bytes(metrics.completedBytes)
-        guard metrics.totalBytes > 0, status != .completed else { return completed }
-        return "\(completed) / \(TransferFormat.bytes(metrics.totalBytes))"
+        if status == .completed, metrics.totalBytes > 0 {
+            return TransferFormat.bytes(metrics.totalBytes)
+        }
+        return TransferFormat.bytes(metrics.completedBytes)
     }
 
     private var progressText: String {
@@ -74,7 +75,6 @@ struct KLineDownloadProgressView: View {
                 if status == .downloading {
                     speedDrums
                 }
-                progressDrums
             }
 
             progressBar
@@ -88,24 +88,6 @@ struct KLineDownloadProgressView: View {
             )
             .frame(height: 128)
 
-            HStack(spacing: 8) {
-                Text(sizeText)
-                    .font(.system(size: 9.5, weight: .medium, design: .monospaced))
-                    .foregroundStyle(themeManager.textSecondary)
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                if status == .completed {
-                    Text("\(TransferFormat.speed(metrics.averageSpeed)) · \(TransferFormat.clock(metrics.elapsed))")
-                        .font(.system(size: 9.5, design: .monospaced))
-                        .foregroundStyle(.tertiary)
-                        .lineLimit(1)
-                } else if status == .failed || status == .cancelled {
-                    Text(TransferFormat.clock(metrics.elapsed))
-                        .font(.system(size: 9.5, design: .monospaced))
-                        .foregroundStyle(.tertiary)
-                        .lineLimit(1)
-                }
-            }
 
             if let error, !error.isEmpty {
                 HStack(alignment: .top, spacing: 5) {
@@ -153,30 +135,44 @@ struct KLineDownloadProgressView: View {
 
 
     private var progressBar: some View {
-        GeometryReader { geo in
-            let width = geo.size.width
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(themeManager.fillPrimary.opacity(0.55))
-                Capsule()
-                    .fill(
-                        LinearGradient(
-                            colors: [color.opacity(0.7), color],
-                            startPoint: .leading,
-                            endPoint: .trailing
+        HStack(spacing: 8) {
+            Text(sizeText)
+                .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                .foregroundStyle(themeManager.textSecondary)
+                .lineLimit(1)
+                .fixedSize()
+
+            GeometryReader { geo in
+                let width = geo.size.width
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(themeManager.fillPrimary.opacity(0.55))
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [color.opacity(0.7), color],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
                         )
-                    )
-                    .frame(width: max(width * progress, progress > 0.001 ? 4 : 0))
-                if status == .downloading, progress > 0.005 {
-                    Circle()
-                        .fill(Color.white.opacity(0.95))
-                        .frame(width: 4, height: 4)
-                        .shadow(color: color.opacity(0.85), radius: 3)
-                        .offset(x: max(width * progress - 2, 2))
+                        .frame(width: max(width * progress, progress > 0.001 ? 4 : 0))
+                    if status == .downloading, progress > 0.005 {
+                        Circle()
+                            .fill(Color.white.opacity(0.95))
+                            .frame(width: 4, height: 4)
+                            .shadow(color: color.opacity(0.85), radius: 3)
+                            .offset(x: max(width * progress - 2, 2))
+                    }
                 }
             }
+            .frame(height: 5)
+
+            Text(progressText)
+                .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                .foregroundStyle(themeManager.textSecondary)
+                .lineLimit(1)
+                .fixedSize()
         }
-        .frame(height: 5)
         .animation(.spring(response: 0.55, dampingFraction: 0.9), value: progress)
         .animation(.easeOut(duration: 0.25), value: status)
     }

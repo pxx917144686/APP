@@ -11,6 +11,7 @@ struct QuoteDownloadProgressView: View {
     let samples: [DownloadRuntime.SpeedSample]
     var onOpenDetails: () -> Void = {}
     var onDiagnostics: (() -> Void)? = nil
+    var sweepOrigin: (() -> CGPoint?)? = nil
 
     @State private var iconPulse = false
     @State private var celebrated = false
@@ -86,39 +87,26 @@ struct QuoteDownloadProgressView: View {
             : Color(red: 0.96, green: 0.42, blue: 0.40)
     }
 
-    private var footerTrailing: String {
-        switch status {
-        case .downloading:
-            if metrics.remainingTime > 1 {
-                return String(format: "quote_eta".localized,
-                              TransferFormat.duration(metrics.remainingTime))
-            }
-            return metrics.elapsed > 1 ? TransferFormat.clock(metrics.elapsed) : ""
-        case .completed:
-            guard metrics.averageSpeed > 1 else { return "" }
-            return "\(TransferFormat.speed(metrics.averageSpeed)) · \(TransferFormat.clock(metrics.elapsed))"
-        case .paused:
-            return metrics.elapsed > 1 ? TransferFormat.clock(metrics.elapsed) : ""
-        case .failed, .cancelled:
-            return ""
-        case .waiting:
-            return ""
-        }
-    }
+    private var footerTrailing: String { "" }
 
+    @ViewBuilder
     private var progressLabels: some View {
-        HStack(spacing: 4) {
-            Text(TransferFormat.bytes(metrics.completedBytes))
-            Text("/")
-                .foregroundStyle(themeManager.textTertiary)
-            Text(metrics.totalBytes > 0 ? TransferFormat.bytes(metrics.totalBytes) : "--")
-            Spacer(minLength: 0)
+        if status != .completed {
+            HStack(spacing: 4) {
+                Text(TransferFormat.bytes(metrics.completedBytes))
+                Text("/")
+                    .foregroundStyle(themeManager.textTertiary)
+                Text(metrics.totalBytes > 0 ? TransferFormat.bytes(metrics.totalBytes) : "--")
+                Spacer(minLength: 0)
+            }
+            .font(.system(size: 9, weight: .medium, design: .monospaced))
+            .foregroundStyle(themeManager.textSecondary)
+            .lineLimit(1)
+            .padding(.leading, 32)
+            .padding(.trailing, 5)
+        } else {
+            EmptyView()
         }
-        .font(.system(size: 9, weight: .medium, design: .monospaced))
-        .foregroundStyle(themeManager.textSecondary)
-        .lineLimit(1)
-        .padding(.leading, 32)
-        .padding(.trailing, 5)
     }
 
     var body: some View {
@@ -131,8 +119,6 @@ struct QuoteDownloadProgressView: View {
                 status: status,
                 color: color
             )
-
-            progressLabels
 
             footer
 
@@ -158,8 +144,9 @@ struct QuoteDownloadProgressView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { iconPulse = false }
             // 下载完成：绿波横扫全屏 + 通知（动画与全局系统真正关联起来）
             if new == .completed {
+                let origin = sweepOrigin?() ?? nil
                 SweepCenter.shared.sweep(
-                    from: .center,
+                    from: origin.map { .point($0) } ?? .center,
                     colors: GlassActionButton.greenWave,
                     work: {},
                     change: {}
@@ -220,12 +207,6 @@ struct QuoteDownloadProgressView: View {
     private var footer: some View {
         HStack(spacing: 8) {
             // 详情/关于脱壳：共享一块玻璃体，点一下词滑入、再点执行
-            GlassButtonGroup(
-                actions: detailActions,
-                material: .clear
-            ) { groupAction in
-                groupAction.action?()
-            }
             Spacer(minLength: 4)
 
             if !footerTrailing.isEmpty {
@@ -275,7 +256,7 @@ private struct QuoteCurveChart: View {
     private let leftInset: CGFloat = 32
     private let rightInset: CGFloat = 5
     private let topInset: CGFloat = 7
-    private let bottomInset: CGFloat = 15
+    private let bottomInset: CGFloat = 26
     private let revealDuration: TimeInterval = 1.05
 
     private var averageColor: Color {
@@ -574,8 +555,8 @@ private struct QuoteGridCanvas: View {
                 )
             }
 
-            let barHeight: CGFloat = 4
-            let barY = plot.maxY + 4
+            let barHeight: CGFloat = 16
+            let barY = plot.maxY + 7
             let track = CGRect(x: plot.minX, y: barY, width: plot.width, height: barHeight)
             context.fill(
                 Path(roundedRect: track, cornerRadius: barHeight / 2),

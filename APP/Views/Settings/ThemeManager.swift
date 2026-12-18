@@ -1407,6 +1407,14 @@ class ThemeManager: @unchecked Sendable {
         liquidGlassEnabled ? accentForeground : accentColor
     }
 
+    var buttonPrimaryFill: Color { accentColor }
+    var buttonPrimaryText: Color { onAccent }
+
+    var buttonSecondaryFill: Color {
+        adaptiveColor(light: Color(.secondarySystemFill), dark: tonal(0.14))
+    }
+    var buttonSecondaryText: Color { textPrimary }
+
     private static var lastResolvedStyle: UIUserInterfaceStyle = .dark
 
     static func currentInterfaceStyle() -> UIUserInterfaceStyle {

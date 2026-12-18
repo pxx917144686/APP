@@ -399,7 +399,7 @@ struct ThemedGlassCardModifier: ViewModifier {
                 .overlay {
                     GlassGlossOverlay(
                         shape: shape,
-                        intensity: themeManager.glassIntensity,
+                        intensity: min(1.3, themeManager.glassIntensity * 1.2),
                         showsRim: true,
                         style: style,
                         hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
@@ -417,10 +417,10 @@ struct ThemedGlassCardModifier: ViewModifier {
                     if shadow {
                         CachedShadowBackground(
                             cornerRadius: cornerRadius,
-                            blur: skin.shadowRadius * themeManager.glassIntensity,
-                            offsetY: skin.shadowY,
+                            blur: skin.shadowRadius * 1.5 * themeManager.glassIntensity,
+                            offsetY: skin.shadowY * 1.6,
                             color: shadowColor,
-                            opacity: skin.shadowOpacity * themeManager.glassIntensity
+                            opacity: min(1, skin.shadowOpacity * 1.6 * themeManager.glassIntensity)
                         )
                     }
                 }

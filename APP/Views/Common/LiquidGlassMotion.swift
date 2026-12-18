@@ -18,8 +18,9 @@ extension View {
 @MainActor
 final class SweepCenter: ObservableObject {
     static let shared = SweepCenter()
-    enum Origin {
+    enum Origin: Equatable {
         case left, right, top, bottom, center
+        case point(CGPoint)
     }
     struct Request: Identifiable {
         let id = UUID()
@@ -46,7 +47,7 @@ final class SweepCenter: ObservableObject {
         Task { @MainActor in
             self.active = request
             self.phase = .gather
-            try? await Task.sleep(nanoseconds: 20_000_000)
+            try? await Task.sleep(nanoseconds: 40_000_000)
             await work()
             self.phase = .sweep
         }
@@ -71,27 +72,17 @@ struct LiquidGlassSweepHost: ViewModifier {
     @State private var progress: CGFloat = 0
     @State private var bandVisible = false
     @State private var sweepBlur: CGFloat = 0
-    private let gatherDuration: Double = 0.12
+    private let gatherDuration: Double = 0.22
     private let gatherShare: CGFloat = 0.32
-    private let snapDuration: Double = 0.1
-    private let releaseDuration: Double = 0.07
-    private let bandDuration: Double = 0.55
+    private let snapDuration: Double = 0.18
+    private let releaseDuration: Double = 0.12
+    private let bandDuration: Double = 1.2
     func body(content: Content) -> some View {
         GeometryReader { proxy in
             let leanVector = leanVector(in: proxy.size)
             content
                 .offset(x: leanVector.width * lean, y: leanVector.height * lean)
                 .scaleEffect(1 - 0.06 * lean)
-                .rotation3DEffect(
-                    .degrees(leanVector.width != 0 ? 4 * lean : 0),
-                    axis: (x: 0, y: 1, z: 0),
-                    perspective: 0.8
-                )
-                .rotation3DEffect(
-                    .degrees(leanVector.height != 0 ? -4 * lean : 0),
-                    axis: (x: 1, y: 0, z: 0),
-                    perspective: 0.8
-                )
                 .blur(radius: sweepBlur)
                 .overlay {
                     if bandVisible, let request = center.active {
@@ -170,10 +161,21 @@ struct LiquidGlassSweepHost: ViewModifier {
         case .top: return CGSize(width: 0, height: distance)
         case .bottom: return CGSize(width: 0, height: -distance)
         case .center: return .zero
+        case .point(let p):
+            let cx = size.width / 2, cy = size.height / 2
+            let dx = p.x - cx, dy = p.y - cy
+            let len = max(hypot(dx, dy), 1)
+            return CGSize(width: -distance * dx / len, height: -distance * dy / len)
         }
     }
     private func bandLength(in size: CGSize) -> CGFloat {
         max(size.width, size.height) * 0.55
+    }
+    private func isRadial(_ origin: SweepCenter.Origin) -> Bool {
+        switch origin {
+        case .center, .point: return true
+        default: return false
+        }
     }
     private func bandOffset(travel: CGFloat, screen: CGSize, origin: SweepCenter.Origin) -> CGPoint {
         let length = bandLength(in: screen)
@@ -185,10 +187,11 @@ struct LiquidGlassSweepHost: ViewModifier {
         case .top: return CGPoint(x: 0, y: d)
         case .bottom: return CGPoint(x: 0, y: screen.height - d - length)
         case .center: return CGPoint(x: screen.width / 2, y: screen.height / 2)
+        case .point(let p): return p
         }
     }
     private func band(colors: [Color], origin: SweepCenter.Origin, travel: CGFloat, length: CGFloat) -> some View {
-        if origin == .center {
+        if isRadial(origin) {
             let radius = length * 2.2 * travel
             return AnyView(
                 Circle()
@@ -209,6 +212,7 @@ struct LiquidGlassSweepHost: ViewModifier {
                     .opacity(Double(pow(1 - travel, 0.7)))
             )
         }
+        if case .point = origin { return AnyView(EmptyView()) }
         let horizontal = origin == .left || origin == .right
         var stops: [Gradient.Stop] = []
         let n = 14

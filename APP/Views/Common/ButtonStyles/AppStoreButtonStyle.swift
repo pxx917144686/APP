@@ -7,11 +7,11 @@ struct AppStoreButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.app(size: 13, weight: .semibold))
-            .foregroundColor(themeManager.capsuleForeground)
+            .foregroundColor(themeManager.buttonPrimaryText)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
             .frame(width: width, height: 32)
-            .liquidGlassActionCapsule()
+            .liquidGlassActionCapsule(tint: themeManager.buttonPrimaryFill)
             .scaleEffect(configuration.isPressed ? 0.94 : 1.0)
             .opacity(configuration.isPressed ? 0.9 : 1)
             .animation(.spring(response: 0.12, dampingFraction: 0.7), value: configuration.isPressed)
@@ -31,11 +31,11 @@ struct AppStoreProgressButtonStyle: View {
 
             Text("purchasing".localized)
                 .font(.app(size: 12, weight: .semibold))
-                .foregroundColor(themeManager.capsuleForeground)
+                .foregroundColor(themeManager.buttonPrimaryText)
                 .lineLimit(1)
         }
         .frame(width: width, height: 32)
-        .liquidGlassActionCapsule()
+        .liquidGlassActionCapsule(tint: themeManager.buttonPrimaryFill.opacity(0.6))
     }
 }
 
@@ -51,8 +51,8 @@ struct AppStoreOwnedButtonStyle: View {
                 .font(.app(size: 12, weight: .semibold))
                 .lineLimit(1)
         }
-        .foregroundColor(themeManager.textSecondary)
+        .foregroundColor(themeManager.buttonSecondaryText)
         .frame(width: width, height: 32)
-        .liquidGlassActionCapsule()
+        .liquidGlassActionCapsule(tint: themeManager.buttonSecondaryFill)
     }
 }

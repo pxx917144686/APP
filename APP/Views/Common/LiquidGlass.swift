@@ -38,7 +38,7 @@ struct LiquidGlassPressStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed && !reduceMotion ? swell : 1)
             .opacity(configuration.isPressed ? 0.92 : 1)
             .animation(
-                reduceMotion ? nil : .spring(response: 0.14, dampingFraction: 0.6),
+                reduceMotion ? nil : .spring(response: 0.09, dampingFraction: 0.7),
                 value: configuration.isPressed
             )
             .onChange(of: configuration.isPressed) { _, pressed in

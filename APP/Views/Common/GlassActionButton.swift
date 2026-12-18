@@ -31,6 +31,7 @@ struct GlassActionButton: View {
     var tintColor: Color? = nil
     var successTint: Color = Color(hex: "#30D158")
     var waveColors: [Color] = GlassActionButton.greenWave
+    var showsSuccess: Bool = true
 
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -42,18 +43,27 @@ struct GlassActionButton: View {
 
     var body: some View {
         Button {
-            if externalPhase != nil {
-                onTap?()
-            } else {
+            if let action {
                 run()
+            } else {
+                onTap?()
             }
         } label: {
             label
         }
         .buttonStyle(.plain)
-        .disabled(externalPhase != nil ? !(onTap != nil) : phase != .idle)
+        .disabled(externalPhase != nil ? false : phase != .idle)
         .onChange(of: resetKey) { _, _ in
             localPhase = .idle
+        }
+        .onChange(of: externalPhase) { old, new in
+            guard new == .success, old != .success, !reduceMotion else { return }
+            SweepCenter.shared.sweep(
+                from: .center,
+                colors: waveColors,
+                work: {},
+                change: {}
+            )
         }
     }
 
@@ -67,11 +77,8 @@ struct GlassActionButton: View {
                     .scaleEffect(0.6)
                     .frame(width: 13, height: 13)
             } else if isSuccess {
-                CheckMarkShape()
-                    .trim(from: 0, to: 1)
-                    .stroke(Color(hex: "#0B1A0F"), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .frame(width: 11, height: 9)
-                    .animation(.easeOut(duration: 0.25), value: phase)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 11, weight: .bold))
             } else if let icon {
                 Image(systemName: icon)
                     .font(.system(size: 11, weight: .semibold))
@@ -104,24 +111,32 @@ struct GlassActionButton: View {
 
     @MainActor
     private func run() {
-        guard phase == .idle, let action else { return }
+        guard let action else { return }
+        if externalPhase == nil {
+            guard phase == .idle else { return }
+        }
         localPhase = .pending
         Task { @MainActor in
             let succeeded = await action()
             if succeeded {
-                withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
-                    localPhase = .success
-                }
-                try? await Task.sleep(nanoseconds: 60_000_000)
-                if reduceMotion {
-                    change?()
+                if showsSuccess {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+                        localPhase = .success
+                    }
+                    try? await Task.sleep(nanoseconds: 700_000_000)
+                    if reduceMotion {
+                        change?()
+                    } else {
+                        SweepCenter.shared.sweep(
+                            from: .center,
+                            colors: waveColors,
+                            work: {},
+                            change: { change?() }
+                        )
+                    }
                 } else {
-                    SweepCenter.shared.sweep(
-                        from: .center,
-                        colors: waveColors,
-                        work: {},
-                        change: { change?() }
-                    )
+                    localPhase = .idle
+                    change?()
                 }
             } else {
                 localPhase = .idle

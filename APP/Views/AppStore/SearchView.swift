@@ -1262,7 +1262,6 @@ struct SearchView: SwiftUI.View {
         }, onPurchase: {
             await purchaseForButton(item)
         }, isDownloading: purchasingTrackId == item.trackId,
-           isOwned: purchasedTrackIds.contains(item.trackId) ? true : nil,
            wholeCardTappable: false)
         .environment(themeManager)
     }

@@ -85,7 +85,7 @@ struct PressScaleButtonStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed && !reduceMotion ? scale : 1)
             .opacity(configuration.isPressed ? 0.92 : 1)
             .animation(
-                reduceMotion ? nil : .spring(response: 0.11, dampingFraction: 0.78),
+                reduceMotion ? nil : .spring(response: 0.09, dampingFraction: 0.82),
                 value: configuration.isPressed
             )
             .onChange(of: configuration.isPressed) { _, pressed in

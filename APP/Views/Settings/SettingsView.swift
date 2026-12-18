@@ -1605,7 +1605,7 @@ struct SettingsRowPressStyle: ButtonStyle {
             .scaleEffect(scales && configuration.isPressed && !reduceMotion ? 0.97 : 1)
             .opacity(configuration.isPressed ? 0.94 : 1)
             .animation(
-                reduceMotion ? nil : .spring(response: 0.12, dampingFraction: 0.72),
+                reduceMotion ? nil : .spring(response: 0.09, dampingFraction: 0.8),
                 value: configuration.isPressed
             )
             .onChange(of: configuration.isPressed) { _, pressed in

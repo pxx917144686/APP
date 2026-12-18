@@ -30,6 +30,7 @@ struct GlassSearch: View {
     let layers: [GlassSearchLayer]
     var limit: Int = 5
     var onAction: ((GlassSearchItem) -> Void)? = nil
+    var onQueryChange: ((String) -> Void)? = nil
 
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -119,6 +120,9 @@ struct GlassSearch: View {
             }
         }
         .animation(.spring(response: 0.28, dampingFraction: 0.78), value: expanded)
+        .onChange(of: query) { _, newValue in
+            onQueryChange?(newValue)
+        }
         .animation(.spring(response: 0.26, dampingFraction: 0.8), value: query.isEmpty)
         .background {
             if expanded {
