@@ -65,12 +65,10 @@ struct SettingsView: View {
                         ForEach(Array(SettingsSection.allCases.enumerated()), id: \.element) { index, section in
                             sectionContent(section)
                                 .padding(.top, section.topSpacing)
-                                .revealOnAppear(delay: Double(min(index, 6)) * 0.02, offset: 10)
                         }
 
                         versionFooter
                             .padding(.top, 22)
-                            .revealOnAppear(delay: 0.12, offset: 10)
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 10)
@@ -507,7 +505,6 @@ extension SettingsView {
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(themeManager.accentColor)
                             .frame(width: 18)
-                            .contentTransition(.symbolEffect(.replace))
 
                         Slider(value: $soundVolume, in: 0...1, onEditingChanged: { editing in
                             if !editing { SoundEffects.play(.tap) }
@@ -590,7 +587,6 @@ extension SettingsView {
                 if isSelected {
                     Image(systemName: "checkmark")
                         .font(.system(size: 8, weight: .bold))
-                        .symbolEffect(.bounce, value: isSelected)
                 }
             }
             .foregroundStyle(isSelected ? themeManager.onAccent : themeManager.textPrimary)
@@ -882,7 +878,6 @@ extension SettingsView {
                     .font(.app(size: 13, weight: .semibold))
                     .foregroundStyle(themeManager.textSecondary)
                     .monospacedDigit()
-                    .contentTransition(.numericText())
                     .animation(.snappy, value: Int((themeManager.glassIntensity * 100).rounded()))
             }
 
@@ -920,7 +915,6 @@ extension SettingsView {
                 if !appearance.symbol.isEmpty {
                     Image(systemName: appearance.symbol)
                         .font(.system(size: 9, weight: .semibold))
-                        .symbolEffect(.bounce, value: selected)
                 }
                 Text(appearance.titleKey.localized)
                     .font(.app(size: 11, weight: .semibold))
@@ -1558,17 +1552,13 @@ struct SettingsSoftBadge: View {
 private struct SoundPreviewButton: View {
     @Environment(ThemeManager.self) private var themeManager
     let sample: SoundSample
-    @State private var pulse = false
-
     var body: some View {
         Button {
-            pulse.toggle()
             SoundEffects.play(sample.sound)
         } label: {
             VStack(spacing: 6) {
                 Image(systemName: sample.symbol)
                     .font(.system(size: 16, weight: .semibold))
-                    .symbolEffect(.bounce, value: pulse)
                     .foregroundStyle(themeManager.accentForeground)
                     .frame(width: 32, height: 32)
                     .background(
@@ -2104,8 +2094,6 @@ struct ThemePresetSheet: View {
     }
 }
 
-/// 拖动期间只在本地草稿状态更新、按固定间隔节流写回全局 store 的滑杆。
-/// 全局 store（ThemeManager 等）被上百个视图观察，逐 tick 写入会让整个 App 反复重渲染。
 private struct ThrottledSlider<Value: BinaryFloatingPoint>: View {
     @Binding var value: Value
     let range: ClosedRange<Value>
@@ -2136,7 +2124,7 @@ private struct ThrottledSlider<Value: BinaryFloatingPoint>: View {
                 } else {
                     throttle.cancelPending()
                     if let draft {
-                        value = draft // 松手立即落最终值，保证样式与显示一致
+                        value = draft
                     }
                     isScrubbing = false
                     self.draft = nil

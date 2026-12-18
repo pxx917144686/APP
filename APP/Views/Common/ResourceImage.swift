@@ -35,7 +35,6 @@ struct ResourceImage: View {
                         .foregroundStyle(themeManager.textSecondary)
                 }
             }
-            .shimmering(active: state.image == nil && state.error == nil)
             .animation(.easeInOut(duration: 0.14), value: state.image != nil)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

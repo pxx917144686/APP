@@ -145,7 +145,6 @@
 "email" = "Email";
 "country" = "Negara/Wilayah";
 
-
 "search_placeholder" = "Cari aplikasi, game, pengembang";
 "search_history" = "Riwayat Pencarian";
 "search_suggestions" = "Saran Pencarian";
@@ -172,14 +171,10 @@
 
 "notifications" = "Notifikasi";
 
-
 "storage" = "Penyimpanan";
 
 "select_all" = "Pilih Semua";
 "selected_count" = "%@ Dipilih";
-
-
-
 
 "network" = "Jaringan";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "Berkas IPA";
 "signed" = "Ditandatangani";
 
-
-
 "status" = "Status";
 "status_completed" = "Selesai";
 "status_failed" = "Gagal";
 "status_cancelled" = "Dibatalkan";
 
 "tips" = "Tips";
-
-
-
 
 "free" = "Dapatkan";
 "view" = "Lihat";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Kesalahan jaringan: server mengembalikan HTTP %ld. Jika ini terus berlanjut, keluar lalu masuk lagi ke Apple ID Anda.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Menunggu pembaruan";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Mulai ulang";

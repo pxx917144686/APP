@@ -156,7 +156,6 @@
 "email" = "信箱";
 "country" = "國家/地區";
 
-
 "search_placeholder" = "搜尋應用、遊戲、開發者";
 "search_history" = "搜尋歷史";
 "search_suggestions" = "搜尋建議";
@@ -183,14 +182,10 @@
 
 "notifications" = "通知";
 
-
 "storage" = "存儲空間";
 
 "select_all" = "全選";
 "selected_count" = "已選擇 %@ 項";
-
-
-
 
 "network" = "網路";
 "wifi" = "WiFi";
@@ -204,17 +199,12 @@
 "ipa_file" = "IPA 檔案";
 "signed" = "已簽名";
 
-
-
 "status" = "狀態";
 "status_completed" = "已完成";
 "status_failed" = "失敗";
 "status_cancelled" = "已取消";
 
 "tips" = "溫馨提示";
-
-
-
 
 "free" = "獲取";
 "view" = "查看";
@@ -508,7 +498,6 @@
 "auth_err_signin_no_info" = "Apple 未返回登入資訊，請檢查帳號後重試。";
 "version_unknown" = "未知版本";
 
-
 "dc_action" = "脫殼";
 "dc_status_failed" = "失敗";
 "dc_err_missing" = "檔案不存在";
@@ -517,7 +506,6 @@
 "dc_err_copy" = "寫入失敗：%@";
 
 "dc_err_workdir" = "無法建立脫殼工作目錄，請檢查 App Group 容器是否可寫";
-
 
 "dc_pending_hint" = "已掃描：加密。點「脫殼」開始。";
 "dc_done_detail" = "已脫殼 %d 個二進制，%d 個失敗";
@@ -1162,8 +1150,6 @@
 "dc_reason_enomem" = "核心拒絕建立解密映射（ENOMEM）：fairplayd 讀不到該位置的 FairPlay 票據，或票據與目前裝置不符。請確認本 App 簽名包含有效的 App Group，且 IPA 是由本機已登入的 Apple ID 從 App Store 下載";
 "dc_err_no_entitlement" = "目前簽名的 App 沒有 dynamic-codesigning 權限，系統核心不會執行 FairPlay 解密。 請用帶該權限的開發者憑證重新簽名本應用（免費憑證、部分簽名工具簽出來的包不具備此權限）。";
 
-
-
 "sign_extension_ids" = "擴展 Bundle ID";
 
 "sign_extension_credentials" = "擴展憑證與描述檔";
@@ -1591,9 +1577,7 @@
 "tf_copy_bundle" = "複製 Bundle ID";
 "tf_copy_appid" = "複製 App ID";
 
-
 "dl_err_http_status" = "網路錯誤：伺服器回傳 HTTP %ld。若持續出現，請登出並重新登入 Apple ID。";
-
 
 "widget_activity_stale" = "等待更新";
 "widget_open" = "開啟";
@@ -1648,3 +1632,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "重新開始";

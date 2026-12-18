@@ -2,6 +2,7 @@ import SwiftUI
 
 struct QuoteDownloadProgressView: View {
     @Environment(ThemeManager.self) private var themeManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let metrics: DownloadMetrics
     let status: DownloadStatus
@@ -10,6 +11,9 @@ struct QuoteDownloadProgressView: View {
     let samples: [DownloadRuntime.SpeedSample]
     var onOpenDetails: () -> Void = {}
     var onDiagnostics: (() -> Void)? = nil
+
+    @State private var iconPulse = false
+    @State private var celebrated = false
 
     private var color: Color {
         switch status {
@@ -146,6 +150,28 @@ struct QuoteDownloadProgressView: View {
             }
         }
         .animation(.easeInOut(duration: 0.16), value: status)
+        .onChange(of: status) { old, new in
+            guard old != new else { return }
+            // 状态图标弹跳
+            guard !reduceMotion else { return }
+            iconPulse = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { iconPulse = false }
+            // 下载完成：绿波横扫全屏 + 通知（动画与全局系统真正关联起来）
+            if new == .completed {
+                SweepCenter.shared.sweep(
+                    from: .center,
+                    colors: GlassActionButton.greenWave,
+                    work: {},
+                    change: {}
+                )
+                ToastCenter.shared.show(
+                    "download_completed".localized,
+                    description: metrics.totalBytes > 0 ? TransferFormat.bytes(metrics.totalBytes) : nil,
+                    icon: "checkmark.circle.fill",
+                    tint: .green
+                )
+            }
+        }
     }
 
 
@@ -156,20 +182,16 @@ struct QuoteDownloadProgressView: View {
                     Image(systemName: statusIcon)
                         .font(.system(size: 9.5, weight: .semibold))
                         .foregroundStyle(color)
-                    Text(statusText)
-                        .font(.app(size: 10.5, weight: .medium))
+                        .scaleEffect(iconPulse ? 1.35 : 1)
+                        .animation(.spring(response: 0.3, dampingFraction: 0.55), value: iconPulse)
+                    StaggeredLabel(text: statusText, font: .app(size: 10.5, weight: .medium))
                         .foregroundStyle(themeManager.textSecondary)
                         .lineLimit(1)
                 }
 
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(headline)
-                        .font(.app(size: 20, weight: .bold))
-                        .monospacedDigit()
-                        .foregroundStyle(color)
+                    drums(for: headline, fontSize: 20, color: color, weight: .bold)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.65)
-                        .contentTransition(.numericText())
                     if let trendSymbol {
                         Image(systemName: trendSymbol)
                             .font(.system(size: 9, weight: .bold))
@@ -181,59 +203,28 @@ struct QuoteDownloadProgressView: View {
             Spacer(minLength: 6)
 
             VStack(alignment: .trailing, spacing: 1) {
-                Text(percentText)
-                    .font(.app(size: 20, weight: .bold))
-                    .monospacedDigit()
-                    .foregroundStyle(color)
-                    .lineLimit(1)
-                    .contentTransition(.numericText())
+                drums(for: percentText, fontSize: 20, color: color, weight: .bold)
             }
         }
-        .animation(.linear(duration: 0.1), value: headline)
-        .animation(.linear(duration: 0.1), value: percentText)
     }
 
+    /// 数字位鼓轮滚动、其余字符静止（"2.4 MB/s"、"42%"、"100%"）
+    private func drums(for text: String, fontSize: CGFloat, color: Color, weight: Font.Weight) -> some View {
+        Text(text)
+            .font(.system(size: fontSize, weight: weight, design: .monospaced))
+            .foregroundStyle(color)
+            .fixedSize()
+            .accessibilityLabel(text)
+    }
 
     private var footer: some View {
         HStack(spacing: 8) {
-            Button {
-                SoundEffects.play(.pop)
-                onOpenDetails()
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "info.circle")
-                        .font(.system(size: 9, weight: .semibold))
-                    Text("detail_action".localized)
-                        .font(.app(size: 9.5, weight: .semibold))
-                }
-                .foregroundStyle(color)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 4.5)
-                .liquidGlassActionCapsule(tint: color.opacity(0.14))
-                .contentShape(Capsule(style: .continuous))
-            }
-            .buttonStyle(ScaleButtonStyle())
-            .accessibilityLabel("detail_action".localized)
-
-            if status == .completed, let onDiagnostics {
-                Button {
-                    SoundEffects.play(.tap)
-                    onDiagnostics()
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "info.circle")
-                            .font(.system(size: 9, weight: .semibold))
-                        Text("关于脱壳")
-                            .font(.app(size: 9.5, weight: .semibold))
-                    }
-                    .foregroundStyle(color)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 4.5)
-                    .liquidGlassActionCapsule(tint: color.opacity(0.14))
-                    .contentShape(Capsule(style: .continuous))
-                }
-                .buttonStyle(ScaleButtonStyle())
-                .accessibilityLabel("关于脱壳")
+            // 详情/关于脱壳：共享一块玻璃体，点一下词滑入、再点执行
+            GlassButtonGroup(
+                actions: detailActions,
+                material: .clear
+            ) { groupAction in
+                groupAction.action?()
             }
             Spacer(minLength: 4)
 
@@ -244,6 +235,24 @@ struct QuoteDownloadProgressView: View {
                     .lineLimit(1)
             }
         }
+    }
+
+    private var detailActions: [GlassGroupAction] {
+        var list: [GlassGroupAction] = [
+            GlassGroupAction(id: "detail", icon: "info.circle", reveal: "detail_action".localized) {
+                SoundEffects.play(.pop)
+                onOpenDetails()
+            }
+        ]
+        if status == .completed, let onDiagnostics {
+            list.append(
+                GlassGroupAction(id: "diagnostics", icon: "questionmark.circle", reveal: "关于脱壳") {
+                    SoundEffects.play(.tap)
+                    onDiagnostics()
+                }
+            )
+        }
+        return list
     }
 }
 

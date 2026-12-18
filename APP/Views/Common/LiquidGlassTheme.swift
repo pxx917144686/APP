@@ -157,7 +157,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
     private var useClearGlass: Bool { glassStyle?.isClear == true || glassStyle == nil || clear }
 
     private var surfaceTint: Color? {
-        
+
         if glassStyle?.isClear == true, themeManager.presetCardOpacity == nil { return nil }
         guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return themeManager.defaultSurfaceTint }
         let alpha = (themeManager.presetCardOpacity ?? (isGlassPreset ? skin.tintAlpha : (colorScheme == .dark ? 0.55 : 0.72))) * themeManager.glassIntensity
@@ -344,7 +344,6 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                             saturation: skin.saturation,
                             style: skin.material
                         )
-                        // 不加 .id：apply() 已原地 diff 模糊样式，切玻璃模式时复用同一 UIVisualEffectView
                         .clipShape(shape)
                     }
                     .overlay {
@@ -380,12 +379,12 @@ extension View {
         modifier(LiquidGlassCircleModifier(clear: clear, live: live, interactive: interactive, showsRim: showsRim))
     }
 
-    
+
     func liquidGlassActionCapsule(tint: Color? = nil, interactive: Bool = true, showsRim: Bool = true) -> some View {
         modifier(LiquidGlassActionCapsuleModifier(tint: tint, interactive: interactive, showsRim: showsRim))
     }
 
-    
+
     func glassListBackground() -> some View {
         self
             .scrollContentBackground(.hidden)
@@ -395,7 +394,7 @@ extension View {
             }
     }
 
-    
+
     @ViewBuilder
     func glassScrollEdge(_ edges: Edge.Set = .top) -> some View {
         if #available(iOS 26.0, *) {
@@ -405,7 +404,7 @@ extension View {
         }
     }
 
-    
+
     @ViewBuilder
     func glassBackgroundExtension() -> some View {
         if #available(iOS 26.0, *) {
@@ -415,12 +414,12 @@ extension View {
         }
     }
 
-    
+
     func liquidGlassActionRounded(cornerRadius: CGFloat, tint: Color? = nil, interactive: Bool = true, showsRim: Bool = true) -> some View {
         modifier(LiquidGlassActionRoundedModifier(cornerRadius: cornerRadius, tint: tint, interactive: interactive, showsRim: showsRim))
     }
 
-    
+
     func liquidGlassCapsule(clear: Bool = true, interactive: Bool = true, showsRim: Bool = true) -> some View {
         background {
             Color.clear.liquidGlassSurface(
@@ -516,7 +515,6 @@ struct LiquidGlassCircleModifier: ViewModifier {
                             saturation: skin.saturation,
                             style: skin.material
                         )
-                        // 不加 .id：apply() 已原地 diff 模糊样式，切玻璃模式时复用同一 UIVisualEffectView
                         .clipShape(Circle())
                     }
                     .overlay {

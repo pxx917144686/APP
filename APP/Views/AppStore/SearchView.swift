@@ -331,9 +331,6 @@ struct SearchView: SwiftUI.View {
     @StateObject private var suggestionsDebounce = Debounce(delay: 0.1)
     private let searchSuggestionsCache = LRUCache<String, [String]>(capacity: 50)
     @StateObject var vm = AppStore.this
-    @State private var animateLogo = false
-    @State private var pageEntered = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var scrollTracker = ScrollVelocityTracker()
 
     @State var showVersionPicker = false
@@ -378,20 +375,8 @@ struct SearchView: SwiftUI.View {
                                 .padding(.horizontal, 16)
                         }
                         .glassTopBackground()
-                        .opacity(pageEntered || reduceMotion ? 1 : 0)
-                        .offset(y: pageEntered || reduceMotion ? 0 : -18)
-                        .animation(
-                            reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.8),
-                            value: pageEntered
-                        )
                     }
                 }
-                .opacity(pageEntered || reduceMotion ? 1 : 0)
-                .scaleEffect(pageEntered || reduceMotion ? 1 : 0.98)
-                .animation(
-                    reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.82).delay(0.05),
-                    value: pageEntered
-                )
             }
             .modifier(FastScrollEnvironment(tracker: scrollTracker))
             .navigationTitle("")
@@ -437,11 +422,6 @@ struct SearchView: SwiftUI.View {
         .onAppear {
             loadSearchHistory()
             sessionManager.startSessionMonitoring()
-            animateLogo = true
-            pageEntered = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) {
-                pageEntered = true
-            }
             if let autoTerm = UserDefaults.standard.string(forKey: "autoSearch"), !autoTerm.isEmpty {
                 UserDefaults.standard.removeObject(forKey: "autoSearch")
                 searchKey = autoTerm
@@ -453,7 +433,6 @@ struct SearchView: SwiftUI.View {
             sessionManager.stopSessionMonitoring()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("ForceRefreshUI"))) { _ in
-            animateLogo = true
         }
         .alert("tips".localized, isPresented: $showPurchaseAlert) {
             Button("got_it".localized, role: .cancel) {}
@@ -647,7 +626,6 @@ struct SearchView: SwiftUI.View {
                         Text(String(format: "x_results_found".localized, String(searchResult.count)))
                             .font(.app(.title2))
                             .foregroundColor(themeManager.textPrimary)
-                            .contentTransition(.numericText())
                             .animation(.snappy, value: searchResult.count)
                     }
                     Spacer()
@@ -695,7 +673,6 @@ struct SearchView: SwiftUI.View {
                 Text("\(legacyResults.count)")
                     .font(.app(.caption))
                     .foregroundColor(themeManager.textSecondary)
-                    .contentTransition(.numericText())
                     .animation(.snappy, value: legacyResults.count)
             }
             .padding(.horizontal, 16)
@@ -1084,7 +1061,6 @@ struct SearchView: SwiftUI.View {
                         Text("\(searchHistory.count)")
                             .font(.caption2.bold())
                             .foregroundColor(themeManager.textSecondary)
-                            .contentTransition(.numericText())
                             .animation(.snappy, value: searchHistory.count)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
@@ -1283,6 +1259,8 @@ struct SearchView: SwiftUI.View {
             InteractionTiming.perform { handleDownloadApp(item) }
         }, onGetAction: {
             InteractionTiming.perform { handleDownloadApp(item) }
+        }, onPurchase: {
+            await purchaseForButton(item)
         }, isDownloading: purchasingTrackId == item.trackId,
            isOwned: purchasedTrackIds.contains(item.trackId) ? true : nil,
            wholeCardTappable: false)
@@ -1916,7 +1894,6 @@ struct SearchView: SwiftUI.View {
                     Text(String(format: "x_versions".localized, String(availableVersions.count)))
                         .font(.app(.caption2))
                         .foregroundColor(themeManager.textSecondary)
-                        .contentTransition(.numericText())
                         .animation(.snappy, value: availableVersions.count)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 8)
@@ -2177,6 +2154,51 @@ struct SearchView: SwiftUI.View {
         .padding(.vertical, 6)
         .liquidGlassSurface(cornerRadius: 6, clear: true, live: true)
         .padding(.horizontal, 16)
+    }
+
+    @MainActor
+    private func purchaseForButton(_ app: iTunesSearchResult) async -> Bool {
+        loadVersionsForApp(app)
+
+        guard let account = appStore.selectedAccount else { return false }
+        if purchasedTrackIds.contains(app.trackId) { return true }
+        guard purchasingTrackId == nil else { return false }
+
+        purchasingTrackId = app.trackId
+        defer { purchasingTrackId = nil }
+
+        do {
+            if (app.price ?? 0) == 0 {
+                _ = try await withTimeout(seconds: 50, operation: { @Sendable in
+                    await PurchaseManager.shared.purchaseAppIfNeeded(
+                        appIdentifier: String(app.trackId),
+                        account: account,
+                        countryCode: account.countryCode,
+                        isFree: true
+                    )
+                })
+            } else {
+                let check = await PurchaseManager.shared.checkAppOwnership(
+                    appIdentifier: String(app.trackId),
+                    account: account,
+                    countryCode: account.countryCode
+                )
+                if case .success(true) = check {
+                    purchasedTrackIds.insert(app.trackId)
+                    return true
+                }
+            }
+            purchasedTrackIds.insert(app.trackId)
+            return true
+        } catch is SearchTimeoutError {
+            let owned = await quickOwnershipCheck(app, account: account)
+            if owned {
+                purchasedTrackIds.insert(app.trackId)
+            }
+            return owned
+        } catch {
+            return false
+        }
     }
 
     @MainActor

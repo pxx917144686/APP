@@ -948,6 +948,10 @@ final class SigningSession: ObservableObject {
         }
     }
 
+    func resetForReuse() {
+        reset()
+    }
+
     private func reset() {
         tasks.cancel(key: signingTaskKey)
         ticker?.invalidate()

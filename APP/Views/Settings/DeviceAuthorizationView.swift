@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// 设备授权：新格式（iOS 26+）App 下载时需要用真实序列号换个性化授权。
 struct DeviceAuthorizationView: View {
     @Environment(ThemeManager.self) private var themeManager
     @State private var serialField = ""

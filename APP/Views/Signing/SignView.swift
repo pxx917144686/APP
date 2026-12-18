@@ -303,11 +303,9 @@ struct SignView: SwiftUI.View {
             ) {
                 wizardIPAContent
             }
-            .revealOnAppear(delay: 0.0, offset: 10)
 
             advancedSettingsButton
-                .revealOnAppear(delay: 0.03, offset: 10)
-
+    
             SigningWizardStep(
                 title: "sign_pane_plugins".localized,
                 status: "\(injections.count)",
@@ -334,7 +332,6 @@ struct SignView: SwiftUI.View {
                     }
                 }
             }
-            .revealOnAppear(delay: 0.04, offset: 10)
 
             SigningWizardStep(
                 title: "sign_step_sign".localized,
@@ -367,14 +364,29 @@ struct SignView: SwiftUI.View {
                     }
 
                     signActionView
+
+                    if session.outcome == .completed {
+                        Button {
+                            session.resetForReuse()
+                            SoundEffects.play(.dismiss)
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: "arrow.counterclockwise")
+                                    .font(.system(size: 10, weight: .semibold))
+                                Text("sign_start_over".localized)
+                                    .font(.app(size: 11, weight: .medium))
+                            }
+                            .foregroundStyle(themeManager.textSecondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
                     signingSessionStack
                 }
             }
-            .revealOnAppear(delay: 0.06, offset: 10)
 
             historyCardView
-                .revealOnAppear(delay: 0.09, offset: 10)
-        }
+            }
         .frame(maxWidth: 560, alignment: .leading)
     }
 
@@ -583,7 +595,6 @@ struct SignView: SwiftUI.View {
             HStack(spacing: 7) {
                 Image(systemName: session.outcome == .completed ? "checkmark.shield.fill" : "signature")
                     .font(.system(size: 11, weight: .bold))
-                    .symbolSwapTransition()
                     .foregroundStyle(session.outcome == .completed ? .green : accent)
 
                 Text("sign_console_title".localized)
@@ -729,7 +740,7 @@ struct SignView: SwiftUI.View {
                 onPick: { url in applyIPA(url) },
                 onImportFile: {
                     showIPAPicker = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                         showIPAImporter = true
                     }
                 }
@@ -751,12 +762,12 @@ struct SignView: SwiftUI.View {
         .sheet(isPresented: $showCredentialsCenter) {
             SigningCredentialsCenterView(
                 onImportCertificate: {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                         showCertificateImporter = true
                     }
                 },
                 onImportProfile: {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                         showProfileImporter = true
                     }
                 }
@@ -786,7 +797,7 @@ struct SignView: SwiftUI.View {
                             profile: profile,
                             onShowEntitlements: {
                                 showCertificateDetail = false
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                                     showEntitlements = true
                                 }
                             },
@@ -848,7 +859,7 @@ struct SignView: SwiftUI.View {
             autofillDeviceUDIDIfNeeded()
             seedDefaultInjectionIfNeeded()
             if ProcessInfo.processInfo.arguments.contains("-openCredentialsCenter") {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                     showCredentialsCenter = true
                 }
             }
@@ -859,7 +870,7 @@ struct SignView: SwiftUI.View {
         .onChange(of: session.outcome) { _, newValue in
             guard newValue == .completed else { return }
             recordSigningResult()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
                 attemptAutoInstall()
             }
         }
@@ -954,7 +965,7 @@ struct SignView: SwiftUI.View {
             onAdd: {
                 SoundEffects.play(.pop)
                 showAdvancedSettings = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     showIdentityImportMenu = true
                 }
             },
@@ -979,14 +990,14 @@ struct SignView: SwiftUI.View {
             onImportCertificate: {
                 SoundEffects.play(.pop)
                 showAdvancedSettings = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     showCertificateImporter = true
                 }
             },
             onImportProfile: {
                 SoundEffects.play(.pop)
                 showAdvancedSettings = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     showProfileImporter = true
                 }
             },
@@ -1001,7 +1012,7 @@ struct SignView: SwiftUI.View {
             onManage: {
                 SoundEffects.play(.pop)
                 showAdvancedSettings = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     showCredentialsCenter = true
                 }
             },
@@ -1320,7 +1331,6 @@ struct SignView: SwiftUI.View {
         SigningActionCard(
             canSign: canSign,
             isRunning: session.isRunning,
-            hint: hintText,
             accent: accent,
             autoInstall: $autoInstallAfterSign,
             onTap: {
@@ -1329,7 +1339,8 @@ struct SignView: SwiftUI.View {
                 } else {
                     presentError(message: hintText)
                 }
-            }
+            },
+            externalPhase: session.outcome == .running ? .pending : (session.outcome == .completed ? .success : .idle)
         )
     }
 
@@ -1419,7 +1430,7 @@ struct SignView: SwiftUI.View {
             effectiveExtensionID: { effectiveExtensionID(for: $0) },
             onShowExtensionCredentials: {
                 showAdvancedSettings = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     showExtensionCredentials = true
                 }
             },
@@ -1428,7 +1439,7 @@ struct SignView: SwiftUI.View {
             onFillCertificateID: { fillCertificateIDFromProfile() },
             onPickIconFromFiles: {
                 showAdvancedSettings = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     showIconImporter = true
                 }
             }
@@ -1672,7 +1683,7 @@ struct SignView: SwiftUI.View {
                         displayName = record.displayName
                         version = record.version
                         pendingRefreshRecord = nil
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                             startSigning()
                         }
                     }

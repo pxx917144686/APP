@@ -145,7 +145,6 @@
 "email" = "Correu electrònic";
 "country" = "País/regió";
 
-
 "search_placeholder" = "Cerca apps, jocs, desenvolupadors";
 "search_history" = "Historial de cerca";
 "search_suggestions" = "Suggeriments de cerca";
@@ -172,14 +171,10 @@
 
 "notifications" = "Notificacions";
 
-
 "storage" = "Emmagatzematge";
 
 "select_all" = "Selecciona-ho tot";
 "selected_count" = "Seleccionats: %@";
-
-
-
 
 "network" = "Xarxa";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "Fitxer IPA";
 "signed" = "Signat";
 
-
-
 "status" = "Estat";
 "status_completed" = "Completat";
 "status_failed" = "Fallat";
 "status_cancelled" = "Cancel·lat";
 
 "tips" = "Consells";
-
-
-
 
 "free" = "Obtén";
 "view" = "Mostra";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Error de xarxa: el servidor ha retornat HTTP %ld. Si persisteix, tanca la sessió de l'Apple ID i torna a iniciar-la.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "S'està esperant l'actualització";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Comença de nou";

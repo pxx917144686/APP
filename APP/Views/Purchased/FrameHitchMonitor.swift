@@ -45,7 +45,6 @@ final class FrameHitchMonitor {
 
     @objc private func tick(_ link: CADisplayLink) {
         if startTime == 0 { startTime = link.timestamp }
-        // 跳过首 1 秒的视图构建预热窗口，只统计稳定交互期
         let pastWarmup = link.timestamp - startTime >= warmupWindow
         let interval = link.targetTimestamp - link.timestamp
         if interval > 0 {

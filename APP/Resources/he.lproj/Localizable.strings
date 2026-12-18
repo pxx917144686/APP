@@ -145,7 +145,6 @@
 "email" = "אימייל";
 "country" = "ארצהאזור";
 
-
 "search_placeholder" = "חפש אפליקציות, משחקים, מפתחים";
 "search_history" = "היסטוריית חיפוש";
 "search_suggestions" = "הצעות חיפוש";
@@ -172,14 +171,10 @@
 
 "notifications" = "התראות";
 
-
 "storage" = "אחסון";
 
 "select_all" = "בחר הכל";
 "selected_count" = "%@ נבחרו";
-
-
-
 
 "network" = "רשת";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "קובץ IPA";
 "signed" = "חתום";
 
-
-
 "status" = "סטטוס";
 "status_completed" = "הושלם";
 "status_failed" = "נכשל";
 "status_cancelled" = "בוטל";
 
 "tips" = "טיפים";
-
-
-
 
 "free" = "קבל";
 "view" = "צפה";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "שגיאת רשת: השרת החזיר HTTP %ld. אם הבעיה נמשכת, התנתק והתחבר שוב ל-Apple ID שלך.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "ממתין לעדכון";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "התחל מחדש";

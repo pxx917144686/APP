@@ -937,25 +937,6 @@ struct DownloadView: SwiftUI.View {
         .sheet(item: $activeSheet, onDismiss: { handleSheetDismissed() }) { sheet in
             sheetContent(sheet)
         }
-        .confirmationDialog(
-            "delete".localized,
-            isPresented: Binding(
-                get: { pendingDelete != nil },
-                set: { if !$0 { pendingDelete = nil } }
-            ),
-            titleVisibility: .visible,
-            presenting: pendingDelete
-        ) { request in
-            Button("delete_all".localized, role: .destructive) {
-                deleteDownload(request)
-                pendingDelete = nil
-            }
-            Button("cancel".localized, role: .cancel) {
-                pendingDelete = nil
-            }
-        } message: { _ in
-            Text("delete_decrypted_hint".localized)
-        }
     }
 
     @ViewBuilder
@@ -1319,7 +1300,12 @@ struct DownloadView: SwiftUI.View {
                             expandedRequestIDs: $expandedRequestIDs,
                             isFocused: focusedRequestID == request.id,
                             onOpenDetails: { openDetails(for: request) },
-                            onShare: { presentShare($0) }
+                            onShare: { presentShare($0) },
+                            onRequestDelete: { deleteDownload($0) },
+                            deleteConfirmBinding: Binding(
+                                get: { pendingDelete?.id == request.id },
+                                set: { if !$0 { pendingDelete = nil } }
+                            )
                         )
                         .scaleEffect(animateCards ? 1 : 0.9)
                         .opacity(animateCards ? 1 : 0)
@@ -1475,6 +1461,8 @@ struct DownloadCardView: SwiftUI.View {
     var isFocused: Bool = false
     var onOpenDetails: () -> Void = {}
     var onShare: (URL) -> Void = { _ in }
+    var onRequestDelete: ((DownloadRequest) -> Void)? = nil
+    var deleteConfirmBinding: Binding<Bool>? = nil
 
     @State private var isInstalling = false
     @State private var installationProgress: Double = 0.0
@@ -1599,6 +1587,21 @@ struct DownloadCardView: SwiftUI.View {
     var body: some SwiftUI.View {
         Group {
             cardContent
+        }
+        .confirmationDialog(
+            "delete".localized,
+            isPresented: Binding(
+                get: { deleteConfirmBinding?.wrappedValue ?? false },
+                set: { deleteConfirmBinding?.wrappedValue = $0 }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("delete_all".localized, role: .destructive) {
+                onRequestDelete?(request)
+            }
+            Button("cancel".localized, role: .cancel) {}
+        } message: {
+            Text("delete_decrypted_hint".localized)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)

@@ -35,7 +35,6 @@ public enum TFIcon {
     private static let memoryLock = NSLock()
     private static var memory: [String: URL] = [:]
 
-    /// 进程内图标缓存：解析过的 URL 直接复用，避免滚动/刷新时反复查网络或换 URL。
     public static func remember(appID: String, url: URL) {
         guard !appID.isEmpty else { return }
         memoryLock.lock()
@@ -137,7 +136,6 @@ public enum TFIcon {
     }
 
     public static func resolvedURL(storedURL: URL?, appID: String?) -> URL? {
-        // 优先磁盘缓存（本地文件稳定、不会随刷新换 URL），其次进程内缓存，最后才用远程 URL。
         if let appID, !appID.isEmpty, let current = cached(appID: appID) {
             return current
         }

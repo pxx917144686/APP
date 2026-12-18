@@ -145,7 +145,6 @@
 "email" = "ईमेल";
 "country" = "देश/क्षेत्र";
 
-
 "search_placeholder" = "ऐप, गेम, डेवलपर खोजें";
 "search_history" = "खोज इतिहास";
 "search_suggestions" = "खोज सुझाव";
@@ -172,14 +171,10 @@
 
 "notifications" = "सूचनाएं";
 
-
 "storage" = "स्टोरेज";
 
 "select_all" = "सभी चुनें";
 "selected_count" = "%@ चुने गए";
-
-
-
 
 "network" = "नेटवर्क";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "IPA फ़ाइल";
 "signed" = "हस्ताक्षरित";
 
-
-
 "status" = "स्थिति";
 "status_completed" = "पूर्ण";
 "status_failed" = "असफल";
 "status_cancelled" = "रद्द";
 
 "tips" = "युक्तियाँ";
-
-
-
 
 "free" = "प्राप्त करें";
 "view" = "देखें";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "नेटवर्क त्रुटि: सर्वर ने HTTP %ld लौटाया। यदि यह जारी रहता है, तो अपने Apple ID से साइन आउट करें और दोबारा साइन इन करें।";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "अपडेट की प्रतीक्षा में";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "फिर से शुरू करें";

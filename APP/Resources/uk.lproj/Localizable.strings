@@ -145,7 +145,6 @@
 "email" = "Електронна пошта";
 "country" = "Країна/Регіон";
 
-
 "search_placeholder" = "Пошук програм, ігор, розробників";
 "search_history" = "Історія пошуку";
 "search_suggestions" = "Пропозиції пошуку";
@@ -172,14 +171,10 @@
 
 "notifications" = "Сповіщення";
 
-
 "storage" = "Сховище";
 
 "select_all" = "Вибрати всі";
 "selected_count" = "%@ вибрано";
-
-
-
 
 "network" = "Мережа";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "Файл IPA";
 "signed" = "Підписано";
 
-
-
 "status" = "Статус";
 "status_completed" = "Завершено";
 "status_failed" = "Не вдалося";
 "status_cancelled" = "Скасовано";
 
 "tips" = "Поради";
-
-
-
 
 "free" = "Отримати";
 "view" = "Переглянути";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Помилка мережі: сервер повернув HTTP %ld. Якщо це триває, вийдіть з Apple ID та увійдіть знову.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Очікування оновлення";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Почати спочатку";

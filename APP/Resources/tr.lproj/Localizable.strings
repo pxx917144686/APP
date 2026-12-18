@@ -145,7 +145,6 @@
 "email" = "E-posta";
 "country" = "Ülke/Bölge";
 
-
 "search_placeholder" = "Uygulama, oyun, geliştirici ara";
 "search_history" = "Arama Geçmişi";
 "search_suggestions" = "Arama Önerileri";
@@ -172,14 +171,10 @@
 
 "notifications" = "Bildirimler";
 
-
 "storage" = "Depolama";
 
 "select_all" = "Tümünü Seç";
 "selected_count" = "%@ Seçildi";
-
-
-
 
 "network" = "Ağ";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "IPA Dosyası";
 "signed" = "İmzalı";
 
-
-
 "status" = "Durum";
 "status_completed" = "Tamamlandı";
 "status_failed" = "Başarısız";
 "status_cancelled" = "İptal Edildi";
 
 "tips" = "İpuçları";
-
-
-
 
 "free" = "Al";
 "view" = "Görüntüle";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Ağ hatası: sunucu HTTP %ld döndürdü. Bu sürerse Apple Kimliğinizdeki oturumu kapatıp yeniden açın.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Güncelleme bekleniyor";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Yeniden başla";

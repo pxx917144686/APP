@@ -69,7 +69,6 @@ struct SourceFileViewerView: View {
                         copyAll(file)
                     } label: {
                         Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                            .symbolSwapTransition()
                             .font(.system(size: 15, weight: .semibold))
                     }
                     .accessibilityLabel("source_browser_copy".localized)

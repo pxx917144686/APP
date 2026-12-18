@@ -1,9 +1,3 @@
-
-
-
-
-
-
 #ifndef _zip_tools_H
 #define _zip_tools_H
 
@@ -16,11 +10,6 @@ extern "C" {
 #endif
 
 #include "unzip.h"
-
-
-
-
-
 
 extern int ZEXPORT unzRepair(const char* file,
                              const char* fileOut,

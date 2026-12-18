@@ -54,7 +54,6 @@ extension Color {
         self = color
     }
 
-    // Not `light:`/`dark:`: those labels collide with MarkdownUI's `init(light:dark:)`, making every call ambiguous.
     init(lightAppearance light: Color, darkAppearance dark: Color) {
         self.init(uiColor: UIColor { traits in
             traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)

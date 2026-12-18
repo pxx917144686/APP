@@ -8,6 +8,16 @@ struct KLineDownloadProgressView: View {
     let accentColor: Color
     let samples: [DownloadRuntime.SpeedSample]
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var celebrated = false
+    @State private var sweepLeading: CGFloat = -0.6
+    @State private var iconPulse = false
+
+    private var progress: Double {
+        guard metrics.totalBytes > 0 else { return 0 }
+        return max(0, min(1, metrics.progress))
+    }
+
     private var color: Color {
         switch status {
         case .waiting, .paused: return .orange
@@ -47,7 +57,7 @@ struct KLineDownloadProgressView: View {
 
     private var progressText: String {
         guard metrics.totalBytes > 0 else { return "--" }
-        return "\(Int(floor(max(0, min(1, metrics.progress)) * 100)))%"
+        return "\(Int(floor(progress * 100)))%"
     }
 
     var body: some View {
@@ -56,15 +66,18 @@ struct KLineDownloadProgressView: View {
                 Image(systemName: statusIcon)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(color)
-                Text(statusText)
-                    .font(.app(size: 11.5, weight: .medium))
+                    .scaleEffect(iconPulse ? 1.3 : 1)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.55), value: iconPulse)
+                StaggeredLabel(text: statusText, font: .app(size: 11.5, weight: .medium))
                     .foregroundStyle(themeManager.textSecondary)
                 Spacer(minLength: 4)
-                Text(progressText)
-                    .font(.system(size: 12.5, weight: .bold, design: .monospaced))
-                    .foregroundStyle(color)
-                    .contentTransition(.numericText())
+                if status == .downloading {
+                    speedDrums
+                }
+                progressDrums
             }
+
+            progressBar
 
             HeartbeatTracePanel(
                 samples: samples,
@@ -107,6 +120,102 @@ struct KLineDownloadProgressView: View {
                 }
             }
         }
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: status)
+        .overlay {
+            if celebrated {
+                GeometryReader { geo in
+                    LinearGradient(
+                        colors: [.clear, color.opacity(0.4), .clear],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                    .frame(width: geo.size.width * 0.55)
+                    .offset(x: sweepLeading * geo.size.width)
+                }
+                .allowsHitTesting(false)
+            }
+        }
+        .onChange(of: status) { _, new in
+            guard new == .completed else { return }
+            guard !reduceMotion else { return }
+            iconPulse = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { iconPulse = false }
+            celebrated = true
+            sweepLeading = -0.6
+            withAnimation(.easeOut(duration: 0.75)) {
+                sweepLeading = 1.25
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
+                celebrated = false
+            }
+        }
+    }
+
+
+    private var progressBar: some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(themeManager.fillPrimary.opacity(0.55))
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: [color.opacity(0.7), color],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .frame(width: max(width * progress, progress > 0.001 ? 4 : 0))
+                if status == .downloading, progress > 0.005 {
+                    Circle()
+                        .fill(Color.white.opacity(0.95))
+                        .frame(width: 4, height: 4)
+                        .shadow(color: color.opacity(0.85), radius: 3)
+                        .offset(x: max(width * progress - 2, 2))
+                }
+            }
+        }
+        .frame(height: 5)
+        .animation(.spring(response: 0.55, dampingFraction: 0.9), value: progress)
+        .animation(.easeOut(duration: 0.25), value: status)
+    }
+
+
+    private func drums(
+        for text: String,
+        fontSize: CGFloat,
+        color: Color
+    ) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(text.enumerated()), id: \.offset) { _, char in
+                if char.isNumber, let digit = char.wholeNumberValue {
+                    DrumDigit(
+                        digit: digit,
+                        fontSize: fontSize,
+                        weight: .bold,
+                        color: color,
+                        reduceMotion: reduceMotion,
+                        design: .monospaced
+                    )
+                } else {
+                    Text(String(char))
+                        .font(.system(size: fontSize, weight: .bold, design: .monospaced))
+                        .foregroundStyle(color)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+    }
+
+    private var progressDrums: some View {
+        drums(for: progressText, fontSize: 12.5, color: color)
+    }
+
+    private var speedDrums: some View {
+        drums(for: TransferFormat.speed(metrics.instantSpeed), fontSize: 10.5, color: themeManager.textSecondary.opacity(0.85))
+            .padding(.trailing, 6)
     }
 }
 

@@ -145,7 +145,6 @@
 "email" = "E-post";
 "country" = "Land/Region";
 
-
 "search_placeholder" = "Sök efter appar, spel, utvecklare";
 "search_history" = "Sökhistorik";
 "search_suggestions" = "Sökförslag";
@@ -172,14 +171,10 @@
 
 "notifications" = "Aviseringar";
 
-
 "storage" = "Lagring";
 
 "select_all" = "Välj alla";
 "selected_count" = "%@ valda";
-
-
-
 
 "network" = "Nätverk";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "IPA-fil";
 "signed" = "Signerad";
 
-
-
 "status" = "Status";
 "status_completed" = "Slutförd";
 "status_failed" = "Misslyckad";
 "status_cancelled" = "Avbruten";
 
 "tips" = "Tips";
-
-
-
 
 "free" = "Hämta";
 "view" = "Visa";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Nätverksfel: servern returnerade HTTP %ld. Om det fortsätter loggar du ut och loggar in på ditt Apple ID igen.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Väntar på uppdatering";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Börja om";

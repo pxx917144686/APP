@@ -1901,7 +1901,6 @@ struct CodeSampleView: View {
                     }
                 } label: {
                     Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                        .symbolSwapTransition()
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(copied ? .green : themeManager.textSecondary)
                 }

@@ -154,7 +154,6 @@ struct TelegramRadialProgress: View {
             Image(systemName: "signature")
                 .font(.system(size: size * 0.32, weight: .bold))
                 .foregroundStyle(.white)
-                .repeatingPulse(outcome == .running)
         }
     }
 }

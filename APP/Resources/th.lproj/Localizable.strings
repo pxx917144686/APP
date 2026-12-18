@@ -145,7 +145,6 @@
 "email" = "อีเมล";
 "country" = "ประเทศ/ภูมิภาค";
 
-
 "search_placeholder" = "ค้นหาแอป เกม ผู้พัฒนา";
 "search_history" = "ประวัติการค้นหา";
 "search_suggestions" = "คำแนะนำการค้นหา";
@@ -172,14 +171,10 @@
 
 "notifications" = "การแจ้งเตือน";
 
-
 "storage" = "พื้นที่จัดเก็บ";
 
 "select_all" = "เลือกทั้งหมด";
 "selected_count" = "เลือกไว้ %@ รายการ";
-
-
-
 
 "network" = "เครือข่าย";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "ไฟล์ IPA";
 "signed" = "มีลายเซ็น";
 
-
-
 "status" = "สถานะ";
 "status_completed" = "เสร็จสมบูรณ์";
 "status_failed" = "ล้มเหลว";
 "status_cancelled" = "ยกเลิก";
 
 "tips" = "เคล็ดลับ";
-
-
-
 
 "free" = "รับ";
 "view" = "ดู";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "ข้อผิดพลาดของเครือข่าย: เซิร์ฟเวอร์ตอบกลับ HTTP %ld หากยังเกิดขึ้นอยู่ ให้ออกจากระบบแล้วเข้าสู่ระบบ Apple ID อีกครั้ง";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "กำลังรอการอัปเดต";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "เริ่มใหม่";

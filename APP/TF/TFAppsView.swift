@@ -412,7 +412,7 @@ struct TFAppsView: View {
             webState = state
             loadInitialContent(into: state)
         }
-        .onChange(of: reloadToken) { 
+        .onChange(of: reloadToken) {
             hardReload()
         }
         .onDisappear {
@@ -524,9 +524,6 @@ struct WebStateView: UIViewRepresentable {
         forceRepaint(webView)
     }
 
-    /// 重新挂载的 WebView（BackForwardCache 复用/离屏预渲染）带着旧的坏瓦片，
-    /// 图片区域是空白，要用户滚动几次才逐块重绘。挂载后轻推一次 scroll offset，
-    /// 触发 WebKit 对可视区域立即重新光栅化。
     private func forceRepaint(_ webView: WKWebView, attempt: Int = 0) {
         DispatchQueue.main.async { [weak webView] in
             guard let webView, webView.superview != nil else { return }

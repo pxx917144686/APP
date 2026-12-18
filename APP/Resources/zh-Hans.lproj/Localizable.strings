@@ -156,7 +156,6 @@
 "email" = "邮箱";
 "country" = "国家/地区";
 
-
 "search_placeholder" = "搜索应用、游戏、开发者";
 "search_history" = "搜索历史";
 "search_suggestions" = "搜索建议";
@@ -183,14 +182,10 @@
 
 "notifications" = "通知";
 
-
 "storage" = "存储空间";
 
 "select_all" = "全选";
 "selected_count" = "已选择 %@ 项";
-
-
-
 
 "network" = "网络";
 "wifi" = "WiFi";
@@ -204,17 +199,12 @@
 "ipa_file" = "IPA 文件";
 "signed" = "已签名";
 
-
-
 "status" = "状态";
 "status_completed" = "已完成";
 "status_failed" = "失败";
 "status_cancelled" = "已取消";
 
 "tips" = "温馨提示";
-
-
-
 
 "free" = "获取";
 "view" = "查看";
@@ -508,7 +498,6 @@
 "auth_err_signin_no_info" = "Apple 未返回登录信息，请检查账号后重试。";
 "version_unknown" = "未知版本";
 
-
 "dc_action" = "脱壳";
 "dc_status_failed" = "失败";
 "dc_err_missing" = "文件不存在";
@@ -516,7 +505,6 @@
 "dc_err_no_binary" = "包里没有可执行文件";
 "dc_err_copy" = "写入失败：%@";
 "dc_err_workdir" = "无法创建脱壳工作目录，请检查 App Group 容器是否可写";
-
 
 "dc_pending_hint" = "已扫描：加密。点「脱壳」开始。";
 "dc_done_detail" = "已脱壳 %d 个二进制，%d 个失败";
@@ -1161,8 +1149,6 @@
 "dc_reason_enomem" = "内核拒绝建立解密映射（ENOMEM）：fairplayd 读不到该位置的 FairPlay 票据，或票据与当前设备不匹配。请确认本 App 签名包含有效的 App Group，且 IPA 由本机已登录的 Apple ID 从 App Store 下载";
 "dc_err_no_entitlement" = "当前签名的 App 没有 dynamic-codesigning 权限，系统内核不会执行 FairPlay 解密。 请用带该权限的开发者证书重新签名本应用（免费证书、部分签名工具签出来的包不具备此权限）。";
 
-
-
 "sign_extension_ids" = "扩展 Bundle ID";
 
 "sign_extension_credentials" = "扩展证书与描述文件";
@@ -1593,9 +1579,7 @@
 "tf_copy_bundle" = "复制 Bundle ID";
 "tf_copy_appid" = "复制 App ID";
 
-
 "dl_err_http_status" = "网络错误：服务器返回 HTTP %ld。若持续出现，请退出并重新登录 Apple ID。";
-
 
 "widget_activity_stale" = "等待更新";
 "widget_open" = "打开";
@@ -1647,3 +1631,28 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "重新开始";
+
+/* Glass kit · 解密文件列表 */
+"dc_search" = "搜索";
+"dc_search_ph" = "搜索文件…";
+"dc_sort_title" = "排序";
+"dc_sort_time" = "按时间";
+"dc_sort_name" = "按名称";
+"dc_sort_size" = "按大小";
+"dc_clean_partial" = "清理 PARTIAL 残留";
+"dc_clean_done" = "已清理 PARTIAL 残留";
+"dc_clean_partial_desc" = "%lld 个半成品文件";
+"dc_rename" = "重命名";
+"dc_rename_new" = "新名称";
+"dc_rename_confirm" = "确认重命名";
+"dc_rename_empty" = "名称不能为空";
+"dc_rename_exists" = "同名文件已存在";
+"dc_go_decrypt" = "去解密工具";
+
+/* Glass kit · 安装提醒 */
+"dc_remind_install" = "提醒安装";
+"dc_remind_set" = "设定提醒";
+"dc_remind_permission" = "通知权限未开启，请在设置中允许";
+"dc_remind_body" = "该安装 %@ 了";
+"dc_remind_set_done" = "已设定安装提醒";

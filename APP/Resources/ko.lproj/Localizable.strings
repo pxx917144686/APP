@@ -156,7 +156,6 @@
 "email" = "이메일";
 "country" = "국가/지역";
 
-
 "search_placeholder" = "앱, 게임, 개발자 검색";
 "search_history" = "검색 기록";
 "search_suggestions" = "검색 제안";
@@ -183,14 +182,10 @@
 
 "notifications" = "알림";
 
-
 "storage" = "저장 공간";
 
 "select_all" = "전체 선택";
 "selected_count" = "%@개 선택됨";
-
-
-
 
 "network" = "네트워크";
 "wifi" = "WiFi";
@@ -204,17 +199,12 @@
 "ipa_file" = "IPA 파일";
 "signed" = "서명됨";
 
-
-
 "status" = "상태";
 "status_completed" = "완료됨";
 "status_failed" = "실패";
 "status_cancelled" = "취소됨";
 
 "tips" = "안내";
-
-
-
 
 "free" = "무료";
 "view" = "보기";
@@ -1579,9 +1569,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "네트워크 오류: 서버가 HTTP %ld을(를) 반환했습니다. 문제가 계속되면 Apple ID에서 로그아웃한 후 다시 로그인하세요.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "업데이트 대기 중";
@@ -1638,3 +1626,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "다시 시작";

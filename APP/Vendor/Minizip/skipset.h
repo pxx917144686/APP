@@ -1,60 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #ifndef SKIPSET_H
 #define SKIPSET_H
 
@@ -65,20 +8,6 @@
 #include <time.h>       
 #include <assert.h>     
 #include "ints.h"       
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 typedef struct {

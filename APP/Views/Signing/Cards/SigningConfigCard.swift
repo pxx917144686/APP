@@ -487,20 +487,21 @@ struct SigningConfigCard: SwiftUI.View {
     }
 
     private var minimumOSRow: some SwiftUI.View {
-        HStack(spacing: 8) {
-            Text("sign_customize_min_os".localized)
-                .font(.app(size: 12, weight: .medium))
-                .foregroundStyle(themeManager.textPrimary)
-            Spacer(minLength: 6)
-            Picker("", selection: $customization.minimumOS) {
-                Text("sign_customize_min_os_keep".localized).tag("")
-                ForEach(SigningCustomization.minimumOSOptions, id: \.self) { version in
-                    Text("iOS \(version)").tag(version)
-                }
-            }
-            .pickerStyle(.menu)
-            .tint(accent)
+        var options: [GlassSelectOption] {
+            var list = [GlassSelectOption("sign_customize_min_os_keep".localized, id: "")]
+            list += SigningCustomization.minimumOSOptions.map { GlassSelectOption("iOS \($0)", id: $0) }
+            return list
         }
+        return GlassSelect(
+            label: "sign_customize_min_os".localized,
+            placeholder: "sign_customize_min_os_keep".localized,
+            options: options,
+            value: Binding(
+                get: { customization.minimumOS.isEmpty ? nil : customization.minimumOS },
+                set: { customization.minimumOS = $0 ?? "" }
+            )
+        )
+        .environment(themeManager)
     }
 
     private var iconRow: some SwiftUI.View {

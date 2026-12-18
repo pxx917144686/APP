@@ -145,7 +145,6 @@
 "email" = "Email";
 "country" = "Quốc gia/Khu vực";
 
-
 "search_placeholder" = "Tìm kiếm ứng dụng, trò chơi, nhà phát triển";
 "search_history" = "Lịch sử tìm kiếm";
 "search_suggestions" = "Gợi ý tìm kiếm";
@@ -172,14 +171,10 @@
 
 "notifications" = "Thông báo";
 
-
 "storage" = "Lưu trữ";
 
 "select_all" = "Chọn tất cả";
 "selected_count" = "Đã chọn %@";
-
-
-
 
 "network" = "Mạng";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "Tệp IPA";
 "signed" = "Đã ký";
 
-
-
 "status" = "Trạng thái";
 "status_completed" = "Đã hoàn thành";
 "status_failed" = "Thất bại";
 "status_cancelled" = "Đã hủy";
 
 "tips" = "Mẹo";
-
-
-
 
 "free" = "Nhận";
 "view" = "Xem";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Lỗi mạng: máy chủ trả về HTTP %ld. Nếu tình trạng này tiếp diễn, hãy đăng xuất rồi đăng nhập lại Apple ID của bạn.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Đang chờ cập nhật";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Bắt đầu lại";

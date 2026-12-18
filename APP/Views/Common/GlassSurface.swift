@@ -45,7 +45,7 @@ struct GlassSurface<Content: View>: View {
     }
 
     private var nativeTint: Color? {
-        
+
         if style?.isClear == true, themeManager.presetCardOpacity == nil { return nil }
         guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return themeManager.defaultSurfaceTint }
         return themeManager.surfacePrimary.opacity(themeManager.presetCardOpacity ?? skin.tintAlpha)
@@ -174,8 +174,6 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
                 rim
             }
         }
-        // 静态渐变栈拍平成单层纹理：每表面 4-6 个渐变图层 → 1 层，滚动/动画合成开销大幅下降。
-        // 仅在主题切换时重新栅格化一次。
         .drawingGroup()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -351,7 +349,7 @@ struct ThemedGlassCardModifier: ViewModifier {
     }
 
     private var nativeTint: Color? {
-        
+
         if style?.isClear == true, themeManager.presetCardOpacity == nil { return nil }
         guard themeManager.useCustomSurface || themeManager.useCustomBackground else { return themeManager.defaultSurfaceTint }
         return themeManager.surfacePrimary.opacity(themeManager.presetCardOpacity ?? skin.tintAlpha)

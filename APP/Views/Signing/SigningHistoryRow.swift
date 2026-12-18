@@ -115,7 +115,6 @@ struct SigningHistoryRow: View {
                 }
             }
         }
-        .revealOnAppear(delay: 0.02, offset: 6)
         .contextMenu {
             if !options.isMultiSelecting {
                 Button(action: options.onToggleHidden) {

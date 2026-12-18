@@ -860,8 +860,6 @@ enum ThemeColorSlot: String, CaseIterable, Identifiable {
 class ThemeManager: @unchecked Sendable {
     static let shared = ThemeManager()
 
-    /// 供 UIKit 侧（无法用 SwiftUI 观察机制）监听主题相关变化的精确管道，
-    /// 只在真正影响主题外观的属性变化时发送，替代粗粒度的 objectWillChange。
     private let themeChangeSubject = PassthroughSubject<Void, Never>()
     var themeDidChange: AnyPublisher<Void, Never> { themeChangeSubject.eraseToAnyPublisher() }
 

@@ -145,7 +145,6 @@
 "email" = "Sähköposti";
 "country" = "Maa/Alue";
 
-
 "search_placeholder" = "Hae sovelluksia, pelejä, kehittäjiä";
 "search_history" = "Hakuhistoria";
 "search_suggestions" = "Hakuehdotukset";
@@ -172,14 +171,10 @@
 
 "notifications" = "Ilmoitukset";
 
-
 "storage" = "Tallennustila";
 
 "select_all" = "Valitse kaikki";
 "selected_count" = "%@ valittu";
-
-
-
 
 "network" = "Verkko";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "IPA-tiedosto";
 "signed" = "Allekirjoitettu";
 
-
-
 "status" = "Tila";
 "status_completed" = "Valmis";
 "status_failed" = "Epäonnistunut";
 "status_cancelled" = "Peruutettu";
 
 "tips" = "Vinkit";
-
-
-
 
 "free" = "Hae";
 "view" = "Näytä";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Verkkovirhe: palvelin palautti HTTP-tilakoodin %ld. Jos tämä jatkuu, kirjaudu ulos Apple ID:ltäsi ja takaisin sisään.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Odotetaan päivitystä";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Aloita alusta";

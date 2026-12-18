@@ -87,7 +87,6 @@ struct SourceBrowserView: View {
                         }
                     }
                 }
-                .shimmering()
                 .padding(.vertical, 6)
                 .listRowBackground(Color.clear)
 

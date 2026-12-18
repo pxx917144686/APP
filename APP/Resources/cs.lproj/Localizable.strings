@@ -145,7 +145,6 @@
 "email" = "E-mail";
 "country" = "Země/Region";
 
-
 "search_placeholder" = "Hledat aplikace, hry, vývojáře";
 "search_history" = "Historie vyhledávání";
 "search_suggestions" = "Návrhy vyhledávání";
@@ -172,14 +171,10 @@
 
 "notifications" = "Oznámení";
 
-
 "storage" = "Úložiště";
 
 "select_all" = "Vybrat vše";
 "selected_count" = "%@ vybráno";
-
-
-
 
 "network" = "Síť";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "Soubor IPA";
 "signed" = "Podepsáno";
 
-
-
 "status" = "Stav";
 "status_completed" = "Dokončeno";
 "status_failed" = "Selhalo";
 "status_cancelled" = "Zrušeno";
 
 "tips" = "Tipy";
-
-
-
 
 "free" = "Získat";
 "view" = "Zobrazit";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Chyba sítě: server vrátil HTTP %ld. Pokud potíže přetrvávají, odhlaste se od Apple ID a znovu se přihlaste.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Čekání na aktualizaci";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Začít znovu";

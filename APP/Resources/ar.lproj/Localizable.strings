@@ -145,7 +145,6 @@
 "email" = "البريد الإلكتروني";
 "country" = "البلد/المنطقة";
 
-
 "search_placeholder" = "البحث عن تطبيقات، ألعاب، مطورين";
 "search_history" = "سجل البحث";
 "search_suggestions" = "اقتراحات البحث";
@@ -172,14 +171,10 @@
 
 "notifications" = "الإشعارات";
 
-
 "storage" = "التخزين";
 
 "select_all" = "تحديد الكل";
 "selected_count" = "%@ محددة";
-
-
-
 
 "network" = "الشبكة";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "ملف IPA";
 "signed" = "موقّع";
 
-
-
 "status" = "الحالة";
 "status_completed" = "مكتمل";
 "status_failed" = "فشل";
 "status_cancelled" = "تم الإلغاء";
 
 "tips" = "نصائح";
-
-
-
 
 "free" = "الحصول";
 "view" = "عرض";
@@ -1581,9 +1571,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "خطأ في الشبكة: أعاد الخادم HTTP %ld. إذا استمر ذلك، سجّل الخروج من Apple ID ثم سجّل الدخول مرة أخرى.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "في انتظار التحديث";
@@ -1640,3 +1628,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "البدء من جديد";

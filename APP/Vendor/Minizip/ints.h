@@ -1,10 +1,3 @@
-
-
-
-
-
-
-
 #ifndef INTS_H
 #define INTS_H
 #include <limits.h>

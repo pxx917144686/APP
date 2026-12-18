@@ -98,9 +98,7 @@ struct DecryptConsoleView: SwiftUI.View {
                     .shadow(color: accentColor.hdrGlow.opacity(0.45), radius: 6, x: 0, y: 2)
                 Image(systemName: outcome == .completed ? "checkmark.shield.fill" : "lock.open.fill")
                     .font(.system(size: 16, weight: .bold))
-                    .symbolSwapTransition()
                     .foregroundStyle(.white)
-                    .repeatingPulse(outcome == .running)
             }
 
             VStack(alignment: .leading, spacing: 2) {
@@ -121,10 +119,8 @@ struct DecryptConsoleView: SwiftUI.View {
 
             VStack(alignment: .trailing, spacing: 1) {
                 Text(percentText)
-                    .numericTextTransition(progress)
                     .font(.system(size: 20, weight: .heavy, design: .monospaced))
                     .foregroundStyle(LinearGradient(colors: [accentColor, .cyan], startPoint: .top, endPoint: .bottom))
-                    .contentTransition(.numericText())
                     .animation(.snappy, value: percentText)
                 Text("\( "dc_stat_elapsed".localized ) \(elapsedText)")
                     .font(.system(size: 8, design: .monospaced))
@@ -203,7 +199,6 @@ struct DecryptConsoleView: SwiftUI.View {
                 Text(value)
                     .font(.system(size: 13, weight: .bold, design: .monospaced))
                     .foregroundStyle(.primary)
-                    .contentTransition(.numericText())
             }
             Text(title)
                 .font(.app(size: 7.5, weight: .medium))

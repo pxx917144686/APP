@@ -145,7 +145,6 @@
 "email" = "E-mail";
 "country" = "Pays/Région";
 
-
 "search_placeholder" = "Rechercher apps, jeux, développeurs";
 "search_history" = "Historique de recherche";
 "search_suggestions" = "Suggestions de recherche";
@@ -172,14 +171,10 @@
 
 "notifications" = "Notifications";
 
-
 "storage" = "Stockage";
 
 "select_all" = "Tout sélectionner";
 "selected_count" = "%@ sélectionné(s)";
-
-
-
 
 "network" = "Réseau";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "Fichier IPA";
 "signed" = "Signé";
 
-
-
 "status" = "Statut";
 "status_completed" = "Terminé";
 "status_failed" = "Échec";
 "status_cancelled" = "Annulé";
 
 "tips" = "Conseils";
-
-
-
 
 "free" = "Obtenir";
 "view" = "Voir";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Erreur réseau : le serveur a renvoyé HTTP %ld. Si le problème persiste, déconnectez-vous de votre Apple ID puis reconnectez-vous.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "En attente de mise à jour";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Recommencer";

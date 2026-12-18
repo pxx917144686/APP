@@ -40,3 +40,36 @@ using namespace metal;
     float3 boosted = rgb * headroom;
     return half4(half3(mix(rgb, boosted, mask * intensity)), color.a);
 }
+
+[[ stitchable ]] float2 lensBulge(
+    float2 position,
+    float2 size,
+    float cornerRadius,
+    float rim,
+    float strength
+) {
+    if (size.x < 1.0 || size.y < 1.0) {
+        return position;
+    }
+    float r = max(cornerRadius, 0.0);
+    float2 halfSize = size * 0.5;
+    float2 rel = position - halfSize;
+    float2 absRel = abs(rel);
+
+    float2 cornerCenter = max(halfSize - r, float2(0.0));
+    float2 d = absRel - cornerCenter;
+    float sd = length(max(d, float2(0.0))) + min(max(d.x, d.y), 0.0) - r;
+
+    float2 n;
+    if (d.x > 0.0 && d.y > 0.0) {
+        n = (length(d) > 1e-4 ? normalize(d) : float2(0.7071)) * sign(rel);
+    } else if (d.x > d.y) {
+        n = float2(sign(rel.x), 0.0);
+    } else {
+        n = float2(0.0, sign(rel.y));
+    }
+
+    float band = max(rim, 0.5);
+    float t = 1.0 - smoothstep(0.0, band, -sd);
+    return position + n * (t * strength);
+}

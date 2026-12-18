@@ -158,7 +158,6 @@ struct TestFlightDownloadView: View {
 
                             Button(action: { showPassword.toggle() }) {
                                 Image(systemName: showPassword ? "eye.slash.fill" : "eye.fill")
-                                    .symbolSwapTransition()
                                     .font(.system(size: 17, weight: .medium))
                                     .foregroundColor(themeManager.textSecondary)
                                     .frame(width: 44, height: 52)
@@ -298,12 +297,12 @@ struct TestFlightDownloadView: View {
         .onChange(of: manager.requiresCode) { _, required in
             if required {
                 code = ""
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focusTag = 2 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { focusTag = 2 }
             }
         }
         .onAppear {
             prefillFromSettings()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { focusTag = 0 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { focusTag = 0 }
         }
         .alert("testflight_error".localized, isPresented: Binding(
             get: { manager.showsErrorAlert && manager.error != nil },

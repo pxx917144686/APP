@@ -145,7 +145,6 @@
 "email" = "E-pošta";
 "country" = "Zemlja/regija";
 
-
 "search_placeholder" = "Pretraži aplikacije, igre, programere";
 "search_history" = "Povijest pretraživanja";
 "search_suggestions" = "Prijedlozi pretraživanja";
@@ -172,14 +171,10 @@
 
 "notifications" = "Obavijesti";
 
-
 "storage" = "Skladište";
 
 "select_all" = "Odaberi sve";
 "selected_count" = "Odabrano: %@";
-
-
-
 
 "network" = "Mreža";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "IPA datoteka";
 "signed" = "Potpisano";
 
-
-
 "status" = "Status";
 "status_completed" = "Dovršeno";
 "status_failed" = "Neuspjelo";
 "status_cancelled" = "Otkazano";
 
 "tips" = "Savjeti";
-
-
-
 
 "free" = "Preuzmi";
 "view" = "Prikaži";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Mrežna pogreška: poslužitelj je vratio HTTP %ld. Ako se to nastavi, odjavite se i ponovno prijavite svojim Apple ID-om.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Čekanje ažuriranja";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Počni iznova";

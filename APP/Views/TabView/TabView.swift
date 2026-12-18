@@ -62,12 +62,10 @@ enum TabEnum: String, CaseIterable, Hashable, Identifiable {
     }
 }
 
-struct TabIconBounce: ViewModifier {
-    let isActive: Bool
-
+private struct TabBarMinimizeModifier: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(iOS 17.0, *) {
-            content.symbolEffect(.bounce, value: isActive)
+        if #available(iOS 26.0, *) {
+            content.tabBarMinimizeBehavior(.onScrollDown)
         } else {
             content
         }
@@ -183,7 +181,8 @@ struct TabbarView: View {
                 Label(TabEnum.search.title, systemImage: TabEnum.search.icon)
             }
         }
-        .animation(selectedTab == .sign ? nil : .easeInOut(duration: 0.14), value: selectedTab)
+
+        .modifier(TabBarMinimizeModifier())
     }
 
     @ViewBuilder
@@ -201,7 +200,7 @@ struct TabbarView: View {
                     .tag(tab)
             }
         }
-        .animation(selectedTab == .sign ? nil : .easeInOut(duration: 0.14), value: selectedTab)
+
     }
 
     private var floatingCardTabView: some View {
@@ -336,7 +335,6 @@ struct TabbarView: View {
             VStack(spacing: max(1, min(4, contentHeight * 0.07))) {
                 Image(systemName: tab.icon)
                     .font(.system(size: min(22, contentHeight * 0.54), weight: selectedTab == tab ? .semibold : .regular))
-                    .modifier(TabIconBounce(isActive: selectedTab == tab))
                     .scaleEffect(selectedTab == tab ? 1.06 : 1)
                     .foregroundStyle(selectedTab == tab ? themeManager.accentForeground : themeManager.textSecondary.opacity(0.85))
                     .animation(.spring(response: 0.2, dampingFraction: 0.74), value: selectedTab == tab)

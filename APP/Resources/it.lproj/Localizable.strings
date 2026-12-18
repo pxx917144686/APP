@@ -145,7 +145,6 @@
 "email" = "Email";
 "country" = "Paese/Regione";
 
-
 "search_placeholder" = "Cerca app, giochi, sviluppatori";
 "search_history" = "Cronologia ricerche";
 "search_suggestions" = "Suggerimenti di ricerca";
@@ -172,14 +171,10 @@
 
 "notifications" = "Notifiche";
 
-
 "storage" = "Archiviazione";
 
 "select_all" = "Seleziona tutto";
 "selected_count" = "%@ selezionati";
-
-
-
 
 "network" = "Rete";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "File IPA";
 "signed" = "Firmato";
 
-
-
 "status" = "Stato";
 "status_completed" = "Completato";
 "status_failed" = "Fallito";
 "status_cancelled" = "Annullato";
 
 "tips" = "Suggerimenti";
-
-
-
 
 "free" = "Ottieni";
 "view" = "Visualizza";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Errore di rete: il server ha restituito HTTP %ld. Se il problema persiste, esci dal tuo Apple ID e accedi di nuovo.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "In attesa di aggiornamento";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Ricomincia";

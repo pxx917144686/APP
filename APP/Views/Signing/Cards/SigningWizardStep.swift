@@ -30,7 +30,6 @@ struct SigningWizardStep<Content: SwiftUI.View>: SwiftUI.View {
                 HStack(spacing: 4) {
                     Image(systemName: isReady ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 9, weight: .bold))
-                        .symbolSwapTransition()
                     Text(status)
                         .font(.app(size: 9.5, weight: .semibold))
                         .lineLimit(1)

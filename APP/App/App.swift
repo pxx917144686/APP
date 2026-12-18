@@ -70,6 +70,8 @@ struct App: SwiftUI.App {
                             }
                             .appPresentationHost()
                             .actionMenuHost()
+                            .liquidGlassSweepHost()
+                            .liquidGlassToasterHost()
                     } else {
                         LaunchScreenView()
                             .environment(themeManager)
@@ -133,11 +135,9 @@ struct App: SwiftUI.App {
     }
 
     private func performDelayedInitialization() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            isAppInitialized = true
-            Task { @MainActor in
-                AppPrewarmer.warm()
-            }
+        isAppInitialized = true
+        Task { @MainActor in
+            AppPrewarmer.warm()
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {

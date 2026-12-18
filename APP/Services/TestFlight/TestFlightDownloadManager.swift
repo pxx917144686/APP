@@ -90,9 +90,9 @@ final class TestFlightDownloadManager: ObservableObject {
     @Published var buildError: String?
     @Published private(set) var downloadingBuildID: String?
     private var transferHandles: [UUID: TFTransferHandle] = [:]
-    
+
     private var activeDownloadBundles: Set<String> = []
-    
+
     private var lastBuildIDByBundle: [String: String] = [:]
     private var buildsGeneration = 0
     @Published var showsErrorAlert = false
@@ -768,7 +768,6 @@ final class TestFlightDownloadManager: ObservableObject {
     }
 
     private func preloadIcons(retry: Bool = true) async {
-        // 已有缓存的先塞进图片管线，滚动时直接命中内存/磁盘缓存。
         let cachedRequests = apps.compactMap { app -> ImageRequest? in
             guard let url = app.iconURL else { return nil }
             return AppImagePipeline.request(url: url, pointSize: CGSize(width: 64, height: 64), contentMode: .fill)
@@ -912,8 +911,8 @@ final class TestFlightDownloadManager: ObservableObject {
             handle.resume()
             return
         }
-        
-        
+
+
         Task { await download(bundle: bundle, unifiedTaskID: taskID) }
     }
 
@@ -921,8 +920,8 @@ final class TestFlightDownloadManager: ObservableObject {
         transferHandles[taskID]?.cancel()
     }
 
-    
-    
+
+
     private func failUnifiedTask(_ taskID: UUID, message: String) {
         if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == taskID }) {
             task.runtime.transition(to: .failed)
@@ -976,8 +975,8 @@ final class TestFlightDownloadManager: ObservableObject {
             if let existingTaskID { failUnifiedTask(existingTaskID, message: "testflight_bundle_missing".localized) }
             return
         }
-        
-        
+
+
         guard !activeDownloadBundles.contains(bundle) else {
             transport.logStage("download ignored, transfer already running bundle=\(bundle)")
             return
@@ -988,7 +987,7 @@ final class TestFlightDownloadManager: ObservableObject {
             if let existingTaskID { failUnifiedTask(existingTaskID, message: "testflight_login_required".localized) }
             return
         }
-        
+
         let effectiveRequestedBuildID = requestedBuildID ?? lastBuildIDByBundle[bundle]
 
         if let context = tfContext, let session = tfSession {
@@ -1029,7 +1028,7 @@ final class TestFlightDownloadManager: ObservableObject {
                     }
                 }
             }
-            
+
             let unifiedTaskID = existingTaskID ?? UnifiedDownloadManager.shared.addDownload(
                 bundleIdentifier: bundle,
                 name: app.name,
@@ -1134,8 +1133,8 @@ final class TestFlightDownloadManager: ObservableObject {
                 SoundEffects.play(.chime)
                 if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == unifiedTaskID }) {
                     if task.runtime.status == .cancelled {
-                        
-                        
+
+
                         UnifiedDownloadManager.shared.cancelTestFlightTask(taskID: unifiedTaskID)
                         return
                     }

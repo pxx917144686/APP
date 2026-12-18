@@ -19,7 +19,7 @@ extension View {
 final class SweepCenter: ObservableObject {
     static let shared = SweepCenter()
     enum Origin {
-        case left, right, top, bottom
+        case left, right, top, bottom, center
     }
     struct Request: Identifiable {
         let id = UUID()
@@ -46,7 +46,7 @@ final class SweepCenter: ObservableObject {
         Task { @MainActor in
             self.active = request
             self.phase = .gather
-            try? await Task.sleep(nanoseconds: 60_000_000)
+            try? await Task.sleep(nanoseconds: 20_000_000)
             await work()
             self.phase = .sweep
         }
@@ -71,11 +71,11 @@ struct LiquidGlassSweepHost: ViewModifier {
     @State private var progress: CGFloat = 0
     @State private var bandVisible = false
     @State private var sweepBlur: CGFloat = 0
-    private let gatherDuration: Double = 0.3
+    private let gatherDuration: Double = 0.12
     private let gatherShare: CGFloat = 0.32
-    private let snapDuration: Double = 0.22
-    private let releaseDuration: Double = 0.14
-    private let bandDuration: Double = 1.5
+    private let snapDuration: Double = 0.1
+    private let releaseDuration: Double = 0.07
+    private let bandDuration: Double = 0.55
     func body(content: Content) -> some View {
         GeometryReader { proxy in
             let leanVector = leanVector(in: proxy.size)
@@ -169,6 +169,7 @@ struct LiquidGlassSweepHost: ViewModifier {
         case .right: return CGSize(width: -distance, height: 0)
         case .top: return CGSize(width: 0, height: distance)
         case .bottom: return CGSize(width: 0, height: -distance)
+        case .center: return .zero
         }
     }
     private func bandLength(in size: CGSize) -> CGFloat {
@@ -183,9 +184,31 @@ struct LiquidGlassSweepHost: ViewModifier {
         case .right: return CGPoint(x: screen.width - d - length, y: 0)
         case .top: return CGPoint(x: 0, y: d)
         case .bottom: return CGPoint(x: 0, y: screen.height - d - length)
+        case .center: return CGPoint(x: screen.width / 2, y: screen.height / 2)
         }
     }
     private func band(colors: [Color], origin: SweepCenter.Origin, travel: CGFloat, length: CGFloat) -> some View {
+        if origin == .center {
+            let radius = length * 2.2 * travel
+            return AnyView(
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: colors.map { $0.opacity(0.55) },
+                            center: .center,
+                            startRadius: radius * 0.6,
+                            endRadius: max(radius, 1)
+                        )
+                    )
+                    .frame(width: radius * 2, height: radius * 2)
+                    .overlay(
+                        Circle()
+                            .strokeBorder(Color.white.opacity(0.8), lineWidth: 2)
+                            .frame(width: radius * 2, height: radius * 2)
+                    )
+                    .opacity(Double(pow(1 - travel, 0.7)))
+            )
+        }
         let horizontal = origin == .left || origin == .right
         var stops: [Gradient.Stop] = []
         let n = 14
@@ -198,16 +221,18 @@ struct LiquidGlassSweepHost: ViewModifier {
         }
         stops.append(.init(color: Color.white.opacity(0.85), location: 0.86))
         stops.append(.init(color: Color.clear, location: 0.94))
-        return Rectangle()
-            .fill(
-                LinearGradient(
-                    stops: stops,
-                    startPoint: horizontal ? UnitPoint(x: 0, y: 0.5) : UnitPoint(x: 0.5, y: 0),
-                    endPoint: horizontal ? UnitPoint(x: 1, y: 0.5) : UnitPoint(x: 0.5, y: 1)
+        return AnyView(
+            Rectangle()
+                .fill(
+                    LinearGradient(
+                        stops: stops,
+                        startPoint: horizontal ? UnitPoint(x: 0, y: 0.5) : UnitPoint(x: 0.5, y: 0),
+                        endPoint: horizontal ? UnitPoint(x: 1, y: 0.5) : UnitPoint(x: 0.5, y: 1)
+                    )
                 )
-            )
-            .frame(width: horizontal ? length : nil, height: horizontal ? nil : length)
-            .opacity(Double(pow(1 - travel, 1.2)))
+                .frame(width: horizontal ? length : nil, height: horizontal ? nil : length)
+                .opacity(Double(pow(1 - travel, 1.2)))
+        )
     }
 }
 extension View {
@@ -235,7 +260,7 @@ final class ToastCenter: ObservableObject {
         static let stiffness: Double = 256
         static let damping: Double = 19.2
         static let haze: CGFloat = 40
-        static let lifetime: Double = 4.2
+        static let lifetime: Double = 5.0
     }
     private var arriveSpring: Animation {
         .spring(response: 0.26, dampingFraction: 0.66)
@@ -302,6 +327,8 @@ final class ToastCenter: ObservableObject {
 }
 struct LiquidGlassToasterHost: ViewModifier {
     @ObservedObject private var center = ToastCenter.shared
+    @Environment(ThemeManager.self) private var themeManager
+    var headerTitle: String = "Notifications"
     @State private var pageLean: CGFloat = 0
     @State private var ripple: CGFloat = 0
     @State private var rippleOpacity: Double = 0
@@ -330,6 +357,13 @@ struct LiquidGlassToasterHost: ViewModifier {
         let visible = center.expanded ? center.items : Array(center.items.suffix(3))
         VStack(spacing: 8) {
             if center.expanded {
+                HStack {
+                    Text(headerTitle)
+                        .font(.app(size: 13, weight: .semibold))
+                        .foregroundStyle(themeManager.textSecondary)
+                    Spacer(minLength: 0)
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
                 HStack(spacing: 8) {
                     LiquidGlassButton(title: "收起", systemImage: "chevron.up") {
                         withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
@@ -432,7 +466,7 @@ struct LiquidGlassToasterHost: ViewModifier {
         .gesture(
             DragGesture(minimumDistance: 8)
                 .onEnded { value in
-                    if abs(value.translation.width) > 80 {
+                    if abs(value.translation.width) > 80 || value.translation.height > 60 {
                         center.dismiss(item.id)
                     }
                 }
@@ -524,4 +558,50 @@ struct PartBlurClear: ViewModifier {
                 }
             }
     }
+}
+
+#Preview("GlassToaster · 通知堆叠") {
+    struct Demo: View {
+        @Environment(ThemeManager.self) private var themeManager
+        @State private var count = 0
+        private let news: [(String, String, String, String)] = [
+            ("Event created", "Friday, June 12 at 10:00", "Undo", "bell.badge.fill"),
+            ("Message sent", "To the whole design team", "Undo", "paperplane.fill"),
+            ("Hollis joined the board", "They can edit the launch plan", "Open", "person.fill.checkmark"),
+            ("Invoice sent", "Inès Moreau · $240.00", "View", "doc.text.fill"),
+        ]
+
+        private func notify() {
+            let item = news[count % news.count]
+            count += 1
+            ToastCenter.shared.show(
+                item.0,
+                description: item.1,
+                icon: item.3,
+                tint: .blue,
+                action: (item.2, {})
+            )
+        }
+
+        var body: some View {
+            ZStack {
+                LiquidLensGrid(cols: 13, rows: 7, cell: 40, lineColor: .primary.opacity(0.1))
+                    .liquidLens(cornerRadius: 24, rim: 30, strength: 14)
+
+                GlassButton(
+                    title: "Notify",
+                    size: .lg,
+                    icon: "bell",
+                    iconPosition: .start,
+                    action: notify
+                )
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(themeManager.backgroundPrimary)
+            .liquidGlassToasterHost()
+        }
+    }
+
+    return Demo()
+        .environment(ThemeManager.shared)
 }

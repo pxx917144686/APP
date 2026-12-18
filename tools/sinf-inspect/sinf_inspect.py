@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 sinf_inspect.py — 检查 / 对比 / 重写 iOS 的 SC_Info/*.sinf 授权
 
@@ -39,9 +38,6 @@ import sys
 import tempfile
 import zipfile
 
-# ----------------------------------------------------------------------------
-# DER（CMS 用到的够用版本）
-# ----------------------------------------------------------------------------
 
 OID_NAMES = {
     "1.2.840.113549.1.7.2": "pkcs7-signedData",
@@ -102,8 +98,8 @@ def parse_der(buf: bytes, off: int = 0, end: int | None = None) -> list[TLV]:
         off += 1
         cls = b >> 6
         constructed = bool(b & 0x20)
-        tag = b  # 保留完整 identifier octet：0x30=SEQUENCE, 0x31=SET …
-        if (b & 0x1F) == 0x1F:  # 多字节 tag（本工具用不到，跳过但不破坏解析）
+        tag = b
+        if (b & 0x1F) == 0x1F:
             while True:
                 if off >= end:
                     raise ValueError("truncated high tag")
@@ -142,9 +138,6 @@ def oid_name(node: TLV) -> str:
     return OID_NAMES.get(d, d)
 
 
-# ----------------------------------------------------------------------------
-# 通用
-# ----------------------------------------------------------------------------
 
 def be32(buf: bytes, off: int = 0) -> int:
     return int.from_bytes(buf[off:off + 4], "big")
@@ -193,9 +186,6 @@ def uuid_str(raw: bytes) -> str:
     return "%s-%s-%s-%s-%s" % (h[:8], h[8:12], h[12:16], h[16:20], h[20:32])
 
 
-# ----------------------------------------------------------------------------
-# 老格式 sinf（atom 树）
-# ----------------------------------------------------------------------------
 
 def _boxes(buf: bytes, start: int, end: int):
     off = start
@@ -240,7 +230,7 @@ def parse_legacy(data: bytes) -> dict:
                     ok = False
                 break
             tag_bytes = payload[off:off + 4]
-            if not any(tag_bytes):  # 尾部 0 填充
+            if not any(tag_bytes):
                 break
             k = tag_bytes.decode("latin-1")
             if not k.isprintable():
@@ -311,9 +301,6 @@ def semantic_legacy(info: dict) -> dict:
     return sem
 
 
-# ----------------------------------------------------------------------------
-# 新格式 sinf（UUID + PKCS#7）
-# ----------------------------------------------------------------------------
 
 def parse_cms(data: bytes) -> dict:
     prefix = be32(data, 0)
@@ -344,7 +331,7 @@ def parse_cms(data: bytes) -> dict:
         "cms_oid": oid_name(oid),
         "cms_size": len(cms),
         "version": None,
-        "content": None,          # 内层 SET
+        "content": None,
         "wrapped32": None,
         "game": None,
         "serial": None,
@@ -367,14 +354,13 @@ def parse_cms(data: bytes) -> dict:
         if node.tag == 0x30 and node.children:
             inner = node.children[0]
             if inner.tag == 0x06 and oid_name(inner) == "pkcs7-data":
-                # 下一个孩子是 [0] 显式内容
                 idx = node.children.index(inner)
                 if idx + 1 < len(node.children):
                     holder = node.children[idx + 1]
                     der = parse_der(holder.value)
                     if der and der[0].tag == 0x04:
                         content_octets = der[0].value
-        if node.tag == 0x31 and node.children:  # signerInfos
+        if node.tag == 0x31 and node.children:
             for si in node.children:
                 for child in si.children:
                     if child.tag == 0x04 and len(child.value) > 16 and info["signature"] is None:
@@ -383,7 +369,6 @@ def parse_cms(data: bytes) -> dict:
                         digest = oid_name(child.children[0])
                         if digest in ("sha1", "sha256", "sha384", "sha512"):
                             info["digest"] = digest
-                    # 证书在 certs SET（0x31）里：找 issuer/serial 的 CN
                     if child.tag == 0x30 and child.children and child.children[0].tag == 0x30:
                         info["signer"] = find_common_name(child)
 
@@ -429,7 +414,7 @@ def parse_cms(data: bytes) -> dict:
 
 def find_common_name(node: TLV) -> str | None:
     """在 X.509 Name / RDN 里找 CN 的值。"""
-    if node.tag == 0x31:  # SET of AttributeTypeAndValue
+    if node.tag == 0x31:
         for attr in node.children:
             if attr.tag != 0x30 or len(attr.children) < 2:
                 continue
@@ -487,9 +472,6 @@ def semantic_cms(info: dict) -> dict:
     return sem
 
 
-# ----------------------------------------------------------------------------
-# 载入 / 分发
-# ----------------------------------------------------------------------------
 
 def load_bytes(path: str):
     """返回 (data, label)。.ipa 时取主 App 的 SC_Info/<exe>.sinf。"""
@@ -510,7 +492,6 @@ def load_from_ipa(path: str, entry: str | None = None):
                       if n.startswith("Payload/") and "/SC_Info/" in n and n.endswith(".sinf")]
         if not candidates:
             raise SystemExit("IPA 里没有 SC_Info/*.sinf：%s" % path)
-        # 优先主 App（Payload/<X>.app/SC_Info/<X>.sinf）
         main = None
         for n in candidates:
             parts = n.split("/")
@@ -529,14 +510,10 @@ def detect(data: bytes):
     if len(data) >= 8 and data[4:8] == b"sinf":
         return "legacy", parse_legacy(data)
     if len(data) >= 4 and data[0:4] == b"sinf":
-        # 少见：没有外层长度，直接以 sinf box 开头
         return "legacy", parse_legacy(b"\x00\x00\x00\x00" + data)
     return "unknown", None
 
 
-# ----------------------------------------------------------------------------
-# 命令
-# ----------------------------------------------------------------------------
 
 def print_inspect(data: bytes, label: str):
     kind, info = detect(data)
@@ -808,9 +785,6 @@ def cmd_patch_ipa(args):
     return 0
 
 
-# ----------------------------------------------------------------------------
-# CLI
-# ----------------------------------------------------------------------------
 
 def build_parser():
     p = argparse.ArgumentParser(

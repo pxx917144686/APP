@@ -1,7 +1,5 @@
 import Foundation
 
-/// 轻量事件日志：只记关键动作，落盘到 Documents/diagnostics.log，供诊断页查看/分享。
-/// 与 CrashLogger（只在崩溃时写）互补。
 enum DiagnosticsLog {
     private static let sizeLimit = 256_000
     private static let tailKeep = 128_000

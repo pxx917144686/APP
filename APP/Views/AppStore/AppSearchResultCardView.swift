@@ -4,6 +4,7 @@ struct AppSearchResultCardView: View {
     let app: iTunesSearchResult
     let onTap: () -> Void
     var onGetAction: (() -> Void)? = nil
+    var onPurchase: (@MainActor () async -> Bool)? = nil
     var isDownloading: Bool
     var showLicenseHint: Bool = false
     var isOwned: Bool? = nil
@@ -72,7 +73,6 @@ struct AppSearchResultCardView: View {
                 )
                 .frame(width: 64, height: 64)
             } else {
-                // 占位：名称首字母，避免图标未到时出现空白或“消失”
                 ZStack {
                     RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                         .fill(themeManager.accentColor.opacity(0.16))
@@ -162,42 +162,15 @@ struct AppSearchResultCardView: View {
 
     private var getButtonView: some View {
         VStack(spacing: 2) {
-            if onHistory != nil || onGetAction != nil {
-                HStack(spacing: 6) {
-                    if let onHistory {
-                        Button(action: onHistory) {
-                            Image(systemName: "clock.arrow.circlepath")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(themeManager.capsuleForeground)
-                                .frame(width: 34, height: 32)
-                                .liquidGlassActionCapsule()
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("testflight_history_builds".localized)
-                    }
-
-                    if let onGetAction {
-                        Group {
-                            if isDownloading {
-                                AppStoreProgressButtonStyle()
-                            } else if isOwned == true {
-                                Button(action: onGetAction) {
-                                    AppStoreOwnedButtonStyle()
-                                }
-                                .buttonStyle(.plain)
-                            } else {
-                                Button(action: onGetAction) {
-                                    Text(buttonTitle)
-                                }
-                                .buttonStyle(AppStoreButtonStyle())
-                            }
-                        }
-                    }
-                }
-            }
-            if showLicenseHint, let owned = isOwned {
-                licenseHintText(isOwned: owned)
-            }
+            GlassCardActionBar(
+                onHistory: onHistory,
+                onGet: onGetAction,
+                onPurchase: onPurchase,
+                isDownloading: isDownloading,
+                isOwned: isOwned,
+                title: buttonTitle
+            )
+            .environment(themeManager)
         }
     }
 
@@ -306,8 +279,6 @@ struct AppSearchResultCardView: View {
 
 extension AppSearchResultCardView: Equatable {
     static func == (lhs: AppSearchResultCardView, rhs: AppSearchResultCardView) -> Bool {
-        // app 必须整体比较：TF 帐户列表里 fallback→iTunes 元数据切换时 trackId 不变，
-        // 只比 trackId 会让 SwiftUI 跳过重绘，预览图/开发者/评分等更新全部丢失。
         lhs.app == rhs.app
             && lhs.isDownloading == rhs.isDownloading
             && lhs.isOwned == rhs.isOwned

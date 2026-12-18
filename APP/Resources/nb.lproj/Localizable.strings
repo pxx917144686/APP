@@ -145,7 +145,6 @@
 "email" = "E-post";
 "country" = "Land/Region";
 
-
 "search_placeholder" = "Søk etter apper, spill, utviklere";
 "search_history" = "Søkehistorikk";
 "search_suggestions" = "Søgeforslag";
@@ -172,14 +171,10 @@
 
 "notifications" = "Varsler";
 
-
 "storage" = "Lagring";
 
 "select_all" = "Velg alle";
 "selected_count" = "%@ valgt";
-
-
-
 
 "network" = "Nettverk";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "IPA-fil";
 "signed" = "Signert";
 
-
-
 "status" = "Status";
 "status_completed" = "Fullført";
 "status_failed" = "Mislykket";
 "status_cancelled" = "Avbrutt";
 
 "tips" = "Tips";
-
-
-
 
 "free" = "Hent";
 "view" = "Vis";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Nettverksfeil: serveren returnerte HTTP %ld. Hvis dette vedvarer, logger du ut og inn igjen med Apple ID-en din.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Venter på oppdatering";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Start på nytt";

@@ -144,10 +144,8 @@ struct SigningConsoleView: SwiftUI.View {
 
             VStack(alignment: .trailing, spacing: 1) {
                 Text(percentText)
-                    .numericTextTransition(progress)
                     .font(.system(size: 20, weight: .heavy, design: .monospaced))
                     .foregroundStyle(LinearGradient(colors: [.cyan, .blue], startPoint: .top, endPoint: .bottom))
-                    .contentTransition(.numericText())
                     .animation(.snappy, value: percentText)
                 Text("\( "sign_elapsed".localized ) \(elapsedText)")
                     .font(.system(size: 8, design: .monospaced))

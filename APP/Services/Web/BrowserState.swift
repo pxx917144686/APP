@@ -4,9 +4,6 @@ import WebKit
 
 @MainActor
 enum WebViewFactory {
-    /// 离屏创建的 WebView（预渲染/预热）必须用真实屏幕尺寸，不能用 .zero：
-    /// WebKit 会按 0×0 视口排版和光栅化，挂载显示后坏瓦片不会自动重绘，
-    /// 页面图片要用户滚动几次才逐步出现。
     static func makeWebView(configuration: WKWebViewConfiguration) -> WKWebView {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let frame = scenes.first?.screen.bounds ?? UIScreen.main.bounds

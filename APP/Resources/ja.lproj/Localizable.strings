@@ -156,7 +156,6 @@
 "email" = "メールアドレス";
 "country" = "国/地域";
 
-
 "search_placeholder" = "アプリ、ゲーム、開発者を検索";
 "search_history" = "検索履歴";
 "search_suggestions" = "検索候補";
@@ -183,14 +182,10 @@
 
 "notifications" = "通知";
 
-
 "storage" = "ストレージ";
 
 "select_all" = "すべて選択";
 "selected_count" = "%@項目を選択中";
-
-
-
 
 "network" = "ネットワーク";
 "wifi" = "WiFi";
@@ -204,17 +199,12 @@
 "ipa_file" = "IPAファイル";
 "signed" = "署名済み";
 
-
-
 "status" = "ステータス";
 "status_completed" = "完了";
 "status_failed" = "失敗";
 "status_cancelled" = "キャンセル済み";
 
 "tips" = "お知らせ";
-
-
-
 
 "free" = "無料";
 "view" = "表示";
@@ -1579,9 +1569,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "ネットワークエラー: サーバが HTTP %ld を返しました。この状態が続く場合は、Apple ID からサインアウトして再度サインインしてください。";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "更新を待機中";
@@ -1638,3 +1626,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "最初から";

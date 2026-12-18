@@ -263,7 +263,6 @@ class StoreRequest {
         return plist
     }
 
-    /// 实验开关打开时，把设备身份头一起带上（Configurator 风格）。
     private func deviceIdentityHeaders() -> [String: String] {
         guard StoreIdentityOverride.isActive else {
             DiagnosticsLog.log("download identity: none (serial/udid/guid all unavailable)")

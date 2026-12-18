@@ -145,7 +145,6 @@
 "email" = "E-mail";
 "country" = "Land/Regio";
 
-
 "search_placeholder" = "Zoek apps, games, ontwikkelaars";
 "search_history" = "Zoekgeschiedenis";
 "search_suggestions" = "Zoeksuggesties";
@@ -172,14 +171,10 @@
 
 "notifications" = "Meldingen";
 
-
 "storage" = "Opslag";
 
 "select_all" = "Alles selecteren";
 "selected_count" = "%@ geselecteerd";
-
-
-
 
 "network" = "Netwerk";
 "wifi" = "Wi-Fi";
@@ -193,17 +188,12 @@
 "ipa_file" = "IPA-bestand";
 "signed" = "Ondertekend";
 
-
-
 "status" = "Status";
 "status_completed" = "Voltooid";
 "status_failed" = "Mislukt";
 "status_cancelled" = "Geannuleerd";
 
 "tips" = "Tips";
-
-
-
 
 "free" = "Krijg";
 "view" = "Bekijken";
@@ -1582,9 +1572,7 @@
 "tf_copy_bundle" = "Copy Bundle ID";
 "tf_copy_appid" = "Copy App ID";
 
-
 "dl_err_http_status" = "Netwerkfout: de server retourneerde HTTP %ld. Als dit aanhoudt, log dan uit en log opnieuw in met je Apple ID.";
-
 
 "island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Wachten op update";
@@ -1641,3 +1629,4 @@
 "theme_preset_pig" = "猪";
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
+"sign_start_over" = "Opnieuw beginnen";
