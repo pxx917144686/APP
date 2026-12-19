@@ -18,9 +18,6 @@ struct App: SwiftUI.App {
         MetricKitMonitor.shared.install()
         AppFontResolver.registerBundledFonts()
         AppFontResolver.applyUIKitFonts()
-        #if ORDERFILE_COLLECT
-        StartupOrderRecorder.install()
-        #endif
         SoundEffects.prepareDeferred()
         _ = DeviceSerial.resolve()
         #if DEBUG
@@ -39,19 +36,8 @@ struct App: SwiftUI.App {
     }
     #endif
 
-    @ViewBuilder
     private var rootView: some View {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-uiCheckPurchased") {
-            DebugPurchasedCheckView()
-        } else if ProcessInfo.processInfo.arguments.contains("-uiCheckLegacy") {
-            DebugLegacyPurchasedCheckView()
-        } else {
-            TabbarView()
-        }
-        #else
         TabbarView()
-        #endif
     }
 
     var body: some SwiftUI.Scene {
@@ -71,6 +57,7 @@ struct App: SwiftUI.App {
                             .appPresentationHost()
                             .actionMenuHost()
                             .liquidGlassSweepHost()
+                            .aiGlowHost()
                             .liquidGlassToasterHost()
                     } else {
                         LaunchScreenView()

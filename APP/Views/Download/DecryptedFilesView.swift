@@ -72,7 +72,6 @@ struct DecryptedFilesView: View {
         return documents.appendingPathComponent("Decrypted", isDirectory: true)
     }
 
-    /// 搜索过滤 + 排序后的展示列表
     private var displayItems: [DecryptedFileItem] {
         let q = searchQuery.trimmingCharacters(in: .whitespaces).lowercased()
         let filtered = q.isEmpty
@@ -83,7 +82,7 @@ struct DecryptedFilesView: View {
                     || ($0.evidenceText ?? "").lowercased().contains(q)
             }
         switch sortKey {
-        case .time: return filtered // reload 已按时间排序
+        case .time: return filtered
         case .name: return filtered.sorted { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
         case .size: return filtered.sorted { $0.size > $1.size }
         }
@@ -99,7 +98,6 @@ struct DecryptedFilesView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // 玻璃分层搜索：过滤文件名/大小/证据串，选中即分享
                 GlassSearch(
                     label: "dc_search".localized,
                     placeholder: "dc_search_ph".localized,
@@ -163,7 +161,6 @@ struct DecryptedFilesView: View {
         .sheet(item: $shareItem) { item in
             ActivityView(items: [item.url])
         }
-        // 用 alert：居中弹出，位置确定（同下载页修复）
         .alert(
             "delete".localized,
             isPresented: Binding(
@@ -192,7 +189,6 @@ struct DecryptedFilesView: View {
         .onAppear { reload() }
     }
 
-    // MARK: - 头部：计数鼓轮 + 总大小
 
     private var headerSummary: some View {
         HStack(spacing: 6) {
@@ -211,7 +207,6 @@ struct DecryptedFilesView: View {
         .foregroundStyle(themeManager.textSecondary)
     }
 
-    // MARK: - 工具条 trailing：排序子菜单 + 清理 PARTIAL 的玻璃菜单 + 返回
 
     private var trailingControls: some View {
         HStack(spacing: 10) {
@@ -255,7 +250,6 @@ struct DecryptedFilesView: View {
         NotificationCenter.default.post(name: NSNotification.Name("DecryptedFilesChanged"), object: nil)
     }
 
-    // MARK: - 空态：透镜网格 + 去解密工具
 
     private var emptyState: some View {
         ZStack {
@@ -285,7 +279,6 @@ struct DecryptedFilesView: View {
         .padding(.vertical, 44)
     }
 
-    // MARK: - 行：玻璃下拉菜单（重命名/分享/删除）
 
     private func row(_ item: DecryptedFileItem) -> some View {
         HStack(spacing: 10) {
@@ -346,7 +339,6 @@ struct DecryptedFilesView: View {
         .islandGenieAnchor("decrypted-\(item.id)", cornerRadius: 10)
     }
 
-    // MARK: - 重命名（GlassInput + 空名抖动）
 
     private func renameSheet(_ target: DecryptedFileItem) -> some View {
         VStack(spacing: 14) {
@@ -412,7 +404,6 @@ struct DecryptedFilesView: View {
         renameTarget = item
     }
 
-    // MARK: - 数据
 
     private func delete(at offsets: IndexSet) {
         SoundEffects.play(.swipe)

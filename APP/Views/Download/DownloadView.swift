@@ -1512,8 +1512,7 @@ struct DownloadCardView: SwiftUI.View {
                     accentColor: themeManager.accentColor,
                     samples: request.runtime.speedSamples,
                     onOpenDetails: onOpenDetails,
-                    onDiagnostics: { showDiagnostics = true },
-                    sweepOrigin: { SweepAnchorStore.shared.center(for: "download-\(request.id)") }
+                    onDiagnostics: { showDiagnostics = true }
                 )
 
                 connectionRow
@@ -2244,7 +2243,7 @@ struct DownloadCardView: SwiftUI.View {
                                 .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                 .scaleEffect(0.7)
                         } else {
-                            Image(systemName: "arrow.down.forward.app.fill")
+                            Image(systemName: "arrow.down.app.fill")
                                 .font(.system(size: 14, weight: .semibold))
                         }
                         Text(isInstalling ? "installing".localized : "install".localized)

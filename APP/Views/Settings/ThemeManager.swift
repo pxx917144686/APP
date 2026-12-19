@@ -802,7 +802,7 @@ struct ColorPreset: Identifiable {
                     name: "OneMonokai 80s",
                     light: Palette(background: "#EAE9E3", surface: "#F7F6F0", fill: "#D4D2C4", accent: "#A07AB8"),
                     dark: Palette(background: "#0E0E12", surface: "#191920", fill: "#26262F", accent: "#E0A0E8")),
-    ]
+    ] + generatedCatalog
 
     static func preset(id: String?) -> ColorPreset? {
         guard let id else { return nil }

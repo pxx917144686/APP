@@ -56,6 +56,9 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     private var hasRestoredTasks = false
     private var downloadAttempts: [UUID: UUID] = [:]
     private var identityRetries: Set<UUID> = []
+    /// HTTP 401/403 自动重试预算：每个下载只自动重试一次（重新获取带新签名的下载 URL），
+    /// 手动重试（resumeDownload）会重新发放。
+    private var authRetryCandidates: Set<UUID> = []
 
     private var documentsDirectory: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
@@ -496,7 +499,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                 return
             }
 
-            AuthenticationManager.shared.setCookies(account.cookies)
+            AuthenticationManager.shared.ensureDownloadCookies(for: account)
 
             let storeAccount = Account(
                 name: account.email,
@@ -721,6 +724,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
                         request.runtime.markCompleted(fileSize: self.completedFileSize(downloadResult))
                         request.runtime.transition(to: DownloadStatus.completed)
+                        self.authRetryCandidates.remove(request.id)
 
                         request.localFilePath = downloadResult.fileURL.path
                         self.completedRequests.insert(request.id)
@@ -732,7 +736,21 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     case .failure(let error):
                         self.reservedDestinationPaths.remove(destinationURL.path)
                         self.requestDestinationPaths.removeValue(forKey: request.id)
-                        request.runtime.error = error.localizedDescription
+                        if error.isHTTPAuthFailure, !self.authRetryCandidates.contains(request.id) {
+                            // HTTP 401/403：多为下载 URL 签名过期或会话 cookie 失效。
+                            // 自动走一次完整流程（重新校验账号 + 获取带新签名的下载 URL）。
+                            self.authRetryCandidates.insert(request.id)
+                            DiagnosticsLog.log("download \(request.id) HTTP 401/403, retry once with fresh URL")
+                            request.runtime.transition(to: DownloadStatus.waiting)
+                            self.activeDownloads.remove(request.id)
+                            self.startDownload(for: request)
+                            return
+                        }
+                        self.authRetryCandidates.remove(request.id)
+                        request.runtime.isAuthFailure = error.isHTTPAuthFailure
+                        request.runtime.error = error.isHTTPAuthFailure
+                            ? "session_err_expired".localized
+                            : error.localizedDescription
                         request.runtime.transition(to: DownloadStatus.failed)
                     }
 
@@ -826,6 +844,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         request.runtime.activeConnections = 0
         request.runtime.error = nil
         request.runtime.isAuthFailure = false
+        authRetryCandidates.remove(request.id)
         reportIslandFail(request, cancelled: true)
         saveDownloadTasks()
         syncBackgroundKeepAlive()
@@ -880,6 +899,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
         request.runtime.error = nil
         request.runtime.isAuthFailure = false
+        authRetryCandidates.remove(request.id)
         if request.package.isTestFlight {
             request.runtime.transition(to: .downloading)
             request.runtime.resumeTransfer()

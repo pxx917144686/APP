@@ -19,6 +19,8 @@ final class DownloadSession {
     var isRetrying = false
     var isCompleted = false
     var autoRetried = false
+    var authFallbackTried = false
+    var maxConnections: Int = DownloadConnectionSettings.defaultValue
 
     var foreground: ForegroundTransfer?
     var resources = CompositeDisposable()

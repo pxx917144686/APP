@@ -76,6 +76,7 @@ struct AccountView: View {
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(.secondary.opacity(0.6))
                         }
+                        .padding(.vertical, 6)
                     }
                     .listRowBackground(Color.clear)
 
@@ -96,6 +97,7 @@ struct AccountView: View {
                                     .foregroundColor(.red)
                                 Spacer()
                             }
+                            .padding(.vertical, 6)
                         }
                         .listRowBackground(Color.clear)
                     }
@@ -113,6 +115,7 @@ struct AccountView: View {
                                     .font(.app(size: 15))
                                     .foregroundColor(themeManager.textSecondary)
                             }
+                            .padding(.vertical, 12)
                         }
                         .listRowBackground(Color.clear)
 
@@ -127,6 +130,7 @@ struct AccountView: View {
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                         }
+                        .padding(.vertical, 12)
                         .listRowBackground(Color.clear)
                     } header: {
                         Text("account_info".localized)
@@ -224,7 +228,7 @@ struct AccountView: View {
             AccountAvatarButton(size: 72)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(account.name.isEmpty ? account.email : account.name)
+                Text(account.fullName.isEmpty ? (account.name.isEmpty ? account.email : account.name) : account.fullName)
                     .font(.app(size: 22, weight: .bold))
                     .foregroundColor(themeManager.textPrimary)
                     .lineLimit(1)

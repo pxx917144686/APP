@@ -12,16 +12,13 @@ struct AccountSheetView: View {
         NavigationView {
             List {
                 if let account = appStore.selectedAccount {
-                    profileHeaderSection(account: account)
+                    profileCard(account: account)
                         .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 20, leading: 0, bottom: 20, trailing: 0))
+                        .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 10, trailing: 0))
 
-                    nameEmailSection(account: account)
-
-                    accountIdentifierSection(account: account)
-
-                    regionSection(account: account)
-
+                    accountInfoCard(account: account)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 16, trailing: 0))
                 } else {
                     emptyAccountSection
                         .listRowBackground(Color.clear)
@@ -64,11 +61,11 @@ struct AccountSheetView: View {
     }
 
     private var emptyAccountSection: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 18) {
             Text("👤")
                 .font(.app(size: 64))
 
-            VStack(spacing: 8) {
+            VStack(spacing: 6) {
                 Text("sign_in_apple_id".localized)
                     .font(.app(size: 22, weight: .semibold))
                     .foregroundColor(themeManager.textPrimary)
@@ -91,121 +88,95 @@ struct AccountSheetView: View {
                     .cornerRadius(14)
             }
             .padding(.horizontal, 32)
-            .padding(.top, 8)
+            .padding(.top, 16)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 24)
+        .padding(.vertical, 28)
     }
 
-    private func profileHeaderSection(account: Account) -> some View {
-        VStack(spacing: 16) {
+    private func profileCard(account: Account) -> some View {
+        VStack(spacing: 14) {
             ZStack {
-                AccountAvatarButton(size: 84)
+                AccountAvatarButton(size: 76)
 
                 Circle()
-                    .stroke(themeManager.accentColor.opacity(0.3), lineWidth: 3)
-                    .frame(width: 94, height: 94)
+                    .stroke(themeManager.accentColor.opacity(0.25), lineWidth: 2)
+                    .frame(width: 88, height: 88)
             }
 
-            VStack(spacing: 4) {
+            VStack(spacing: 6) {
                 Text(account.fullName.isEmpty ? account.email : account.fullName)
-                    .font(.app(size: 24, weight: .bold))
+                    .font(.app(size: 20, weight: .bold))
                     .foregroundColor(themeManager.textPrimary)
                     .lineLimit(1)
+                    .multilineTextAlignment(.center)
 
                 if !account.fullName.isEmpty {
                     Text(account.email)
-                        .font(.app(.subheadline))
+                        .font(.app(size: 13))
                         .foregroundColor(themeManager.textSecondary)
                         .lineLimit(1)
+                        .multilineTextAlignment(.center)
                 }
             }
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 24)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
+        .themedGlassCard(cornerRadius: AppCorner.r(18))
+        .padding(.horizontal, 16)
     }
 
-    private func nameEmailSection(account: Account) -> some View {
-        Section {
-            VStack(spacing: 0) {
-                HStack {
-                    Text("name".localized)
-                        .font(.app(size: 15))
-                        .foregroundColor(themeManager.textPrimary)
-                    Spacer()
-                    Text(account.fullName.isEmpty ? "-" : account.fullName)
-                        .font(.app(size: 15))
-                        .foregroundColor(themeManager.textSecondary)
-                        .lineLimit(1)
-                }
-                .padding(.vertical, 10)
+    private func accountInfoCard(account: Account) -> some View {
+        VStack(spacing: 0) {
+            infoRow(title: "name".localized, value: account.fullName.isEmpty ? "-" : account.fullName)
 
-                Divider().overlay(themeManager.borderSecondary)
-                    .padding(.leading, 16)
+            cardDivider
 
-                HStack {
-                    Text("apple_id_email".localized)
-                        .font(.app(size: 15))
-                        .foregroundColor(themeManager.textPrimary)
-                    Spacer()
-                    Text(account.email)
-                        .font(.app(size: 15))
-                        .foregroundColor(themeManager.textSecondary)
-                        .lineLimit(1)
-                }
-                .padding(.vertical, 10)
-            }
-            .listRowBackground(Color.clear)
-        } header: {
-            Text("name_email_header".localized)
-                .foregroundStyle(themeManager.textSecondary)
+            infoRow(title: "apple_id_email".localized, value: account.email)
+
+            cardDivider
+
+            infoRow(
+                title: "dsid".localized,
+                value: account.dsPersonId.isEmpty ? account.directoryServicesIdentifier : account.dsPersonId,
+                monospaced: true
+            )
+
+            cardDivider
+
+            infoRow(
+                title: "country_region".localized,
+                value: "\(flag(country: account.countryCode)) \(countryName(account.countryCode))"
+            )
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 4)
+        .themedGlassCard(cornerRadius: AppCorner.r(18))
+        .padding(.horizontal, 16)
     }
 
-    private func accountIdentifierSection(account: Account) -> some View {
-        Section {
-            VStack(spacing: 0) {
-                HStack {
-                    Text("DSID")
-                        .font(.app(size: 15))
-                        .foregroundColor(themeManager.textPrimary)
-                    Spacer()
-                    Text(account.dsPersonId.isEmpty ? "-" : account.dsPersonId)
-                        .font(.system(size: 14, design: .monospaced))
-                        .foregroundColor(themeManager.textSecondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
-                .padding(.vertical, 10)
-            }
-            .listRowBackground(Color.clear)
-        } header: {
-            Text("account_identifier_header".localized)
-                .foregroundStyle(themeManager.textSecondary)
+    private func infoRow(title: String, value: String, monospaced: Bool = false) -> some View {
+        HStack(spacing: 12) {
+            Text(title)
+                .font(.app(size: 14))
+                .foregroundColor(themeManager.textSecondary)
+                .lineLimit(1)
+
+            Spacer(minLength: 8)
+
+            Text(value)
+                .font(monospaced ? .system(size: 13, design: .monospaced) : .app(size: 14))
+                .foregroundColor(themeManager.textPrimary)
+                .lineLimit(1)
+                .truncationMode(.middle)
         }
+        .padding(.vertical, 13)
     }
 
-    private func regionSection(account: Account) -> some View {
-        Section {
-            HStack {
-                Text("country_region".localized)
-                    .font(.app(size: 15))
-                    .foregroundColor(themeManager.textPrimary)
-                Spacer()
-                HStack(spacing: 6) {
-                    Text(flag(country: account.countryCode))
-                        .font(.app(size: 15))
-                    Text(countryName(account.countryCode))
-                        .font(.app(size: 15))
-                        .foregroundColor(themeManager.textSecondary)
-                }
-            }
-            .padding(.vertical, 10)
-            .listRowBackground(Color.clear)
-        } header: {
-            Text("region_header".localized)
-                .foregroundStyle(themeManager.textSecondary)
-        }
+    private var cardDivider: some View {
+        Divider()
+            .overlay(themeManager.borderSecondary)
     }
 
     private var switchAccountSection: some View {
@@ -245,7 +216,7 @@ struct AccountSheetView: View {
                                 .transition(.scale(scale: 0.4).combined(with: .opacity))
                         }
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 6)
                 }
                 .listRowBackground(Color.clear)
             }
@@ -272,6 +243,7 @@ struct AccountSheetView: View {
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary.opacity(0.6))
                 }
+                .padding(.vertical, 6)
             }
             .listRowBackground(Color.clear)
 
@@ -288,6 +260,7 @@ struct AccountSheetView: View {
                             .foregroundColor(.red)
                         Spacer()
                     }
+                    .padding(.vertical, 6)
                 }
                 .listRowBackground(Color.clear)
             }

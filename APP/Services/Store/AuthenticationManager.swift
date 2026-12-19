@@ -130,7 +130,7 @@ class AuthenticationManager: @unchecked Sendable {
         let appleId = response.accountInfo.appleId.isEmpty ? email : response.accountInfo.appleId
         let firstName = response.accountInfo.address.firstName
         let lastName = response.accountInfo.address.lastName
-        let name = [firstName, lastName].filter { !$0.isEmpty }.joined(separator: " ")
+        let name = [lastName, firstName].filter { !$0.isEmpty }.joined(separator: " ")
         let countryCode = detectCountryCode(from: response, email: email)
         let storeFront = detectStoreFront(from: response, countryCode: countryCode)
         let dsid = response.dsPersonId.isEmpty ? response.accountInfo.dsPersonId : response.dsPersonId
@@ -260,6 +260,24 @@ class AuthenticationManager: @unchecked Sendable {
                 HTTPCookieStorage.shared.setCookie(cookie)
             }
         }
+    }
+
+    /// 文件下载依赖 HTTPCookieStorage.shared 携带会话 cookie（API 请求则直接带 Cookie 头）。
+    /// 新登录的账号 `account.cookies` 常为空（buildAccount 固定 cookies: []），
+    /// 且 HTTPCookieStorage 可能被 TestFlight 登录清理或换号覆盖，
+    /// 这里按 dsid 回退到登录时持久化的 cookie（与 StoreRequest 的 Cookie 头同源），
+    /// 避免下载请求裸奔导致 HTTP 401。
+    func ensureDownloadCookies(for account: Account) {
+        if !account.cookies.isEmpty {
+            setCookies(account.cookies)
+            return
+        }
+        let dsid = account.dsPersonId
+        guard !dsid.isEmpty else { return }
+        let cached = AuthCookieCache.shared.get(dsid: dsid).first
+            ?? AuthCookieCache.persistedCookie(for: dsid)
+        guard let cached, !cached.isEmpty else { return }
+        setCookies([cached])
     }
 
     private func detectCountryCode(from response: StoreAuthResponse, email: String) -> String {

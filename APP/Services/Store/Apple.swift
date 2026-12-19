@@ -73,7 +73,7 @@ public struct Account: Codable, Identifiable, Sendable {
     }
 
     public var fullName: String {
-        let parts = [firstName, lastName].filter { !$0.isEmpty }
+        let parts = [lastName, firstName].filter { !$0.isEmpty }
         if !parts.isEmpty {
             return parts.joined(separator: " ")
         }

@@ -266,3 +266,15 @@ extension View {
         modifier(GlassTopBackgroundModifier())
     }
 }
+
+/// 彻底隐藏顶部滚动边缘效果（scrollEdgeEffectStyle(nil) 会回退到系统自动模式，
+/// 内容滚入顶部时仍会自动淡入压暗渐变，必须用 scrollEdgeEffectHidden）
+struct HideTopScrollEdgeEffect: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.scrollEdgeEffectHidden(true, for: .top)
+        } else {
+            content
+        }
+    }
+}

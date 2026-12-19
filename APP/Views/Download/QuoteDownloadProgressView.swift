@@ -11,10 +11,8 @@ struct QuoteDownloadProgressView: View {
     let samples: [DownloadRuntime.SpeedSample]
     var onOpenDetails: () -> Void = {}
     var onDiagnostics: (() -> Void)? = nil
-    var sweepOrigin: (() -> CGPoint?)? = nil
 
     @State private var iconPulse = false
-    @State private var celebrated = false
 
     private var color: Color {
         switch status {
@@ -138,26 +136,9 @@ struct QuoteDownloadProgressView: View {
         .animation(.easeInOut(duration: 0.16), value: status)
         .onChange(of: status) { old, new in
             guard old != new else { return }
-            // 状态图标弹跳
             guard !reduceMotion else { return }
             iconPulse = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { iconPulse = false }
-            // 下载完成：绿波横扫全屏 + 通知（动画与全局系统真正关联起来）
-            if new == .completed {
-                let origin = sweepOrigin?() ?? nil
-                SweepCenter.shared.sweep(
-                    from: origin.map { .point($0) } ?? .center,
-                    colors: GlassActionButton.greenWave,
-                    work: {},
-                    change: {}
-                )
-                ToastCenter.shared.show(
-                    "download_completed".localized,
-                    description: metrics.totalBytes > 0 ? TransferFormat.bytes(metrics.totalBytes) : nil,
-                    icon: "checkmark.circle.fill",
-                    tint: .green
-                )
-            }
         }
     }
 
@@ -195,7 +176,6 @@ struct QuoteDownloadProgressView: View {
         }
     }
 
-    /// 数字位鼓轮滚动、其余字符静止（"2.4 MB/s"、"42%"、"100%"）
     private func drums(for text: String, fontSize: CGFloat, color: Color, weight: Font.Weight) -> some View {
         Text(text)
             .font(.system(size: fontSize, weight: weight, design: .monospaced))
@@ -206,7 +186,6 @@ struct QuoteDownloadProgressView: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            // 详情/关于脱壳：共享一块玻璃体，点一下词滑入、再点执行
             Spacer(minLength: 4)
 
             if !footerTrailing.isEmpty {

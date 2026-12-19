@@ -361,7 +361,6 @@ struct SearchView: SwiftUI.View {
                     .scrollDismissesKeyboard(.immediately)
                     .scrollBounceBehavior(.basedOnSize)
                     .coordinateSpace(name: "scroll")
-                    .glassScrollEdge()
                     .refreshable {
                         if !searchKey.isEmpty {
                             await performSearch(announce: false)
@@ -376,6 +375,7 @@ struct SearchView: SwiftUI.View {
                         }
                         .glassTopBackground()
                     }
+                    .modifier(HideTopScrollEdgeEffect())
                 }
             }
             .modifier(FastScrollEnvironment(tracker: scrollTracker))

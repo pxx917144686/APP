@@ -1149,6 +1149,26 @@
 "dc_err_tf_no_sinf" = "該 TestFlight 包缺少 SC_Info/sinf 票據，無法脫殼。請在 TestFlight 頁登入後用同一 Apple ID 重新下載";
 "dc_reason_enomem" = "核心拒絕建立解密映射（ENOMEM）：fairplayd 讀不到該位置的 FairPlay 票據，或票據與目前裝置不符。請確認本 App 簽名包含有效的 App Group，且 IPA 是由本機已登入的 Apple ID 從 App Store 下載";
 "dc_err_no_entitlement" = "目前簽名的 App 沒有 dynamic-codesigning 權限，系統核心不會執行 FairPlay 解密。 請用帶該權限的開發者憑證重新簽名本應用（免費憑證、部分簽名工具簽出來的包不具備此權限）。";
+"dc_search" = "搜尋";
+"dc_search_ph" = "搜尋檔案…";
+"dc_sort_title" = "排序";
+"dc_sort_time" = "按時間";
+"dc_sort_name" = "按名稱";
+"dc_sort_size" = "按大小";
+"dc_clean_partial" = "清理 PARTIAL 殘留";
+"dc_clean_done" = "已清理 PARTIAL 殘留";
+"dc_clean_partial_desc" = "%lld 個半成品檔案";
+"dc_rename" = "重新命名";
+"dc_rename_new" = "新名稱";
+"dc_rename_confirm" = "確認重新命名";
+"dc_rename_empty" = "名稱不能為空";
+"dc_rename_exists" = "已存在同名檔案";
+"dc_go_decrypt" = "前往解密工具";
+"dc_remind_install" = "提醒安裝";
+"dc_remind_set" = "設定提醒";
+"dc_remind_permission" = "通知權限未開啟，請在設定中允許";
+"dc_remind_body" = "該安裝 %@ 了";
+"dc_remind_set_done" = "已設定安裝提醒";
 
 "sign_extension_ids" = "擴展 Bundle ID";
 

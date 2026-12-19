@@ -818,6 +818,8 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
             sessionState(downloadId).progressHandler = progressHandler
             sessionState(downloadId).startedAt = Date()
             sessionState(downloadId).isSegmented = true
+            sessionState(downloadId).maxConnections = maxConnections
+            sessionState(downloadId).authFallbackTried = false
             _ = progressPipeline(for: downloadId)
             return true
         }
@@ -909,7 +911,61 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
             )
         case .failure(let error):
             DiagnosticsLog.log("download failed \(downloadId): \(error.localizedDescription)")
+            if shouldRetryWithCookieDownloader(downloadId: downloadId, error: error) {
+                retryWithCookieDownloader(downloadId: downloadId)
+                return
+            }
             safeComplete(downloadId: downloadId, result: .failure(error))
+        }
+    }
+
+    /// mister 引擎（reqwest，cookie jar 为空）不带 Apple 会话 cookie；
+    /// 下载 URL 需要会话校验时（如部分历史版本地址）会返回 HTTP 401/403。
+    /// 此时改走 SegmentedIPADownloader（URLSession 自动附加 HTTPCookieStorage）重试一次。
+    private func shouldRetryWithCookieDownloader(downloadId: String, error: DownloadError) -> Bool {
+        locked {
+            guard let session = sessions[downloadId], session.sessionType == "mister",
+                  !session.authFallbackTried else { return false }
+            guard error.isHTTPAuthFailure else { return false }
+            session.authFallbackTried = true
+            return true
+        }
+    }
+
+    private func retryWithCookieDownloader(downloadId: String) {
+        let payload: (url: URL, tempFileURL: URL, connections: Int)? = locked {
+            guard let session = sessions[downloadId],
+                  let storeItem = session.storeItem,
+                  !storeItem.url.isEmpty, let url = URL(string: storeItem.url),
+                  let tempFileURL = session.foreground?.tempFileURL else { return nil }
+            session.isSegmented = true
+            session.sessionType = "mister_cookie_retry"
+            return (url, tempFileURL, session.maxConnections)
+        }
+        guard let payload else {
+            safeComplete(downloadId: downloadId, result: .failure(.unknownError("dl_err_unknown_detail".localized("cookie retry missing context"))))
+            return
+        }
+        NSLog("[DownloadManager] \(downloadId) mister auth failure, retrying with cookie-capable segmented downloader")
+        DiagnosticsLog.log("download \(downloadId) fallback to cookie-capable segmented downloader")
+        Task {
+            await SegmentedIPADownloader.shared.start(
+                downloadId: downloadId,
+                url: payload.url,
+                tempFileURL: payload.tempFileURL,
+                maxConnections: payload.connections,
+                onProgress: { [weak self] bytesDownloaded, totalBytes, activeConnections in
+                    self?.handleSegmentedProgress(
+                        downloadId: downloadId,
+                        bytesDownloaded: bytesDownloaded,
+                        totalBytes: totalBytes,
+                        activeConnections: activeConnections
+                    )
+                },
+                onFinish: { [weak self] result in
+                    self?.handleSegmentedCompletion(downloadId: downloadId, result: result)
+                }
+            )
         }
     }
 
@@ -2127,6 +2183,28 @@ enum DownloadError: LocalizedError {
             return "dl_err_network".localized(error.localizedDescription)
         case .unknownError(let message):
             return "dl_err_unknown_detail".localized(message)
+        }
+    }
+}
+
+extension DownloadError {
+    /// 底层返回 HTTP 401/403 时视为下载会话鉴权失败：
+    /// - URLSession 路径：NSError(domain: "DownloadManager", code: 401/403)
+    /// - mister 引擎路径：错误文案形如 "HTTP error 401"
+    var isHTTPAuthFailure: Bool {
+        switch self {
+        case .networkError(let inner):
+            let ns = inner as NSError
+            if ns.domain == "DownloadManager", ns.code == 401 || ns.code == 403 {
+                return true
+            }
+            if ns.domain == "MisterDownloader" {
+                let text = ns.localizedDescription
+                return text.contains("HTTP") && (text.contains("401") || text.contains("403"))
+            }
+            return false
+        default:
+            return false
         }
     }
 }

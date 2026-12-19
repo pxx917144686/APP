@@ -228,8 +228,8 @@ struct AddAccountView: View {
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("cancel".localized) {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("back".localized) {
                         focusTag = nil
                         dismiss()
                     }

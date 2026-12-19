@@ -78,6 +78,9 @@ struct TabbarView: View {
     @ObservedObject private var router = TabRouter.shared
     @Environment(ThemeManager.self) var themeManager
     @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
+    /// 启动空闲时离屏预热设置页：把首次切换要付的静态/单例/首帧构建开销提前到空闲期，
+    /// 消除第一次点设置 tab 时底部栏切换动画的掉帧。
+    @State private var prewarmingSettingsTab = false
 
     private static let floatingTabMinWidth: CGFloat = 44
 
@@ -95,6 +98,15 @@ struct TabbarView: View {
         .navigationViewStyle(.stack)
         .tint(themeManager.accentColor)
         .background(themeManager.backgroundColor)
+        .background {
+            if prewarmingSettingsTab {
+                TabEnum.view(for: .settings, themeManager: themeManager, tabBarStyleManager: tabBarStyleManager)
+                    .frame(width: 1, height: 1)
+                    .opacity(0)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
         .onAppear {
             UserDefaults.standard.removeObject(forKey: "initialTab")
             AnalyticsManager.shared.trackScreen(selectedTab.rawValue)
@@ -103,6 +115,7 @@ struct TabbarView: View {
                 router.requested = nil
                 selectedTab = requested
             }
+            scheduleSettingsTabPrewarm()
         }
         .onChange(of: selectedTab) { _, newValue in
             AnalyticsManager.shared.trackScreen(newValue.rawValue)
@@ -135,6 +148,19 @@ struct TabbarView: View {
         }
         .onChange(of: themeManager.liquidGlassEnabled) {
             updateTabBarAppearance()
+        }
+    }
+
+    private func scheduleSettingsTabPrewarm() {
+        guard !prewarmingSettingsTab else { return }
+        // 首帧稳定后再预热，挂载约 2 秒（覆盖惰性构建）后移除释放内存
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            // 用户已切到设置页时无需预热：实例已构建且 TabView 会保活
+            guard selectedTab != .settings else { return }
+            prewarmingSettingsTab = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                prewarmingSettingsTab = false
+            }
         }
     }
 

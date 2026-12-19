@@ -28,12 +28,6 @@ order:
 order-verify:
 	@nm -n build/Build/Products/Release-iphoneos/APP.app/APP | grep -E "3APP3AppV|12ThemeManager|12SettingsView" | head -12
 
-orderfile-collect:
-	@tools/orderfile/collect.sh build
-
-orderfile-gen:
-	@tools/orderfile/collect.sh gen
-
 macho-verify:
 	@tools/macho-harness/run.sh
 
@@ -41,5 +35,5 @@ clean:
 	xcodebuild -quiet -project APP.xcodeproj -scheme APP -configuration Release -sdk iphoneos -destination "generic/platform=iOS" -derivedDataPath build $(RESOLVE_FLAGS) CODE_SIGNING_ALLOWED=NO clean
 	rm -f APP.ipa
 
-.PHONY: all ipa l10n l10n-widget order order-verify orderfile-collect orderfile-gen macho-verify clean
+.PHONY: all ipa l10n l10n-widget order order-verify macho-verify clean
 

@@ -35,9 +35,11 @@ struct SettingsView: View {
     @State private var showAccountSheet = false
     @State private var showUpdateSheet = false
     @State private var showSystemFontPicker = false
-    @State private var showPresetSheet = false
     @State private var cachedIcons: [AltIcon] = []
     @State private var scrollTracker = ScrollVelocityTracker()
+    /// 预设卡堆默认收起：240 张卡的构建成本较重，
+    /// 展开后才惰性构建，滚动路径上不付出这笔开销
+    @State private var presetDeckExpanded = false
     @Namespace private var soundModeNS
 
     private var allIcons: [AltIcon] {
@@ -77,9 +79,8 @@ struct SettingsView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollBounceBehavior(.basedOnSize)
-                .modifier(ScrollOffsetObserver(tracker: scrollTracker))
+                .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "settingsScroll"))
                 .coordinateSpace(name: "settingsScroll")
-                    .glassScrollEdge()
                 .safeAreaInset(edge: .top, spacing: 0) {
                     GlassNavigationHeader(title: "")
                         .glassTopBackground()
@@ -131,10 +132,6 @@ struct SettingsView: View {
                 Button("ok".localized, role: .cancel) { }
             } message: {
                 Text(iconErrorMessage)
-            }
-            .sheet(isPresented: $showPresetSheet) {
-                ThemePresetSheet()
-                    .environment(themeManager)
             }
 
         }
@@ -776,90 +773,314 @@ extension SettingsView {
         }
     }
 
-    private var themePresetRow: some View {
-        Button {
-            showPresetSheet = true
-        } label: {
-            HStack(spacing: 12) {
-                presetHeroSwatch
-                    .frame(width: 44, height: 32)
-                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.22), lineWidth: 0.8)
-                    )
+    private var presetDeckCard: some View {
+        card {
+            if presetDeckExpanded {
+                VStack(spacing: 0) {
+                    HStack {
+                        Spacer()
+                        Button {
+                            SoundEffects.play(.tick)
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) {
+                                presetDeckExpanded = false
+                            }
+                        } label: {
+                            Image(systemName: "chevron.up")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(themeManager.textSecondary)
+                                .frame(width: 28, height: 28)
+                                .background(Circle().fill(themeManager.textPrimary.opacity(0.08)))
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(SettingsRowPressStyle(cornerRadius: 14, sound: .tick))
+                        .padding(.trailing, 12)
+                    }
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("color_preset".localized)
-                        .font(.app(size: 16))
-                        .foregroundStyle(themeManager.textPrimary)
-
-                    Text(presetSummaryText)
-                        .font(.app(size: 11))
-                        .foregroundStyle(themeManager.textSecondary)
-                        .lineLimit(1)
+                    presetDeck
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 10)
                 }
+                .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            } else {
+                Button {
+                    SoundEffects.play(.rise)
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) {
+                        presetDeckExpanded = true
+                    }
+                } label: {
+                    HStack(spacing: 12) {
+                        SettingsIconBadge(systemName: "square.stack.3d.up.fill", tint: themeManager.accentForeground)
 
-                Spacer(minLength: 6)
+                        activePresetSwatches
 
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.tertiary)
+                        Spacer(minLength: 8)
+
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(themeManager.textSecondary)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(SettingsRowPressStyle(sound: .tick))
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(SettingsRowPressStyle(sound: .tap))
     }
 
-    private var presetSummaryText: String {
-        guard let preset = themeManager.activePreset else {
-            return "theme_preset_hint".localized
+    /// 收起态展示当前预设的配色小样（背景/卡面/填充/强调色）
+    private var activePresetSwatches: some View {
+        let palette = themeManager.activePreset?.palette(isDark: themeManager.isDarkMode)
+        let colors = [
+            Color(hex: palette?.background ?? "#E4EEF5"),
+            Color(hex: palette?.surface ?? "#FFFFFF"),
+            Color(hex: palette?.fill ?? "#C9D6E3"),
+            Color(hex: palette?.accent ?? "#007AFF")
+        ]
+        return HStack(spacing: -6) {
+            ForEach(colors.indices, id: \.self) { index in
+                Circle()
+                    .fill(colors[index])
+                    .frame(width: 20, height: 20)
+                    .overlay(Circle().strokeBorder(themeManager.hairline(0.22), lineWidth: 0.6))
+            }
         }
-        return preset.displayName
     }
 
-    @ViewBuilder
-    private var presetHeroSwatch: some View {
-        presetHeroSwatch(themeManager.activePreset ?? ColorPreset.all[0])
+    private var deckPresets: [ColorPreset] {
+        let presets = ColorPreset.all
+        guard let index = presets.firstIndex(where: { $0.id == themeManager.activePresetID }) else {
+            return presets
+        }
+        return Array(presets[index...] + presets[..<index])
     }
 
-    @ViewBuilder
-    private func presetHeroSwatch(_ preset: ColorPreset) -> some View {
-        let palette = preset.palette(isDark: themeManager.isDarkMode)
+    private var presetDeck: some View {
+        CardSwap(items: deckPresets, cardSize: CGSize(width: 190, height: 240), stepX: 30, stepY: 22) { preset, _ in
+            deckCard(preset)
+        } onSwap: { preset in
+            SoundEffects.play(.tap)
+            applyPresetFromDeck(preset)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func applyPresetFromDeck(_ preset: ColorPreset) {
+        themeManager.applyPreset(preset)
+        AIGlowCenter.shared.trigger(tint: themeManager.accentColor)
+    }
+
+    private func deckCard(_ preset: ColorPreset) -> some View {
         let backdrop = preset.backdrop(isDark: themeManager.isDarkMode)!
-        ZStack {
+        let palette = preset.palette(isDark: themeManager.isDarkMode)
+        let selected = themeManager.activePresetID == preset.id
+        let lightText = backdropLuminance(backdrop.mid) <= 0.6
+        let textColor = lightText ? Color.white : Color(hex: "#1F2126")
+        return ZStack(alignment: .topLeading) {
             LinearGradient(
                 colors: [Color(hex: backdrop.top), Color(hex: backdrop.mid), Color(hex: backdrop.bottom)],
                 startPoint: .top,
                 endPoint: .bottom
             )
 
-            if let blob = backdrop.blobs.first {
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [Color(hex: blob.color).opacity(blob.opacity), Color(hex: blob.color).opacity(0)],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: 30
+            GeometryReader { proxy in
+                ForEach(Array(backdrop.blobs.prefix(2).enumerated()), id: \.offset) { _, blob in
+                    let diameter = proxy.size.width * blob.width * 2
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [Color(hex: blob.color).opacity(blob.opacity), Color(hex: blob.color).opacity(0)],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: diameter / 2
+                            )
                         )
-                    )
-                    .frame(width: 60, height: 60)
-                    .offset(x: 9, y: -10)
+                        .frame(width: diameter, height: diameter)
+                        .position(x: proxy.size.width * blob.x, y: proxy.size.height * blob.y)
+                }
             }
 
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(Color(hex: palette.surface).opacity(0.62))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.62), lineWidth: 0.7)
-                )
-                .padding(.horizontal, 9)
-                .padding(.vertical, 8)
+            deckMiniPreview(palette: palette, dark: themeManager.isDarkMode, textColor: textColor)
+                .padding(12)
+
+            if selected {
+                HStack {
+                    Spacer()
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(textColor)
+                        .padding(10)
+                }
+            }
         }
-        .allowsHitTesting(false)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(Color(hex: backdrop.border).opacity(0.7), lineWidth: 1)
+        )
+    }
+
+    private func deckMiniPreview(palette: ColorPreset.Palette, dark: Bool, textColor: Color) -> some View {
+        let background = Color(hex: palette.background)
+        let surface = Color(hex: palette.surface)
+        let fill = Color(hex: palette.fill)
+        let accent = Color(hex: palette.accent)
+        let secondary = textColor.opacity(0.55)
+        let tertiary = textColor.opacity(0.35)
+
+        return VStack(alignment: .leading, spacing: 4) {
+            skeletonBar(width: 30, height: 3, color: tertiary)
+                .padding(.leading, 2)
+
+            miniCard(surface: surface, dark: dark) {
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [accent, fill],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 15, height: 15)
+                        .overlay(Circle().strokeBorder(Color.white.opacity(0.5), lineWidth: 0.5))
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        skeletonBar(width: 36, height: 4, color: textColor.opacity(0.7))
+                        skeletonBar(width: 24, height: 3, color: secondary)
+                    }
+
+                    Spacer(minLength: 0)
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 5, weight: .bold))
+                        .foregroundStyle(tertiary)
+                }
+            }
+
+            skeletonBar(width: 34, height: 3, color: tertiary)
+                .padding(.leading, 2)
+
+            miniCard(surface: surface, dark: dark) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 4) {
+                        Circle().fill(accent.opacity(0.85)).frame(width: 7, height: 7)
+                        skeletonBar(width: 30, height: 3.5, color: textColor.opacity(0.75))
+                        Spacer(minLength: 0)
+                        HStack(spacing: -2) {
+                            ForEach(0..<4, id: \.self) { index in
+                                Circle()
+                                    .fill(swatchColor(index, background: background, surface: surface, fill: fill, accent: accent))
+                                    .frame(width: 6, height: 6)
+                                    .overlay(Circle().strokeBorder(Color.white.opacity(0.5), lineWidth: 0.4))
+                            }
+                        }
+                    }
+
+                    HStack(spacing: 2) {
+                        miniSegment(selected: false, accent: accent, textColor: textColor, dark: dark)
+                        miniSegment(selected: true, accent: accent, textColor: textColor, dark: dark)
+                    }
+                }
+            }
+
+            miniCard(surface: surface, dark: dark) {
+                VStack(spacing: 4) {
+                    miniColorRow(swatch: accent, textColor: textColor)
+                    miniColorRow(swatch: background, textColor: textColor)
+                }
+            }
+
+            miniCard(surface: surface, dark: dark) {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 5, weight: .semibold))
+                            .foregroundStyle(accent)
+                        skeletonBar(width: 44, height: 3.5, color: textColor.opacity(0.75))
+                        Spacer(minLength: 0)
+                        skeletonBar(width: 14, height: 3, color: secondary)
+                    }
+
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.black.opacity(dark ? 0.22 : 0.08))
+                            .frame(height: 3)
+                        Capsule()
+                            .fill(accent.opacity(0.85))
+                            .frame(width: 44, height: 3)
+                        Circle()
+                            .fill(Color.white.opacity(0.95))
+                            .frame(width: 7, height: 7)
+                            .offset(x: 40)
+                    }
+                }
+            }
+        }
+    }
+
+    private func skeletonBar(width: CGFloat, height: CGFloat, color: Color) -> some View {
+        Capsule()
+            .fill(color)
+            .frame(width: width, height: height)
+    }
+
+    private func miniCard<Content: View>(surface: Color, dark: Bool, @ViewBuilder content: () -> Content) -> some View {
+        content()
+            .padding(6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(surface.opacity(dark ? 0.42 : 0.74))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .strokeBorder(Color.white.opacity(dark ? 0.15 : 0.5), lineWidth: 0.6)
+            )
+    }
+
+    private func miniSegment(selected: Bool, accent: Color, textColor: Color, dark: Bool) -> some View {
+        Capsule()
+            .fill(selected ? Color.white.opacity(0.85) : textColor.opacity(0.5))
+            .frame(width: 26, height: 3)
+            .frame(maxWidth: .infinity)
+            .frame(height: 13)
+            .background(
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(selected ? accent.opacity(0.9) : Color.black.opacity(dark ? 0.2 : 0.06))
+            )
+    }
+
+    private func miniColorRow(swatch: Color, textColor: Color) -> some View {
+        HStack(spacing: 4) {
+            skeletonBar(width: 40, height: 3, color: textColor.opacity(0.65))
+            Spacer(minLength: 0)
+            Capsule()
+                .fill(textColor.opacity(0.16))
+                .frame(width: 16, height: 6)
+            Circle()
+                .fill(swatch)
+                .frame(width: 8, height: 8)
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.6), lineWidth: 0.5))
+        }
+    }
+
+    private func swatchColor(_ index: Int, background: Color, surface: Color, fill: Color, accent: Color) -> Color {
+        switch index {
+        case 0: return background
+        case 1: return surface
+        case 2: return fill
+        default: return accent
+        }
+    }
+
+    private func backdropLuminance(_ hex: String) -> Double {
+        let value = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        guard value.count == 6, let number = UInt64(value, radix: 16) else { return 0 }
+        let red = Double((number >> 16) & 0xFF) / 255
+        let green = Double((number >> 8) & 0xFF) / 255
+        let blue = Double(number & 0xFF) / 255
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
     }
 
     private var glassModeSection: some View {
@@ -1180,10 +1401,6 @@ extension SettingsView {
             .padding(.horizontal, 16)
             .padding(.top, 14)
             .padding(.bottom, 10)
-
-            rowDivider(inset: 16)
-
-            themePresetRow
 
             rowDivider(inset: 16)
 
@@ -1770,6 +1987,7 @@ extension SettingsView {
             settingsSection("appearance") {
                 VStack(spacing: 10) {
                     appearanceThemeCard
+                    presetDeckCard
                     colorSlotCard
                     appearanceEffectsCard
                 }
@@ -1923,16 +2141,6 @@ extension View {
     }
 }
 
-struct HideTopScrollEdgeEffect: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.scrollEdgeEffectStyle(nil, for: .top)
-        } else {
-            content
-        }
-    }
-}
-
 struct FluentCardOutlineModifier: ViewModifier {    @Environment(\.colorScheme) private var colorScheme
 
     let cornerRadius: CGFloat
@@ -1963,134 +2171,6 @@ extension View {
                 .frame(width: width)
             }
         }
-    }
-}
-
-struct ThemePresetSheet: View {
-    @Environment(ThemeManager.self) var themeManager
-    @Environment(\.dismiss) private var dismiss
-
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    ForEach(ColorPreset.Group.allCases, id: \.self) { group in
-                        let presets = ColorPreset.all.filter { $0.group == group }
-                        if !presets.isEmpty {
-                            VStack(alignment: .leading, spacing: 10) {
-                                let title = groupTitle(group)
-                                if !title.isEmpty {
-                                    Text(title)
-                                        .font(.app(size: 14, weight: .semibold))
-                                        .foregroundStyle(themeManager.textSecondary)
-                                }
-
-                                LazyVGrid(columns: columns, spacing: 12) {
-                                    ForEach(presets) { preset in
-                                        presetCard(preset)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                .padding(16)
-            }
-            .background {
-                LiquidGlassBackdrop()
-                    .ignoresSafeArea()
-            }
-            .navigationTitle("color_preset".localized)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("done".localized) { dismiss() }
-                        .foregroundStyle(themeManager.accentColor)
-                }
-            }
-        }
-    }
-
-    private func groupTitle(_ group: ColorPreset.Group) -> String {
-        switch group {
-        case .glass: return ""
-        case .classic: return "theme_group_classic".localized
-        case .colorful: return "theme_group_colorful".localized
-        }
-    }
-
-    private func presetCard(_ preset: ColorPreset) -> some View {
-        let selected = themeManager.activePresetID == preset.id
-        let palette = preset.palette(isDark: themeManager.isDarkMode)
-
-        return Button {
-            SoundEffects.play(.tap)
-            InteractionTiming.perform {
-                withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
-                    themeManager.applyPreset(preset)
-                }
-            }
-        } label: {
-            presetSwatch(preset, palette: palette)
-                .padding(10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(themeManager.surfacePrimary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(selected ? themeManager.accentColor : Color.clear, lineWidth: 2)
-            )
-        }
-        .buttonStyle(PressScaleButtonStyle(scale: 0.96))
-    }
-
-    @ViewBuilder
-    private func presetSwatch(_ preset: ColorPreset, palette: ColorPreset.Palette) -> some View {
-        let backdrop = preset.backdrop(isDark: themeManager.isDarkMode)!
-        ZStack {
-            LinearGradient(
-                colors: [Color(hex: backdrop.top), Color(hex: backdrop.mid), Color(hex: backdrop.bottom)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-
-            GeometryReader { proxy in
-                ForEach(Array(backdrop.blobs.prefix(2).enumerated()), id: \.offset) { _, blob in
-                    let diameter = proxy.size.width * blob.width * 2
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [Color(hex: blob.color).opacity(blob.opacity), Color(hex: blob.color).opacity(0)],
-                                center: .center,
-                                startRadius: 0,
-                                endRadius: diameter / 2
-                            )
-                        )
-                        .frame(width: diameter, height: diameter)
-                        .position(x: proxy.size.width * blob.x, y: proxy.size.height * blob.y)
-                }
-            }
-
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(Color(hex: palette.surface).opacity(themeManager.isDarkMode ? 0.22 : 0.55))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .strokeBorder(Color.white.opacity(themeManager.isDarkMode ? 0.30 : 0.70), lineWidth: 0.8)
-                )
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-        }
-        .frame(height: 44)
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .strokeBorder(Color(hex: backdrop.border).opacity(0.65), lineWidth: 0.6)
-        )
-        .allowsHitTesting(false)
     }
 }
 
