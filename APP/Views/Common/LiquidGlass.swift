@@ -219,7 +219,7 @@ struct LiquidGlassSlideToConfirm: View {
     enum SlideSize { case md, xl }
     let title: String
     let action: () -> Void
-    var tint: Color = .green
+    var tint: Color = ThemeManager.shared.statusSuccess
     var size: SlideSize = .md
     var fill: Bool = true
     var mirrorTint: Color? = nil
@@ -389,7 +389,7 @@ struct StaggeredLabel: View {
 }
 struct LiquidGlassToggle: View {
     @Binding var isOn: Bool
-    var tint: Color = .green
+    var tint: Color = ThemeManager.shared.statusSuccess
     @Environment(ThemeManager.self) private var themeManager
     @State private var swelling = false
     private let trackW: CGFloat = 51

@@ -97,7 +97,7 @@ struct SigningTargetSelectionSheet: View {
                         .listRowBackground(Color.clear)
                     Text("sign_target_profile_note".localized)
                         .font(.app(size: 9))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(ThemeManager.shared.statusWarning)
                         .fixedSize(horizontal: false, vertical: true)
                         .listRowBackground(Color.clear)
                     Text("sign_target_appgroup_note".localized)
@@ -206,19 +206,19 @@ struct SigningTargetSelectionSheet: View {
             switch coverage(for: target) {
             case .matched:
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(ThemeManager.shared.statusSuccess)
                 Text("sign_target_coverage_matched".localized)
-                    .foregroundStyle(.green)
+                    .foregroundStyle(ThemeManager.shared.statusSuccess)
             case .wildcard:
                 Image(systemName: "asterisk.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(ThemeManager.shared.statusSuccess)
                 Text("sign_target_coverage_wildcard".localized)
-                    .foregroundStyle(.green)
+                    .foregroundStyle(ThemeManager.shared.statusSuccess)
             case .missing:
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
+                    .foregroundStyle(ThemeManager.shared.statusDanger)
                 Text("sign_target_coverage_missing".localized)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(ThemeManager.shared.statusDanger)
             }
         }
         .font(.app(size: 7.5, weight: .semibold))

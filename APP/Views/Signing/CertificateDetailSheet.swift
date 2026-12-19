@@ -102,7 +102,7 @@ struct CertificateDetailSheet: View {
 
     private var statusColor: Color {
         guard let notAfter else { return .gray }
-        return notAfter < Date() ? .red : .green
+        return notAfter < Date() ? ThemeManager.shared.statusDanger : ThemeManager.shared.statusSuccess
     }
 
     private var daysRemaining: Int? {
@@ -163,8 +163,8 @@ struct CertificateDetailSheet: View {
             return !candidate.isEmpty && candidate == target
         }
         return matched
-            ? ("sign_cert_detail_match_yes".localized, .green)
-            : ("sign_cert_detail_match_no".localized, .red)
+            ? ("sign_cert_detail_match_yes".localized, ThemeManager.shared.statusSuccess)
+            : ("sign_cert_detail_match_no".localized, ThemeManager.shared.statusDanger)
     }
 
     private func normalizedFingerprint(_ value: String) -> String {
@@ -244,7 +244,7 @@ struct CertificateDetailSheet: View {
                         tag(teamID == "—" ? "TEAM —" : "TEAM \(teamID)", color: themeManager.accentColor)
                         tag(certificateStatus, color: statusColor)
                         if let notAfter {
-                            tag(dateText(notAfter), color: notAfter < Date() ? .red : .green)
+                            tag(dateText(notAfter), color: notAfter < Date() ? ThemeManager.shared.statusDanger : ThemeManager.shared.statusSuccess)
                         }
                     }
                 }
@@ -273,7 +273,7 @@ struct CertificateDetailSheet: View {
 
             detailRow("sign_cert_detail_status".localized, certificateStatus, mono: false, color: statusColor)
             divider
-            detailRow("sign_cert_detail_validity".localized, validityText, mono: true, color: (daysRemaining ?? 0) < 0 ? .red : .secondary)
+            detailRow("sign_cert_detail_validity".localized, validityText, mono: true, color: (daysRemaining ?? 0) < 0 ? ThemeManager.shared.statusDanger : .secondary)
             divider
             detailRow("sign_cert_detail_purpose".localized, purposeText, mono: false)
             divider
@@ -290,7 +290,7 @@ struct CertificateDetailSheet: View {
             if usesProfileCertificate {
                 infoLine("sign_cert_detail_from_profile".localized, color: .secondary)
             } else if certificate.fingerprint == nil {
-                infoLine("sign_cert_detail_unavailable".localized, color: .orange)
+                infoLine("sign_cert_detail_unavailable".localized, color: ThemeManager.shared.statusWarning)
             }
 
             fieldRow("sign_cert_detail_common_name".localized, commonName, caption: "sign_cert_detail_caption_cn".localized, mono: false)
@@ -598,10 +598,10 @@ struct CertificateDetailSheet: View {
                 if item.info.isCritical {
                     Text("sign_entitlements_critical".localized)
                         .font(.app(size: 6.5, weight: .bold))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(ThemeManager.shared.statusWarning)
                         .padding(.horizontal, 4)
                         .padding(.vertical, 1)
-                        .background(Capsule().fill(Color.orange.opacity(0.12)))
+                        .background(Capsule().fill(ThemeManager.shared.statusWarning.opacity(0.12)))
                 }
                 Spacer(minLength: 4)
                 Button {
@@ -678,7 +678,7 @@ struct CertificateDetailSheet: View {
                 .foregroundStyle(themeManager.textSecondary)
             Text(value)
                 .font(.app(size: mono ? 10 : 11, weight: .medium, design: mono ? .monospaced : .default))
-                .foregroundStyle(highlight ? .red : .primary)
+                .foregroundStyle(highlight ? ThemeManager.shared.statusDanger : .primary)
                 .lineLimit(multiline ? nil : 2)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)

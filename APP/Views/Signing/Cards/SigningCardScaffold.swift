@@ -177,7 +177,7 @@ struct SigningMetaText: SwiftUI.View {
                 .foregroundStyle(themeManager.textSecondary)
             Text(value)
                 .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                .foregroundStyle(warning ? .red : themeManager.textPrimary.opacity(0.82))
+                .foregroundStyle(warning ? ThemeManager.shared.statusDanger : themeManager.textPrimary.opacity(0.82))
                 .lineLimit(1)
         }
         .padding(.horizontal, 6)

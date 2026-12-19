@@ -324,11 +324,11 @@ struct SigningConfigCard: SwiftUI.View {
                 HStack(alignment: .top, spacing: 5) {
                     Image(systemName: issue.isError ? "xmark.octagon.fill" : "exclamationmark.triangle.fill")
                         .font(.system(size: 9))
-                        .foregroundStyle(issue.isError ? .red : .orange)
+                        .foregroundStyle(issue.isError ? ThemeManager.shared.statusDanger : ThemeManager.shared.statusWarning)
                         .padding(.top, 1)
                     Text(issue.text)
                         .font(.app(size: 10))
-                        .foregroundStyle(issue.isError ? .red : .orange)
+                        .foregroundStyle(issue.isError ? ThemeManager.shared.statusDanger : ThemeManager.shared.statusWarning)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
@@ -337,7 +337,7 @@ struct SigningConfigCard: SwiftUI.View {
         .padding(9)
         .background(
             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(Color.red.opacity(0.05))
+                .fill(ThemeManager.shared.statusDanger.opacity(0.05))
         )
     }
 

@@ -74,10 +74,10 @@ struct SigningIPACard: SwiftUI.View {
                         if ipa.isEncrypted {
                             Label("sign_ipa_encrypted_tag".localized, systemImage: "lock.fill")
                                 .font(.app(size: 8, weight: .bold))
-                                .foregroundStyle(.red)
+                                .foregroundStyle(ThemeManager.shared.statusDanger)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 3)
-                                .background(Capsule().fill(Color.red.opacity(0.10)))
+                                .background(Capsule().fill(ThemeManager.shared.statusDanger.opacity(0.10)))
                         }
                     }
                 }
@@ -181,7 +181,7 @@ struct SigningIPACard: SwiftUI.View {
             SigningMetricTile(
                 title: "detail_encrypted".localized,
                 value: encrypted ? "YES" : "NO",
-                tint: encrypted ? .red : .green
+                tint: encrypted ? ThemeManager.shared.statusDanger : ThemeManager.shared.statusSuccess
             )
             SigningMetricTile(
                 title: "sign_entitlements_title".localized,

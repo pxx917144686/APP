@@ -23,24 +23,24 @@ struct SigningDeviceUDIDSheet: View {
 
     private var status: (text: String, color: Color, icon: String) {
         if !trimmedUDID.isEmpty, !SigningDeviceUDID.isValid(trimmedUDID) {
-            return ("sign_device_invalid".localized, .red, "exclamationmark.triangle.fill")
+            return ("sign_device_invalid".localized, ThemeManager.shared.statusDanger, "exclamationmark.triangle.fill")
         }
         guard profile != nil else {
             return ("sign_device_no_profile".localized, .secondary, "doc")
         }
         if allDevices {
-            return ("sign_device_all_devices".localized, .green, "checkmark.circle.fill")
+            return ("sign_device_all_devices".localized, ThemeManager.shared.statusSuccess, "checkmark.circle.fill")
         }
         if profileDevices.isEmpty {
-            return ("sign_device_no_list".localized, .orange, "exclamationmark.triangle.fill")
+            return ("sign_device_no_list".localized, ThemeManager.shared.statusWarning, "exclamationmark.triangle.fill")
         }
         if trimmedUDID.isEmpty {
-            return ("sign_device_not_set".localized, .orange, "questionmark.circle.fill")
+            return ("sign_device_not_set".localized, ThemeManager.shared.statusWarning, "questionmark.circle.fill")
         }
         if profileDevices.contains(where: { $0.caseInsensitiveCompare(trimmedUDID) == .orderedSame }) {
-            return ("sign_device_in_profile".localized, .green, "checkmark.circle.fill")
+            return ("sign_device_in_profile".localized, ThemeManager.shared.statusSuccess, "checkmark.circle.fill")
         }
-        return ("sign_device_not_in_profile".localized, .red, "xmark.circle.fill")
+        return ("sign_device_not_in_profile".localized, ThemeManager.shared.statusDanger, "xmark.circle.fill")
     }
 
     var body: some SwiftUI.View {

@@ -55,8 +55,8 @@ struct IslandGenieConfig {
     var gulpWidth: CGFloat = 0.08
     var gulpHeight: CGFloat = 0.1
     var sinkScaleLimit: CGFloat = 0.08
-    var glowReach: CGFloat = 10
-    var auraGlow: CGFloat = 0.55
+    var glowReach: CGFloat = 32
+    var auraGlow: CGFloat = 0.85
 
     static let standard = IslandGenieConfig()
 }

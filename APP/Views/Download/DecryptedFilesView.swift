@@ -243,7 +243,7 @@ struct DecryptedFilesView: View {
                 "dc_clean_done".localized,
                 description: "dc_clean_partial_desc".localized(partials.count),
                 icon: "trash",
-                tint: .orange
+                tint: ThemeManager.shared.statusWarning
             )
         }
         reload()
@@ -284,7 +284,7 @@ struct DecryptedFilesView: View {
         HStack(spacing: 10) {
             Image(systemName: item.isPartial ? "exclamationmark.triangle.fill" : "shippingbox.fill")
                 .font(.system(size: 15))
-                .foregroundStyle(item.isPartial ? .orange : themeManager.accentForeground)
+                .foregroundStyle(item.isPartial ? ThemeManager.shared.statusWarning : themeManager.accentForeground)
                 .frame(width: 22)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -299,7 +299,7 @@ struct DecryptedFilesView: View {
                     if item.isPartial {
                         Text("·")
                         Text("decrypted_files_partial".localized)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(ThemeManager.shared.statusWarning)
                     }
                 }
                 .font(.app(.caption))

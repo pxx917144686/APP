@@ -51,7 +51,7 @@ struct DeviceIdentityView: View {
                     if let status {
                         Text(status)
                             .font(.app(size: 11))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(ThemeManager.shared.statusWarning)
                     }
 
                     VStack(alignment: .leading, spacing: 6) {

@@ -2191,9 +2191,13 @@ extension DownloadError {
     /// 底层返回 HTTP 401/403 时视为下载会话鉴权失败：
     /// - URLSession 路径：NSError(domain: "DownloadManager", code: 401/403)
     /// - mister 引擎路径：错误文案形如 "HTTP error 401"
+    /// - 获取下载 URL 阶段：HTTPStatusError(code: 401/403)
     var isHTTPAuthFailure: Bool {
         switch self {
         case .networkError(let inner):
+            if let statusError = inner as? HTTPStatusError, statusError.code == 401 || statusError.code == 403 {
+                return true
+            }
             let ns = inner as NSError
             if ns.domain == "DownloadManager", ns.code == 401 || ns.code == 403 {
                 return true

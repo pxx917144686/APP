@@ -41,7 +41,7 @@ struct ScrollOffsetObserver: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
             content.onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.contentOffset.y
+                abs(geometry.contentOffset.y)
             } action: { _, newValue in
                 tracker.update(offset: newValue)
             }

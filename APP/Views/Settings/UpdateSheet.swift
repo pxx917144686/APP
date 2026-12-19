@@ -176,7 +176,7 @@ struct UpdateSheet: View {
             if case .failed(let message) = downloader.phase {
                 Text("update_install_failed".localized(message))
                     .font(.app(size: 11))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(ThemeManager.shared.statusDanger)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)

@@ -32,8 +32,9 @@ struct AccountSheetView: View {
                 actionSection
             }
             .listStyle(.insetGrouped)
-.listRowBackground(Color.clear)
-.glassListBackground()
+            .listRowBackground(Color.clear)
+            .glassListBackground()
+            .glassPresentationBackground()
             .navigationTitle("apple_id".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -49,6 +50,7 @@ struct AccountSheetView: View {
                 AddAccountView()
                     .environmentObject(appStore)
                     .environment(themeManager)
+                    .glassPresentationBackground()
             }
             .sheet(item: $selectedAccountForDetail) { account in
                 NavigationView {
@@ -56,6 +58,7 @@ struct AccountSheetView: View {
                 }
                 .environmentObject(appStore)
                 .environment(themeManager)
+                .glassPresentationBackground()
             }
         }
     }
@@ -181,45 +184,55 @@ struct AccountSheetView: View {
 
     private var switchAccountSection: some View {
         Section {
-            ForEach(Array(appStore.savedAccounts.enumerated()), id: \.element.id) { index, account in
-                Button(action: {
-                    SoundEffects.play(.page)
-                    appStore.switchToAccount(at: index)
-                }) {
-                    HStack(spacing: 12) {
-                        Circle()
-                            .fill(themeManager.accentColor.opacity(0.15))
-                            .frame(width: 36, height: 36)
-                            .overlay(
-                                Text(String(account.email.prefix(1)).uppercased())
-                                    .font(.app(size: 14, weight: .semibold))
-                                    .foregroundColor(themeManager.accentForeground)
-                            )
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(account.email)
-                                .font(.app(size: 15))
-                                .foregroundColor(themeManager.textPrimary)
-                                .lineLimit(1)
-
-                            Text(flag(country: account.countryCode) + " " + countryName(account.countryCode))
-                                .font(.app(.caption2))
-                                .foregroundColor(themeManager.textSecondary)
-                        }
-
-                        Spacer()
-
-                        if index == appStore.selectedAccountIndex {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 20, weight: .semibold))
-                                .foregroundStyle(themeManager.accentForeground)
-                                .transition(.scale(scale: 0.4).combined(with: .opacity))
-                        }
+            VStack(spacing: 0) {
+                ForEach(Array(appStore.savedAccounts.enumerated()), id: \.element.id) { index, account in
+                    if index > 0 {
+                        cardDivider
                     }
-                    .padding(.vertical, 6)
+                    Button(action: {
+                        SoundEffects.play(.page)
+                        appStore.switchToAccount(at: index)
+                    }) {
+                        HStack(spacing: 12) {
+                            Circle()
+                                .fill(themeManager.accentColor.opacity(0.15))
+                                .frame(width: 36, height: 36)
+                                .overlay(
+                                    Text(String(account.email.prefix(1)).uppercased())
+                                        .font(.app(size: 14, weight: .semibold))
+                                        .foregroundColor(themeManager.accentForeground)
+                                )
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(account.email)
+                                    .font(.app(size: 15))
+                                    .foregroundColor(themeManager.textPrimary)
+                                    .lineLimit(1)
+
+                                Text(flag(country: account.countryCode) + " " + countryName(account.countryCode))
+                                    .font(.app(.caption2))
+                                    .foregroundColor(themeManager.textSecondary)
+                            }
+
+                            Spacer()
+
+                            if index == appStore.selectedAccountIndex {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: 20, weight: .semibold))
+                                    .foregroundStyle(themeManager.accentForeground)
+                                    .transition(.scale(scale: 0.4).combined(with: .opacity))
+                            }
+                        }
+                        .padding(.vertical, 12)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .listRowBackground(Color.clear)
             }
+            .padding(.horizontal, 16)
+            .themedGlassCard(cornerRadius: AppCorner.r(18))
+            .padding(.horizontal, 16)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 16, trailing: 0))
         } header: {
             Text("switch_account".localized)
                 .foregroundStyle(themeManager.textSecondary)
@@ -228,42 +241,51 @@ struct AccountSheetView: View {
 
     private var actionSection: some View {
         Section {
-            Button(action: {
-                showAddAccount = true
-            }) {
-                HStack(spacing: 12) {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(themeManager.accentForeground)
-                    Text("add_account".localized)
-                        .font(.app(size: 15))
-                        .foregroundColor(themeManager.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.secondary.opacity(0.6))
-                }
-                .padding(.vertical, 6)
-            }
-            .listRowBackground(Color.clear)
-
-            if appStore.selectedAccount != nil {
-                Button(role: .destructive, action: {
-                    logoutAccount()
+            VStack(spacing: 0) {
+                Button(action: {
+                    showAddAccount = true
                 }) {
                     HStack(spacing: 12) {
-                        Image(systemName: "xmark.circle.fill")
+                        Image(systemName: "plus.circle.fill")
                             .font(.system(size: 22, weight: .semibold))
-                            .foregroundStyle(.red)
-                        Text("sign_out".localized)
+                            .foregroundStyle(themeManager.accentForeground)
+                        Text("add_account".localized)
                             .font(.app(size: 15))
-                            .foregroundColor(.red)
+                            .foregroundColor(themeManager.textPrimary)
                         Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(themeManager.textSecondary)
                     }
-                    .padding(.vertical, 6)
+                    .padding(.vertical, 12)
                 }
-                .listRowBackground(Color.clear)
+                .buttonStyle(.plain)
+
+                if appStore.selectedAccount != nil {
+                    cardDivider
+
+                    Button(role: .destructive, action: {
+                        logoutAccount()
+                    }) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 22, weight: .semibold))
+                                .foregroundStyle(ThemeManager.shared.statusDanger)
+                            Text("sign_out".localized)
+                                .font(.app(size: 15))
+                                .foregroundColor(ThemeManager.shared.statusDanger)
+                            Spacer()
+                        }
+                        .padding(.vertical, 12)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
+            .padding(.horizontal, 16)
+            .themedGlassCard(cornerRadius: AppCorner.r(18))
+            .padding(.horizontal, 16)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 16, trailing: 0))
         }
     }
 

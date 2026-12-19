@@ -178,7 +178,7 @@ struct AppSearchResultCardView: View {
         HStack(spacing: 3) {
             Image(systemName: isOwned ? "checkmark.circle.fill" : "arrow.down.circle")
                 .font(.system(size: 10))
-                .foregroundColor(isOwned ? .green : .secondary)
+                .foregroundColor(isOwned ? ThemeManager.shared.statusSuccess : .secondary)
             Text(isOwned ? "status_owned".localized : "status_not_owned".localized)
                 .font(.app(size: 10, weight: .medium))
                 .foregroundColor(themeManager.textSecondary)

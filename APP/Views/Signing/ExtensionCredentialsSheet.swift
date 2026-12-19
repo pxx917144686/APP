@@ -125,12 +125,12 @@ struct ExtensionCredentialsSheet: View {
                        !profile.covers(bundleID: derivedID(for: target)) {
                         Label("sign_extension_profile_missing".localized, systemImage: "exclamationmark.triangle.fill")
                             .font(.app(size: 10))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(ThemeManager.shared.statusWarning)
                     }
                 } else {
                     Label("sign_extension_profile_missing".localized, systemImage: "exclamationmark.triangle.fill")
                         .font(.app(size: 10))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(ThemeManager.shared.statusWarning)
                 }
 
                 if let cert = selectedCertificate(for: target),
@@ -138,13 +138,13 @@ struct ExtensionCredentialsSheet: View {
                    !profileCovers(profile, certificate: cert) {
                     Label("sign_extension_cert_mismatch".localized, systemImage: "xmark.seal.fill")
                         .font(.app(size: 10))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(ThemeManager.shared.statusWarning)
                 }
 
                 if let cert = selectedCertificate(for: target), !hasPassword(cert) {
                     Label("sign_extension_password_missing".localized, systemImage: "key.slash.fill")
                         .font(.app(size: 10))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(ThemeManager.shared.statusWarning)
                 }
 
                 if choice(for: target).certificateID != nil || choice(for: target).profileID != nil {
@@ -153,7 +153,7 @@ struct ExtensionCredentialsSheet: View {
                     } label: {
                         Text("sign_extension_reset".localized)
                             .font(.app(size: 11, weight: .medium))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(ThemeManager.shared.statusDanger)
                     }
                     .buttonStyle(.plain)
                 }

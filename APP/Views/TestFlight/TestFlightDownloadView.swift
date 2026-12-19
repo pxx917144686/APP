@@ -235,7 +235,7 @@ struct TestFlightDownloadView: View {
                        !error.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Text(error)
                             .font(.app(size: 11))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(ThemeManager.shared.statusDanger)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
                             .padding(.bottom, 20)
@@ -523,7 +523,7 @@ struct TestFlightDownloadView: View {
             if let url = manager.lastOutput {
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
+                        .foregroundStyle(ThemeManager.shared.statusSuccess)
                     Text(url.lastPathComponent)
                         .font(.system(size: 11, design: .monospaced))
                         .lineLimit(1)
@@ -819,12 +819,12 @@ private struct TestFlightBuildsSheet: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "info.circle")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.red)
+                .foregroundStyle(ThemeManager.shared.statusDanger)
                 .padding(.top, 1)
 
             Text("testflight_history_limit".localized)
                 .font(.app(size: 11))
-                .foregroundStyle(.red)
+                .foregroundStyle(ThemeManager.shared.statusDanger)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 0)
@@ -891,8 +891,8 @@ private struct TestFlightBuildsSheet: View {
                         .font(.app(size: 9, weight: .semibold))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Capsule().fill((days <= 7 ? Color.orange : Color.green).opacity(0.14)))
-                        .foregroundStyle(days <= 7 ? Color.orange : Color.green)
+                        .background(Capsule().fill((days <= 7 ? ThemeManager.shared.statusWarning : ThemeManager.shared.statusSuccess).opacity(0.14)))
+                        .foregroundStyle(days <= 7 ? ThemeManager.shared.statusWarning : ThemeManager.shared.statusSuccess)
                 }
                 if downloadedBuildIDs.contains(build.id) {
                     Text("tf_downloaded".localized)
@@ -1096,7 +1096,7 @@ private struct TestFlightAccountsSheet: View {
                                     } label: {
                                         Text("delete".localized)
                                     }
-                                    .tint(.red)
+                                    .tint(ThemeManager.shared.statusDanger)
                                 }
                             }
                             .islandGenieAnchor("tf-account-\(email)", cornerRadius: 12)

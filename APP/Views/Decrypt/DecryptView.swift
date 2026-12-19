@@ -305,7 +305,7 @@ private struct DecryptJobCard: SwiftUI.View {
             } else if let message = job.message, !message.isEmpty {
                 Text(message)
                     .font(.app(size: 11))
-                    .foregroundStyle(job.state == .failed ? Color.red : Color.secondary)
+                    .foregroundStyle(job.state == .failed ? ThemeManager.shared.statusDanger : Color.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -415,7 +415,7 @@ private struct DecryptJobCard: SwiftUI.View {
         VStack(alignment: .leading, spacing: 3) {
             Text("decrypt_failed_binaries".localized(job.failedPaths.count))
                 .font(.app(size: 10.5, weight: .semibold))
-                .foregroundStyle(.red)
+                .foregroundStyle(ThemeManager.shared.statusDanger)
 
             ForEach(Array(job.failedPaths.prefix(3)), id: \.self) { path in
                 Text(path)
@@ -435,7 +435,7 @@ private struct DecryptJobCard: SwiftUI.View {
         .padding(8)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.red.opacity(0.08))
+                .fill(ThemeManager.shared.statusDanger.opacity(0.08))
         )
     }
 
@@ -459,9 +459,9 @@ private struct DecryptJobCard: SwiftUI.View {
         case .importing: return .secondary
         case .ready: return .secondary
         case .running: return themeManager.accentColor
-        case .completed: return .green
-        case .failed: return .red
-        case .cancelled: return .orange
+        case .completed: return ThemeManager.shared.statusSuccess
+        case .failed: return ThemeManager.shared.statusDanger
+        case .cancelled: return ThemeManager.shared.statusWarning
         }
     }
 
@@ -511,7 +511,7 @@ private struct DecryptJobCard: SwiftUI.View {
             case .ready:
                 primaryButton("decrypt_action_start".localized, icon: "play.fill", action: onStart)
             case .running:
-                primaryButton("decrypt_action_cancel".localized, icon: "stop.fill", tint: .red, action: onCancel)
+                primaryButton("decrypt_action_cancel".localized, icon: "stop.fill", tint: ThemeManager.shared.statusDanger, action: onCancel)
             case .completed:
                 if let url = job.outputURL {
                     primaryButton("decrypt_action_share".localized, icon: "square.and.arrow.up") {

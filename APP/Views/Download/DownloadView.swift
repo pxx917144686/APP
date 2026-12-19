@@ -886,7 +886,7 @@ struct DownloadView: SwiftUI.View {
                     trailing: {
                         GlassHeaderButton(
                             systemName: themeManager.selectedTheme == .light ? "sun.max.fill" : "moon.fill",
-                            tint: themeManager.selectedTheme == .light ? .orange : .blue,
+                            tint: themeManager.selectedTheme == .light ? ThemeManager.shared.statusWarning : .blue,
                             accessibilityLabel: "theme".localized,
                             action: {
                                 SoundEffects.play(.sparkle)
@@ -1145,7 +1145,7 @@ struct DownloadView: SwiftUI.View {
                         .frame(minWidth: 20, minHeight: 20)
                         .background(
                             Capsule()
-                                .fill(Color.red)
+                                .fill(ThemeManager.shared.statusDanger)
                                 .overlay(Capsule().strokeBorder(Color.white, lineWidth: 1.5))
                         )
                         .offset(x: 6, y: -6)
@@ -1182,7 +1182,7 @@ struct DownloadView: SwiftUI.View {
 
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(Color.green)
+                .foregroundStyle(ThemeManager.shared.statusSuccess)
                 .background(Circle().fill(themeManager.backgroundPrimary).frame(width: 14, height: 14))
                 .padding(.trailing, 6)
                 .padding(.bottom, 5)
@@ -1244,7 +1244,7 @@ struct DownloadView: SwiftUI.View {
                         .frame(minWidth: 19, minHeight: 19)
                         .background(
                             Capsule()
-                                .fill(Color.red)
+                                .fill(ThemeManager.shared.statusDanger)
                                 .overlay(Capsule().strokeBorder(Color.white, lineWidth: 1.5))
                         )
                         .offset(x: 5, y: -5)
@@ -1331,7 +1331,7 @@ struct DownloadView: SwiftUI.View {
                                     } label: {
                                         Label("save".localized, systemImage: "folder.badge.plus")
                                     }
-                                    .tint(.green)
+                                    .tint(ThemeManager.shared.statusSuccess)
                                 }
 
                                 Button {
@@ -1344,7 +1344,7 @@ struct DownloadView: SwiftUI.View {
                                 } label: {
                                     Label("delete".localized, systemImage: "trash")
                                 }
-                                .tint(.red)
+                                .tint(ThemeManager.shared.statusDanger)
                             }
                         }
                     }
@@ -1587,6 +1587,7 @@ struct DownloadCardView: SwiftUI.View {
     var body: some SwiftUI.View {
         Group {
             cardContent
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .confirmationDialog(
             "delete".localized,
@@ -1722,7 +1723,7 @@ struct DownloadCardView: SwiftUI.View {
                 Image(systemName: decryptOutcome == .completed ? "checkmark.shield.fill" : "lock.open.fill")
                     .font(.system(size: 11, weight: .bold))
                     .symbolSwapTransition()
-                    .foregroundStyle(decryptOutcome == .completed ? Color.green : themeManager.accentForeground)
+                    .foregroundStyle(decryptOutcome == .completed ? ThemeManager.shared.statusSuccess : themeManager.accentForeground)
 
                 Text("dc_console_title".localized)
                     .font(.app(size: 11, weight: .semibold))
@@ -1882,6 +1883,7 @@ struct DownloadCardView: SwiftUI.View {
             appInfoView
             Spacer(minLength: 6)
             actionButtonView
+                .layoutPriority(1)
         }
         .contentShape(Rectangle())
         .onTapGesture {
@@ -1958,7 +1960,7 @@ struct DownloadCardView: SwiftUI.View {
             }
             .padding(.top, 1)
         }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     }
 
     private func infoTextButton(icon: String, title: String, action: @escaping () -> Void) -> some SwiftUI.View {
@@ -2222,7 +2224,7 @@ struct DownloadCardView: SwiftUI.View {
                     Text("retry".localized)
                         .font(.app(size: 13, weight: .semibold))
                 }
-                .foregroundColor(.orange)
+                .foregroundColor(ThemeManager.shared.statusWarning)
                 .frame(width: 76, height: 32)
                 .liquidGlassActionCapsule()
             }
@@ -2260,7 +2262,7 @@ struct DownloadCardView: SwiftUI.View {
             } else {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(ThemeManager.shared.statusSuccess)
                     .accessibilityLabel("download_completed".localized)
             }
         }
@@ -2275,7 +2277,7 @@ struct DownloadCardView: SwiftUI.View {
             } else {
                 Image(systemName: "exclamationmark.circle.fill")
                     .font(.system(size: 11))
-                    .foregroundColor(.orange)
+                    .foregroundColor(ThemeManager.shared.statusWarning)
             }
 
             Text(installationMessage)

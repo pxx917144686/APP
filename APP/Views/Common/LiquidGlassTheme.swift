@@ -129,6 +129,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     let cornerRadius: CGFloat
     let clear: Bool
@@ -303,6 +304,16 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                 content
                     .background(themeManager.surfacePrimary, in: shape)
                     .overlay(themedBorder)
+            } else if isFastScrolling {
+                content
+                    .background(themeManager.surfacePrimary, in: shape)
+                    .overlay(themedBorder)
+                    .shadow(
+                        color: shadowColor.opacity(skin.shadowOpacity * 0.6 * themeManager.glassIntensity),
+                        radius: skin.shadowRadius,
+                        x: 0,
+                        y: skin.shadowY
+                    )
             } else if reduceTransparency {
                 content
                     .background(themeManager.surfacePrimary, in: shape)
@@ -392,6 +403,12 @@ extension View {
                 LiquidGlassBackdrop()
                     .ignoresSafeArea()
             }
+    }
+
+    func glassPresentationBackground() -> some View {
+        self.presentationBackground {
+            LiquidGlassBackdrop()
+        }
     }
 
 

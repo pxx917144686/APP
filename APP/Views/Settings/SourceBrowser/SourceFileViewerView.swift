@@ -166,11 +166,11 @@ struct SourceFileViewerView: View {
                         if lines.count > Self.maxDisplayedLines {
                             Text("source_browser_truncated".localized(Self.maxDisplayedLines))
                                 .font(.app(size: 12, weight: .medium))
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(ThemeManager.shared.statusWarning)
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color.orange.opacity(0.08))
+                                .background(ThemeManager.shared.statusWarning.opacity(0.08))
                                 .id("source-file-truncation-banner")
                         }
 

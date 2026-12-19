@@ -22,21 +22,21 @@ struct DiagnosticsView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("多数 App · 老包")
                             .font(.app(size: 11, weight: .semibold))
-                            .foregroundStyle(.green)
+                            .foregroundStyle(ThemeManager.shared.statusSuccess)
                         Text("sinf · 1032 B · user/priv 绑定账号 · Loon、Surge 这类")
                             .font(.app(size: 10))
                             .foregroundStyle(themeManager.textSecondary)
-                        chipRow(["下载", "SC_Info: sinf", "脱壳 · mremap", "完成"], color: .green, highlights: [2])
+                        chipRow(["下载", "SC_Info: sinf", "脱壳 · mremap", "完成"], color: ThemeManager.shared.statusSuccess, highlights: [2])
                     }
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Google · iOS 26+ 新构建")
                             .font(.app(size: 11, weight: .semibold))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(ThemeManager.shared.statusWarning)
                         Text("UUID · 754 B · PKCS#7 通用授权 · 没有 user/priv · 如 Google 450.3")
                             .font(.app(size: 10))
                             .foregroundStyle(themeManager.textSecondary)
-                        chipRow(["下载", "SC_Info: UUID", "系统拒绝", "带序列号重下", "SC_Info: sinf", "脱壳 · mremap", "完成"], color: .orange, highlights: [1, 2, 3, 5])
+                        chipRow(["下载", "SC_Info: UUID", "系统拒绝", "带序列号重下", "SC_Info: sinf", "脱壳 · mremap", "完成"], color: ThemeManager.shared.statusWarning, highlights: [1, 2, 3, 5])
                         Text("多出来的就这一步：UUID 授权系统不认，要用设备身份重下一次换 sinf。")
                             .font(.app(size: 10))
                             .foregroundStyle(themeManager.textSecondary)
@@ -142,7 +142,7 @@ struct DiagnosticsView: View {
 
                 Text(DeviceSerial.resolve() ?? "未设置")
                     .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(DeviceSerial.resolve() == nil ? Color.red : themeManager.textSecondary)
+                    .foregroundStyle(DeviceSerial.resolve() == nil ? ThemeManager.shared.statusDanger : themeManager.textSecondary)
                     .lineLimit(1)
 
                 Image(systemName: "chevron.right")
@@ -207,8 +207,8 @@ struct DiagnosticsView: View {
             pipeArrow(.teal)
             pipeRow(domain: "解压", color: .teal, title: "解包",
                     detail: "fp_zip_unpack → fpwork-<UUID> / Payload/<App>.app")
-            pipeArrow(.orange)
-            pipeRow(domain: "硬盘", color: .orange, title: "复制授权",
+            pipeArrow(ThemeManager.shared.statusWarning)
+            pipeRow(domain: "硬盘", color: ThemeManager.shared.statusWarning, title: "复制授权",
                     detail: "Manifest.plist 的 SinfReplicationPaths → 每个 Mach-O 的 SC_Info/<name>.sinf")
             pipeArrow(.purple)
             pipeRow(domain: "内存", color: .purple, title: "解析",
@@ -219,17 +219,17 @@ struct DiagnosticsView: View {
             pipeArrow(.purple)
             pipeRow(domain: "内存", color: .purple, title: "解密调用",
                     detail: "mremap_encrypted(addr, cryptsize, cid=2, cputype, cpusubtype)")
-            pipeArrow(.red)
-            pipeRow(domain: "内核", color: .red, title: "内核",
+            pipeArrow(ThemeManager.shared.statusDanger)
+            pipeRow(domain: "内核", color: ThemeManager.shared.statusDanger, title: "内核",
                     detail: "text_crypter_create → FairPlayIOKit → fairplayd")
-            pipeArrow(.orange)
-            pipeRow(domain: "硬盘", color: .orange, title: "找授权",
+            pipeArrow(ThemeManager.shared.statusWarning)
+            pipeRow(domain: "硬盘", color: ThemeManager.shared.statusWarning, title: "找授权",
                     detail: "fairplayd 打开同目录 SC_Info/<name>.sinf")
             pipeArrow(.purple)
             pipeRow(domain: "内存", color: .purple, title: "读回",
                     detail: "vm_read_overwrite 逐页读；analyze_pair 算 changed / 熵 / ret 数")
-            pipeArrow(.orange)
-            pipeRow(domain: "硬盘", color: .orange, title: "写回",
+            pipeArrow(ThemeManager.shared.statusWarning)
+            pipeRow(domain: "硬盘", color: ThemeManager.shared.statusWarning, title: "写回",
                     detail: "pwrite 明文到 slice_off + cryptoff，再把 cryptid 清 0")
             pipeArrow(.teal)
             pipeRow(domain: "解压", color: .teal, title: "打包",

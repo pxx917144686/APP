@@ -23,54 +23,66 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    permissions:
+      contents: read
     steps:
-     - uses: actions/checkout@v3
+     - uses: actions/checkout@v7
+
+     - name: Run downloader regression (12 scenarios)
+       run: |
+         cd tools/download-harness
+         ./run.sh
+
      - name: Compile
        run: make
-     
+
      - name: Upload artifact
-       uses: actions/upload-artifact@v4
+       uses: actions/upload-artifact@v7
        with:
         name: APP
         path: APP.ipa
+        if-no-files-found: error
 ```
 
 # make文件
 ```js
 BASEDIR = $(shell pwd)
-BUILD_DIR = $(BASEDIR)/build
-INSTALL_DIR = $(BUILD_DIR)/install
-PROJECT = $(BASEDIR)/APP.xcodeproj
-SCHEME = APP
-CONFIGURATION = Release
-SDK = iphoneos
-DERIVED_DATA_PATH = $(BUILD_DIR)
+
+ifeq ($(CI),)
+    RESOLVE_FLAGS = -disableAutomaticPackageResolution
+endif
 
 all: ipa
 
-# 依赖关系
-ipa: $(PROJECT)
-	mkdir -p ./build
-	xcodebuild -jobs 8 -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) -sdk $(SDK) -derivedDataPath $(DERIVED_DATA_PATH) CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES=NO DSTROOT=$(INSTALL_DIR)
-	rm -rf ./build/APP.ipa
-	rm -rf ./build/Payload
-	mkdir -p ./build/Payload
-	cp -rv ./build/Build/Products/Release-iphoneos/APP.app ./build/Payload
-	cd ./build && zip -r APP.ipa Payload
-	mv ./build/APP.ipa ./
+ipa:
+	@python3 tools/check_package_refs.py
+	@/bin/zsh -o pipefail -c 'xcodebuild -quiet -project APP.xcodeproj -scheme APP -configuration Release -sdk iphoneos -destination "generic/platform=iOS" -derivedDataPath build $(RESOLVE_FLAGS) CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS="\$$(inherited) -disable-sandbox" 2>&1 | tee /tmp/app_build.log'
+	@echo "BUILD SUCCEEDED"
+	mkdir -p build/Payload
+	rsync -a --delete build/Build/Products/Release-iphoneos/APP.app/ build/Payload/APP.app/
+	cd build && rm -f APP.ipa.tmp && zip -qry APP.ipa.tmp Payload && mv APP.ipa.tmp APP.ipa
+	mv build/APP.ipa ./
 
-# 强制重新构建
-force: clean ipa
+l10n:
+	@python3 tools/l10n_audit.py
+	@python3 tools/gen_widget_strings.py --check
+
+order:
+	@python3 tools/gen_order_file.py --binary build/Build/Products/Release-iphoneos/APP.app/APP --out APP/launch.order
 
 clean:
-	rm -rf ./build
-	rm -rf ./APP.ipa
+	xcodebuild -quiet -project APP.xcodeproj -scheme APP -configuration Release -sdk iphoneos -destination "generic/platform=iOS" -derivedDataPath build $(RESOLVE_FLAGS) CODE_SIGNING_ALLOWED=NO clean
+	rm -f APP.ipa
 
-.PHONY: all ipa clean force
-
+.PHONY: all ipa l10n order clean
 ```
 
 ![Preview](./X/14.png)

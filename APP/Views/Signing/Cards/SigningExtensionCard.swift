@@ -109,7 +109,7 @@ struct SigningExtensionCard: SwiftUI.View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.red.opacity(0.8))
                     .frame(width: 26, height: 26)
-                    .background(Circle().fill(Color.red.opacity(0.08)))
+                    .background(Circle().fill(ThemeManager.shared.statusDanger.opacity(0.08)))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("delete".localized)

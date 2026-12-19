@@ -88,9 +88,9 @@ struct DecryptLogSheet: SwiftUI.View {
         case .phase: return .cyan
         case .info: return .primary.opacity(0.85)
         case .detail: return .secondary
-        case .success: return .green
-        case .warning: return .orange
-        case .failure: return .red
+        case .success: return ThemeManager.shared.statusSuccess
+        case .warning: return ThemeManager.shared.statusWarning
+        case .failure: return ThemeManager.shared.statusDanger
         }
     }
 

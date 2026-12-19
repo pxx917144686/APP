@@ -288,13 +288,13 @@ final class ToastCenter: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + ARRIVE.lifetime, execute: timer)
     }
     func success(_ title: String, description: String? = nil) {
-        show(title, description: description, icon: "checkmark.circle.fill", tint: .green)
+        show(title, description: description, icon: "checkmark.circle.fill", tint: ThemeManager.shared.statusSuccess)
     }
     func error(_ title: String, description: String? = nil) {
-        show(title, description: description, icon: "xmark.octagon.fill", tint: .red)
+        show(title, description: description, icon: "xmark.octagon.fill", tint: ThemeManager.shared.statusDanger)
     }
     func warning(_ title: String, description: String? = nil) {
-        show(title, description: description, icon: "exclamationmark.triangle.fill", tint: .orange)
+        show(title, description: description, icon: "exclamationmark.triangle.fill", tint: ThemeManager.shared.statusWarning)
     }
     func promise(
         _ task: Task<Void, Never>,
@@ -374,7 +374,7 @@ struct LiquidGlassToasterHost: ViewModifier {
                             center.expanded = false
                         }
                     }
-                    LiquidGlassButton(title: "清空", systemImage: "trash", tint: .red) {
+                    LiquidGlassButton(title: "清空", systemImage: "trash", tint: ThemeManager.shared.statusDanger) {
                         center.clear()
                     }
                 }

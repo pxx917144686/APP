@@ -20,9 +20,9 @@ struct KLineDownloadProgressView: View {
 
     private var color: Color {
         switch status {
-        case .waiting, .paused: return .orange
+        case .waiting, .paused: return ThemeManager.shared.statusWarning
         case .downloading, .completed: return accentColor
-        case .failed: return .red
+        case .failed: return ThemeManager.shared.statusDanger
         case .cancelled: return .gray
         }
     }
@@ -93,10 +93,10 @@ struct KLineDownloadProgressView: View {
                 HStack(alignment: .top, spacing: 5) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: 10))
-                        .foregroundStyle(.red)
+                        .foregroundStyle(ThemeManager.shared.statusDanger)
                     Text(error)
                         .font(.app(size: 10))
-                        .foregroundStyle(.red)
+                        .foregroundStyle(ThemeManager.shared.statusDanger)
                         .lineLimit(3)
                         .fixedSize(horizontal: false, vertical: true)
                 }

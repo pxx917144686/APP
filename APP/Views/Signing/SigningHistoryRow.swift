@@ -42,7 +42,7 @@ struct SigningHistoryRow: View {
                         if options.hasRetainedSource {
                             Text("sign_history_source_ready".localized)
                                 .font(.app(size: 7.5, weight: .semibold))
-                                .foregroundStyle(.green)
+                                .foregroundStyle(ThemeManager.shared.statusSuccess)
                         }
                         if options.isAvailable {
                             Image(systemName: "chevron.right")
@@ -51,7 +51,7 @@ struct SigningHistoryRow: View {
                         } else {
                             Text("sign_history_file_missing".localized)
                                 .font(.app(size: 8, weight: .semibold))
-                                .foregroundStyle(.red)
+                                .foregroundStyle(ThemeManager.shared.statusDanger)
                         }
                     }
 
@@ -105,7 +105,7 @@ struct SigningHistoryRow: View {
                     } label: {
                         Label("sign_install".localized, systemImage: "arrow.down.app.fill")
                     }
-                    .tint(.green)
+                    .tint(ThemeManager.shared.statusSuccess)
                 }
 
                 Button(role: .destructive) {

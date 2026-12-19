@@ -237,25 +237,25 @@ struct SigningConsoleView: SwiftUI.View {
             switch state {
             case .done:
                 Circle()
-                    .fill(LinearGradient(colors: [.green, .green.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+                    .fill(LinearGradient(colors: [ThemeManager.shared.statusSuccess, .green.opacity(0.7)], startPoint: .top, endPoint: .bottom))
                     .frame(width: 15, height: 15)
                 Image(systemName: "checkmark")
                     .font(.system(size: 7, weight: .black))
                     .foregroundStyle(.white)
             case .failed:
                 Circle()
-                    .fill(LinearGradient(colors: [.red, .red.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+                    .fill(LinearGradient(colors: [ThemeManager.shared.statusDanger, .red.opacity(0.7)], startPoint: .top, endPoint: .bottom))
                     .frame(width: 15, height: 15)
                 Image(systemName: "xmark")
                     .font(.system(size: 7, weight: .black))
                     .foregroundStyle(.white)
             case .cancelled:
                 Circle()
-                    .fill(Color.orange.opacity(0.25))
+                    .fill(ThemeManager.shared.statusWarning.opacity(0.25))
                     .frame(width: 15, height: 15)
                 Image(systemName: "pause.fill")
                     .font(.system(size: 6, weight: .black))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(ThemeManager.shared.statusWarning)
             case .current:
                 Circle()
                     .stroke(accent.opacity(0.28), lineWidth: 1)
@@ -437,11 +437,11 @@ struct SigningConsoleView: SwiftUI.View {
                         Text("sign_cancel".localized)
                             .font(.app(size: 9.5, weight: .semibold))
                     }
-                    .foregroundStyle(.red)
+                    .foregroundStyle(ThemeManager.shared.statusDanger)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
-                    .background(Capsule().fill(Color.red.opacity(0.12)))
-                    .overlay(Capsule().strokeBorder(Color.red.opacity(0.25), lineWidth: 0.5))
+                    .background(Capsule().fill(ThemeManager.shared.statusDanger.opacity(0.12)))
+                    .overlay(Capsule().strokeBorder(ThemeManager.shared.statusDanger.opacity(0.25), lineWidth: 0.5))
                 }
                 .buttonStyle(.plain)
             }
@@ -498,9 +498,9 @@ struct SigningConsoleView: SwiftUI.View {
         switch session.outcome {
         case .idle: return .secondary
         case .running: return .cyan
-        case .completed: return .green
-        case .failed: return .red
-        case .cancelled: return .orange
+        case .completed: return ThemeManager.shared.statusSuccess
+        case .failed: return ThemeManager.shared.statusDanger
+        case .cancelled: return ThemeManager.shared.statusWarning
         }
     }
 
@@ -533,10 +533,10 @@ struct SigningConsoleView: SwiftUI.View {
 
     private func stepColor(index: Int) -> Color {
         switch stepState(index: index) {
-        case .done: return .green
+        case .done: return ThemeManager.shared.statusSuccess
         case .current: return .cyan
-        case .failed: return .red
-        case .cancelled: return .orange
+        case .failed: return ThemeManager.shared.statusDanger
+        case .cancelled: return ThemeManager.shared.statusWarning
         case .pending: return .secondary
         }
     }

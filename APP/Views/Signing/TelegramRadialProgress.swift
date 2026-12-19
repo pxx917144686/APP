@@ -27,9 +27,9 @@ struct TelegramRadialProgress: View {
 
     private var ringColor: Color {
         switch outcome {
-        case .completed: return .green
-        case .failed: return .red
-        case .cancelled: return .orange
+        case .completed: return ThemeManager.shared.statusSuccess
+        case .failed: return ThemeManager.shared.statusDanger
+        case .cancelled: return ThemeManager.shared.statusWarning
         default: return tint
         }
     }

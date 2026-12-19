@@ -207,7 +207,7 @@ struct IPADetailsView: View {
         VStack(spacing: 12) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 30))
-                .foregroundColor(.orange)
+                .foregroundColor(ThemeManager.shared.statusWarning)
             Text(message)
                 .font(.app(size: 13))
                 .foregroundColor(themeManager.textSecondary)
@@ -331,7 +331,7 @@ struct IPADetailsView: View {
             HStack(spacing: 8) {
                 Image(systemName: details.isEncrypted ? "lock.fill" : "lock.open.fill")
                     .font(.system(size: 13))
-                    .foregroundColor(details.isEncrypted ? .orange : .green)
+                    .foregroundColor(details.isEncrypted ? ThemeManager.shared.statusWarning : ThemeManager.shared.statusSuccess)
                 Text(details.isEncrypted ? "detail_encrypted".localized : "detail_plain".localized)
                     .font(.app(size: 13, weight: .medium))
                 Spacer()
@@ -364,7 +364,7 @@ struct IPADetailsView: View {
                     Spacer()
                     Text(expiry.formatted(date: .abbreviated, time: .omitted))
                         .font(.app(size: 12, weight: .medium))
-                        .foregroundColor(expiry < Date() ? .red : .secondary)
+                        .foregroundColor(expiry < Date() ? ThemeManager.shared.statusDanger : .secondary)
                 }
                 .listRowBackground(Color.clear)
             }
@@ -417,7 +417,7 @@ struct IPADetailsView: View {
                     if component.isEncrypted {
                         Image(systemName: "lock.fill")
                             .font(.system(size: 9))
-                            .foregroundColor(.orange)
+                            .foregroundColor(ThemeManager.shared.statusWarning)
                     }
 
                     Text(bytes(component.size))

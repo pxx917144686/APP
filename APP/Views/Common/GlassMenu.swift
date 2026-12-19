@@ -147,12 +147,12 @@ struct GlassMenu: View {
                 if let icon = action.icon {
                     Image(systemName: icon)
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(action.destructive ? Color.red : themeManager.textSecondary)
+                        .foregroundStyle(action.destructive ? ThemeManager.shared.statusDanger : themeManager.textSecondary)
                         .frame(width: 16)
                 }
                 Text(action.label)
                     .font(.app(size: 14))
-                    .foregroundStyle(action.destructive ? Color.red : themeManager.textPrimary)
+                    .foregroundStyle(action.destructive ? ThemeManager.shared.statusDanger : themeManager.textPrimary)
                 Spacer(minLength: 0)
                 if hasChildren {
                     Image(systemName: "chevron.right")

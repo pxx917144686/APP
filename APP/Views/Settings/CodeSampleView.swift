@@ -1902,7 +1902,7 @@ struct CodeSampleView: View {
                 } label: {
                     Image(systemName: copied ? "checkmark" : "doc.on.doc")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(copied ? .green : themeManager.textSecondary)
+                        .foregroundStyle(copied ? ThemeManager.shared.statusSuccess : themeManager.textSecondary)
                 }
                 .buttonStyle(.plain)
             }

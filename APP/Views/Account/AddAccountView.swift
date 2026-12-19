@@ -207,15 +207,15 @@ struct AddAccountView: View {
                                 if !errorMessage.isEmpty {
                                     HStack(spacing: 8) {
                                         Image(systemName: "exclamationmark.triangle.fill")
-                                            .foregroundColor(.red)
+                                            .foregroundColor(ThemeManager.shared.statusDanger)
                                         Text(errorMessage)
                                             .font(.app(.caption))
-                                            .foregroundColor(.red)
+                                            .foregroundColor(ThemeManager.shared.statusDanger)
                                             .multilineTextAlignment(.center)
                                     }
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 12)
-                                    .background(Color.red.opacity(0.1))
+                                    .background(ThemeManager.shared.statusDanger.opacity(0.1))
                                     .cornerRadius(8)
                                 }
                             }

@@ -65,8 +65,11 @@ struct SigningIPAPickerSheet: View {
                 onImportFile()
                 dismiss()
             } label: {
-                Label("sign_from_files".localized, systemImage: "doc.badge.plus")
-                    .font(.app(size: 11, weight: .semibold))
+                HStack(spacing: 6) {
+                    Image(systemName: "doc.badge.plus")
+                    Text("sign_from_files".localized)
+                }
+                .font(.app(size: 11, weight: .semibold))
             }
             .buttonStyle(.borderedProminent)
             .tint(themeManager.accentColor)
@@ -138,10 +141,10 @@ private struct DecryptedIPARow: View {
                     if item.isPartial {
                         Text("sign_ipa_partial".localized)
                             .font(.app(size: 7, weight: .bold))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(ThemeManager.shared.statusWarning)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 1)
-                            .background(Capsule().fill(Color.orange.opacity(0.12)))
+                            .background(Capsule().fill(ThemeManager.shared.statusWarning.opacity(0.12)))
                     }
                 }
                 Text("\(item.sizeText) · \(item.dateText)")
@@ -222,7 +225,7 @@ struct CertificateImportSheet: View {
                     if let errorMessage {
                         Text(errorMessage)
                             .font(.app(size: 11))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(ThemeManager.shared.statusDanger)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 

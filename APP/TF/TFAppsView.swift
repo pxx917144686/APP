@@ -362,7 +362,7 @@ struct TFAppsView: View {
                     Spacer()
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: 50))
-                        .foregroundColor(.orange)
+                        .foregroundColor(ThemeManager.shared.statusWarning)
                     Text("load_failed".localized)
                         .font(.app(.title2))
                         .fontWeight(.semibold)

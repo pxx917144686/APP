@@ -119,7 +119,7 @@ struct ActionMenuOverlay: View {
 
     private func foreground(for item: ActionMenuItem) -> Color {
         if !item.isEnabled { return .secondary.opacity(0.5) }
-        if item.role == .destructive { return .red }
+        if item.role == .destructive { return ThemeManager.shared.statusDanger }
         return .primary
     }
 

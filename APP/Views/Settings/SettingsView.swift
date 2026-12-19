@@ -75,11 +75,10 @@ struct SettingsView: View {
                     .padding(.horizontal, 18)
                     .padding(.top, 10)
                     .padding(.bottom, 28)
-                    .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "settingsScroll"))
                 }
                 .scrollIndicators(.hidden)
                 .scrollBounceBehavior(.basedOnSize)
-                .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "settingsScroll"))
+                .modifier(ScrollOffsetObserver(tracker: scrollTracker))
                 .coordinateSpace(name: "settingsScroll")
                 .safeAreaInset(edge: .top, spacing: 0) {
                     GlassNavigationHeader(title: "")
@@ -1210,7 +1209,7 @@ extension SettingsView {
 
             Text(hdrHintKey.localized)
                 .font(.app(size: 11))
-                .foregroundColor(usable ? themeManager.textSecondary : .orange)
+                .foregroundColor(usable ? themeManager.textSecondary : ThemeManager.shared.statusWarning)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, 38)
 
@@ -1390,10 +1389,10 @@ extension SettingsView {
                             Text("reset".localized)
                                 .font(.app(size: 11, weight: .medium))
                         }
-                        .foregroundStyle(.red)
+                        .foregroundStyle(ThemeManager.shared.statusDanger)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 5)
-                        .background(Capsule().fill(Color.red.opacity(0.12)))
+                        .background(Capsule().fill(ThemeManager.shared.statusDanger.opacity(0.12)))
                     }
                     .buttonStyle(SettingsRowPressStyle(cornerRadius: 12, sound: .tick))
                 }
@@ -2086,7 +2085,7 @@ extension SettingsView {
                 Spacer()
                 Text(DeviceSerial.resolve() ?? "未设置")
                     .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(DeviceSerial.resolve() == nil ? Color.red : themeManager.textSecondary)
+                    .foregroundStyle(DeviceSerial.resolve() == nil ? ThemeManager.shared.statusDanger : themeManager.textSecondary)
                     .lineLimit(1)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 11, weight: .bold))

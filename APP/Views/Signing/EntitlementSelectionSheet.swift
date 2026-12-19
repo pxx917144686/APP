@@ -297,7 +297,7 @@ struct EntitlementSelectionSheet: View {
                     if mode != .custom {
                         Text("sign_ent_mode_custom_note".localized)
                             .font(.app(size: 8.5))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(ThemeManager.shared.statusWarning)
                             .fixedSize(horizontal: false, vertical: true)
                             .listRowBackground(Color.clear)
                     }
@@ -328,7 +328,7 @@ struct EntitlementSelectionSheet: View {
                     if importedMissingCount > 0 {
                         Text(String(format: "sign_ent_import_missing".localized, importedMissingCount))
                             .font(.app(size: 8.5))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(ThemeManager.shared.statusWarning)
                             .fixedSize(horizontal: false, vertical: true)
                             .listRowBackground(Color.clear)
                     }
@@ -369,7 +369,7 @@ struct EntitlementSelectionSheet: View {
                 Section {
                     Text("sign_entitlements_warning".localized)
                         .font(.app(size: 10))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(ThemeManager.shared.statusWarning)
                         .fixedSize(horizontal: false, vertical: true)
                         .listRowBackground(Color.clear)
                     Text("sign_entitlements_app_group_hint".localized)
@@ -470,7 +470,7 @@ struct EntitlementSelectionSheet: View {
                         .font(.app(size: 10, weight: .semibold))
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.orange)
+                .foregroundStyle(ThemeManager.shared.statusWarning)
             }
 
             HStack(alignment: .top, spacing: 6) {
@@ -487,7 +487,7 @@ struct EntitlementSelectionSheet: View {
                     if !requiredKeysKnown {
                         Text("sign_entitlements_unknown_required".localized)
                             .font(.app(size: 8.5))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(ThemeManager.shared.statusWarning)
                     }
                 }
             }
@@ -515,19 +515,19 @@ struct EntitlementSelectionSheet: View {
                     if item.info.isCritical {
                         Text("sign_entitlements_critical".localized)
                             .font(.app(size: 7, weight: .bold))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(ThemeManager.shared.statusWarning)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 1)
-                            .background(Capsule().fill(Color.orange.opacity(0.12)))
+                            .background(Capsule().fill(ThemeManager.shared.statusWarning.opacity(0.12)))
                     }
                     if requiredKeysKnown {
                         if requiredKeys.contains(item.key) {
                             Text("sign_entitlements_app_required".localized)
                                 .font(.app(size: 7, weight: .bold))
-                                .foregroundStyle(.green)
+                                .foregroundStyle(ThemeManager.shared.statusSuccess)
                                 .padding(.horizontal, 4)
                                 .padding(.vertical, 1)
-                                .background(Capsule().fill(Color.green.opacity(0.12)))
+                                .background(Capsule().fill(ThemeManager.shared.statusSuccess.opacity(0.12)))
                         } else {
                             Text("sign_entitlements_profile_only".localized)
                                 .font(.app(size: 7, weight: .bold))

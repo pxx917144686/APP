@@ -67,7 +67,7 @@ struct AccountView: View {
                         HStack(spacing: 12) {
                             Image(systemName: "plus.circle.fill")
                                 .font(.system(size: 22))
-                                .foregroundColor(.green)
+                                .foregroundColor(ThemeManager.shared.statusSuccess)
                             Text("add_account".localized)
                                 .font(.app(size: 15))
                                 .foregroundColor(themeManager.textPrimary)
@@ -91,10 +91,10 @@ struct AccountView: View {
                             HStack(spacing: 12) {
                                 Image(systemName: "rectangle.portrait.and.arrow.right.fill")
                                     .font(.system(size: 22))
-                                    .foregroundColor(.red)
+                                    .foregroundColor(ThemeManager.shared.statusDanger)
                                 Text("logout".localized)
                                     .font(.app(size: 15))
-                                    .foregroundColor(.red)
+                                    .foregroundColor(ThemeManager.shared.statusDanger)
                                 Spacer()
                             }
                             .padding(.vertical, 6)

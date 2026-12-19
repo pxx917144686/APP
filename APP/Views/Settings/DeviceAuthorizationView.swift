@@ -34,11 +34,11 @@ struct DeviceAuthorizationView: View {
                 if let serial = DeviceSerial.resolve() {
                     Text(serial)
                         .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(.green)
+                        .foregroundStyle(ThemeManager.shared.statusSuccess)
                 } else {
                     Text("未设置")
                         .font(.app(size: 11, weight: .semibold))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(ThemeManager.shared.statusWarning)
                 }
             }
 

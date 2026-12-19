@@ -3,7 +3,7 @@ import SwiftUI
 struct StarRatingView: View {
     let rating: Double
     var size: CGFloat = 14
-    var fillColor: Color = .orange
+    var fillColor: Color = ThemeManager.shared.statusWarning
     var emptyColor: Color = Color(.systemGray4)
 
     var body: some View {

@@ -191,15 +191,15 @@ struct SigningIdentityCard: SwiftUI.View {
         let text: String
         switch pairing {
         case .waiting:
-            color = .orange
+            color = ThemeManager.shared.statusWarning
             icon = "link.badge.plus"
             text = "sign_identity_waiting".localized
         case .paired(let team):
-            color = .green
+            color = ThemeManager.shared.statusSuccess
             icon = "checkmark.circle.fill"
             text = String(format: "sign_identity_paired".localized, team)
         case .mismatch(let teams):
-            color = .red
+            color = ThemeManager.shared.statusDanger
             icon = "exclamationmark.triangle.fill"
             text = String(format: "sign_identity_mismatch".localized, teams)
         }

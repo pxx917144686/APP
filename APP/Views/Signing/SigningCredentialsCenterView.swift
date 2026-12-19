@@ -70,11 +70,11 @@ struct SigningCredentialsCenterView: View {
         case expired
         case unknown
 
-        var color: Color {
+        @MainActor var color: Color {
             switch self {
-            case .valid: return .green
-            case .expiring: return .orange
-            case .expired: return .red
+            case .valid: return ThemeManager.shared.statusSuccess
+            case .expiring: return ThemeManager.shared.statusWarning
+            case .expired: return ThemeManager.shared.statusDanger
             case .unknown: return .secondary
             }
         }
@@ -283,7 +283,7 @@ struct SigningCredentialsCenterView: View {
                     count: unpairedCount,
                     title: "sign_center_filter_unpaired".localized,
                     icon: "link.badge.plus",
-                    color: unpairedCount > 0 ? .orange : .green
+                    color: unpairedCount > 0 ? ThemeManager.shared.statusWarning : ThemeManager.shared.statusSuccess
                 )
             }
             .buttonStyle(.plain)
@@ -518,7 +518,7 @@ struct SigningCredentialsCenterView: View {
                 if matchedProfiles.isEmpty {
                     Text("sign_center_missing_profile".localized)
                         .font(.app(size: 8, weight: .semibold))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(ThemeManager.shared.statusWarning)
                 } else {
                     Text(String(format: "sign_center_profile_count".localized, matchedProfiles.count))
                         .font(.system(size: 8, design: .monospaced))
@@ -609,7 +609,7 @@ struct SigningCredentialsCenterView: View {
                 if matchedCertificates.isEmpty {
                     Text("sign_center_missing_cert".localized)
                         .font(.app(size: 8, weight: .semibold))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(ThemeManager.shared.statusWarning)
                 } else {
                     Text(String(format: "sign_center_cert_count".localized, matchedCertificates.count))
                         .font(.system(size: 8, design: .monospaced))

@@ -355,7 +355,7 @@ struct SignView: SwiftUI.View {
                                 Image(systemName: "chevron.right")
                                     .font(.system(size: 10, weight: .semibold))
                             }
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(ThemeManager.shared.statusWarning)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 9)
                             .liquidGlassActionRounded(cornerRadius: 12)
@@ -595,7 +595,7 @@ struct SignView: SwiftUI.View {
             HStack(spacing: 7) {
                 Image(systemName: session.outcome == .completed ? "checkmark.shield.fill" : "signature")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(session.outcome == .completed ? .green : accent)
+                    .foregroundStyle(session.outcome == .completed ? ThemeManager.shared.statusSuccess : accent)
 
                 Text("sign_console_title".localized)
                     .font(.app(size: 11, weight: .semibold))

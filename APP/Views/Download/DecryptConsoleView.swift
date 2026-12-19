@@ -183,9 +183,9 @@ struct DecryptConsoleView: SwiftUI.View {
 
     private var statsRow: some SwiftUI.View {
         HStack(spacing: 5) {
-            statChip(icon: "checkmark.shield.fill", value: "\(log.decrypted)", title: "dc_stat_decrypted".localized, tint: .green)
+            statChip(icon: "checkmark.shield.fill", value: "\(log.decrypted)", title: "dc_stat_decrypted".localized, tint: ThemeManager.shared.statusSuccess)
             statChip(icon: "doc.plaintext", value: "\(log.plain)", title: "dc_stat_plain".localized, tint: .cyan)
-            statChip(icon: "exclamationmark.triangle.fill", value: "\(log.failed)", title: "dc_status_failed".localized, tint: .orange)
+            statChip(icon: "exclamationmark.triangle.fill", value: "\(log.failed)", title: "dc_status_failed".localized, tint: ThemeManager.shared.statusWarning)
             statChip(icon: "square.stack.3d.up.fill", value: log.total > 0 ? "\(log.total)" : "—", title: "dc_stat_total".localized, tint: accentColor)
         }
     }
@@ -246,14 +246,14 @@ struct DecryptConsoleView: SwiftUI.View {
             switch state {
             case .done:
                 Circle()
-                    .fill(LinearGradient(colors: [.green, .green.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+                    .fill(LinearGradient(colors: [ThemeManager.shared.statusSuccess, .green.opacity(0.7)], startPoint: .top, endPoint: .bottom))
                     .frame(width: 15, height: 15)
                 Image(systemName: "checkmark")
                     .font(.system(size: 7, weight: .black))
                     .foregroundStyle(.white)
             case .failed:
                 Circle()
-                    .fill(LinearGradient(colors: [.red, .red.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+                    .fill(LinearGradient(colors: [ThemeManager.shared.statusDanger, .red.opacity(0.7)], startPoint: .top, endPoint: .bottom))
                     .frame(width: 15, height: 15)
                 Image(systemName: "xmark")
                     .font(.system(size: 7, weight: .black))
@@ -406,11 +406,11 @@ struct DecryptConsoleView: SwiftUI.View {
                         Text("dc_cancel".localized)
                             .font(.app(size: 9.5, weight: .semibold))
                     }
-                    .foregroundStyle(Color.red)
+                    .foregroundStyle(ThemeManager.shared.statusDanger)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
-                    .background(Capsule().fill(Color.red.opacity(0.12)))
-                    .overlay(Capsule().strokeBorder(Color.red.opacity(0.25), lineWidth: 0.5))
+                    .background(Capsule().fill(ThemeManager.shared.statusDanger.opacity(0.12)))
+                    .overlay(Capsule().strokeBorder(ThemeManager.shared.statusDanger.opacity(0.25), lineWidth: 0.5))
                 }
                 .buttonStyle(.plain)
             } else if outcome == .completed, decryptedURL != nil {
@@ -496,9 +496,9 @@ struct DecryptConsoleView: SwiftUI.View {
         switch outcome {
         case .idle: return .secondary
         case .running: return accentColor
-        case .completed: return .green
-        case .failed: return .red
-        case .cancelled: return .orange
+        case .completed: return ThemeManager.shared.statusSuccess
+        case .failed: return ThemeManager.shared.statusDanger
+        case .cancelled: return ThemeManager.shared.statusWarning
         }
     }
 
@@ -552,9 +552,9 @@ struct DecryptConsoleView: SwiftUI.View {
 
     private func stepColor(index: Int) -> Color {
         switch stepState(index: index) {
-        case .done: return .green
+        case .done: return ThemeManager.shared.statusSuccess
         case .current: return accentColor
-        case .failed: return .red
+        case .failed: return ThemeManager.shared.statusDanger
         case .pending: return .secondary
         }
     }

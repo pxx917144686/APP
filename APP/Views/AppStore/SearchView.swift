@@ -1838,7 +1838,7 @@ struct SearchView: SwiftUI.View {
         VStack(spacing: 24) {
             Image(systemName: "exclamationmark.triangle")
                 .font(.system(size: 48))
-                .foregroundColor(.red)
+                .foregroundColor(ThemeManager.shared.statusDanger)
             Text("load_failed".localized)
                 .font(.app(size: 22, weight: .semibold))
             Text(error)

@@ -270,6 +270,12 @@ struct ColorPreset: Identifiable {
         let surface: String
         let fill: String
         let accent: String
+        var text: String? = nil
+        var textSecondary: String? = nil
+        var border: String? = nil
+        var success: String? = nil
+        var warning: String? = nil
+        var danger: String? = nil
     }
 
     enum Group: String, CaseIterable {
@@ -341,8 +347,12 @@ struct ColorPreset: Identifiable {
                     titleKey: "theme_preset_macchiato",
                     subtitleKey: "theme_preset_catppuccin_macchiato_sub",
                     number: 1,
-                    light: Palette(background: "#C2C3C8", surface: "#E3E4E6", fill: "#C8C9CD", accent: "#989EB8"),
-                    dark: Palette(background: "#141520", surface: "#242630", fill: "#191A21", accent: "#D5DCF7"),
+                    light: Palette(background: "#C2C3C8", surface: "#E3E4E6", fill: "#C8C9CD", accent: "#989EB8",
+                                   text: "#3B3C46", textSecondary: "#6E7080", border: "#B9BAC0",
+                                   success: "#40A02B", warning: "#DF8E1D", danger: "#D20F39"),
+                    dark: Palette(background: "#141520", surface: "#242630", fill: "#191A21", accent: "#D5DCF7",
+                                  text: "#CAD3F5", textSecondary: "#A5ADCB", border: "#494D64",
+                                  success: "#A6DA95", warning: "#EED49F", danger: "#ED8796"),
                     lightBackdrop: ThemeBackdrop(top: "#C2C3C8", mid: "#C2C3C8", bottom: "#BEBFC2",
                                                  blobs: [
                                                      .init(color: "#F2F4FC", x: 0.75, y: 0.20, width: 0.55, opacity: 0.60),
@@ -362,21 +372,29 @@ struct ColorPreset: Identifiable {
                     subtitleKey: "theme_preset_nord_sub",
                     number: 3,
                     light: Palette(background: "#DDE7F0", surface: "#F4F8FC", fill: "#C2D3E4", accent: "#3B6EA8"),
-                    dark: Palette(background: "#222C3B", surface: "#334156", fill: "#465873", accent: "#7FC8DE")),
+                    dark: Palette(background: "#222C3B", surface: "#334156", fill: "#465873", accent: "#7FC8DE",
+                                  text: "#ECEFF4", textSecondary: "#C0CBD8", border: "#4C566A",
+                                  success: "#A3BE8C", warning: "#EBCB8B", danger: "#BF616A")),
         ColorPreset(id: "dracula",
                     name: "Dracula",
                     titleKey: "theme_preset_dracula",
                     subtitleKey: "theme_preset_dracula_sub",
                     number: 4,
                     light: Palette(background: "#F6E8F7", surface: "#FDF6FD", fill: "#E8C9EA", accent: "#A426A8"),
-                    dark: Palette(background: "#241A2B", surface: "#3A2A45", fill: "#4E395C", accent: "#FF79E6")),
+                    dark: Palette(background: "#241A2B", surface: "#3A2A45", fill: "#4E395C", accent: "#FF79E6",
+                                  text: "#F8F8F2", textSecondary: "#9DA5C4", border: "#44475A",
+                                  success: "#50FA7B", warning: "#FFB86C", danger: "#FF5555")),
         ColorPreset(id: "github",
                     name: "GitHub",
                     titleKey: "theme_preset_github",
                     subtitleKey: "theme_preset_github_sub",
                     number: 6,
-                    light: Palette(background: "#F0F3F8", surface: "#FFFFFF", fill: "#DDE4EE", accent: "#0B57D0"),
-                    dark: Palette(background: "#0B1220", surface: "#172338", fill: "#223451", accent: "#79B8FF")),
+                    light: Palette(background: "#F0F3F8", surface: "#FFFFFF", fill: "#DDE4EE", accent: "#0B57D0",
+                                   text: "#1F2328", textSecondary: "#59636E", border: "#D1D9E0",
+                                   success: "#1A7F37", warning: "#9A6700", danger: "#CF222E"),
+                    dark: Palette(background: "#0B1220", surface: "#172338", fill: "#223451", accent: "#79B8FF",
+                                  text: "#E6EDF3", textSecondary: "#9198A1", border: "#3D444D",
+                                  success: "#3FB950", warning: "#D29922", danger: "#F85149")),
         ColorPreset(id: "amoled",
                     name: "Black Hole",
                     titleKey: "theme_preset_black_hole",
@@ -428,12 +446,20 @@ struct ColorPreset: Identifiable {
                     dark: Palette(background: "#080D1E", surface: "#111B36", fill: "#1C2A4D", accent: "#7CA8FF")),
         ColorPreset(id: "catppuccin-mocha",
                     name: "Mocha", titleKey: "theme_preset_mocha", subtitleKey: "theme_preset_catppuccin_mocha_sub", number: 2,
-                    light: Palette(background: "#E8E4F2", surface: "#F7F4FC", fill: "#D2C9E8", accent: "#7B4FD1"),
-                    dark: Palette(background: "#181426", surface: "#27213A", fill: "#38304E", accent: "#C6A8FF")),
+                    light: Palette(background: "#E8E4F2", surface: "#F7F4FC", fill: "#D2C9E8", accent: "#7B4FD1",
+                                   text: "#4C4F69", textSecondary: "#6C6F85", border: "#BCC0CE",
+                                   success: "#40A02B", warning: "#DF8E1D", danger: "#D20F39"),
+                    dark: Palette(background: "#181426", surface: "#27213A", fill: "#38304E", accent: "#C6A8FF",
+                                  text: "#CDD6F4", textSecondary: "#A6ADC8", border: "#45475A",
+                                  success: "#A6E3A1", warning: "#F9E2AF", danger: "#F38BA8")),
         ColorPreset(id: "solarized",
                     name: "Solarized", titleKey: "theme_preset_solarized", subtitleKey: "theme_preset_solarized_sub", number: 5,
-                    light: Palette(background: "#F7EBCC", surface: "#FFF8E4", fill: "#EDE0BC", accent: "#B8860B"),
-                    dark: Palette(background: "#042C33", surface: "#0B404A", fill: "#145762", accent: "#2AD4C4")),
+                    light: Palette(background: "#F7EBCC", surface: "#FFF8E4", fill: "#EDE0BC", accent: "#B8860B",
+                                   text: "#657B83", textSecondary: "#93A1A1", border: "#D8CBA6",
+                                   success: "#859900", warning: "#B58900", danger: "#DC322F"),
+                    dark: Palette(background: "#042C33", surface: "#0B404A", fill: "#145762", accent: "#2AD4C4",
+                                  text: "#93A1A1", textSecondary: "#6F8285", border: "#2A5A63",
+                                  success: "#859900", warning: "#B58900", danger: "#DC322F")),
         ColorPreset(id: "material",
                     name: "Material Dark", titleKey: "theme_preset_material", subtitleKey: "theme_preset_material_sub", number: 7,
                     light: Palette(background: "#EDE8F7", surface: "#FBF8FE", fill: "#D8CBEF", accent: "#5B3FA8"),
@@ -801,7 +827,9 @@ struct ColorPreset: Identifiable {
         ColorPreset(id: "onemonokai",
                     name: "OneMonokai 80s",
                     light: Palette(background: "#EAE9E3", surface: "#F7F6F0", fill: "#D4D2C4", accent: "#A07AB8"),
-                    dark: Palette(background: "#0E0E12", surface: "#191920", fill: "#26262F", accent: "#E0A0E8")),
+                    dark: Palette(background: "#0E0E12", surface: "#191920", fill: "#26262F", accent: "#E0A0E8",
+                                  text: "#F8F8F2", textSecondary: "#9BA0A6", border: "#3C3C45",
+                                  success: "#A6E22E", warning: "#FD971F", danger: "#F92672")),
     ] + generatedCatalog
 
     static func preset(id: String?) -> ColorPreset? {
@@ -1185,8 +1213,8 @@ class ThemeManager: @unchecked Sendable {
         if !useCustomSurface { useCustomSurface = true }
         if !useCustomFill { useCustomFill = true }
 
-        let textHex = darkText ? "#1C1C1E" : "#F5F5F7"
-        let borderHex = preset.backdrop(isDark: isDarkMode)?.border ?? (darkText ? "#8A8A8E" : "#5A5A5E")
+        let textHex = palette.text ?? (darkText ? "#1C1C1E" : "#F5F5F7")
+        let borderHex = palette.border ?? preset.backdrop(isDark: isDarkMode)?.border ?? (darkText ? "#8A8A8E" : "#5A5A5E")
         if customTextColor.toHex() != textHex { customTextColor = Color(hex: textHex) }
         if customBorderColor.toHex() != borderHex { customBorderColor = Color(hex: borderHex) }
         if !useCustomText { useCustomText = true }
@@ -1564,6 +1592,7 @@ class ThemeManager: @unchecked Sendable {
     }
 
     var textSecondary: Color {
+        if let declared = activePreset?.palette(isDark: isDarkMode).textSecondary { return Color(hex: declared) }
         if useCustomText { return blended(customTextColor, with: backgroundPrimary, 0.32) }
         if useCustomBackground { return blended(textPrimary, with: backgroundPrimary, 0.34) }
         return adaptiveColor(light: Color(.secondaryLabel), dark: ModernDarkColors.textSecondary)
@@ -1588,6 +1617,21 @@ class ThemeManager: @unchecked Sendable {
     var fillTertiary: Color {
         if useCustomFill { return blended(customFillColor, with: backgroundPrimary, 0.52) }
         return adaptiveColor(light: Color(.tertiarySystemFill), dark: tonal(0.10))
+    }
+
+    var statusSuccess: Color {
+        if let declared = activePreset?.palette(isDark: isDarkMode).success { return Color(hex: declared) }
+        return adaptiveColor(light: Color(hex: "#34C759"), dark: Color(hex: "#30D158"))
+    }
+
+    var statusWarning: Color {
+        if let declared = activePreset?.palette(isDark: isDarkMode).warning { return Color(hex: declared) }
+        return adaptiveColor(light: Color(hex: "#FF9500"), dark: Color(hex: "#FF9F0A"))
+    }
+
+    var statusDanger: Color {
+        if let declared = activePreset?.palette(isDark: isDarkMode).danger { return Color(hex: declared) }
+        return adaptiveColor(light: Color(hex: "#FF3B30"), dark: Color(hex: "#FF453A"))
     }
 
     private func adaptiveColor(light: Color, dark: Color) -> Color {
