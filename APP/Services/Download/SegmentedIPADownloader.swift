@@ -45,8 +45,8 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
     static var stallTimeout: TimeInterval = 45
     private static let stallCheckInterval: TimeInterval = 5
     private static let alignment: Int64 = 4 * 1024
-    private static let resumeWriteInterval: TimeInterval = 0.05
-    private static let resumeWriteBytes: Int64 = 256 * 1024
+    private static let resumeWriteInterval: TimeInterval = 2.0
+    private static let resumeWriteBytes: Int64 = 4 * 1024 * 1024
 
     typealias ProgressHandler = @Sendable (Int64, Int64, Int) -> Void
     typealias FinishHandler = @Sendable (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void
@@ -768,7 +768,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
                 state.streamEnded = true
             }
 
-            var wrote = true
+            let wrote = true
             if state.rangeSupported, part.received > 0 {
                 state.filled.insert(contentsOf: part.offset ..< part.offset + part.received)
             }

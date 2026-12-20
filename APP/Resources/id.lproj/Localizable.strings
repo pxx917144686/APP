@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Kedaluwarsa";
 "testflight_bundle_missing" = "Tidak dapat menentukan bundle ID aplikasi ini.";
 "sign_install_failed_message" = "Penandatanganan selesai, tetapi instalasi tidak tuntas. Periksa sertifikat dan profil provisioning, lalu coba lagi.";
-"testflight_builds_unit" = "Build";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "IPA TestFlight tidak dapat diinstal langsung via OTA. Bagikan dan tanda tangani dulu, atau instal dari TestFlight.";
 "testflight_login_failed" = "Gagal masuk TestFlight. Silakan coba lagi.";

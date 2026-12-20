@@ -69,7 +69,7 @@ final class DownloadProgressPipeline: @unchecked Sendable {
 
     init(
         downloadId: String,
-        interval: Duration = .milliseconds(100),
+        interval: Duration = .milliseconds(250),
         handler: @escaping @Sendable (DownloadProgress) -> Void
     ) {
         let (stream, continuation) = AsyncStream<DownloadProgressSample>.makeStream(

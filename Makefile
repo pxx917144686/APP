@@ -15,6 +15,9 @@ ipa:
 	cd build && rm -f APP.ipa.tmp && zip -qry APP.ipa.tmp Payload && mv APP.ipa.tmp APP.ipa
 	mv build/APP.ipa ./
 
+lc:
+	@tools/make-lc-ipa.sh
+
 l10n:
 	@python3 tools/l10n_audit.py
 	@python3 tools/gen_widget_strings.py --check
@@ -35,5 +38,5 @@ clean:
 	xcodebuild -quiet -project APP.xcodeproj -scheme APP -configuration Release -sdk iphoneos -destination "generic/platform=iOS" -derivedDataPath build $(RESOLVE_FLAGS) CODE_SIGNING_ALLOWED=NO clean
 	rm -f APP.ipa
 
-.PHONY: all ipa l10n l10n-widget order order-verify macho-verify clean
+.PHONY: all ipa lc l10n l10n-widget order order-verify macho-verify clean
 

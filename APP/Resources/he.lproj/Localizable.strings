@@ -1229,7 +1229,7 @@
 "testflight_expired" = "פג תוקף";
 "testflight_bundle_missing" = "לא ניתן היה לקבוע את ה-Bundle ID של האפליקציה.";
 "sign_install_failed_message" = "החתימה הושלמה, אך ההתקנה לא הסתיימה. בדוק את התעודה ופרופיל ההקצאה ונסה שוב.";
-"testflight_builds_unit" = "בניות";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "לא ניתן להתקין קובצי IPA של TestFlight ישירות דרך OTA. שתף וחתום אותם תחילה, או התקן מ-TestFlight.";
 "testflight_login_failed" = "ההתחברות ל-TestFlight נכשלה. נסה שוב.";

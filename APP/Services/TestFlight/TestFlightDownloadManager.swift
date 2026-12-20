@@ -85,6 +85,7 @@ final class TestFlightDownloadManager: ObservableObject {
     @Published private(set) var downloadingBundle: String?
     @Published private(set) var downloadProgress: Double = 0
     @Published private(set) var builds: [TFBuild] = []
+    @Published private(set) var trainGroups: [TFTrainGroup] = []
     @Published private(set) var buildsBundle: String?
     @Published private(set) var isLoadingBuilds = false
     @Published var buildError: String?
@@ -638,35 +639,105 @@ final class TestFlightDownloadManager: ObservableObject {
         }
         buildsGeneration += 1
         let generation = buildsGeneration
-        buildsBundle = app.bundle
-        builds = []
+        builds = filterIOSBuilds(pruneRedundantSparse(mergeBuildLists(savedBuilds(appID: appID) + downloadedBuilds(bundle: app.bundle))))
+        // 旧缓存里可能混有其他平台的组，只保留含 iOS 的版本组
+        trainGroups = normalizeTrainGroups(savedTrainGroups(appID: appID)).filter { $0.platformList.contains("ios") }
         buildError = nil
+        buildsBundle = app.bundle
         isLoadingBuilds = true
         defer {
             if generation == buildsGeneration { isLoadingBuilds = false }
         }
-        var serverBuilds: [TFBuild] = []
-        do {
-            serverBuilds = try await withSessionRetry {
-                guard let current = self.tfSession else { throw TFError.noAccount }
-                return try await TFAPI.buildHistory(appID: appID, session: current) { line in
-                    self.transport.logStage(line)
-                }
-            }
-        } catch {
-            transport.logStage("history unavailable for \(appID): \(error.localizedDescription)")
-            guard generation == buildsGeneration else { return }
-            if savedBuilds(appID: appID).isEmpty, downloadedBuilds(bundle: app.bundle).isEmpty {
-                buildError = error.localizedDescription
-                return
+        guard let sessionSnapshot = tfSession else { return }
+        let groupsTask = Task.detached {
+            try await TFAPI.trainGroups(appID: appID, session: sessionSnapshot) { line in
+                TFLog.append(line)
             }
         }
-        guard generation == buildsGeneration else { return }
-        let serverIDs = Set(serverBuilds.map(\.id))
-        let merged = mergeBuilds(serverBuilds + downloadedBuilds(bundle: app.bundle), appID: appID)
-        builds = serverIDs.isEmpty ? merged : merged.map { serverIDs.contains($0.id) ? $0 : $0.markingExpired() }
-        if builds.isEmpty {
-            buildError = "testflight_no_builds".localized
+        do {
+            let groups = try await groupsTask.value
+            let merged = self.mergeTrainGroups(groups, appID: appID)
+            guard generation == self.buildsGeneration else { return }
+            self.trainGroups = merged
+            if merged.isEmpty { self.buildError = "testflight_no_builds".localized }
+        } catch {
+            self.transport.logStage("train groups unavailable for \(appID): \(error.localizedDescription)")
+            guard generation == self.buildsGeneration else { return }
+            if self.trainGroups.isEmpty, self.builds.isEmpty {
+                self.buildError = error.localizedDescription
+            }
+        }
+    }
+
+    func loadBuildsForGroup(_ group: TFTrainGroup, app: TestFlightApp) async {
+        guard let appID = app.appID, let sessionSnapshot = tfSession else { return }
+        let version = group.version
+        let platforms = group.platformList.isEmpty ? ["ios"] : group.platformList
+        // 并发拉取该版本组在所有平台上的 builds
+        let results = await withTaskGroup(of: (Bool, [TFBuild]).self) { tg in
+            for platform in platforms {
+                tg.addTask { [transport = self.transport] in
+                    do {
+                        let list = try await TFAPI.buildsForTrain(appID: appID, platform: platform,
+                                                                  version: version, session: sessionSnapshot) { line in
+                            TFLog.append(line)
+                        }
+                        return (true, list)
+                    } catch {
+                        // 404/410 = 服务端明确该 train 已无 builds，视为可信空结果
+                        if case let TFError.http(status, _, _) = error, status == 404 || status == 410 {
+                            return (true, [])
+                        }
+                        transport.logStage("builds for \(platform)/\(version) failed: \(error.localizedDescription)")
+                        return (false, [])
+                    }
+                }
+            }
+            var out: [(Bool, [TFBuild])] = []
+            for await item in tg { out.append(item) }
+            return out
+        }
+        let fetched = results.flatMap { $0.1 }
+        guard !fetched.isEmpty else { return }
+
+        // 只有数据可信才允许清理：所有平台请求都成功。
+        // 不用 buildCount 对账——已过期 build 从服务端消失但计数不含它们，数量对不上是常态。
+        let trusted = results.allSatisfy(\.0)
+        let fetchedIDs = Set(fetched.map(\.id))
+        let downloaded = downloadedBuilds(bundle: app.bundle)
+        let downloadedIDs = Set(downloaded.map(\.id))
+        // 空壳幽灵条目：无 build 号、无大小、无日期，且不在本次服务端结果里——
+        // 旧解析遗留的重复记录（id 属于旧命名空间，按 id 去重碰不到它们）
+        func isPhantom(_ build: TFBuild) -> Bool {
+            !fetchedIDs.contains(build.id) && build.shortVersion == version
+                && build.buildVersion.isEmpty && build.fileSizeBytes == nil
+                && build.expirationISO == nil && build.releaseDateISO == nil
+        }
+
+        var history = mergeBuildLists(savedBuilds(appID: appID) + fetched)
+        if trusted {
+            // 磁盘只做幽灵剔除；过期标记不写盘，误判可在重启后自愈
+            history = history.filter { !isPhantom($0) }
+            if !history.isEmpty, let data = try? JSONEncoder().encode(history) {
+                try? data.write(to: buildHistoryURL(appID: appID), options: .atomic)
+            }
+        }
+        var combined = history
+        combined.append(contentsOf: downloaded)
+        // 兜底：同版本号有完整条目时，空壳条目无论服务端结果如何都不再展示；非 iOS 条目不展示
+        var display = filterIOSBuilds(pruneRedundantSparse(mergeBuildLists(combined)))
+        if trusted {
+            // 展示层对账：同版本号但本次未返回、也非本地下载产物的条目标记为过期；
+            // 已下载的条目是本地事实，永远不参与过期对账
+            display = display
+                .filter { !isPhantom($0) }
+                .map { build in
+                    (!fetchedIDs.contains(build.id) && !downloadedIDs.contains(build.id)
+                        && build.shortVersion == version) ? build.markingExpired() : build
+                }
+        }
+        await MainActor.run {
+            self.builds = display
         }
     }
 
@@ -1089,6 +1160,8 @@ final class TestFlightDownloadManager: ObservableObject {
                     storeCookies: context.storeCookies,
                     udid: context.hardware20.map { String(format: "%02x", $0) }.joined()
                 )
+                let progressGate = ProgressGate()
+                let connectionGate = ProgressGate()
                 let report = try await TFDownload.run(
                     bundle: bundle,
                     context: envelope,
@@ -1102,6 +1175,7 @@ final class TestFlightDownloadManager: ObservableObject {
                     maxConnections: unifiedMaxConnections,
                     progress: { [weak self] done, total in
                         guard total > 0 else { return }
+                        guard progressGate.allow(final: done >= total) else { return }
                         Task { @MainActor in
                             self?.downloadProgress = Double(done) / Double(total)
                             if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == unifiedTaskID }),
@@ -1111,6 +1185,7 @@ final class TestFlightDownloadManager: ObservableObject {
                         }
                     },
                     onActiveConnections: { connections in
+                        guard connectionGate.allow() else { return }
                         Task { @MainActor in
                             if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == unifiedTaskID }),
                                task.runtime.status == .downloading {
@@ -1377,17 +1452,72 @@ final class TestFlightDownloadManager: ObservableObject {
         return list
     }
 
-    private func mergeBuilds(_ server: [TFBuild], appID: String) -> [TFBuild] {
-        var map: [String: TFBuild] = [:]
-        for build in savedBuilds(appID: appID) { map[build.id] = build }
-        for build in server { map[build.id] = build }
-        let merged = map.values.sorted {
-            (Int64($0.id) ?? 0, $0.buildVersion) > (Int64($1.id) ?? 0, $1.buildVersion)
+    private func trainGroupsURL(appID: String) -> URL {
+        let base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let directory = base.appendingPathComponent("TestFlight/build-history", isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        return directory.appendingPathComponent("\(appID)-groups.json")
+    }
+
+    private func savedTrainGroups(appID: String) -> [TFTrainGroup] {
+        guard let data = try? Data(contentsOf: trainGroupsURL(appID: appID)),
+              let list = try? JSONDecoder().decode([TFTrainGroup].self, from: data) else { return [] }
+        return list
+    }
+
+    /// 同版本号跨平台归并为一个版本组（iOS/Apple TV/visionOS 各自的 train 合成一张卡片）。
+    private func normalizeTrainGroups(_ list: [TFTrainGroup]) -> [TFTrainGroup] {
+        var map: [String: TFTrainGroup] = [:]
+        for group in list {
+            map[group.version] = map[group.version].map { $0.merging(group) } ?? group
         }
+        return map.values.sorted { lhs, rhs in
+            let lv = lhs.version.split(separator: ".").compactMap { Int($0) }
+            let rv = rhs.version.split(separator: ".").compactMap { Int($0) }
+            for (l, r) in zip(lv, rv) where l != r { return l > r }
+            return lhs.id < rhs.id
+        }
+    }
+
+    private func mergeTrainGroups(_ server: [TFTrainGroup], appID: String) -> [TFTrainGroup] {
+        let merged = normalizeTrainGroups(server)
         if !merged.isEmpty, let data = try? JSONEncoder().encode(merged) {
-            try? data.write(to: buildHistoryURL(appID: appID), options: .atomic)
+            try? data.write(to: trainGroupsURL(appID: appID), options: .atomic)
         }
         return merged
+    }
+
+    /// 按 id 去重（后者覆盖前者）并按 build 新旧排序。
+    private func mergeBuildLists(_ list: [TFBuild]) -> [TFBuild] {
+        var map: [String: TFBuild] = [:]
+        for build in list { map[build.id] = build }
+        return map.values.sorted {
+            (Int64($0.id) ?? 0, $0.buildVersion) > (Int64($1.id) ?? 0, $1.buildVersion)
+        }
+    }
+
+    /// 空壳条目：无 build 号、无大小、无日期、无过期时间，仅剩版本号和 id，
+    /// 是旧解析遗留的重复记录（id 属于旧命名空间，正常按 id 去重碰不到它们）
+    private func isSparseBuild(_ build: TFBuild) -> Bool {
+        build.buildVersion.isEmpty && build.fileSizeBytes == nil
+            && build.expirationISO == nil && build.releaseDateISO == nil
+    }
+
+    /// 空壳条目只有在其版本号下存在完整条目时才视为冗余剔除；
+    /// 某版本号若只剩空壳条目则全部保留（那是该版本唯一的历史记录）。
+    private func pruneRedundantSparse(_ builds: [TFBuild]) -> [TFBuild] {
+        let richVersions = Set(builds.filter { !isSparseBuild($0) }.map(\.shortVersion))
+        guard !richVersions.isEmpty else { return builds }
+        return builds.filter { !isSparseBuild($0) || !richVersions.contains($0.shortVersion) }
+    }
+
+    /// iPhone 只安装 iOS 包：历史展示仅保留 iOS 条目；
+    /// 平台未知的旧记录也保留（避免丢历史），Apple TV / visionOS / Mac 等明确非 iOS 的不再展示。
+    private func filterIOSBuilds(_ builds: [TFBuild]) -> [TFBuild] {
+        builds.filter { build in
+            let platform = build.platform.lowercased()
+            return platform.isEmpty || platform.contains("ios")
+        }
     }
 
     func revalidateCatalog() async {

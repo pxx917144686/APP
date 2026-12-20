@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Đã hết hạn";
 "testflight_bundle_missing" = "Không thể xác định bundle ID của ứng dụng này.";
 "sign_install_failed_message" = "Đã ký xong nhưng quá trình cài đặt chưa hoàn tất. Kiểm tra chứng chỉ và hồ sơ cấp phép rồi thử lại.";
-"testflight_builds_unit" = "Bản dựng";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "IPA từ TestFlight không thể cài trực tiếp qua OTA. Hãy chia sẻ và ký trước, hoặc cài từ TestFlight.";
 "testflight_login_failed" = "Đăng nhập TestFlight thất bại. Vui lòng thử lại.";

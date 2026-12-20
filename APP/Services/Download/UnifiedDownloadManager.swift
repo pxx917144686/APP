@@ -972,6 +972,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
     private func reportIslandProgress(_ request: DownloadRequest) {
         guard request.runtime.status != .completed else { return }
+        guard !InstallLog.insideLiveContainer else { return }
 
         let status: String
         let phase: String
@@ -1110,6 +1111,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
     private func startIslandTicker() {
         guard islandTicker == nil else { return }
+        guard !InstallLog.insideLiveContainer else { return }
         let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.syncIslandProgress() }
         }

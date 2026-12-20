@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Isteklo";
 "testflight_bundle_missing" = "Nije moguće odrediti Bundle ID ove aplikacije.";
 "sign_install_failed_message" = "Potpisivanje je dovršeno, ali instalacija nije završila. Provjerite certifikat i provisioning profil pa pokušajte ponovno.";
-"testflight_builds_unit" = "Verzije";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "TestFlight IPA-e ne mogu se instalirati izravno putem OTA-e. Najprije ih podijelite i potpišite ili instalirajte iz TestFlighta.";
 "testflight_login_failed" = "TestFlight prijava nije uspjela. Pokušajte ponovno.";

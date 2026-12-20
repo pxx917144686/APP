@@ -1228,7 +1228,7 @@
 "testflight_expired" = "만료됨";
 "testflight_bundle_missing" = "이 앱의 Bundle ID를 확인할 수 없습니다.";
 "sign_install_failed_message" = "서명은 완료되었지만 설치가 끝나지 않았습니다. 인증서와 프로비저닝 프로파일을 확인한 뒤 다시 시도하세요.";
-"testflight_builds_unit" = "빌드";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "TestFlight IPA는 OTA로 직접 설치할 수 없습니다. 공유하여 서명한 뒤 설치하거나 TestFlight에서 설치하세요.";
 "testflight_login_failed" = "TestFlight 로그인에 실패했습니다. 다시 시도하세요.";

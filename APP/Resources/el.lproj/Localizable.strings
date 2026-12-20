@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Έληξε";
 "testflight_bundle_missing" = "Δεν ήταν δυνατός ο προσδιορισμός του bundle ID αυτής της εφαρμογής.";
 "sign_install_failed_message" = "Η υπογραφή ολοκληρώθηκε, αλλά η εγκατάσταση δεν ολοκληρώθηκε. Ελέγξτε το πιστοποιητικό και το προφίλ παροχής και δοκιμάστε ξανά.";
-"testflight_builds_unit" = "Εκδόσεις";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "Τα IPA του TestFlight δεν μπορούν να εγκατασταθούν απευθείας μέσω OTA. Μοιραστείτε και υπογράψτε τα πρώτα ή εγκαταστήστε τα από το TestFlight.";
 "testflight_login_failed" = "Η σύνδεση στο TestFlight απέτυχε. Δοκιμάστε ξανά.";

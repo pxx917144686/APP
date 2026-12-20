@@ -172,7 +172,7 @@ enum AppPrewarmer {
             guard let list = PurchasedListCache.shared.list(for: key), !list.isEmpty else { return }
             let urls = list.prefix(24).compactMap(\.iconURL)
             guard !urls.isEmpty else { return }
-            IconImageStore.shared.prefetch(
+            await IconImageStore.shared.prefetch(
                 urls,
                 pointSize: OwnedAppCell.iconPointSize,
                 cornerRadius: OwnedAppCell.iconCornerRadius

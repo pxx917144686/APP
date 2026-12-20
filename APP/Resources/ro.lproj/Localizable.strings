@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Expirat";
 "testflight_bundle_missing" = "Nu s-a putut determina Bundle ID-ul acestei aplicații.";
 "sign_install_failed_message" = "Semnarea s-a încheiat, dar instalarea nu s-a finalizat. Verifică certificatul și profilul de provisionare, apoi încearcă din nou.";
-"testflight_builds_unit" = "Compilări";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "IPA-urile TestFlight nu pot fi instalate direct prin OTA. Partajează-l și semnează-l mai întâi sau instalează-l din TestFlight.";
 "testflight_login_failed" = "Conectarea la TestFlight a eșuat. Te rugăm să încerci din nou.";

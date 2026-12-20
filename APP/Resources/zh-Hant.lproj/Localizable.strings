@@ -1257,7 +1257,7 @@
 "testflight_region_hint" = "國區 TestFlight 帳號無法安裝未上架國區 App Store 的 App（如 Surge）。在這裡選擇該 App 所在的商店地區即可安裝。";
 "sign_install_failed_message" = "簽名已完成，但安裝沒有完成。請檢查憑證和描述檔後重試。";
 "sign_install_handed_off" = "已交給 iOS，請查看主畫面。";
-"testflight_builds_unit" = "個 Build";
+"tf_build_count_fmt" = "%d 个 Build";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "TestFlight IPA 不能直接 OTA 安裝。請先分享並簽名，或用 TestFlight 安裝。";
 "testflight_login_failed" = "TestFlight 登入失敗，請重試。";

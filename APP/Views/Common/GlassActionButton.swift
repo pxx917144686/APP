@@ -43,7 +43,7 @@ struct GlassActionButton: View {
 
     var body: some View {
         Button {
-            if let action {
+            if action != nil {
                 run()
             } else {
                 onTap?()

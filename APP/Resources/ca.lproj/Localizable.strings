@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Caducat";
 "testflight_bundle_missing" = "No s'ha pogut determinar el bundle ID d'aquesta app.";
 "sign_install_failed_message" = "La signatura s'ha completat, però la instal·lació no ha acabat. Comprova el certificat i el perfil de subministrament i torna-ho a provar.";
-"testflight_builds_unit" = "Compilacions";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "Els IPA de TestFlight no es poden instal·lar directament per OTA. Comparteix-lo i signa'l primer, o instal·la'l des de TestFlight.";
 "testflight_login_failed" = "L'inici de sessió a TestFlight ha fallat. Torna-ho a provar.";

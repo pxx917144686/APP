@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Utløpt";
 "testflight_bundle_missing" = "Kunne ikke finne bundle-ID-en til denne appen.";
 "sign_install_failed_message" = "Signeringen er fullført, men installasjonen ble ikke ferdig. Sjekk sertifikatet og provisioning-profilen, og prøv igjen.";
-"testflight_builds_unit" = "Builds";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "TestFlight-IPA-er kan ikke installeres direkte via OTA. Del og signer dem først, eller installer fra TestFlight.";
 "testflight_login_failed" = "TestFlight-påloggingen mislyktes. Prøv igjen.";

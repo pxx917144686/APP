@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Vypršalo";
 "testflight_bundle_missing" = "Bundle ID tejto aplikácie sa nepodarilo zistiť.";
 "sign_install_failed_message" = "Podpis je dokončený, ale inštalácia sa neskončila. Skontrolujte certifikát a provisioning profil a skúste to znova.";
-"testflight_builds_unit" = "Zostavenia";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "IPA z TestFlight nie je možné nainštalovať priamo cez OTA. Najprv ho zdieľajte a podpíšte, alebo ho nainštalujte z TestFlight.";
 "testflight_login_failed" = "Prihlásenie do TestFlight zlyhalo. Skúste to znova.";

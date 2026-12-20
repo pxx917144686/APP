@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Süresi doldu";
 "testflight_bundle_missing" = "Bu uygulamanın bundle ID'si belirlenemedi.";
 "sign_install_failed_message" = "İmzalama tamamlandı, ancak kurulum bitmedi. Sertifikayı ve sağlama profilini kontrol edip yeniden deneyin.";
-"testflight_builds_unit" = "Derlemeler";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "TestFlight IPA'ları doğrudan OTA ile kurulamaz. Önce paylaşıp imzalayın veya TestFlight'tan kurun.";
 "testflight_login_failed" = "TestFlight oturum açma başarısız. Lütfen yeniden deneyin.";

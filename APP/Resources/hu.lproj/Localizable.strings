@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Lejárt";
 "testflight_bundle_missing" = "Nem sikerült megállapítani az app Bundle ID-jét.";
 "sign_install_failed_message" = "Az aláírás elkészült, de a telepítés nem fejeződött be. Ellenőrizze a tanúsítványt és a provisioning profilt, majd próbálja újra.";
-"testflight_builds_unit" = "Buildek";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "A TestFlight IPA-k nem telepíthetők közvetlenül OTA-val. Először ossza meg és írja alá, vagy telepítse a TestFlightból.";
 "testflight_login_failed" = "A TestFlight-bejelentkezés sikertelen. Kérjük, próbálja újra.";

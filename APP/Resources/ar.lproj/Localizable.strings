@@ -1229,7 +1229,7 @@
 "testflight_expired" = "منتهي الصلاحية";
 "testflight_bundle_missing" = "تعذر تحديد معرف الحزمة لهذا التطبيق.";
 "sign_install_failed_message" = "اكتمل التوقيع، لكن التثبيت لم ينته. تحقق من الشهادة وملف تعريف التزويد ثم أعد المحاولة.";
-"testflight_builds_unit" = "عمليات البناء";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "لا يمكن تثبيت ملفات IPA من TestFlight مباشرة عبر OTA. شاركه ووقّعه أولًا، أو ثبّته من TestFlight.";
 "testflight_login_failed" = "فشل تسجيل الدخول إلى TestFlight. يرجى المحاولة مرة أخرى.";

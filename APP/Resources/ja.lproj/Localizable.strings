@@ -1228,7 +1228,7 @@
 "testflight_expired" = "期限切れ";
 "testflight_bundle_missing" = "このアプリの Bundle ID を解決できませんでした。";
 "sign_install_failed_message" = "署名は完了しましたが、インストールが完了しませんでした。証明書とプロビジョニングプロファイルを確認して再試行してください。";
-"testflight_builds_unit" = "ビルド";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "TestFlight の IPA は直接 OTA インストールできません。共有して署名してからインストールするか、TestFlight からインストールしてください。";
 "testflight_login_failed" = "TestFlight のサインインに失敗しました。もう一度お試しください。";

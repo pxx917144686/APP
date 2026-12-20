@@ -2,7 +2,89 @@ import CryptoKit
 import Foundation
 import AppleAuth
 
+public struct TFTrainGroup: Identifiable, Hashable, Codable, Sendable {
+    public let version: String
+    public let buildCount: Int
+    /// 单平台为原始 key（ios/osx/appletvos/xros），跨平台归并后为逗号分隔列表。
+    public let platform: String
+    /// 版本组按版本号归并：同一版本号跨平台只显示一张卡片。
+    public var id: String { version }
+    public var platformList: [String] { platform.split(separator: ",").map(String.init) }
+
+    public init(version: String, buildCount: Int, platform: String) {
+        self.version = version
+        self.buildCount = buildCount
+        self.platform = platform
+    }
+
+    public func merging(_ other: TFTrainGroup) -> TFTrainGroup {
+        var platforms = platformList
+        for item in other.platformList where !platforms.contains(item) { platforms.append(item) }
+        return TFTrainGroup(version: version,
+                            buildCount: buildCount + other.buildCount,
+                            platform: platforms.joined(separator: ","))
+    }
+}
+
 public enum TFAPI {
+    public static func trainGroups(appID: String, session: TFSession,
+                                   log: @escaping @Sendable (String) -> Void) async throws -> [TFTrainGroup] {
+        let account = session.account.isEmpty ? session.dsid : session.account
+        let accountPath = "/v2/accounts/\(account)/apps/\(appID)"
+        // 只查 iOS：App 在 iPhone 上只能安装 iOS 包，其他平台的 trains/builds 不需要
+        let platforms = ["ios"]
+        let results = await withTaskGroup(of: (String, [TFTrainGroup]).self) { group in
+            for platform in platforms {
+                group.addTask {
+                    let path = "\(accountPath)/platforms/\(platform)/trains"
+                    do {
+                        let data = try await signedGET(path: path, session: session, log: log)
+                        guard let root = try? JSONSerialization.jsonObject(with: data) else { return (platform, []) }
+                        let list = parseTrainGroups(root, platform: platform)
+                        log("history: trains \(platform) -> \(list.count) group(s)")
+                        return (platform, list)
+                    } catch {
+                        log("history: trains \(platform) failed: \(shortText(error))")
+                        return (platform, [])
+                    }
+                }
+            }
+            var out: [(String, [TFTrainGroup])] = []
+            for await item in group { out.append(item) }
+            return out
+        }
+        return results.flatMap { $0.1 }
+    }
+
+    public static func buildsForTrain(appID: String, platform: String, version: String,
+                                      session: TFSession,
+                                      log: @escaping @Sendable (String) -> Void) async throws -> [TFBuild] {
+        let account = session.account.isEmpty ? session.dsid : session.account
+        let path = "/v2/accounts/\(account)/apps/\(appID)/platforms/\(platform)/trains/\(version)/builds"
+        let data = try await signedGET(path: path, session: session, log: log)
+        let builds = parseTrainBuilds(data, platform: platform, train: version, log: log)
+        log("history: builds \(platform)/\(version) -> \(builds.count)")
+        return builds
+    }
+
+    private static func parseTrainGroups(_ root: Any, platform: String) -> [TFTrainGroup] {
+        guard let data = (root as? [String: Any])?["data"] as? [Any] else { return [] }
+        var byVersion: [String: Int] = [:]
+        var order: [String] = []
+        for item in data {
+            guard let dict = item as? [String: Any],
+                  let version = firstString(in: dict, keys: ["trainVersion"]),
+                  !version.isEmpty else { continue }
+            let count = (dict["buildCount"] as? NSNumber)?.intValue ?? 0
+            // 同平台同名 train 只保留最大的 buildCount，跨平台归并时才能正确求和
+            byVersion[version] = max(byVersion[version] ?? 0, count)
+            if !order.contains(version) { order.append(version) }
+        }
+        return order.compactMap { version in
+            byVersion[version].map { TFTrainGroup(version: version, buildCount: $0, platform: platform) }
+        }
+    }
+
     public static func authenticate(context: TFContext,
                                     log: @escaping @Sendable (String) -> Void) async throws -> TFSession {
         let path = "/v1/session/authenticate"
@@ -708,39 +790,327 @@ public enum TFAPI {
     public static func buildHistory(appID: String, session: TFSession,
                                     log: @escaping @Sendable (String) -> Void) async throws -> [TFBuild] {
         let account = session.account.isEmpty ? session.dsid : session.account
-        let path = "/v3/accounts/\(account)/apps/\(appID)?allDetailsCount=10000"
-        let data = try await signedGET(path: path, session: session, log: log)
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw TFError.malformed("history: response is not a JSON object")
-        }
-        let payload = (root["data"] as? [String: Any]) ?? root
-        let platforms = (payload["platforms"] as? [[String: Any]]) ?? []
-        let framework = payload["framework"] as? [String: Any]
-        let fallbackNotes = localizedValue(from: framework?["testNotes"])
+        let paths = [
+            ("v3 detail", "/v3/accounts/\(account)/apps/\(appID)?allDetailsCount=10000"),
+            ("v2 builds", "/v2/accounts/\(account)/apps/\(appID)/builds"),
+            ("v4 detail", "/v4/accounts/\(account)/apps/\(appID)")
+        ]
 
-        var builds: [TFBuild] = []
-        for platform in platforms {
-            guard let build = platform["build"] as? [String: Any] else { continue }
-            let raw = (build["id"] as? NSNumber)?.stringValue ?? (build["id"] as? String) ?? ""
-            guard !raw.isEmpty else { continue }
-            let notes = localizedValue(from: build["testNotes"]) ?? fallbackNotes
-            builds.append(TFBuild(
-                id: raw,
-                shortVersion: firstString(in: build, keys: ["cfBundleShortVersion", "shortVersion"]) ?? "",
-                buildVersion: firstString(in: build, keys: ["cfBundleVersion", "version"]) ?? "",
-                platform: (platform["name"] as? String) ?? "ios",
-                expirationISO: firstString(in: build, keys: ["expiration", "expirationDate"]),
-                releaseDateISO: firstString(in: build, keys: ["releaseDate", "lastModified"]),
-                fileSizeBytes: (build["fileSize"] as? NSNumber)?.int64Value,
-                whatsNew: notes,
-                expired: (build["expired"] as? Bool) ?? false
-            ))
+        var byID: [String: TFBuild] = [:]
+        var idOrder: [String] = []
+
+        func collect(_ data: Data, from label: String) {
+            guard let root = try? JSONSerialization.jsonObject(with: data) else {
+                log("history: \(label) non-JSON")
+                return
+            }
+            for line in candidateSummary(from: root).prefix(20) {
+                log("history: \(label) raw " + line)
+            }
+            let found = extractBuilds(from: root)
+            var added = 0
+            for var build in found {
+                if let existing = byID[build.id] {
+                    build = mergeBuild(existing, build)
+                } else {
+                    idOrder.append(build.id)
+                    added += 1
+                }
+                byID[build.id] = build
+            }
+            log("history: \(label) -> \(found.count) candidate(s), +\(added) new, total \(byID.count)")
         }
-        log("history: \(builds.count) platform build(s)")
+
+        var trainBuilds: [TFBuild] = []
+        let accountPath = "/v2/accounts/\(account)/apps/\(appID)"
+        let platforms = ["ios", "osx", "appletvos", "xros"]
+
+        let trainResults = await withTaskGroup(of: (String, [String], Bool).self) { group in
+            for platform in platforms {
+                group.addTask {
+                    let trainsPath = "\(accountPath)/platforms/\(platform)/trains"
+                    do {
+                        let data = try await signedGET(path: trainsPath, session: session, log: log)
+                        let trains = parseTrains(data, log: log)
+                        log("history: trains \(platform) -> \(trains.count) train(s)")
+                        return (platform, trains, false)
+                    } catch {
+                        let cancelled = error is CancellationError
+                            || (error as NSError).code == NSURLErrorCancelled
+                            || Task.isCancelled
+                        log("history: trains \(platform) failed: \(shortText(error)) cancelled=\(cancelled)")
+                        return (platform, [], cancelled)
+                    }
+                }
+            }
+            var out: [(String, [String], Bool)] = []
+            for await item in group { out.append(item) }
+            return out
+        }
+        var platformTrains: [(String, [String])] = []
+        for (platform, trains, cancelled) in trainResults {
+            if cancelled { throw CancellationError() }
+            platformTrains.append((platform, trains))
+        }
+
+        let jobs = platformTrains.flatMap { platform, trains in
+            trains.map { (platform, $0) }
+        }
+        var buildResults: [[TFBuild]] = []
+        let batchSize = 4
+        var offset = 0
+        while offset < jobs.count {
+            let batch = Array(jobs[offset..<min(offset + batchSize, jobs.count)])
+            offset += batch.count
+            let results = await withTaskGroup(of: ([TFBuild], Bool).self) { group in
+                for (platform, train) in batch {
+                    group.addTask {
+                        let buildsPath = "\(accountPath)/platforms/\(platform)/trains/\(train)/builds"
+                        do {
+                            let data = try await signedGET(path: buildsPath, session: session, log: log)
+                            let list = parseTrainBuilds(data, platform: platform, train: train, log: log)
+                            log("history: train \(platform)/\(train) -> \(list.count) build(s)")
+                            return (list, false)
+                        } catch {
+                            let cancelled = error is CancellationError
+                                || (error as NSError).code == NSURLErrorCancelled
+                                || Task.isCancelled
+                            log("history: train \(platform)/\(train) builds failed: \(shortText(error)) cancelled=\(cancelled)")
+                            return ([], cancelled)
+                        }
+                    }
+                }
+                var out: [([TFBuild], Bool)] = []
+                for await item in group { out.append(item) }
+                return out
+            }
+            for (list, cancelled) in results {
+                if cancelled { throw CancellationError() }
+                buildResults.append(list)
+            }
+        }
+        for list in buildResults { trainBuilds.append(contentsOf: list) }
+        if !trainBuilds.isEmpty {
+            var byVersion: [String: TFBuild] = [:]
+            var order: [String] = []
+            for build in trainBuilds {
+                let key = "\(build.shortVersion)|\(build.buildVersion)"
+                if let existing = byVersion[key] {
+                    byVersion[key] = mergeBuild(existing, build)
+                } else {
+                    byVersion[key] = build
+                    order.append(key)
+                }
+            }
+            log("history: trains total \(order.count) version/build group(s)")
+            let sorted = order.compactMap { byVersion[$0] }.sorted {
+                (Int64($0.id) ?? 0, $0.buildVersion) > (Int64($1.id) ?? 0, $1.buildVersion)
+            }
+            return sorted
+        }
+        log("history: trains empty, falling back to detail scan")
+
+        let results = await withTaskGroup(of: (String, String, Data?).self) { group in
+            for (label, path) in paths {
+                group.addTask {
+                    do {
+                        return (label, path, try await signedGET(path: path, session: session, log: log))
+                    } catch {
+                        log("history: \(label) skipped: \(shortText(error))")
+                        return (label, path, nil)
+                    }
+                }
+            }
+            var out: [(String, String, Data?)] = []
+            for await item in group { out.append(item) }
+            return out
+        }
+        for (label, _, data) in results {
+            if let data { collect(data, from: label) }
+        }
+
+        var builds = idOrder.compactMap { byID[$0] }
+
+        for build in builds.prefix(16) {
+            log("history: build \(build.id) \(build.versionSummary) [\(build.platform)] exp \(build.expirationISO ?? "-")")
+        }
         guard !builds.isEmpty else { throw TFError.noBuild("history") }
-        return builds.sorted {
+        builds.sort {
             (Int64($0.id) ?? 0, $0.buildVersion) > (Int64($1.id) ?? 0, $1.buildVersion)
         }
+        return builds
+    }
+
+    private static func mergeBuild(_ a: TFBuild, _ b: TFBuild) -> TFBuild {
+        let platforms = Set([a.platform, b.platform].filter { !$0.isEmpty })
+        let aIOS = a.platform.lowercased().contains("ios")
+        let bIOS = b.platform.lowercased().contains("ios")
+        let aRank = buildCompleteness(a) + (aIOS ? 10 : 0)
+        let bRank = buildCompleteness(b) + (bIOS ? 10 : 0)
+        let primary = bRank > aRank ? b : a
+        let secondary = bRank > aRank ? a : b
+        return TFBuild(
+            id: primary.id,
+            shortVersion: primary.shortVersion.isEmpty ? secondary.shortVersion : primary.shortVersion,
+            buildVersion: primary.buildVersion.isEmpty ? secondary.buildVersion : primary.buildVersion,
+            platform: platforms.isEmpty ? primary.platform : platforms.joined(separator: ","),
+            expirationISO: primary.expirationISO ?? secondary.expirationISO,
+            releaseDateISO: primary.releaseDateISO ?? secondary.releaseDateISO,
+            fileSizeBytes: primary.fileSizeBytes ?? secondary.fileSizeBytes,
+            whatsNew: primary.whatsNew ?? secondary.whatsNew,
+            expired: primary.expired && secondary.expired
+        )
+    }
+
+    private static func buildCompleteness(_ build: TFBuild) -> Int {
+        var score = 0
+        if !build.shortVersion.isEmpty { score += 1 }
+        if !build.buildVersion.isEmpty { score += 1 }
+        if build.expirationISO != nil { score += 1 }
+        if build.releaseDateISO != nil { score += 1 }
+        if build.fileSizeBytes != nil { score += 1 }
+        if build.whatsNew != nil { score += 1 }
+        return score
+    }
+
+    private static func parseTrains(_ data: Data, log: @escaping @Sendable (String) -> Void) -> [String] {
+        guard let root = try? JSONSerialization.jsonObject(with: data) else { return [] }
+        var result: [String] = []
+        var seen: Set<String> = []
+
+        func walk(_ node: Any, depth: Int) {
+            guard depth < 12 else { return }
+            if let dict = node as? [String: Any] {
+                if dict["buildCount"] != nil,
+                   let train = firstString(in: dict, keys: ["trainVersion", "appVersionShort"]),
+                   !train.isEmpty, seen.insert(train).inserted {
+                    result.append(train)
+                }
+                for value in dict.values { walk(value, depth: depth + 1) }
+            } else if let list = node as? [Any] {
+                for item in list { walk(item, depth: depth + 1) }
+            }
+        }
+        walk(root, depth: 0)
+        log("trains raw keys " + ((root as? [String: Any])?.keys.sorted().joined(separator: ",") ?? "-"))
+        return result
+    }
+
+    private static func parseTrainBuilds(_ data: Data, platform: String, train: String,
+                                         log: @escaping @Sendable (String) -> Void) -> [TFBuild] {
+        guard let root = try? JSONSerialization.jsonObject(with: data) else { return [] }
+        var result: [TFBuild] = []
+        var seenID: Set<String> = []
+
+        func walk(_ node: Any, depth: Int) {
+            guard depth < 12 else { return }
+            if let dict = node as? [String: Any] {
+                let id = firstString(in: dict, keys: ["buildID", "buildId", "buildIdStr", "id", "bevID", "betaExternalVersionId"])
+                    ?? ""
+                if !id.isEmpty, id.allSatisfy({ $0.isASCII && $0.isNumber }), seenID.insert(id).inserted {
+                    result.append(TFBuild(
+                        id: id,
+                        shortVersion: firstString(in: dict, keys: ["appVersionShort", "cfBundleShortVersion", "bundleShortVersion", "shortVersion"]) ?? train,
+                        buildVersion: firstString(in: dict, keys: ["buildVersion", "cfBundleVersion", "bundleVersion", "buildString"]) ?? "",
+                        platform: firstString(in: dict, keys: ["platformKey", "platform"]) ?? platform,
+                        expirationISO: firstString(in: dict, keys: ["expirationDate", "expiration", "manuallyExpiredDate"]),
+                        releaseDateISO: firstString(in: dict, keys: ["releaseDate", "lastModified", "date"]),
+                        fileSizeBytes: (dict["appSizeInBytes"] as? NSNumber)?.int64Value
+                            ?? (dict["fileSize"] as? NSNumber)?.int64Value,
+                        whatsNew: nil,
+                        expired: (dict["expired"] as? Bool) ?? false
+                    ))
+                }
+                for value in dict.values { walk(value, depth: depth + 1) }
+            } else if let list = node as? [Any] {
+                for item in list { walk(item, depth: depth + 1) }
+            }
+        }
+        walk(root, depth: 0)
+        return result
+    }
+
+    private static func candidateSummary(from root: Any) -> [String] {
+        var lines: [String] = []
+        var seen: Set<String> = []
+        func walk(_ node: Any, depth: Int) {
+            guard depth < 14, lines.count < 60 else { return }
+            if let dict = node as? [String: Any] {
+                let id = firstString(in: dict, keys: ["id", "buildId", "buildID", "build_id", "appAdamId", "adamId"]) ?? ""
+                if !id.isEmpty, id.allSatisfy({ $0.isASCII && $0.isNumber }), seen.insert(id).inserted {
+                    let ver = firstString(in: dict, keys: ["cfBundleShortVersion", "shortVersion", "version", "versionDisplay", "buildVersion"]) ?? ""
+                    let keys = dict.keys.sorted().prefix(14).joined(separator: ",")
+                    lines.append("id=\(id) v=\(ver) keys=[\(keys)]")
+                }
+                for value in dict.values { walk(value, depth: depth + 1) }
+            } else if let list = node as? [Any] {
+                for item in list { walk(item, depth: depth + 1) }
+            }
+        }
+        walk(root, depth: 0)
+        return lines
+    }
+
+    private static let buildSignalKeys = [
+        "cfBundleShortVersion", "cfBundleVersion", "buildVersion", "buildNumber",
+        "expiration", "expirationDate", "releaseDate", "lastModified",
+        "fileSize", "fileSizeByDevice", "testNotes", "deviceFamilyInfo", "buildRemovalType"
+    ]
+
+    private static func looksLikeBuild(_ dict: [String: Any]) -> Bool {
+        guard let id = firstString(in: dict, keys: ["id", "buildId", "buildID", "build_id"]),
+              !id.isEmpty, id.allSatisfy({ $0.isASCII && $0.isNumber }) else { return false }
+        let version = firstString(in: dict, keys: [
+            "cfBundleShortVersion", "cfBundleVersion", "buildVersion", "version", "versionString", "shortVersion"
+        ])
+        guard let version, !version.isEmpty else { return false }
+        return buildSignalKeys.contains { dict[$0] != nil }
+    }
+
+    private static func extractBuilds(from root: Any) -> [TFBuild] {
+        var result: [TFBuild] = []
+        var seenID: Set<String> = []
+
+        func walk(_ node: Any, platformHint: String?, depth: Int) {
+            guard depth < 12 else { return }
+            if let dict = node as? [String: Any] {
+                let selfPlatform = firstString(in: dict, keys: ["platform", "platformName", "name"])
+                let isContainer = dict["build"] != nil || dict["builds"] != nil || dict["versions"] != nil
+                let nextHint = isContainer ? ((selfPlatform ?? "").isEmpty ? platformHint : selfPlatform) : platformHint
+
+                if looksLikeBuild(dict) {
+                    let raw = firstString(in: dict, keys: ["id", "buildId", "buildID", "build_id"]) ?? ""
+                    if seenID.insert(raw).inserted {
+                        let notes = localizedValue(from: dict["testNotes"])
+                            ?? localizedValue(from: dict["whatsNew"])
+                            ?? localizedValue(from: dict["framework"])
+                        let platform = firstString(in: dict, keys: ["platform", "platformName"]) ?? ""
+                        result.append(TFBuild(
+                            id: raw,
+                            shortVersion: firstString(in: dict, keys: ["cfBundleShortVersion", "shortVersion", "versionString"]) ?? "",
+                            buildVersion: firstString(in: dict, keys: ["cfBundleVersion", "buildVersion", "version"]) ?? "",
+                            platform: platform.isEmpty ? (platformHint ?? "ios") : platform,
+                            expirationISO: firstString(in: dict, keys: ["expiration", "expirationDate"]),
+                            releaseDateISO: firstString(in: dict, keys: ["releaseDate", "lastModified", "createdAt"]),
+                            fileSizeBytes: (dict["fileSize"] as? NSNumber)?.int64Value
+                                ?? (dict["fileSizeByDevice"] as? NSNumber)?.int64Value,
+                            whatsNew: notes,
+                            expired: (dict["expired"] as? Bool) ?? false
+                        ))
+                    }
+                }
+                for (key, value) in dict where key.lowercased() != "framework" {
+                    walk(value, platformHint: nextHint, depth: depth + 1)
+                }
+            } else if let list = node as? [Any] {
+                for item in list {
+                    walk(item, platformHint: platformHint, depth: depth + 1)
+                }
+            }
+        }
+
+        walk(root, platformHint: nil, depth: 0)
+        return result
     }
 
     public static func installMetadata(appID: String, buildID: String, session: TFSession,

@@ -1077,11 +1077,21 @@ class ThemeManager: @unchecked Sendable {
         }
     }
 
-    var activePresetID: String? = UserDefaults.standard.string(forKey: "APP.activePreset") ?? "catppuccin-macchiato" {       didSet {
+    /// `APP.activePreset` 用 "none" 哨兵值区分“用户已清除预设”和“从未设置”：
+    /// 若清除时直接 removeObject，重启后 `?? "catppuccin-macchiato"` 会把默认预设复活，
+    /// 随后 applyActivePresetColors() 会把用户自定义配色整包覆盖回预设色板。
+    private static let clearedPresetSentinel = "none"
+
+    var activePresetID: String? = {
+        let raw = UserDefaults.standard.string(forKey: "APP.activePreset")
+        if raw == ThemeManager.clearedPresetSentinel { return nil }
+        return raw ?? "catppuccin-macchiato"
+    }() {
+        didSet {
             if let activePresetID {
                 UserDefaults.standard.set(activePresetID, forKey: "APP.activePreset")
             } else {
-                UserDefaults.standard.removeObject(forKey: "APP.activePreset")
+                UserDefaults.standard.set(Self.clearedPresetSentinel, forKey: "APP.activePreset")
             }
         }
     }
@@ -1337,7 +1347,6 @@ class ThemeManager: @unchecked Sendable {
             glassIntensity = 0.32
         }
 
-        let initialTheme: AppTheme
         if let theme = Self.storedTheme() {
             selectedTheme = theme
         }

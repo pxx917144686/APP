@@ -1229,7 +1229,7 @@
 "testflight_expired" = "समाप्त";
 "testflight_bundle_missing" = "इस ऐप का bundle ID निर्धारित नहीं हो सका।";
 "sign_install_failed_message" = "साइनिंग पूरी हुई, लेकिन इंस्टॉलेशन पूरा नहीं हुआ। प्रमाणपत्र और प्रोविज़निंग प्रोफ़ाइल जाँचें, फिर पुनः प्रयास करें।";
-"testflight_builds_unit" = "बिल्ड";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "TestFlight IPA को सीधे OTA इंस्टॉल नहीं किया जा सकता। पहले इसे साझा करके साइन करें, या TestFlight से इंस्टॉल करें।";
 "testflight_login_failed" = "TestFlight साइन-इन विफल। कृपया पुनः प्रयास करें।";

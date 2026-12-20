@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Scaduto";
 "testflight_bundle_missing" = "Impossibile risolvere il bundle ID di questa app.";
 "sign_install_failed_message" = "La firma è completata, ma l'installazione non è terminata. Controlla certificato e profilo di provisioning e riprova.";
-"testflight_builds_unit" = "Build";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "Gli IPA TestFlight non possono essere installati direttamente via OTA. Condividilo e firmalo prima, oppure installalo da TestFlight.";
 "testflight_login_failed" = "Accesso a TestFlight non riuscito. Riprova.";

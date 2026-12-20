@@ -1228,7 +1228,7 @@
 "testflight_history_builds" = "历史 Build";
 "testflight_history_loading" = "正在加载 Build…";
 "testflight_no_builds" = "没有历史 Build。";
-"testflight_history_limit" = "TestFlight 只向测试者提供当前活跃的 build，过期版本无法回溯。这里的列表 = 当前各平台 build + 本机下载过的 build，下载越多列表越长。";
+"testflight_history_limit" = "这里列出你账号下仍可安装的历史 build（含旧版本）。已过期或移出测试组的 build 无法恢复；列表也包含本机下载过的 build。";
 "testflight_expired" = "已过期";
 "testflight_bundle_missing" = "无法解析这个 App 的 Bundle ID。";
 "testflight_region" = "地区";
@@ -1236,7 +1236,7 @@
 "testflight_region_hint" = "国区 TestFlight 账号无法安装未上架国区 App Store 的 App（如 Surge）。在这里选择该 App 所在的商店地区即可安装。";
 "sign_install_failed_message" = "签名已完成，但安装没有完成。请检查证书和描述文件后重试。";
 "sign_install_handed_off" = "已交给 iOS，请查看主屏幕。";
-"testflight_builds_unit" = "个 Build";
+"tf_build_count_fmt" = "%d 个 Build";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "TestFlight IPA 不能直接 OTA 安装。请先分享并签名，或用 TestFlight 安装。";
 "testflight_login_failed" = "TestFlight 登录失败，请重试。";

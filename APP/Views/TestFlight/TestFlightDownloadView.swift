@@ -729,6 +729,7 @@ private struct TestFlightBuildsSheet: View {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.dismiss) private var dismiss
     @State private var downloadedBuildIDs: Set<String> = []
+    @State private var expandedGroups: Set<String> = []
 
     var body: some View {
         NavigationStack {
@@ -798,15 +799,6 @@ private struct TestFlightBuildsSheet: View {
             }
 
             Spacer(minLength: 6)
-
-            VStack(alignment: .trailing, spacing: 1) {
-                Text("\(manager.builds.count)")
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundStyle(themeManager.accentForeground)
-                Text("testflight_builds_unit".localized)
-                    .font(.app(size: 10, weight: .medium))
-                    .foregroundStyle(themeManager.textSecondary)
-            }
         }
         .padding(16)
         .background(
@@ -838,7 +830,7 @@ private struct TestFlightBuildsSheet: View {
 
     @ViewBuilder
     private var content: some View {
-        if manager.isLoadingBuilds && manager.builds.isEmpty {
+        if manager.isLoadingBuilds && manager.trainGroups.isEmpty && manager.builds.isEmpty {
             HStack(spacing: 10) {
                 ProgressView()
                 Text("testflight_history_loading".localized)
@@ -847,7 +839,7 @@ private struct TestFlightBuildsSheet: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 40)
-        } else if validBuilds.isEmpty {
+        } else if manager.trainGroups.isEmpty && manager.builds.isEmpty {
             VStack(spacing: 10) {
                 Image(systemName: "clock.arrow.circlepath")
                     .font(.system(size: 40, weight: .light))
@@ -860,9 +852,9 @@ private struct TestFlightBuildsSheet: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 44)
         } else {
-            VStack(spacing: 10) {
-                ForEach(validBuilds) { build in
-                    buildCard(build)
+            VStack(spacing: 14) {
+                ForEach(manager.trainGroups) { group in
+                    versionGroupCard(group)
                 }
             }
         }
@@ -870,6 +862,85 @@ private struct TestFlightBuildsSheet: View {
 
     private var validBuilds: [TFBuild] {
         manager.builds.filter { !$0.isExpired }
+    }
+
+    private func buildsForGroup(_ group: TFTrainGroup) -> [TFBuild] {
+        validBuilds.filter { $0.shortVersion == group.version }
+    }
+
+    private static func platformDisplayName(_ raw: String) -> String {
+        switch raw.lowercased() {
+        case "ios": return "iOS"
+        case "osx", "macos": return "macOS"
+        case "appletvos", "tvos": return "Apple TV"
+        case "xros", "visionos": return "visionOS"
+        case "watchos": return "watchOS"
+        default: return raw.uppercased()
+        }
+    }
+
+    private func versionGroupCard(_ group: TFTrainGroup) -> some View {
+        let expanded = expandedGroups.contains(group.id)
+        let groupBuilds = buildsForGroup(group)
+        // 有已拉取的数据时显示去重后的真实卡数（跨平台同号已合并），否则回退 API 计数
+        let buildCount = groupBuilds.isEmpty ? group.buildCount : groupBuilds.count
+        return VStack(alignment: .leading, spacing: 10) {
+            Button {
+                let closing = expandedGroups.contains(group.id)
+                if closing {
+                    expandedGroups.remove(group.id)
+                } else {
+                    expandedGroups.insert(group.id)
+                    Task {
+                        await manager.loadBuildsForGroup(group, app: app)
+                        downloadedBuildIDs = manager.downloadedBuildIDs(bundle: app.bundle)
+                    }
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Text(group.version)
+                        .font(.app(size: 18, weight: .semibold))
+                        .foregroundStyle(themeManager.textPrimary)
+                    Text(String(format: "tf_build_count_fmt".localized, buildCount))
+                        .font(.app(size: 11))
+                        .foregroundStyle(themeManager.textSecondary)
+                    if group.platformList.count > 1 {
+                        Text(group.platformList.map(Self.platformDisplayName).joined(separator: " · "))
+                            .font(.app(size: 11))
+                            .foregroundStyle(themeManager.textSecondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(themeManager.textSecondary)
+                }
+            }
+            .buttonStyle(.plain)
+            if expanded {
+                Divider().overlay(themeManager.borderSecondary)
+                if groupBuilds.isEmpty {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text("testflight_history_loading".localized)
+                            .font(.app(size: 12))
+                            .foregroundStyle(themeManager.textSecondary)
+                    }
+                    .padding(.vertical, 6)
+                } else {
+                    VStack(spacing: 10) {
+                        ForEach(groupBuilds) { build in
+                            buildCard(build)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
+                .fill(themeManager.surfacePrimary.opacity(0.6))
+        )
     }
 
     private func buildCard(_ build: TFBuild) -> some View {
@@ -942,15 +1013,6 @@ private struct TestFlightBuildsSheet: View {
             .font(.system(size: 10, weight: .medium, design: .monospaced))
             .foregroundStyle(themeManager.textSecondary)
             .lineLimit(1)
-
-            if let notes = build.whatsNew, !notes.isEmpty {
-                Divider().overlay(themeManager.borderSecondary)
-                Text(notes)
-                    .font(.app(size: 12))
-                    .foregroundStyle(themeManager.textSecondary)
-                    .lineLimit(5)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
         .padding(16)
         .background(

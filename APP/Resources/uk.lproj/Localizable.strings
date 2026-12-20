@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Термін дії минув";
 "testflight_bundle_missing" = "Не вдалося визначити bundle ID цього застосунку.";
 "sign_install_failed_message" = "Підпис завершено, але встановлення не завершилося. Перевірте сертифікат і профіль підготовки та повторіть спробу.";
-"testflight_builds_unit" = "Збірки";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "IPA з TestFlight не можна встановити напряму через OTA. Спершу поділіться й підпишіть його або встановіть із TestFlight.";
 "testflight_login_failed" = "Не вдалося увійти в TestFlight. Спробуйте ще раз.";

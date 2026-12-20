@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Vanhentunut";
 "testflight_bundle_missing" = "Sovelluksen bundle ID:tä ei voitu selvittää.";
 "sign_install_failed_message" = "Allekirjoitus valmistui, mutta asennus ei ehtinyt loppuun. Tarkista varmenne ja provisiointiprofiili ja yritä uudelleen.";
-"testflight_builds_unit" = "Buildit";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "TestFlight-IPA-tiedostoja ei voi asentaa suoraan OTA:na. Jaa ja allekirjoita ensin tai asenna TestFlightista.";
 "testflight_login_failed" = "TestFlight-kirjautuminen epäonnistui. Yritä uudelleen.";

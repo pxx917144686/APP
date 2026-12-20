@@ -1249,7 +1249,7 @@
 "testflight_history_builds" = "Previous Builds";
 "testflight_history_loading" = "Loading builds…";
 "testflight_no_builds" = "No previous builds.";
-"testflight_history_limit" = "TestFlight only exposes the currently active build to testers; expired builds cannot be retrieved. This list = active builds for every platform + builds downloaded on this device, and grows as you download more.";
+"testflight_history_limit" = "Lists the historical builds still installable on your account, including older versions. Expired builds or builds removed from your test group cannot be recovered; the list also includes builds downloaded on this device.";
 "testflight_expired" = "Expired";
 "testflight_bundle_missing" = "Could not resolve this app's bundle ID.";
 "testflight_region" = "Region";
@@ -1257,7 +1257,7 @@
 "testflight_region_hint" = "A China-region TestFlight account cannot install apps that are not listed in the China App Store (e.g. Surge). Pick the app's store region here to install it.";
 "sign_install_failed_message" = "Signing completed, but installation did not finish. Check the certificate and provisioning profile, then try again.";
 "sign_install_handed_off" = "Delivered to iOS. Check the Home Screen.";
-"testflight_builds_unit" = "Builds";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "TestFlight IPAs cannot be installed directly over the air. Share it and sign it first, or install it from TestFlight.";
 "testflight_login_failed" = "TestFlight sign-in failed. Please try again.";

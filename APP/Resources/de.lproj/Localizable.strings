@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Abgelaufen";
 "testflight_bundle_missing" = "Die Bundle-ID dieser App konnte nicht ermittelt werden.";
 "sign_install_failed_message" = "Die Signatur ist abgeschlossen, aber die Installation wurde nicht beendet. Prüfe Zertifikat und Provisioning-Profil und versuche es erneut.";
-"testflight_builds_unit" = "Builds";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "TestFlight-IPAs lassen sich nicht direkt per OTA installieren. Teile sie und signiere sie zuerst, oder installiere sie über TestFlight.";
 "testflight_login_failed" = "TestFlight-Anmeldung fehlgeschlagen. Bitte versuche es erneut.";

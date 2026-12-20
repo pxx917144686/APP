@@ -262,6 +262,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
     }()
 
     private var persistedContexts: [String: DownloadContext] = [:]
+    private var lastContextPersistAt: [String: Date] = [:]
     private let stateLock = NSLock()
     private var resourceBags: [String: CompositeDisposable] = [:]
 
@@ -316,17 +317,26 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
 
     private func deliverProgress(_ progress: DownloadProgress) {
         let handler: (@Sendable (DownloadProgress) -> Void)? = locked {
-            guard sessions[progress.downloadId]?.progressHandler != nil else { return nil }
-            if persistedContexts[progress.downloadId] != nil {
+            return sessions[progress.downloadId]?.progressHandler
+        }
+        guard let handler else { return }
+        if persistedContexts[progress.downloadId] != nil {
+            let now = Date()
+            let shouldPersist = locked {
+                if let last = lastContextPersistAt[progress.downloadId], now.timeIntervalSince(last) < 2 {
+                    return false
+                }
+                lastContextPersistAt[progress.downloadId] = now
+                return true
+            }
+            if shouldPersist {
                 persistContext(
                     for: progress.downloadId,
                     bytesDownloaded: progress.bytesDownloaded,
                     totalBytes: progress.totalBytes
                 )
             }
-            return sessions[progress.downloadId]?.progressHandler
         }
-        guard let handler else { return }
         DispatchQueue.main.async {
             handler(progress)
         }
@@ -948,7 +958,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         }
         NSLog("[DownloadManager] \(downloadId) mister auth failure, retrying with cookie-capable segmented downloader")
         DiagnosticsLog.log("download \(downloadId) fallback to cookie-capable segmented downloader")
-        Task {
+        Task { [weak self] in
             await SegmentedIPADownloader.shared.start(
                 downloadId: downloadId,
                 url: payload.url,
@@ -1212,6 +1222,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
 
     private func cleanupDownload(downloadId: String) {
         let holder: DownloadSession? = locked {
+            lastContextPersistAt.removeValue(forKey: downloadId)
             removePersistedContext(for: downloadId)
             return sessions.removeValue(forKey: downloadId)
         }
@@ -2003,7 +2014,6 @@ extension AppStoreDownloadManager {
         if !expectedMD5.isEmpty,
            !verifyFileIntegrity(fileURL: tempFileURL, expectedMD5: expectedMD5) {
             safeComplete(downloadId: downloadId, result: .failure(.networkError(NSError(domain: "DownloadManager", code: -4, userInfo: [NSLocalizedDescriptionKey: "dl_err_checksum_failed".localized]))))
-            return
             return
         }
         _ = locked { takeForegroundResponseError(downloadId) }

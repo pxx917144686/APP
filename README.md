@@ -92,6 +92,19 @@ clean:
 ## 终端: cd APP这文件夹
 ## 终端: make
 
+# LiveContainer 分发（发给测试者）
+```js
+make                      # 先产出 APP.ipa（未签名）
+make lc                   # 产出 APP-LC.ipa（剥掉 LC 用不了的 PlugIns/Widget）
+IPA_IN=APP-LC.ipa IPA_OUT=APP-LC-signed.ipa \
+PROFILE=证书目录/描述文件.mobileprovision \
+  ./sign-fixed.sh 证书.p12 p12密码
+# => APP-LC-signed.ipa 直接发测试者导入 LiveContainer
+```
+测试者拿到的文件：APP-LC-signed.ipa（已签名，导入即用）＋ [LiveContainer-安装指南.md](./LiveContainer-安装指南.md)
+注意：应用最低 iOS 17.0；证书 profile 绑定固定 bundle id，Widget appex 签不了，所以 LC/签名包一律不带 PlugIns。
+
+
 ---
 
 

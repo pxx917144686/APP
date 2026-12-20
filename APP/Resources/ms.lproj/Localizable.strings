@@ -1229,7 +1229,7 @@
 "testflight_expired" = "Tamat tempoh";
 "testflight_bundle_missing" = "Tidak dapat menentukan bundle ID app ini.";
 "sign_install_failed_message" = "Tandatangan selesai, tetapi pemasangan tidak selesai. Semak sijil dan profil peruntukan, kemudian cuba lagi.";
-"testflight_builds_unit" = "Binaan";
+"tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
 "testflight_ipa_install_hint" = "IPA TestFlight tidak boleh dipasang terus melalui OTA. Kongsi dan tandatangan dahulu, atau pasang daripada TestFlight.";
 "testflight_login_failed" = "Log masuk TestFlight gagal. Sila cuba lagi.";
