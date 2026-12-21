@@ -65,7 +65,7 @@ struct UpdateSheet: View {
     }
 
     private var headerCard: some View {
-        GlassSurface(cornerRadius: AppCorner.r(18), blur: 18, saturation: 1.7, tintOpacity: 0.08) {
+        GlassSurface(cornerRadius: AppCorner.r(20), blur: 18, saturation: 1.7, tintOpacity: 0.08) {
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -140,7 +140,7 @@ struct UpdateSheet: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous)
                 .fill(themeManager.subtleFill(0.05))
         )
     }
@@ -167,7 +167,7 @@ struct UpdateSheet: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
                 .background(
-                    RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                    RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                         .fill(accent)
                 )
             }

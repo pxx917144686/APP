@@ -60,7 +60,7 @@ struct DeviceIdentityView: View {
                         infoRow("型号", StoreIdentityOverride.deviceModel)
                     }
                     .padding(12)
-                    .background(themeManager.surfacePrimary, in: RoundedRectangle(cornerRadius: 10))
+                    .background(themeManager.surfacePrimary, in: RoundedRectangle(cornerRadius: 12))
 
                     Text("序列号只用于商店请求的 serialNumber / X-Apple-I-SRL-NO，不改包、不改签名。填一次即可，之后所有下载都会带上。")
                         .font(.app(size: 11))

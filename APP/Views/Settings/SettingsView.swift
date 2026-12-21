@@ -37,8 +37,6 @@ struct SettingsView: View {
     @State private var showSystemFontPicker = false
     @State private var cachedIcons: [AltIcon] = []
     @State private var scrollTracker = ScrollVelocityTracker()
-    /// 预设卡堆默认收起：240 张卡的构建成本较重，
-    /// 展开后才惰性构建，滚动路径上不付出这笔开销
     @State private var presetDeckExpanded = false
     @Namespace private var soundModeNS
 
@@ -185,7 +183,7 @@ struct SettingsView: View {
                     }
                 } else {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
                             .fill(
                                 LinearGradient(
                                     colors: [
@@ -198,10 +196,9 @@ struct SettingsView: View {
                             )
                             .frame(width: 58, height: 58)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                RoundedRectangle(cornerRadius: 20, style: .continuous)
                                     .strokeBorder(.white.opacity(0.22), lineWidth: 0.8)
                             )
-                            .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.3), radius: 8, x: 0, y: 4)
 
                         Image(systemName: "person.fill")
                             .font(.system(size: 24, weight: .semibold))
@@ -250,7 +247,7 @@ struct SettingsView: View {
             .contentShape(RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous))
         }
         .buttonStyle(SettingsRowPressStyle(cornerRadius: AppCorner.r(20), highlight: themeManager.subtleFill(0.05), scales: true))
-        .liquidGlassSurface(cornerRadius: AppCorner.r(20), clear: true, live: true, interactive: false, showsRim: !themeManager.isDarkMode)
+        .liquidGlassSurface(cornerRadius: AppCorner.r(20), clear: true, live: false, interactive: false, solid: true, showsRim: !themeManager.isDarkMode)
         .fluentCardOutline(cornerRadius: AppCorner.r(20), accent: themeManager.accentColor)
     }
 
@@ -452,7 +449,7 @@ extension SettingsView {
                         Capsule().fill(themeManager.accentColor)
                     } else {
                         Color.clear
-                            .liquidGlassSurface(cornerRadius: 999, clear: true, live: true, interactive: true)
+                            .liquidGlassSurface(cornerRadius: 999, clear: true, live: false, interactive: false, solid: true)
                     }
                 }
                 .overlay {
@@ -461,7 +458,7 @@ extension SettingsView {
                 }
                 .contentShape(Capsule())
         }
-        .buttonStyle(SettingsRowPressStyle(cornerRadius: 18))
+        .buttonStyle(SettingsRowPressStyle(cornerRadius: 20))
     }
 
     private var currentSoundMode: SoundMode {
@@ -541,7 +538,7 @@ extension SettingsView {
                         .font(.app(size: 11))
                         .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .animation(.easeInOut(duration: 0.13), value: soundModeRaw)
+                        .animation(.easeInOut(duration: 0.15), value: soundModeRaw)
 
                     LazyVGrid(
                         columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4),
@@ -555,7 +552,7 @@ extension SettingsView {
                 }
                 .disabled(!soundEffects)
                 .opacity(soundEffects ? 1 : 0.45)
-                .animation(.easeInOut(duration: 0.13), value: soundEffects)
+                .animation(.easeInOut(duration: 0.15), value: soundEffects)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 13)
@@ -599,10 +596,9 @@ extension SettingsView {
                             )
                         )
                         .matchedGeometryEffect(id: "soundMode.selected", in: soundModeNS)
-                        .shadow(color: themeManager.accentColor.opacity(0.4), radius: 6, y: 2)
                 } else {
                     Capsule().fill(Color.clear)
-                        .cachedGlassHighlight(cornerRadius: 18)
+                        .cachedGlassHighlight(cornerRadius: 20)
                         .overlay(Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5))
                 }
             }
@@ -791,7 +787,7 @@ extension SettingsView {
                                 .background(Circle().fill(themeManager.textPrimary.opacity(0.08)))
                                 .contentShape(Circle())
                         }
-                        .buttonStyle(SettingsRowPressStyle(cornerRadius: 14, sound: .tick))
+                        .buttonStyle(SettingsRowPressStyle(cornerRadius: 16, sound: .tick))
                         .padding(.trailing, 12)
                     }
 
@@ -827,7 +823,6 @@ extension SettingsView {
         }
     }
 
-    /// 收起态展示当前预设的配色小样（背景/卡面/填充/强调色）
     private var activePresetSwatches: some View {
         let palette = themeManager.activePreset?.palette(isDark: themeManager.isDarkMode)
         let colors = [
@@ -866,7 +861,6 @@ extension SettingsView {
 
     private func applyPresetFromDeck(_ preset: ColorPreset) {
         themeManager.applyPreset(preset)
-        AIGlowCenter.shared.trigger(tint: themeManager.accentColor)
     }
 
     private func deckCard(_ preset: ColorPreset) -> some View {
@@ -912,9 +906,9 @@ extension SettingsView {
                 }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(Color(hex: backdrop.border).opacity(0.7), lineWidth: 1)
         )
     }
@@ -1029,11 +1023,11 @@ extension SettingsView {
             .padding(6)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(surface.opacity(dark ? 0.42 : 0.74))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .strokeBorder(Color.white.opacity(dark ? 0.15 : 0.5), lineWidth: 0.6)
             )
     }
@@ -1145,7 +1139,7 @@ extension SettingsView {
             .frame(maxWidth: .infinity)
             .frame(height: 38)
             .background {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(
                         selected
                             ? AnyShapeStyle(
@@ -1162,18 +1156,12 @@ extension SettingsView {
                     )
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(
                         selected ? themeManager.accentColor.opacity(0.55) : themeManager.borderSecondary.opacity(0.5),
                         lineWidth: selected ? 0.9 : 0.6
                     )
             }
-            .shadow(
-                color: selected ? themeManager.accentColor.opacity(0.42) : .clear,
-                radius: selected ? 8 : 0,
-                x: 0,
-                y: selected ? 3 : 0
-            )
             .animation(.easeInOut(duration: 0.11), value: selected)
             .contentShape(Rectangle())
         }
@@ -1262,7 +1250,7 @@ extension SettingsView {
                     .frame(maxWidth: .infinity)
                     .frame(height: 40)
                     .background {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .fill(
                                 isSelected
                                     ? AnyShapeStyle(
@@ -1279,18 +1267,12 @@ extension SettingsView {
                             )
                     }
                     .overlay {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .strokeBorder(
                                 isSelected ? themeManager.accentColor.opacity(0.55) : themeManager.borderSecondary.opacity(0.5),
                                 lineWidth: isSelected ? 0.9 : 0.6
                             )
                     }
-                    .shadow(
-                        color: isSelected ? themeManager.accentColor.hdrGlow.opacity(0.32) : .clear,
-                        radius: isSelected ? 8 : 0,
-                        x: 0,
-                        y: isSelected ? 3 : 0
-                    )
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScaleButtonStyle(scale: 0.95))
@@ -1378,7 +1360,7 @@ extension SettingsView {
 
                 if hasAnyCustomColor {
                     Button {
-                        withAnimation(.easeInOut(duration: 0.13)) {
+                        withAnimation(.easeInOut(duration: 0.15)) {
                             themeManager.resetAllColors()
                         }
                         SoundEffects.play(.tick)
@@ -1428,7 +1410,7 @@ extension SettingsView {
             Spacer(minLength: 8)
 
             Button {
-                withAnimation(.easeInOut(duration: 0.13)) {
+                withAnimation(.easeInOut(duration: 0.15)) {
                     themeManager.resetColor(slot)
                 }
                 SoundEffects.play(.tick)
@@ -1682,12 +1664,6 @@ extension SettingsView {
                         RoundedRectangle(cornerRadius: 62 * 0.2237, style: .continuous)
                             .stroke(isSelected ? themeManager.accentColor : Color.clear, lineWidth: 2.5)
                     )
-                    .shadow(
-                        color: isSelected ? themeManager.accentColor.opacity(0.45) : Color.clear,
-                        radius: 8,
-                        x: 0,
-                        y: 3
-                    )
                     .opacity(isPending ? 0.45 : 1)
 
                 if isPending {
@@ -1722,12 +1698,14 @@ struct SettingsIconBadge: View {
             .font(.system(size: size * 0.46, weight: .semibold))
             .foregroundStyle(tint)
             .frame(width: size, height: size)
-            .liquidGlassActionRounded(cornerRadius: size * 0.31, tint: tint.opacity(0.18))
+            .background {
+                RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
+                    .fill(tint.opacity(0.18))
+            }
             .overlay {
                 RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
                     .strokeBorder(.white.opacity(0.20), lineWidth: 0.6)
             }
-            .shadow(color: tint.hdrGlow.opacity(0.4), radius: 5, x: 0, y: 2)
     }
 }
 
@@ -1761,7 +1739,10 @@ struct SettingsSoftBadge: View {
             .font(.system(size: size * 0.5, weight: .semibold))
             .foregroundStyle(tint)
             .frame(width: size, height: size)
-            .liquidGlassActionRounded(cornerRadius: size * 0.32, tint: tint.opacity(0.15))
+            .background {
+                RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
+                    .fill(tint.opacity(0.15))
+            }
     }
 }
 
@@ -1791,14 +1772,14 @@ private struct SoundPreviewButton: View {
             .padding(.vertical, 10)
             .background(
                 themeManager.surfacePrimary.opacity(themeManager.isDarkMode ? 0.32 : 0.46),
-                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
             )
             .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(themeManager.borderSecondary.opacity(0.45), lineWidth: 0.6)
             }
         }
-        .buttonStyle(SettingsRowPressStyle(cornerRadius: 14, scales: true))
+        .buttonStyle(SettingsRowPressStyle(cornerRadius: 16, scales: true))
         .accessibilityLabel(sample.titleKey.localized)
     }
 }
@@ -1920,10 +1901,10 @@ extension SettingsView {
             .frame(width: TabBarPreviewMetrics.width)
             .background(
                 themeManager.surfaceSecondary,
-                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.5)
             )
 
@@ -2102,7 +2083,7 @@ extension SettingsView {
         VStack(spacing: 0) {
             content()
         }
-        .liquidGlassSurface(cornerRadius: AppCorner.r(20), clear: true, live: true, interactive: false, showsRim: !themeManager.isDarkMode)
+        .liquidGlassSurface(cornerRadius: AppCorner.r(20), clear: true, live: false, interactive: false, solid: true, showsRim: !themeManager.isDarkMode)
         .fluentCardOutline(cornerRadius: AppCorner.r(20), accent: themeManager.accentColor)
     }
 

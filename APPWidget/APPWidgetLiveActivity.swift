@@ -333,7 +333,6 @@ private struct PlayerCard: View {
     let taskKey: String
     let kind: String
 
-
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {

@@ -179,42 +179,51 @@ struct CertificateDetailSheet: View {
         return String(format: "sign_cert_detail_profile_devices_value".localized, profile.deviceCount)
     }
 
+    var embeddedInStack: Bool = false
+
+    @ViewBuilder
     var body: some SwiftUI.View {
-        NavigationView {
-            ScrollView {
-                VStack(spacing: 14) {
-                    header
-                    overviewCard
-                    certificateFieldsCard
-                    if profile != nil {
-                        profileCard
-                    }
-                    appGroupCard
-                    entitlementCard
+        if embeddedInStack {
+            chrome
+        } else {
+            NavigationView { chrome }
+                .navigationViewStyle(.stack)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
+    }
+
+    private var chrome: some SwiftUI.View {
+        ScrollView {
+            VStack(spacing: 14) {
+                header
+                overviewCard
+                certificateFieldsCard
+                if profile != nil {
+                    profileCard
                 }
-                .padding(16)
+                appGroupCard
+                entitlementCard
             }
-            .background {
-                LiquidGlassBackdrop()
-                    .environment(themeManager)
-            }
-            .navigationTitle("sign_cert_detail_title".localized)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("back".localized) { dismiss() }
-                        .font(.app(size: 14, weight: .semibold))
-                }
+            .padding(16)
+        }
+        .background {
+            LiquidGlassBackdrop()
+                .environment(themeManager)
+        }
+        .navigationTitle("sign_cert_detail_title".localized)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("back".localized) { dismiss() }
+                    .font(.app(size: 14, weight: .semibold))
             }
         }
-        .navigationViewStyle(.stack)
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
     }
 
     private var header: some SwiftUI.View {
         ZStack {
-            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous)
                 .fill(
                     LinearGradient(
                         colors: [themeManager.accentColor.opacity(0.22), Color.cyan.opacity(0.08), Color.clear],
@@ -252,8 +261,8 @@ struct CertificateDetailSheet: View {
             }
             .padding(14)
         }
-        .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous).strokeBorder(themeManager.accentColor.opacity(0.18), lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous).strokeBorder(themeManager.accentColor.opacity(0.18), lineWidth: 0.5))
     }
 
     private var overviewCard: some SwiftUI.View {
@@ -444,7 +453,7 @@ struct CertificateDetailSheet: View {
                 }
                 .padding(9)
                 .background(
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(Color.cyan.opacity(0.06))
                 )
             }
@@ -643,7 +652,7 @@ struct CertificateDetailSheet: View {
         }
         .padding(9)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(themeManager.subtleFill(0.02))
         )
     }

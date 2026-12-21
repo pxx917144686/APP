@@ -479,7 +479,7 @@ private extension UISound {
                      attack: 0.001, overtones: Overtone.glass)
             }
             return Recipe(notes: notes, length: 0.5, peak: 0.3,
-                          noise: [NoiseSweep(at: 0.01, duration: 0.18, from: 4000, to: 9000,
+                          noise: [NoiseSweep(at: 0.01, duration: 0.2, from: 4000, to: 9000,
                                              level: 0.04, attack: 0.04)])
         case .drop:
             return Recipe(

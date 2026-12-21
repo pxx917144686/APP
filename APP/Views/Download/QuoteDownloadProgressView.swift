@@ -133,7 +133,7 @@ struct QuoteDownloadProgressView: View {
                 }
             }
         }
-        .animation(.easeInOut(duration: 0.16), value: status)
+        .animation(.easeInOut(duration: 0.15), value: status)
         .onChange(of: status) { old, new in
             guard old != new else { return }
             guard !reduceMotion else { return }
@@ -141,7 +141,6 @@ struct QuoteDownloadProgressView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { iconPulse = false }
         }
     }
-
 
     private var header: some View {
         HStack(alignment: .bottom, spacing: 8) {
@@ -216,7 +215,6 @@ struct QuoteDownloadProgressView: View {
     }
 }
 
-
 private struct QuoteCurveChart: View {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.isFastScrolling) private var isFastScrolling
@@ -235,7 +233,7 @@ private struct QuoteCurveChart: View {
     private let leftInset: CGFloat = 32
     private let rightInset: CGFloat = 5
     private let topInset: CGFloat = 7
-    private let bottomInset: CGFloat = 26
+    private let bottomInset: CGFloat = 8
     private let revealDuration: TimeInterval = 1.05
 
     private var averageColor: Color {
@@ -277,9 +275,7 @@ private struct QuoteCurveChart: View {
                 ticks: ticks,
                 range: range,
                 averageY: averageY,
-                averageColor: averageColor,
-                progress: metrics.progress,
-                progressColor: color
+                averageColor: averageColor
             )
 
                     TimelineView(
@@ -302,7 +298,6 @@ private struct QuoteCurveChart: View {
                                     color,
                                     style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round)
                                 )
-                                .shadow(color: color.opacity(0.35), radius: 1.6, x: 0, y: 0)
 
                             headDot(at: points.last, reveal: reveal)
                         }
@@ -389,7 +384,6 @@ private struct QuoteCurveChart: View {
         )
         .allowsHitTesting(false)
     }
-
 
     private func axisRange() -> QuoteAxisRange {
         var maxSpeed = max(0, metrics.instantSpeed)
@@ -484,7 +478,6 @@ private struct QuoteCurveChart: View {
     }
 }
 
-
 private struct QuoteAxisRange {
     var lower: Double
     var upper: Double
@@ -499,8 +492,6 @@ private struct QuoteGridCanvas: View {
     let range: QuoteAxisRange
     let averageY: CGFloat?
     let averageColor: Color
-    let progress: Double
-    let progressColor: Color
     private let labelFont = Font.system(size: 6.5, weight: .medium, design: .monospaced)
 
     var body: some View {
@@ -534,26 +525,6 @@ private struct QuoteGridCanvas: View {
                 )
             }
 
-            let barHeight: CGFloat = 16
-            let barY = plot.maxY + 7
-            let track = CGRect(x: plot.minX, y: barY, width: plot.width, height: barHeight)
-            context.fill(
-                Path(roundedRect: track, cornerRadius: barHeight / 2),
-                with: .color(themeManager.subtleFill(0.10))
-            )
-            let clamped = max(0, min(1, progress))
-            if clamped > 0 {
-                let fill = CGRect(
-                    x: plot.minX,
-                    y: barY,
-                    width: plot.width * clamped,
-                    height: barHeight
-                )
-                context.fill(
-                    Path(roundedRect: fill, cornerRadius: barHeight / 2),
-                    with: .color(progressColor)
-                )
-            }
         }
         .allowsHitTesting(false)
     }
@@ -593,7 +564,6 @@ private struct QuoteIdleCanvas: View {
         .allowsHitTesting(false)
     }
 }
-
 
 private struct QuoteCurveShape: Shape {
     var points: [CGPoint]

@@ -100,8 +100,6 @@ final class IslandGenieRenderer {
             return nil
         }
 
-        
-        
         context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
 
         guard let data = context.data else { return nil }

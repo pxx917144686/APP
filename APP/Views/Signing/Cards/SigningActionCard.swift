@@ -32,7 +32,6 @@ struct SigningActionCard: SwiftUI.View {
             .environment(themeManager)
             .disabled(!isEnabled)
 
-
             if !isRunning {
                 autoInstallRow
                     .padding(.top, 2)
@@ -52,7 +51,6 @@ struct SigningActionCard: SwiftUI.View {
     }
 }
 
-
 private struct SigningPrimaryButtonBackground: ViewModifier {
     @Environment(ThemeManager.self) private var themeManager
     let enabled: Bool
@@ -60,15 +58,15 @@ private struct SigningPrimaryButtonBackground: ViewModifier {
 
     func body(content: Content) -> some View {
         if enabled {
-            content.liquidGlassActionRounded(cornerRadius: AppCorner.r(14), tint: accent.opacity(0.7))
+            content.liquidGlassActionRounded(cornerRadius: AppCorner.r(16), tint: accent.opacity(0.7))
         } else {
             content
                 .background(
-                    RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                    RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                         .fill(themeManager.surfacePrimary.opacity(0.55))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                    RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                         .strokeBorder(themeManager.hairline(0.10), lineWidth: 0.5)
                 )
         }

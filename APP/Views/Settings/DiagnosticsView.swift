@@ -59,7 +59,7 @@ struct DiagnosticsView: View {
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(themeManager.accentForeground.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
+                    .background(themeManager.accentForeground.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
 
                     pipeline
                 }
@@ -191,7 +191,7 @@ struct DiagnosticsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .background(color.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+        .background(color.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private var pipeline: some View {

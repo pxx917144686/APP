@@ -182,7 +182,6 @@ struct AddAccountView: View {
                                     )
                                     .foregroundColor(.white)
                                     .cornerRadius(16)
-                                    .shadow(color: themeManager.accentColor.opacity(0.3), radius: 8, x: 0, y: 4)
                                 }
                                 .disabled(isLoading || email.isEmpty || password.isEmpty)
 
@@ -303,7 +302,7 @@ struct AddAccountView: View {
 
     private func handleTwoFactorAuthRequired() {       errorMessage = ""
         if !showTwoFactorField {
-            withAnimation(.easeInOut(duration: 0.19)) {
+            withAnimation(.easeInOut(duration: 0.2)) {
                 showTwoFactorField = true
                 infoMessage = "two_factor_code_intro".localized
             }

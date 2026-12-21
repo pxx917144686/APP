@@ -159,8 +159,14 @@ class iTunesClient: @unchecked Sendable {
 
     private init() {
         let config = URLSessionConfiguration.default
-        
-        
+        config.connectionProxyDictionary = [
+            "HTTPEnable": 0,
+            "HTTPSEnable": 0,
+            "SOCKSEnable": 0,
+            "HTTPProxy": "",
+            "HTTPSProxy": "",
+            "SOCKSProxy": ""
+        ]
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 60
         config.tlsMinimumSupportedProtocolVersion = .TLSv12
@@ -373,6 +379,7 @@ class iTunesClient: @unchecked Sendable {
     }
 
     struct AppVersionInfo: Codable, Identifiable, Hashable {
+
         let version: String
 
         let releaseDate: Date
@@ -628,5 +635,6 @@ class iTunesClient: @unchecked Sendable {
 }
 
 extension iTunesSearchResult {
+
     var name: String { trackName }
 }

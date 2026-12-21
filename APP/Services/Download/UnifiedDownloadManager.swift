@@ -56,8 +56,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     private var hasRestoredTasks = false
     private var downloadAttempts: [UUID: UUID] = [:]
     private var identityRetries: Set<UUID> = []
-    /// HTTP 401/403 自动重试预算：每个下载只自动重试一次（重新获取带新签名的下载 URL），
-    /// 手动重试（resumeDownload）会重新发放。
     private var authRetryCandidates: Set<UUID> = []
 
     private var documentsDirectory: URL {
@@ -380,7 +378,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                 && $0.package.isTestFlight == isTestFlight
                 && (bundleIdentifier.isEmpty ? $0.name == name : true)
         }) {
-            
+
             if !(recreateIfFinished && existing.runtime.status == .completed) {
                 return existing.id
             }
@@ -737,8 +735,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                         self.reservedDestinationPaths.remove(destinationURL.path)
                         self.requestDestinationPaths.removeValue(forKey: request.id)
                         if error.isHTTPAuthFailure, !self.authRetryCandidates.contains(request.id) {
-                            // HTTP 401/403：多为下载 URL 签名过期或会话 cookie 失效。
-                            // 自动走一次完整流程（重新校验账号 + 获取带新签名的下载 URL）。
                             self.authRetryCandidates.insert(request.id)
                             DiagnosticsLog.log("download \(request.id) HTTP 401/403, retry once with fresh URL")
                             request.runtime.transition(to: DownloadStatus.waiting)
@@ -931,7 +927,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         syncBackgroundKeepAlive()
     }
 
-    
     func cancelTestFlightTask(taskID: UUID) {
         guard downloadRequests.contains(where: { $0.id == taskID }) else { return }
         activeDownloads.remove(taskID)
@@ -1011,7 +1006,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         )
     }
 
-    
     private static func islandIconFile(for request: DownloadRequest) -> String? {
         let key = IslandTaskKey.download(request.id)
         IslandIconStore.prepare(forKey: key, iconURLString: request.package.iconURL)
@@ -1028,8 +1022,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         return (end.addingTimeInterval(-total), end)
     }
 
-    
-    
     private static func islandCurve(for runtime: DownloadRuntime) -> IslandCurveSnapshot? {
         let samples = runtime.speedSamples
         guard samples.count >= 2 else { return nil }
@@ -1845,8 +1837,6 @@ extension UnifiedDownloadManager {
         var restoredRequests: [DownloadRequest] = []
         var seenKeys = Set<String>()
 
-        
-        
         for request in downloadRequests {
             seenKeys.insert(Self.restoreKey(
                 bundleIdentifier: request.bundleIdentifier,

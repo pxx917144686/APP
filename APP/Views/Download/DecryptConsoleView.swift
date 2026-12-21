@@ -21,8 +21,10 @@ struct DecryptConsoleView: SwiftUI.View {
     let onCancel: () -> Void
     let onShare: () -> Void
     var onCollapse: () -> Void = {}
+    var morphNamespace: Namespace.ID? = nil
 
     @SwiftUI.Environment(\.colorScheme) private var colorScheme
+    @SwiftUI.Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulse = false
     @State private var sweep: CGFloat = -0.35
 
@@ -57,7 +59,6 @@ struct DecryptConsoleView: SwiftUI.View {
         .background {
             cardBackground
                 .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
-                .shadow(color: accentColor.hdrGlow.opacity(outcome == .running ? 0.22 : 0.12), radius: 18, x: 0, y: 8)
         }
         .overlay(
             RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
@@ -77,11 +78,13 @@ struct DecryptConsoleView: SwiftUI.View {
         .contentShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
         .onTapGesture { }
         .onAppear {
-            withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) {
-                pulse = true
-            }
-            withAnimation(.linear(duration: 1.5).repeatForever(autoreverses: false)) {
-                sweep = 1.35
+            if !reduceMotion {
+                withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) {
+                    pulse = true
+                }
+                withAnimation(.linear(duration: 1.5).repeatForever(autoreverses: false)) {
+                    sweep = 1.35
+                }
             }
             if outcome == .running {
                 log.isExpanded = true
@@ -92,20 +95,21 @@ struct DecryptConsoleView: SwiftUI.View {
     private var header: some SwiftUI.View {
         HStack(alignment: .center, spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(LinearGradient(colors: [accentColor.hdrAccent, accentColor.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: 36, height: 36)
-                    .shadow(color: accentColor.hdrGlow.opacity(0.45), radius: 6, x: 0, y: 2)
                 Image(systemName: outcome == .completed ? "checkmark.shield.fill" : "lock.open.fill")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(.white)
             }
+            .morph(id: "console.icon", in: morphNamespace)
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text("dc_console_title".localized)
                         .font(.app(size: 13, weight: .bold))
                         .foregroundStyle(.primary)
+                        .morph(id: "console.title", in: morphNamespace)
                     statusPill
                 }
                 Text("\(appName) · \(bundleIdentifier)")
@@ -134,7 +138,6 @@ struct DecryptConsoleView: SwiftUI.View {
             Circle()
                 .fill(statusColor)
                 .frame(width: 5, height: 5)
-                .shadow(color: statusColor.opacity(0.8), radius: 3)
                 .scaleEffect(pulse && outcome == .running ? 1.35 : 1)
             Text(statusText)
                 .font(.app(size: 8, weight: .semibold))
@@ -144,6 +147,7 @@ struct DecryptConsoleView: SwiftUI.View {
         .padding(.vertical, 2.5)
         .background(Capsule().fill(statusColor.opacity(0.12)))
         .overlay(Capsule().strokeBorder(statusColor.opacity(0.22), lineWidth: 0.5))
+        .morph(id: "console.status", in: morphNamespace)
     }
 
     private var progressSection: some SwiftUI.View {
@@ -156,14 +160,12 @@ struct DecryptConsoleView: SwiftUI.View {
                         Capsule()
                             .fill(LinearGradient(colors: [accentColor, accentColor.opacity(0.65), .cyan], startPoint: .leading, endPoint: .trailing))
                             .frame(width: max(6, geometry.size.width * progress))
-                            .shadow(color: accentColor.hdrGlow.opacity(0.55), radius: 5)
-                            .animation(.easeOut(duration: 0.22), value: progress)
+                            .animation(.easeOut(duration: 0.25), value: progress)
                     } else if outcome == .running {
                         Capsule()
                             .fill(LinearGradient(colors: [.clear, accentColor, .clear], startPoint: .leading, endPoint: .trailing))
                             .frame(width: geometry.size.width * 0.3)
                             .offset(x: geometry.size.width * sweep - geometry.size.width * 0.3)
-                            .shadow(color: accentColor.hdrGlow.opacity(0.6), radius: 6)
                     }
                 }
             }
@@ -267,7 +269,6 @@ struct DecryptConsoleView: SwiftUI.View {
                 Circle()
                     .fill(accentColor)
                     .frame(width: 15, height: 15)
-                    .shadow(color: accentColor.hdrGlow.opacity(0.6), radius: 4)
                 Circle()
                     .fill(.white)
                     .frame(width: 5, height: 5)
@@ -350,8 +351,8 @@ struct DecryptConsoleView: SwiftUI.View {
                         }
                         .frame(height: 170)
                         .textSelection(.enabled)
-                        .onChange(of: log.lines.count) { 
-                            withAnimation(.easeOut(duration: 0.12)) {
+                        .onChange(of: log.lines.count) {
+                            withAnimation(.easeOut(duration: 0.15)) {
                                 proxy.scrollTo(bottomAnchor, anchor: .bottom)
                             }
                         }
@@ -371,9 +372,9 @@ struct DecryptConsoleView: SwiftUI.View {
             }
         }
         .background(consoleBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(consolePrimary.opacity(0.08), lineWidth: 0.5)
         )
     }
@@ -594,27 +595,6 @@ struct DecryptConsoleView: SwiftUI.View {
     }
 
     private var cardBackground: some SwiftUI.View {
-        GlowBackground(
-            baseTop: colorScheme == .dark
-                ? Color(red: 0.085, green: 0.095, blue: 0.12)
-                : Color.white,
-            baseBottom: colorScheme == .dark
-                ? Color(red: 0.045, green: 0.05, blue: 0.07)
-                : Color(red: 0.965, green: 0.975, blue: 0.99),
-            blobs: [
-                GlowBlob(
-                    color: RGBAColor(UIColor(accentColor)).withAlpha(colorScheme == .dark ? 0.16 : 0.10),
-                    centerOffset: CGPoint(x: 130, y: -80),
-                    radius: 85,
-                    blurRadius: 55
-                ),
-                GlowBlob(
-                    color: RGBAColor(UIColor(Color.cyan)).withAlpha(colorScheme == .dark ? 0.08 : 0.05),
-                    centerOffset: CGPoint(x: -120, y: 120),
-                    radius: 70,
-                    blurRadius: 50
-                )
-            ]
-        )
+        ThemeManager.shared.surfaceContainer
     }
 }

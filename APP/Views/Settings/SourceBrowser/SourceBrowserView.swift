@@ -24,7 +24,6 @@ struct SourceBrowserView: View {
     @Environment(ThemeManager.self) private var themeManager
     @State private var entriesPhase: SourceLoadPhase<[SourceEntry]> = .loading
     @State private var filter = ""
-    @Namespace private var zoomNamespace
 
     private var isRoot: Bool { path.isEmpty }
 
@@ -71,17 +70,17 @@ struct SourceBrowserView: View {
                 VStack(spacing: 16) {
                     ForEach(0..<6, id: \.self) { index in
                         HStack(spacing: 12) {
-                            RoundedRectangle(cornerRadius: 6)
+                            RoundedRectangle(cornerRadius: 8)
                                 .fill(themeManager.subtleFill(0.08))
                                 .frame(width: 22, height: 22)
 
-                            RoundedRectangle(cornerRadius: 5)
+                            RoundedRectangle(cornerRadius: 4)
                                 .fill(themeManager.subtleFill(0.08))
                                 .frame(width: [136, 92, 156, 108, 76, 122][index], height: 13)
 
                             Spacer(minLength: 0)
 
-                            RoundedRectangle(cornerRadius: 5)
+                            RoundedRectangle(cornerRadius: 4)
                                 .fill(themeManager.subtleFill(0.08))
                                 .frame(width: 44, height: 10)
                         }
@@ -164,12 +163,12 @@ struct SourceBrowserView: View {
     @ViewBuilder
     private func entryRow(_ entry: SourceEntry) -> some View {
         if entry.isDirectory {
-            NavigationLink(destination: SourceBrowserView(path: entry.path, ref: ref).materialZoomDestination(id: entry.path, in: zoomNamespace)) {
-                entryLabel(entry).materialZoomSource(id: entry.path, in: zoomNamespace)
+            NavigationLink(destination: SourceBrowserView(path: entry.path, ref: ref)) {
+                entryLabel(entry)
             }
         } else {
-            NavigationLink(destination: SourceFileViewerView(path: entry.path, ref: ref).materialZoomDestination(id: entry.path, in: zoomNamespace)) {
-                entryLabel(entry).materialZoomSource(id: entry.path, in: zoomNamespace)
+            NavigationLink(destination: SourceFileViewerView(path: entry.path, ref: ref)) {
+                entryLabel(entry)
             }
         }
     }

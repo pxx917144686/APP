@@ -116,7 +116,7 @@ struct SigningExtensionCard: SwiftUI.View {
         }
         .padding(9)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
         )
     }

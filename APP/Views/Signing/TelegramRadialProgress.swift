@@ -61,8 +61,7 @@ struct TelegramRadialProgress: View {
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
-                .shadow(color: ringColor.opacity(0.5), radius: 5)
-                .animation(.linear(duration: 0.14), value: shownProgress)
+                .animation(.linear(duration: 0.15), value: shownProgress)
 
             if outcome == .running {
                 Circle()
@@ -97,7 +96,7 @@ struct TelegramRadialProgress: View {
                 }
             }
             if outcome == .completed {
-                withAnimation(.easeOut(duration: 0.16)) {
+                withAnimation(.easeOut(duration: 0.15)) {
                     reveal = true
                 }
                 withAnimation(.easeOut(duration: 0.41)) {
@@ -116,7 +115,7 @@ struct TelegramRadialProgress: View {
                 }
             case .completed:
                 stopSpin()
-                withAnimation(.easeOut(duration: 0.16)) {
+                withAnimation(.easeOut(duration: 0.15)) {
                     reveal = true
                 }
                 withAnimation(.easeOut(duration: 0.41)) {
@@ -141,7 +140,7 @@ struct TelegramRadialProgress: View {
                 lineWidth: max(1.6, size * 0.05),
                 progress: reveal ? 1 : 0
             )
-            .animation(.easeOut(duration: 0.13), value: reveal)
+            .animation(.easeOut(duration: 0.15), value: reveal)
         case .failed:
             Image(systemName: "xmark")
                 .font(.system(size: size * 0.30, weight: .black))

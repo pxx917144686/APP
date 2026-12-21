@@ -8,6 +8,8 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
     @SwiftUI.ViewBuilder var content: Content
 
     @SwiftUI.Environment(\.colorScheme) private var colorScheme
+    @SwiftUI.Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var contentAppeared = false
 
     var body: some SwiftUI.View {
         ZStack {
@@ -42,6 +44,10 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
                 VStack(spacing: 8) {
                     content
                 }
+                // 模式 f：面板展开大半后，内部条目再淡入（减弱动态时直接显示）
+                .opacity(contentAppeared ? 1 : 0)
+                .offset(y: contentAppeared ? 0 : 6)
+                .animation(AppMotion.quick, value: contentAppeared)
 
                 Button(action: onDismiss) {
                     Text("cancel".localized)
@@ -50,7 +56,7 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)
                         .background(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .fill(themeManager.subtleFill(0.05))
                         )
                 }
@@ -60,8 +66,17 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
             .frame(maxWidth: 330)
             .liquidGlassSurface(cornerRadius: AppCorner.r(20), live: true, interactive: false)
             .padding(.horizontal, 22)
+            .onAppear {
+                guard !reduceMotion else {
+                    contentAppeared = true
+                    return
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) {
+                    contentAppeared = true
+                }
+            }
         }
-        .transition(.opacity)
+        .transition(.scale(scale: 0.9, anchor: .center).combined(with: .opacity))
     }
 }
 
@@ -83,7 +98,7 @@ struct CenteredChoiceRow: SwiftUI.View {
                     .foregroundStyle(tint)
                     .frame(width: 34, height: 34)
                     .background(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .fill(tint.opacity(0.12))
                     )
 

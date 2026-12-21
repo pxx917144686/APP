@@ -134,7 +134,7 @@ final class TFIconFallback: NSObject, WKScriptMessageHandler {
         }
         window.__tfIconFallbackReady = true;
 
-        var CARD = 'a[href^="https://departures.to/apps/"]';
+        var CARD = 'a[href^="https:
         var SLOT = '.drop-shadow-1xl';
         var IMG_CLASS = 'rounded-[12.75px] border-[1px] border-black/[.25]';
         var PH_CLASS = 'tf-icon-ph';

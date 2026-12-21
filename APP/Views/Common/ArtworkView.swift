@@ -61,7 +61,7 @@ struct ArtworkView: View {
                     .highDynamicRange()
                     .hdrImageHighlight(headroom: themeManager.hdrColorEnabled ? 1 + themeManager.hdrStrength : 1,
                                        enabled: min(pointSize.width, pointSize.height) >= 96)
-                    .animation(loadingAnimation ? .easeInOut(duration: 0.13) : nil, value: isLoading)
+                    .animation(loadingAnimation ? .easeInOut(duration: 0.15) : nil, value: isLoading)
             }
 
             if isLoading && loadingAnimation && loadedImage == nil {

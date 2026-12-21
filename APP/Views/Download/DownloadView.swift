@@ -851,7 +851,6 @@ enum DownloadSheet: Identifiable {
 
 struct DownloadView: SwiftUI.View {
     @StateObject private var vm: UnifiedDownloadManager = UnifiedDownloadManager.shared
-    @State private var animateCards = true
     @State private var showSafariWebView = false
     @State private var safariURL: URL? = nil
     @State private var showThemeSelector = false
@@ -890,7 +889,7 @@ struct DownloadView: SwiftUI.View {
                             accessibilityLabel: "theme".localized,
                             action: {
                                 SoundEffects.play(.sparkle)
-                                withAnimation(.easeInOut(duration: 0.19)) {
+                                withAnimation(.easeInOut(duration: 0.2)) {
                                     showThemeSelector.toggle()
                                 }
                             }
@@ -1135,7 +1134,6 @@ struct DownloadView: SwiftUI.View {
                             lineWidth: 2
                         )
                 )
-                .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.35), radius: 14, x: 0, y: 8)
 
                 if badge > 0 {
                     Text(badge > 99 ? "99+" : "\(badge)")
@@ -1161,7 +1159,7 @@ struct DownloadView: SwiftUI.View {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(0..<3, id: \.self) { index in
                     HStack(spacing: 4) {
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .fill(themeManager.accentColor.opacity(0.55))
                             .frame(width: 11, height: 11)
                         VStack(alignment: .leading, spacing: 2) {
@@ -1217,7 +1215,6 @@ struct DownloadView: SwiftUI.View {
                         )
                     )
                 )
-                .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.45), radius: 6, x: 0, y: 2)
                 .padding(.trailing, 7)
         }
     }
@@ -1280,15 +1277,21 @@ struct DownloadView: SwiftUI.View {
         vm.syncDownloadStatus()
     }
 
+    /// 把完成的 IPA 经 SigningHandoff 桥送进签名页（解密页 onSign 同款链路）。
+    private func sendToSigning(_ url: URL) {
+        SoundEffects.play(.pop)
+        SigningHandoff.shared.send(url)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            TabRouter.shared.select(.sign)
+        }
+    }
+
     var downloadManagementSegmentView: some SwiftUI.View {
         ScrollViewReader { proxy in
         List {
             Group {
                 if vm.downloadRequests.isEmpty {
                     emptyStateView
-                        .scaleEffect(animateCards ? 1 : 0.9)
-                        .opacity(animateCards ? 1 : 0)
-                        .animation(.spring().delay(0.1), value: animateCards)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
@@ -1307,13 +1310,23 @@ struct DownloadView: SwiftUI.View {
                                 set: { if !$0 { pendingDelete = nil } }
                             )
                         )
-                        .scaleEffect(animateCards ? 1 : 0.9)
-                        .opacity(animateCards ? 1 : 0)
-                        .animation(Animation.spring().delay(Double(index) * 0.1), value: animateCards)
                         .animation(nil, value: scrollTracker.isFast)
                         .id(request.id)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                        // 加速：完成的包左滑直达签名页（复用 SigningHandoff 桥）
+                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            if request.runtime.status == .completed,
+                               let localFilePath = request.localFilePath,
+                               FileManager.default.fileExists(atPath: localFilePath) {
+                                Button {
+                                    sendToSigning(URL(fileURLWithPath: localFilePath))
+                                } label: {
+                                    Label("decrypt_action_sign".localized, systemImage: "signature")
+                                }
+                                .tint(themeManager.accentColor)
+                            }
+                        }
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             if !expandedRequestIDs.contains(request.id) {
                                 if request.runtime.status == .completed,
@@ -1336,7 +1349,7 @@ struct DownloadView: SwiftUI.View {
 
                                 Button {
                                     if Self.decryptedOutputURLs(for: request).isEmpty {
-                                        IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14, showsIsland: true)
+                                        IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 16, showsIsland: true)
                                         deleteDownload(request)
                                     } else {
                                         requestDelete(request)
@@ -1429,7 +1442,7 @@ struct DownloadView: SwiftUI.View {
 
     private func deleteDownload(_ request: DownloadRequest) {
         SoundEffects.play(.swipe)
-        IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14, showsIsland: true)
+        IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 16, showsIsland: true)
         expandedRequestIDs.remove(request.id)
 
         if case .details(let current)? = activeSheet, current.id == request.id {
@@ -1475,6 +1488,7 @@ struct DownloadCardView: SwiftUI.View {
     @State private var fileSizeText: String?
     @State private var decryptOutcome: DecryptConsoleOutcome = .idle
     @State private var isConsoleCollapsed = false
+    @Namespace private var consoleMorphNS
     @State private var showConnectionsSheet = false
     @State private var showDiagnostics = false
     @State private var isGenieEmerging = false
@@ -1546,10 +1560,11 @@ struct DownloadCardView: SwiftUI.View {
                             },
                             onCollapse: {
                                 SoundEffects.play(.bloom)
-                                withAnimation(.spring(response: 0.26, dampingFraction: 0.88)) {
+                                withAnimation(AppMotion.gentle) {
                                     isConsoleCollapsed = true
                                 }
-                            }
+                            },
+                            morphNamespace: consoleMorphNS
                         )
                         .transition(
                             .asymmetric(
@@ -1607,11 +1622,11 @@ struct DownloadCardView: SwiftUI.View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .strokeBorder(
                     themeManager.subtleFill(colorScheme == .dark ? 0.07 : 0.05),
                     lineWidth: 0.5
@@ -1619,9 +1634,9 @@ struct DownloadCardView: SwiftUI.View {
                 .allowsHitTesting(false)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .strokeBorder(themeManager.accentColor, lineWidth: isFocused ? 1.6 : 0)
-                .animation(.easeInOut(duration: 0.16), value: isFocused)
+                .animation(.easeInOut(duration: 0.15), value: isFocused)
                 .allowsHitTesting(false)
         )
         .onAppear {
@@ -1633,10 +1648,10 @@ struct DownloadCardView: SwiftUI.View {
                 startGenieEmerge(attempts: 4)
             }
         }
-        .onChange(of: request.localFilePath) { 
+        .onChange(of: request.localFilePath) {
             fileSizeText = request.localFilePath.flatMap { getFileSize(path: $0) }
         }
-        .onChange(of: isRowExpanded) { 
+        .onChange(of: isRowExpanded) {
             syncExpansionState()
         }
         .onDisappear {
@@ -1684,15 +1699,14 @@ struct DownloadCardView: SwiftUI.View {
             }
         }
         .id(request.id)
-        .islandGenieAnchor("download-\(request.id)", cornerRadius: 14)
-        .sweepAnchor("download-\(request.id)")
+        .islandGenieAnchor("download-\(request.id)", cornerRadius: 16)
         .opacity(isGenieEmerging ? 0 : 1)
         .allowsHitTesting(!isGenieEmerging)
     }
 
     private func startGenieEmerge(attempts: Int) {
         guard attempts > 0 else { return }
-        let started = IslandGenie.emerge(id: "download-\(request.id)", cornerRadius: 14) {
+        let started = IslandGenie.emerge(id: "download-\(request.id)", cornerRadius: 16) {
             isGenieEmerging = false
         }
         if started {
@@ -1715,7 +1729,7 @@ struct DownloadCardView: SwiftUI.View {
     private var collapsedConsoleBar: some SwiftUI.View {
         Button {
             SoundEffects.play(.bloom)
-            withAnimation(.spring(response: 0.26, dampingFraction: 0.88)) {
+            withAnimation(AppMotion.gentle) {
                 isConsoleCollapsed = false
             }
         } label: {
@@ -1724,14 +1738,17 @@ struct DownloadCardView: SwiftUI.View {
                     .font(.system(size: 11, weight: .bold))
                     .symbolSwapTransition()
                     .foregroundStyle(decryptOutcome == .completed ? ThemeManager.shared.statusSuccess : themeManager.accentForeground)
+                    .morph(id: "console.icon", in: consoleMorphNS)
 
                 Text("dc_console_title".localized)
                     .font(.app(size: 11, weight: .semibold))
                     .foregroundStyle(themeManager.textPrimary)
+                    .morph(id: "console.title", in: consoleMorphNS)
 
                 Text(collapsedConsoleStatus)
                     .font(.app(size: 10, weight: .medium))
                     .foregroundStyle(themeManager.textSecondary)
+                    .morph(id: "console.status", in: consoleMorphNS)
 
                 Spacer(minLength: 4)
 
@@ -1742,7 +1759,7 @@ struct DownloadCardView: SwiftUI.View {
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(themeManager.subtleFill(colorScheme == .dark ? 0.07 : 0.05))
             )
             .contentShape(Rectangle())
@@ -1918,7 +1935,7 @@ struct DownloadCardView: SwiftUI.View {
                     .frame(width: 52, height: 52)
             }
         }
-        .liquidGlassSurface(cornerRadius: 14, clear: true, live: true, interactive: false)
+        .liquidGlassSurface(cornerRadius: 16, clear: true, live: true, interactive: false)
     }
 
     private var appInfoView: some SwiftUI.View {
@@ -2063,8 +2080,7 @@ struct DownloadCardView: SwiftUI.View {
             return
         }
 
-        
-        _ = IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14, showsIsland: true)
+        _ = IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 16, showsIsland: true)
 
         withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
             isConsoleCollapsed = false

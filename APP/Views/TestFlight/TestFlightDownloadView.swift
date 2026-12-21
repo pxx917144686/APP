@@ -22,6 +22,7 @@ struct TestFlightDownloadView: View {
     @State private var showAccounts = false
     @State private var showRegions = false
     @State private var showTFAppsWeb = ProcessInfo.processInfo.arguments.contains("-showTFApps")
+    @State private var searchText = ""
 
     var body: some View {
         Group {
@@ -103,7 +104,7 @@ struct TestFlightDownloadView: View {
 
                         Text("TestFlight")
                             .font(.app(size: 34, weight: .bold))
-                            .foregroundColor(themeManager.textPrimary)
+                            .foregroundStyle(themeManager.textPrimary)
                     }
                     .padding(.top, 24)
                     .padding(.bottom, 32)
@@ -224,7 +225,6 @@ struct TestFlightDownloadView: View {
                         )
                         .foregroundColor(.white)
                         .cornerRadius(16)
-                        .shadow(color: themeManager.accentColor.hdrGlow.opacity(0.3), radius: 8, x: 0, y: 4)
                     }
                     .padding(.horizontal, 24)
                     .padding(.bottom, 32)
@@ -323,16 +323,24 @@ struct TestFlightDownloadView: View {
 
             ScrollView(.vertical, showsIndicators: false) {
                 LazyVStack(alignment: .leading, spacing: 0) {
+                    tfSearchBar
                     catalogHeader
-
-                    if let bundle = manager.downloadingBundle {
-                        downloadingCard(bundle)
-                    }
 
                     if manager.apps.isEmpty {
                         emptyCatalog
+                    } else if filteredApps.isEmpty {
+                        VStack(spacing: 10) {
+                            Image(systemName: "magnifyingglass")
+                                .font(.system(size: 34, weight: .light))
+                                .foregroundStyle(themeManager.textSecondary)
+                            Text("no_results".localized)
+                                .font(.app(size: 13))
+                                .foregroundStyle(themeManager.textSecondary)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 44)
                     } else {
-                        ForEach(manager.apps) { app in
+                        ForEach(filteredApps) { app in
                             AppSearchResultCardView(
                                 app: displayResult(for: app),
                                 onTap: { buildsApp = app },
@@ -390,6 +398,7 @@ struct TestFlightDownloadView: View {
         .sheet(item: $buildsApp) { app in
             TestFlightBuildsSheet(app: app, manager: manager, onDownloadStarted: {
                 buildsApp = nil
+                // 下载触发后默认跳转下载页（进度只在下载页展示）
                 dismiss()
                 TabRouter.shared.select(.downloads)
             })
@@ -413,6 +422,57 @@ struct TestFlightDownloadView: View {
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
                 manager.startDownloadFromUI(app: first)
             }
+        }
+    }
+
+    private var tfSearchBar: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(themeManager.textSecondary)
+            TextField("search".localized, text: $searchText)
+                .font(.app(size: 14))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+            if !searchText.isEmpty {
+                Button {
+                    searchText = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 15))
+                        .foregroundStyle(themeManager.textSecondary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(
+            RoundedRectangle(cornerRadius: AppCorner.r(12), style: .continuous)
+                .fill(themeManager.surfacePrimary.opacity(0.6))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppCorner.r(12), style: .continuous)
+                .strokeBorder(themeManager.borderSecondary, lineWidth: 0.5)
+        )
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 2)
+    }
+
+    private var filteredApps: [TestFlightApp] {
+        let keyword = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !keyword.isEmpty else { return manager.apps }
+        return manager.apps.filter { app in
+            let haystack = [
+                app.name,
+                app.bundle,
+                app.appID ?? "",
+                app.developerName ?? "",
+                app.version ?? ""
+            ].joined(separator: " ").lowercased()
+            return haystack.contains(keyword)
         }
     }
 
@@ -459,49 +519,15 @@ struct TestFlightDownloadView: View {
             }
             .buttonStyle(.plain)
             Spacer(minLength: 8)
-            Text(String(format: "testflight_catalog_count".localized, manager.apps.count))
+            Text(searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                 ? String(format: "testflight_catalog_count".localized, manager.apps.count)
+                 : "\(filteredApps.count)/\(manager.apps.count)")
                 .font(.app(size: 11, weight: .medium))
                 .foregroundStyle(themeManager.textSecondary)
         }
         .padding(.horizontal, 16)
         .padding(.top, 10)
         .padding(.bottom, 6)
-    }
-
-    private func downloadingCard(_ bundle: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(bundle)
-                    .font(.system(size: 11, design: .monospaced))
-                    .lineLimit(1)
-                Spacer(minLength: 8)
-                Text("\(Int(manager.downloadProgress * 100))%")
-                    .font(.app(size: 11, weight: .semibold))
-            }
-            if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: {
-                $0.bundleIdentifier == bundle && $0.isTestFlight
-            }) {
-                KLineDownloadProgressView(
-                    metrics: task.runtime.metrics,
-                    status: task.runtime.status,
-                    error: task.runtime.error,
-                    accentColor: themeManager.accentColor,
-                    samples: task.runtime.speedSamples
-                )
-            } else {
-                ProgressView(value: manager.downloadProgress)
-            }
-            Text("testflight_downloading".localized)
-                .font(.app(size: 10))
-                .foregroundStyle(themeManager.textSecondary)
-        }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(themeManager.backgroundSecondary)
-        )
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
     }
 
     private var emptyCatalog: some View {
@@ -529,12 +555,6 @@ struct TestFlightDownloadView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: 6)
-                    ShareLink(item: url) {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    .simultaneousGesture(TapGesture().onEnded {
-                        SoundEffects.play(.swoosh)
-                    })
                 }
                 .padding(14)
                 .background(
@@ -649,8 +669,7 @@ struct TestFlightDownloadView: View {
             lastError = [pair.0.1, pair.1.1].filter { !$0.isEmpty }.joined(separator: " | ")
         }
         DiagnosticsLog.log("tf meta \(app.bundle) id=\(app.appID ?? "-") region=\(preferred) shots=\(result?.screenshotUrls?.count ?? -1) err=\(lastError)")
-        
-        
+
         let hasScreenshots = !(result?.screenshotUrls?.isEmpty ?? true)
             || !(result?.ipadScreenshotUrls?.isEmpty ?? true)
         if (result == nil || !hasScreenshots), !app.name.isEmpty {
@@ -774,57 +793,62 @@ private struct TestFlightBuildsSheet: View {
                 pointSize: CGSize(width: 58, height: 58),
                 placeholderColor: themeManager.accentColor.opacity(0.12),
                 contentMode: .fill,
-                cornerRadius: AppCorner.r(14),
+                cornerRadius: AppCorner.r(16),
                 showsBorder: false,
                 loadingAnimation: false
             )
             .frame(width: 58, height: 58)
-            .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(app.name)
-                    .font(.app(size: 18, weight: .semibold))
+                    .font(.app(size: 17, weight: .semibold))
+                    .foregroundStyle(themeManager.textPrimary)
                     .lineLimit(1)
                 if let developer = app.developerName, !developer.isEmpty {
                     Text(developer)
-                        .font(.app(size: 11))
+                        .font(.app(size: 13))
                         .foregroundStyle(themeManager.textSecondary)
                         .lineLimit(1)
                 }
                 Text(app.bundle.isEmpty ? (app.appID ?? "") : app.bundle)
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundStyle(themeManager.textSecondary)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(themeManager.textTertiary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
 
             Spacer(minLength: 6)
         }
-        .padding(16)
+        .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
-                .fill(themeManager.surfacePrimary)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                .fill(themeManager.surfacePrimary.opacity(0.6))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                .strokeBorder(themeManager.subtleFill(0.05), lineWidth: 0.5)
         )
     }
 
     private var historyHint: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "info.circle")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(ThemeManager.shared.statusDanger)
-                .padding(.top, 1)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(themeManager.textSecondary)
+                .padding(.top, 2)
 
             Text("testflight_history_limit".localized)
-                .font(.app(size: 11))
-                .foregroundStyle(ThemeManager.shared.statusDanger)
+                .font(.app(size: 12))
+                .foregroundStyle(themeManager.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 0)
         }
         .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(themeManager.surfacePrimary.opacity(0.55))
+            RoundedRectangle(cornerRadius: AppCorner.r(12), style: .continuous)
+                .fill(themeManager.surfacePrimary.opacity(0.45))
         )
     }
 
@@ -854,18 +878,182 @@ private struct TestFlightBuildsSheet: View {
         } else {
             VStack(spacing: 14) {
                 ForEach(manager.trainGroups) { group in
-                    versionGroupCard(group)
+                    TFVersionGroupCard(
+                        manager: manager,
+                        app: app,
+                        group: group,
+                        isExpanded: expandedGroups.contains(group.id),
+                        downloadedBuildIDs: downloadedBuildIDs,
+                        onDownloadStarted: onDownloadStarted,
+                        onToggle: { toggleGroup(group) }
+                    )
                 }
             }
         }
     }
 
-    private var validBuilds: [TFBuild] {
-        manager.builds.filter { !$0.isExpired }
+    private func toggleGroup(_ group: TFTrainGroup) {
+        if expandedGroups.contains(group.id) {
+            expandedGroups.remove(group.id)
+        } else {
+            expandedGroups.insert(group.id)
+            Task {
+                await manager.loadBuildsForGroup(group, app: app)
+                downloadedBuildIDs = manager.downloadedBuildIDs(bundle: app.bundle)
+            }
+        }
+    }
+}
+
+private struct TFVersionGroupCard: View {
+    @ObservedObject var manager: TestFlightDownloadManager
+    let app: TestFlightApp
+    let group: TFTrainGroup
+    let isExpanded: Bool
+    let downloadedBuildIDs: Set<String>
+    var onDownloadStarted: (() -> Void)? = nil
+    var onToggle: () -> Void
+
+    @Environment(ThemeManager.self) private var themeManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var itemsAppeared = false
+
+    private var groupBuilds: [TFBuild] {
+        manager.builds.filter {
+            !$0.isExpired
+                && $0.shortVersion == group.version
+                && $0.platform.lowercased().contains("ios")
+        }
     }
 
-    private func buildsForGroup(_ group: TFTrainGroup) -> [TFBuild] {
-        validBuilds.filter { $0.shortVersion == group.version }
+    private var buildCount: Int {
+        groupBuilds.isEmpty ? group.buildCount : groupBuilds.count
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button(action: onToggle) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(spacing: 8) {
+                            Text(group.version)
+                                .font(.app(size: 17, weight: .semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(themeManager.textPrimary)
+                            Text(String(format: "tf_build_count_fmt".localized, buildCount))
+                                .font(.app(size: 11))
+                                .monospacedDigit()
+                                .foregroundStyle(themeManager.textSecondary)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(Capsule().fill(themeManager.subtleFill(0.06)))
+                            if group.platformList.count > 1 {
+                                Text(group.platformList.map(Self.platformDisplayName).joined(separator: " · "))
+                                    .font(.app(size: 11))
+                                    .foregroundStyle(themeManager.textTertiary)
+                                    .lineLimit(1)
+                            }
+                        }
+                        if let latest = latestBuild {
+                            HStack(spacing: 6) {
+                                Text("Build \(latest.id)")
+                                if let date = latest.releaseDate {
+                                    Text("·")
+                                    Text(date, style: .relative)
+                                }
+                            }
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundStyle(themeManager.textTertiary)
+                            .lineLimit(1)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(themeManager.textTertiary)
+                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                        .animation(AppMotion.standard, value: isExpanded)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if isExpanded {
+                Rectangle()
+                    .fill(themeManager.subtleFill(0.05))
+                    .frame(height: 0.5)
+                    .padding(.horizontal, 14)
+
+                expandedContent
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 12)
+                    .transition(.asymmetric(
+                        insertion: .opacity.combined(with: .move(edge: .top)),
+                        removal: .opacity
+                    ))
+                    .zIndex(1)
+            }
+        }
+        .background(
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                .fill(themeManager.surfacePrimary.opacity(0.6))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                .strokeBorder(themeManager.subtleFill(0.05), lineWidth: 0.5)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
+        .animation(AppMotion.gentle, value: isExpanded)
+        .onChange(of: isExpanded) { _, expanded in
+            SoundEffects.play(expanded ? .pop : .dismiss)
+            expanded ? playExpand() : retract()
+        }
+    }
+
+    private var latestBuild: TFBuild? {
+        groupBuilds.max { (Int($0.id) ?? 0) < (Int($1.id) ?? 0) }
+    }
+
+    private func playExpand() {
+        guard !reduceMotion else {
+            itemsAppeared = true
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+            itemsAppeared = true
+        }
+    }
+
+    private func retract() {
+        itemsAppeared = false
+    }
+
+    @ViewBuilder
+    private var expandedContent: some View {
+        if groupBuilds.isEmpty {
+            HStack(spacing: 8) {
+                ProgressView()
+                Text("testflight_history_loading".localized)
+                    .font(.app(size: 12))
+                    .foregroundStyle(themeManager.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 8)
+        } else {
+            VStack(spacing: 8) {
+                ForEach(Array(groupBuilds.enumerated()), id: \.element.id) { index, build in
+                    buildCard(build)
+                        .opacity(itemsAppeared ? 1 : 0)
+                        .offset(y: itemsAppeared ? 0 : 6)
+                        .animation(
+                            reduceMotion ? nil : .easeOut(duration: 0.25).delay(Double(index) * 0.035),
+                            value: itemsAppeared
+                        )
+                }
+            }
+        }
     }
 
     private static func platformDisplayName(_ raw: String) -> String {
@@ -879,75 +1067,12 @@ private struct TestFlightBuildsSheet: View {
         }
     }
 
-    private func versionGroupCard(_ group: TFTrainGroup) -> some View {
-        let expanded = expandedGroups.contains(group.id)
-        let groupBuilds = buildsForGroup(group)
-        // 有已拉取的数据时显示去重后的真实卡数（跨平台同号已合并），否则回退 API 计数
-        let buildCount = groupBuilds.isEmpty ? group.buildCount : groupBuilds.count
-        return VStack(alignment: .leading, spacing: 10) {
-            Button {
-                let closing = expandedGroups.contains(group.id)
-                if closing {
-                    expandedGroups.remove(group.id)
-                } else {
-                    expandedGroups.insert(group.id)
-                    Task {
-                        await manager.loadBuildsForGroup(group, app: app)
-                        downloadedBuildIDs = manager.downloadedBuildIDs(bundle: app.bundle)
-                    }
-                }
-            } label: {
-                HStack(spacing: 8) {
-                    Text(group.version)
-                        .font(.app(size: 18, weight: .semibold))
-                        .foregroundStyle(themeManager.textPrimary)
-                    Text(String(format: "tf_build_count_fmt".localized, buildCount))
-                        .font(.app(size: 11))
-                        .foregroundStyle(themeManager.textSecondary)
-                    if group.platformList.count > 1 {
-                        Text(group.platformList.map(Self.platformDisplayName).joined(separator: " · "))
-                            .font(.app(size: 11))
-                            .foregroundStyle(themeManager.textSecondary)
-                            .lineLimit(1)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(themeManager.textSecondary)
-                }
-            }
-            .buttonStyle(.plain)
-            if expanded {
-                Divider().overlay(themeManager.borderSecondary)
-                if groupBuilds.isEmpty {
-                    HStack(spacing: 8) {
-                        ProgressView()
-                        Text("testflight_history_loading".localized)
-                            .font(.app(size: 12))
-                            .foregroundStyle(themeManager.textSecondary)
-                    }
-                    .padding(.vertical, 6)
-                } else {
-                    VStack(spacing: 10) {
-                        ForEach(groupBuilds) { build in
-                            buildCard(build)
-                        }
-                    }
-                }
-            }
-        }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
-                .fill(themeManager.surfacePrimary.opacity(0.6))
-        )
-    }
-
     private func buildCard(_ build: TFBuild) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(build.versionSummary)
-                    .font(.app(size: 18, weight: .bold))
+                    .font(.app(size: 17, weight: .semibold))
+                    .monospacedDigit()
                     .lineLimit(1)
 
                 if build.isExpired {
@@ -1010,18 +1135,14 @@ private struct TestFlightBuildsSheet: View {
                     Text(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))
                 }
             }
-            .font(.system(size: 10, weight: .medium, design: .monospaced))
-            .foregroundStyle(themeManager.textSecondary)
+            .font(.system(size: 11, design: .monospaced))
+            .foregroundStyle(themeManager.textTertiary)
             .lineLimit(1)
         }
-        .padding(16)
+        .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .fill(themeManager.surfacePrimary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                .strokeBorder(themeManager.subtleFill(0.05), lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: AppCorner.r(12), style: .continuous)
+                .fill(themeManager.subtleFill(0.06))
         )
     }
 }

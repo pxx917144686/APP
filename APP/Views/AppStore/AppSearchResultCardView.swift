@@ -13,6 +13,7 @@ struct AppSearchResultCardView: View {
     var iconURLOverride: String? = nil
     var previewFallbackIconURL: String? = nil
     var wholeCardTappable: Bool = true
+    var onHeaderTap: (() -> Void)? = nil
 
     @Environment(ThemeManager.self) var themeManager
     @Environment(\.sizeCategory) private var sizeCategory
@@ -55,8 +56,20 @@ struct AppSearchResultCardView: View {
 
     private var topSection: some View {
         HStack(alignment: .top, spacing: 12) {
-            appIconView
-            appInfoView
+            if let onHeaderTap {
+                Button {
+                    onHeaderTap()
+                } label: {
+                    HStack(alignment: .top, spacing: 12) {
+                        appIconView
+                        appInfoView
+                    }
+                }
+                .buttonStyle(.plain)
+            } else {
+                appIconView
+                appInfoView
+            }
             getButtonView
         }
     }
@@ -68,7 +81,7 @@ struct AppSearchResultCardView: View {
                     url: url,
                     pointSize: CGSize(width: 64, height: 64),
                     contentMode: .fill,
-                    cornerRadius: AppCorner.r(14),
+                    cornerRadius: AppCorner.r(16),
                     showsBorder: true
                 )
                 .frame(width: 64, height: 64)
@@ -224,12 +237,12 @@ struct AppSearchResultCardView: View {
                     url: url,
                     pointSize: CGSize(width: 56, height: 56),
                     contentMode: .fill,
-                    cornerRadius: AppCorner.r(14),
+                    cornerRadius: AppCorner.r(16),
                     showsBorder: true
                 )
                 .frame(width: 56, height: 56)
             } else {
-                RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+                RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                     .fill(themeManager.accentColor.opacity(0.16))
                     .frame(width: 56, height: 56)
             }
@@ -275,7 +288,6 @@ struct AppSearchResultCardView: View {
         CompactNumber.string(count)
     }
 }
-
 
 extension AppSearchResultCardView: Equatable {
     static func == (lhs: AppSearchResultCardView, rhs: AppSearchResultCardView) -> Bool {

@@ -112,7 +112,7 @@ struct ActionMenuOverlay: View {
                 }
             }
         }
-        .liquidGlassSurface(cornerRadius: AppCorner.r(14), live: true, interactive: false)
+        .liquidGlassSurface(cornerRadius: AppCorner.r(16), live: true, interactive: false)
         .padding(.horizontal, 16)
         .padding(.bottom, 20)
     }
@@ -125,7 +125,7 @@ struct ActionMenuOverlay: View {
 
     private func close(then action: (() -> Void)? = nil) {
         if action == nil { SoundEffects.play(.dismiss) }
-        withAnimation(.easeOut(duration: 0.12)) {
+        withAnimation(.easeOut(duration: 0.15)) {
             shown = false
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {

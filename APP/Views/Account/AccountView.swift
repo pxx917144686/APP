@@ -219,7 +219,7 @@ struct AccountView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 40)
-        .themedGlassCard(cornerRadius: AppCorner.r(18))
+        .themedGlassCard(cornerRadius: AppCorner.r(20))
         .padding(.horizontal, 16)
     }
 
@@ -272,7 +272,7 @@ struct AccountView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 24)
-        .themedGlassCard(cornerRadius: AppCorner.r(18))
+        .themedGlassCard(cornerRadius: AppCorner.r(20))
         .padding(.horizontal, 16)
         .contentShape(Rectangle())
     }

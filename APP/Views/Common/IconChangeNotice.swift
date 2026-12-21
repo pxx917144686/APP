@@ -34,7 +34,7 @@ final class IconChangeNoticePresenter: ObservableObject {
     func dismiss() {
         dismissTask?.cancel()
         dismissTask = nil
-        withAnimation(.easeOut(duration: 0.14)) {
+        withAnimation(.easeOut(duration: 0.15)) {
             notice = nil
         }
     }
@@ -56,9 +56,9 @@ struct IconChangeNoticeCard: View {
                 .interpolation(.high)
                 .aspectRatio(contentMode: .fill)
                 .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .strokeBorder(Color.black.opacity(0.08), lineWidth: 0.5)
                 )
 

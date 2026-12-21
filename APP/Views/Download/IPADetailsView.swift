@@ -260,7 +260,7 @@ struct IPADetailsView: View {
                             url: storeIconURL,
                             pointSize: CGSize(width: 58, height: 58),
                             contentMode: .fill,
-                            cornerRadius: 13
+                            cornerRadius: 12
                         )
                     } else {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -273,7 +273,7 @@ struct IPADetailsView: View {
                     }
                 }
                 .frame(width: 58, height: 58)
-                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(details.name)

@@ -125,10 +125,10 @@ private struct DecryptedIPARow: View {
             }
             .frame(width: 34, height: 34)
             .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(themeManager.accentColor.opacity(icon == nil ? 0.12 : 0))
             )
-            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .onAppear(perform: loadIcon)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -195,7 +195,7 @@ struct CertificateImportSheet: View {
                             .foregroundStyle(themeManager.accentForeground)
                             .frame(width: 38, height: 38)
                             .background(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
                                     .fill(themeManager.accentColor.opacity(0.12))
                             )
                         VStack(alignment: .leading, spacing: 2) {
@@ -282,7 +282,7 @@ struct CertificateImportSheet: View {
                 .font(.app(size: 14))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
-                .themedGlassCard(cornerRadius: 10)
+                .themedGlassCard(cornerRadius: 12)
         }
     }
 

@@ -19,7 +19,7 @@ struct UpdateProgressRing: View {
                 .trim(from: 0, to: max(0.001, clamped))
                 .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 0.13), value: clamped)
+                .animation(.linear(duration: 0.15), value: clamped)
 
             Text("\(Int(clamped * 100))%")
                 .font(.system(size: size * 0.21, weight: .semibold, design: .rounded))

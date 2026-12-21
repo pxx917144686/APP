@@ -144,8 +144,8 @@ struct SigningHistoryRow: View {
         }
         .frame(width: 32, height: 32)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .liquidGlassSurface(cornerRadius: 9, clear: true, live: true, interactive: false)
-        .animation(.easeOut(duration: 0.14), value: icon)
+        .liquidGlassSurface(cornerRadius: 8, clear: true, live: true, interactive: false)
+        .animation(.easeOut(duration: 0.15), value: icon)
         .onAppear(perform: loadIcon)
         .onChange(of: options.record.outputName) { _, _ in
             icon = nil

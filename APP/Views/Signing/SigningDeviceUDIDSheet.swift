@@ -43,35 +43,44 @@ struct SigningDeviceUDIDSheet: View {
         return ("sign_device_not_in_profile".localized, ThemeManager.shared.statusDanger, "xmark.circle.fill")
     }
 
+    var embeddedInStack: Bool = false
+
+    @ViewBuilder
     var body: some SwiftUI.View {
-        NavigationView {
-            ScrollView {
-                VStack(spacing: 12) {
-                    statusCard
-                    if !allDevices && !profileDevices.isEmpty {
-                        deviceListCard
-                    }
-                    udidCard
-                    serviceCard
-                    helpCard
+        if embeddedInStack {
+            chrome
+        } else {
+            NavigationView { chrome }
+                .navigationViewStyle(.stack)
+                .presentationDetents([.large])
+        }
+    }
+
+    private var chrome: some SwiftUI.View {
+        ScrollView {
+            VStack(spacing: 12) {
+                statusCard
+                if !allDevices && !profileDevices.isEmpty {
+                    deviceListCard
                 }
-                .padding(16)
+                udidCard
+                serviceCard
+                helpCard
             }
-            .background {
-                LiquidGlassBackdrop()
-                    .environment(themeManager)
-            }
-            .navigationTitle("sign_device_title".localized)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("back".localized) { dismiss() }
-                        .font(.app(size: 14, weight: .semibold))
-                }
+            .padding(16)
+        }
+        .background {
+            LiquidGlassBackdrop()
+                .environment(themeManager)
+        }
+        .navigationTitle("sign_device_title".localized)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("back".localized) { dismiss() }
+                    .font(.app(size: 14, weight: .semibold))
             }
         }
-        .navigationViewStyle(.stack)
-        .presentationDetents([.large])
     }
 
     private var statusCard: some SwiftUI.View {
@@ -98,11 +107,11 @@ struct SigningDeviceUDIDSheet: View {
         }
         .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(status.color.opacity(0.07))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(status.color.opacity(0.18), lineWidth: 0.5)
         )
     }
@@ -132,7 +141,7 @@ struct SigningDeviceUDIDSheet: View {
                     }
                     .padding(9)
                     .background(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .fill(selected
                                   ? themeManager.accentColor.opacity(0.10)
                                   : themeManager.subtleFill(0.03))
@@ -148,7 +157,7 @@ struct SigningDeviceUDIDSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
-        .themedGlassCard(cornerRadius: 13)
+        .themedGlassCard(cornerRadius: 12)
     }
 
     private var udidCard: some SwiftUI.View {
@@ -163,7 +172,7 @@ struct SigningDeviceUDIDSheet: View {
                 .autocorrectionDisabled()
                 .padding(10)
                 .background(
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(themeManager.subtleFill(0.05))
                 )
 
@@ -218,7 +227,7 @@ struct SigningDeviceUDIDSheet: View {
             }
         }
         .padding(12)
-        .themedGlassCard(cornerRadius: 13)
+        .themedGlassCard(cornerRadius: 12)
     }
 
     private var serviceCard: some SwiftUI.View {
@@ -242,7 +251,7 @@ struct SigningDeviceUDIDSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
-        .themedGlassCard(cornerRadius: 13)
+        .themedGlassCard(cornerRadius: 12)
     }
 
     private var helpCard: some SwiftUI.View {
@@ -259,7 +268,7 @@ struct SigningDeviceUDIDSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
-        .themedGlassCard(cornerRadius: 13)
+        .themedGlassCard(cornerRadius: 12)
     }
 
     private func openService() {

@@ -680,8 +680,6 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
                 let writeStart = offset + part.received
                 if let file = state.file, file.write(chunk, at: writeStart) {
                     part.received += Int64(chunk.count)
-                    // 流式写入即时记入断点范围：进程被杀时断点文件才不会落后于
-                    // 实际落盘量（此前只在 part 完成/暂停/取消时补记，kill 场景没人补）
                     state.filled.insert(contentsOf: writeStart ..< writeStart + Int64(chunk.count))
                 } else {
                     ioFailure = true
@@ -689,7 +687,6 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             }
             state.lastDataAt = Date()
 
-            // 已写盘字节全部在 filled 里（fetching.received 是其子集），进度直接取 filled
             bytes = state.filled.totalLength
             total = state.totalSize
             connections = state.fetching.count
@@ -711,8 +708,6 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             emitFinish(downloadId: downloadId, outcome: .failure(.fileSystemError("dl_err_file_operation".localized)), cleanup: .keepAll)
             return
         }
-        // 断点先落盘、再回调进度：外部可能在进度回调后立即终止进程（如断点续传测试），
-        // 顺序反了会让断点文件落后于实际接收量
         if shouldPersist {
             persistResumeState(downloadId: downloadId, force: false)
         }
@@ -947,8 +942,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 7200
         config.allowsCellularAccess = true
-        
-        
+
         config.waitsForConnectivity = false
         config.tlsMinimumSupportedProtocolVersion = .TLSv12
         config.tlsMaximumSupportedProtocolVersion = .TLSv13

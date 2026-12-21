@@ -103,10 +103,9 @@ struct GlassMenu: View {
         }
         .padding(.vertical, 4)
         .frame(width: 190)
-        .liquidGlassSurface(cornerRadius: 14, clear: true, live: true, interactive: true, showsRim: true)
+        .liquidGlassSurface(cornerRadius: 16, clear: true, live: true, interactive: true, showsRim: true)
         .animation(.spring(response: 0.28, dampingFraction: 0.82), value: submenu == nil)
     }
-
 
     private var mainPage: some View {
         let firstDestructive = actions.first { $0.destructive }?.id
@@ -169,7 +168,6 @@ struct GlassMenu: View {
         .accessibilityHint(hasChildren ? "含子菜单" : "")
     }
 
-
     private var subPage: some View {
         Group {
             if let sub = submenu {
@@ -225,7 +223,6 @@ struct GlassMenu: View {
         }
     }
 
-
     private func openSubmenu(_ action: GlassMenuAction) {
         guard let children = action.children, !children.isEmpty else { return }
         withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
@@ -245,7 +242,7 @@ struct GlassMenu: View {
             neckVisible = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.26) {
-            withAnimation(.easeOut(duration: 0.16)) {
+            withAnimation(.easeOut(duration: 0.15)) {
                 neckVisible = false
             }
             itemsAppeared = true
@@ -257,7 +254,7 @@ struct GlassMenu: View {
         SoundEffects.play(.dismiss)
         itemsAppeared = false
         neckVisible = false
-        withAnimation(.easeOut(duration: 0.12)) {
+        withAnimation(.easeOut(duration: 0.15)) {
             submenu = nil
         }
         expanded = false
@@ -271,7 +268,7 @@ struct GlassMenu: View {
         var body: some View {
             ZStack {
                 LiquidLensGrid(cols: 13, rows: 9, cell: 40, lineColor: .primary.opacity(0.1))
-                    .liquidLens(cornerRadius: 24, rim: 30, strength: 14)
+                    .liquidLens(cornerRadius: 28, rim: 30, strength: 14)
 
                 GlassMenu(actions: [
                     GlassMenuAction(id: "save", label: "Save to library", icon: "heart"),

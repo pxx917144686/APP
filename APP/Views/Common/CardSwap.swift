@@ -50,7 +50,6 @@ struct CardSwap<Item: Identifiable, Card: View>: View {
         }
     }
 
-    /// 槽位字典：order 变化时 O(n) 建表，避免每个 item 各扫一遍 order（O(n²)）。
     private var slotPositionMap: [Item.ID: Int] {
         var map: [Item.ID: Int] = [:]
         map.reserveCapacity(order.count)
@@ -122,8 +121,6 @@ struct CardSwap<Item: Identifiable, Card: View>: View {
             .onChanged { value in
                 guard order.first == item.id else { return }
                 if dragID == nil {
-                    // 垂直为主的滑动让位给列表滚动，
-                    // 避免上下拉动页面经过卡堆时手势被卡片劫持导致滚动顿住
                     guard abs(value.translation.width) > abs(value.translation.height) else { return }
                     dragID = item.id
                     dragBeganAt = Date()

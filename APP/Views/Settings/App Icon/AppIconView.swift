@@ -120,11 +120,11 @@ extension AppIconView {
 					Image(uiImage: icon.image)
 						.appIconStyle()
 						.overlay(
-							RoundedRectangle(cornerRadius: 14.3, style: .continuous)
+							RoundedRectangle(cornerRadius: 16, style: .continuous)
 								.stroke(isSelected ? themeManager.accentColor : Color.clear, lineWidth: 2.5)
 						)
 				} else {
-					RoundedRectangle(cornerRadius: 14.3, style: .continuous)
+					RoundedRectangle(cornerRadius: 16, style: .continuous)
 						.fill(themeManager.fillSecondary)
 						.frame(width: 64, height: 64)
 						.overlay(

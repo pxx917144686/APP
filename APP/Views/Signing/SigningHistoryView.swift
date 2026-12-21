@@ -349,7 +349,7 @@ struct SigningHistoryView: View {
         .font(.app(size: 11, weight: .semibold))
         .padding(.horizontal, 11)
         .padding(.vertical, 8)
-        .themedGlassCard(cornerRadius: 10)
+        .themedGlassCard(cornerRadius: 12)
     }
 
     private var notchVault: some SwiftUI.View {

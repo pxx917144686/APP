@@ -35,7 +35,7 @@ struct DecryptLogSheet: SwiftUI.View {
                         .padding(.horizontal, 14)
                         .padding(.vertical, 12)
                     }
-                    .onChange(of: log.lines.count) { 
+                    .onChange(of: log.lines.count) {
                         withAnimation(.easeOut(duration: 0.09)) {
                             proxy.scrollTo("decrypt-log-bottom", anchor: .bottom)
                         }

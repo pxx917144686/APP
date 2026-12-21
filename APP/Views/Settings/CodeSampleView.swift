@@ -36,7 +36,7 @@ def read_ltv(buff : bytes) -> Tuple[int,str,bytes]:
 def read_kv(buff : bytes) -> Tuple[str,bytes]:
     assert(len(buff) >= 8)
     (key,) = struct.unpack('>4s',buff[0:4])
-    return (key.decode(),buff[4:8]) 
+    return (key.decode(),buff[4:8])
 
 def dump_sinf(filename : str):
     f = open(filename,'rb')
@@ -56,7 +56,7 @@ def dump_sinf(filename : str):
         pos += length
 
     print('sinf.frma:',sinf['frma'].decode())
-    
+
     assert(sinf['schm'] == b'\x00\x00\x00\x00itun\x00\x00\x00\x00')
     print('sinf.schm: itun')
 
@@ -91,7 +91,6 @@ def dump_sinf(filename : str):
             print(f'sinf.schi.{k}:', '0x' + schi[k].hex())
 
     print('sinf.sign:',sinf['sign'].hex())
-
 
 if __name__ == '__main__':
     import sys
@@ -136,13 +135,13 @@ def dump_supf(filename : str):
     f = open(filename,'rb')
     buff : bytes = f.read()
     f.close()
-    
+
     magic = buff[0:4]
     assert(magic == b'\x03507')
 
     pos = buff[4:]
     (length,segs) = read_lv(pos);
-    (nseg,) = struct.unpack('>I',segs[0:4])    
+    (nseg,) = struct.unpack('>I',segs[0:4])
 
     seg_pos = segs[4:]
     print('KeyPair Segments:')
@@ -153,7 +152,7 @@ def dump_supf(filename : str):
         (npages,) = struct.unpack('>I',seg_data[28:32])
         print(f'\tSegment {hex(i)}: {cpu_type_to_str(cpu_type,cpu_subtype)}, Keys: {hex(npages)}/4k, sha1sum = {sha1_hash.hex()}')
         seg_pos = seg_pos[seg_l+4:]
-    
+
     print()
 
     pos = pos[length + 4:]
@@ -167,11 +166,9 @@ def dump_supf(filename : str):
     dumps = crypto.dump_certificate(crypto.FILETYPE_TEXT,cert)
     print(dumps.decode())
 
-
     pos = pos[length + 4:]
     (length,seg_data) = read_lv(pos);
     print('RSA Signature:',seg_data.hex())
-
 
 if __name__ == '__main__':
     import sys
@@ -221,19 +218,18 @@ void hexdump(void *ptr, int buflen) {
   int i, j;
   for (i=0; i<buflen; i+=16) {
     printf("%06x: ", i);
-    for (j=0; j<16; j++) 
+    for (j=0; j<16; j++)
       if (i+j < buflen)
         printf("%02x ", buf[i+j]);
       else
         printf("   ");
     printf(" ");
-    for (j=0; j<16; j++) 
+    for (j=0; j<16; j++)
       if (i+j < buflen)
         printf("%c", isprint(buf[i+j]) ? buf[i+j] : '.');
     printf("\n");
   }
 }
-
 
 #pragma pack(push, 4)
 struct FPRequest{
@@ -266,7 +262,7 @@ int fairplay_rpc(mach_port_t fp_port,const char *filepath,struct FPResponse *res
         struct FPRequest In;
         struct FPResponse Out;
     };
-    
+
     union Message msg;
     bzero(&msg,sizeof(msg));
     struct FPRequest *req = &msg.In;
@@ -321,7 +317,7 @@ int main(int argc,char *argv[])
 
     struct FPResponse res;
     fairplay_rpc(unfreed_port,argv[1],&res);
-    
+
     printf("size : %#x, id : %d, ool vm1 : %p, size = %#x, ool vm2 : %p, size = %#x\n",res.header.msgh_size,res.header.msgh_id,res.ool1.address,res.ool1.size,res.ool2.address,res.ool2.size);
 
     if(res.header.msgh_size <= 0x24){
@@ -344,25 +340,22 @@ int main(int argc,char *argv[])
     printf("ool2: \n");
     hexdump(res.ool2.address,res.ool2.size);
 
-
     printf("unk1: %#llx\n",res.unk1);
 
     printf("unk2: \n");
     hexdump(res.unk2,136);
-    
+
     printf("unk3: \n");
     hexdump(res.unk3,84);
-    
+
     printf("size1: %#x\n",res.size1);
     printf("size1: %#x\n",res.size2);
-
 
     printf("unk5: %#llx\n",res.unk5);
 }
 """#
 
     private static let code4 = #"""
-
 
 #ifndef ULOADER_KRT_H
 #define ULOADER_KRT_H
@@ -629,7 +622,6 @@ int fairplay_decrypt_macho64(struct mach_header_64 *kext, uint32_t fp_handle, co
   int (*EQlZPp)(uint32_t handle, uint64_t offset, const char *src, char *dst) =
   macho_loaded_resolve_sym(kext, "_EQlZPp");
 
-
   struct encryption_info_command_64 *lc_enc_in =
       (struct encryption_info_command_64 *)macho64_get_lc(
           (struct mach_header_64*)mh_in, LC_ENCRYPTION_INFO_64);
@@ -842,7 +834,6 @@ int main(int argc, char** argv)
 
   ret = fairplay_decrypt(kext, argv[1], argv[2]);
 
-
   return ret;
 }
 """#
@@ -922,8 +913,6 @@ bool fp_is_macho(const char *path);
 #include <mach-o/loader.h>
 #include <TargetConditionals.h>
 
-
-
 typedef int (*mremap_encrypted_fn)(void *, size_t, uint32_t, uint32_t, uint32_t);
 
 static int raw_mremap_encrypted(void *addr, size_t len, uint32_t cryptid, uint32_t cputype, uint32_t cpusubtype) {
@@ -954,7 +943,6 @@ static int do_mremap_encrypted(void *addr, size_t len, uint32_t cryptid, uint32_
     if (fn) return fn(addr, len, cryptid, cputype, cpusubtype);
     return raw_mremap_encrypted(addr, len, cryptid, cputype, cpusubtype);
 }
-
 
 static void logf_(fp_log_t log, void *ctx, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
 static void logf_(fp_log_t log, void *ctx, const char *fmt, ...) {
@@ -1060,7 +1048,6 @@ bool fp_is_macho(const char *path) {
     return m == MH_MAGIC_64 || m == MH_MAGIC || m == FAT_CIGAM || m == FAT_CIGAM_64;
 }
 
-
 static int parse_thin(int fd, uint64_t off, uint64_t size, fp_slice_t *s, char *err, size_t errlen) {
     struct mach_header_64 mh;
     if (!pread_full(fd, &mh, sizeof mh, off)) { snprintf(err, errlen, "short read (header)"); return -1; }
@@ -1156,7 +1143,6 @@ int fp_parse(const char *path, fp_slice_t *slices, int max, int *count, char *er
     close(fd);
     return rc;
 }
-
 
 int fp_attempt(const char *path, const fp_slice_t *s, int mode, bool addsigs, uint8_t *out, fp_attempt_t *res) {
     memset(res, 0, sizeof *res);
@@ -1293,7 +1279,6 @@ int fp_probe_file(const char *path, const int *modes, int nmodes, fp_log_t log, 
     }
     return successes;
 }
-
 
 static int copy_file(const char *src, const char *dst) {
     if (access(dst, F_OK) != 0 && clonefile(src, dst, 0) == 0) return 0;
@@ -1864,12 +1849,12 @@ struct CodeSampleView: View {
 
     var body: some View {
         header
-        .background(themeManager.surfaceSecondary, in: RoundedRectangle(cornerRadius: 10))
+        .background(themeManager.surfaceSecondary, in: RoundedRectangle(cornerRadius: 12))
         .overlay(
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: 12)
                 .strokeBorder(themeManager.borderSecondary.opacity(0.35), lineWidth: 0.5)
         )
-        .animation(.easeInOut(duration: 0.13), value: index)
+        .animation(.easeInOut(duration: 0.15), value: index)
     }
 
     private var header: some View {
@@ -1896,7 +1881,7 @@ struct CodeSampleView: View {
                     Task {
                         try? await Task.sleep(nanoseconds: 1_200_000_000)
                         await MainActor.run {
-                            withAnimation(.easeOut(duration: 0.13)) { copied = false }
+                            withAnimation(.easeOut(duration: 0.15)) { copied = false }
                         }
                     }
                 } label: {
@@ -1930,7 +1915,7 @@ struct CodeSampleView: View {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     ForEach(CodeSamples.all) { item in
                         Button {
-                            withAnimation(.easeInOut(duration: 0.13)) {
+                            withAnimation(.easeInOut(duration: 0.15)) {
                                 index = item.id
                                 copied = false
                             }
@@ -1945,7 +1930,7 @@ struct CodeSampleView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(
                                     item.id == index ? themeManager.accentColor.opacity(0.14) : Color.clear,
-                                    in: RoundedRectangle(cornerRadius: 6)
+                                    in: RoundedRectangle(cornerRadius: 8)
                                 )
                         }
                         .buttonStyle(.plain)
@@ -1956,7 +1941,7 @@ struct CodeSampleView: View {
             }
             .frame(width: 108)
             .onChange(of: index) { _, value in
-                withAnimation(.easeInOut(duration: 0.13)) {
+                withAnimation(.easeInOut(duration: 0.15)) {
                     proxy.scrollTo(value, anchor: .center)
                 }
             }
@@ -1985,7 +1970,7 @@ struct CodeSampleView: View {
         let enabled = isLeft ? index > 0 : index < CodeSamples.all.count - 1
         return Button {
             guard enabled else { return }
-            withAnimation(.easeInOut(duration: 0.13)) {
+            withAnimation(.easeInOut(duration: 0.15)) {
                 index += isLeft ? -1 : 1
                 copied = false
             }

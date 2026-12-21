@@ -57,7 +57,6 @@ struct App: SwiftUI.App {
                             .appPresentationHost()
                             .actionMenuHost()
                             .liquidGlassSweepHost()
-                            .aiGlowHost()
                             .liquidGlassToasterHost()
                     } else {
                         LaunchScreenView()
@@ -99,7 +98,7 @@ struct App: SwiftUI.App {
                 if ProcessInfo.processInfo.arguments.contains("-genieDemo") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                         let rect = CGRect(x: 60, y: 1290, width: 300, height: 230)
-                        let started = IslandGenie.emerge(rect: rect, cornerRadius: 14, duration: 12.0)
+                        let started = IslandGenie.emerge(rect: rect, cornerRadius: 16, duration: 12.0)
                         NSLog("[genieDemo] emerge started=\(started)")
                     }
                 }
@@ -140,16 +139,7 @@ struct LaunchScreenView: View {
     @Environment(ThemeManager.self) var themeManager
 
     var body: some View {
-        ZStack {
-            LiquidGlassBackdrop()
-                .ignoresSafeArea()
-
-            Image("AppLogo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 100, height: 100)
-                .cornerRadius(24)
-        }
+        LiquidGlassBackdrop()
     }
 }
 

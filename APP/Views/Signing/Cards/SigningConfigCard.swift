@@ -176,7 +176,7 @@ struct SigningConfigCard: SwiftUI.View {
         let expanded = !collapsedGroups.contains(item)
         return Button {
             SoundEffects.play(.bloom)
-            withAnimation(.easeInOut(duration: 0.13)) {
+            withAnimation(.easeInOut(duration: 0.15)) {
                 if expanded {
                     collapsedGroups.insert(item)
                 } else {
@@ -336,7 +336,7 @@ struct SigningConfigCard: SwiftUI.View {
         }
         .padding(9)
         .background(
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(ThemeManager.shared.statusDanger.opacity(0.05))
         )
     }
@@ -369,7 +369,7 @@ struct SigningConfigCard: SwiftUI.View {
         }
         .padding(9)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
         )
     }
@@ -405,7 +405,7 @@ struct SigningConfigCard: SwiftUI.View {
             }
             .padding(9)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
             )
             .contentShape(Rectangle())
@@ -508,7 +508,7 @@ struct SigningConfigCard: SwiftUI.View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(accent.opacity(0.10))
                     if let iconPreview {
                         Image(uiImage: iconPreview)
@@ -521,7 +521,7 @@ struct SigningConfigCard: SwiftUI.View {
                     }
                 }
                 .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("sign_customize_icon".localized)

@@ -99,6 +99,7 @@ enum AppFontResolver {
         let size: CGFloat
         let weight: Font.Weight
         let design: Font.Design
+        let scaledSize: CGFloat
     }
 
     private static func clearCaches() {
@@ -247,24 +248,29 @@ enum AppFontResolver {
 
     static func font(for family: AppFontFamily, size: CGFloat, weight: Font.Weight,
                      design: Font.Design = .default) -> Font {
-        let key = FontKey(family: family, size: size, weight: weight, design: design)
+        let scaled = scaledSize(size)
+        let key = FontKey(family: family, size: size, weight: weight, design: design, scaledSize: scaled)
         if let cached = fontCache[key] { return cached }
 
         let resolved: Font
         if design != .default {
-            resolved = .system(size: size, weight: weight, design: design)
+            resolved = .system(size: scaled, weight: weight, design: design)
         } else if let familyName = familyName(for: family),
                   let name = postScriptName(family: familyName, weight: weight) {
             if familyName.hasPrefix("PingFang") {
-                resolved = .system(size: size, weight: weight)
+                resolved = .system(size: scaled, weight: weight)
             } else {
-                resolved = .custom(name, size: size)
+                resolved = .custom(name, size: size, relativeTo: .body)
             }
         } else {
-            resolved = .system(size: size, weight: weight)
+            resolved = .system(size: scaled, weight: weight)
         }
         fontCache[key] = resolved
         return resolved
+    }
+
+    static func scaledSize(_ size: CGFloat) -> CGFloat {
+        UIFontMetrics(forTextStyle: .body).scaledValue(for: size)
     }
 
     static func previewFont(for family: AppFontFamily, size: CGFloat, weight: Font.Weight) -> Font {

@@ -590,7 +590,7 @@ struct PartBlurClear: ViewModifier {
         var body: some View {
             ZStack {
                 LiquidLensGrid(cols: 13, rows: 7, cell: 40, lineColor: .primary.opacity(0.1))
-                    .liquidLens(cornerRadius: 24, rim: 30, strength: 14)
+                    .liquidLens(cornerRadius: 28, rim: 30, strength: 14)
 
                 GlassButton(
                     title: "Notify",

@@ -143,6 +143,19 @@ final class TestFlightDownloadManager: ObservableObject {
 
     private var lastAccountKey: String { "testflight_last_account" }
     private var regionKey: String { "testflight_region" }
+    private var catalogETagStorageKey: String {
+        "testflight_catalog_etag_" + (tfSession?.account ?? "default")
+    }
+    private var catalogETag: String? {
+        get { UserDefaults.standard.string(forKey: catalogETagStorageKey) }
+        set {
+            if let newValue, !newValue.isEmpty {
+                UserDefaults.standard.set(newValue, forKey: catalogETagStorageKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: catalogETagStorageKey)
+            }
+        }
+    }
 
     var effectiveStorefront: String? {
         let code = preferredRegion.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
@@ -325,9 +338,11 @@ final class TestFlightDownloadManager: ObservableObject {
             if let features = try? StoreSupport.features() {
                 transport.logStage("AppleAuth features: \(features)")
             }
-            let betaApps = try await TFAPI.catalog(session: session, log: { [weak self] line in
+            let catalogResult = try await TFAPI.catalogConditional(session: session, etag: nil, log: { [weak self] line in
                 self?.transport.logStage(line)
             })
+            if let etag = catalogResult.etag { catalogETag = etag }
+            let betaApps = catalogResult.apps
             apps = betaApps.map { app in
                 TestFlightApp(bundle: app.bundleID, name: app.name, appID: app.id,
                               version: app.latestVersion, iconURL: TFIcon.cached(appID: app.id),
@@ -567,12 +582,18 @@ final class TestFlightDownloadManager: ObservableObject {
         do {
             transport.logStage("Catalog request")
             if tfSession != nil {
-                let betaApps = try await withSessionRetry {
+                let result = try await withSessionRetry {
                     guard let current = self.tfSession else { throw TFError.noAccount }
-                    return try await TFAPI.catalog(session: current, log: { line in
+                    return try await TFAPI.catalogConditional(session: current, etag: self.catalogETag, log: { line in
                         self.transport.logStage(line)
                     })
                 }
+                if result.notModified {
+                    transport.logStage("Catalog 304 not modified")
+                    return
+                }
+                if let etag = result.etag { catalogETag = etag }
+                let betaApps = result.apps
                 var existingIcons: [String: URL] = [:]
                 var existingApps: [String: TestFlightApp] = [:]
                 for current in self.apps {
@@ -640,7 +661,6 @@ final class TestFlightDownloadManager: ObservableObject {
         buildsGeneration += 1
         let generation = buildsGeneration
         builds = filterIOSBuilds(pruneRedundantSparse(mergeBuildLists(savedBuilds(appID: appID) + downloadedBuilds(bundle: app.bundle))))
-        // 旧缓存里可能混有其他平台的组，只保留含 iOS 的版本组
         trainGroups = normalizeTrainGroups(savedTrainGroups(appID: appID)).filter { $0.platformList.contains("ios") }
         buildError = nil
         buildsBundle = app.bundle
@@ -672,8 +692,7 @@ final class TestFlightDownloadManager: ObservableObject {
     func loadBuildsForGroup(_ group: TFTrainGroup, app: TestFlightApp) async {
         guard let appID = app.appID, let sessionSnapshot = tfSession else { return }
         let version = group.version
-        let platforms = group.platformList.isEmpty ? ["ios"] : group.platformList
-        // 并发拉取该版本组在所有平台上的 builds
+        let platforms = ["ios"]
         let results = await withTaskGroup(of: (Bool, [TFBuild]).self) { tg in
             for platform in platforms {
                 tg.addTask { [transport = self.transport] in
@@ -684,7 +703,6 @@ final class TestFlightDownloadManager: ObservableObject {
                         }
                         return (true, list)
                     } catch {
-                        // 404/410 = 服务端明确该 train 已无 builds，视为可信空结果
                         if case let TFError.http(status, _, _) = error, status == 404 || status == 410 {
                             return (true, [])
                         }
@@ -700,14 +718,10 @@ final class TestFlightDownloadManager: ObservableObject {
         let fetched = results.flatMap { $0.1 }
         guard !fetched.isEmpty else { return }
 
-        // 只有数据可信才允许清理：所有平台请求都成功。
-        // 不用 buildCount 对账——已过期 build 从服务端消失但计数不含它们，数量对不上是常态。
         let trusted = results.allSatisfy(\.0)
         let fetchedIDs = Set(fetched.map(\.id))
         let downloaded = downloadedBuilds(bundle: app.bundle)
         let downloadedIDs = Set(downloaded.map(\.id))
-        // 空壳幽灵条目：无 build 号、无大小、无日期，且不在本次服务端结果里——
-        // 旧解析遗留的重复记录（id 属于旧命名空间，按 id 去重碰不到它们）
         func isPhantom(_ build: TFBuild) -> Bool {
             !fetchedIDs.contains(build.id) && build.shortVersion == version
                 && build.buildVersion.isEmpty && build.fileSizeBytes == nil
@@ -716,7 +730,6 @@ final class TestFlightDownloadManager: ObservableObject {
 
         var history = mergeBuildLists(savedBuilds(appID: appID) + fetched)
         if trusted {
-            // 磁盘只做幽灵剔除；过期标记不写盘，误判可在重启后自愈
             history = history.filter { !isPhantom($0) }
             if !history.isEmpty, let data = try? JSONEncoder().encode(history) {
                 try? data.write(to: buildHistoryURL(appID: appID), options: .atomic)
@@ -724,11 +737,8 @@ final class TestFlightDownloadManager: ObservableObject {
         }
         var combined = history
         combined.append(contentsOf: downloaded)
-        // 兜底：同版本号有完整条目时，空壳条目无论服务端结果如何都不再展示；非 iOS 条目不展示
         var display = filterIOSBuilds(pruneRedundantSparse(mergeBuildLists(combined)))
         if trusted {
-            // 展示层对账：同版本号但本次未返回、也非本地下载产物的条目标记为过期；
-            // 已下载的条目是本地事实，永远不参与过期对账
             display = display
                 .filter { !isPhantom($0) }
                 .map { build in
@@ -759,10 +769,13 @@ final class TestFlightDownloadManager: ObservableObject {
             guard let data = try? Data(contentsOf: product),
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let buildID = json["buildId"] as? String, !buildID.isEmpty else { continue }
+            let parsed = Self.parseProductVersion(json["version"] as? String ?? "")
+            let shortVersion = (json["shortVersion"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? parsed.short
+            let buildVersion = (json["buildVersion"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? parsed.build
             result.append(TFBuild(
                 id: buildID,
-                shortVersion: (json["version"] as? String) ?? "",
-                buildVersion: "",
+                shortVersion: shortVersion,
+                buildVersion: buildVersion,
                 platform: (json["platform"] as? String) ?? "ios",
                 expirationISO: nil,
                 releaseDateISO: json["downloadedAt"] as? String,
@@ -853,7 +866,37 @@ final class TestFlightDownloadManager: ObservableObject {
         let region = metadataRegion
         let log: @Sendable (String) -> Void = { line in transport.logStage(line) }
 
-        var pending = missing
+        if let session = tfSession {
+            let batchIDs = missing.compactMap { $0.appID }.filter { !$0.isEmpty }
+            if !batchIDs.isEmpty {
+                let details = (try? await TFAPI.appDetailsBatch(appIDs: batchIDs, session: session, log: log)) ?? [:]
+                if !details.isEmpty {
+                    var prefetch: [ImageRequest] = []
+                    for (appID, detail) in details {
+                        guard let index = apps.firstIndex(where: { $0.appID == appID }) else { continue }
+                        apps[index].apply(detail: detail)
+                        guard let asset = detail.iconAsset,
+                              let url = asset.urlTemplate.flatMap({ TFIcon.url(from: $0, side: 128) }) else { continue }
+                        let cached = await TFIcon.cache(appID: appID, asset: asset, log: log)
+                        let final = cached ?? url
+                        if apps[index].iconURL == nil || cached != nil {
+                            apps[index].iconURL = final
+                        }
+                        TFIcon.remember(appID: appID, url: final)
+                        prefetch.append(AppImagePipeline.request(url: final,
+                                                                 pointSize: CGSize(width: 64, height: 64),
+                                                                 contentMode: .fill))
+                    }
+                    AppImagePipeline.prefetch(prefetch)
+                    saveStoredSession()
+                    transport.logStage("batch details: \(details.count)/\(batchIDs.count) apps")
+                }
+            }
+        }
+        let stillMissing = apps.filter {
+            $0.iconURL == nil && (!($0.appID ?? "").isEmpty || !$0.bundle.isEmpty)
+        }
+        var pending = stillMissing
         var attempt = 0
         let batchSize = 16
         while attempt < 3 && !pending.isEmpty {
@@ -983,15 +1026,12 @@ final class TestFlightDownloadManager: ObservableObject {
             return
         }
 
-
         Task { await download(bundle: bundle, unifiedTaskID: taskID) }
     }
 
     func cancelUnifiedDownload(taskID: UUID) {
         transferHandles[taskID]?.cancel()
     }
-
-
 
     private func failUnifiedTask(_ taskID: UUID, message: String) {
         if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == taskID }) {
@@ -1046,7 +1086,6 @@ final class TestFlightDownloadManager: ObservableObject {
             if let existingTaskID { failUnifiedTask(existingTaskID, message: "testflight_bundle_missing".localized) }
             return
         }
-
 
         guard !activeDownloadBundles.contains(bundle) else {
             transport.logStage("download ignored, transfer already running bundle=\(bundle)")
@@ -1208,7 +1247,6 @@ final class TestFlightDownloadManager: ObservableObject {
                 SoundEffects.play(.chime)
                 if let task = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == unifiedTaskID }) {
                     if task.runtime.status == .cancelled {
-
 
                         UnifiedDownloadManager.shared.cancelTestFlightTask(taskID: unifiedTaskID)
                         return
@@ -1465,7 +1503,6 @@ final class TestFlightDownloadManager: ObservableObject {
         return list
     }
 
-    /// 同版本号跨平台归并为一个版本组（iOS/Apple TV/visionOS 各自的 train 合成一张卡片）。
     private func normalizeTrainGroups(_ list: [TFTrainGroup]) -> [TFTrainGroup] {
         var map: [String: TFTrainGroup] = [:]
         for group in list {
@@ -1487,32 +1524,53 @@ final class TestFlightDownloadManager: ObservableObject {
         return merged
     }
 
-    /// 按 id 去重（后者覆盖前者）并按 build 新旧排序。
     private func mergeBuildLists(_ list: [TFBuild]) -> [TFBuild] {
         var map: [String: TFBuild] = [:]
-        for build in list { map[build.id] = build }
+        for build in list {
+            if let existing = map[build.id] {
+                map[build.id] = Self.richerBuild(existing, build)
+            } else {
+                map[build.id] = build
+            }
+        }
         return map.values.sorted {
             (Int64($0.id) ?? 0, $0.buildVersion) > (Int64($1.id) ?? 0, $1.buildVersion)
         }
     }
 
-    /// 空壳条目：无 build 号、无大小、无日期、无过期时间，仅剩版本号和 id，
-    /// 是旧解析遗留的重复记录（id 属于旧命名空间，正常按 id 去重碰不到它们）
+    static func parseProductVersion(_ raw: String) -> (short: String, build: String) {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.hasSuffix(")"), let open = text.range(of: " (", options: .backwards) else {
+            return (text, "")
+        }
+        let short = String(text[..<open.lowerBound])
+        let build = String(text[open.upperBound..<text.index(before: text.endIndex)])
+        return (short, build)
+    }
+
+    private static func richerBuild(_ a: TFBuild, _ b: TFBuild) -> TFBuild {
+        func score(_ build: TFBuild) -> Int {
+            var value = 0
+            if !build.buildVersion.isEmpty { value += 1 }
+            if build.fileSizeBytes != nil { value += 2 }
+            if build.expirationISO != nil { value += 2 }
+            if build.releaseDateISO != nil { value += 1 }
+            return value
+        }
+        return score(b) >= score(a) ? b : a
+    }
+
     private func isSparseBuild(_ build: TFBuild) -> Bool {
         build.buildVersion.isEmpty && build.fileSizeBytes == nil
             && build.expirationISO == nil && build.releaseDateISO == nil
     }
 
-    /// 空壳条目只有在其版本号下存在完整条目时才视为冗余剔除；
-    /// 某版本号若只剩空壳条目则全部保留（那是该版本唯一的历史记录）。
     private func pruneRedundantSparse(_ builds: [TFBuild]) -> [TFBuild] {
         let richVersions = Set(builds.filter { !isSparseBuild($0) }.map(\.shortVersion))
         guard !richVersions.isEmpty else { return builds }
         return builds.filter { !isSparseBuild($0) || !richVersions.contains($0.shortVersion) }
     }
 
-    /// iPhone 只安装 iOS 包：历史展示仅保留 iOS 条目；
-    /// 平台未知的旧记录也保留（避免丢历史），Apple TV / visionOS / Mac 等明确非 iOS 的不再展示。
     private func filterIOSBuilds(_ builds: [TFBuild]) -> [TFBuild] {
         builds.filter { build in
             let platform = build.platform.lowercased()

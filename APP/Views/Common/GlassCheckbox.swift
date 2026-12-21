@@ -49,7 +49,7 @@ struct GlassCheckbox: View {
     private var markerShape: AnyShape {
         shape == .circle
             ? AnyShape(Circle())
-            : AnyShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            : AnyShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
     @ViewBuilder
@@ -107,7 +107,7 @@ private struct CheckboxGlassModifier: ViewModifier {
                 .liquidGlassCircle(live: true, interactive: true, showsRim: !checked || !themeManager.isDarkMode)
         } else {
             content
-                .liquidGlassSurface(cornerRadius: 6, clear: true, live: true, interactive: true, showsRim: !checked || !themeManager.isDarkMode)
+                .liquidGlassSurface(cornerRadius: 8, clear: true, live: true, interactive: true, showsRim: !checked || !themeManager.isDarkMode)
         }
     }
 }

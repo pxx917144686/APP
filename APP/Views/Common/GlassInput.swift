@@ -15,6 +15,7 @@ struct GlassInput: View {
     var onMessageShownChange: ((Bool) -> Void)? = nil
 
     @Environment(ThemeManager.self) private var themeManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var fieldFocused: Bool
     @State private var messageVisible = false
 
@@ -35,7 +36,7 @@ struct GlassInput: View {
 
             if messageVisible, let errorMessage {
                 GlassInputError(text: errorMessage, tint: themeManager) {
-                    withAnimation(.easeOut(duration: 0.22)) {
+                    withAnimation(.easeOut(duration: 0.25)) {
                         messageVisible = false
                     }
                     onMessageShownChange?(false)
@@ -56,14 +57,14 @@ struct GlassInput: View {
         .task(id: errorMessage) {
             guard errorMessage != nil, messageVisible else { return }
             try? await Task.sleep(nanoseconds: 2_000_000_000)
-            withAnimation(.easeOut(duration: 0.22)) {
+            withAnimation(.easeOut(duration: 0.25)) {
                 messageVisible = false
             }
             onMessageShownChange?(false)
         }
         .onChange(of: text) { _, _ in
             if messageVisible {
-                withAnimation(.easeOut(duration: 0.22)) {
+                withAnimation(.easeOut(duration: 0.25)) {
                     messageVisible = false
                 }
                 onMessageShownChange?(false)
@@ -106,8 +107,6 @@ struct GlassInput: View {
         .accessibilityLabel(label ?? placeholder)
         .accessibilityValue(text)
     }
-
-    private var reduceMotion: Bool { false }
 }
 
 struct GlassInputError: View {
@@ -177,7 +176,7 @@ struct GlassShakeEffect: GeometryEffect {
         var body: some View {
             ZStack {
                 LiquidLensGrid(cols: 13, rows: 7, cell: 40, lineColor: .primary.opacity(0.1))
-                    .liquidLens(cornerRadius: 24, rim: 30, strength: 14)
+                    .liquidLens(cornerRadius: 28, rim: 30, strength: 14)
 
                 VStack(alignment: .leading, spacing: 10) {
                     GlassInput(

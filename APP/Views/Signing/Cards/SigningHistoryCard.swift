@@ -13,9 +13,9 @@ struct SigningHistoryCard: SwiftUI.View {
     var body: some SwiftUI.View {
         content
             .padding(14)
-            .liquidGlassSurface(cornerRadius: AppCorner.r(18), clear: true, live: true)
+            .liquidGlassSurface(cornerRadius: AppCorner.r(20), clear: true, live: true)
             .overlay(
-                RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
+                RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous)
                     .strokeBorder(themeManager.subtleFill(0.06), lineWidth: 0.5)
             )
     }
@@ -29,7 +29,7 @@ struct SigningHistoryCard: SwiftUI.View {
                     .foregroundStyle(accent.opacity(0.85))
                     .frame(width: 36, height: 36)
                     .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(accent.opacity(0.10))
                     )
                 Text("sign_history_empty".localized)

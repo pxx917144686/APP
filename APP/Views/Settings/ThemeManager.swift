@@ -1077,9 +1077,6 @@ class ThemeManager: @unchecked Sendable {
         }
     }
 
-    /// `APP.activePreset` 用 "none" 哨兵值区分“用户已清除预设”和“从未设置”：
-    /// 若清除时直接 removeObject，重启后 `?? "catppuccin-macchiato"` 会把默认预设复活，
-    /// 随后 applyActivePresetColors() 会把用户自定义配色整包覆盖回预设色板。
     private static let clearedPresetSentinel = "none"
 
     var activePresetID: String? = {
@@ -1480,7 +1477,7 @@ class ThemeManager: @unchecked Sendable {
         AppPalette.darkBackground
     }
 
-    private func tonal(_ amount: CGFloat) -> Color {
+    func tonal(_ amount: CGFloat) -> Color {
         blended(darkBase, with: .white, amount)
     }
 
@@ -1643,7 +1640,7 @@ class ThemeManager: @unchecked Sendable {
         return adaptiveColor(light: Color(hex: "#FF3B30"), dark: Color(hex: "#FF453A"))
     }
 
-    private func adaptiveColor(light: Color, dark: Color) -> Color {
+    func adaptiveColor(light: Color, dark: Color) -> Color {
         isDarkMode ? dark : light
     }
 
@@ -1728,7 +1725,7 @@ struct FloatingThemeSelector: View {
                 Color.black.opacity(0.3)
                     .ignoresSafeArea()
                     .onTapGesture {
-                        withAnimation(.easeInOut(duration: 0.19)) {
+                        withAnimation(.easeInOut(duration: 0.2)) {
                             isPresented = false
                         }
                     }
@@ -1743,7 +1740,7 @@ struct FloatingThemeSelector: View {
                                 isSelected: themeManager.selectedTheme == .light,
                                 action: {
                                     themeManager.selectedTheme = .light
-                                    withAnimation(.easeInOut(duration: 0.19)) {
+                                    withAnimation(.easeInOut(duration: 0.2)) {
                                         isPresented = false
                                     }
                                 }
@@ -1754,7 +1751,7 @@ struct FloatingThemeSelector: View {
                                 isSelected: themeManager.selectedTheme == .dark,
                                 action: {
                                     themeManager.selectedTheme = .dark
-                                    withAnimation(.easeInOut(duration: 0.19)) {
+                                    withAnimation(.easeInOut(duration: 0.2)) {
                                         isPresented = false
                                     }
                                 }
@@ -1796,7 +1793,7 @@ struct FloatingThemeOption: View {
                             RoundedRectangle(cornerRadius: AppCorner.r(16))
                                 .stroke(isSelected ? ThemeManager.shared.accentColor : Color.clear, lineWidth: 4)
                         )
-                        .shadow(color: isSelected ? ThemeManager.shared.accentColor.hdrGlow.opacity(0.4) : Color.black.opacity(0.15), radius: isSelected ? 12 : 6, x: 0, y: 4)
+                        .shadow(color: Color.black.opacity(0.15), radius: 6, x: 0, y: 4)
 
                     VStack(spacing: 8) {
                         HStack {
@@ -1816,7 +1813,7 @@ struct FloatingThemeOption: View {
                         .frame(width: cardSize.width * 0.75)
                         .padding(.top, 6)
 
-                        RoundedRectangle(cornerRadius: 10)
+                        RoundedRectangle(cornerRadius: 12)
                             .fill(themeSearchBarColor)
                             .frame(width: cardSize.width * 0.75, height: fontSize + 6)
                             .overlay(
@@ -1834,28 +1831,28 @@ struct FloatingThemeOption: View {
 
                         VStack(spacing: 4) {
                             HStack(spacing: 4) {
-                                RoundedRectangle(cornerRadius: 6)
+                                RoundedRectangle(cornerRadius: 8)
                                     .fill(Color.blue)
                                     .frame(width: fontSize + 3, height: fontSize + 3)
 
-                                RoundedRectangle(cornerRadius: 6)
+                                RoundedRectangle(cornerRadius: 8)
                                     .fill(Color.green)
                                     .frame(width: fontSize + 3, height: fontSize + 3)
 
-                                RoundedRectangle(cornerRadius: 6)
+                                RoundedRectangle(cornerRadius: 8)
                                     .fill(Color.orange)
                                     .frame(width: fontSize + 3, height: fontSize + 3)
                             }
                             HStack(spacing: 4) {
-                                RoundedRectangle(cornerRadius: 6)
+                                RoundedRectangle(cornerRadius: 8)
                                     .fill(Color.purple)
                                     .frame(width: fontSize + 3, height: fontSize + 3)
 
-                                RoundedRectangle(cornerRadius: 6)
+                                RoundedRectangle(cornerRadius: 8)
                                     .fill(Color.red)
                                     .frame(width: fontSize + 3, height: fontSize + 3)
 
-                                RoundedRectangle(cornerRadius: 6)
+                                RoundedRectangle(cornerRadius: 8)
                                     .fill(Color.teal)
                                     .frame(width: fontSize + 3, height: fontSize + 3)
                             }

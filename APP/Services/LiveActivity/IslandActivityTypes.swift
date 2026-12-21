@@ -14,10 +14,10 @@ struct IslandAttributes: ActivityAttributes {
         var status: String
         var staleDate: Date?
         var curve: IslandCurveSnapshot? = nil
-        
+
         var progressBarStart: Date? = nil
         var progressBarEnd: Date? = nil
-        
+
         var iconFile: String? = nil
 
         var isFinished: Bool {
@@ -225,8 +225,6 @@ enum TaskSnapshotStore {
     }
 }
 
-
-
 enum IslandIconStore {
     static let appGroup = "group.b26d9af3ffccda33.1"
     private static let directoryName = "island-icons"
@@ -262,7 +260,6 @@ enum IslandIconStore {
         try? FileManager.default.removeItem(at: url)
     }
 
-    
     static func prepare(forKey key: String, iconURLString: String?) {
         guard let iconURLString, !iconURLString.isEmpty,
               let fileURL = fileURL(forKey: key) else { return }
@@ -292,7 +289,6 @@ enum IslandIconStore {
         }
     }
 
-    
     private static func sweepIfNeeded() {
         let shouldSweep = inflightState.withLock { state -> Bool in
             let should = Date().timeIntervalSince(state.lastSweepAt) > sweepInterval

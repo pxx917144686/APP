@@ -253,7 +253,7 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 7200
         config.allowsCellularAccess = true
-        
+
         config.waitsForConnectivity = false
         config.tlsMinimumSupportedProtocolVersion = .TLSv12
         config.tlsMaximumSupportedProtocolVersion = .TLSv13
@@ -929,9 +929,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         }
     }
 
-    /// mister 引擎（reqwest，cookie jar 为空）不带 Apple 会话 cookie；
-    /// 下载 URL 需要会话校验时（如部分历史版本地址）会返回 HTTP 401/403。
-    /// 此时改走 SegmentedIPADownloader（URLSession 自动附加 HTTPCookieStorage）重试一次。
     private func shouldRetryWithCookieDownloader(downloadId: String, error: DownloadError) -> Bool {
         locked {
             guard let session = sessions[downloadId], session.sessionType == "mister",
@@ -2198,10 +2195,6 @@ enum DownloadError: LocalizedError {
 }
 
 extension DownloadError {
-    /// 底层返回 HTTP 401/403 时视为下载会话鉴权失败：
-    /// - URLSession 路径：NSError(domain: "DownloadManager", code: 401/403)
-    /// - mister 引擎路径：错误文案形如 "HTTP error 401"
-    /// - 获取下载 URL 阶段：HTTPStatusError(code: 401/403)
     var isHTTPAuthFailure: Bool {
         switch self {
         case .networkError(let inner):

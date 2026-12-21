@@ -152,7 +152,7 @@ struct GlassSelect: View {
             neckVisible = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.26) {
-            withAnimation(.easeOut(duration: 0.16)) {
+            withAnimation(.easeOut(duration: 0.15)) {
                 neckVisible = false
             }
             itemsAppeared = true

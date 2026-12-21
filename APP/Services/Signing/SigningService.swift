@@ -1023,8 +1023,7 @@ struct SigningIPAInfo: Identifiable, Sendable {
         guard let head, MachOPrefix.looksLikeMachO(head) else { return false }
 
         var summary = MachOPrefix.read(head)
-        
-        
+
         if summary.hasUnreadSlices,
            entry.uncompressedSize <= 96 << 20,
            let whole = reader.data(named: path) {

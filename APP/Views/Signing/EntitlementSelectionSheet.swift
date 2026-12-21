@@ -276,9 +276,41 @@ struct EntitlementSelectionSheet: View {
             .sorted { $0.category.sortOrder < $1.category.sortOrder }
     }
 
+    var embeddedInStack: Bool = false
+
     var body: some View {
-        NavigationView {
-            List {
+        Group {
+            if embeddedInStack {
+                listContent
+            } else {
+                NavigationView { listContent }
+                    .navigationViewStyle(.stack)
+            }
+        }
+        .onAppear {
+            selectedKeys = selectedKeys.intersection(Set(keys))
+        }
+        .fileImporter(
+            isPresented: $showImporter,
+            allowedContentTypes: [.propertyList, .xml, .json, .data],
+            allowsMultipleSelection: false
+        ) { result in
+            handleImport(result)
+        }
+        .sheet(item: $shareFile) { file in
+            ActivityView(items: [file.url])
+        }
+        .alert(alertTitle, isPresented: $showAlert) {
+            Button("ok".localized, role: .cancel) { }
+        } message: {
+            Text(alertMessage)
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private var listContent: some View {
+        List {
                 Section {
                     header
                         .listRowBackground(Color.clear)
@@ -380,8 +412,8 @@ struct EntitlementSelectionSheet: View {
                 }
             }
             .listStyle(.insetGrouped)
-.listRowBackground(Color.clear)
-.glassListBackground()
+            .listRowBackground(Color.clear)
+            .glassListBackground()
             .searchable(text: $search, prompt: "sign_entitlements_search".localized)
             .navigationTitle("sign_entitlements_title".localized)
             .navigationBarTitleDisplayMode(.inline)
@@ -391,28 +423,6 @@ struct EntitlementSelectionSheet: View {
                         .font(.app(size: 14, weight: .semibold))
                 }
             }
-        }
-        .navigationViewStyle(.stack)
-        .onAppear {
-            selectedKeys = selectedKeys.intersection(Set(keys))
-        }
-        .fileImporter(
-            isPresented: $showImporter,
-            allowedContentTypes: [.propertyList, .xml, .json, .data],
-            allowsMultipleSelection: false
-        ) { result in
-            handleImport(result)
-        }
-        .sheet(item: $shareFile) { file in
-            ActivityView(items: [file.url])
-        }
-        .alert(alertTitle, isPresented: $showAlert) {
-            Button("ok".localized, role: .cancel) { }
-        } message: {
-            Text(alertMessage)
-        }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
     }
 
     private var header: some View {
@@ -423,7 +433,7 @@ struct EntitlementSelectionSheet: View {
                     .foregroundStyle(themeManager.accentForeground)
                     .frame(width: 36, height: 36)
                     .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(themeManager.accentColor.opacity(0.12))
                     )
                 VStack(alignment: .leading, spacing: 2) {
@@ -493,7 +503,7 @@ struct EntitlementSelectionSheet: View {
             }
             .padding(8)
             .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(Color.cyan.opacity(0.05))
             )
 
@@ -562,7 +572,7 @@ struct EntitlementSelectionSheet: View {
                         .padding(.vertical, 4)
                         .padding(.trailing, 20)
                         .background(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
                                 .fill(themeManager.subtleFill(0.04))
                         )
                         .overlay(alignment: .topTrailing) {

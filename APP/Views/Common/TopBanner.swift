@@ -95,9 +95,9 @@ private struct TopBannerRow: View {
         .opacity(isEmerging ? 0 : 1)
         .allowsHitTesting(!isEmerging)
         .transition(.asymmetric(insertion: .identity, removal: .opacity))
-        .islandGenieAnchor("banner-\(banner.id)", cornerRadius: 22)
+        .islandGenieAnchor("banner-\(banner.id)", cornerRadius: 28)
         .onTapGesture {
-            let started = IslandGenie.swallow(id: "banner-\(banner.id)", cornerRadius: 22)
+            let started = IslandGenie.swallow(id: "banner-\(banner.id)", cornerRadius: 28)
             if started {
                 isEmerging = true
             }
@@ -117,7 +117,7 @@ private struct TopBannerRow: View {
 
     private func startEmerge(attempts: Int) {
         guard attempts > 0 else { return }
-        let started = IslandGenie.emerge(id: "banner-\(banner.id)", cornerRadius: 22) {
+        let started = IslandGenie.emerge(id: "banner-\(banner.id)", cornerRadius: 28) {
             isEmerging = false
         }
         if started {

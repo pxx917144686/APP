@@ -144,7 +144,7 @@ struct DecryptView: SwiftUI.View {
             } label: {
                 HStack(alignment: .center, spacing: 12) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(themeManager.accentColor.opacity(0.15))
                         if store.isImporting {
                             ProgressView()
@@ -215,7 +215,7 @@ struct DecryptView: SwiftUI.View {
                     onStart: { store.start(job) },
                     onCancel: { store.cancel(job) },
                     onRemove: {
-                        IslandGenie.swallow(id: "decrypt-\(job.id)", cornerRadius: AppCorner.r(14))
+                        IslandGenie.swallow(id: "decrypt-\(job.id)", cornerRadius: AppCorner.r(16))
                         store.remove(job)
                     },
                     onShare: { url in shareItem = ShareFile(url: url) },
@@ -317,11 +317,11 @@ private struct DecryptJobCard: SwiftUI.View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .themedGlassCard(cornerRadius: AppCorner.r(14))
+        .themedGlassCard(cornerRadius: AppCorner.r(16))
         .overlay(
-            RoundedRectangle(cornerRadius: AppCorner.r(14), style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .strokeBorder(themeManager.accentColor, lineWidth: isFocused ? 1.6 : 0)
-                .animation(.easeInOut(duration: 0.16), value: isFocused)
+                .animation(.easeInOut(duration: 0.15), value: isFocused)
                 .allowsHitTesting(false)
         )
         .onChange(of: job.state) { _, newValue in
@@ -329,7 +329,7 @@ private struct DecryptJobCard: SwiftUI.View {
                 IslandGenie.pulse()
             }
         }
-        .islandGenieAnchor("decrypt-\(job.id)", cornerRadius: AppCorner.r(14))
+        .islandGenieAnchor("decrypt-\(job.id)", cornerRadius: AppCorner.r(16))
         .opacity(isGenieEmerging ? 0 : 1)
         .allowsHitTesting(!isGenieEmerging)
         .onAppear {
@@ -342,7 +342,7 @@ private struct DecryptJobCard: SwiftUI.View {
 
     private func startGenieEmerge(attempts: Int) {
         guard attempts > 0 else { return }
-        let started = IslandGenie.emerge(id: "decrypt-\(job.id)", cornerRadius: AppCorner.r(14)) {
+        let started = IslandGenie.emerge(id: "decrypt-\(job.id)", cornerRadius: AppCorner.r(16)) {
             isGenieEmerging = false
         }
         if started {
@@ -363,7 +363,7 @@ private struct DecryptJobCard: SwiftUI.View {
                         .aspectRatio(contentMode: .fit)
                 } else {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(themeManager.accentColor.opacity(0.14))
                         Image(systemName: job.state == .completed ? "lock.open.fill" : "shippingbox.fill")
                             .font(.system(size: 18, weight: .semibold))
@@ -372,9 +372,9 @@ private struct DecryptJobCard: SwiftUI.View {
                 }
             }
             .frame(width: 44, height: 44)
-            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(themeManager.subtleFill(0.08), lineWidth: 0.5)
             )
 
@@ -488,7 +488,7 @@ private struct DecryptJobCard: SwiftUI.View {
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(themeManager.subtleFill(colorScheme == .dark ? 0.07 : 0.05))
             )
             .contentShape(Rectangle())

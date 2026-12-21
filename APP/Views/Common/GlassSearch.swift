@@ -136,7 +136,6 @@ struct GlassSearch: View {
         }
     }
 
-
     private var fieldPane: some View {
         VStack(spacing: 0) {
             inputRow
@@ -162,7 +161,7 @@ struct GlassSearch: View {
                             .animation(
                                 reduceMotion
                                     ? nil
-                                    : .easeOut(duration: 0.18).delay(Double(index) * 0.04),
+                                    : .easeOut(duration: 0.2).delay(Double(index) * 0.04),
                                 value: itemsAppeared
                             )
                         if item.id != results.last?.id {
@@ -177,11 +176,11 @@ struct GlassSearch: View {
             }
         }
         .background {
-            GlassSurface(cornerRadius: expanded ? AppCorner.r(14) : 20, showsHighlight: true) {
+            GlassSurface(cornerRadius: expanded ? AppCorner.r(16) : 20, showsHighlight: true) {
                 Color.clear
             }
         }
-        .contentShape(RoundedRectangle(cornerRadius: expanded ? AppCorner.r(14) : 20, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: expanded ? AppCorner.r(16) : 20, style: .continuous))
         .onTapGesture {
             if !expanded { expand() }
         }
@@ -313,7 +312,6 @@ struct GlassSearch: View {
         .buttonStyle(.plain)
     }
 
-
     private var chipsRow: some View {
         HStack(spacing: 6) {
             ForEach(Array(effectiveLayers.enumerated()), id: \.element.id) { index, layer in
@@ -356,7 +354,6 @@ struct GlassSearch: View {
         .buttonStyle(LiquidGlassPressStyle(swell: 1.04))
     }
 
-
     private func expand() {
         guard !expanded else { return }
         expanded = true
@@ -389,7 +386,7 @@ struct GlassSearch: View {
 
     private func adoptCompletion() {
         guard let match = bestMatch else { return }
-        withAnimation(.easeOut(duration: 0.16)) {
+        withAnimation(.easeOut(duration: 0.15)) {
             query = match.label
             itemsAppeared = true
         }

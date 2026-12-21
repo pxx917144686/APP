@@ -137,7 +137,7 @@ struct SigningTargetSelectionSheet: View {
                     .foregroundStyle(isMain ? themeManager.accentForeground : .secondary)
                     .frame(width: 28, height: 28)
                     .background(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .fill((isMain ? themeManager.accentColor : Color.secondary).opacity(0.10))
                     )
 

@@ -71,10 +71,19 @@ public enum TFDownload {
 
     static func writeProductMeta(directory: URL, bundle: String, buildID: String,
                                  versionLabel: String?, bytes: Int, platform: String? = nil) {
+        let label = versionLabel ?? ""
+        var short = label
+        var build = ""
+        if label.hasSuffix(")"), let open = label.range(of: " (", options: .backwards) {
+            short = String(label[..<open.lowerBound])
+            build = String(label[open.upperBound..<label.index(before: label.endIndex)])
+        }
         var payload: [String: Any] = [
             "bundleId": bundle,
             "buildId": buildID.isEmpty ? "unknown" : buildID,
-            "version": versionLabel ?? "",
+            "version": label,
+            "shortVersion": short,
+            "buildVersion": build,
             "bytes": bytes,
             "downloadedAt": ISO8601DateFormatter().string(from: Date()),
         ]

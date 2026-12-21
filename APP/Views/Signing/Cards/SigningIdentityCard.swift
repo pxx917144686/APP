@@ -66,7 +66,7 @@ struct SigningIdentityCard: SwiftUI.View {
             }
             .padding(9)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
             )
             .contentShape(Rectangle())
@@ -81,7 +81,7 @@ struct SigningIdentityCard: SwiftUI.View {
                 .foregroundStyle(themeManager.accentForeground)
                 .frame(width: 40, height: 40)
                 .background(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(accent.opacity(0.12))
                 )
 
@@ -134,7 +134,7 @@ struct SigningIdentityCard: SwiftUI.View {
         }
         .padding(11)
         .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(themeManager.subtleFill(colorScheme == .dark ? 0.05 : 0.03))
         )
     }

@@ -205,7 +205,6 @@ struct LiquidGlassBadge: View {
         }
         .frame(width: width, height: 22)
         .clipShape(Capsule())
-        .shadow(color: tint.opacity(0.35), radius: 5, y: 2)
         .onAppear {
             guard !reduceMotion else { return }
             withAnimation(.linear(duration: 3.2).repeatForever(autoreverses: false)) {
@@ -270,8 +269,8 @@ struct LiquidGlassSlideToConfirm: View {
                 .font(.app(size: titleFontSize, weight: .semibold))
                 .foregroundColor(themeManager.textPrimary.opacity(Double(1 - progress) * 0.85 * labelBend.opacity))
                 .scaleEffect(x: labelBend.scaleX, y: labelBend.scaleY)
-                .animation(.easeOut(duration: 0.13), value: progress)
-                .animation(.easeOut(duration: 0.18), value: label)
+                .animation(.easeOut(duration: 0.15), value: progress)
+                .animation(.easeOut(duration: 0.2), value: label)
             thumb
                 .offset(x: thumbOffset)
                 .gesture(dragGesture)
@@ -311,11 +310,6 @@ struct LiquidGlassSlideToConfirm: View {
                     )
                 )
                 .overlay(Circle().strokeBorder(thumbRimColor, lineWidth: touched && mirrorTint != nil ? 1.6 : 1))
-                .shadow(
-                    color: touched ? (mirrorTint ?? tint).opacity(0.35) : tint.opacity(0.4),
-                    radius: touched && mirrorTint != nil ? 8 : 6,
-                    y: 2
-                )
             Image(systemName: icon ?? "chevron.right.2")
                 .font(.app(size: iconFontSize, weight: .bold))
                 .foregroundColor(.white)
@@ -327,7 +321,7 @@ struct LiquidGlassSlideToConfirm: View {
         DragGesture(minimumDistance: 4)
             .onChanged { value in
                 if !touched {
-                    withAnimation(.easeOut(duration: 0.13)) {
+                    withAnimation(.easeOut(duration: 0.15)) {
                         nudging = false
                     }
                 }
@@ -351,7 +345,7 @@ struct LiquidGlassSlideToConfirm: View {
         }
         action()
         DispatchQueue.main.asyncAfter(deadline: .now() + resetAfter) {
-            withAnimation(.easeOut(duration: 0.19)) {
+            withAnimation(.easeOut(duration: 0.2)) {
                 celebrating = false
             }
             touched = false
@@ -377,7 +371,7 @@ struct StaggeredLabel: View {
                     .opacity(shown ? 1 : 0)
                     .offset(y: shown ? 0 : 7)
                     .blur(radius: shown ? 0 : 2.5)
-                    .animation(.easeOut(duration: 0.16).delay(Double(index) * 0.024), value: shown)
+                    .animation(.easeOut(duration: 0.15).delay(Double(index) * 0.024), value: shown)
             }
         }
         .fixedSize()

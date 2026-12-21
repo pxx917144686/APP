@@ -264,15 +264,6 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                 }
             }
             .overlay(themedBorder)
-            .background {
-                CachedShadowBackground(
-                    cornerRadius: cornerRadius,
-                    blur: skin.shadowRadius,
-                    offsetY: skin.shadowY,
-                    color: shadowColor,
-                    opacity: skin.shadowOpacity * themeManager.glassIntensity
-                )
-            }
     }
 
     private var glossImage: UIImage {
@@ -308,22 +299,10 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                 content
                     .background(themeManager.surfacePrimary, in: shape)
                     .overlay(themedBorder)
-                    .shadow(
-                        color: shadowColor.opacity(skin.shadowOpacity * 0.6 * themeManager.glassIntensity),
-                        radius: skin.shadowRadius,
-                        x: 0,
-                        y: skin.shadowY
-                    )
             } else if reduceTransparency {
                 content
                     .background(themeManager.surfacePrimary, in: shape)
                     .overlay(themedBorder)
-                    .shadow(
-                        color: shadowColor.opacity(skin.shadowOpacity * 0.6 * themeManager.glassIntensity),
-                        radius: skin.shadowRadius,
-                        x: 0,
-                        y: skin.shadowY
-                    )
             } else if solid {
                 solidGradientSurface(content)
             } else if #available(iOS 26.0, *), glassStyle?.usesSystemGlass != false {
@@ -335,17 +314,6 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                         }
                     }
                     .overlay(themedBorder)
-                    .background {
-                        if !flat {
-                            CachedShadowBackground(
-                                cornerRadius: cornerRadius,
-                                blur: skin.shadowRadius,
-                                offsetY: skin.shadowY,
-                                color: shadowColor,
-                                opacity: skin.shadowOpacity * themeManager.glassIntensity
-                            )
-                        }
-                    }
             } else if live || glassStyle != nil {
                 content
                     .background { backdropFill }
@@ -363,17 +331,6 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                         }
                     }
                     .overlay(themedBorder)
-                    .background {
-                        if !flat {
-                            CachedShadowBackground(
-                                cornerRadius: cornerRadius,
-                                blur: skin.shadowRadius,
-                                offsetY: skin.shadowY,
-                                color: shadowColor,
-                                opacity: skin.shadowOpacity * themeManager.glassIntensity
-                            )
-                        }
-                    }
             } else {
                 solidSurface(content)
             }
@@ -390,11 +347,9 @@ extension View {
         modifier(LiquidGlassCircleModifier(clear: clear, live: live, interactive: interactive, showsRim: showsRim))
     }
 
-
     func liquidGlassActionCapsule(tint: Color? = nil, interactive: Bool = true, showsRim: Bool = true) -> some View {
         modifier(LiquidGlassActionCapsuleModifier(tint: tint, interactive: interactive, showsRim: showsRim))
     }
-
 
     func glassListBackground() -> some View {
         self
@@ -411,7 +366,6 @@ extension View {
         }
     }
 
-
     @ViewBuilder
     func glassScrollEdge(_ edges: Edge.Set = .top) -> some View {
         if #available(iOS 26.0, *) {
@@ -420,7 +374,6 @@ extension View {
             self
         }
     }
-
 
     @ViewBuilder
     func glassBackgroundExtension() -> some View {
@@ -431,11 +384,9 @@ extension View {
         }
     }
 
-
     func liquidGlassActionRounded(cornerRadius: CGFloat, tint: Color? = nil, interactive: Bool = true, showsRim: Bool = true) -> some View {
         modifier(LiquidGlassActionRoundedModifier(cornerRadius: cornerRadius, tint: tint, interactive: interactive, showsRim: showsRim))
     }
-
 
     func liquidGlassCapsule(clear: Bool = true, interactive: Bool = true, showsRim: Bool = true) -> some View {
         background {
@@ -560,8 +511,6 @@ struct LiquidGlassCircleModifier: ViewModifier {
     }
 }
 
-
-
 struct LiquidGlassActionCapsuleModifier: ViewModifier {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -606,18 +555,14 @@ struct LiquidGlassActionCapsuleModifier: ViewModifier {
                         hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
                     )
                 }
-                .shadow(color: Color.black.opacity(0.16 * themeManager.glassIntensity), radius: 8, x: 0, y: 3)
         } else {
             content
                 .background(themeManager.glassMaterial, in: shape)
                 .background(shape.fill(effectiveTint ?? .clear))
                 .overlay(shape.strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
-                .shadow(color: Color.black.opacity(0.12 * themeManager.glassIntensity), radius: 6, x: 0, y: 2)
         }
     }
 }
-
-
 
 struct LiquidGlassActionRoundedModifier: ViewModifier {
     @Environment(ThemeManager.self) private var themeManager
@@ -666,13 +611,11 @@ struct LiquidGlassActionRoundedModifier: ViewModifier {
                         hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
                     )
                 }
-                .shadow(color: Color.black.opacity(0.16 * themeManager.glassIntensity), radius: 8, x: 0, y: 3)
         } else {
             content
                 .background(themeManager.glassMaterial, in: shape)
                 .background(shape.fill(effectiveTint ?? .clear))
                 .overlay(shape.strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
-                .shadow(color: Color.black.opacity(0.12 * themeManager.glassIntensity), radius: 6, x: 0, y: 2)
         }
     }
 }

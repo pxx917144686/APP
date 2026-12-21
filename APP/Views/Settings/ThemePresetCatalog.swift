@@ -432,9 +432,6 @@ struct ThemePresetSeed {
                 accent: Self.hex(h + 8, min(0.94, s * 1.35), 0.72)
             )
         }
-        // 浅色模式：向内置预设（Ocean/Sunset/Sakura）的明快粉彩风格看齐——
-        // 底色带清晰的主题色相，fill 为同色系浅粉彩，accent 深艳（设下限，
-        // 避免低饱和预设如 haze/minimalForest 组发灰）。
         return ColorPreset.Palette(
             background: Self.hex(h, min(0.85, max(0.45, s * 1.6)), 0.92),
             surface: Self.hex(h + 5, min(0.75, max(0.35, s * 1.2)), 0.965),

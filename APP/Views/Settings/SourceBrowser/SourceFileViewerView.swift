@@ -235,7 +235,7 @@ struct SourceFileViewerView: View {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFit()
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
                         .padding(.horizontal, 14)
                 } else {
                     Text("source_browser_binary_file".localized)

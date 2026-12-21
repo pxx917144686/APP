@@ -5,7 +5,6 @@ enum MachOPrefix {
         let cpuType: UInt32
         let isEncrypted: Bool
 
-        
         var isModern: Bool {
             cpuType == MachOPrefix.cpuTypeARM64 || cpuType == MachOPrefix.cpuTypeARM64_32
         }
@@ -19,10 +18,6 @@ enum MachOPrefix {
         var hasUnreadSlices = false
         var slices: [SliceEncryption] = []
 
-        
-        
-        
-        
         var isEncryptedOnModernArchitectures: Bool {
             let modern = slices.filter(\.isModern)
             let relevant = modern.isEmpty ? slices : modern
@@ -64,9 +59,7 @@ enum MachOPrefix {
         switch magic {
         case magic64, magic32:
             return thin(data, at: 0)
-        
-        
-        
+
         case fatMagic.byteSwapped, fatMagic64.byteSwapped:
             return fat(data, bigEndian: true)
         case fatMagic, fatMagic64:

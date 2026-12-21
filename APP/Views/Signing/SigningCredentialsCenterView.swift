@@ -342,7 +342,7 @@ struct SigningCredentialsCenterView: View {
                 .foregroundStyle(themeManager.textSecondary)
                 .frame(width: 28, height: 26)
                 .background(
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(themeManager.subtleFill(0.05))
                 )
         }
@@ -462,7 +462,6 @@ struct SigningCredentialsCenterView: View {
                 Circle()
                     .fill(status.color)
                     .frame(width: 8, height: 8)
-                    .shadow(color: status.color.opacity(0.6), radius: 3)
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 5) {
@@ -528,11 +527,11 @@ struct SigningCredentialsCenterView: View {
         }
         .padding(11)
         .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(themeManager.surfacePrimary)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(isSelected ? themeManager.accentColor.opacity(0.35) : themeManager.subtleFill(0.06), lineWidth: isSelected ? 0.8 : 0.5)
         )
         .contentShape(Rectangle())
@@ -557,7 +556,6 @@ struct SigningCredentialsCenterView: View {
                 Circle()
                     .fill(status.color)
                     .frame(width: 8, height: 8)
-                    .shadow(color: status.color.opacity(0.6), radius: 3)
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 5) {
@@ -619,11 +617,11 @@ struct SigningCredentialsCenterView: View {
         }
         .padding(11)
         .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(themeManager.surfacePrimary)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(isSelected ? themeManager.accentColor.opacity(0.35) : themeManager.subtleFill(0.06), lineWidth: isSelected ? 0.8 : 0.5)
         )
         .contentShape(Rectangle())

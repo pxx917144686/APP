@@ -11,8 +11,10 @@ struct SigningConsoleView: SwiftUI.View {
     let onShare: () -> Void
     let onInstall: () -> Void
     var onCollapse: () -> Void = {}
+    var morphNamespace: Namespace.ID? = nil
 
     @SwiftUI.Environment(\.colorScheme) private var colorScheme
+    @SwiftUI.Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulse = false
     @State private var sweep: CGFloat = -0.35
     @State private var logHeights: [UUID: CGFloat] = [:]
@@ -23,8 +25,6 @@ struct SigningConsoleView: SwiftUI.View {
     private static let logColumnSpacing: CGFloat = 5
     private static let logRowSpacing: CGFloat = 3
 
-    
-    
     private static var logRowInset: CGFloat {
         logHorizontalPadding * 2 + logTimeWidth + logSymbolWidth + logColumnSpacing * 2
     }
@@ -41,9 +41,6 @@ struct SigningConsoleView: SwiftUI.View {
         Array(session.lines.suffix(400))
     }
 
-    
-    
-    
     private var logViewportHeight: CGFloat {
         let screenHeight = UIScreen.main.bounds.height
         let ratio: CGFloat = session.outcome == .running ? 0.40 : 0.55
@@ -72,7 +69,6 @@ struct SigningConsoleView: SwiftUI.View {
         .background {
             cardBackground
                 .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
-                .shadow(color: accent.hdrGlow.opacity(session.outcome == .running ? 0.22 : 0.12), radius: 18, x: 0, y: 8)
         }
         .overlay(
             RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
@@ -93,6 +89,10 @@ struct SigningConsoleView: SwiftUI.View {
     }
 
     private func syncAnimations() {
+        guard !reduceMotion else {
+            stopAnimations()
+            return
+        }
         guard session.outcome == .running else {
             stopAnimations()
             return
@@ -131,6 +131,7 @@ struct SigningConsoleView: SwiftUI.View {
                     Text("sign_console_title".localized)
                         .font(.app(size: 13, weight: .bold))
                         .foregroundStyle(.primary)
+                        .morph(id: "console.title", in: morphNamespace)
                     statusPill
                 }
                 Text("\(certificateName) · \(profileName)")
@@ -147,6 +148,7 @@ struct SigningConsoleView: SwiftUI.View {
                     .font(.system(size: 20, weight: .heavy, design: .monospaced))
                     .foregroundStyle(LinearGradient(colors: [.cyan, .blue], startPoint: .top, endPoint: .bottom))
                     .animation(.snappy, value: percentText)
+                    .morph(id: "console.percent", in: morphNamespace)
                 Text("\( "sign_elapsed".localized ) \(elapsedText)")
                     .font(.system(size: 8, design: .monospaced))
                     .foregroundStyle(.secondary)
@@ -159,7 +161,6 @@ struct SigningConsoleView: SwiftUI.View {
             Circle()
                 .fill(statusColor)
                 .frame(width: 5, height: 5)
-                .shadow(color: statusColor.opacity(0.8), radius: 3)
                 .scaleEffect(pulse && session.outcome == .running ? 1.35 : 1)
             Text(statusText)
                 .font(.app(size: 8, weight: .semibold))
@@ -169,6 +170,7 @@ struct SigningConsoleView: SwiftUI.View {
         .padding(.vertical, 2.5)
         .background(Capsule().fill(statusColor.opacity(0.12)))
         .overlay(Capsule().strokeBorder(statusColor.opacity(0.22), lineWidth: 0.5))
+        .morph(id: "console.status", in: morphNamespace)
     }
 
     private var progressSection: some SwiftUI.View {
@@ -180,14 +182,12 @@ struct SigningConsoleView: SwiftUI.View {
                     Capsule()
                         .fill(LinearGradient(colors: [.cyan, .blue, .purple.opacity(0.8)], startPoint: .leading, endPoint: .trailing))
                         .frame(width: max(6, geometry.size.width * progress))
-                        .shadow(color: .cyan.opacity(0.55), radius: 5)
-                        .animation(.easeOut(duration: 0.22), value: progress)
+                        .animation(.easeOut(duration: 0.25), value: progress)
                     if session.outcome == .running && progress < 0.02 {
                         Capsule()
                             .fill(LinearGradient(colors: [.clear, .cyan, .clear], startPoint: .leading, endPoint: .trailing))
                             .frame(width: geometry.size.width * 0.3)
                             .offset(x: geometry.size.width * sweep - geometry.size.width * 0.3)
-                            .shadow(color: .cyan.opacity(0.6), radius: 6)
                     }
                 }
             }
@@ -265,7 +265,6 @@ struct SigningConsoleView: SwiftUI.View {
                 Circle()
                     .fill(accent)
                     .frame(width: 15, height: 15)
-                    .shadow(color: accent.hdrGlow.opacity(0.6), radius: 4)
                 Circle()
                     .fill(.white)
                     .frame(width: 5, height: 5)
@@ -331,9 +330,9 @@ struct SigningConsoleView: SwiftUI.View {
             }
         }
         .background(consoleBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(consolePrimary.opacity(0.08), lineWidth: 0.5)
         )
     }
@@ -363,7 +362,7 @@ struct SigningConsoleView: SwiftUI.View {
                 }
                 .textSelection(.enabled)
                 .onChange(of: session.lines.count) { _, _ in
-                    withAnimation(.easeOut(duration: 0.12)) {
+                    withAnimation(.easeOut(duration: 0.15)) {
                         proxy.scrollTo(bottomAnchor, anchor: .bottom)
                     }
                 }
@@ -576,27 +575,6 @@ struct SigningConsoleView: SwiftUI.View {
     }
 
     private var cardBackground: some SwiftUI.View {
-        GlowBackground(
-            baseTop: colorScheme == .dark
-                ? Color(red: 0.075, green: 0.095, blue: 0.13)
-                : Color.white,
-            baseBottom: colorScheme == .dark
-                ? Color(red: 0.04, green: 0.05, blue: 0.07)
-                : Color(red: 0.96, green: 0.975, blue: 1.0),
-            blobs: [
-                GlowBlob(
-                    color: RGBAColor(UIColor(accent)).withAlpha(colorScheme == .dark ? 0.16 : 0.10),
-                    centerOffset: CGPoint(x: 130, y: -80),
-                    radius: 85,
-                    blurRadius: 55
-                ),
-                GlowBlob(
-                    color: RGBAColor(UIColor(Color.blue)).withAlpha(colorScheme == .dark ? 0.10 : 0.06),
-                    centerOffset: CGPoint(x: -120, y: 120),
-                    radius: 70,
-                    blurRadius: 50
-                )
-            ]
-        )
+        ThemeManager.shared.surfaceContainer
     }
 }

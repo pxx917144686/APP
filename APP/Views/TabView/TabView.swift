@@ -78,8 +78,7 @@ struct TabbarView: View {
     @ObservedObject private var router = TabRouter.shared
     @Environment(ThemeManager.self) var themeManager
     @EnvironmentObject private var tabBarStyleManager: TabBarStyleManager
-    /// 启动空闲时离屏预热设置页：把首次切换要付的静态/单例/首帧构建开销提前到空闲期，
-    /// 消除第一次点设置 tab 时底部栏切换动画的掉帧。
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var prewarmingSettingsTab = false
 
     private static let floatingTabMinWidth: CGFloat = 44
@@ -126,13 +125,7 @@ struct TabbarView: View {
         .onChange(of: router.requested) { _, newValue in
             guard let newValue else { return }
             router.requested = nil
-            if newValue == .sign || newValue == .search {
-                selectedTab = newValue
-            } else {
-                withAnimation(.spring(response: 0.18, dampingFraction: 0.65)) {
-                    selectedTab = newValue
-                }
-            }
+            activateTab(newValue)
         }
         .onChange(of: themeManager.accentColor) {
             updateTabBarAppearance()
@@ -153,9 +146,7 @@ struct TabbarView: View {
 
     private func scheduleSettingsTabPrewarm() {
         guard !prewarmingSettingsTab else { return }
-        // 首帧稳定后再预热，挂载约 2 秒（覆盖惰性构建）后移除释放内存
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            // 用户已切到设置页时无需预热：实例已构建且 TabView 会保活
             guard selectedTab != .settings else { return }
             prewarmingSettingsTab = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
@@ -252,6 +243,7 @@ struct TabbarView: View {
     @ViewBuilder
     private func tabContent(for tab: TabEnum) -> some SwiftUI.View {
         TabEnum.view(for: tab, themeManager: themeManager, tabBarStyleManager: tabBarStyleManager)
+            .modifier(TabContentEntrance(tab: tab, selection: selectedTab))
             .toolbar(
                 usesFloatingTabBar ? .hidden : .visible,
                 for: .tabBar
@@ -267,13 +259,18 @@ struct TabbarView: View {
             SoundEffects.play(.tab)
         }
         InteractionTiming.perform {
-            if tab == .sign || tab == .search {
-                selectedTab = tab
-            } else {
-                withAnimation(.spring(response: 0.2, dampingFraction: 0.74)) {
-                    selectedTab = tab
-                }
-            }
+            activateTab(tab)
+        }
+    }
+
+    /// 切换选中标签：.sign/.search 维持既有的瞬时切换，其余带动画。
+    private func activateTab(_ tab: TabEnum) {
+        guard tab != .sign, tab != .search, !reduceMotion else {
+            selectedTab = tab
+            return
+        }
+        withAnimation(AppMotion.pill) {
+            selectedTab = tab
         }
     }
 
@@ -322,7 +319,7 @@ struct TabbarView: View {
             .padding(.horizontal, 8)
             .padding(.vertical, verticalPadding)
             .frame(height: tabHeight)
-            .animation(.spring(response: 0.24, dampingFraction: 0.76), value: selectedTab)
+            .animation(AppMotion.standard, value: selectedTab)
             .liquidGlassSurface(cornerRadius: cornerRadius, live: true, interactive: true, showsRim: !themeManager.isDarkMode)
 
             Button {
@@ -337,9 +334,6 @@ struct TabbarView: View {
                                 radius: glassShadowRadius,
                                 y: glassShadowOffsetY
                             )
-                    } else {
-                        Color.clear
-                            .liquidGlassCircle(live: true, interactive: true, showsRim: !themeManager.isDarkMode)
                     }
 
                     Image(systemName: "magnifyingglass")
@@ -347,6 +341,7 @@ struct TabbarView: View {
                         .foregroundStyle(selectedTab == .search ? themeManager.onAccent : themeManager.textPrimary.opacity(0.75))
                 }
                 .frame(width: tabHeight, height: tabHeight)
+                .contentShape(Rectangle())
             }
             .buttonStyle(PlainButtonStyle())
         }
@@ -363,13 +358,13 @@ struct TabbarView: View {
                     .font(.system(size: min(22, contentHeight * 0.54), weight: selectedTab == tab ? .semibold : .regular))
                     .scaleEffect(selectedTab == tab ? 1.06 : 1)
                     .foregroundStyle(selectedTab == tab ? themeManager.accentForeground : themeManager.textSecondary.opacity(0.85))
-                    .animation(.spring(response: 0.2, dampingFraction: 0.74), value: selectedTab == tab)
+                    .animation(AppMotion.standard, value: selectedTab == tab)
 
                 Text(tab.title)
                     .font(.app(size: max(8, min(11, contentHeight * 0.25)), weight: selectedTab == tab ? .semibold : .regular))
                     .foregroundStyle(selectedTab == tab ? themeManager.accentForeground : themeManager.textSecondary.opacity(0.85))
                     .offset(x: 1)
-                    .animation(.easeOut(duration: 0.13), value: selectedTab == tab)
+                    .animation(AppMotion.quick, value: selectedTab == tab)
             }
             .frame(maxWidth: .infinity)
             .frame(maxHeight: .infinity)
@@ -439,5 +434,50 @@ struct TabbarView: View {
             if let found = findTabBar(in: child) { return found }
         }
         return findTabBar(in: controller.presentedViewController)
+    }
+}
+
+/// 模式 g：切换标签时，新内容自所选标签同侧轻微位移进入；.sign/.search 维持瞬时，减弱动态时跳过。
+private struct TabContentEntrance: ViewModifier {
+    let tab: TabEnum
+    let selection: TabEnum
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var offsetX: CGFloat = 0
+    @State private var entranceOpacity: Double = 1
+
+    private static let travelDistance: CGFloat = 14
+
+    private func orderIndex(_ tab: TabEnum) -> Int {
+        TabEnum.allCases.firstIndex(of: tab) ?? 0
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .offset(x: offsetX)
+            .opacity(entranceOpacity)
+            .onChange(of: selection) { oldTab, newTab in
+                guard newTab == tab else {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        offsetX = 0
+                        entranceOpacity = 1
+                    }
+                    return
+                }
+                guard newTab != .sign, newTab != .search, !reduceMotion else { return }
+                let direction: CGFloat = orderIndex(newTab) >= orderIndex(oldTab) ? 1 : -1
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    offsetX = Self.travelDistance * direction
+                    entranceOpacity = 0
+                }
+                withAnimation(AppMotion.internalShift) {
+                    offsetX = 0
+                    entranceOpacity = 1
+                }
+            }
     }
 }

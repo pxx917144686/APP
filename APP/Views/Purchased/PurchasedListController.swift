@@ -27,7 +27,7 @@ final class PurchasedListController: UIViewController {
         view.backgroundColor = .clear
         view.alwaysBounceVertical = true
         view.keyboardDismissMode = .onDrag
-        view.allowsSelection = false
+        view.allowsSelection = true
         collectionView = view
 
         super.init(nibName: nil, bundle: nil)
@@ -51,6 +51,7 @@ final class PurchasedListController: UIViewController {
         ])
 
         collectionView.prefetchDataSource = self
+        collectionView.delegate = self
         collectionView.refreshControl = refreshControl
         refreshControl.addTarget(self, action: #selector(handleRefresh), for: .valueChanged)
 
@@ -172,6 +173,17 @@ final class PurchasedListController: UIViewController {
             await onRefresh()
             self.refreshControl.endRefreshing()
         }
+    }
+}
+
+extension PurchasedListController: UICollectionViewDelegate {
+    // 交互修复：行主体可点，行为与行内下载按钮一致（下载中不响应）
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        collectionView.deselectItem(at: indexPath, animated: true)
+        guard let id = dataSource.itemIdentifier(for: indexPath),
+              let app = itemsByID[id],
+              !isDownloading(app) else { return }
+        onDownload?(app)
     }
 }
 

@@ -346,7 +346,6 @@ enum FairPlayDecryptor {
         }
         Self.failureDetails.removeAll()
 
-        
         try verifyMainExecutable(appDir: appDir, emit: emit)
 
         emit(.phase("PACK"))

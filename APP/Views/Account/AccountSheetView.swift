@@ -7,9 +7,10 @@ struct AccountSheetView: View {
 
     @State private var showAddAccount = false
     @State private var selectedAccountForDetail: Account?
+    @State private var showAccountDetail = false
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 if let account = appStore.selectedAccount {
                     profileCard(account: account)
@@ -52,13 +53,13 @@ struct AccountSheetView: View {
                     .environment(themeManager)
                     .glassPresentationBackground()
             }
-            .sheet(item: $selectedAccountForDetail) { account in
-                NavigationView {
+            // 交互修复：账户详情改为栈内 push，不再 sheet 叠 sheet
+            .navigationDestination(isPresented: $showAccountDetail) {
+                if let account = selectedAccountForDetail {
                     AccountDetailView(account: account)
+                        .environmentObject(appStore)
+                        .environment(themeManager)
                 }
-                .environmentObject(appStore)
-                .environment(themeManager)
-                .glassPresentationBackground()
             }
         }
     }
@@ -99,13 +100,20 @@ struct AccountSheetView: View {
 
     private func profileCard(account: Account) -> some View {
         VStack(spacing: 14) {
-            ZStack {
-                AccountAvatarButton(size: 76)
+            // 交互修复：大头像点击打开账户详情（换头像入口在详情页的頭像上）
+            Button {
+                selectedAccountForDetail = account
+                showAccountDetail = true
+            } label: {
+                ZStack {
+                    AccountAvatarButton(size: 76, isEditable: false)
 
-                Circle()
-                    .stroke(themeManager.accentColor.opacity(0.25), lineWidth: 2)
-                    .frame(width: 88, height: 88)
+                    Circle()
+                        .stroke(themeManager.accentColor.opacity(0.25), lineWidth: 2)
+                        .frame(width: 88, height: 88)
+                }
             }
+            .buttonStyle(.plain)
 
             VStack(spacing: 6) {
                 Text(account.fullName.isEmpty ? account.email : account.fullName)
@@ -126,7 +134,7 @@ struct AccountSheetView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 24)
         .frame(maxWidth: .infinity)
-        .themedGlassCard(cornerRadius: AppCorner.r(18))
+        .themedGlassCard(cornerRadius: AppCorner.r(20))
         .padding(.horizontal, 16)
     }
 
@@ -155,7 +163,7 @@ struct AccountSheetView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
-        .themedGlassCard(cornerRadius: AppCorner.r(18))
+        .themedGlassCard(cornerRadius: AppCorner.r(20))
         .padding(.horizontal, 16)
     }
 
@@ -229,7 +237,7 @@ struct AccountSheetView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .themedGlassCard(cornerRadius: AppCorner.r(18))
+            .themedGlassCard(cornerRadius: AppCorner.r(20))
             .padding(.horizontal, 16)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 16, trailing: 0))
@@ -282,7 +290,7 @@ struct AccountSheetView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .themedGlassCard(cornerRadius: AppCorner.r(18))
+            .themedGlassCard(cornerRadius: AppCorner.r(20))
             .padding(.horizontal, 16)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 16, trailing: 0))

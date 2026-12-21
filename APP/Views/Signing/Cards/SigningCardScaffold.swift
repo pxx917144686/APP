@@ -37,7 +37,7 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
                 .foregroundStyle(themeManager.accentForeground)
                 .frame(width: 24, height: 24)
                 .background(
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(accent.opacity(0.12))
                 )
             Text(title)
@@ -66,7 +66,7 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
             if allowsCollapse {
                 Button {
                     SoundEffects.play(.bloom)
-                    withAnimation(.easeInOut(duration: 0.14)) { collapsed.toggle() }
+                    withAnimation(.easeInOut(duration: 0.15)) { collapsed.toggle() }
                 } label: {
                     headerContent
                         .contentShape(Rectangle())
@@ -87,9 +87,9 @@ struct SigningSectionCard<Content: SwiftUI.View>: SwiftUI.View {
             }
         }
         .padding(14)
-        .liquidGlassSurface(cornerRadius: AppCorner.r(18), clear: true, live: true)
+        .liquidGlassSurface(cornerRadius: AppCorner.r(20), clear: true, live: true)
         .overlay(
-            RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
+            RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous)
                 .strokeBorder(themeManager.subtleFill(0.06), lineWidth: 0.5)
         )
     }
@@ -117,7 +117,7 @@ struct SigningMetricTile: SwiftUI.View {
         .padding(.horizontal, 8)
         .padding(.vertical, 7)
         .background(
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(themeManager.subtleFill(0.04))
         )
     }
@@ -139,7 +139,7 @@ struct SigningEmptyRow: SwiftUI.View {
                     .foregroundStyle(accent.opacity(0.85))
                     .frame(width: 36, height: 36)
                     .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(accent.opacity(0.10))
                     )
                 Text(title)
@@ -205,7 +205,7 @@ struct SigningLabeledField: SwiftUI.View {
                 .padding(.horizontal, 11)
                 .padding(.vertical, 9)
                 .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(themeManager.subtleFill(colorScheme == .dark ? 0.06 : 0.04))
                 )
         }

@@ -35,7 +35,7 @@ struct ResourceImage: View {
                         .foregroundStyle(themeManager.textSecondary)
                 }
             }
-            .animation(.easeInOut(duration: 0.14), value: state.image != nil)
+            .animation(.easeInOut(duration: 0.15), value: state.image != nil)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius))

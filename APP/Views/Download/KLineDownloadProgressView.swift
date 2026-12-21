@@ -88,7 +88,6 @@ struct KLineDownloadProgressView: View {
             )
             .frame(height: 128)
 
-
             if let error, !error.isEmpty {
                 HStack(alignment: .top, spacing: 5) {
                     Image(systemName: "exclamationmark.triangle.fill")
@@ -133,7 +132,6 @@ struct KLineDownloadProgressView: View {
         }
     }
 
-
     private var progressBar: some View {
         HStack(spacing: 8) {
             Text(sizeText)
@@ -160,7 +158,6 @@ struct KLineDownloadProgressView: View {
                         Circle()
                             .fill(Color.white.opacity(0.95))
                             .frame(width: 4, height: 4)
-                            .shadow(color: color.opacity(0.85), radius: 3)
                             .offset(x: max(width * progress - 2, 2))
                     }
                 }
@@ -176,7 +173,6 @@ struct KLineDownloadProgressView: View {
         .animation(.spring(response: 0.55, dampingFraction: 0.9), value: progress)
         .animation(.easeOut(duration: 0.25), value: status)
     }
-
 
     private func drums(
         for text: String,
@@ -306,7 +302,7 @@ private struct HeartbeatTracePanel: View {
                 }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityHidden(true)
         .task(id: staleKey) {
             isStale = false

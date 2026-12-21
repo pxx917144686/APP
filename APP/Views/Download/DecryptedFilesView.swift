@@ -171,7 +171,7 @@ struct DecryptedFilesView: View {
         ) { target in
             Button("delete".localized, role: .destructive) {
                 SoundEffects.play(.swipe)
-                IslandGenie.swallow(id: "decrypted-\(target.id)", cornerRadius: 10)
+                IslandGenie.swallow(id: "decrypted-\(target.id)", cornerRadius: 12)
                 try? FileManager.default.removeItem(at: target.url)
                 reload()
                 NotificationCenter.default.post(name: NSNotification.Name("DecryptedFilesChanged"), object: nil)
@@ -189,7 +189,6 @@ struct DecryptedFilesView: View {
         .onAppear { reload() }
     }
 
-
     private var headerSummary: some View {
         HStack(spacing: 6) {
             GlassCounter(
@@ -206,7 +205,6 @@ struct DecryptedFilesView: View {
         .font(.system(size: 11, weight: .medium, design: .monospaced))
         .foregroundStyle(themeManager.textSecondary)
     }
-
 
     private var trailingControls: some View {
         HStack(spacing: 10) {
@@ -235,7 +233,7 @@ struct DecryptedFilesView: View {
         SoundEffects.play(.warning)
         let partials = items.filter { $0.isPartial }
         for item in partials {
-            IslandGenie.swallow(id: "decrypted-\(item.id)", cornerRadius: 10)
+            IslandGenie.swallow(id: "decrypted-\(item.id)", cornerRadius: 12)
             try? FileManager.default.removeItem(at: item.url)
         }
         if !partials.isEmpty {
@@ -249,7 +247,6 @@ struct DecryptedFilesView: View {
         reload()
         NotificationCenter.default.post(name: NSNotification.Name("DecryptedFilesChanged"), object: nil)
     }
-
 
     private var emptyState: some View {
         ZStack {
@@ -278,7 +275,6 @@ struct DecryptedFilesView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 44)
     }
-
 
     private func row(_ item: DecryptedFileItem) -> some View {
         HStack(spacing: 10) {
@@ -336,9 +332,8 @@ struct DecryptedFilesView: View {
                 Label("delete".localized, systemImage: "trash")
             }
         }
-        .islandGenieAnchor("decrypted-\(item.id)", cornerRadius: 10)
+        .islandGenieAnchor("decrypted-\(item.id)", cornerRadius: 12)
     }
-
 
     private func renameSheet(_ target: DecryptedFileItem) -> some View {
         VStack(spacing: 14) {
@@ -404,11 +399,10 @@ struct DecryptedFilesView: View {
         renameTarget = item
     }
 
-
     private func delete(at offsets: IndexSet) {
         SoundEffects.play(.swipe)
         if offsets.count == 1, let index = offsets.first, items.indices.contains(index) {
-            IslandGenie.swallow(id: "decrypted-\(items[index].id)", cornerRadius: 10)
+            IslandGenie.swallow(id: "decrypted-\(items[index].id)", cornerRadius: 12)
         }
         let manager = FileManager.default
         for index in offsets {

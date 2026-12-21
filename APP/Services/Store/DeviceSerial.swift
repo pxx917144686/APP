@@ -37,7 +37,6 @@ enum DeviceSerial {
         return nil
     }
 
-
     private static func mobileGestaltSerial() -> String? {
         guard let handle = dlopen("/usr/lib/libMobileGestalt.dylib", RTLD_LAZY) else {
             DiagnosticsLog.log("MG dlopen failed")

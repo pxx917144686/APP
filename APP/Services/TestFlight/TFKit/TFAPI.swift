@@ -5,9 +5,7 @@ import AppleAuth
 public struct TFTrainGroup: Identifiable, Hashable, Codable, Sendable {
     public let version: String
     public let buildCount: Int
-    /// 单平台为原始 key（ios/osx/appletvos/xros），跨平台归并后为逗号分隔列表。
     public let platform: String
-    /// 版本组按版本号归并：同一版本号跨平台只显示一张卡片。
     public var id: String { version }
     public var platformList: [String] { platform.split(separator: ",").map(String.init) }
 
@@ -31,7 +29,6 @@ public enum TFAPI {
                                    log: @escaping @Sendable (String) -> Void) async throws -> [TFTrainGroup] {
         let account = session.account.isEmpty ? session.dsid : session.account
         let accountPath = "/v2/accounts/\(account)/apps/\(appID)"
-        // 只查 iOS：App 在 iPhone 上只能安装 iOS 包，其他平台的 trains/builds 不需要
         let platforms = ["ios"]
         let results = await withTaskGroup(of: (String, [TFTrainGroup]).self) { group in
             for platform in platforms {
@@ -60,11 +57,43 @@ public enum TFAPI {
                                       session: TFSession,
                                       log: @escaping @Sendable (String) -> Void) async throws -> [TFBuild] {
         let account = session.account.isEmpty ? session.dsid : session.account
-        let path = "/v2/accounts/\(account)/apps/\(appID)/platforms/\(platform)/trains/\(version)/builds"
-        let data = try await signedGET(path: path, session: session, log: log)
-        let builds = parseTrainBuilds(data, platform: platform, train: version, log: log)
-        log("history: builds \(platform)/\(version) -> \(builds.count)")
-        return builds
+        var path = "/v2/accounts/\(account)/apps/\(appID)/platforms/\(platform)/trains/\(version)/builds"
+        var result: [TFBuild] = []
+        var seen: Set<String> = []
+        var page = 0
+        while page < 60 {
+            let (data, response) = try await signedRequest(path: path, method: "GET",
+                                                           session: session, log: log)
+            try ensure(response, data: data, path: path)
+            let builds = parseTrainBuilds(data, platform: platform, train: version, log: log)
+            for build in builds where seen.insert(build.id).inserted { result.append(build) }
+            page += 1
+            let total = response.value(forHTTPHeaderField: "X-Total-Count")
+            log("history: builds page \(page) \(platform)/\(version) -> \(builds.count) (total \(total ?? "-"))")
+            guard let link = response.value(forHTTPHeaderField: "Link"),
+                  let next = nextLinkPath(link) else { break }
+            path = next
+        }
+        log("history: builds \(platform)/\(version) -> \(result.count)")
+        return result
+    }
+
+    private static func nextLinkPath(_ header: String) -> String? {
+        for part in header.components(separatedBy: ",") {
+            let trimmed = part.trimmingCharacters(in: .whitespaces)
+            guard trimmed.contains("rel=\"next\"") || trimmed.contains("rel=next") else { continue }
+            guard let start = trimmed.firstIndex(of: "<"), let end = trimmed.firstIndex(of: ">") else { continue }
+            var url = String(trimmed[trimmed.index(after: start)..<end])
+            if url.hasPrefix(TFConstants.host) { url = String(url.dropFirst(TFConstants.host.count)) }
+            if url.hasPrefix("http://") || url.hasPrefix("https://") {
+                guard let comps = URLComponents(string: url) else { return nil }
+                var path = comps.path
+                if let query = comps.percentEncodedQuery, !query.isEmpty { path += "?" + query }
+                return path
+            }
+            return url
+        }
+        return nil
     }
 
     private static func parseTrainGroups(_ root: Any, platform: String) -> [TFTrainGroup] {
@@ -76,7 +105,6 @@ public enum TFAPI {
                   let version = firstString(in: dict, keys: ["trainVersion"]),
                   !version.isEmpty else { continue }
             let count = (dict["buildCount"] as? NSNumber)?.intValue ?? 0
-            // 同平台同名 train 只保留最大的 buildCount，跨平台归并时才能正确求和
             byVersion[version] = max(byVersion[version] ?? 0, count)
             if !order.contains(version) { order.append(version) }
         }
@@ -129,15 +157,41 @@ public enum TFAPI {
         return TFSession(id: sessionID, dsid: dsid, account: account, baseHeaders: context.headers)
     }
 
+    public struct TFCatalogResult: Sendable {
+        public let apps: [TFBetaApp]
+        public let etag: String?
+        public let notModified: Bool
+    }
+
     public static func catalog(session: TFSession,
                                log: @escaping @Sendable (String) -> Void) async throws -> [TFBetaApp] {
+        try await catalogConditional(session: session, etag: nil, log: log).apps
+    }
+
+    public static func catalogConditional(session: TFSession, etag: String?,
+                                          log: @escaping @Sendable (String) -> Void) async throws -> TFCatalogResult {
         let account = session.account.isEmpty ? session.dsid : session.account
         let path = "/v4/accounts/\(account)/apps?allDetailsCount=10000"
-        let data = try await signedGET(path: path, session: session, log: log)
-
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw TFError.malformed("apps: response is not a JSON object")
+        var extra: [String: String] = [:]
+        if let etag, !etag.isEmpty { extra["If-None-Match"] = etag }
+        let (data, response) = try await signedRequest(path: path, method: "GET", session: session,
+                                                       extraHeaders: extra,
+                                                       cachePolicy: .reloadIgnoringLocalCacheData,
+                                                       log: log)
+        if response.statusCode == 304 {
+            log("catalog: 304 not modified")
+            return TFCatalogResult(apps: [], etag: etag, notModified: true)
         }
+        try ensure(response, data: data, path: path)
+        let apps = parseCatalogApps(data, log: log)
+        let newEtag = response.value(forHTTPHeaderField: "Etag")
+            ?? response.value(forHTTPHeaderField: "ETag")
+        return TFCatalogResult(apps: apps, etag: newEtag, notModified: false)
+    }
+
+    private static func parseCatalogApps(_ data: Data,
+                                         log: @escaping @Sendable (String) -> Void) -> [TFBetaApp] {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [] }
         let payload = (root["data"] as? [String: Any]) ?? root
         let raw = (payload["apps"] as? [[String: Any]]) ?? (root["apps"] as? [[String: Any]]) ?? []
         let apps = raw.compactMap { item -> TFBetaApp? in
@@ -156,6 +210,41 @@ public enum TFAPI {
         }
         log("apps: \(apps.count) app(s), raw \(raw.count)")
         return apps
+    }
+
+    public static func appDetailsBatch(appIDs: [String], session: TFSession,
+                                       log: @escaping @Sendable (String) -> Void) async throws -> [String: TFAppDetail] {
+        let account = session.account.isEmpty ? session.dsid : session.account
+        var seen: Set<String> = []
+        let unique = appIDs.filter { !$0.isEmpty && seen.insert($0).inserted }
+        guard !unique.isEmpty else { return [:] }
+        let path = "/v4/accounts/\(account)/appDetails"
+        var result: [String: TFAppDetail] = [:]
+        let chunkSize = 30
+        var offset = 0
+        while offset < unique.count {
+            let chunk = Array(unique[offset..<min(offset + chunkSize, unique.count)])
+            offset += chunk.count
+            let items: [[String: Any]] = chunk.compactMap { id in
+                guard let num = Int64(id) else { return nil }
+                return ["appId": num, "etag": NSNull()]
+            }
+            guard !items.isEmpty else { continue }
+            let body = try JSONSerialization.data(withJSONObject: ["apps": items])
+            let (data, response) = try await signedRequest(path: path, method: "POST", body: body,
+                                                           session: session, log: log)
+            try ensure(response, data: data, path: path)
+            guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let list = root["data"] as? [[String: Any]] else { continue }
+            for item in list {
+                guard let id = firstString(in: item, keys: ["appAdamId", "appId", "adamId", "id"]),
+                      !id.isEmpty else { continue }
+                result[id] = parseDetailPayload(item, appID: id, fallbackName: nil,
+                                                fallbackDeveloper: nil, isPhone: true)
+            }
+            log("batch details: \(chunk.count) requested -> \(list.count) returned")
+        }
+        return result
     }
 
     public static func iconTemplate(appID: String, session: TFSession,
@@ -865,10 +954,9 @@ public enum TFAPI {
             let results = await withTaskGroup(of: ([TFBuild], Bool).self) { group in
                 for (platform, train) in batch {
                     group.addTask {
-                        let buildsPath = "\(accountPath)/platforms/\(platform)/trains/\(train)/builds"
                         do {
-                            let data = try await signedGET(path: buildsPath, session: session, log: log)
-                            let list = parseTrainBuilds(data, platform: platform, train: train, log: log)
+                            let list = try await buildsForTrain(appID: appID, platform: platform,
+                                                                version: train, session: session, log: log)
                             log("history: train \(platform)/\(train) -> \(list.count) build(s)")
                             return (list, false)
                         } catch {
@@ -998,35 +1086,35 @@ public enum TFAPI {
 
     private static func parseTrainBuilds(_ data: Data, platform: String, train: String,
                                          log: @escaping @Sendable (String) -> Void) -> [TFBuild] {
-        guard let root = try? JSONSerialization.jsonObject(with: data) else { return [] }
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [] }
+        let items: [[String: Any]]
+        if let list = root["data"] as? [[String: Any]] {
+            items = list
+        } else if let dict = root["data"] as? [String: Any], let list = dict["builds"] as? [[String: Any]] {
+            items = list
+        } else {
+            items = []
+        }
         var result: [TFBuild] = []
         var seenID: Set<String> = []
-
-        func walk(_ node: Any, depth: Int) {
-            guard depth < 12 else { return }
-            if let dict = node as? [String: Any] {
-                let id = firstString(in: dict, keys: ["buildID", "buildId", "buildIdStr", "id", "bevID", "betaExternalVersionId"])
-                    ?? ""
-                if !id.isEmpty, id.allSatisfy({ $0.isASCII && $0.isNumber }), seenID.insert(id).inserted {
-                    result.append(TFBuild(
-                        id: id,
-                        shortVersion: firstString(in: dict, keys: ["appVersionShort", "cfBundleShortVersion", "bundleShortVersion", "shortVersion"]) ?? train,
-                        buildVersion: firstString(in: dict, keys: ["buildVersion", "cfBundleVersion", "bundleVersion", "buildString"]) ?? "",
-                        platform: firstString(in: dict, keys: ["platformKey", "platform"]) ?? platform,
-                        expirationISO: firstString(in: dict, keys: ["expirationDate", "expiration", "manuallyExpiredDate"]),
-                        releaseDateISO: firstString(in: dict, keys: ["releaseDate", "lastModified", "date"]),
-                        fileSizeBytes: (dict["appSizeInBytes"] as? NSNumber)?.int64Value
-                            ?? (dict["fileSize"] as? NSNumber)?.int64Value,
-                        whatsNew: nil,
-                        expired: (dict["expired"] as? Bool) ?? false
-                    ))
-                }
-                for value in dict.values { walk(value, depth: depth + 1) }
-            } else if let list = node as? [Any] {
-                for item in list { walk(item, depth: depth + 1) }
-            }
+        for dict in items {
+            let id = firstString(in: dict, keys: ["id", "buildID", "buildId", "buildIdStr"]) ?? ""
+            guard !id.isEmpty, id.allSatisfy({ $0.isASCII && $0.isNumber }),
+                  seenID.insert(id).inserted else { continue }
+            let expired = (dict["expired"] as? Bool) ?? false
+            result.append(TFBuild(
+                id: id,
+                shortVersion: firstString(in: dict, keys: ["cfBundleShortVersion", "appVersionShort", "bundleShortVersion", "shortVersion"]) ?? train,
+                buildVersion: firstString(in: dict, keys: ["cfBundleVersion", "buildVersion", "bundleVersion", "buildString"]) ?? "",
+                platform: firstString(in: dict, keys: ["platformKey", "platform"]) ?? platform,
+                expirationISO: firstString(in: dict, keys: ["expiration", "expirationDate", "manuallyExpiredDate"]),
+                releaseDateISO: firstString(in: dict, keys: ["releaseDate", "lastModified", "uploadDate", "date"]),
+                fileSizeBytes: (dict["fileSize"] as? NSNumber)?.int64Value
+                    ?? (dict["appSizeInBytes"] as? NSNumber)?.int64Value,
+                whatsNew: nil,
+                expired: expired
+            ))
         }
-        walk(root, depth: 0)
         return result
     }
 
@@ -1163,11 +1251,15 @@ public enum TFAPI {
         return data
     }
 
-    private static func signedGET(path: String, session: TFSession,
-                                  log: @escaping @Sendable (String) -> Void) async throws -> Data {
+    private static func signedRequest(path: String, method: String = "GET", body: Data? = nil,
+                                      session: TFSession,
+                                      extraHeaders: [String: String] = [:],
+                                      cachePolicy: URLRequest.CachePolicy = .useProtocolCachePolicy,
+                                      log: @escaping @Sendable (String) -> Void) async throws -> (Data, HTTPURLResponse) {
         let requestID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
         var request = URLRequest(url: URL(string: TFConstants.host + path)!)
-        request.httpMethod = "GET"
+        request.httpMethod = method
+        request.cachePolicy = cachePolicy
         request.setValue(TFConstants.agent, forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -1179,10 +1271,18 @@ public enum TFAPI {
         for key in ["X-Apple-AMD-M", "X-Apple-Store-Front", "X-Apple-Device-Model", "X-Apple-TA-Device"] {
             if let value = session.baseHeaders[key] { request.setValue(value, forHTTPHeaderField: key) }
         }
-        log("GET " + (request.url?.absoluteString ?? path) + " · digest ok · req "
+        if let body { request.httpBody = body }
+        for (key, value) in extraHeaders { request.setValue(value, forHTTPHeaderField: key) }
+        log("\(method) " + (request.url?.absoluteString ?? path) + " · digest ok · req "
             + String(requestID.count) + " hex")
 
-        let (data, response) = try await send(request)
+        return try await send(request)
+    }
+
+    private static func signedGET(path: String, session: TFSession,
+                                  log: @escaping @Sendable (String) -> Void) async throws -> Data {
+        let (data, response) = try await signedRequest(path: path, method: "GET",
+                                                       session: session, log: log)
         try ensure(response, data: data, path: path)
         return data
     }

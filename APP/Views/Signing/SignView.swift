@@ -39,6 +39,7 @@ struct SignView: SwiftUI.View {
     @State private var isLoadingIPA = false
     @State private var showAdvancedSettings = false
     @State private var isSigningConsoleCollapsed = false
+    @Namespace private var consoleMorphNS
     @State private var selectedEntitlementKeys: Set<String> = []
     @State private var entitlementsReady = false
     @State private var entitlementsMode: SigningEntitlementsMode = .profile
@@ -305,7 +306,7 @@ struct SignView: SwiftUI.View {
             }
 
             advancedSettingsButton
-    
+
             SigningWizardStep(
                 title: "sign_pane_plugins".localized,
                 status: "\(injections.count)",
@@ -406,12 +407,12 @@ struct SignView: SwiftUI.View {
                         }
                     }
                     .frame(width: 36, height: 36)
-                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .background(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .fill(accent.opacity(0.10))
                     )
-                    .animation(.easeOut(duration: 0.13), value: selectedIPAIcon)
+                    .animation(.easeOut(duration: 0.15), value: selectedIPAIcon)
 
                     VStack(alignment: .leading, spacing: 3) {
                         Text(ipa.displayName)
@@ -525,7 +526,7 @@ struct SignView: SwiftUI.View {
             .foregroundStyle(themeManager.textSecondary)
             .padding(.horizontal, 14)
             .frame(height: 44)
-            .liquidGlassActionRounded(cornerRadius: 14)
+            .liquidGlassActionRounded(cornerRadius: 16)
         }
         .buttonStyle(ScaleButtonStyle())
     }
@@ -571,10 +572,11 @@ struct SignView: SwiftUI.View {
                         onShare: { shareOutput() },
                         onInstall: { installOutput() },
                         onCollapse: {
-                            withAnimation(.spring(response: 0.26, dampingFraction: 0.88)) {
+                            withAnimation(AppMotion.gentle) {
                                 isSigningConsoleCollapsed = true
                             }
-                        }
+                        },
+                        morphNamespace: consoleMorphNS
                     )
                     .transition(.asymmetric(insertion: .opacity.combined(with: .move(edge: .top)), removal: .opacity))
                 }
@@ -588,7 +590,7 @@ struct SignView: SwiftUI.View {
     private var collapsedSigningConsoleBar: some SwiftUI.View {
         Button {
             SoundEffects.play(.bloom)
-            withAnimation(.spring(response: 0.26, dampingFraction: 0.88)) {
+            withAnimation(AppMotion.gentle) {
                 isSigningConsoleCollapsed = false
             }
         } label: {
@@ -600,17 +602,20 @@ struct SignView: SwiftUI.View {
                 Text("sign_console_title".localized)
                     .font(.app(size: 11, weight: .semibold))
                     .foregroundStyle(themeManager.textPrimary)
+                    .morph(id: "console.title", in: consoleMorphNS)
 
                 Text(session.phase.title)
                     .font(.app(size: 10, weight: .medium))
                     .foregroundStyle(themeManager.textSecondary)
                     .lineLimit(1)
+                    .morph(id: "console.status", in: consoleMorphNS)
 
                 Spacer(minLength: 4)
 
                 Text("\(Int(session.progress * 100))%")
                     .font(.system(size: 10, weight: .bold, design: .monospaced))
                     .foregroundStyle(themeManager.textSecondary)
+                    .morph(id: "console.percent", in: consoleMorphNS)
 
                 Image(systemName: "chevron.down")
                     .font(.system(size: 9, weight: .bold))
@@ -619,7 +624,7 @@ struct SignView: SwiftUI.View {
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(themeManager.subtleFill(colorScheme == .dark ? 0.07 : 0.05))
             )
             .contentShape(Rectangle())
@@ -774,7 +779,11 @@ struct SignView: SwiftUI.View {
             )
             .environment(themeManager)
         }
-        .sheet(isPresented: $showAdvancedSettings) {
+        .sheet(isPresented: $showAdvancedSettings, onDismiss: {
+            showCertificateDetail = false
+            showEntitlements = false
+            showDeviceSheet = false
+        }) {
             NavigationStack {
                 ScrollView {
                     VStack(spacing: 14) {
@@ -790,39 +799,38 @@ struct SignView: SwiftUI.View {
                         Button("back".localized) { showAdvancedSettings = false }
                     }
                 }
-                .sheet(isPresented: $showCertificateDetail) {
+                // 交互修复：三级页改为栈内 push 链，不再 sheet 串联 + 0.1s sleep
+                .navigationDestination(isPresented: $showCertificateDetail) {
                     if let certificate {
                         CertificateDetailSheet(
                             certificate: certificate,
                             profile: profile,
-                            onShowEntitlements: {
-                                showCertificateDetail = false
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                    showEntitlements = true
-                                }
-                            },
-                            currentDeviceUDID: deviceUDID
+                            onShowEntitlements: { showEntitlements = true },
+                            currentDeviceUDID: deviceUDID,
+                            embeddedInStack: true
                         )
                         .environment(themeManager)
                     }
                 }
-                .sheet(isPresented: $showEntitlements) {
+                .navigationDestination(isPresented: $showEntitlements) {
                     if let profile {
                         EntitlementSelectionSheet(
                             profile: profile,
                             selectedKeys: $selectedEntitlementKeys,
                             requiredKeys: selectedIPA?.requiredEntitlementKeys ?? [],
                             requiredKeysKnown: selectedIPA?.hasOriginalProfile ?? false,
-                            mode: $entitlementsMode
+                            mode: $entitlementsMode,
+                            embeddedInStack: true
                         )
                         .environment(themeManager)
                     }
                 }
-                .sheet(isPresented: $showDeviceSheet) {
+                .navigationDestination(isPresented: $showDeviceSheet) {
                     SigningDeviceUDIDSheet(
                         deviceUDID: $deviceUDID,
                         serviceURL: $udidServiceURL,
-                        profile: profile
+                        profile: profile,
+                        embeddedInStack: true
                     )
                     .environment(themeManager)
                 }
@@ -864,7 +872,7 @@ struct SignView: SwiftUI.View {
                 }
             }
         }
-        .onChange(of: removeWatchApp) { 
+        .onChange(of: removeWatchApp) {
             normalizeInjectionTargets()
         }
         .onChange(of: session.outcome) { _, newValue in
@@ -874,14 +882,14 @@ struct SignView: SwiftUI.View {
                 attemptAutoInstall()
             }
         }
-        .onChange(of: profile?.id) { 
+        .onChange(of: profile?.id) {
             resetEntitlementSelection()
             autofillDeviceUDIDIfNeeded()
         }
         .overlay {
             signingMenuOverlayContent
-                .animation(.spring(response: 0.22, dampingFraction: 0.85), value: showInjectionMenu)
-                .animation(.spring(response: 0.22, dampingFraction: 0.85), value: showIdentityImportMenu)
+                .animation(AppMotion.gentle, value: showInjectionMenu)
+                .animation(AppMotion.gentle, value: showIdentityImportMenu)
         }
     }
 
@@ -1348,7 +1356,20 @@ struct SignView: SwiftUI.View {
         SigningHistoryCard(
             records: historyStore.records,
             accent: accent,
-            onSelect: { _ in },
+            // 加速：点行即把该产物装载回签名表单，改配置即可重签
+            onSelect: { record in
+                guard historyStore.fileExists(for: record) else {
+                    presentError(message: "sign_history_file_missing".localized)
+                    return
+                }
+                SoundEffects.play(.pop)
+                Haptics.soft()
+                applyIPA(historyStore.outputURL(for: record))
+                TopBannerPresenter.shared.show(TopBanner(
+                    message: record.outputName,
+                    systemImage: "arrow.counterclockwise"
+                ))
+            },
             onInstall: { record in
                 guard historyStore.fileExists(for: record) else {
                     presentError(message: "sign_history_file_missing".localized)
@@ -1807,6 +1828,12 @@ struct SignView: SwiftUI.View {
         guard let url = handoff.pendingIPA else { return }
         handoff.pendingIPA = nil
         applyIPA(url)
+        // 加速链路反馈：交接到达有明确确认（文件名横幅 + 触觉）
+        Haptics.soft()
+        TopBannerPresenter.shared.show(TopBanner(
+            message: url.lastPathComponent,
+            systemImage: "signature"
+        ))
     }
 
     private var availableTargets: [SigningTarget] {
