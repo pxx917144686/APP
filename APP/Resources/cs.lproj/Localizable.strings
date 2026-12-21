@@ -3,43 +3,32 @@
 "tab_search" = "Hledat";
 
 "cancel" = "Zrušit";
-"confirm" = "Potvrdit";
 "ok" = "OK";
 "done" = "Hotovo";
 "back" = "Zpět";
 "save" = "Uložit";
 "delete" = "Smazat";
-"edit" = "Upravit";
 "add" = "Přidat";
 "close" = "Zavřít";
-"refresh" = "Obnovit";
 "retry" = "Zkusit znovu";
 "loading" = "Načítání...";
-"success" = "Úspěch";
 "failed" = "Selhalo";
 "error" = "Chyba";
-"warning" = "Varování";
 "info" = "Informace";
 "search" = "Hledat";
 "download" = "Stáhnout";
 "install" = "Nainstalovat";
-"update" = "Aktualizovat";
-"all" = "Vše";
 "none" = "Žádný";
 "default" = "Výchozí";
-"copy" = "Kopírovat";
 "share" = "Sdílet";
-"export" = "Exportovat";
 "import" = "Importovat";
 "clear" = "Vymazat";
 "reset" = "Resetovat";
 "continue" = "Pokračovat";
 "confirm_delete" = "Potvrdit smazání";
-"copied" = "Zkopírováno";
 "no_result" = "Nebyly nalezeny žádné výsledky";
 "got_it" = "Rozumím";
 
-"settings" = "Nastavení";
 "appearance" = "Vzhled";
 "theme" = "Téma";
 "color" = "Barva";
@@ -50,16 +39,11 @@
 "color_text" = "Barva textu";
 "color_fill" = "Barva výplně";
 "color_customize_hint" = "Klepnutím na vzorek otevřete systémový výběr barev. Pipetou lze vzít libovolnou barvu na obrazovce.";
-"graphics" = "Grafika";
 "corner_style" = "Poloměr rohů";
-"shape" = "Tvar";
-"apple_color_picker" = "Apple výběr barvy";
-"settings_color_picker_hint" = "Klepnutím otevřete %@";
 "icon" = "Ikona";
 "language" = "Jazyk";
 "general" = "Obecné";
 "version" = "Verze";
-"follow_system" = "Systémové výchozí";
 "light_mode" = "Světlý";
 "dark_mode" = "Tmavý";
 "app_icon" = "Ikona aplikace";
@@ -106,7 +90,6 @@
 "lang_croatian" = "Chorvatština";
 "lang_catalan" = "Katalánština";
 
-"download_title" = "Stahování";
 "downloading" = "Stahování";
 "download_paused" = "Pozastaveno";
 "download_pause" = "Pozastavit";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "Shromažďují se vzorky rychlosti";
 "chart_hud_detail" = "Zbývá %@ · Uplynulý čas %@";
 "quote_avg_tag" = "Průměr %@";
-"quote_eta" = "Zbývá %@";
-
 "kline_hud_title" = "Prům. %1$@  Max %2$@";
 "download_connections" = "Max. připojení na úlohu";
 "download_connections_hint" = "Nastavitelné od 8 do 32 (výchozí 16). Stahování s více připojeními a dynamickým dělením, rychlost se vyrovnává automaticky; nejméně 2 MB na segment.";
 "download_connections_effective" = "%@ · používá se zhruba %d připojení (minimálně 2 MB na segment)";
-"all_start" = "Spustit vše";
 "no_downloads" = "Žádná stahování";
 
 "account" = "Účet";
@@ -137,10 +117,8 @@
 "region" = "Region";
 "delete_account" = "Smazat účet";
 "logout" = "Odhlásit se";
-"delete_account_confirm" = "Potvrdit smazání účtu";
 "delete_account_message" = "Opravdu chcete smazat účet %@? Tuto akci nelze vrátit zpět a budete ho muset přidat znovu.";
 "account_detail" = "Podrobnosti o účtu";
-"no_account" = "Nejste přihlášeni";
 "name" = "Jméno";
 "email" = "E-mail";
 "country" = "Země/Region";
@@ -155,12 +133,8 @@
 "size" = "Velikost";
 
 "get" = "Získat";
-"screenshots" = "Snímky obrazovky";
 "description" = "Popis";
 "developer" = "Vývojář";
-"category" = "Kategorie";
-"compatibility" = "Kompatibilita";
-"privacy" = "Soukromí";
 "rating" = "Hodnocení";
 
 "expired" = "Vypršelo";
@@ -168,10 +142,6 @@
 
 "filter" = "Filtr";
 "sort" = "Seřadit";
-
-"notifications" = "Oznámení";
-
-"storage" = "Úložiště";
 
 "select_all" = "Vybrat vše";
 "selected_count" = "%@ vybráno";
@@ -181,31 +151,21 @@
 "cellular" = "Mobilní data";
 "network_error" = "Chyba sítě";
 
-"installation" = "Instalace";
 "installing" = "Instalace...";
-"install_success" = "Instalace byla úspěšná";
-"install_failed" = "Instalace selhala";
-"ipa_file" = "Soubor IPA";
 "signed" = "Podepsáno";
 
 "status" = "Stav";
-"status_completed" = "Dokončeno";
-"status_failed" = "Selhalo";
 "status_cancelled" = "Zrušeno";
 
 "tips" = "Tipy";
 
 "free" = "Získat";
-"view" = "Zobrazit";
-
-"login" = "Přihlásit se";
 "clear_all" = "Vymazat vše";
 "x_results_found" = "Nalezeno %@ výsledků";
 "finding_best_results" = "Hledání nejlepších výsledků pro vás";
 "app_downgrade" = "Snížení verze aplikace";
 "search_error" = "Chyba vyhledávání";
 "purchasing" = "Nákup";
-"purchase" = "Koupit";
 "please_login_first" = "Nejprve se přihlaste, abyste mohli stahovat aplikace";
 "loading_versions" = "Načítání historie verzí...";
 "load_failed" = "Načítání selhalo";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "Nelze se připojit k serveru: %@";
 "x_versions" = "%@ verzí";
 
-"current" = "Aktuální";
 "switch" = "Přepnout";
 "use_account" = "Použít účet";
-"reconnecting" = "Znovu připojování";
-"connected" = "Připojeno";
 "login_apple_id" = "Přihlásit se pomocí Apple ID";
 "login_apple_id_desc" = "Stahujte a spravujte aplikace pomocí svého Apple ID";
 "login_apple_id_btn" = "Přihlásit se pomocí Apple ID";
 "sign_in_apple_id" = "Přihlaste se na svém iPhonu";
 "sign_in_apple_id_desc" = "Používejte své Apple ID na tomto iPhonu";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "Jméno, e-mail";
-"account_identifier_header" = "Identifikátor účtu";
 "country_region" = "Země/Region";
-"region_header" = "Region";
 "sign_out" = "Odhlásit se";
 "login_your_account" = "Přihlaste se ke svému účtu";
 "enter_apple_id" = "Zadejte své Apple ID";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "Neplatný soubor IPA";
 "install_failed_with_reason" = "Instalace selhala: %@";
 "install_timeout" = "Časový limit instalace vypršel";
-"installing_app" = "Instalace %@";
 "version_x" = "Verze %@";
-"install_starting" = "Zahajování instalace...";
-"install_manual_hint" = "Pokud automatická instalace selže, klepněte na tlačítko níže pro ruční instalaci:";
-"manual_install" = "Nainstalovat ručně";
-"install_success_desc" = "Podívejte se na svou hlavní obrazovku, aplikace se instaluje...";
-"install_contact_author" = "V případě problémů kontaktujte vývojáře pxx917144686";
 "install_start_failed" = "Instalaci se nepodařilo spustit";
-"install_auto_started" = "✅ Instalátor spuštěn...";
-"install_manual_triggering" = "Spouští se ruční instalace...";
-"install_manual_started" = "✅ Ruční instalace spuštěna";
-"install_manual_failed" = "❌ Ruční instalace selhala: ";
-"retry_install" = "Zkusit instalaci znovu";
 "view_source_code" = "👉 Zobrazit zdrojový kód";
 "file_size_x" = "Velikost souboru: %@";
-"file_saved_to" = "Soubor byl uložen do:";
 "preparing" = "Příprava...";
-"waiting" = "Čekání...";
-"unknown_path" = "Neznámá cesta";
 "share_ipa" = "Sdílet IPA";
 "ipa_not_found" = "Soubor IPA nebyl nalezen, stáhněte jej znovu";
 "preparing_install" = "Příprava instalace...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "Spodní posun";
 "floating_tabbar_height" = "Výška";
 "floating_tabbar_corner_radius" = "Poloměr zaoblení";
-"expand" = "Rozbalit";
-"collapse" = "Sbalit";
-
 "hide_password" = "Skrýt heslo";
 "show_password" = "Zobrazit heslo";
 "two_factor_code_intro" = "Zkontrolujte důvěryhodné zařízení Apple nebo SMS a níže zadejte 6místný ověřovací kód.";
 "tab_purchased" = "Historie nákupů";
+"purchased_title" = "Zakoupeno";
 "purchased_search_placeholder" = "Hledat zakoupené aplikace";
 "purchased_syncing" = "Synchronizace nákupů…";
 "purchased_empty" = "Zatím žádné nákupy";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "Ikonu aplikace nelze změnit. Zkuste to prosím později.";
 "status_owned" = "Vlastněno";
 "status_not_owned" = "Nevlastněno";
-"rating_count_format" = "Hodnocení: %@";
 "versions_unavailable" = "Verze nelze načíst. Zkontrolujte připojení.";
 "versions_unavailable_retry" = "Historii verzí nelze načíst. Zkuste to znovu.";
 "preparing_install_link" = "Příprava odkazu k instalaci…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "Neznámá chyba";
 "dl_err_offline" = "Zařízení je offline. Zkontrolujte připojení a zkuste to znovu.";
 "dl_err_timeout" = "Vypršel časový limit stahování. Zkontrolujte připojení a zkuste to znovu.";
-"dl_err_failed_retry" = "Stahování selhalo. Zkuste to prosím později.";
 "dl_err_failed_detail" = "Stahování selhalo: %@";
 "dl_err_app_not_found" = "Aplikace nenalezena: %@";
 "dl_err_license_check" = "Kontrola licence selhala: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "Chyba souborového systému: %@";
 "dl_err_integrity_check" = "Kontrola integrity selhala: %@";
 "dl_err_metadata_plist" = "FastZipArchive se nepodařilo přidat iTunesMetadata.plist.";
-"zip_err_local_header_oob" = "Místní hlavička souboru mimo rozsah";
-"zip_err_data_oob" = "Komprimovaná data mimo rozsah";
-"zip_err_inflate_failed" = "Dekomprese selhala";
-"zip_err_unsupported_method" = "Nepodporovaná kompresní metoda";
-"zip_err_path_traversal" = "Odmítnut path traversal: %@";
-"zip_err_inflate_failed_detail" = "Dekomprese selhala: %@";
-"zip_err_unsupported_method_detail" = "Nepodporovaná kompresní metoda: %@";
-"zip_err_filename_encoding" = "Název souboru se nepodařilo zakódovat";
 "session_err_expired" = "Relace Apple ID vypršela. Přihlaste se prosím znovu.";
 "dl_err_local_file_missing" = "Místní soubor chybí. Stáhněte jej prosím znovu.";
 "session_err_no_account" = "Nejprve přidejte Apple ID.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "Analýza binárních souborů %d/%d";
 "dc_err_cancelled" = "Dešifrování zrušeno";
 "dc_err_crash_guard" = "Operace přerušena: v chráněném nativním volání byl zachycen fatální signál %@";
-"section_diagnostics" = "Diagnostika";
-"diagnostics_crash_log" = "Záznam o pádu";
-"diagnostics_no_crash" = "Žádné záznamy o pádu";
-"diagnostics_clear" = "Vymazat";
-"diagnostics_clear_confirm" = "Vymazat záznam o pádu?";
-"diagnostics_cleared" = "Záznam o pádu byl vymazán";
-"diagnostics_selftest" = "Autotest ochrany proti pádům";
-"diagnostics_test_guarded_segv" = "Chráněná dereference nulového ukazatele (aplikace přežije)";
-"diagnostics_test_guarded_abort" = "Chráněné abort() (aplikace přežije)";
-"diagnostics_test_unguarded" = "Nechráněná dereference nulového ukazatele (aplikace se ukončí)";
-"diagnostics_test_unguarded_confirm" = "Aplikace se okamžitě ukončí, aby se ověřil záznam o fatálním signálu. Znovu ji spusťte a vraťte se sem.";
 "dc_cancel" = "Zrušit";
 "dc_share_decrypted" = "Sdílet dešifrovaný balíček";
 "purchased" = "Zakoupeno";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "Odstraní současně původní soubor IPA a dešifrovaný soubor.";
 "decrypted_files_title" = "Dešifrováno";
 "decrypted_files_empty" = "Zatím nic nebylo dešifrováno";
-"decrypted_files_total" = "%d souborů · %@";
 "decrypted_files_partial" = "částečný";
 "tab_order_title" = "Pořadí panelu karet";
-"tab_order_hint" = "Přetáhněte úchyty pro změnu pořadí.";
 "tab_order_hint_buttons" = "Pořadí změňte pomocí šipek.";
 "tab_order_reset" = "Obnovit výchozí";
 "tab_order_search_hint" = "Pevná pozice vpravo v plovoucím stylu";
 "delisted_apps_short" = "Staženo";
 "legacy_apps_delisted" = "Stažené aplikace";
 "install_failed_title" = "Instalace selhala";
-"install_dns_failed_title" = "Zjištěno zachycování DNS";
-"install_dns_failed" = "localhost.flarestore.vip se nepřekládá na 127.0.0.1 (aktuálně %@). Vypněte VPN, proxy nebo filtrování DNS a zkuste to znovu.";
 "install_bg_expired" = "Instalace byla přerušena, protože aplikace byla příliš dlouho na pozadí.";
-"install_tls_failed_title" = "Instalační služba není k dispozici";
-"install_tls_failed" = "Nelze se připojit k místní službě HTTPS: %@. Zkontrolujte systémový čas a síťový proxy a zkuste to znovu.";
-"install_manifest_failed" = "Instalační služba není k dispozici";
-"install_manifest_failed_detail" = "Instalační manifest se nepodařilo načíst: %@";
 "install_handed_off" = "Předáno do iOS. Zkontrolujte hlavní obrazovku.";
 "install_open_rejected" = "iOS odmítl otevřít instalační odkaz.";
 "install_open_failed" = "iOS nemohl otevřít instalační odkaz.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "Dešifrováno";
 "dc_stat_plain" = "Nešifrované";
 "dc_stat_total" = "Celkem";
-"dc_stat_elapsed" = "Uplynulý čas";
 "dc_console_log" = "Živý protokol";
 "dc_console_waiting" = "Čekání na výstup enginu…";
 "dc_expand_log" = "Rozbalit protokol";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "Hotovo";
 "dc_scanning" = "Skenování";
 "tab_sign" = "Podepisování";
-"sign_title" = "Studio podepisování";
-"sign_subtitle" = "Importujte certifikát a profil, vyberte IPA, podepište a nainstalujte.";
 "sign_cert_section" = "Certifikát";
 "sign_profile_section" = "Profil";
 "sign_ipa_section" = "IPA k podepsání";
-"sign_options_section" = "Možnosti podepisování";
-
 "sign_config_section" = "Nastavení podpisu";
 "sign_config_group_signing" = "Podpis";
 "sign_config_group_entitlements" = "Oprávnění";
 "sign_config_group_advanced" = "Pokročilé";
-"sign_ent_tuning" = "Ladění oprávnění";
-"sign_config_advanced_hint" = "Tyto akce odstraňují soubory z balíčku. Nechte vypnuté, pokud to není nutné.";
 "sign_select" = "Vybrat";
 "sign_import_cert" = "Importovat .p12";
 "sign_import_profile" = "Importovat profil";
 "sign_no_ipa" = "Není vybráno IPA";
-"sign_no_ipa_hint" = "Vyberte dokončené stahování nebo importujte IPA ze Souborů.";
 "sign_choose_ipa" = "Vybrat IPA";
 "sign_from_downloads" = "Ze stažených";
 "sign_from_files" = "Ze Souborů";
@@ -637,7 +538,6 @@
 "sign_version" = "Verze";
 "sign_ipa_size" = "Velikost";
 "sign_remove_provision" = "Odebrat vložený profil";
-"sign_remove_provision_hint" = "Nechte vypnuté, pokud aplikace nepotřebuje provisioning profil.";
 "sign_remove_provision_warning" = "Vložený profil bude odebrán; instalace může selhat.";
 "sign_start" = "Zahájit podepisování";
 "sign_running" = "Podepisování...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "Platnost certifikátu vypršela.";
 "sign_cert_password_missing" = "Heslo certifikátu není k dispozici; importujte soubor .p12 znovu.";
 "sign_profile_expired" = "Platnost provisioning profilu vypršela.";
-"sign_team_mismatch" = "Certifikát a profil patří k různým teamům.";
 "sign_profile_devices" = "Zařízení";
 "sign_profile_enterprise" = "Enterprise";
 "sign_delete" = "Smazat";
-"sign_elapsed" = "Uplynulý čas";
 "sign_cancel" = "Zrušit podepisování";
 "sign_share" = "Sdílet";
 "sign_install" = "Nainstalovat";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "Heslo certifikátu";
 "sign_p12_display_name" = "Zobrazovaný název (volitelné)";
 "sign_p12_display_name_placeholder" = "např. Vývojový";
-"sign_ipa_empty" = "Nenalezeny žádné stažené soubory IPA.";
 "sign_err_bad_password" = "Nesprávné heslo k souboru .p12.";
 "sign_err_invalid_cert" = "Certifikát je neplatný nebo nečitelný.";
 "sign_err_invalid_profile" = "Provisioning profil je neplatný nebo nečitelný.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "IPA se nepodařilo zabalit: %@";
 "sign_err_output" = "Podepsaný IPA nebyl vytvořen.";
 "sign_err_unknown" = "Neznámá chyba podepisování.";
-"sign_install_self_warning" = "Podepsaný balíček má stejné Bundle ID jako tato aplikace. Instalací by přepsal nástroj pro podepisování. Sdílejte IPA a nainstalujte jej s odpovídajícím Bundle ID/profilem nebo na jiném zařízení.";
 "sign_install_self_confirm" = "Tento balíček má stejný Bundle ID jako aktuální aplikace. Instalací bude aplikace přepsána a ukončena; po dokončení ji znovu otevřete z plochy. Během instalace udržujte obrazovku odemčenou.";
 "sign_install_continue" = "Přesto nainstalovat";
 "sign_install_self_trollstore" = "Předáno TrollStore k instalaci s přepsáním";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "Otisk SHA-256";
 "sign_cert_detail_entitlements" = "Entitlements provisioning profilu";
 "sign_cert_detail_no_profile" = "Vyberte provisioning profil pro zobrazení nebo výběr entitlements.";
-"sign_cert_detail_entitlements_hint" = "Vyberte entitlements k zachování. Vybrat lze pouze entitlements obsažené v profilu.";
 "sign_entitlements_title" = "Entitlements provisioning profilu";
 "sign_entitlements_count" = "Vybráno %d z %d";
 "sign_entitlements_select_all" = "Vybrat vše";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Soubor dylib";
 "sign_injection_framework" = "Složka framework";
 "sign_injection_empty" = "Nebyly vloženy žádné dylib ani framework";
-"sign_injection_empty_hint" = "Vložené položky se zkopírují do Frameworks a před podepsáním se přidají jako load commands.";
 "sign_injection_weak" = "Slabá";
-"sign_injection_weak_hint" = "Slabá injekce umožní spuštění aplikace i bez dylib; silná injekce selže při spuštění.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "Vyberte složku .framework.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "Rozšíření: %d";
 "sign_target_none" = "Žádné cíle";
 "sign_identity_empty" = "Žádná podpisová identita";
-"sign_identity_empty_hint" = "Importujte certifikát .p12 a profil .mobileprovision; spárují se automaticky.";
 "sign_select_certificate" = "Změnit certifikát";
 "sign_select_profile" = "Změnit profil";
 "sign_delete_cert" = "Smazat certifikát";
 "sign_delete_profile" = "Smazat profil";
 "sign_delete_failed" = "Smazání se nezdařilo";
-"sign_preflight_title" = "Zatím nelze podepsat";
-"sign_preflight_cert" = "Certifikát";
-"sign_preflight_password" = "Heslo certifikátu";
-"sign_preflight_profile" = "Provisioning profil";
-"sign_preflight_ipa" = "Vybráno IPA";
-"sign_preflight_bundle" = "Bundle ID a Team odpovídají";
-"sign_preflight_import_cert" = "Importovat certifikát";
-"sign_preflight_reimport_cert" = "Importovat certifikát znovu";
-"sign_preflight_import_profile" = "Importovat profil";
-"sign_preflight_select_ipa" = "Vybrat IPA";
 "sign_ocsp_check" = "Zkontrolovat odvolání";
 "sign_ocsp_missing" = "Chybějící informace";
 "sign_ocsp_missing_message" = "Kontrola stavu OCSP vyžaduje certifikát, profil a heslo.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID se zástupným znakem";
-"sign_cert_detail_profile_type_exact" = "Přesné App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Bez omezení zařízení (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d zařízení";
 "sign_cert_detail_caption_appid" = "Bundle ID, který tento profil může podepsat. Přesné App ID podepíše pouze tento balíček; rozšíření potřebují vlastní odpovídající profily.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Každé rozšíření lze podepsat vlastním odpovídajícím profilem podle Bundle ID. Nepárované cíle použijí hlavní profil.";
 "sign_target_appgroup_note" = "App Groups povolují provisioning profily. Stejná skupina musí existovat v profilu hlavní aplikace i každého rozšíření. Vložení dylib nebo frameworku nepřidává přístup k App Groups.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "Profil odpovídá";
 "sign_target_coverage_wildcard" = "Wildcard profil";
 "sign_target_coverage_missing" = "Žádný odpovídající profil";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "Hlavní spustitelný soubor tohoto IPA je stále zašifrovaný (FairPlay). Opětovné podepsání jej nerozchodí. Použijte dešifrovaný IPA.";
 "sign_ipa_encrypted_tag" = "Šifrované";
 "sign_auto_install" = "Automatická instalace po podepsání";
-"sign_auto_install_hint" = "Ve výchozím stavu vypnuto. Při zapnutí otevře podepsaný balíček s jiným Bundle ID instalační proces automaticky; balíčky se stejným ID se nikdy automaticky neinstalují.";
 "sig_ent_cat_core" = "Základní podepisování";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "Každá položka zobrazuje přátelský název, původní klíč, popis a aktuální hodnotu. Vybrat lze pouze entitlements obsažené v tomto profilu.";
 "sign_entitlements_app_group_hint" = "App Groups a skupiny Keychain jsou sdílená oprávnění. Hlavní aplikace a každé rozšíření musí mít stejnou skupinu ve svém vlastním provisioning profilu; vložení dylib tato oprávnění nepřidává.";
 "sign_entitlements_search" = "Hledat entitlements";
-"sign_preflight_card_title" = "Předběžná kontrola IPA";
 "sign_preflight_extensions" = "Rozšíření";
-"sign_preflight_encrypted" = "Šifrování";
-"sign_preflight_yes" = "Zašifrováno";
-"sign_preflight_no" = "Dešifrováno";
-"sign_preflight_profile_coverage" = "Profil";
-"sign_preflight_missing" = "Chybí";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "Odpovídá";
-"sign_preflight_partial" = "Částečné";
-"sign_preflight_extensions_missing" = "Počet rozšíření nepokrytých aktuálním profilem: %d. Použijte wildcard profil nebo odeberte všechna rozšíření.";
 "sign_install_self_title" = "Přepsat tuto aplikaci";
 "sign_self_bundle_warning" = "Podepsaný Bundle ID je stejný jako této aplikace. Instalace je zablokována, aby se chránil nástroj pro podepisování; místo toho IPA sdílejte.";
-"sign_result_title" = "Podepisování dokončeno";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "Tento balíček používá stejné Bundle ID jako tato aplikace. Nelze jej zde nainstalovat; sdílejte jej nebo použijte profil odpovídající cílové aplikaci.";
 "sign_err_invalid_ipa" = "Podepsaný soubor IPA je nečitelný.";
 "sign_entitlements_source_title" = "Zdroj oprávnění";
 "sign_entitlements_source_note" = "Certifikát .p12 nese pouze podpisovou identitu. App Groups, kontejnery iCloud a push oprávnění nejsou součástí certifikátu. Všechny níže uvedené položky pocházejí z provisioning profilu; „Pouze profil“ znamená, že jej cílová aplikace nedeklaruje a není to schopnost certifikátu.";
 "sign_entitlements_app_required" = "Aplikace vyžaduje";
 "sign_entitlements_profile_only" = "Pouze profil";
 "sign_entitlements_unknown_required" = "Původní embedded.mobileprovision cílové aplikace nebylo možné přečíst, takže „Aplikace vyžaduje“ a „Pouze profil“ nelze rozlišit.";
-"sign_cert_detail_entitlements_source" = "Tato oprávnění pocházejí z provisioning profilu, nikoli z certifikátu .p12. Certifikát pouze podepisuje.";
 "sign_ent_mode" = "Režim entitlements";
 "sign_ent_mode_profile" = "Výchozí profil";
 "sign_ent_mode_app" = "Deklarované aplikací";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "Podepsat pouze níže vybraná entitlements; každou položku lze přepnout.";
 "sign_ent_mode_custom_note" = "Není ve vlastním režimu. Přepínače se ignorují, dokud nepřejdete na vlastní režim.";
 "sign_ent_isolate_keychain" = "Izolovat Keychain";
-"sign_ent_isolate_keychain_hint" = "Dejte podepsané aplikaci soukromou skupinu Keychain, aby nesdílela žádné přihlašovací údaje ani tokeny. Profil musí povolovat přístup k Keychain.";
 "sign_ent_drop_unsignable" = "Zahodit nepodpísatelné entitlements";
-"sign_ent_drop_unsignable_hint" = "Odeberte entitlements, které běžný certifikát nemůže obsahovat, například com.apple.token a beta-reports-active.";
 "sign_ent_app_required_unknown" = "Původní entitlements cílové aplikace nešlo přečíst; režim „Deklarované aplikací“ použije výchozí hodnotu profilu.";
 "sign_ent_custom_empty" = "Ve vlastním režimu není vybrán žádný entitlement; podepsaná aplikace dostane prázdnou sadu entitlements.";
 "sign_ent_no_keychain" = "Tento profil nemá keychain-access-groups, takže izolace Keychain nemá žádný efekt.";
-"sign_audit_title" = "Audit provisioningu";
-"sign_audit_targets" = "Počet cílů: %d";
-"sign_audit_gaps" = "Počet nedostatků: %d";
-"sign_audit_all_good" = "Vše pokryto";
-"sign_audit_unknown" = "Původní entitlements neznámé";
-"sign_audit_profile_not_covering" = "App ID profilu nepokrývá tento cíl";
-"sign_audit_no_gap" = "Žádný nedostatek";
-"sign_audit_missing_count" = "Chybí: %d";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "Jsou uvedena pouze oprávnění deklarovaná původní aplikací, ale nepovolená aktuálním profilem; další oprávnění profilu nejsou uvedena.";
-"sign_audit_engine_note" = "Při importu odpovídajícího profilu je rozšíření podepsáno nezávisle tímto profilem a jeho entitlements; nepárované cíle stále používají hlavní profil a instalace může selhat.";
-"sign_audit_warning" = "Audit provisioningu zjistil nedostatky (%d); instalace nebo chování za běhu mohou selhat.";
 "sign_history_title" = "Záznamy podepisování";
 "sign_history_empty" = "Zatím žádné podepsané aplikace";
-"sign_history_empty_hint" = "Podepsané soubory IPA se po úspěšném podepisování automaticky ukládají zde.";
-"sign_history_open" = "Otevřít knihovnu";
-"sign_history_view_all" = "Zobrazit vše";
 "sign_history_records" = "Počet záznamů: %d";
 "sign_history_size" = "Celkem: %d";
 "sign_history_file_missing" = "Soubor smazán";
 "sign_history_install_self" = "Tento balíček má stejné Bundle ID jako tato aplikace a nelze jej zde nainstalovat. Místo toho jej sdílejte.";
 "sign_history_delete_failed" = "Podepsaný balíček se nepodařilo smazat.";
-"sign_history_select" = "Vybrat";
 "sign_history_delete_selected" = "Odstranit %d vybraných";
 "sign_history_delete_selected_message" = "Vybrané podepsané balíčky a zachované původní IPA budou odstraněny. Tuto akci nelze vrátit zpět.";
 "sign_target_watch" = "Aplikace Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Odebrat aplikaci Watch";
-"sign_remove_watch_hint" = "Před podepsáním odeberte aplikaci Watch. Aplikace Watch obvykle potřebuje vlastní profil a nelze ji podepsat profilem hlavní aplikace.";
-"sign_audit_team_mismatch" = "Neshoda teamu profilu";
-"sign_audit_profile_expired" = "Profil vypršel";
 "sign_device_title" = "UDID zařízení";
 "sign_device_udid" = "UDID zařízení";
 "sign_device_udid_placeholder" = "Vložte UDID svého zařízení";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "UDID není v seznamu zařízení profilu";
 "sign_device_count" = "%d zařízení";
 "sign_device_unknown" = "Zadejte UDID zařízení, abyste zkontrolovali jeho přítomnost v seznamu zařízení profilu.";
-"sign_audit_device_mismatch" = "UDID mimo profil";
-"sign_audit_device_unknown" = "UDID zařízení není nastaveno; členství zařízení nebylo zkontrolováno.";
 "sign_ent_remove_icloud" = "Odebrat iCloud entitlements";
-"sign_ent_remove_icloud_hint" = "Zahodit kontejnery, služby a ubiquity entitlements iCloud. Použijte, když profil nepovoluje iCloud a aplikace se při spuštění hroutí.";
 "sign_ent_keep_get_task_allow" = "Zachovat get-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "Zachovejte get-task-allow, pokud jej profil povoluje. Potřebné pro ladění, JIT a pracovní postupy zálohování dat; distribuční profily jej nemohou obsahovat.";
 "sign_ent_import" = "Importovat PLIST/JSON";
 "sign_ent_export" = "Exportovat entitlements";
 "sign_ent_import_missing" = "Importované klíče (%d) nejsou tímto profilem povoleny a nelze je podepsat.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "Export selhal";
 "sign_ent_export_empty" = "Nejsou vybrána žádná entitlements k exportu.";
 "sign_use_target_profiles" = "Automaticky párovat profily rozšíření";
-"sign_use_target_profiles_hint" = "Každému rozšíření automaticky přiřadí profil odpovídající Bundle ID. Ruční volby v „Certifikátech a profilech rozšíření“ zůstávají v platnosti, i když je tato možnost vypnutá. Aktuálně spárované cíle: %d.";
-"sign_audit_per_target" = "NA CÍL";
-"sign_audit_using_independent" = "Nezávislý profil: %@";
-"sign_audit_using_main" = "Hlavní profil: %@";
 "sign_ent_increased_memory" = "Zvýšit limit paměti (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "Vložte com.apple.developer.kernel.increased-memory-limit. Pokud jej profil nepovoluje, iOS jej může ignorovat nebo odmítnout instalaci.";
 "sign_ent_increased_memory_unauthorized" = "Tento profil nepovoluje entitlement increased-memory-limit; vložená hodnota může být ignorována.";
 "sign_history_refresh" = "Podepsat znovu s původním IPA";
 "sign_history_source_ready" = "Původní IPA uložen";
 "sign_history_refresh_source_missing" = "Původní IPA nebyl pro tento záznam uložen, takže jej nelze automaticky znovu podepsat. Importujte IPA znovu.";
 "sign_history_refresh_identity_missing" = "Certifikát nebo provisioning profil použitý pro tento záznam už není k dispozici.";
-"sign_install_phase_title" = "Instalace";
-"sign_install_step_prepare" = "Příprava";
-"sign_install_step_connect" = "Připojení";
-"sign_install_step_transfer" = "Přenos";
-"sign_install_step_install" = "Instalace";
-"sign_install_step_deliver" = "Doručeno";
-"sign_install_msg_preparing" = "Příprava podepsaného balíčku…";
-"sign_install_msg_connecting" = "Spouštění místní instalační služby…";
-"sign_install_msg_transferring" = "Odesílání IPA do iOS… %d%%";
-"sign_install_msg_awaiting" = "Čekejte, až iOS nainstaluje aplikaci. Pokud se zobrazí systémová výzva, potvrďte ji.";
-"sign_install_msg_delivered" = "IPA doručeno do iOS. Instalaci dokončí systém.";
-"sign_ipa_source_decrypted" = "Dešifrováno: %d";
-"sign_ipa_source_downloads" = "Staženo: %d";
 "sign_ipa_decrypted_empty" = "Žádná dešifrovaná IPA";
 "sign_ipa_decrypted_hint" = "Nejprve aplikaci dešifrujte, nebo přepněte na Stahování / importujte ze Souborů.";
 "sign_ipa_partial" = "ČÁSTEČNÉ";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "Ověření selhalo";
 "sign_history_auth_failed_hint" = "Skrytý trezor se nepodařilo odemknout.";
 "sign_history_hidden_auth_reason" = "Odemknout skryté podpisové záznamy";
-"dl_transfer_left" = "Zbývá %@";
 "sign_profile_fallback_warning" = "Profil autorizuje pouze App ID %@. Podepsání původním Bundle ID způsobí nesoulad application-identifier s aplikací, takže iOS instalaci odmítne. Podepsat stále můžete, ale doporučujeme přepnout na dané App ID nebo importovat profil se zástupným znakem (*).";
-"sign_use_profile_id" = "Použít App ID profilu: %@ (nahradí všechny aplikace se stejným ID v tomto zařízení a odstraní rozšíření bez odpovídajícího profilu)";
 "sign_team_mismatch_warning" = "Certifikát a profil patří k různým teamům. Podepisování bude vyzkoušeno, ale instalace pravděpodobně selže; vyberte certifikát a profil ze stejného teamu.";
 "sign_import_wrong_type" = "Vyberte soubor .ipa nebo .zip.";
 "sign_target_control_center" = "Centrum ovládání";
 "sign_remove_uncovered_extensions" = "Odebrat nepokrytá rozšíření";
-"sign_remove_uncovered_extensions_hint" = "Rozšíření bez pokrývajícího profilu jsou odebrána. Nechte tuto volbu vypnutou, pokud je chcete zachovat; pokud instalace selže, zkontrolujte profily rozšíření.";
 "sign_self_injection_warning" = "Podepisujete samotný podpisovací nástroj. Vestavěný soubor 内购破解.dylib nebude vložen; jeho vložení může rozbít výběry souborů a další systémové integrace.";
 
 "download_processing" = "Zpracování…";
 "tab_decrypt" = "Dešifrovat";
 "decrypt_import" = "Importovat IPA";
 "decrypt_import_hint" = "Vyberte soubor IPA. Dešifrování začne automaticky a po dokončení můžete výsledek sdílet.";
-"decrypt_import_failed" = "Import se nezdařil";
 "decrypt_empty" = "Zatím není importováno žádné IPA";
 "decrypt_err_not_ipa" = "Není platný soubor IPA (chybí Payload/*.app/Info.plist)";
 "decrypt_state_ready" = "Připraveno";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "Zrušit";
 "decrypt_action_retry" = "Zkusit znovu";
 "decrypt_action_share" = "Sdílet";
-"decrypt_busy" = "Jiný úkol se již dešifruje, počkejte prosím";
 "decrypt_state_importing" = "Importování";
 "decrypt_importing" = "Importování…";
 "decrypt_empty_hint" = "Vyberte jedno nebo více IPA — zařadí se do fronty a dešifrují se automaticky.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "Stejná verze již importována, přeskočeno";
 "decrypt_import_result" = "Výsledek importu";
 "sound_effects" = "Zvukové efekty";
-"cp_download_title" = "Stahování %@";
-"cp_decrypt_title" = "Dešifrování %@";
-"cp_sign_title" = "Podepisování %@";
-"sign_import_wrong_cert" = "Vyberte soubor certifikátu .p12";
-"sign_import_wrong_profile" = "Vyberte profil .mobileprovision";
 "check_updates" = "Zkontrolovat aktualizace";
 "update_latest" = "Aktuální";
-"update_failed" = "Kontrola se nezdařila, klepněte pro opakování";
-
 "update_rate_limited" = "Přístup k API GitHubu je omezen (HTTP %d). Zkuste to prosím později.";
 "update_title" = "K dispozici je aktualizace";
 "update_current_version" = "Aktuální verze %@";
 "update_changelog" = "Novinky";
 "update_no_notes" = "Pro tuto verzi nejsou poznámky k vydání";
 "update_download" = "Stáhnout aktualizaci";
-"update_downloading" = "Stahování %d%%";
 "update_cancel" = "Zrušit stahování";
 "update_share" = "Sdílet balíček";
 "update_view_github" = "Zobrazit všechny verze na GitHubu";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "Tato struktura balíčku nepodporuje přírůstkové balení";
 "inc_err_pack_empty" = "Balíček je prázdný";
 "inc_err_pack_io" = "Balíček se nepodařilo zapsat";
-"dc_reason_eperm" = "Toto sestavení nemá oprávnění k dešifrování: podepište aplikaci znovu vývojářským certifikátem s dynamic-codesigning";
 "dc_reason_pages" = "Jádro odmítlo každou stránku (mremap vrátil 0, ale všechny stránky selhaly) — obvykle stejný problém s oprávněním podpisu";
 "dc_reason_unchanged" = "Obsah se po dešifrování nezměnil: tato binárka už může být dešifrovaná nebo poškozená";
 "dc_reason_parse" = "Strukturu Mach-O nelze analyzovat — zabalená nebo nestandardní binárka";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "Název nemůže být prázdný";
 "dc_rename_exists" = "Soubor s tímto názvem už existuje";
 "dc_go_decrypt" = "Otevřít nástroj dešifrování";
-"dc_remind_install" = "Připomenout instalaci";
-"dc_remind_set" = "Nastavit připomínku";
-"dc_remind_permission" = "Oznámení jsou vypnutá. Povolte je v Nastavení";
-"dc_remind_body" = "Je čas nainstalovat %@";
-"dc_remind_set_done" = "Připomínka instalace nastavena";
 "sign_extension_ids" = "Bundle ID rozšíření";
 "sign_extension_credentials" = "Certifikáty a profily rozšíření";
 "sign_extension_credentials_hint" = "Vyberte samostatný certifikát a profil pro NE/WE a další rozšíření. Nakonfigurované rozšíření se podepíše tímto certifikátem a hlavní podpis jej nezmění.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "Pro tento certifikát není uloženo heslo.";
 "sign_extension_reset" = "Obnovit";
 "sign_extension_cert_mismatch" = "Tento profil neodpovídá vybranému certifikátu.";
-"sign_extension_follow_hint" = "ID rozšíření sledují hlavní Bundle ID. Rozšíření s vlastním App ID nebo profilem lze nastavit v části Certifikáty a profily rozšíření.";
-"sign_certificate_id" = "ID certifikátu";
-"sign_certificate_id_hint" = "Zadejte App ID z certifikátu/profilu nebo jej vyplňte z vybraného profilu.";
 "sign_fill_from_profile" = "Vyplnit z profilu";
 "sign_certificate_id_wildcard" = "Tento profil je zástupný znak. Zadejte konkrétní App ID ručně.";
-"testflight_title" = "Stahování TestFlight";
-"testflight_warning_title" = "Soukromý protokol TestFlight";
-"testflight_warning" = "Používá neveřejný klientský protokol TestFlight. Stahujte pouze bety, k jejichž testování již máte oprávnění. IPA zůstává šifrované FairPlay.";
-"testflight_session_title" = "Relace TestFlight";
 "testflight_session_imported" = "Relace importována";
-"testflight_session_missing" = "Žádná relace není importována";
-"testflight_import" = "Importovat relaci";
-"testflight_clear" = "Vymazat";
-"testflight_loading" = "Načítání katalogu...";
-"testflight_catalog" = "Beta aplikace";
 "testflight_catalog_count" = "%d aplikací";
 "testflight_no_apps" = "V tomto katalogu nejsou žádné aplikace ke stažení.";
-"testflight_manual" = "Bundle ID ručně";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "Stáhnout";
-"testflight_downloaded" = "Staženo";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "Jak získat relaci";
-"testflight_instructions" = "Přihlaste se níže svým Apple ID nebo importujte JSON relace vytvořený na Macu pomocí apple-auth / IPA-Decrypt. Heslo se používá pouze pro toto přihlášení a nikdy se neukládá.";
-"testflight_step_1" = "Přihlaste se svým Apple ID a dokončete dvoufaktorové ověření.";
-"testflight_step_2" = "Pokud Apple přihlášení odmítne, importujte jako zálohu tf-session.json vytvořený na Macu.";
-"testflight_step_3" = "Obnovte katalog, vyberte beta aplikaci a stáhněte ji.";
-"testflight_encrypted" = "Stažené IPA je šifrované FairPlay. K dešifrování je zapotřebí odpovídající údaj FairPlay.";
 "testflight_error" = "Chyba TestFlight";
 "testflight_login" = "Přihlásit se";
 "testflight_email" = "Apple ID";
 "testflight_password" = "Heslo";
-"testflight_login_hint" = "Heslo se používá pouze pro toto přihlášení a nikdy se neukládá. 2FA vyžaduje Apple.";
 "testflight_logging_in" = "Přihlašování...";
-"testflight_2fa_title" = "Dvoufaktorové ověření";
-"testflight_2fa_message" = "Zadejte ověřovací kód zaslaný Applem.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Zadejte Apple ID a heslo.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID přihlášeno";
-"testflight_testflight_pending" = "Apple ID je přihlášeno, ale relace TestFlight nebyla vytvořena. Klepněte na zkusit znovu; pokud to selže, sdílejte diagnostiku.";
-"testflight_retry_session" = "Zkusit TestFlight znovu";
-"testflight_error_appleid" = "Přihlášení Apple ID se nezdařilo: %@";
-"testflight_error_store" = "Relace obchodu se nezdařila: %@";
 "testflight_error_session" = "Relace TestFlight se nezdařila: %@";
-"testflight_store_missing" = "Relace obchodu chybí";
-"testflight_diagnostics_title" = "Diagnostika";
-"testflight_diagnostics" = "Sdílet diagnostiku";
-"testflight_diagnostics_hint" = "Obsahuje URL požadavků, stavové kódy HTTP a skryté hlavičky. Nesdílejte veřejně bez kontroly.";
 "testflight_error_settings" = "Relace Apple ID z Nastavení nedokázala vytvořit relaci TestFlight: %@";
-"testflight_use_settings" = "Použít Apple ID z Nastavení";
 "testflight_local_catalog_loaded" = "Načteno %d aplikací TestFlight z místního katalogu.";
 "testflight_download_unavailable" = "Stahování TestFlight zatím není dostupné.";
 "testflight_no_build" = "%@ momentálně nemá žádné sestavení ke stažení. Mohlo vypršet nebo není pro toto Apple ID dostupné.";
 "testflight_login_required" = "Nejprve se přihlaste do TestFlight.";
-"testflight_downloading" = "Stahování";
 "testflight_history_builds" = "Předchozí sestavení";
 "testflight_history_loading" = "Načítání sestavení…";
 "testflight_no_builds" = "Žádná předchozí sestavení.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "Podpis je dokončen, ale instalace neskončila. Zkontrolujte certifikát a provisioning profil a zkuste to znovu.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "IPA z TestFlight nelze instalovat přímo přes OTA. Nejprve jej nasdílejte a podepište, nebo jej nainstalujte z TestFlight.";
 "testflight_login_failed" = "Přihlášení do TestFlight se nezdařilo. Zkuste to znovu.";
-"testflight_sign_to_install" = "IPA z TestFlight vyžaduje před instalací podpis. Vyberte certifikát a profil.";
-"testflight_sign_required_title" = "Vyžadován podpis";
 "sign_now" = "Přejít na podpis";
 
 "tf_err_http_rejected" = "Relace odmítnuta (hlavička podpisu nebo ID relace neodpovídá tomu, co očekává Apple)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "Běží na pozadí";
 "island_app_tap_to_open" = "Klepnutím na Dynamic Island se vrátíte";
 
-"island_status_downloading" = "Stahování";
-"island_status_paused" = "Pozastaveno";
-"island_status_waiting" = "Čekání";
-
-"widget_quick_launch_name" = "Rychlé spuštění";
-"widget_quick_launch_desc" = "Rovnou přejděte do stahování, podepisování, dešifrování a hledání";
-"widget_storage_desc" = "Volné místo a využití na tomto zařízení";
-"widget_storage_available" = "Dostupné";
-"widget_storage_used" = "Obsazeno %d%%";
 "widget_entries_unit" = "položek";
 
 "source_browser" = "Zdrojový kód";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "Dosažen limit GitHub API — zkuste to později";
 "source_browser_not_found" = "Cesta nenalezena (možná byla smazána)";
 
-"zip_err_zip32_overflow" = "IPA překračuje limit ZIP32 (4 GB)";
-
-"sign_pane_unsigned" = "Čeká na podpis";
 "sign_pane_plugins" = "Pluginy";
-"sign_pane_actions" = "Podepsat";
-"sign_pane_history" = "Historie";
-
 "sign_customize_section" = "Přizpůsobení aplikace";
 "sign_customize_icon" = "Vlastní ikona";
-"sign_customize_icon_hint" = "Nahradí ikonu na ploše. PNG/JPG, všechny velikosti se vytvoří automaticky.";
 "sign_customize_icon_photos" = "Fotky";
 "sign_customize_icon_files" = "Soubory";
 "sign_customize_icon_clear" = "Odebrat";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "Neplatný formát UDID. Použijte 8 + 16 hexadecimálních znaků, např. 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "Nastavit";
-"sign_step_history" = "Historie";
-"sign_step_prepare" = "Připravit";
 "sign_step_sign" = "Podepsat";
-
-"sign_preset_applied" = "Šablona použita: %@";
-"sign_preset_button" = "Šablony";
-"sign_preset_current" = "Současná konfigurace";
-"sign_preset_empty" = "Zatím žádné šablony";
-"sign_preset_name" = "Název šablony";
-"sign_preset_save" = "Uložit jako šablonu";
-"sign_preset_saved" = "Uložené šablony";
-"sign_preset_saved_toast" = "Šablona uložena";
-"sign_preset_title" = "Podpisové šablony";
 
 "sign_cert_detail_cert_match" = "Shoda certifikátu";
 "sign_cert_detail_country" = "Země nebo region";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "Adresu ke stažení nelze získat. Zkontrolujte síť nebo VPN a zkuste to znovu.";
 
 "theme_glass_frosted" = "Matové sklo";
-"theme_glass_classic" = "Klasické sklo";
-"theme_glass_glossy" = "Lesklé sklo";
-"theme_glass_water" = "Vodní sklo";
-"theme_glass_clear" = "Čiré sklo";
-"theme_glass_none" = "Bez skla";
-"theme_glass_shiny" = "Třpytivé";
-
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "Fúze barev";
 "theme_preset_forest_environment" = "Lesní prostředí";
 "theme_preset_lavender_blossom" = "Květ levandule";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "Skleněné povrchy";
-"theme_preset" = "Přednastavené motivy";
-"theme_group_classic" = "Klasické palety";
-"theme_group_colorful" = "Barevné motivy";
-"theme_expand_more" = "Zobrazit dalších %d";
-"theme_collapse_all" = "Zobrazit méně";
-"theme_preset_glass_frosted_sub" = "Matovaná · měkká";
-"theme_preset_glass_glossy_sub" = "Zrcadlový lesk · světlý okraj";
-"theme_preset_glass_water_sub" = "Průzračné vodní sklo · měkký okraj";
-"theme_preset_glass_clear_sub" = "Čistě průhledná · bez nádechu";
-"theme_preset_glass_none_sub" = "Plné plochy · bez skla";
-"theme_preset_glass_shiny_sub" = "Nejjasnější odlesky · zrcadlový lesk";
 "theme_preset_catppuccin_macchiato_sub" = "Měkce teplá · nízký kontrast";
 "theme_preset_catppuccin_mocha_sub" = "Silná káva · klidná";
 "theme_preset_nord_sub" = "Chladná modrošedá · severská";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "Jemné prolínání barev · klid";
 "theme_preset_forest_environment_sub" = "Lesní soumrak · klid";
 "theme_preset_lavender_blossom_sub" = "Levandulové pole · jemné";
-"theme_preset_onemonokai_80s_sub" = "Retro tmavý · soustředění";
-
-"sound_settings" = "Možnosti zvuku";
-
-"sound_tab_switch" = "Zvuk přepnutí karty";
-
 "font" = "Písmo";
-"font_settings" = "Písma";
-"font_global_title" = "Globální písmo";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typografie, rytmus a srozumitelnost.";
-"font_sample_secondary" = "Příliš žluťoučký kůň úpěl ďábelské ódy. 0123";
-"font_hint" = "Globální písmo platí pro text v celé aplikaci. Ikony a kód zůstávají beze změny. Některá písma jsou součástí aplikace; chybějící systémová písma jsou nahrazena přibaleným ekvivalentem.";
 "font_system" = "Systémové výchozí";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Náhrada";
-
-"settings_tagline" = "Přizpůsobte si aplikaci";
 "section_tabbar" = "Panel karet";
 "section_sound" = "Zvuk";
 "about" = "O aplikaci";
-"sound_preview" = "Přehrát";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "Paleta";
-
 "sound_mode" = "Režim zvuku";
 
 "sound_mode_crisp" = "Jasný";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "Jasnější, ostřejší odezva";
 "sound_mode_soft_sub" = "Měkčí úder, delší dozvuk";
 "sound_mode_mechanical_sub" = "Tvrké, mechanické kliknutí";
-"sound_preview_title" = "Náhled zvuků";
-"sound_preview_hint" = "Klepnutím si poslechněte každý zvuk s aktuálním režimem a hlasitostí";
 "sound_sample_tap" = "Klepnutí";
 "sound_sample_tick" = "Tik";
 "sound_sample_pop" = "Pop";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "Barvy HDR";
 "glass_mode" = "Skleněný efekt";
-"glass_mode_off" = "Bez skla 120Hz";
-"glass_mode_full" = "Silné sklo";
 "glass_appearance_glossy" = "Lesklé";
 "glass_appearance_shiny" = "Třpytivé";
 "glass_appearance_clear" = "Průhledné sklo";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "Systémová písma";
 
-"perf_diagnostics_title" = "Diagnostika výkonu";
-"perf_diagnostics_hint" = "Zaseknutí, výjimky procesoru a výjimky při zápisu na disk nahlášené MetricKitem v tomto zařízení, včetně tehdy zachycených zásobníků volání";
-"perf_diagnostics_empty" = "Zatím žádné diagnostické záznamy";
-"perf_diagnostics_export" = "Exportovat";
-"perf_diagnostics_clear" = "Vymazat";
-"perf_diagnostics_duration" = "Délka";
-"perf_diagnostics_cpu" = "Čas procesoru";
-"perf_diagnostics_sampled" = "Vzorkovaný čas";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "Zbývá dní: %lld";
 "tf_expires_today" = "Vyprší dnes";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "Staženo";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "Chyba sítě: server vrátil HTTP %ld. Pokud potíže přetrvávají, odhlaste se od Apple ID a znovu se přihlaste.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Čekání na aktualizaci";
 "widget_open" = "Otevřít";
 "widget_cancel" = "Zrušit";
 
-"widget_pause" = "Pozastavit";
-"widget_resume" = "Pokračovat";
-"widget_retry" = "Zkusit znovu";
-"sign_wizard_certificate" = "Změnit certifikát";
 "sign_cert_in_advanced" = "Vyberte certifikát v rozšířeném nastavení";
-"color_preset" = "Barevné předvolby";
-"theme_preset_browse" = "Zobrazit vše";
-"theme_preset_hint" = "Pozadí · karty · okraje · průhlednost";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

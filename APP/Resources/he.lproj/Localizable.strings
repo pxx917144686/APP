@@ -3,43 +3,32 @@
 "tab_search" = "חיפוש";
 
 "cancel" = "ביטול";
-"confirm" = "אישור";
 "ok" = "אישור";
 "done" = "בוצע";
 "back" = "חזרה";
 "save" = "שמירה";
 "delete" = "מחיקה";
-"edit" = "עריכה";
 "add" = "הוספה";
 "close" = "סגירה";
-"refresh" = "רענון";
 "retry" = "ניסיון חוזר";
 "loading" = "טעינה...";
-"success" = "הצלחה";
 "failed" = "נכשל";
 "error" = "שגיאה";
-"warning" = "אזהרה";
 "info" = "מידע";
 "search" = "חיפוש";
 "download" = "הורדה";
 "install" = "התקנה";
-"update" = "עדכון";
-"all" = "הכל";
 "none" = "ללא";
 "default" = "ברירת מחדל";
-"copy" = "העתקה";
 "share" = "שיתוף";
-"export" = "ייצוא";
 "import" = "יבוא";
 "clear" = "ניקוי";
 "reset" = "איפוס";
 "continue" = "המשך";
 "confirm_delete" = "אישור מחיקה";
-"copied" = "הועתק";
 "no_result" = "לא נמצאו תוצאות";
 "got_it" = "הבנתי";
 
-"settings" = "הגדרות";
 "appearance" = "מראה";
 "theme" = "ערכת נושא";
 "color" = "צבע";
@@ -50,16 +39,11 @@
 "color_text" = "צבע טקסט";
 "color_fill" = "צבע מילוי";
 "color_customize_hint" = "הקש על דגימה כדי לפתוח את בורר הצבעים של המערכת. השתמש בטיפה כדי לדגום כל צבע על המסך.";
-"graphics" = "גרפיקה";
 "corner_style" = "רדיוס פינות";
-"shape" = "צורה";
-"apple_color_picker" = "בוחר הצבעים של Apple";
-"settings_color_picker_hint" = "הקש לפתיחת %@";
 "icon" = "סמל";
 "language" = "שפה";
 "general" = "כללי";
 "version" = "גרסה";
-"follow_system" = "ברירת מחדל של המערכת";
 "light_mode" = "בהיר";
 "dark_mode" = "כהה";
 "app_icon" = "סמל אפליקציה";
@@ -106,7 +90,6 @@
 "lang_croatian" = "קרואטית";
 "lang_catalan" = "קטלאנית";
 
-"download_title" = "הורדות";
 "downloading" = "מוריד";
 "download_paused" = "מושהה";
 "download_pause" = "השהיה";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "אוסף דגימות מהירות";
 "chart_hud_detail" = "נותרו %@ · חלפו %@";
 "quote_avg_tag" = "ממוצע %@";
-"quote_eta" = "נותרו %@";
-
 "kline_hud_title" = "ממוצע %1$@  שיא %2$@";
 "download_connections" = "חיבורים מרביים למשימה";
 "download_connections_hint" = "ניתן לכוון מ-8 עד 32 (ברירת מחדל 16). הורדה מרובת חיבורים עם פיצול דינמי ואיזון מהירות אוטומטי; 2 MB לפחות למקטע.";
 "download_connections_effective" = "%@ · כ-%d חיבורים בשימוש (2 MB לפחות למקטע)";
-"all_start" = "התחל הכל";
 "no_downloads" = "אין הורדות";
 
 "account" = "חשבון";
@@ -137,10 +117,8 @@
 "region" = "אזור";
 "delete_account" = "מחק חשבון";
 "logout" = "התנתק";
-"delete_account_confirm" = "אשר מחיקת חשבון";
 "delete_account_message" = "האם אתה בטוח שברצונך למחוק את החשבון %@? פעולה זו אינה ניתנת לביטול ותצטרך להוסיף אותו שוב.";
 "account_detail" = "פרטי חשבון";
-"no_account" = "לא מחובר";
 "name" = "שם";
 "email" = "אימייל";
 "country" = "ארצהאזור";
@@ -155,12 +133,8 @@
 "size" = "גודל";
 
 "get" = "קבל";
-"screenshots" = "צילומי מסך";
 "description" = "תיאור";
 "developer" = "מפתח";
-"category" = "קטגוריה";
-"compatibility" = "תאימות";
-"privacy" = "פרטיות";
 "rating" = "דירוג";
 
 "expired" = "פג תוקף";
@@ -168,10 +142,6 @@
 
 "filter" = "סינון";
 "sort" = "מיון";
-
-"notifications" = "התראות";
-
-"storage" = "אחסון";
 
 "select_all" = "בחר הכל";
 "selected_count" = "%@ נבחרו";
@@ -181,31 +151,21 @@
 "cellular" = "סלולרי";
 "network_error" = "שגיאת רשת";
 
-"installation" = "התקנה";
 "installing" = "מתקין...";
-"install_success" = "ההתקנה הצליחה";
-"install_failed" = "ההתקנה נכשלה";
-"ipa_file" = "קובץ IPA";
 "signed" = "חתום";
 
 "status" = "סטטוס";
-"status_completed" = "הושלם";
-"status_failed" = "נכשל";
 "status_cancelled" = "בוטל";
 
 "tips" = "טיפים";
 
 "free" = "קבל";
-"view" = "צפה";
-
-"login" = "התחבר";
 "clear_all" = "נקה הכל";
 "x_results_found" = "נמצאו %@ תוצאות";
 "finding_best_results" = "מוצא לך את התוצאות הטובות ביותר";
 "app_downgrade" = "שדרוג לאחור של אפליקציה";
 "search_error" = "שגיאת חיפוש";
 "purchasing" = "רכישה";
-"purchase" = "רכוש";
 "please_login_first" = "אנא התחבר תחילה כדי להוריד אפליקציות";
 "loading_versions" = "טוען היסטוריית גרסאות...";
 "load_failed" = "הטעינה נכשלה";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "לא ניתן להתחבר לשרת: %@";
 "x_versions" = "%@ גרסאות";
 
-"current" = "נוכחי";
 "switch" = "החלף";
 "use_account" = "השתמש בחשבון";
-"reconnecting" = "מתחבר מחדש";
-"connected" = "מחובר";
 "login_apple_id" = "התחבר עם Apple ID";
 "login_apple_id_desc" = "הורד ונהל אפליקציות עם Apple ID שלך";
 "login_apple_id_btn" = "התחבר עם Apple ID";
 "sign_in_apple_id" = "היכנס ל-iPhone שלך";
 "sign_in_apple_id_desc" = "השתמש ב-Apple ID שלך ב-iPhone הזה";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "שם, אימייל";
-"account_identifier_header" = "מזהה חשבון";
 "country_region" = "ארצהאזור";
-"region_header" = "אזור";
 "sign_out" = "התנתק";
 "login_your_account" = "היכנס לחשבון שלך";
 "enter_apple_id" = "הזן את Apple ID שלך";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "קובץ IPA לא חוקי";
 "install_failed_with_reason" = "ההתקנה נכשלה: %@";
 "install_timeout" = "פג תוקף ההתקנה";
-"installing_app" = "מתקין את %@";
 "version_x" = "גרסה %@";
-"install_starting" = "מתחיל התקנה...";
-"install_manual_hint" = "אם ההתקנה האוטומטית נכשלה, הקש על הכפתור למטה כדי להתקין ידנית:";
-"manual_install" = "התקנה ידנית";
-"install_success_desc" = "בדוק במסך הבית, האפליקציה מותקנת...";
-"install_contact_author" = "פנה למפתח pxx917144686 אם אתה נתקל בבעיות";
 "install_start_failed" = "התחלת ההתקנה נכשלה";
-"install_auto_started" = "✅ המתקין הופעל...";
-"install_manual_triggering" = "מפעיל התקנה ידנית...";
-"install_manual_started" = "✅ התקנה ידנית הופעלה";
-"install_manual_failed" = "❌ ההתקנה הידנית נכשלה: ";
-"retry_install" = "נסה שוב להתקין";
 "view_source_code" = "👉 צפה בקוד מקור";
 "file_size_x" = "גודל קובץ: %@";
-"file_saved_to" = "הקובץ נשמר ב:";
 "preparing" = "מכין...";
-"waiting" = "ממתין...";
-"unknown_path" = "נתיב לא ידוע";
 "share_ipa" = "שתף IPA";
 "ipa_not_found" = "קובץ IPA לא נמצא, אנא הורד שוב";
 "preparing_install" = "מכין התקנה...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "היסט תחתון";
 "floating_tabbar_height" = "גובה";
 "floating_tabbar_corner_radius" = "רדיוס פינות";
-"expand" = "הרחב";
-"collapse" = "כווץ";
-
 "hide_password" = "הסתר סיסמה";
 "show_password" = "הצג סיסמה";
 "two_factor_code_intro" = "בדוק את מכשיר Apple המהימן שלך או SMS והזן את קוד האימות בן 6 הספרות למטה.";
 "tab_purchased" = "היסטוריית רכישות";
+"purchased_title" = "נרכשו";
 "purchased_search_placeholder" = "חיפוש אפליקציות שנרכשו";
 "purchased_syncing" = "מסנכרן רכישות…";
 "purchased_empty" = "אין רכישות עדיין";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "לא ניתן לשנות את סמל האפליקציה. נסו שוב מאוחר יותר.";
 "status_owned" = "בבעלותך";
 "status_not_owned" = "לא בבעלותך";
-"rating_count_format" = "%@ דירוגים";
 "versions_unavailable" = "לא ניתן לטעון גרסאות. בדוק את החיבור.";
 "versions_unavailable_retry" = "לא ניתן לטעון את היסטוריית הגרסאות. נסו שוב.";
 "preparing_install_link" = "מכין קישור התקנה…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "שגיאה לא ידועה";
 "dl_err_offline" = "המכשיר לא מחובר לאינטרנט. בדוק את החיבור ונסה שוב.";
 "dl_err_timeout" = "פג הזמן הקצוב להורדה. בדוק את החיבור ונסה שוב.";
-"dl_err_failed_retry" = "ההורדה נכשלה. אנא נסה שוב מאוחר יותר.";
 "dl_err_failed_detail" = "ההורדה נכשלה: %@";
 "dl_err_app_not_found" = "האפליקציה לא נמצאה: %@";
 "dl_err_license_check" = "בדיקת הרישיון נכשלה: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "שגיאת מערכת קבצים: %@";
 "dl_err_integrity_check" = "בדיקת השלמות נכשלה: %@";
 "dl_err_metadata_plist" = "FastZipArchive לא הצליח להוסיף את iTunesMetadata.plist.";
-"zip_err_local_header_oob" = "כותרת קובץ מקומית מחוץ לגבולות";
-"zip_err_data_oob" = "נתונים דחוסים מחוץ לגבולות";
-"zip_err_inflate_failed" = "פריקת הדחיסה נכשלה";
-"zip_err_unsupported_method" = "שיטת דחיסה לא נתמכת";
-"zip_err_path_traversal" = "נדחתה חריגה מנתיב: %@";
-"zip_err_inflate_failed_detail" = "פריקת הדחיסה נכשלה: %@";
-"zip_err_unsupported_method_detail" = "שיטת דחיסה לא נתמכת: %@";
-"zip_err_filename_encoding" = "קידוד שם הקובץ נכשל";
 "session_err_expired" = "פג תוקף ההפעלה של Apple ID שלך. אנא היכנס שוב.";
 "dl_err_local_file_missing" = "הקובץ המקומי חסר. אנא הורד שוב.";
 "session_err_no_account" = "אנא הוסף Apple ID תחילה.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "מנתח קבצים בינאריים %d/%d";
 "dc_err_cancelled" = "הפענוח בוטל";
 "dc_err_crash_guard" = "הפעולה בוטלה: אות קטלני %@ נלכד בקריאה נייטיב מוגנת";
-"section_diagnostics" = "אבחון";
-"diagnostics_crash_log" = "יומן קריסה";
-"diagnostics_no_crash" = "אין רשומות קריסה";
-"diagnostics_clear" = "ניקוי";
-"diagnostics_clear_confirm" = "לנקות את יומן הקריסה?";
-"diagnostics_cleared" = "יומן הקריסה נוקה";
-"diagnostics_selftest" = "בדיקה עצמית של הגנת הקריסה";
-"diagnostics_test_guarded_segv" = "גישה מוגנת למצביע null (האפליקציה שורדת)";
-"diagnostics_test_guarded_abort" = "קריאת abort מוגנת (האפליקציה שורדת)";
-"diagnostics_test_unguarded" = "גישה למצביע null ללא הגנה (האפליקציה נסגרת)";
-"diagnostics_test_unguarded_confirm" = "האפליקציה תיסגר מיד כדי לאמת את רשומת האות הקטלני. הפעל אותה מחדש וחזור לכאן.";
 "dc_cancel" = "ביטול";
 "dc_share_decrypted" = "שיתוף החבילה המפוענחת";
 "purchased" = "נרכש";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "מסיר את ה-IPA המקורי ואת הקובץ המפוענח יחד.";
 "decrypted_files_title" = "מפוענחים";
 "decrypted_files_empty" = "עדיין לא פוענח דבר";
-"decrypted_files_total" = "%d קבצים · %@";
 "decrypted_files_partial" = "חלקי";
 "tab_order_title" = "סדר סרגל הכרטיסיות";
-"tab_order_hint" = "גררו את הידיות כדי לסדר מחדש.";
 "tab_order_hint_buttons" = "השתמשו בחצים כדי לסדר מחדש.";
 "tab_order_reset" = "איפוס לברירת מחדל";
 "tab_order_search_hint" = "קבוע בצד ימין בסגנון הצף";
 "delisted_apps_short" = "הוסרו";
 "legacy_apps_delisted" = "אפליקציות שהוסרו";
 "install_failed_title" = "ההתקנה נכשלה";
-"install_dns_failed_title" = "זוהתה התערבות DNS";
-"install_dns_failed" = "localhost.flarestore.vip אינו נפתר ל-127.0.0.1 (כרגע %@). כבה VPN, מתווך או סינון DNS ונסה שוב.";
 "install_bg_expired" = "ההתקנה הופסקה מכיוון שהאפליקציה הייתה ברקע זמן רב מדי.";
-"install_tls_failed_title" = "שירות ההתקנה אינו זמין";
-"install_tls_failed" = "לא ניתן להתחבר לשירות ה-HTTPS המקומי: %@. בדוק את שעת המערכת ואת מתווך הרשת ונסה שוב.";
-"install_manifest_failed" = "שירות ההתקנה אינו זמין";
-"install_manifest_failed_detail" = "לא ניתן לטעון את מניפסט ההתקנה: %@";
 "install_handed_off" = "הועבר ל-iOS. בדוק במסך הבית.";
 "install_open_rejected" = "iOS סירבה לפתוח את קישור ההתקנה.";
 "install_open_failed" = "iOS לא הצליחה לפתוח את קישור ההתקנה.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "פוענח";
 "dc_stat_plain" = "ללא הצפנה";
 "dc_stat_total" = "סה״כ";
-"dc_stat_elapsed" = "זמן שחלף";
 "dc_console_log" = "יומן חי";
 "dc_console_waiting" = "ממתין לפלט המנוע…";
 "dc_expand_log" = "הרחבת היומן";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "הושלם";
 "dc_scanning" = "סורק";
 "tab_sign" = "חתימה";
-"sign_title" = "סטודיו החתימה";
-"sign_subtitle" = "ייבאו תעודה ופרופיל, בחרו IPA, חתמו והתקינו.";
 "sign_cert_section" = "תעודה";
 "sign_profile_section" = "פרופיל";
 "sign_ipa_section" = "IPA לחתימה";
-"sign_options_section" = "אפשרויות חתימה";
-
 "sign_config_section" = "תצורת חתימה";
 "sign_config_group_signing" = "חתימה";
 "sign_config_group_entitlements" = "הרשאות";
 "sign_config_group_advanced" = "אפשרויות מתקדמות";
-"sign_ent_tuning" = "כוונון הרשאות";
-"sign_config_advanced_hint" = "פעולות אלה מוחקות קבצים מהחבילה. השאר כבוי אלא אם נדרש.";
 "sign_select" = "בחר";
 "sign_import_cert" = "ייבוא .p12";
 "sign_import_profile" = "ייבוא פרופיל";
 "sign_no_ipa" = "לא נבחר IPA";
-"sign_no_ipa_hint" = "בחרו הורדה שהושלמה או ייבאו IPA מקבצים.";
 "sign_choose_ipa" = "בחירת IPA";
 "sign_from_downloads" = "מההורדות";
 "sign_from_files" = "מהקבצים";
@@ -637,7 +538,6 @@
 "sign_version" = "גרסה";
 "sign_ipa_size" = "גודל";
 "sign_remove_provision" = "הסרת הפרופיל המוטמע";
-"sign_remove_provision_hint" = "השאירו כבוי אלא אם האפליקציה אינה זקוקה לפרופיל הקצאה.";
 "sign_remove_provision_warning" = "הפרופיל המוטמע יוסר; ההתקנה עלולה להיכשל.";
 "sign_start" = "התחל חתימה";
 "sign_running" = "חותם...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "תוקף התעודה פג.";
 "sign_cert_password_missing" = "סיסמת התעודה אינה זמינה; יש לייבא מחדש את ה-.p12.";
 "sign_profile_expired" = "תוקף פרופיל ההקצאה פג.";
-"sign_team_mismatch" = "התעודה והפרופיל שייכים ל-Team שונים.";
 "sign_profile_devices" = "מכשירים";
 "sign_profile_enterprise" = "ארגוני";
 "sign_delete" = "מחק";
-"sign_elapsed" = "זמן שחלף";
 "sign_cancel" = "ביטול חתימה";
 "sign_share" = "שיתוף";
 "sign_install" = "התקנה";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "סיסמת התעודה";
 "sign_p12_display_name" = "שם לתצוגה (אופציונלי)";
 "sign_p12_display_name_placeholder" = "למשל פיתוח";
-"sign_ipa_empty" = "לא נמצא IPA שהורד.";
 "sign_err_bad_password" = "סיסמת ה-.p12 שגויה.";
 "sign_err_invalid_cert" = "התעודה אינה תקפה או שלא ניתן לקרוא אותה.";
 "sign_err_invalid_profile" = "פרופיל ההקצאה אינו תקף או שלא ניתן לקרוא אותו.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "לא ניתן היה לארוז את ה-IPA: %@";
 "sign_err_output" = "ה-IPA החתום לא נוצר.";
 "sign_err_unknown" = "שגיאת חתימה לא ידועה.";
-"sign_install_self_warning" = "לחבילה החתומה יש את אותו Bundle ID כמו לאפליקציה הזאת. התקנתה תדרוס את כלי החתימה. שתפו את ה-IPA והתקינו אותו עם Bundle ID/פרופיל תואמים, או התקינו אותו במכשיר אחר.";
 "sign_install_self_confirm" = "לחבילה זו אותו Bundle ID כמו לאפליקציה הנוכחית. ההתקנה תחליף את האפליקציה ותסגור אותה; לאחר הסיום פתחו אותה מחדש ממסך הבית. יש להשאיר את המסך לא נעול במהלך ההתקנה.";
 "sign_install_continue" = "להתקין בכל זאת";
 "sign_install_self_trollstore" = "הועבר ל-TrollStore להתקנת החלפה";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "טביעת אצבע SHA-256";
 "sign_cert_detail_entitlements" = "הרשאות פרופיל הקצאה";
 "sign_cert_detail_no_profile" = "בחרו פרופיל הקצאה כדי להציג או לבחור הרשאות.";
-"sign_cert_detail_entitlements_hint" = "בחרו את ההרשאות לשמירה. ניתן לבחור רק הרשאות הקיימות בפרופיל.";
 "sign_entitlements_title" = "הרשאות פרופיל הקצאה";
 "sign_entitlements_count" = "%d מתוך %d נבחרו";
 "sign_entitlements_select_all" = "בחר הכול";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "קובץ Dylib";
 "sign_injection_framework" = "תיקיית Framework";
 "sign_injection_empty" = "לא הוזרק dylib או framework";
-"sign_injection_empty_hint" = "פריטים מוזרקים מועתקים ל-Frameworks ומתווספים כפקודות טעינה לפני החתימה.";
 "sign_injection_weak" = "חלשה";
-"sign_injection_weak_hint" = "הזרקה חלשה מאפשרת לאפליקציה להיפתח גם אם ה-dylib חסר; הזרקה חזקה נכשלת בהפעלה.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "יש לבחור תיקיית .framework.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "%d הרחבות";
 "sign_target_none" = "אין יעדים";
 "sign_identity_empty" = "אין זהות חתימה";
-"sign_identity_empty_hint" = "ייבאו תעודת .p12 ופרופיל .mobileprovision; הם ישויכו באופן אוטומטי.";
 "sign_select_certificate" = "החלפת תעודה";
 "sign_select_profile" = "החלפת פרופיל";
 "sign_delete_cert" = "מחק תעודה";
 "sign_delete_profile" = "מחק פרופיל";
 "sign_delete_failed" = "המחיקה נכשלה";
-"sign_preflight_title" = "עדיין לא ניתן לחתום";
-"sign_preflight_cert" = "תעודה";
-"sign_preflight_password" = "סיסמת התעודה";
-"sign_preflight_profile" = "פרופיל הקצאה";
-"sign_preflight_ipa" = "IPA נבחר";
-"sign_preflight_bundle" = "ה-Bundle ID וה-Team תואמים";
-"sign_preflight_import_cert" = "ייבוא תעודה";
-"sign_preflight_reimport_cert" = "ייבוא תעודה מחדש";
-"sign_preflight_import_profile" = "ייבוא פרופיל";
-"sign_preflight_select_ipa" = "בחירת IPA";
 "sign_ocsp_check" = "בדיקת שלילה";
 "sign_ocsp_missing" = "מידע חסר";
 "sign_ocsp_missing_message" = "נדרשים תעודה, פרופיל וסיסמה כדי לבדוק את מצב ה-OCSP.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "הרשאות";
 "sign_cert_detail_profile_type_enterprise" = "ארגוני / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID Wildcard";
-"sign_cert_detail_profile_type_exact" = "App ID מדויק";
 "sign_cert_detail_profile_devices_enterprise" = "ללא הגבלת מכשירים (ארגוני)";
 "sign_cert_detail_profile_devices_value" = "%d מכשירים";
 "sign_cert_detail_caption_appid" = "ה-Bundle ID שהפרופיל הזה יכול לחתום. App ID מדויק חותם רק את ה-Bundle הזה; הרחבות זקוקות לפרופילים תואמים משלהן.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "כל הרחבה יכולה להיחתם עם פרופיל משלה התואם ל-Bundle ID שלה. יעדים ללא התאמה חוזרים לפרופיל הראשי.";
 "sign_target_appgroup_note" = "App Groups מאושרים על ידי פרופילי הקצאה. אותה קבוצה חייבת להופיע באפליקציה הראשית ובפרופיל של כל הרחבה. הזרקת dylib או framework אינה מוסיפה גישה ל-App Group.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "פרופיל תואם";
 "sign_target_coverage_wildcard" = "פרופיל Wildcard";
 "sign_target_coverage_missing" = "אין פרופיל תואם";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "הקובץ הראשי של ה-IPA עדיין מוצפן (FairPlay). חתימה מחדש לא תגרום לו להיפתח. השתמשו ב-IPA מפוענח.";
 "sign_ipa_encrypted_tag" = "מוצפן";
 "sign_auto_install" = "התקנה אוטומטית לאחר חתימה";
-"sign_auto_install_hint" = "כבוי כברירת מחדל. כשפעיל, חבילה חתומה עם Bundle ID שונה פותחת את תהליך ההתקנה באופן אוטומטי; חבילות עם אותו מזהה לעולם אינן מותקנות באופן אוטומטי.";
 "sig_ent_cat_core" = "חתימת ליבה";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "כל פריט מציג את השם הידידותי, המפתח הגולמי, התיאור והערך הנוכחי. ניתן לבחור רק הרשאות הקיימות בפרופיל זה.";
 "sign_entitlements_app_group_hint" = "App Groups וקבוצות Keychain הן הרשאות משותפות. האפליקציה הראשית וכל הרחבה חייבות לכלול את אותה קבוצה בפרופיל ההקצאה שלהן; הזרקת dylib אינה מוסיפה הרשאות אלו.";
 "sign_entitlements_search" = "חיפוש הרשאות";
-"sign_preflight_card_title" = "בדיקה מקדימה של IPA";
 "sign_preflight_extensions" = "הרחבות";
-"sign_preflight_encrypted" = "הצפנה";
-"sign_preflight_yes" = "מוצפן";
-"sign_preflight_no" = "מפוענח";
-"sign_preflight_profile_coverage" = "פרופיל";
-"sign_preflight_missing" = "חסר";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "תואם";
-"sign_preflight_partial" = "חלקי";
-"sign_preflight_extensions_missing" = "%d הרחבות אינן מכוסות על ידי הפרופיל הנוכחי. השתמשו בפרופיל Wildcard או הסירו את כל ההרחבות.";
 "sign_install_self_title" = "דריסת האפליקציה הזו";
 "sign_self_bundle_warning" = "ה-Bundle ID החתום זהה לזה של האפליקציה הזאת. ההתקנה נחסמה כדי להגן על כלי החתימה; שתפו את ה-IPA במקום זאת.";
-"sign_result_title" = "החתימה הושלמה";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "לחבילה זו אותו Bundle ID כמו לאפליקציה הזאת. אין אפשרות להתקין אותה כאן; שתפו אותה או השתמשו בפרופיל התואם לאפליקציית היעד.";
 "sign_err_invalid_ipa" = "לא ניתן לקרוא את ה-IPA החתום.";
 "sign_entitlements_source_title" = "מקור ההרשאות";
 "sign_entitlements_source_note" = "תעודת ה-.p12 נושאת רק את זהות החתימה. App Groups, מיכלי iCloud והרשאות Push אינם חלק מהתעודה. כל הפריטים להלן מגיעים מפרופיל ההקצאה; \"פרופיל בלבד\" אומר שהיא אינה מוצהרת על ידי אפליקציית היעד ואינה יכולת של התעודה.";
 "sign_entitlements_app_required" = "נדרש לאפליקציה";
 "sign_entitlements_profile_only" = "פרופיל בלבד";
 "sign_entitlements_unknown_required" = "לא ניתן היה לקרוא את ה-embedded.mobileprovision המקורי של אפליקציית היעד, ולכן לא ניתן להבחין בין \"נדרש לאפליקציה\" ל-\"פרופיל בלבד\".";
-"sign_cert_detail_entitlements_source" = "ההרשאות הללו מגיעות מפרופיל ההקצאה, לא מתעודת ה-.p12. התעודה רק חותמת.";
 "sign_ent_mode" = "מצב ההרשאות";
 "sign_ent_mode_profile" = "ברירת מחדל של הפרופיל";
 "sign_ent_mode_app" = "מוצהר באפליקציה";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "חתימה רק על ההרשאות שנבחרו להלן; ניתן להפעיל או לכבות כל פריט.";
 "sign_ent_mode_custom_note" = "לא במצב מותאם אישית. המתגים מתעלמים עד שתעברו למצב מותאם אישית.";
 "sign_ent_isolate_keychain" = "בידוד Keychain";
-"sign_ent_isolate_keychain_hint" = "מעניק לאפליקציה החתומה קבוצת Keychain פרטית כך שהיא אינה משתפת כניסות או אסימונים. הפרופיל חייב לאשר גישת Keychain.";
 "sign_ent_drop_unsignable" = "הסרת הרשאות שאינן ניתנות לחתימה";
-"sign_ent_drop_unsignable_hint" = "הסרת הרשאות שתעודה רגילה אינה יכולה לשאת, כגון com.apple.token ו-beta-reports-active.";
 "sign_ent_app_required_unknown" = "לא ניתן היה לקרוא את ההרשאות המקוריות של אפליקציית היעד; מצב מוצהר באפליקציה חוזר לברירת המחדל של הפרופיל.";
 "sign_ent_custom_empty" = "במצב מותאם אישית לא נבחרה אף הרשאה; האפליקציה החתומה תקבל סט הרשאות ריק.";
 "sign_ent_no_keychain" = "לפרופיל זה אין keychain-access-groups, ולכן בידוד Keychain אינו משפיע.";
-"sign_audit_title" = "ביקורת הקצאה";
-"sign_audit_targets" = "%d יעדים";
-"sign_audit_gaps" = "%d פערים";
-"sign_audit_all_good" = "הכול מכוסה";
-"sign_audit_unknown" = "ההרשאות המקוריות אינן ידועות";
-"sign_audit_profile_not_covering" = "ה-App ID בפרופיל אינו מכסה יעד זה";
-"sign_audit_no_gap" = "אין פערים";
-"sign_audit_missing_count" = "%d חסרים";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "הרשאות:";
-"sign_audit_note" = "מופיעות רק הרשאות שהוצהרו באפליקציה המקורית אך לא אושרו בפרופיל הנוכחי; הרשאות נוספות בפרופיל אינן מופיעות.";
-"sign_audit_engine_note" = "כאשר מיובא פרופיל תואם, ההרחבה נחתמת בנפרד עם אותו פרופיל והרשאות; יעדים ללא התאמה עדיין משתמשים בפרופיל הראשי ועלולים להיכשל בהתקנה.";
-"sign_audit_warning" = "ביקורת ההקצאה מצאה %d פערים; ההתקנה או התנהגות בזמן ריצה עלולים להיכשל.";
 "sign_history_title" = "רשומות חתימה";
 "sign_history_empty" = "אין עדיין אפליקציות חתומות";
-"sign_history_empty_hint" = "IPA חתומים נשמרים כאן באופן אוטומטי לאחר חתימה מוצלחת.";
-"sign_history_open" = "פתח ספרייה";
-"sign_history_view_all" = "הצג הכול";
 "sign_history_records" = "%d רשומות";
 "sign_history_size" = "%d בסך הכול";
 "sign_history_file_missing" = "הקובץ נמחק";
 "sign_history_install_self" = "לחבילה זו אותו Bundle ID כמו לאפליקציה הזאת ולכן אין אפשרות להתקין אותה כאן. שתפו אותה במקום זאת.";
 "sign_history_delete_failed" = "לא ניתן היה למחוק את החבילה החתומה.";
-"sign_history_select" = "בחר";
 "sign_history_delete_selected" = "מחק %d נבחרים";
 "sign_history_delete_selected_message" = "החבילות החתומות הנבחרות וקובצי ה־IPA המקוריים שנשמרו יוסרו. לא ניתן לבטל פעולה זו.";
 "sign_target_watch" = "אפליקציית Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "הסרת אפליקציית Watch";
-"sign_remove_watch_hint" = "הסרת אפליקציית Watch לפני החתימה. אפליקציית Watch בדרך כלל זקוקה לפרופיל משלה ואינה יכולה להיחתם עם פרופיל האפליקציה הראשית.";
-"sign_audit_team_mismatch" = "אי התאמת Team בפרופיל";
-"sign_audit_profile_expired" = "תוקף הפרופיל פג";
 "sign_device_title" = "UDID של המכשיר";
 "sign_device_udid" = "UDID של המכשיר";
 "sign_device_udid_placeholder" = "הדביקו את ה-UDID של המכשיר";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "ה-UDID אינו ברשימת המכשירים של הפרופיל";
 "sign_device_count" = "%d מכשירים";
 "sign_device_unknown" = "הזינו את ה-UDID של המכשיר כדי לבדוק אם הוא רשום בפרופיל.";
-"sign_audit_device_mismatch" = "ה-UDID אינו רשום בפרופיל";
-"sign_audit_device_unknown" = "לא הוגדר UDID של מכשיר; חברות המכשיר לא נבדקה.";
 "sign_ent_remove_icloud" = "הסרת הרשאות iCloud";
-"sign_ent_remove_icloud_hint" = "הסרת מיכלי iCloud, שירותים והרשאות ubiquity. השתמשו בזאת כאשר הפרופיל אינו מאשר iCloud והאפליקציה קורסת בהפעלה.";
 "sign_ent_keep_get_task_allow" = "שמירת get-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "שמירת get-task-allow כאשר הפרופיל מאשר זאת. נדרש לדיבוג, ל-JIT ולתהליכי גיבוי נתונים; פרופילי הפצה אינם יכולים לשאת זאת.";
 "sign_ent_import" = "ייבוא PLIST/JSON";
 "sign_ent_export" = "ייצוא הרשאות";
 "sign_ent_import_missing" = "%d מפתחות מיובאים אינם מאושרים בפרופיל זה ולא ניתן לחתום אותם.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "הייצוא נכשל";
 "sign_ent_export_empty" = "לא נבחרו הרשאות לייצוא.";
 "sign_use_target_profiles" = "התאמה אוטומטית של פרופילי הרחבות";
-"sign_use_target_profiles_hint" = "מתאים אוטומטית פרופיל Bundle ID לכל הרחבה. בחירות ידניות ב„תעודות ופרופילים של הרחבות“ נשארות בתוקף גם כשאפשרות זו כבויה. כעת הותאמו %d יעדים.";
-"sign_audit_per_target" = "לכל יעד בנפרד";
-"sign_audit_using_independent" = "פרופיל עצמאי: %@";
-"sign_audit_using_main" = "פרופיל ראשי: %@";
 "sign_ent_increased_memory" = "העלאת מגבלת הזיכרון (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "הזרקת com.apple.developer.kernel.increased-memory-limit. אם הפרופיל אינו מאשר זאת, iOS עשוי להתעלם ממנו או לדחות את ההתקנה.";
 "sign_ent_increased_memory_unauthorized" = "פרופיל זה אינו מאשר את הרשאת increased-memory-limit; ייתכן שהערך המוזרק יוזנח.";
 "sign_history_refresh" = "חתימה מחדש עם ה-IPA המקורי";
 "sign_history_source_ready" = "ה-IPA המקורי נשמר";
 "sign_history_refresh_source_missing" = "ה-IPA המקורי לא נשמר עבור רשומה זו, ולכן לא ניתן לחתום אותה מחדש באופן אוטומטי. יש לייבא את ה-IPA שוב.";
 "sign_history_refresh_identity_missing" = "התעודה או פרופיל ההקצאה ששימשו לרשומה זו אינם זמינים עוד.";
-"sign_install_phase_title" = "התקנה";
-"sign_install_step_prepare" = "הכנה";
-"sign_install_step_connect" = "התחברות";
-"sign_install_step_transfer" = "העברה";
-"sign_install_step_install" = "התקנה";
-"sign_install_step_deliver" = "נמסר";
-"sign_install_msg_preparing" = "מכין את החבילה החתומה…";
-"sign_install_msg_connecting" = "מפעיל את שירות ההתקנה המקומי…";
-"sign_install_msg_transferring" = "שולח את ה-IPA ל-iOS… %d%%";
-"sign_install_msg_awaiting" = "ממתין ש-iOS יתקין. אשרו את בקשת המערכת אם היא מופיעה.";
-"sign_install_msg_delivered" = "ה-IPA נמסר ל-iOS. המערכת תשלים את ההתקנה.";
-"sign_ipa_source_decrypted" = "מפוענחים %d";
-"sign_ipa_source_downloads" = "הורדות %d";
 "sign_ipa_decrypted_empty" = "אין IPA מפוענח";
 "sign_ipa_decrypted_hint" = "פענחו אפליקציה תחילה, או עברו להורדות / ייבוא מקבצים.";
 "sign_ipa_partial" = "חלקי";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "האימות נכשל";
 "sign_history_auth_failed_hint" = "לא ניתן היה לפתוח את הכספת המוסתרת.";
 "sign_history_hidden_auth_reason" = "פתיחת רשומות חתימה מוסתרות";
-"dl_transfer_left" = "נותרו %@";
 "sign_profile_fallback_warning" = "הפרופיל מאשר רק את App ID %@. חתימה עם ה-Bundle ID המקורי גורמת ל-application-identifier שלא להתאים לאפליקציה, ולכן iOS ידחה את ההתקנה. עדיין אפשר לחתום, אך מומלץ לעבור ל-App ID הזה או לייבא פרופיל Wildcard (*)";
-"sign_use_profile_id" = "להשתמש ב-App ID של הפרופיל: %@ (מחליף כל אפליקציה עם אותו ID במכשיר זה ומסיר הרחבות ללא פרופיל תואם)";
 "sign_team_mismatch_warning" = "התעודה והפרופיל שייכים ל-Teams שונים. החתימה תנוסה בכל זאת, אך ההתקנה כנראה תיכשל; בחרו תעודה ופרופיל מאותו Team.";
 "sign_import_wrong_type" = "בחרו קובץ .ipa או .zip.";
 "sign_target_control_center" = "מרכז הבקרה";
 "sign_remove_uncovered_extensions" = "הסרת הרחבות שאינן מכוסות";
-"sign_remove_uncovered_extensions_hint" = "הרחבות שאין להן פרופיל מכסה מוסרות. השאירו את האפשרות כבויה כדי לשמור אותן; בדקו את פרופילי ההרחבות אם ההתקנה נכשלת.";
 "sign_self_injection_warning" = "אתם חותמים את כלי החתימה עצמו. ה-内购破解.dylib המובנה לא יוזרק; הזרקתו עלולה לשבור את בורר הקבצים ושילובי מערכת אחרים.";
 
 "download_processing" = "מעבד…";
 "tab_decrypt" = "פענוח";
 "decrypt_import" = "ייבוא IPA";
 "decrypt_import_hint" = "בחר קובץ IPA. הפענוח מתחיל אוטומטית ותוכל לשתף את התוצאה בסיום.";
-"decrypt_import_failed" = "הייבוא נכשל";
 "decrypt_empty" = "עדיין לא יובא IPA";
 "decrypt_err_not_ipa" = "אינו קובץ IPA תקין (חסר Payload/*.app/Info.plist)";
 "decrypt_state_ready" = "מוכן";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "ביטול";
 "decrypt_action_retry" = "נסה שוב";
 "decrypt_action_share" = "שיתוף";
-"decrypt_busy" = "משימה אחרת כבר מפענחת, המתן בבקשה";
 "decrypt_state_importing" = "מייבא";
 "decrypt_importing" = "מייבא…";
 "decrypt_empty_hint" = "בחר IPA אחד או יותר — הם ייכנסו לתור ויפענחו אוטומטית.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "אותה גרסה כבר יובאה, דולגה";
 "decrypt_import_result" = "תוצאת הייבוא";
 "sound_effects" = "אפקטי קול";
-"cp_download_title" = "מוריד %@";
-"cp_decrypt_title" = "מפענח %@";
-"cp_sign_title" = "חותם על %@";
-"sign_import_wrong_cert" = "בחר קובץ תעודה .p12";
-"sign_import_wrong_profile" = "בחר פרופיל .mobileprovision";
 "check_updates" = "בדוק עדכונים";
 "update_latest" = "מעודכן";
-"update_failed" = "הבדיקה נכשלה, הקש כדי לנסות שוב";
-
 "update_rate_limited" = "הגישה אל GitHub API מוגבלת (HTTP %d). אנא נסה שוב מאוחר יותר.";
 "update_title" = "עדכון זמין";
 "update_current_version" = "הגרסה הנוכחית %@";
 "update_changelog" = "מה חדש";
 "update_no_notes" = "אין הערות שחרור לגרסה זו";
 "update_download" = "הורדת עדכון";
-"update_downloading" = "מוריד %d%%";
 "update_cancel" = "ביטול הורדה";
 "update_share" = "שיתוף החבילה";
 "update_view_github" = "הצגת כל הגרסאות ב-GitHub";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "מבנה חבילה זה אינו תומך באריזה מצטברת";
 "inc_err_pack_empty" = "החבילה ריקה";
 "inc_err_pack_io" = "לא ניתן היה לכתוב את החבילה";
-"dc_reason_eperm" = "לבנייה הזו אין הרשאת פענוח: חתום מחדש על האפליקציה בתעודת מפתח שמכילה dynamic-codesigning";
 "dc_reason_pages" = "הליבה דחתה כל עמוד (mremap החזיר 0 אך כל העמודים נכשלו) — בדרך כלל אותה בעיית הרשאת חתימה";
 "dc_reason_unchanged" = "התוכן לא השתנה לאחר הפענוח: ייתכן שהקובץ הבינארי כבר מפוענח או פגום";
 "dc_reason_parse" = "לא ניתן לנתח את מבנה Mach-O — קובץ בינארי ארוז או לא תקני";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "השם לא יכול להיות ריק";
 "dc_rename_exists" = "כבר קיים קובץ בשם זה";
 "dc_go_decrypt" = "מעבר לכלי פענוח";
-"dc_remind_install" = "הזכר להתקנה";
-"dc_remind_set" = "הגדרת תזכורת";
-"dc_remind_permission" = "ההתראות כבויות. יש לאפשר אותן בהגדרות";
-"dc_remind_body" = "הגיע הזמן להתקין את %@";
-"dc_remind_set_done" = "תזכורת ההתקנה הוגדרה";
 "sign_extension_ids" = "מזהי Bundle של תוספים";
 "sign_extension_credentials" = "תעודות ופרופילים של תוספים";
 "sign_extension_credentials_hint" = "בחר תעודה ופרופיל נפרדים עבור NE/WE ותוספים אחרים. תוסף שהוגדר נחתם בתעודה זו ואינו משתנה בחתימה הראשית.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "לא נשמרה סיסמה עבור תעודה זו.";
 "sign_extension_reset" = "איפוס";
 "sign_extension_cert_mismatch" = "הפרופיל הזה אינו תואם לתעודה שנבחרה.";
-"sign_extension_follow_hint" = "מזהי תוספים עוקבים אחר ה-Bundle ID הראשי. תוספים עם App ID או פרופיל משלהם ניתנים להגדרה בתעודות ופרופילים של תוספים.";
-"sign_certificate_id" = "מזהה תעודה";
-"sign_certificate_id_hint" = "הזן את ה-App ID מהתעודה/פרופיל או מלא מהפרופיל הנבחר.";
 "sign_fill_from_profile" = "מלא מהפרופיל";
 "sign_certificate_id_wildcard" = "הפרופיל הזה הוא תו כללי. הזן App ID ספציפי ידנית.";
-"testflight_title" = "הורדות TestFlight";
-"testflight_warning_title" = "פרוטוקול TestFlight פרטי";
-"testflight_warning" = "משתמש בפרוטוקול הלקוח הלא-ציבורי של TestFlight. הורד רק בטאות שכבר יש לך הרשאה לבדוק. ה-IPA נשאר מוצפן ב-FairPlay.";
-"testflight_session_title" = "הפעלת TestFlight";
 "testflight_session_imported" = "ההפעלה יובאה";
-"testflight_session_missing" = "לא יובאה הפעלה";
-"testflight_import" = "ייבא הפעלה";
-"testflight_clear" = "נקה";
-"testflight_loading" = "טוען קטלוג...";
-"testflight_catalog" = "אפליקציות בטא";
 "testflight_catalog_count" = "%d אפליקציות";
 "testflight_no_apps" = "אין אפליקציות להורדה בקטלוג הזה.";
-"testflight_manual" = "Bundle ID ידני";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "הורד";
-"testflight_downloaded" = "הורד";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "איך להשיג הפעלה";
-"testflight_instructions" = "התחבר עם ה-Apple ID שלך למטה, או ייבא JSON של הפעלה שנוצר ב-Mac עם apple-auth / IPA-Decrypt. הסיסמה משמשת רק להתחברות הזו ואינה נשמרת לעולם.";
-"testflight_step_1" = "התחבר עם ה-Apple ID שלך והשלם אימות דו-שלבי.";
-"testflight_step_2" = "אם Apple דוחה את ההתחברות, ייבא tf-session.json שנוצר ב-Mac כגיבוי.";
-"testflight_step_3" = "רענן את הקטלוג, בחר אפליקציית בטא והורד.";
-"testflight_encrypted" = "ה-IPA שהורד מוצפן ב-FairPlay. נדרש אישור FairPlay תואם כדי לפענח אותו.";
 "testflight_error" = "שגיאת TestFlight";
 "testflight_login" = "התחבר";
 "testflight_email" = "Apple ID";
 "testflight_password" = "סיסמה";
-"testflight_login_hint" = "הסיסמה משמשת רק להתחברות הזו ואינה נשמרת לעולם. האימות הדו-שלבי נדרש על ידי Apple.";
 "testflight_logging_in" = "מתחבר...";
-"testflight_2fa_title" = "אימות דו-שלבי";
-"testflight_2fa_message" = "הזן את קוד האימות שנשלח על ידי Apple.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "הזן Apple ID וסיסמה.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID מחובר";
-"testflight_testflight_pending" = "ה-Apple ID מחובר, אך הפעלת TestFlight לא נוצרה. הקש נסה שוב; אם זה נכשל, שתף אבחון.";
-"testflight_retry_session" = "נסה שוב TestFlight";
-"testflight_error_appleid" = "התחברות Apple ID נכשלה: %@";
-"testflight_error_store" = "הפעלת חנות נכשלה: %@";
 "testflight_error_session" = "הפעלת TestFlight נכשלה: %@";
-"testflight_store_missing" = "הפעלת החנות חסרה";
-"testflight_diagnostics_title" = "אבחון";
-"testflight_diagnostics" = "שתף אבחון";
-"testflight_diagnostics_hint" = "מכיל כתובות URL של בקשות, קודי סטטוס HTTP וכותרות מוסתרות. אל תשתף בפומבי בלי לבדוק.";
 "testflight_error_settings" = "הפעלת ה-Apple ID מההגדרות לא הצליחה ליצור הפעלת TestFlight: %@";
-"testflight_use_settings" = "השתמש ב-Apple ID מההגדרות";
 "testflight_local_catalog_loaded" = "נטענו %d אפליקציות TestFlight מהקטלוג המקומי.";
 "testflight_download_unavailable" = "הורדת TestFlight אינה זמינה עדיין.";
 "testflight_no_build" = "ל-%@ אין בנייה להורדה כרגע. ייתכן שפג תוקפה או שהיא אינה זמינה ל-Apple ID הזה.";
 "testflight_login_required" = "התחבר ל-TestFlight תחילה.";
-"testflight_downloading" = "מוריד";
 "testflight_history_builds" = "בניות קודמות";
 "testflight_history_loading" = "טוען בניות…";
 "testflight_no_builds" = "אין בניות קודמות.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "החתימה הושלמה, אך ההתקנה לא הסתיימה. בדוק את התעודה ופרופיל ההקצאה ונסה שוב.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "לא ניתן להתקין קובצי IPA של TestFlight ישירות דרך OTA. שתף וחתום אותם תחילה, או התקן מ-TestFlight.";
 "testflight_login_failed" = "ההתחברות ל-TestFlight נכשלה. נסה שוב.";
-"testflight_sign_to_install" = "יש לחתום על ה-IPA של TestFlight לפני ההתקנה. בחר תעודה ופרופיל.";
-"testflight_sign_required_title" = "נדרשת חתימה";
 "sign_now" = "עבור לחתימה";
 
 "tf_err_http_rejected" = "ההפעלה נדחתה (כותרת החתימה או מזהה ההפעלה אינם תואמים לציפיות של Apple)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "פועל ברקע";
 "island_app_tap_to_open" = "הקישו על ה-Dynamic Island כדי לחזור";
 
-"island_status_downloading" = "מוריד";
-"island_status_paused" = "מושהה";
-"island_status_waiting" = "ממתין";
-
-"widget_quick_launch_name" = "הפעלה מהירה";
-"widget_quick_launch_desc" = "מעבר ישיר להורדות, חתימה, פענוח וחיפוש";
-"widget_storage_desc" = "שטח פנוי ושימוש במכשיר זה";
-"widget_storage_available" = "פנוי";
-"widget_storage_used" = "בשימוש %d%%";
 "widget_entries_unit" = "פריטים";
 
 "source_browser" = "קוד מקור";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "הגבלת GitHub API הושגה — נסה שוב מאוחר יותר";
 "source_browser_not_found" = "הנתיב לא נמצא (ייתכן שנמחק)";
 
-"zip_err_zip32_overflow" = "ה-IPA חורג ממגבלת ה-4GB של ZIP32";
-
-"sign_pane_unsigned" = "ממתין";
 "sign_pane_plugins" = "תוספים";
-"sign_pane_actions" = "חתימה";
-"sign_pane_history" = "היסטוריה";
-
 "sign_customize_section" = "התאמת אפליקציה";
 "sign_customize_icon" = "סמל מותאם";
-"sign_customize_icon_hint" = "מחליף את סמל מסך הבית. PNG/JPG, כל הגדלים נוצרים אוטומטית.";
 "sign_customize_icon_photos" = "תמונות";
 "sign_customize_icon_files" = "קבצים";
 "sign_customize_icon_clear" = "הסר";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "פורמט UDID לא תקין. השתמש ב-8 + 16 תווים הקסדצימליים, למשל 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "הגדרה";
-"sign_step_history" = "היסטוריה";
-"sign_step_prepare" = "הכנה";
 "sign_step_sign" = "חתימה";
-
-"sign_preset_applied" = "הוחלה ההגדרה: %@";
-"sign_preset_button" = "הגדרות מוכנות";
-"sign_preset_current" = "תצורה נוכחית";
-"sign_preset_empty" = "אין עדיין הגדרות מוכנות";
-"sign_preset_name" = "שם ההגדרה";
-"sign_preset_save" = "שמירה כהגדרה מוכנה";
-"sign_preset_saved" = "הגדרות מוכנות שנשמרו";
-"sign_preset_saved_toast" = "ההגדרה נשמרה";
-"sign_preset_title" = "הגדרות חתימה מוכנות";
 
 "sign_cert_detail_cert_match" = "התאמת תעודה";
 "sign_cert_detail_country" = "מדינה או אזור";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "לא ניתן לקבל את כתובת ההורדה. בדוק את הרשת או ה-VPN ונסה שוב.";
 
 "theme_glass_frosted" = "זכוכית חלבית";
-"theme_glass_classic" = "זכוכית קלאסית";
-"theme_glass_glossy" = "זכוכית מבריקה";
-"theme_glass_water" = "זכוכית מים";
-"theme_glass_clear" = "זכוכית שקופה";
-"theme_glass_none" = "ללא זכוכית";
-"theme_glass_shiny" = "נוצץ";
-
 "theme_preset_macchiato" = "מקיאטו";
 "theme_preset_mocha" = "מוקה";
 "theme_preset_nord" = "נורד";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "מיזוג צבעים";
 "theme_preset_forest_environment" = "סביבת יער";
 "theme_preset_lavender_blossom" = "פרח לבנדר";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "גימורי זכוכית";
-"theme_preset" = "ערכות נושא";
-"theme_group_classic" = "לוחות צבעים קלאסיים";
-"theme_group_colorful" = "ערכות נושא צבעוניות";
-"theme_expand_more" = "הצגת %d נוספים";
-"theme_collapse_all" = "הצגה של פחות";
-"theme_preset_glass_frosted_sub" = "מט עמום · רך";
-"theme_preset_glass_glossy_sub" = "ברק מראי · שפה בהירה";
-"theme_preset_glass_water_sub" = "זכוכית מים שקופה · שפה רכה";
-"theme_preset_glass_clear_sub" = "שקוף טהור · ללא גוון";
-"theme_preset_glass_none_sub" = "משטחים אחידים · ללא זכוכית";
-"theme_preset_glass_shiny_sub" = "הדגשות בולטות · ברק מראה";
 "theme_preset_catppuccin_macchiato_sub" = "חם ורך · ניגודיות נמוכה";
 "theme_preset_catppuccin_mocha_sub" = "קפה עשיר · רגוע";
 "theme_preset_nord_sub" = "כחול-אפור קריר · נורדי";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "היתוך צבעים רך · רגוע";
 "theme_preset_forest_environment_sub" = "דמדומי יער · שלווה";
 "theme_preset_lavender_blossom_sub" = "שדה לבנדר · עדין";
-"theme_preset_onemonokai_80s_sub" = "כהה רטרו · מיקוד";
-
-"sound_settings" = "אפשרויות צליל";
-
-"sound_tab_switch" = "צליל החלפת כרטיסייה";
-
 "font" = "גופן";
-"font_settings" = "גופנים";
-"font_global_title" = "גופן גלובלי";
-"font_sample_short" = "א ב ג ד 0123";
-"font_sample_long" = "גופן, קצב ובהירות.";
-"font_sample_secondary" = "עץ החיים פורח בין מים ואור, והרוח נושאת את השיר. 0123";
-"font_hint" = "הגופן הגלובלי חל על הטקסט בכל האפליקציה. סמלים וקוד נשארים ללא שינוי. חלק מהגופנים מצורפים לאפליקציה; גופני מערכת חסרים מוחלפים בגופן מקביל מצורף.";
 "font_system" = "ברירת מחדל של המערכת";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "תחליף";
-
-"settings_tagline" = "התאימו אישית את האפליקציה";
 "section_tabbar" = "סרגל הכרטיסיות";
 "section_sound" = "צליל";
 "about" = "אודות";
-"sound_preview" = "השמעה";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "לוח צבעים";
-
 "sound_mode" = "מצב צליל";
 
 "sound_mode_crisp" = "צלול";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "משוב בהיר וחד יותר";
 "sound_mode_soft_sub" = "פגיעה רכה יותר, הד ממושך יותר";
 "sound_mode_mechanical_sub" = "קליקים קשים ומכניים";
-"sound_preview_title" = "תצוגה מקדימה של צלילים";
-"sound_preview_hint" = "הקישו כדי לשמוע כל צליל עם המצב ועוצמת השמע הנוכחיים";
 "sound_sample_tap" = "הקשה";
 "sound_sample_tick" = "טיק";
 "sound_sample_pop" = "פופ";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "צבע HDR";
 "glass_mode" = "אפקט זכוכית";
-"glass_mode_off" = "ללא זכוכית 120Hz";
-"glass_mode_full" = "זכוכית מודגשת";
 "glass_appearance_glossy" = "מבריק";
 "glass_appearance_shiny" = "נוצץ";
 "glass_appearance_clear" = "זכוכית שקופה";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "גופני מערכת";
 
-"perf_diagnostics_title" = "אבחון ביצועים";
-"perf_diagnostics_hint" = "הקפאות, חריגות מעבד וחריגות כתיבה לדיסק שדווחו על-ידי MetricKit במכשיר זה, יחד עם מחסניות הקריאה שנלכדו באותו רגע";
-"perf_diagnostics_empty" = "אין עדיין רשומות אבחון";
-"perf_diagnostics_export" = "ייצוא";
-"perf_diagnostics_clear" = "ניקוי";
-"perf_diagnostics_duration" = "משך";
-"perf_diagnostics_cpu" = "זמן מעבד";
-"perf_diagnostics_sampled" = "זמן דגימה";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "נותרו %lld ימים";
 "tf_expires_today" = "פג היום";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "הורד";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "שגיאת רשת: השרת החזיר HTTP %ld. אם הבעיה נמשכת, התנתק והתחבר שוב ל-Apple ID שלך.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "ממתין לעדכון";
 "widget_open" = "פתח";
 "widget_cancel" = "ביטול";
 
-"widget_pause" = "השהיה";
-"widget_resume" = "המשך";
-"widget_retry" = "ניסיון חוזר";
-"sign_wizard_certificate" = "החלפת תעודה";
 "sign_cert_in_advanced" = "בחר אישור בהגדרות מתקדמות";
-"color_preset" = "הגדרות צבע";
-"theme_preset_browse" = "הצג הכול";
-"theme_preset_hint" = "רקע · כרטיסים · גבולות · שקיפות";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

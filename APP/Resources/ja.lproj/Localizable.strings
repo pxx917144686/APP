@@ -3,43 +3,32 @@
 "tab_search" = "検索";
 
 "cancel" = "キャンセル";
-"confirm" = "確定";
 "ok" = "了解";
 "done" = "完了";
 "back" = "戻る";
 "save" = "保存";
 "delete" = "削除";
-"edit" = "編集";
 "add" = "追加";
 "close" = "閉じる";
-"refresh" = "更新";
 "retry" = "再試行";
 "loading" = "読み込み中...";
-"success" = "成功";
 "failed" = "失敗";
 "error" = "エラー";
-"warning" = "警告";
 "info" = "情報";
 "search" = "検索";
 "download" = "ダウンロード";
 "install" = "インストール";
-"update" = "アップデート";
-"all" = "すべて";
 "none" = "なし";
 "default" = "デフォルト";
-"copy" = "コピー";
 "share" = "共有";
-"export" = "エクスポート";
 "import" = "インポート";
 "clear" = "クリア";
 "reset" = "リセット";
 "continue" = "続行";
 "confirm_delete" = "削除の確認";
-"copied" = "コピーしました";
 "no_result" = "結果が見つかりません";
 "got_it" = "了解";
 
-"settings" = "設定";
 "appearance" = "外観";
 "theme" = "テーマ";
 "color" = "カラー";
@@ -50,16 +39,11 @@
 "color_text" = "テキストの色";
 "color_fill" = "塗りつぶしの色";
 "color_customize_hint" = "色をタップするとシステムのカラーピッカーが開きます。スポイトで画面上の任意の色を取得できます。";
-"graphics" = "グラフィック";
 "corner_style" = "角の丸み";
-"shape" = "形状";
-"apple_color_picker" = "Apple カラーピッカー";
-"settings_color_picker_hint" = "タップして %@ を開く";
 "icon" = "アイコン";
 "language" = "言語";
 "general" = "一般";
 "version" = "バージョン";
-"follow_system" = "システムに合わせる";
 "light_mode" = "ライトモード";
 "dark_mode" = "ダークモード";
 "app_icon" = "アプリアイコン";
@@ -82,8 +66,6 @@
 "floating_tabbar_bottom_offset" = "下部のオフセット";
 "floating_tabbar_height" = "高さ";
 "floating_tabbar_corner_radius" = "角丸";
-"collapse" = "折りたたむ";
-"expand" = "展開する";
 "lang_chinese_simplified" = "簡体字中国語";
 "lang_english" = "英語";
 "lang_japanese" = "日本語";
@@ -117,7 +99,6 @@
 "lang_croatian" = "クロアチア語";
 "lang_catalan" = "カタルーニャ語";
 
-"download_title" = "ダウンロード";
 "downloading" = "ダウンロード中";
 "download_paused" = "一時停止中";
 "download_pause" = "一時停止";
@@ -129,13 +110,10 @@
 "download_waiting_sample" = "速度データを収集中";
 "chart_hud_detail" = "残り %@ · 経過 %@";
 "quote_avg_tag" = "平均 %@";
-"quote_eta" = "残り %@";
-
 "kline_hud_title" = "平均 %1$@  ピーク %2$@";
 "download_connections" = "タスクあたりの最大接続数";
 "download_connections_hint" = "8～32 で調整可能（既定 16）。マルチ接続の分割ダウンロードで速度を自動均衡。1 セグメントは最低 2 MB。";
 "download_connections_effective" = "%@ · 実際には約 %d 接続を使用（1セグメント最低 2 MB）";
-"all_start" = "すべて開始";
 "no_downloads" = "ダウンロードはありません";
 
 "account" = "アカウント";
@@ -148,10 +126,8 @@
 "region" = "地域";
 "delete_account" = "アカウントを削除";
 "logout" = "ログアウト";
-"delete_account_confirm" = "アカウント削除の確認";
 "delete_account_message" = "本当にアカウント %@ を削除しますか？削除後は復元できず、再度追加する必要があります。";
 "account_detail" = "アカウント詳細";
-"no_account" = "未ログイン";
 "name" = "名前";
 "email" = "メールアドレス";
 "country" = "国/地域";
@@ -166,12 +142,8 @@
 "size" = "サイズ";
 
 "get" = "入手";
-"screenshots" = "スクリーンショット";
 "description" = "アプリの説明";
 "developer" = "開発者";
-"category" = "カテゴリ";
-"compatibility" = "互換性";
-"privacy" = "プライバシー";
 "rating" = "評価";
 
 "expired" = "期限切れ";
@@ -179,10 +151,6 @@
 
 "filter" = "フィルター";
 "sort" = "並べ替え";
-
-"notifications" = "通知";
-
-"storage" = "ストレージ";
 
 "select_all" = "すべて選択";
 "selected_count" = "%@項目を選択中";
@@ -192,31 +160,21 @@
 "cellular" = "モバイルデータ";
 "network_error" = "ネットワークエラー";
 
-"installation" = "インストール";
 "installing" = "インストール中...";
-"install_success" = "インストール成功";
-"install_failed" = "インストール失敗";
-"ipa_file" = "IPAファイル";
 "signed" = "署名済み";
 
 "status" = "ステータス";
-"status_completed" = "完了";
-"status_failed" = "失敗";
 "status_cancelled" = "キャンセル済み";
 
 "tips" = "お知らせ";
 
 "free" = "無料";
-"view" = "表示";
-
-"login" = "ログイン";
 "clear_all" = "すべてクリア";
 "x_results_found" = "%@ 件の結果";
 "finding_best_results" = "最適な結果を探しています";
 "app_downgrade" = "APPダウングレード";
 "search_error" = "検索エラー";
 "purchasing" = "購入中";
-"purchase" = "購入";
 "please_login_first" = "アプリを入手するには、先にログインしてください";
 "loading_versions" = "バージョン履歴を読み込み中...";
 "load_failed" = "読み込み失敗";
@@ -225,21 +183,15 @@
 "web_cannot_connect" = "サーバーに接続できません: %@";
 "x_versions" = "%@ 個のバージョン";
 
-"current" = "現在";
 "switch" = "切り替え";
 "use_account" = "アカウントを使用";
-"reconnecting" = "再接続中";
-"connected" = "接続済み";
 "login_apple_id" = "Apple IDでログイン";
 "login_apple_id_desc" = "Apple IDでアプリをダウンロード・管理します";
 "login_apple_id_btn" = "Apple IDでログイン";
 "sign_in_apple_id" = "iPhoneにサインイン";
 "sign_in_apple_id_desc" = "このiPhoneでApple IDを使用する";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "名前、メール";
-"account_identifier_header" = "アカウント識別子";
 "country_region" = "国/地域";
-"region_header" = "地域";
 "sign_out" = "サインアウト";
 "login_your_account" = "アカウントにログイン";
 "enter_apple_id" = "Apple IDを入力してください";
@@ -262,25 +214,11 @@
 "invalid_ipa_file" = "無効なIPAファイル";
 "install_failed_with_reason" = "インストール失敗: %@";
 "install_timeout" = "インストールタイムアウト";
-"installing_app" = "%@ をインストール中";
 "version_x" = "バージョン %@";
-"install_starting" = "インストールを開始しています...";
-"install_manual_hint" = "自動インストールに失敗した場合は、下のボタンをタップして手動でインストールしてください:";
-"manual_install" = "手動でインストール";
-"install_success_desc" = "ホーム画面を確認してください、アプリをインストール中です...";
-"install_contact_author" = "問題がある場合は開発者 pxx917144686 にお問い合わせください";
 "install_start_failed" = "インストールの開始に失敗しました";
-"install_auto_started" = "✅ インストーラを起動しました...";
-"install_manual_triggering" = "手動インストールを開始しています...";
-"install_manual_started" = "✅ 手動インストールを開始しました";
-"install_manual_failed" = "❌ 手動インストール失敗: ";
-"retry_install" = "インストールを再試行";
 "view_source_code" = "👉ソースコードを見る";
 "file_size_x" = "ファイルサイズ: %@";
-"file_saved_to" = "ファイルの保存先:";
 "preparing" = "準備中...";
-"waiting" = "待機中...";
-"unknown_path" = "不明なパス";
 "share_ipa" = "IPAファイルを共有";
 "ipa_not_found" = "IPAファイルが見つかりません。再ダウンロードしてください";
 "preparing_install" = "インストールの準備中...";
@@ -306,6 +244,7 @@
 "show_password" = "パスワードを表示";
 "two_factor_code_intro" = "信頼済みのAppleデバイスまたはSMSを確認し、下記に6桁の確認コードを入力してください。";
 "tab_purchased" = "購入履歴";
+"purchased_title" = "購入済み";
 "purchased_search_placeholder" = "購入済みアプリを検索";
 "purchased_syncing" = "購入履歴を同期中…";
 "purchased_empty" = "購入済みの項目はありません";
@@ -313,7 +252,6 @@
 "icon_set_failed_desc" = "アプリのアイコンを変更できません。後でもう一度お試しください。";
 "status_owned" = "取得済み";
 "status_not_owned" = "未取得";
-"rating_count_format" = "%@件の評価";
 "versions_unavailable" = "バージョン情報を取得できません。ネットワークを確認してください。";
 "versions_unavailable_retry" = "バージョン履歴を取得できません。再試行してください。";
 "preparing_install_link" = "インストールリンクを準備中…";
@@ -336,7 +274,6 @@
 "dl_err_unknown" = "不明なエラー";
 "dl_err_offline" = "デバイスがオフラインです。接続を確認してからもう一度お試しください。";
 "dl_err_timeout" = "ダウンロードがタイムアウトしました。接続を確認してからもう一度お試しください。";
-"dl_err_failed_retry" = "ダウンロードに失敗しました。しばらくしてからもう一度お試しください。";
 "dl_err_failed_detail" = "ダウンロードに失敗しました: %@";
 "dl_err_app_not_found" = "アプリが見つかりません: %@";
 "dl_err_license_check" = "ライセンスチェックに失敗しました: %@";
@@ -365,14 +302,6 @@
 "dl_err_file_system" = "ファイルシステムエラー: %@";
 "dl_err_integrity_check" = "整合性チェックに失敗しました: %@";
 "dl_err_metadata_plist" = "FastZipArchiveがiTunesMetadata.plistを追加できませんでした。";
-"zip_err_local_header_oob" = "ローカルファイルヘッダが範囲外です";
-"zip_err_data_oob" = "圧縮データが範囲外です";
-"zip_err_inflate_failed" = "解凍に失敗しました";
-"zip_err_unsupported_method" = "対応していない圧縮方式です";
-"zip_err_path_traversal" = "パストラバーサルを拒否しました: %@";
-"zip_err_inflate_failed_detail" = "解凍に失敗しました: %@";
-"zip_err_unsupported_method_detail" = "対応していない圧縮方式です: %@";
-"zip_err_filename_encoding" = "ファイル名のエンコードに失敗しました";
 "session_err_expired" = "Apple IDのセッションの有効期限が切れました。もう一度ログインしてください。";
 "dl_err_local_file_missing" = "ローカルファイルが見つかりません。もう一度ダウンロードしてください。";
 "session_err_no_account" = "先にApple IDを追加してください。";
@@ -545,17 +474,6 @@
 "detail_scanning" = "バイナリを解析中 %d/%d";
 "dc_err_cancelled" = "復号をキャンセルしました";
 "dc_err_crash_guard" = "操作を中止しました: 保護されたネイティブ呼び出しで致命的なシグナル %@ を検出しました";
-"section_diagnostics" = "診断";
-"diagnostics_crash_log" = "クラッシュログ";
-"diagnostics_no_crash" = "クラッシュの記録はありません";
-"diagnostics_clear" = "クリア";
-"diagnostics_clear_confirm" = "クラッシュログをクリアしますか？";
-"diagnostics_cleared" = "クラッシュログをクリアしました";
-"diagnostics_selftest" = "クラッシュ保護のセルフテスト";
-"diagnostics_test_guarded_segv" = "保護付き NULL ポインタ参照（アプリは継続）";
-"diagnostics_test_guarded_abort" = "保護付き abort()（アプリは継続）";
-"diagnostics_test_unguarded" = "保護なし NULL ポインタ参照（アプリは終了）";
-"diagnostics_test_unguarded_confirm" = "致命的なシグナルの記録を検証するため、アプリは直ちに終了します。アプリを再起動して、この画面に戻ってください。";
 "dc_cancel" = "キャンセル";
 "dc_share_decrypted" = "復号済みパッケージを共有";
 "purchased" = "購入済み";
@@ -567,23 +485,15 @@
 "delete_decrypted_hint" = "元のIPAと復号済みファイルをまとめて削除します。";
 "decrypted_files_title" = "復号済み";
 "decrypted_files_empty" = "まだ復号したファイルはありません";
-"decrypted_files_total" = "%d 個のファイル · %@";
 "decrypted_files_partial" = "一部";
 "tab_order_title" = "タブバーの順序";
-"tab_order_hint" = "ハンドルをドラッグして並べ替えます。";
 "tab_order_hint_buttons" = "矢印ボタンで並び順を変更できます。";
 "tab_order_reset" = "デフォルトに戻す";
 "tab_order_search_hint" = "フローティングスタイルでは右側に固定";
 "delisted_apps_short" = "配信終了";
 "legacy_apps_delisted" = "配信終了アプリ";
 "install_failed_title" = "インストール失敗";
-"install_dns_failed_title" = "DNS傍受を検出しました";
-"install_dns_failed" = "localhost.flarestore.vipが127.0.0.1に解決されていません（現在 %@）。VPN、プロキシ、DNSフィルタリングをオフにしてから再試行してください。";
 "install_bg_expired" = "アプリが長時間バックグラウンドにあったため、インストールが中断されました。";
-"install_tls_failed_title" = "インストールサービスを利用できません";
-"install_tls_failed" = "ローカルのHTTPSサービスに接続できませんでした: %@。システムの時刻とネットワークプロキシを確認してから、再試行してください。";
-"install_manifest_failed" = "インストールサービスを利用できません";
-"install_manifest_failed_detail" = "インストールマニフェストを読み込めませんでした: %@";
 "install_handed_off" = "iOSに引き渡しました。ホーム画面を確認してください。";
 "install_open_rejected" = "iOSがインストールリンクを開くのを拒否しました。";
 "install_open_failed" = "iOSがインストールリンクを開けませんでした。";
@@ -594,7 +504,6 @@
 "dc_stat_decrypted" = "復号済み";
 "dc_stat_plain" = "平文";
 "dc_stat_total" = "合計";
-"dc_stat_elapsed" = "経過時間";
 "dc_console_log" = "リアルタイムログ";
 "dc_console_waiting" = "エンジンの出力を待っています...";
 "dc_expand_log" = "ログを展開";
@@ -607,24 +516,17 @@
 "dc_phase_done" = "完了";
 "dc_scanning" = "スキャン中";
 "tab_sign" = "署名";
-"sign_title" = "署名スタジオ";
-"sign_subtitle" = "証明書とプロファイルをインポートし、IPA を選んで署名・インストールします。";
 "sign_cert_section" = "証明書";
 "sign_profile_section" = "プロファイル";
 "sign_ipa_section" = "署名する IPA";
-"sign_options_section" = "署名オプション";
-
 "sign_config_section" = "署名の設定";
 "sign_config_group_signing" = "署名";
 "sign_config_group_entitlements" = "権限";
 "sign_config_group_advanced" = "詳細オプション";
-"sign_ent_tuning" = "権限の調整";
-"sign_config_advanced_hint" = "これらの操作はパッケージからファイルを削除します。必要な場合以外はオフにしてください。";
 "sign_select" = "選択";
 "sign_import_cert" = ".p12 をインポート";
 "sign_import_profile" = "プロファイルをインポート";
 "sign_no_ipa" = "IPA が選択されていません";
-"sign_no_ipa_hint" = "ダウンロード済みの項目を選ぶか、「ファイル」から IPA をインポートしてください。";
 "sign_choose_ipa" = "IPA を選択";
 "sign_from_downloads" = "ダウンロードから";
 "sign_from_files" = "ファイルから";
@@ -636,7 +538,6 @@
 "sign_version" = "バージョン";
 "sign_ipa_size" = "サイズ";
 "sign_remove_provision" = "埋め込みプロファイルを削除";
-"sign_remove_provision_hint" = "アプリがプロビジョニングプロファイルを必要としない場合を除き、オフのままにしてください。";
 "sign_remove_provision_warning" = "埋め込みプロファイルは削除されます。インストールに失敗する可能性があります。";
 "sign_start" = "署名を開始";
 "sign_running" = "署名中...";
@@ -647,11 +548,9 @@
 "sign_cert_expired" = "証明書の有効期限が切れています。";
 "sign_cert_password_missing" = "証明書のパスワードが利用できないため、.p12 を再インポートしてください。";
 "sign_profile_expired" = "プロビジョニングプロファイルの有効期限が切れています。";
-"sign_team_mismatch" = "証明書とプロファイルが別のチームに属しています。";
 "sign_profile_devices" = "デバイス";
 "sign_profile_enterprise" = "エンタープライズ";
 "sign_delete" = "削除";
-"sign_elapsed" = "経過時間";
 "sign_cancel" = "署名をキャンセル";
 "sign_share" = "共有";
 "sign_install" = "インストール";
@@ -680,7 +579,6 @@
 "sign_p12_password_placeholder" = "証明書のパスワード";
 "sign_p12_display_name" = "表示名（任意）";
 "sign_p12_display_name_placeholder" = "例: 開発";
-"sign_ipa_empty" = "ダウンロード済みの IPA が見つかりません。";
 "sign_err_bad_password" = ".p12 のパスワードが正しくありません。";
 "sign_err_invalid_cert" = "証明書が無効または読み取れません。";
 "sign_err_invalid_profile" = "プロビジョニングプロファイルが無効または読み取れません。";
@@ -693,7 +591,6 @@
 "sign_err_pack" = "IPA をパックできませんでした: %@";
 "sign_err_output" = "署名済み IPA が生成されませんでした。";
 "sign_err_unknown" = "不明な署名エラーです。";
-"sign_install_self_warning" = "署名済みパッケージの Bundle ID が本アプリと同じです。インストールすると署名ツールが上書きされます。IPA を共有し、一致する Bundle ID/プロファイルでインストールするか、別のデバイスにインストールしてください。";
 "sign_install_self_confirm" = "この署名済みパッケージは現在の App と同じ Bundle ID です。インストールすると現在の App が上書きされて終了するため、完了後にホーム画面から再度開いてください。インストール中は画面をロックしないでください。";
 "sign_install_continue" = "それでもインストール";
 "sign_install_self_trollstore" = "TrollStore に上書きインストールを委任しました";
@@ -710,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "SHA-256 フィンガープリント";
 "sign_cert_detail_entitlements" = "プロビジョニングプロファイルのエンタイトルメント";
 "sign_cert_detail_no_profile" = "エンタイトルメントを表示または選択するには、プロビジョニングプロファイルを選択してください。";
-"sign_cert_detail_entitlements_hint" = "保持するエンタイトルメントを選択してください。プロファイルに存在するエンタイトルメントのみ選択できます。";
 "sign_entitlements_title" = "プロビジョニングプロファイルのエンタイトルメント";
 "sign_entitlements_count" = "%d / %d 件選択中";
 "sign_entitlements_select_all" = "すべて選択";
@@ -723,9 +619,7 @@
 "sign_injection_dylib" = "Dylib ファイル";
 "sign_injection_framework" = "Framework フォルダ";
 "sign_injection_empty" = "注入された dylib または framework はありません";
-"sign_injection_empty_hint" = "注入した項目は Frameworks にコピーされ、署名前にロードコマンドとして追加されます。";
 "sign_injection_weak" = "弱注入";
-"sign_injection_weak_hint" = "弱注入では dylib がなくてもアプリを起動できます。強注入では dylib がないと起動に失敗します。";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = ".framework フォルダを選択してください。";
@@ -758,22 +652,11 @@
 "sign_target_summary_extensions" = "%d 個の拡張機能";
 "sign_target_none" = "ターゲットなし";
 "sign_identity_empty" = "署名アイデンティティがありません";
-"sign_identity_empty_hint" = ".p12 証明書と .mobileprovision プロファイルをインポートすると、自動的にペアリングされます。";
 "sign_select_certificate" = "証明書を変更";
 "sign_select_profile" = "プロファイルを変更";
 "sign_delete_cert" = "証明書を削除";
 "sign_delete_profile" = "プロファイルを削除";
 "sign_delete_failed" = "削除できませんでした";
-"sign_preflight_title" = "まだ署名できません";
-"sign_preflight_cert" = "証明書";
-"sign_preflight_password" = "証明書のパスワード";
-"sign_preflight_profile" = "プロビジョニングプロファイル";
-"sign_preflight_ipa" = "IPA 選択済み";
-"sign_preflight_bundle" = "Bundle ID とチームが一致";
-"sign_preflight_import_cert" = "証明書をインポート";
-"sign_preflight_reimport_cert" = "証明書を再インポート";
-"sign_preflight_import_profile" = "プロファイルをインポート";
-"sign_preflight_select_ipa" = "IPA を選択";
 "sign_ocsp_check" = "失効状態を確認";
 "sign_ocsp_missing" = "情報が不足しています";
 "sign_ocsp_missing_message" = "OCSP 状態を確認するには、証明書、プロファイル、パスワードが必要です。";
@@ -820,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "エンタイトルメント";
 "sign_cert_detail_profile_type_enterprise" = "エンタープライズ / In-House";
 "sign_cert_detail_profile_type_wildcard" = "ワイルドカード App ID";
-"sign_cert_detail_profile_type_exact" = "完全一致 App ID";
 "sign_cert_detail_profile_devices_enterprise" = "デバイス数制限なし（企業向け）";
 "sign_cert_detail_profile_devices_value" = "%d 台のデバイス";
 "sign_cert_detail_caption_appid" = "このプロファイルが署名できる Bundle ID。完全一致の App ID はそのバンドルのみを署名でき、拡張機能にはそれぞれ一致するプロファイルが必要です。";
@@ -836,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "各拡張機能は、一致する Bundle ID のプロファイルで署名できます。一致しないターゲットはメインプロファイルにフォールバックします。";
 "sign_target_appgroup_note" = "Appグループはプロビジョニングプロファイルによって許可されます。同じグループがメインアプリと各拡張機能のプロファイルに存在する必要があります。dylib や framework を注入しても Appグループ権限は追加されません。";
-"sign_target_app_groups" = "Appグループ";
 "sign_target_coverage_matched" = "プロファイル一致";
 "sign_target_coverage_wildcard" = "ワイルドカードプロファイル";
 "sign_target_coverage_missing" = "一致するプロファイルなし";
@@ -845,7 +726,6 @@
 "sign_ipa_encrypted" = "この IPA のメイン実行ファイルはまだ暗号化されています（FairPlay）。再署名しても起動できません。復号済みの IPA を使用してください。";
 "sign_ipa_encrypted_tag" = "暗号化済み";
 "sign_auto_install" = "署名後に自動インストール";
-"sign_auto_install_hint" = "デフォルトはオフ。オンにすると、Bundle ID が異なる署名済みパッケージはインストールフローを自動的に開きます。同じ Bundle ID のパッケージが自動インストールされることはありません。";
 "sig_ent_cat_core" = "基本署名";
 "sig_ent_cat_app_group" = "Appグループ";
 "sig_ent_cat_keychain" = "キーチェーン";
@@ -904,29 +784,15 @@
 "sign_entitlements_detail_hint" = "各項目には表示名、生のキー、説明、現在の値が表示されます。このプロファイルに存在するエンタイトルメントのみ選択できます。";
 "sign_entitlements_app_group_hint" = "Appグループとキーチェーングループは共有権限です。メインアプリとすべての拡張機能は、それぞれのプロビジョニングプロファイルに同じグループが含まれている必要があります。dylib を注入してもこれらの権限は追加されません。";
 "sign_entitlements_search" = "エンタイトルメントを検索";
-"sign_preflight_card_title" = "IPA 事前チェック";
 "sign_preflight_extensions" = "拡張機能";
-"sign_preflight_encrypted" = "暗号化";
-"sign_preflight_yes" = "暗号化済み";
-"sign_preflight_no" = "復号済み";
-"sign_preflight_profile_coverage" = "プロファイル";
-"sign_preflight_missing" = "未選択";
-"sign_preflight_wildcard" = "ワイルドカード";
-"sign_preflight_matched" = "一致";
-"sign_preflight_partial" = "一部";
-"sign_preflight_extensions_missing" = "%d 個の拡張機能が現在のプロファイルでカバーされていません。ワイルドカードプロファイルを使用するか、すべての拡張機能を削除してください。";
 "sign_install_self_title" = "この App を上書きインストール";
 "sign_self_bundle_warning" = "署名後の Bundle ID が本アプリと同じです。署名ツールを保護するためインストールはブロックされています。IPA を共有してください。";
-"sign_result_title" = "署名完了";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "このパッケージは本アプリと同じ Bundle ID を使用しているため、ここにはインストールできません。共有するか、対象アプリに一致するプロファイルを使用してください。";
 "sign_err_invalid_ipa" = "署名済み IPA を読み取れません。";
 "sign_entitlements_source_title" = "権限の取得元";
 "sign_entitlements_source_note" = ".p12 証明書は署名 ID のみを持ちます。Appグループ、iCloud コンテナ、プッシュ権限は証明書の一部ではありません。以下の項目はすべてプロビジョニングプロファイルに由来します。「プロファイルのみ」は、対象アプリが宣言しておらず、証明書の機能でもないことを意味します。";
 "sign_entitlements_app_required" = "アプリが必要";
 "sign_entitlements_profile_only" = "プロファイルのみ";
 "sign_entitlements_unknown_required" = "対象アプリの元の embedded.mobileprovision を読み取れないため、「アプリが必要」と「プロファイルのみ」を区別できません。";
-"sign_cert_detail_entitlements_source" = "これらの権限は .p12 証明書ではなくプロビジョニングプロファイルに由来します。証明書は署名だけを行います。";
 "sign_ent_mode" = "エンタイトルメントモード";
 "sign_ent_mode_profile" = "プロファイルデフォルト";
 "sign_ent_mode_app" = "アプリ宣言";
@@ -936,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "以下で選択したエンタイトルメントのみを署名します。項目ごとにオン/オフを切り替えられます。";
 "sign_ent_mode_custom_note" = "カスタムモードではありません。カスタムに切り替えるまで、オン/オフの設定は無視されます。";
 "sign_ent_isolate_keychain" = "キーチェーンを分離";
-"sign_ent_isolate_keychain_hint" = "署名後のアプリに専用のキーチェーングループを与え、ログイン情報やトークンを共有しないようにします。プロファイルがキーチェーンアクセスを許可している必要があります。";
 "sign_ent_drop_unsignable" = "署名不可のエンタイトルメントを除外";
-"sign_ent_drop_unsignable_hint" = "com.apple.token や beta-reports-active など、通常の証明書では保持できないエンタイトルメントを削除します。";
 "sign_ent_app_required_unknown" = "対象アプリの元のエンタイトルメントを読み取れないため、「アプリ宣言」モードはプロファイルのデフォルトにフォールバックします。";
 "sign_ent_custom_empty" = "カスタムモードでエンタイトルメントが 1 つも選択されていません。署名後のアプリは空のエンタイトルメントセットになります。";
 "sign_ent_no_keychain" = "このプロファイルには keychain-access-groups がないため、キーチェーン分離は効果がありません。";
-"sign_audit_title" = "プロビジョニング監査";
-"sign_audit_targets" = "%d 個のターゲット";
-"sign_audit_gaps" = "%d 件の不備";
-"sign_audit_all_good" = "すべてカバー済み";
-"sign_audit_unknown" = "元のエンタイトルメントは不明";
-"sign_audit_profile_not_covering" = "プロファイルの App ID がこのターゲットをカバーしていません";
-"sign_audit_no_gap" = "不備なし";
-"sign_audit_missing_count" = "%d 件が未許可";
-"sign_audit_missing_app_groups" = "Appグループ:";
-"sign_audit_missing_keychain" = "キーチェーン:";
-"sign_audit_missing_entitlements" = "エンタイトルメント:";
-"sign_audit_note" = "元のアプリで宣言されていても現在のプロファイルが許可していない権限のみを表示します。プロファイルに追加で含まれる権限は表示されません。";
-"sign_audit_engine_note" = "一致するプロファイルを取り込むと、その拡張機能はそのプロファイルとエンタイトルメントで独立して署名されます。一致しないターゲットは引き続きメインプロファイルを使用するため、インストールに失敗することがあります。";
-"sign_audit_warning" = "プロビジョニング監査で %d 件の不備が見つかりました。インストールまたは実行時の動作が失敗する可能性があります。";
 "sign_history_title" = "署名記録";
 "sign_history_empty" = "署名済みアプリはまだありません";
-"sign_history_empty_hint" = "署名が成功すると、署名済み IPA がここに自動的に保存されます。";
-"sign_history_open" = "ライブラリを開く";
-"sign_history_view_all" = "すべて表示";
 "sign_history_records" = "%d 件の記録";
 "sign_history_size" = "合計 %d";
 "sign_history_file_missing" = "ファイルは削除済み";
 "sign_history_install_self" = "このパッケージは本アプリと同じ Bundle ID のため、ここにはインストールできません。共有してください。";
 "sign_history_delete_failed" = "署名済みパッケージを削除できませんでした。";
-"sign_history_select" = "選択";
 "sign_history_delete_selected" = "選択した %d 件を削除";
 "sign_history_delete_selected_message" = "選択した署名済みパッケージと保持元の IPA が削除されます。この操作は取り消せません。";
 "sign_target_watch" = "Watch アプリ";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Watch アプリを削除";
-"sign_remove_watch_hint" = "署名する前に Watch アプリを削除します。Watch アプリは通常、独自のプロファイルが必要で、メインアプリのプロファイルでは署名できません。";
-"sign_audit_team_mismatch" = "プロファイルのチームが不一致";
-"sign_audit_profile_expired" = "プロファイルの有効期限切れ";
 "sign_device_title" = "デバイス UDID";
 "sign_device_udid" = "デバイス UDID";
 "sign_device_udid_placeholder" = "デバイスの UDID を貼り付け";
@@ -993,12 +836,8 @@
 "sign_device_not_in_profile" = "UDID はプロファイルのデバイスリストに含まれていません";
 "sign_device_count" = "%d 台のデバイス";
 "sign_device_unknown" = "プロファイルのデバイス登録を確認するには、デバイスの UDID を入力してください。";
-"sign_audit_device_mismatch" = "UDID が未登録";
-"sign_audit_device_unknown" = "デバイス UDID が未設定のため、デバイス登録を確認していません。";
 "sign_ent_remove_icloud" = "iCloud エンタイトルメントを削除";
-"sign_ent_remove_icloud_hint" = "iCloud コンテナ、サービス、ubiquity のエンタイトルメントを削除します。プロファイルが iCloud を許可しておらず、アプリが起動時にクラッシュする場合に使用します。";
 "sign_ent_keep_get_task_allow" = "get-task-allow を保持";
-"sign_ent_keep_get_task_allow_hint" = "プロファイルが許可している場合は get-task-allow を保持します。デバッグ、JIT、データバックアップに必要です。配布用プロファイルでは保持できません。";
 "sign_ent_import" = "PLIST/JSON をインポート";
 "sign_ent_export" = "エンタイトルメントをエクスポート";
 "sign_ent_import_missing" = "インポートしたキーのうち %d 個はこのプロファイルで許可されておらず、署名に含められません。";
@@ -1007,30 +846,12 @@
 "sign_ent_export_failed" = "エクスポート失敗";
 "sign_ent_export_empty" = "エクスポートするエンタイトルメントが選択されていません。";
 "sign_use_target_profiles" = "拡張機能のプロファイルを自動マッチング";
-"sign_use_target_profiles_hint" = "各拡張機能に一致する Bundle ID プロファイルを自動で割り当てます。オフの間も「拡張機能の証明書とプロファイル」での手動選択は有効です。現在 %d 個のターゲットがマッチしています。";
-"sign_audit_per_target" = "ターゲット別";
-"sign_audit_using_independent" = "独立プロファイル: %@";
-"sign_audit_using_main" = "メインプロファイル: %@";
 "sign_ent_increased_memory" = "メモリ上限を引き上げ（GetMoreRam）";
-"sign_ent_increased_memory_hint" = "com.apple.developer.kernel.increased-memory-limit を注入します。プロファイルが許可していない場合、iOS が無視するかインストールを拒否することがあります。";
 "sign_ent_increased_memory_unauthorized" = "このプロファイルは increased-memory-limit エンタイトルメントを許可していないため、注入した値が無視されることがあります。";
 "sign_history_refresh" = "元の IPA で再署名";
 "sign_history_source_ready" = "元の IPA を保持済み";
 "sign_history_refresh_source_missing" = "この記録には元の IPA が保持されていないため、自動的に再署名できません。IPA を再インポートしてください。";
 "sign_history_refresh_identity_missing" = "この記録に使用された証明書またはプロビジョニングプロファイルは、現在利用できません。";
-"sign_install_phase_title" = "インストール";
-"sign_install_step_prepare" = "準備";
-"sign_install_step_connect" = "接続";
-"sign_install_step_transfer" = "転送";
-"sign_install_step_install" = "インストール";
-"sign_install_step_deliver" = "引き渡し完了";
-"sign_install_msg_preparing" = "署名済みパッケージを準備中…";
-"sign_install_msg_connecting" = "ローカルインストールサービスを開始中…";
-"sign_install_msg_transferring" = "IPA を iOS に送信中… %d%%";
-"sign_install_msg_awaiting" = "iOS によるインストールを待っています。システムの確認が表示された場合は許可してください。";
-"sign_install_msg_delivered" = "IPA を iOS に引き渡しました。システムがインストールを完了します。";
-"sign_ipa_source_decrypted" = "復号済み %d";
-"sign_ipa_source_downloads" = "ダウンロード %d";
 "sign_ipa_decrypted_empty" = "復号済み IPA はありません";
 "sign_ipa_decrypted_hint" = "まずアプリを復号するか、「ダウンロード」に切り替えるか、「ファイル」からインポートしてください。";
 "sign_ipa_partial" = "一部";
@@ -1045,21 +866,17 @@
 "sign_history_auth_failed" = "認証に失敗しました";
 "sign_history_auth_failed_hint" = "非表示の保管庫をロック解除できませんでした。";
 "sign_history_hidden_auth_reason" = "非表示の署名記録をロック解除";
-"dl_transfer_left" = "残り %@";
 "sign_profile_fallback_warning" = "このプロファイルが許可しているのは App ID %@ のみです。元の Bundle ID で署名すると application-identifier が App と一致せず、iOS がインストールを拒否します。署名は続行できますが、その App ID に切り替えるか、ワイルドカード (*) プロファイルをインポートすることを推奨します。";
-"sign_use_profile_id" = "プロファイルの App ID を使用：%@（この端末上の同じ ID のアプリを置き換え、一致するプロファイルのない拡張を削除します）";
 "sign_team_mismatch_warning" = "証明書とプロファイルが別のチームに属しています。署名は試行されますが、インストールはおそらく失敗します。同じチームの証明書とプロファイルを選択してください。";
 "sign_import_wrong_type" = ".ipa または .zip ファイルを選択してください。";
 "sign_target_control_center" = "コントロールセンター";
 "sign_remove_uncovered_extensions" = "未カバーの拡張機能を削除";
-"sign_remove_uncovered_extensions_hint" = "プロファイルでカバーされていない拡張機能は削除されます。残したい場合はオフにしてください。インストールに失敗する場合は拡張機能のプロファイルを確認してください。";
 "sign_self_injection_warning" = "署名ツール自体を署名しています。内蔵の 内购破解.dylib は注入されません。注入するとファイルピッカーなどのシステム連携が壊れる可能性があります。";
 
 "download_processing" = "処理中…";
 "tab_decrypt" = "復号";
 "decrypt_import" = "IPA を読み込む";
 "decrypt_import_hint" = "IPA ファイルを選択してください。復号は自動的に始まり、完了後に結果を共有できます。";
-"decrypt_import_failed" = "読み込みに失敗しました";
 "decrypt_empty" = "まだ IPA が読み込まれていません";
 "decrypt_err_not_ipa" = "有効な IPA ファイルではありません（Payload/*.app/Info.plist がありません）";
 "decrypt_state_ready" = "準備完了";
@@ -1071,7 +888,6 @@
 "decrypt_action_cancel" = "キャンセル";
 "decrypt_action_retry" = "再試行";
 "decrypt_action_share" = "共有";
-"decrypt_busy" = "別のタスクを復号中です。しばらくお待ちください";
 "decrypt_state_importing" = "読み込み中";
 "decrypt_importing" = "読み込み中…";
 "decrypt_empty_hint" = "1 つ以上の IPA を選択してください。順番に並び、自動で復号されます。";
@@ -1086,22 +902,14 @@
 "decrypt_dup_skipped" = "同じバージョンは読み込み済みのためスキップしました";
 "decrypt_import_result" = "読み込み結果";
 "sound_effects" = "効果音";
-"cp_download_title" = "%@ をダウンロード中";
-"cp_decrypt_title" = "%@ を復号中";
-"cp_sign_title" = "%@ に署名中";
-"sign_import_wrong_cert" = ".p12 証明書ファイルを選択してください";
-"sign_import_wrong_profile" = ".mobileprovision プロファイルを選択してください";
 "check_updates" = "アップデートを確認";
 "update_latest" = "最新です";
-"update_failed" = "確認に失敗しました。タップして再試行";
-
 "update_rate_limited" = "GitHub API へのアクセスが制限されています (HTTP %d)。しばらくしてからもう一度お試しください。";
 "update_title" = "アップデートがあります";
 "update_current_version" = "現在のバージョン %@";
 "update_changelog" = "更新内容";
 "update_no_notes" = "このバージョンのリリースノートはありません";
 "update_download" = "アップデートをダウンロード";
-"update_downloading" = "ダウンロード中 %d%%";
 "update_cancel" = "ダウンロードをキャンセル";
 "update_share" = "パッケージを共有";
 "update_view_github" = "GitHub ですべてのリリースを見る";
@@ -1122,7 +930,6 @@
 "inc_err_pack_unsupported" = "このパッケージ構造は差分パッケージ化に対応していません";
 "inc_err_pack_empty" = "パッケージが空です";
 "inc_err_pack_io" = "パッケージを書き込めませんでした";
-"dc_reason_eperm" = "このビルドには復号権限がありません。dynamic-codesigning を含む開発者証明書で再署名してください";
 "dc_reason_pages" = "カーネルがすべてのページを拒否しました（mremap は 0 を返したが全ページ失敗）。通常は同じ署名権限の問題です";
 "dc_reason_unchanged" = "復号後も内容が変わっていません。このバイナリはすでに復号済みか、構造が異常です";
 "dc_reason_parse" = "Mach-O 構造を解析できません。暗号化または非標準のバイナリです";
@@ -1147,11 +954,6 @@
 "dc_rename_empty" = "名前は空にできません";
 "dc_rename_exists" = "同名のファイルが既に存在します";
 "dc_go_decrypt" = "復号ツールへ";
-"dc_remind_install" = "インストールをリマインド";
-"dc_remind_set" = "リマインダーを設定";
-"dc_remind_permission" = "通知が無効です。設定で許可してください";
-"dc_remind_body" = "%@ をインストールする時間です";
-"dc_remind_set_done" = "インストールリマインダーを設定しました";
 "sign_extension_ids" = "拡張機能の Bundle ID";
 "sign_extension_credentials" = "拡張機能の証明書とプロファイル";
 "sign_extension_credentials_hint" = "NE/WE などの拡張機能には個別の証明書とプロファイルを指定できます。設定した拡張機能はその証明書で署名され、メインの署名処理では変更されません。";
@@ -1166,62 +968,25 @@
 "sign_extension_password_missing" = "この証明書のパスワードが保存されていません。";
 "sign_extension_reset" = "リセット";
 "sign_extension_cert_mismatch" = "このプロファイルは選択した証明書と一致しません。";
-"sign_extension_follow_hint" = "拡張機能の ID はメインの Bundle ID に従います。独自の App ID やプロファイルを持つ拡張機能は「拡張機能の証明書とプロファイル」で設定できます。";
-"sign_certificate_id" = "証明書 ID";
-"sign_certificate_id_hint" = "証明書/プロファイルの App ID を入力するか、選択中のプロファイルから入力します。";
 "sign_fill_from_profile" = "プロファイルから入力";
 "sign_certificate_id_wildcard" = "このプロファイルはワイルドカードです。具体的な App ID を手動で入力してください。";
-"testflight_title" = "TestFlight ダウンロード";
-"testflight_warning_title" = "非公開の TestFlight プロトコル";
-"testflight_warning" = "TestFlight の非公開クライアントプロトコルを使用します。テスト権限のあるベータのみをダウンロードしてください。IPA は FairPlay で暗号化されたままです。";
-"testflight_session_title" = "TestFlight セッション";
 "testflight_session_imported" = "セッションを読み込み済み";
-"testflight_session_missing" = "セッション未読み込み";
-"testflight_import" = "セッションを読み込む";
-"testflight_clear" = "消去";
-"testflight_loading" = "カタログを読み込み中...";
-"testflight_catalog" = "ベータアプリ";
 "testflight_catalog_count" = "%d 個のアプリ";
 "testflight_no_apps" = "このカタログにダウンロード可能なアプリはありません。";
-"testflight_manual" = "Bundle ID を手動入力";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "ダウンロード";
-"testflight_downloaded" = "ダウンロード済み";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "セッションの取得方法";
-"testflight_instructions" = "下で Apple ID にサインインするか、Mac で apple-auth / IPA-Decrypt により生成したセッション JSON を読み込んでください。パスワードはこのサインインのみに使用され、保存されません。";
-"testflight_step_1" = "Apple ID でサインインし、二要素認証を完了します。";
-"testflight_step_2" = "Apple がサインインを拒否する場合は、Mac で生成した tf-session.json を代替として読み込んでください。";
-"testflight_step_3" = "カタログを更新し、ベータアプリを選んでダウンロードします。";
-"testflight_encrypted" = "ダウンロードした IPA は FairPlay で暗号化されています。復号には対応する FairPlay 認証情報が必要です。";
 "testflight_error" = "TestFlight エラー";
 "testflight_login" = "サインイン";
 "testflight_email" = "Apple ID";
 "testflight_password" = "パスワード";
-"testflight_login_hint" = "パスワードはこのサインインのみに使用され、保存されません。二要素認証は Apple から要求されます。";
 "testflight_logging_in" = "サインイン中...";
-"testflight_2fa_title" = "二要素認証";
-"testflight_2fa_message" = "Apple から送信された確認コードを入力してください。";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Apple ID とパスワードを入力してください。";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID にサインイン済み";
-"testflight_testflight_pending" = "Apple ID にはサインイン済みですが、TestFlight セッションが作成されていません。再試行をタップし、失敗する場合は診断情報を共有してください。";
-"testflight_retry_session" = "TestFlight を再試行";
-"testflight_error_appleid" = "Apple ID のサインインに失敗しました: %@";
-"testflight_error_store" = "ストアセッションに失敗しました: %@";
 "testflight_error_session" = "TestFlight セッションに失敗しました: %@";
-"testflight_store_missing" = "ストアセッションがありません";
-"testflight_diagnostics_title" = "診断";
-"testflight_diagnostics" = "診断情報を共有";
-"testflight_diagnostics_hint" = "リクエスト URL、HTTP ステータスコード、秘匿化されたヘッダーが含まれます。確認せずに公開しないでください。";
 "testflight_error_settings" = "設定の Apple ID セッションから TestFlight セッションを作成できませんでした: %@";
-"testflight_use_settings" = "設定の Apple ID を使用";
 "testflight_local_catalog_loaded" = "ローカルカタログから %d 個の TestFlight アプリを読み込みました。";
 "testflight_download_unavailable" = "TestFlight ダウンロードはまだ利用できません。";
 "testflight_no_build" = "%@ には現在ダウンロード可能なビルドがありません。期限切れか、この Apple ID では利用できない可能性があります。";
 "testflight_login_required" = "先に TestFlight にサインインしてください。";
-"testflight_downloading" = "ダウンロード中";
 "testflight_history_builds" = "過去のビルド";
 "testflight_history_loading" = "ビルドを読み込み中…";
 "testflight_no_builds" = "過去のビルドはありません。";
@@ -1230,10 +995,7 @@
 "sign_install_failed_message" = "署名は完了しましたが、インストールが完了しませんでした。証明書とプロビジョニングプロファイルを確認して再試行してください。";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "TestFlight の IPA は直接 OTA インストールできません。共有して署名してからインストールするか、TestFlight からインストールしてください。";
 "testflight_login_failed" = "TestFlight のサインインに失敗しました。もう一度お試しください。";
-"testflight_sign_to_install" = "TestFlight の IPA はインストール前に署名が必要です。証明書とプロファイルを選択してください。";
-"testflight_sign_required_title" = "署名が必要";
 "sign_now" = "署名へ";
 
 "tf_err_http_rejected" = "セッションが拒否されました（署名ヘッダーまたはセッション ID が Apple の期待と一致しません）";
@@ -1261,15 +1023,6 @@
 "island_app_phase" = "バックグラウンドで実行中";
 "island_app_tap_to_open" = "アイランドをタップして App に戻る";
 
-"island_status_downloading" = "ダウンロード中";
-"island_status_paused" = "一時停止中";
-"island_status_waiting" = "待機中";
-
-"widget_quick_launch_name" = "クイック起動";
-"widget_quick_launch_desc" = "ダウンロード、署名、復号、検索にすぐアクセス";
-"widget_storage_desc" = "このデバイスの空き容量と使用状況";
-"widget_storage_available" = "空き";
-"widget_storage_used" = "使用 %d%%";
 "widget_entries_unit" = "項目";
 
 "source_browser" = "ソースコード";
@@ -1287,16 +1040,9 @@
 "source_browser_rate_limited" = "GitHub API の制限に達しました。後でもう一度お試しください";
 "source_browser_not_found" = "パスが見つかりません（削除された可能性があります）";
 
-"zip_err_zip32_overflow" = "IPA が 4GB の ZIP32 上限を超えています";
-
-"sign_pane_unsigned" = "署名待ち";
 "sign_pane_plugins" = "プラグイン";
-"sign_pane_actions" = "署名操作";
-"sign_pane_history" = "署名履歴";
-
 "sign_customize_section" = "アプリのカスタマイズ";
 "sign_customize_icon" = "カスタムアイコン";
-"sign_customize_icon_hint" = "ホーム画面のアイコンを置き換えます。PNG/JPG 対応、各サイズを自動生成します。";
 "sign_customize_icon_photos" = "写真";
 "sign_customize_icon_files" = "ファイル";
 "sign_customize_icon_clear" = "削除";
@@ -1322,20 +1068,7 @@
 
 "sign_device_invalid" = "UDID の形式が正しくありません。8 桁 + 16 桁の16進数（例: 00008110-001A2B3C4D5E6F70）を使用してください。";
 
-"sign_step_configure" = "設定";
-"sign_step_history" = "履歴";
-"sign_step_prepare" = "準備";
 "sign_step_sign" = "署名";
-
-"sign_preset_applied" = "プリセットを適用しました：%@";
-"sign_preset_button" = "プリセット";
-"sign_preset_current" = "現在の設定";
-"sign_preset_empty" = "プリセットはまだありません";
-"sign_preset_name" = "プリセット名";
-"sign_preset_save" = "プリセットとして保存";
-"sign_preset_saved" = "保存済みプリセット";
-"sign_preset_saved_toast" = "プリセットを保存しました";
-"sign_preset_title" = "署名プリセット";
 
 "sign_cert_detail_cert_match" = "証明書の一致";
 "sign_cert_detail_country" = "国/地域";
@@ -1386,13 +1119,6 @@
 "update_asset_unavailable" = "ダウンロード URL を取得できません。ネットワークまたは VPN を確認して再試行してください。";
 
 "theme_glass_frosted" = "フロストガラス";
-"theme_glass_classic" = "クラシックガラス";
-"theme_glass_glossy" = "光沢ガラス";
-"theme_glass_water" = "ウォーターガラス";
-"theme_glass_clear" = "クリアガラス";
-"theme_glass_none" = "ガラスなし";
-"theme_glass_shiny" = "シャイニー";
-
 "theme_preset_macchiato" = "キャラメルマキアート";
 "theme_preset_mocha" = "モカ";
 "theme_preset_nord" = "ノルド";
@@ -1433,20 +1159,6 @@
 "theme_preset_color_fusion" = "カラーフュージョン";
 "theme_preset_forest_environment" = "フォレスト環境";
 "theme_preset_lavender_blossom" = "ラベンダーの花";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "ガラスの仕上げ";
-"theme_preset" = "テーマプリセット";
-"theme_group_classic" = "クラシックな配色";
-"theme_group_colorful" = "カラーテーマ";
-"theme_expand_more" = "他 %d 件を表示";
-"theme_collapse_all" = "折りたたむ";
-"theme_preset_glass_frosted_sub" = "すりガラスのマット · 柔らかい";
-"theme_preset_glass_glossy_sub" = "ミラー光沢 · 明るい縁";
-"theme_preset_glass_water_sub" = "澄んだ水色ガラス · 柔らかな縁";
-"theme_preset_glass_clear_sub" = "純粋な透明 · 色味なし";
-"theme_preset_glass_none_sub" = "ソリッド面 · ガラスなし";
-"theme_preset_glass_shiny_sub" = "最強のハイライト · 鏡面光沢";
 "theme_preset_catppuccin_macchiato_sub" = "柔らかな暖色 · ローコントラスト";
 "theme_preset_catppuccin_mocha_sub" = "深いコーヒー · 落ち着き";
 "theme_preset_nord_sub" = "クールなブルーグレー · 北欧風";
@@ -1487,37 +1199,15 @@
 "theme_preset_color_fusion_sub" = "柔らかな色の融解 · 穏やか";
 "theme_preset_forest_environment_sub" = "森の夕暮れ · 静寂";
 "theme_preset_lavender_blossom_sub" = "ラベンダー畑 · 優しい";
-"theme_preset_onemonokai_80s_sub" = "レトロダーク · 集中";
-
-"sound_settings" = "サウンドオプション";
-
-"sound_tab_switch" = "タブ切り替え音";
-
 "font" = "フォント";
-"font_settings" = "フォント";
-"font_global_title" = "グローバルフォント";
-"font_sample_short" = "永字八法 Aa 123";
-"font_sample_long" = "永字八法、天地玄黄。";
-"font_sample_secondary" = "山水の間に、おのずと風骨あり。Aa 0123";
-"font_hint" = "グローバルフォントはアプリ内のテキストに適用されます。アイコンとコードは変わりません。一部のフォントはアプリに同梱され、システムフォントがない場合は同梱の近似書体を使用します。";
 "font_system" = "システム標準";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "楷書";
 "font_youyuan" = "丸ゴシック";
-"font_fallback" = "代替";
-"settings_tagline" = "アプリをカスタマイズ";
 "section_tabbar" = "タブバー";
 "section_sound" = "サウンド";
 "about" = "情報";
-"sound_preview" = "試聴";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "宋体";
-"font_weibei" = "魏碑";
-"font_wawati" = "娃娃体";
-"font_libian" = "隷変";
-"theme_group_palette" = "パレット";
-
 "sound_mode" = "サウンドモード";
 
 "sound_mode_crisp" = "クリスプ";
@@ -1529,8 +1219,6 @@
 "sound_mode_crisp_sub" = "明るくシャープなフィードバック";
 "sound_mode_soft_sub" = "柔らかい打鍵感・長い余韻";
 "sound_mode_mechanical_sub" = "硬いメカニカルなクリック";
-"sound_preview_title" = "サウンドプレビュー";
-"sound_preview_hint" = "現在のモードと音量で各サウンドを再生して確認できます";
 "sound_sample_tap" = "タップ";
 "sound_sample_tick" = "ティック";
 "sound_sample_pop" = "ポップ";
@@ -1543,8 +1231,6 @@
 
 "hdr_color" = "HDR カラー";
 "glass_mode" = "ガラス効果";
-"glass_mode_off" = "ガラスなし 120Hz";
-"glass_mode_full" = "強ガラス";
 "glass_appearance_glossy" = "光沢";
 "glass_appearance_shiny" = "シャイニー";
 "glass_appearance_clear" = "クリアガラス";
@@ -1555,55 +1241,16 @@
 
 "system_font" = "システムフォント";
 
-"perf_diagnostics_title" = "パフォーマンス診断";
-"perf_diagnostics_hint" = "このデバイスで MetricKit が報告したハング、CPU 例外、ディスク書き込み例外の記録と、当時取得されたコールスタックです";
-"perf_diagnostics_empty" = "診断記録はまだありません";
-"perf_diagnostics_export" = "エクスポート";
-"perf_diagnostics_clear" = "クリア";
-"perf_diagnostics_duration" = "継続時間";
-"perf_diagnostics_cpu" = "CPU 時間";
-"perf_diagnostics_sampled" = "サンプリング時間";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "残り %lld 日";
 "tf_expires_today" = "本日で期限切れ";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "ダウンロード済み";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "ネットワークエラー: サーバが HTTP %ld を返しました。この状態が続く場合は、Apple ID からサインアウトして再度サインインしてください。";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "更新を待機中";
 "widget_open" = "開く";
 "widget_cancel" = "キャンセル";
 
-"widget_pause" = "一時停止";
-"widget_resume" = "再開";
-"widget_retry" = "再試行";
-"sign_wizard_certificate" = "証明書を変更";
 "sign_cert_in_advanced" = "詳細設定で証明書を選択";
-"color_preset" = "カラープリセット";
-"theme_preset_browse" = "すべて表示";
-"theme_preset_hint" = "背景 · カード · 枠線 · 透明度";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

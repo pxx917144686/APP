@@ -149,7 +149,7 @@ struct TaskSnapshotItem: Codable, Identifiable, Hashable {
 }
 
 enum TaskSnapshotStore {
-    static let appGroup = "group.b26d9af3ffccda33.1"
+    static let appGroup = AppGroupResolver.identifier
     private static let fileName = "task-snapshot.json"
     private static let limit = 20
 
@@ -226,7 +226,7 @@ enum TaskSnapshotStore {
 }
 
 enum IslandIconStore {
-    static let appGroup = "group.b26d9af3ffccda33.1"
+    static let appGroup = AppGroupResolver.identifier
     private static let directoryName = "island-icons"
     private static let maxPixel: CGFloat = 120
     private static let sweepInterval: TimeInterval = 24 * 3600

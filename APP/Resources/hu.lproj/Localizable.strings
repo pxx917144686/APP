@@ -3,43 +3,32 @@
 "tab_search" = "Keresés";
 
 "cancel" = "Mégse";
-"confirm" = "Megerősítés";
 "ok" = "OK";
 "done" = "Kész";
 "back" = "Vissza";
 "save" = "Mentés";
 "delete" = "Törlés";
-"edit" = "Szerkesztés";
 "add" = "Hozzáadás";
 "close" = "Bezárás";
-"refresh" = "Frissítés";
 "retry" = "Újrapróbálkozás";
 "loading" = "Betöltés...";
-"success" = "Sikeres";
 "failed" = "Sikertelen";
 "error" = "Hiba";
-"warning" = "Figyelmeztetés";
 "info" = "Információ";
 "search" = "Keresés";
 "download" = "Letöltés";
 "install" = "Telepítés";
-"update" = "Frissítés";
-"all" = "Összes";
 "none" = "Egyik sem";
 "default" = "Alapértelmezett";
-"copy" = "Másolás";
 "share" = "Megosztás";
-"export" = "Exportálás";
 "import" = "Importálás";
 "clear" = "Törlés";
 "reset" = "Visszaállítás";
 "continue" = "Folytatás";
 "confirm_delete" = "Törlés megerősítése";
-"copied" = "Másolva";
 "no_result" = "Nincs találat";
 "got_it" = "Értem";
 
-"settings" = "Beállítások";
 "appearance" = "Megjelenés";
 "theme" = "Téma";
 "color" = "Szín";
@@ -50,16 +39,11 @@
 "color_text" = "Szövegszín";
 "color_fill" = "Kitöltőszín";
 "color_customize_hint" = "Koppints egy színmintára a rendszer színválasztójának megnyitásához. A pipettával bármilyen képernyőn látható színt felvehetsz.";
-"graphics" = "Grafika";
 "corner_style" = "Sarok lekerekítés";
-"shape" = "Forma";
-"apple_color_picker" = "Apple színválasztó";
-"settings_color_picker_hint" = "Koppintson a %@ megnyitásához";
 "icon" = "Ikon";
 "language" = "Nyelv";
 "general" = "Általános";
 "version" = "Verzió";
-"follow_system" = "Rendszer alapértelmezett";
 "light_mode" = "Világos";
 "dark_mode" = "Sötét";
 "app_icon" = "Alkalmazásikon";
@@ -106,7 +90,6 @@
 "lang_croatian" = "Horvát";
 "lang_catalan" = "Katalán";
 
-"download_title" = "Letöltések";
 "downloading" = "Letöltés";
 "download_paused" = "Szüneteltetve";
 "download_pause" = "Szüneteltetés";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "Sebességminták gyűjtése";
 "chart_hud_detail" = "Hátralévő %@ · Eltelt %@";
 "quote_avg_tag" = "Átlag %@";
-"quote_eta" = "Hátralévő %@";
-
 "kline_hud_title" = "Átl %1$@  Max %2$@";
 "download_connections" = "Maximális kapcsolat feladatonként";
 "download_connections_hint" = "8–32 között állítható (alapértelmezett 16). Többkapcsolatos letöltés dinamikus szegmentálással és automatikus sebességkiegyenlítéssel; szegmensenként legalább 2 MB.";
 "download_connections_effective" = "%@ · körülbelül %d kapcsolat használatban (szegmensenként legalább 2 MB)";
-"all_start" = "Összes indítása";
 "no_downloads" = "Nincsenek letöltések";
 
 "account" = "Fiók";
@@ -137,10 +117,8 @@
 "region" = "Régió";
 "delete_account" = "Fiók törlése";
 "logout" = "Kijelentkezés";
-"delete_account_confirm" = "Fiók törlésének megerősítése";
 "delete_account_message" = "Biztosan törli a(z) %@ fiókot? Ez nem visszavonható, és újra hozzá kell adnia.";
 "account_detail" = "Fiók részletei";
-"no_account" = "Nincs bejelentkezve";
 "name" = "Név";
 "email" = "E-mail";
 "country" = "Ország/régió";
@@ -155,12 +133,8 @@
 "size" = "Méret";
 
 "get" = "Letöltés";
-"screenshots" = "Képernyőképek";
 "description" = "Leírás";
 "developer" = "Fejlesztő";
-"category" = "Kategória";
-"compatibility" = "Kompatibilitás";
-"privacy" = "Adatvédelem";
 "rating" = "Értékelés";
 
 "expired" = "Lejárt";
@@ -168,10 +142,6 @@
 
 "filter" = "Szűrés";
 "sort" = "Rendezés";
-
-"notifications" = "Értesítések";
-
-"storage" = "Tárhely";
 
 "select_all" = "Összes kijelölése";
 "selected_count" = "%@ kijelölve";
@@ -181,31 +151,21 @@
 "cellular" = "Mobilhálózat";
 "network_error" = "Hálózati hiba";
 
-"installation" = "Telepítés";
 "installing" = "Telepítés...";
-"install_success" = "Telepítés sikeres";
-"install_failed" = "Telepítés sikertelen";
-"ipa_file" = "IPA fájl";
 "signed" = "Aláírt";
 
 "status" = "Állapot";
-"status_completed" = "Befejezett";
-"status_failed" = "Sikertelen";
 "status_cancelled" = "Megszakítva";
 
 "tips" = "Tippek";
 
 "free" = "Letöltés";
-"view" = "Megtekintés";
-
-"login" = "Bejelentkezés";
 "clear_all" = "Összes törlése";
 "x_results_found" = "%@ találat";
 "finding_best_results" = "A legjobb találatok keresése Önnek";
 "app_downgrade" = "Alkalmazás visszavonása";
 "search_error" = "Keresési hiba";
 "purchasing" = "Vásárlás";
-"purchase" = "Vásárlás";
 "please_login_first" = "Jelentkezzen be először az alkalmazások letöltéséhez";
 "loading_versions" = "Verziótörténet betöltése...";
 "load_failed" = "Betöltés sikertelen";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "Nem lehet csatlakozni a kiszolgálóhoz: %@";
 "x_versions" = "%@ verzió";
 
-"current" = "Aktuális";
 "switch" = "Váltás";
 "use_account" = "Fiók használata";
-"reconnecting" = "Újracsatlakozás";
-"connected" = "Csatlakoztatva";
 "login_apple_id" = "Bejelentkezés Apple ID-val";
 "login_apple_id_desc" = "Alkalmazások letöltése és kezelése az Apple ID-jával";
 "login_apple_id_btn" = "Bejelentkezés Apple ID-val";
 "sign_in_apple_id" = "Bejelentkezés az iPhone-ján";
 "sign_in_apple_id_desc" = "Használja az Apple ID-ját ezen az iPhone-on";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "Név, e-mail";
-"account_identifier_header" = "Fiókazonosító";
 "country_region" = "Ország/régió";
-"region_header" = "Régió";
 "sign_out" = "Kijelentkezés";
 "login_your_account" = "Jelentkezzen be a fiókjába";
 "enter_apple_id" = "Adja meg az Apple ID-ját";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "Érvénytelen IPA fájl";
 "install_failed_with_reason" = "Telepítés sikertelen: %@";
 "install_timeout" = "Telepítési időtúllépés";
-"installing_app" = "%@ telepítése";
 "version_x" = "%@ verzió";
-"install_starting" = "Telepítés megkezdése...";
-"install_manual_hint" = "Ha az automatikus telepítés sikertelen, érintse meg az alábbi gombot a manuális telepítéshez:";
-"manual_install" = "Manuális telepítés";
-"install_success_desc" = "Ellenőrizze a kezdőképernyőt, az alkalmazás települ...";
-"install_contact_author" = "Kapcsolódjon a fejlesztővel: pxx917144686, ha problémákat tapasztal";
 "install_start_failed" = "Telepítés indítása sikertelen";
-"install_auto_started" = "✅ A telepítő elindult...";
-"install_manual_triggering" = "Manuális telepítés elindítása...";
-"install_manual_started" = "✅ Manuális telepítés elindítva";
-"install_manual_failed" = "❌ Manuális telepítés sikertelen: ";
-"retry_install" = "Telepítés újból";
 "view_source_code" = "👉 Forráskód megtekintése";
 "file_size_x" = "Fájl mérete: %@";
-"file_saved_to" = "Fájl mentve:";
 "preparing" = "Előkészítés...";
-"waiting" = "Várakozás...";
-"unknown_path" = "Ismeretlen útvonal";
 "share_ipa" = "IPA megosztása";
 "ipa_not_found" = "IPA fájl nem található, töltse le újra";
 "preparing_install" = "Telepítés előkészítése...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "Alsó eltolás";
 "floating_tabbar_height" = "Magasság";
 "floating_tabbar_corner_radius" = "Sarok sugár";
-"expand" = "Kibontás";
-"collapse" = "Összecsukás";
-
 "hide_password" = "Jelszó elrejtése";
 "show_password" = "Jelszó megjelenítése";
 "two_factor_code_intro" = "Ellenőrizd a megbízható Apple-eszközödet vagy az SMS-t, majd add meg alább a 6 számjegyű ellenőrző kódot.";
 "tab_purchased" = "Vásárlási előzmények";
+"purchased_title" = "Megvásárolva";
 "purchased_search_placeholder" = "Megvásárolt appok keresése";
 "purchased_syncing" = "Vásárlások szinkronizálása…";
 "purchased_empty" = "Még nincsenek vásárlások";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "Az app ikonja nem módosítható. Próbálja újra később.";
 "status_owned" = "Megszerezve";
 "status_not_owned" = "Nincs megszerezve";
-"rating_count_format" = "%@ értékelés";
 "versions_unavailable" = "Nem sikerült betölteni a verziókat. Ellenőrizze a kapcsolatot.";
 "versions_unavailable_retry" = "Nem sikerült betölteni az előzményeket. Próbálja újra.";
 "preparing_install_link" = "Telepítési hivatkozás előkészítése…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "Ismeretlen hiba";
 "dl_err_offline" = "Az eszköz offline. Ellenőrizze a kapcsolatot, és próbálja újra.";
 "dl_err_timeout" = "A letöltés túllépte az időkorlátot. Ellenőrizze a kapcsolatot, és próbálja újra.";
-"dl_err_failed_retry" = "A letöltés sikertelen. Próbálja újra később.";
 "dl_err_failed_detail" = "A letöltés sikertelen: %@";
 "dl_err_app_not_found" = "Az alkalmazás nem található: %@";
 "dl_err_license_check" = "A licenc ellenőrzése sikertelen: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "Fájlrendszer-hiba: %@";
 "dl_err_integrity_check" = "Az integritás-ellenőrzés sikertelen: %@";
 "dl_err_metadata_plist" = "A FastZipArchive nem tudta hozzáadni az iTunesMetadata.plist fájlt.";
-"zip_err_local_header_oob" = "Helyi fájlfejléc a határon kívül";
-"zip_err_data_oob" = "Tömörített adat a határon kívül";
-"zip_err_inflate_failed" = "A dekompresszió sikertelen";
-"zip_err_unsupported_method" = "Nem támogatott tömörítési módszer";
-"zip_err_path_traversal" = "Path traversal elutasítva: %@";
-"zip_err_inflate_failed_detail" = "A dekompresszió sikertelen: %@";
-"zip_err_unsupported_method_detail" = "Nem támogatott tömörítési módszer: %@";
-"zip_err_filename_encoding" = "A fájlnév kódolása sikertelen";
 "session_err_expired" = "Az Apple ID-munkamenet lejárt. Jelentkezzen be újra.";
 "dl_err_local_file_missing" = "A helyi fájl hiányzik. Töltse le újra.";
 "session_err_no_account" = "Először adjon hozzá egy Apple ID-t.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "Binárisok elemzése %d/%d";
 "dc_err_cancelled" = "Visszafejtés megszakítva";
 "dc_err_crash_guard" = "A művelet megszakadt: védett natív hívásban végzetes szignál (%@) lépett fel";
-"section_diagnostics" = "Diagnosztika";
-"diagnostics_crash_log" = "Összeomlási napló";
-"diagnostics_no_crash" = "Nincsenek összeomlási bejegyzések";
-"diagnostics_clear" = "Törlés";
-"diagnostics_clear_confirm" = "Törli az összeomlási naplót?";
-"diagnostics_cleared" = "Összeomlási napló törölve";
-"diagnostics_selftest" = "Összeomlás elleni védelem öntesztje";
-"diagnostics_test_guarded_segv" = "Védett nullmutató-dereferálás (az app túléli)";
-"diagnostics_test_guarded_abort" = "Védett abort() (az app túléli)";
-"diagnostics_test_unguarded" = "Védelem nélküli nullmutató-dereferálás (az app kilép)";
-"diagnostics_test_unguarded_confirm" = "Az app azonnal kilép a végzetes szignál bejegyzésének ellenőrzéséhez. Indítsa újra, és térjen vissza ide.";
 "dc_cancel" = "Mégse";
 "dc_share_decrypted" = "Visszafejtett csomag megosztása";
 "purchased" = "Megvásárolva";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "Egyszerre távolítja el az eredeti IPA-t és a visszafejtett fájlt.";
 "decrypted_files_title" = "Visszafejtve";
 "decrypted_files_empty" = "Még nincs visszafejtett fájl";
-"decrypted_files_total" = "%d fájl · %@";
 "decrypted_files_partial" = "részleges";
 "tab_order_title" = "Lábsáv sorrendje";
-"tab_order_hint" = "Az átrendezéshez húzza meg a fogantyúkat.";
 "tab_order_hint_buttons" = "A nyilakkal rendezheted át a sorrendet.";
 "tab_order_reset" = "Visszaállítás alapértelmezett értékre";
 "tab_order_search_hint" = "Lebegő stílusban jobbra rögzítve";
 "delisted_apps_short" = "Eltávolítva";
 "legacy_apps_delisted" = "Eltávolított appok";
 "install_failed_title" = "Telepítés sikertelen";
-"install_dns_failed_title" = "DNS-elfogás észlelve";
-"install_dns_failed" = "A localhost.flarestore.vip nem oldódik fel 127.0.0.1 címre (jelenleg %@). Kapcsolja ki a VPN-t, a proxyt vagy a DNS-szűrést, majd próbálja újra.";
 "install_bg_expired" = "A telepítés megszakadt, mert az alkalmazás túl sokáig volt a háttérben.";
-"install_tls_failed_title" = "A telepítési szolgáltatás nem érhető el";
-"install_tls_failed" = "Nem sikerült csatlakozni a helyi HTTPS szolgáltatáshoz: %@. Ellenőrizze a rendszeridőt és a hálózati proxyt, majd próbálja újra.";
-"install_manifest_failed" = "A telepítési szolgáltatás nem érhető el";
-"install_manifest_failed_detail" = "A telepítési jegyzék nem tölthető be: %@";
 "install_handed_off" = "Átadva az iOS-nek. Ellenőrizze a kezdőképernyőt.";
 "install_open_rejected" = "Az iOS megtagadta a telepítési hivatkozás megnyitását.";
 "install_open_failed" = "Az iOS nem tudta megnyitni a telepítési hivatkozást.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "Visszafejtve";
 "dc_stat_plain" = "Titkosítatlan";
 "dc_stat_total" = "Összesen";
-"dc_stat_elapsed" = "Eltelt idő";
 "dc_console_log" = "Élő napló";
 "dc_console_waiting" = "Várakozás a motor kimenetére…";
 "dc_expand_log" = "Napló kibontása";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "Kész";
 "dc_scanning" = "Vizsgálat";
 "tab_sign" = "Aláírás";
-"sign_title" = "Aláíró stúdió";
-"sign_subtitle" = "Importáljon tanúsítványt és profilt, válasszon IPA-t, írja alá és telepítse.";
 "sign_cert_section" = "Tanúsítvány";
 "sign_profile_section" = "Profil";
 "sign_ipa_section" = "Aláírandó IPA";
-"sign_options_section" = "Aláírási beállítások";
-
 "sign_config_section" = "Aláírás beállításai";
 "sign_config_group_signing" = "Aláírás";
 "sign_config_group_entitlements" = "Jogosultságok";
 "sign_config_group_advanced" = "Speciális";
-"sign_ent_tuning" = "Jogosultságok finomhangolása";
-"sign_config_advanced_hint" = "Ezek a műveletek fájlokat törölnek a csomagból. Hagyja kikapcsolva, hacsak nem szükséges.";
 "sign_select" = "Kiválasztás";
 "sign_import_cert" = ".p12 importálása";
 "sign_import_profile" = "Profil importálása";
 "sign_no_ipa" = "Nincs IPA kiválasztva";
-"sign_no_ipa_hint" = "Válasszon egy befejezett letöltést, vagy importáljon IPA-t a Fájlokból.";
 "sign_choose_ipa" = "IPA kiválasztása";
 "sign_from_downloads" = "Letöltésekből";
 "sign_from_files" = "Fájlokból";
@@ -637,7 +538,6 @@
 "sign_version" = "Verzió";
 "sign_ipa_size" = "Méret";
 "sign_remove_provision" = "Beágyazott profil eltávolítása";
-"sign_remove_provision_hint" = "Hagyja kikapcsolva, kivéve ha az alkalmazásnak nincs szüksége provisioning profilra.";
 "sign_remove_provision_warning" = "A beágyazott profil el lesz távolítva; a telepítés sikertelen lehet.";
 "sign_start" = "Aláírás indítása";
 "sign_running" = "Aláírás...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "A tanúsítvány lejárt.";
 "sign_cert_password_missing" = "A tanúsítvány jelszava nem érhető el; importálja újra a .p12 fájlt.";
 "sign_profile_expired" = "A provisioning profil lejárt.";
-"sign_team_mismatch" = "A tanúsítvány és a profil különböző teamhez tartozik.";
 "sign_profile_devices" = "Eszközök";
 "sign_profile_enterprise" = "Enterprise";
 "sign_delete" = "Törlés";
-"sign_elapsed" = "Eltelt idő";
 "sign_cancel" = "Aláírás megszakítása";
 "sign_share" = "Megosztás";
 "sign_install" = "Telepítés";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "Tanúsítvány jelszava";
 "sign_p12_display_name" = "Megjelenítendő név (opcionális)";
 "sign_p12_display_name_placeholder" = "pl. Fejlesztői";
-"sign_ipa_empty" = "Nem található letöltött IPA.";
 "sign_err_bad_password" = "Hibás .p12 jelszó.";
 "sign_err_invalid_cert" = "A tanúsítvány érvénytelen vagy olvashatatlan.";
 "sign_err_invalid_profile" = "A provisioning profil érvénytelen vagy olvashatatlan.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "Az IPA csomagolása sikertelen: %@";
 "sign_err_output" = "Az aláírt IPA nem jött létre.";
 "sign_err_unknown" = "Ismeretlen aláírási hiba.";
-"sign_install_self_warning" = "Az aláírt csomag Bundle ID-ja azonos az alkalmazáséval. Telepítése felülírná az aláíró eszközt. Ossza meg az IPA-t, és telepítse megfelelő Bundle ID/profil mellett, vagy telepítse más eszközre.";
 "sign_install_self_confirm" = "Ennek a csomagnak ugyanaz a Bundle ID-je, mint a jelenlegi alkalmazásé. A telepítés felülírja és kilépteti az alkalmazást; a befejezés után nyissa meg újra a kezdőképernyőről. A telepítés alatt tartsa feloldva a képernyőt.";
 "sign_install_continue" = "Telepítés mindenképp";
 "sign_install_self_trollstore" = "Átadva a TrollStore-nak felülíró telepítésre";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "SHA-256 ujjlenyomat";
 "sign_cert_detail_entitlements" = "Provisioning profil entitlements";
 "sign_cert_detail_no_profile" = "Válasszon provisioning profilt az entitlements megtekintéséhez vagy kiválasztásához.";
-"sign_cert_detail_entitlements_hint" = "Válassza ki a megtartandó entitlements-eket. Csak a profilban szereplő entitlements választhatók ki.";
 "sign_entitlements_title" = "Provisioning profil entitlements";
 "sign_entitlements_count" = "%d / %d kijelölve";
 "sign_entitlements_select_all" = "Összes kijelölése";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Dylib fájl";
 "sign_injection_framework" = "Framework mappa";
 "sign_injection_empty" = "Nincs injektált dylib vagy framework";
-"sign_injection_empty_hint" = "Az injektált elemek a Frameworks mappába másolódnak, és aláírás előtt load commandként adódnak hozzá.";
 "sign_injection_weak" = "Gyenge";
-"sign_injection_weak_hint" = "A gyenge injektálás akkor is lehetővé teszi az alkalmazás indítását, ha a dylib hiányzik; az erős injektálás indításkor hibát okoz.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "Válasszon .framework mappát.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "%d kiterjesztés";
 "sign_target_none" = "Nincsenek célok";
 "sign_identity_empty" = "Nincs aláíró identitás";
-"sign_identity_empty_hint" = "Importáljon .p12 tanúsítványt és .mobileprovision profilt; automatikusan párosulnak.";
 "sign_select_certificate" = "Tanúsítvány módosítása";
 "sign_select_profile" = "Profil módosítása";
 "sign_delete_cert" = "Tanúsítvány törlése";
 "sign_delete_profile" = "Profil törlése";
 "sign_delete_failed" = "A törlés nem sikerült";
-"sign_preflight_title" = "Még nem lehet aláírni";
-"sign_preflight_cert" = "Tanúsítvány";
-"sign_preflight_password" = "Tanúsítvány jelszava";
-"sign_preflight_profile" = "Provisioning profil";
-"sign_preflight_ipa" = "IPA kiválasztva";
-"sign_preflight_bundle" = "A Bundle ID és a Team egyezik";
-"sign_preflight_import_cert" = "Tanúsítvány importálása";
-"sign_preflight_reimport_cert" = "Tanúsítvány újraimportálása";
-"sign_preflight_import_profile" = "Profil importálása";
-"sign_preflight_select_ipa" = "IPA kiválasztása";
 "sign_ocsp_check" = "Visszavonás ellenőrzése";
 "sign_ocsp_missing" = "Hiányzó információ";
 "sign_ocsp_missing_message" = "Az OCSP állapot ellenőrzéséhez tanúsítvány, profil és jelszó szükséges.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
 "sign_cert_detail_profile_type_wildcard" = "Helyettesítő karakteres App ID";
-"sign_cert_detail_profile_type_exact" = "Pontos App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Eszközkorlát nélkül (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d eszköz";
 "sign_cert_detail_caption_appid" = "A Bundle ID, amelyet ez a profil aláírhat. A pontos App ID csak ezt a csomagot írja alá; a kiterjesztéseknek saját, megfelelő profilra van szükségük.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Minden kiterjesztés aláírható saját, a Bundle ID-nek megfelelő profiljával. A nem egyező célok a főprofilt használják.";
 "sign_target_appgroup_note" = "Az App Groups-ot provisioning profilok engedélyezik. Ugyanaz a csoport léteznie kell a főalkalmazás és minden kiterjesztés profiljában. Dylib vagy framework injektálása nem ad App Group-hozzáférést.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "Profil egyezik";
 "sign_target_coverage_wildcard" = "Wildcard profil";
 "sign_target_coverage_missing" = "Nincs egyező profil";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "Ennek az IPA-nak a fő futtatható fájlja továbbra is titkosított (FairPlay). Az újraaláírás nem indítja el. Használjon visszafejtett IPA-t.";
 "sign_ipa_encrypted_tag" = "Titkosított";
 "sign_auto_install" = "Automatikus telepítés aláírás után";
-"sign_auto_install_hint" = "Alapértelmezésben kikapcsolva. Bekapcsolva a más Bundle ID-jű aláírt csomag automatikusan megnyitja a telepítési folyamatot; az azonos ID-jű csomagok soha nem települnek automatikusan.";
 "sig_ent_cat_core" = "Alapvető aláírás";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "Minden elem megjeleníti a felhasználóbarát nevet, a nyers kulcsot, a leírást és az aktuális értéket. Csak ebben a profilban szereplő entitlements választhatók ki.";
 "sign_entitlements_app_group_hint" = "Az App Groups és a Keychain csoportok megosztott engedélyek. A főalkalmazásnak és minden kiterjesztésnek ugyanazzal a csoporttal kell rendelkeznie a saját provisioning profiljában; a dylib injektálása nem adja hozzá ezeket az engedélyeket.";
 "sign_entitlements_search" = "Entitlements keresése";
-"sign_preflight_card_title" = "IPA előellenőrzés";
 "sign_preflight_extensions" = "Kiterjesztések";
-"sign_preflight_encrypted" = "Titkosítás";
-"sign_preflight_yes" = "Titkosított";
-"sign_preflight_no" = "Visszafejtett";
-"sign_preflight_profile_coverage" = "Profil";
-"sign_preflight_missing" = "Hiányzik";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "Egyezik";
-"sign_preflight_partial" = "Részleges";
-"sign_preflight_extensions_missing" = "%d kiterjesztést nem fed le az aktuális profil. Használjon wildcard profilt, vagy távolítsa el az összes kiterjesztést.";
 "sign_install_self_title" = "Alkalmazás felülírása";
 "sign_self_bundle_warning" = "Az aláírt Bundle ID azonos az alkalmazáséval. A telepítés az aláíró eszköz védelme érdekében le van tiltva; helyette ossza meg az IPA-t.";
-"sign_result_title" = "Az aláírás befejeződött";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "Ez a csomag ugyanazt a Bundle ID-t használja, mint ez az alkalmazás. Itt nem telepíthető; ossza meg, vagy használjon a célalkalmazáshoz illő profilt.";
 "sign_err_invalid_ipa" = "Az aláírt IPA nem olvasható.";
 "sign_entitlements_source_title" = "Engedélyforrás";
 "sign_entitlements_source_note" = "A .p12 tanúsítvány csak az aláíró identitást hordozza. Az App Groups, az iCloud konténerek és a push engedélyek nem részei a tanúsítványnak. Minden alábbi elem a provisioning profilból származik; a „Csak profil” azt jelenti, hogy a célalkalmazás nem deklarálja, és nem tanúsítványképesség.";
 "sign_entitlements_app_required" = "Az alkalmazás igényli";
 "sign_entitlements_profile_only" = "Csak profil";
 "sign_entitlements_unknown_required" = "A célalkalmazás eredeti embedded.mobileprovision fájlja nem olvasható, ezért az „Az alkalmazás igényli” és a „Csak profil” nem különböztethető meg.";
-"sign_cert_detail_entitlements_source" = "Ezek az engedélyek a provisioning profilból származnak, nem a .p12 tanúsítványból. A tanúsítvány csak aláír.";
 "sign_ent_mode" = "Entitlements mód";
 "sign_ent_mode_profile" = "Profil alapértelmezés";
 "sign_ent_mode_app" = "App által deklarált";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "Csak az alább kiválasztott entitlements aláírása; minden elem kapcsolható.";
 "sign_ent_mode_custom_note" = "Nincs egyéni módban. A kapcsolók figyelmen kívül maradnak, amíg egyéni módra nem vált.";
 "sign_ent_isolate_keychain" = "Keychain elkülönítése";
-"sign_ent_isolate_keychain_hint" = "Adjon az aláírt alkalmazásnak privát Keychain csoportot, hogy ne osztson meg bejelentkezéseket vagy tokeneket. A profilnak engedélyeznie kell a Keychain hozzáférést.";
 "sign_ent_drop_unsignable" = "Nem aláírható entitlements eldobása";
-"sign_ent_drop_unsignable_hint" = "Távolítsa el azokat az entitlements-eket, amelyeket egy normál tanúsítvány nem hordozhat, például a com.apple.token és a beta-reports-active.";
 "sign_ent_app_required_unknown" = "A célalkalmazás eredeti entitlements-jei nem olvashatók; az „App által deklarált” mód a profil alapértelmezésére áll vissza.";
 "sign_ent_custom_empty" = "Egyéni módban nincs kiválasztva entitlement; az aláírt alkalmazás üres entitlements-készletet kap.";
 "sign_ent_no_keychain" = "Ennek a profilnak nincs keychain-access-groups, így a Keychain elkülönítésnek nincs hatása.";
-"sign_audit_title" = "Provisioning audit";
-"sign_audit_targets" = "%d cél";
-"sign_audit_gaps" = "%d hiányosság";
-"sign_audit_all_good" = "Minden lefedett";
-"sign_audit_unknown" = "Az eredeti entitlements ismeretlen";
-"sign_audit_profile_not_covering" = "A profil App ID-ja nem fedi le ezt a célt";
-"sign_audit_no_gap" = "Nincs hiányosság";
-"sign_audit_missing_count" = "%d hiányzik";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "Csak az eredeti alkalmazás által deklarált, de az aktuális profil által nem megadott engedélyek jelennek meg; a profil extra engedélyei nem jelennek meg.";
-"sign_audit_engine_note" = "Megfelelő profil importálásakor a kiterjesztés önállóan, azzal a profillal és entitlements-ekkel lesz aláírva; a nem egyező célok továbbra is a főprofilt használják, és a telepítés sikertelen lehet.";
-"sign_audit_warning" = "A provisioning audit %d hiányosságot talált; a telepítés vagy a futásidejű viselkedés meghiúsulhat.";
 "sign_history_title" = "Aláírási bejegyzések";
 "sign_history_empty" = "Még nincsenek aláírt alkalmazások";
-"sign_history_empty_hint" = "A sikeres aláírás után az aláírt IPA-k automatikusan ide kerülnek.";
-"sign_history_open" = "Könyvtár megnyitása";
-"sign_history_view_all" = "Összes megtekintése";
 "sign_history_records" = "%d rekord";
 "sign_history_size" = "Összesen %d";
 "sign_history_file_missing" = "Fájl törölve";
 "sign_history_install_self" = "Ennek a csomagnak ugyanaz a Bundle ID-ja, mint ennek az alkalmazásnak, ezért itt nem telepíthető. Ehelyett ossza meg.";
 "sign_history_delete_failed" = "Az aláírt csomagot nem sikerült törölni.";
-"sign_history_select" = "Kiválasztás";
 "sign_history_delete_selected" = "%d kijelölt törlése";
 "sign_history_delete_selected_message" = "A kijelölt aláírt csomagok és a megőrzött eredeti IPA-k törlésre kerülnek. Ez a művelet nem vonható vissza.";
 "sign_target_watch" = "Watch-alkalmazás";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Watch-alkalmazás eltávolítása";
-"sign_remove_watch_hint" = "Aláírás előtt távolítsa el a Watch-alkalmazást. A Watch-alkalmazásnak általában saját profilra van szüksége, és nem írható alá a főalkalmazás profiljával.";
-"sign_audit_team_mismatch" = "Profil team-eltérés";
-"sign_audit_profile_expired" = "Profil lejárt";
 "sign_device_title" = "Eszköz UDID";
 "sign_device_udid" = "Eszköz UDID";
 "sign_device_udid_placeholder" = "Illessze be az eszköz UDID-ját";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "Az UDID nincs a profil eszközlistájában";
 "sign_device_count" = "%d eszköz";
 "sign_device_unknown" = "Adja meg az eszköz UDID-ját a profil eszköztagságának ellenőrzéséhez.";
-"sign_audit_device_mismatch" = "UDID nincs a profilban";
-"sign_audit_device_unknown" = "Az eszköz UDID nincs beállítva; az eszköztagság nem lett ellenőrizve.";
 "sign_ent_remove_icloud" = "iCloud entitlements eltávolítása";
-"sign_ent_remove_icloud_hint" = "iCloud konténerek, szolgáltatások és ubiquity entitlements eldobása. Akkor használja, ha a profil nem engedélyezi az iCloud-ot, és az alkalmazás indításkor összeomlik.";
 "sign_ent_keep_get_task_allow" = "get-task-allow megtartása";
-"sign_ent_keep_get_task_allow_hint" = "Tartsa meg a get-task-allow-t, ha a profil megadja. Hibakereséshez, JIT-hoz és adatmentési munkafolyamatokhoz szükséges; a disztribúciós profilok nem hordozhatják.";
 "sign_ent_import" = "PLIST/JSON importálása";
 "sign_ent_export" = "Entitlements exportálása";
 "sign_ent_import_missing" = "%d importált kulcs nem engedélyezett ebben a profilban, ezért nem írható be.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "Exportálás sikertelen";
 "sign_ent_export_empty" = "Nincs kiválasztva entitlement exportáláshoz.";
 "sign_use_target_profiles" = "Kiterjesztésprofilok automatikus párosítása";
-"sign_use_target_profiles_hint" = "Minden kiterjesztéshez automatikusan párosít egy illeszkedő Bundle ID-profilt. A „Kiterjesztések tanúsítványai és profiljai” kézi beállításai kikapcsolt állapotban is érvényesek. Jelenleg párosított célok: %d.";
-"sign_audit_per_target" = "CÉLONKÉNT";
-"sign_audit_using_independent" = "Önálló profil: %@";
-"sign_audit_using_main" = "Főprofil: %@";
 "sign_ent_increased_memory" = "Memórialimit emelése (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "A com.apple.developer.kernel.increased-memory-limit injektálása. Ha a profil nem engedélyezi, az iOS figyelmen kívül hagyhatja, vagy elutasíthatja a telepítést.";
 "sign_ent_increased_memory_unauthorized" = "Ez a profil nem engedélyezi az increased-memory-limit entitlement-et; az injektált érték figyelmen kívül hagyható.";
 "sign_history_refresh" = "Újraaláírás az eredeti IPA-val";
 "sign_history_source_ready" = "Az eredeti IPA megőrizve";
 "sign_history_refresh_source_missing" = "Az eredeti IPA nem lett megőrizve ehhez a bejegyzéshez, ezért nem írható alá automatikusan újra. Importálja újra az IPA-t.";
 "sign_history_refresh_identity_missing" = "A bejegyzéshez használt tanúsítvány vagy provisioning profil már nem érhető el.";
-"sign_install_phase_title" = "Telepítés";
-"sign_install_step_prepare" = "Előkészítés";
-"sign_install_step_connect" = "Csatlakozás";
-"sign_install_step_transfer" = "Átvitel";
-"sign_install_step_install" = "Telepítés";
-"sign_install_step_deliver" = "Kézbesítve";
-"sign_install_msg_preparing" = "Az aláírt csomag előkészítése…";
-"sign_install_msg_connecting" = "A helyi telepítési szolgáltatás indítása…";
-"sign_install_msg_transferring" = "IPA küldése az iOS-nek… %d%%";
-"sign_install_msg_awaiting" = "Várjon, amíg az iOS telepít. Ha megjelenik a rendszermegkérés, fogadja el.";
-"sign_install_msg_delivered" = "Az IPA átadva az iOS-nek. A telepítést a rendszer fejezi be.";
-"sign_ipa_source_decrypted" = "Visszafejtve %d";
-"sign_ipa_source_downloads" = "Letöltések %d";
 "sign_ipa_decrypted_empty" = "Nincs visszafejtett IPA";
 "sign_ipa_decrypted_hint" = "Először fejtson vissza egy alkalmazást, vagy váltson Letöltésekre / importáljon Fájlokból.";
 "sign_ipa_partial" = "RÉSZLEGES";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "A hitelesítés sikertelen";
 "sign_history_auth_failed_hint" = "A rejtett széfet nem sikerült feloldani.";
 "sign_history_hidden_auth_reason" = "Rejtett aláírási bejegyzések feloldása";
-"dl_transfer_left" = "Hátralévő %@";
 "sign_profile_fallback_warning" = "A profil csak a(z) %@ App ID-t engedélyezi. Az eredeti Bundle ID-val történő aláírásnál az application-identifier nem egyezik az alkalmazással, ezért az iOS elutasítja a telepítést. Továbbra is aláírhat, de javasolt átváltani erre az App ID-re, vagy importálni egy helyettesítő karakteres (*) profilt.";
-"sign_use_profile_id" = "A profil App ID-jának használata: %@ (lecseréli az azonos ID-jű alkalmazásokat ezen az eszközön, és eltávolítja az egyező profil nélküli bővítményeket)";
 "sign_team_mismatch_warning" = "A tanúsítvány és a profil különböző teamhez tartozik. Az aláírás megkísérlődik, de a telepítés valószínűleg sikertelen lesz; válasszon ugyanahhoz a teamhez tartozó tanúsítványt és profilt.";
 "sign_import_wrong_type" = "Válasszon .ipa vagy .zip fájlt.";
 "sign_target_control_center" = "Vezérlőközpont";
 "sign_remove_uncovered_extensions" = "Nem lefedett kiterjesztések eltávolítása";
-"sign_remove_uncovered_extensions_hint" = "A profillal nem lefedett kiterjesztések eltávolításra kerülnek. Kapcsolja ki az opciót, ha meg szeretné tartani őket; ha a telepítés sikertelen, ellenőrizze a kiterjesztésprofilokat.";
 "sign_self_injection_warning" = "Éppen magát ezt az aláíró eszközt írja alá. A beépített 内购破解.dylib nem lesz injektálva; az injektálása tönkreteheti a fájlválasztókat és más rendszerintegrációkat.";
 
 "download_processing" = "Feldolgozás…";
 "tab_decrypt" = "Visszafejtés";
 "decrypt_import" = "IPA importálása";
 "decrypt_import_hint" = "Válasszon egy IPA-fájlt. A visszafejtés automatikusan elindul, és a végén megoszthatja az eredményt.";
-"decrypt_import_failed" = "Az importálás sikertelen";
 "decrypt_empty" = "Még nincs importált IPA";
 "decrypt_err_not_ipa" = "Nem érvényes IPA-fájl (hiányzik a Payload/*.app/Info.plist)";
 "decrypt_state_ready" = "Kész";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "Mégse";
 "decrypt_action_retry" = "Újra";
 "decrypt_action_share" = "Megosztás";
-"decrypt_busy" = "Egy másik feladat már visszafejtés alatt áll, kérjük várjon";
 "decrypt_state_importing" = "Importálás";
 "decrypt_importing" = "Importálás…";
 "decrypt_empty_hint" = "Válasszon egy vagy több IPA-t — sorba kerülnek és automatikusan visszafejtődnek.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "Ez a verzió már importálva van, kihagyva";
 "decrypt_import_result" = "Importálás eredménye";
 "sound_effects" = "Hangeffektusok";
-"cp_download_title" = "%@ letöltése";
-"cp_decrypt_title" = "%@ visszafejtése";
-"cp_sign_title" = "%@ aláírása";
-"sign_import_wrong_cert" = "Válasszon .p12 tanúsítványfájlt";
-"sign_import_wrong_profile" = "Válasszon .mobileprovision profilt";
 "check_updates" = "Frissítések keresése";
 "update_latest" = "Naprakész";
-"update_failed" = "Az ellenőrzés sikertelen, koppintson az újrapróbálkozáshoz";
-
 "update_rate_limited" = "A GitHub API elérése korlátozott (HTTP %d). Próbálja újra később.";
 "update_title" = "Frissítés érhető el";
 "update_current_version" = "Jelenlegi verzió %@";
 "update_changelog" = "Újdonságok";
 "update_no_notes" = "Ennek a verziónak nincs kiadási megjegyzése";
 "update_download" = "Frissítés letöltése";
-"update_downloading" = "Letöltés %d%%";
 "update_cancel" = "Letöltés megszakítása";
 "update_share" = "Csomag megosztása";
 "update_view_github" = "Összes verzió megtekintése a GitHubon";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "Ez a csomagszerkezet nem támogatja a növekményes csomagolást";
 "inc_err_pack_empty" = "A csomag üres";
 "inc_err_pack_io" = "A csomagot nem sikerült kiírni";
-"dc_reason_eperm" = "Ehhez a buildhez nincs visszafejtési engedély: írja alá újra az appot egy dynamic-codesigning jogosultságú fejlesztői tanúsítvánnyal";
 "dc_reason_pages" = "A kernel minden oldalt elutasított (a mremap 0-t adott vissza, de minden oldal sikertelen) — általában ugyanaz az aláírási engedély probléma";
 "dc_reason_unchanged" = "A tartalom nem változott a visszafejtés után: ez a bináris már visszafejtett vagy sérült lehet";
 "dc_reason_parse" = "A Mach-O szerkezet nem elemezhető — csomagolt vagy nem szabványos bináris";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "A név nem lehet üres";
 "dc_rename_exists" = "Már létezik ilyen nevű fájl";
 "dc_go_decrypt" = "Ugrás a visszafejtő eszközre";
-"dc_remind_install" = "Emlékeztetés a telepítésre";
-"dc_remind_set" = "Emlékeztető beállítása";
-"dc_remind_permission" = "Az értesítések ki vannak kapcsolva. Engedélyezd a Beállításokban";
-"dc_remind_body" = "Ideje telepíteni: %@";
-"dc_remind_set_done" = "Telepítési emlékeztető beállítva";
 "sign_extension_ids" = "Kiterjesztések Bundle ID-i";
 "sign_extension_credentials" = "Kiterjesztések tanúsítványai és profiljai";
 "sign_extension_credentials_hint" = "Válasszon külön tanúsítványt és profilt a NE/WE és más kiterjesztésekhez. A beállított kiterjesztés azzal a tanúsítvánnyal íródik alá, és a fő aláírás nem módosítja.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "Ehhez a tanúsítványhoz nincs mentett jelszó.";
 "sign_extension_reset" = "Visszaállítás";
 "sign_extension_cert_mismatch" = "Ez a profil nem egyezik a kiválasztott tanúsítvánnyal.";
-"sign_extension_follow_hint" = "A kiterjesztés-ID-k a fő Bundle ID-t követik. A saját App ID-val vagy profillal rendelkező kiterjesztések a Kiterjesztések tanúsítványai és profiljai részben állíthatók be.";
-"sign_certificate_id" = "Tanúsítvány-ID";
-"sign_certificate_id_hint" = "Írd be a tanúsítvány/profil App ID-jét, vagy töltsd ki a kiválasztott profilból.";
 "sign_fill_from_profile" = "Kitöltés profilból";
 "sign_certificate_id_wildcard" = "Ez a profil helyettesítő karakter. Adjon meg egy konkrét App ID-t manuálisan.";
-"testflight_title" = "TestFlight-letöltések";
-"testflight_warning_title" = "Privát TestFlight-protokoll";
-"testflight_warning" = "A TestFlight nem nyilvános kliensprotokollját használja. Csak olyan bétákat töltsön le, amelyek tesztelésére már jogosult. Az IPA FairPlay-titkosított marad.";
-"testflight_session_title" = "TestFlight-munkamenet";
 "testflight_session_imported" = "Munkamenet importálva";
-"testflight_session_missing" = "Nincs importált munkamenet";
-"testflight_import" = "Munkamenet importálása";
-"testflight_clear" = "Törlés";
-"testflight_loading" = "Katalógus betöltése...";
-"testflight_catalog" = "Béta appok";
 "testflight_catalog_count" = "%d app";
 "testflight_no_apps" = "Ebben a katalógusban nincsenek letölthető appok.";
-"testflight_manual" = "Bundle ID kézzel";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "Letöltés";
-"testflight_downloaded" = "Letöltve";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "Hogyan szerezhet munkamenetet";
-"testflight_instructions" = "Jelentkezzen be lent az Apple ID-jával, vagy importáljon egy Macen apple-auth / IPA-Decrypt segítségével készített munkamenet-JSON-t. A jelszót csak ehhez a bejelentkezéshez használjuk, és soha nem tároljuk.";
-"testflight_step_1" = "Jelentkezzen be az Apple ID-jával, és fejezze be a kétfaktoros hitelesítést.";
-"testflight_step_2" = "Ha az Apple elutasítja a bejelentkezést, importáljon egy Macen készített tf-session.json-t tartalék megoldásként.";
-"testflight_step_3" = "Frissítse a katalógust, válasszon egy béta appot, és töltse le.";
-"testflight_encrypted" = "A letöltött IPA FairPlay-titkosított. A visszafejtéshez megfelelő FairPlay-hitelesítő adat szükséges.";
 "testflight_error" = "TestFlight-hiba";
 "testflight_login" = "Bejelentkezés";
 "testflight_email" = "Apple ID";
 "testflight_password" = "Jelszó";
-"testflight_login_hint" = "A jelszót csak ehhez a bejelentkezéshez használjuk, és soha nem mentjük. A 2FA-t az Apple kéri.";
 "testflight_logging_in" = "Bejelentkezés...";
-"testflight_2fa_title" = "Kétfaktoros hitelesítés";
-"testflight_2fa_message" = "Adja meg az Apple által küldött ellenőrző kódot.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Adja meg az Apple ID-ját és a jelszavát.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID bejelentkezve";
-"testflight_testflight_pending" = "Az Apple ID be van jelentkezve, de a TestFlight-munkamenet nem jött létre. Koppintson az újrapróbálkozásra; ha nem sikerül, ossza meg a diagnosztikát.";
-"testflight_retry_session" = "TestFlight újrapróbálása";
-"testflight_error_appleid" = "Apple ID-bejelentkezés sikertelen: %@";
-"testflight_error_store" = "Áruházi munkamenet sikertelen: %@";
 "testflight_error_session" = "TestFlight-munkamenet sikertelen: %@";
-"testflight_store_missing" = "Hiányzik az áruházi munkamenet";
-"testflight_diagnostics_title" = "Diagnosztika";
-"testflight_diagnostics" = "Diagnosztika megosztása";
-"testflight_diagnostics_hint" = "Kérés-URL-eket, HTTP-állapotkódokat és maszkolt fejléceket tartalmaz. Ellenőrzés nélkül ne ossza meg nyilvánosan.";
 "testflight_error_settings" = "A Beállításokból származó Apple ID-munkamenet nem tudott TestFlight-munkamenetet létrehozni: %@";
-"testflight_use_settings" = "Apple ID használata a Beállításokból";
 "testflight_local_catalog_loaded" = "%d TestFlight-app betöltve a helyi katalógusból.";
 "testflight_download_unavailable" = "A TestFlight-letöltés még nem érhető el.";
 "testflight_no_build" = "A(z) %@ számára jelenleg nincs letölthető build. Lejárhatott, vagy nem érhető el ezzel az Apple ID-val.";
 "testflight_login_required" = "Először jelentkezzen be a TestFlightba.";
-"testflight_downloading" = "Letöltés";
 "testflight_history_builds" = "Korábbi buildek";
 "testflight_history_loading" = "Buildek betöltése…";
 "testflight_no_builds" = "Nincsenek korábbi buildek.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "Az aláírás elkészült, de a telepítés nem fejeződött be. Ellenőrizze a tanúsítványt és a provisioning profilt, majd próbálja újra.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "A TestFlight IPA-k nem telepíthetők közvetlenül OTA-val. Először ossza meg és írja alá, vagy telepítse a TestFlightból.";
 "testflight_login_failed" = "A TestFlight-bejelentkezés sikertelen. Kérjük, próbálja újra.";
-"testflight_sign_to_install" = "A TestFlight IPA-t telepítés előtt alá kell írni. Válasszon tanúsítványt és profilt.";
-"testflight_sign_required_title" = "Aláírás szükséges";
 "sign_now" = "Ugrás az aláíráshoz";
 
 "tf_err_http_rejected" = "A munkamenet elutasítva (az aláírásfejléc vagy a munkamenet azonosítója nem egyezik az Apple által elvárttal)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "Fut a háttérben";
 "island_app_tap_to_open" = "Érintse meg a Dynamic Islandet a visszatéréshez";
 
-"island_status_downloading" = "Letöltés";
-"island_status_paused" = "Szüneteltetve";
-"island_status_waiting" = "Várakozás";
-
-"widget_quick_launch_name" = "Gyorsindítás";
-"widget_quick_launch_desc" = "Ugrás közvetlenül a letöltésekhez, aláíráshoz, visszafejtéshez és kereséshez";
-"widget_storage_desc" = "Szabad hely és használat ezen az eszközön";
-"widget_storage_available" = "Szabad";
-"widget_storage_used" = "Használt %d%%";
 "widget_entries_unit" = "elem";
 
 "source_browser" = "Forráskód";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "A GitHub API korlátja elérve — próbálja újra később";
 "source_browser_not_found" = "Az útvonal nem található (lehet, hogy törölték)";
 
-"zip_err_zip32_overflow" = "Az IPA meghaladja a 4 GB-os ZIP32-korlátot";
-
-"sign_pane_unsigned" = "Aláírásra vár";
 "sign_pane_plugins" = "Bővítmények";
-"sign_pane_actions" = "Aláírás";
-"sign_pane_history" = "Előzmények";
-
 "sign_customize_section" = "Alkalmazás testreszabása";
 "sign_customize_icon" = "Egyéni ikon";
-"sign_customize_icon_hint" = "Lecseréli a kezdőképernyő ikonját. PNG/JPG, minden méret automatikusan elkészül.";
 "sign_customize_icon_photos" = "Fotók";
 "sign_customize_icon_files" = "Fájlok";
 "sign_customize_icon_clear" = "Eltávolítás";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "Érvénytelen UDID-formátum. 8 + 16 hexadecimális karakter, pl. 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "Beállítás";
-"sign_step_history" = "Előzmények";
-"sign_step_prepare" = "Előkészítés";
 "sign_step_sign" = "Aláírás";
-
-"sign_preset_applied" = "Előbeállítás alkalmazva: %@";
-"sign_preset_button" = "Előbeállítások";
-"sign_preset_current" = "Jelenlegi konfiguráció";
-"sign_preset_empty" = "Még nincsenek előbeállítások";
-"sign_preset_name" = "Előbeállítás neve";
-"sign_preset_save" = "Mentés előbeállításként";
-"sign_preset_saved" = "Mentett előbeállítások";
-"sign_preset_saved_toast" = "Előbeállítás mentve";
-"sign_preset_title" = "Aláírás-előbeállítások";
 
 "sign_cert_detail_cert_match" = "Tanúsítványegyezés";
 "sign_cert_detail_country" = "Ország vagy régió";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "Nem sikerült lekérni a letöltési URL-t. Ellenőrizd a hálózatot vagy a VPN-t, és próbáld újra.";
 
 "theme_glass_frosted" = "Homályos üveg";
-"theme_glass_classic" = "Klasszikus üveg";
-"theme_glass_glossy" = "Fényes üveg";
-"theme_glass_water" = "Vizes üveg";
-"theme_glass_clear" = "Átlátszó üveg";
-"theme_glass_none" = "Üveg nélkül";
-"theme_glass_shiny" = "Csillogó";
-
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "Színfúzió";
 "theme_preset_forest_environment" = "Erdői környezet";
 "theme_preset_lavender_blossom" = "Levendulavirág";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "Üveghatások";
-"theme_preset" = "Témák";
-"theme_group_classic" = "Klasszikus paletták";
-"theme_group_colorful" = "Színes témák";
-"theme_expand_more" = "%d további megjelenítése";
-"theme_collapse_all" = "Kevesebb megjelenítése";
-"theme_preset_glass_frosted_sub" = "Homokfújt matt · puha";
-"theme_preset_glass_glossy_sub" = "Tükrös fényes · világos perem";
-"theme_preset_glass_water_sub" = "Tiszta vízüveg · puha perem";
-"theme_preset_glass_clear_sub" = "Tiszta átlátszó · színtelen";
-"theme_preset_glass_none_sub" = "Tömör felületek · üveg nélkül";
-"theme_preset_glass_shiny_sub" = "Legerősebb csillanás · tükörfény";
 "theme_preset_catppuccin_macchiato_sub" = "Puha meleg · alacsony kontraszt";
 "theme_preset_catppuccin_mocha_sub" = "Erős kávé · nyugodt";
 "theme_preset_nord_sub" = "Hűvös kékszürke · északi";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "Lágy színátmenet · nyugodt";
 "theme_preset_forest_environment_sub" = "Erdői alkonyat · nyugalom";
 "theme_preset_lavender_blossom_sub" = "Levendulamező · gyengéd";
-"theme_preset_onemonokai_80s_sub" = "Retro sötét · fókuszált";
-
-"sound_settings" = "Hangbeállítások";
-
-"sound_tab_switch" = "Lapváltó hang";
-
 "font" = "Betűkészlet";
-"font_settings" = "Betűkészletek";
-"font_global_title" = "Globális betűkészlet";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Tipográfia, ritmus és tisztaság.";
-"font_sample_secondary" = "Árvíztűrő tükörfúrógép. 0123";
-"font_hint" = "A globális betűkészlet az alkalmazás teljes szövegére vonatkozik. Az ikonok és a kód változatlanok maradnak. Néhány betűkészlet az alkalmazáshoz csomagolt; a hiányzó rendszerbetűkészleteket egy csomagolt megfelelőjük helyettesíti.";
 "font_system" = "Rendszer alapértelmezett";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Helyettesítő";
-
-"settings_tagline" = "Szabja személyre alkalmazását";
 "section_tabbar" = "Lapsáv";
 "section_sound" = "Hang";
 "about" = "Névjegy";
-"sound_preview" = "Előzetes meghallgatás";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "Paletta";
-
 "sound_mode" = "Hangmód";
 
 "sound_mode_crisp" = "Tiszta";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "Világosabb, élesebb visszajelzés";
 "sound_mode_soft_sub" = "Lágyabb ütés, hosszabb visszhang";
 "sound_mode_mechanical_sub" = "Kemény, mechanikus kattanások";
-"sound_preview_title" = "Hangelőnézet";
-"sound_preview_hint" = "Érintsd meg, hogy az aktuális móddal és hangerővel hallgasd meg a hangokat";
 "sound_sample_tap" = "Érintés";
 "sound_sample_tick" = "Tikk";
 "sound_sample_pop" = "Pop";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "HDR szín";
 "glass_mode" = "Üveghatás";
-"glass_mode_off" = "Üveg nélkül 120Hz";
-"glass_mode_full" = "Erős üveg";
 "glass_appearance_glossy" = "Fényes";
 "glass_appearance_shiny" = "Csillogó";
 "glass_appearance_clear" = "Átlátszó üveg";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "Rendszerbetűtípusok";
 
-"perf_diagnostics_title" = "Teljesítménydiagnosztika";
-"perf_diagnostics_hint" = "A MetricKit által ezen az eszközön jelentett akadások, CPU-kivételek és lemezírási kivételek az akkor rögzített hívásveremekkel";
-"perf_diagnostics_empty" = "Még nincs diagnosztikai rekord";
-"perf_diagnostics_export" = "Exportálás";
-"perf_diagnostics_clear" = "Törlés";
-"perf_diagnostics_duration" = "Időtartam";
-"perf_diagnostics_cpu" = "CPU-idő";
-"perf_diagnostics_sampled" = "Mintavételezett idő";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "%lld nap hátra";
 "tf_expires_today" = "Ma lejár";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "Letöltve";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "Hálózati hiba: a kiszolgáló HTTP %ld választ adott. Ha ez továbbra is fennáll, jelentkezzen ki az Apple ID-jéből, majd jelentkezzen be újra.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Frissítésre vár";
 "widget_open" = "Megnyitás";
 "widget_cancel" = "Mégse";
 
-"widget_pause" = "Szünet";
-"widget_resume" = "Folytatás";
-"widget_retry" = "Újrapróbálkozás";
-"sign_wizard_certificate" = "Tanúsítvány módosítása";
 "sign_cert_in_advanced" = "Válassza ki a tanúsítványt a speciális beállításokban";
-"color_preset" = "Színelőállítások";
-"theme_preset_browse" = "Összes megtekintése";
-"theme_preset_hint" = "Háttér · kártyák · keretek · átláthatóság";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

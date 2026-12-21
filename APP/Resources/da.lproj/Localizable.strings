@@ -3,43 +3,32 @@
 "tab_search" = "Søg";
 
 "cancel" = "Annuller";
-"confirm" = "Bekræft";
 "ok" = "OK";
 "done" = "Færdig";
 "back" = "Tilbage";
 "save" = "Gem";
 "delete" = "Slet";
-"edit" = "Rediger";
 "add" = "Tilføj";
 "close" = "Luk";
-"refresh" = "Opdater";
 "retry" = "Prøv igen";
 "loading" = "Indlæser...";
-"success" = "Succes";
 "failed" = "Mislykkedes";
 "error" = "Fejl";
-"warning" = "Advarsel";
 "info" = "Info";
 "search" = "Søg";
 "download" = "Download";
 "install" = "Installer";
-"update" = "Opdater";
-"all" = "Alle";
 "none" = "Ingen";
 "default" = "Standard";
-"copy" = "Kopiér";
 "share" = "Del";
-"export" = "Eksportér";
 "import" = "Importér";
 "clear" = "Ryd";
 "reset" = "Nulstil";
 "continue" = "Fortsæt";
 "confirm_delete" = "Bekræft sletning";
-"copied" = "Kopieret";
 "no_result" = "Ingen resultater fundet";
 "got_it" = "Forstået";
 
-"settings" = "Indstillinger";
 "appearance" = "Udseende";
 "theme" = "Tema";
 "color" = "Farve";
@@ -50,16 +39,11 @@
 "color_text" = "Tekstfarve";
 "color_fill" = "Fyldfarve";
 "color_customize_hint" = "Tryk på en farveprøve for at åbne systemets farvevælger. Brug pipetten til at tage en vilkårlig farve på skærmen.";
-"graphics" = "Grafik";
 "corner_style" = "Hjørneradius";
-"shape" = "Form";
-"apple_color_picker" = "Apple farvvælger";
-"settings_color_picker_hint" = "Tryk for at åbne %@";
 "icon" = "Ikon";
 "language" = "Sprog";
 "general" = "Generelt";
 "version" = "Version";
-"follow_system" = "Systemstandard";
 "light_mode" = "Lys";
 "dark_mode" = "Mørk";
 "app_icon" = "App-ikon";
@@ -106,7 +90,6 @@
 "lang_croatian" = "Kroatisk";
 "lang_catalan" = "Katalansk";
 
-"download_title" = "Downloads";
 "downloading" = "Downloader";
 "download_paused" = "Sat på pause";
 "download_pause" = "Pause";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "Indsamler hastighedsprøver";
 "chart_hud_detail" = "Resterende %@ · Forløbet tid %@";
 "quote_avg_tag" = "Gns. %@";
-"quote_eta" = "Tilbage %@";
-
 "kline_hud_title" = "Gns %1$@  Topp %2$@";
 "download_connections" = "Maks. forbindelser pr. opgave";
 "download_connections_hint" = "Justérbar fra 8 til 32 (standard 16). Multi-forbindelses download med dynamisk segmentering og automatisk hastighedsudligning; mindst 2 MB pr. segment.";
 "download_connections_effective" = "%@ · ca. %d forbindelser i brug (mindst 2 MB pr. segment)";
-"all_start" = "Start alle";
 "no_downloads" = "Ingen downloads";
 
 "account" = "Konto";
@@ -137,10 +117,8 @@
 "region" = "Region";
 "delete_account" = "Slet konto";
 "logout" = "Log ud";
-"delete_account_confirm" = "Bekræft sletning af konto";
 "delete_account_message" = "Er du sikker på, at du vil slette konto %@? Dette kan ikke fortrydes, og du skal tilføje den igen.";
 "account_detail" = "Kontodetaljer";
-"no_account" = "Ikke logget ind";
 "name" = "Navn";
 "email" = "E-mail";
 "country" = "Land/Region";
@@ -155,12 +133,8 @@
 "size" = "Størrelse";
 
 "get" = "Hent";
-"screenshots" = "Skærmbilleder";
 "description" = "Beskrivelse";
 "developer" = "Udvikler";
-"category" = "Kategori";
-"compatibility" = "Kompatibilitet";
-"privacy" = "Privatliv";
 "rating" = "Bedømmelse";
 
 "expired" = "Udløbet";
@@ -168,10 +142,6 @@
 
 "filter" = "Filter";
 "sort" = "Sorter";
-
-"notifications" = "Meddelelser";
-
-"storage" = "Lager";
 
 "select_all" = "Vælg alle";
 "selected_count" = "%@ valgt";
@@ -181,31 +151,21 @@
 "cellular" = "Mobilnet";
 "network_error" = "Netværksfejl";
 
-"installation" = "Installation";
 "installing" = "Installerer...";
-"install_success" = "Installationen lykkedes";
-"install_failed" = "Installationen mislykkedes";
-"ipa_file" = "IPA-fil";
 "signed" = "Signeret";
 
 "status" = "Status";
-"status_completed" = "Fuldført";
-"status_failed" = "Mislykket";
 "status_cancelled" = "Annulleret";
 
 "tips" = "Tips";
 
 "free" = "Hent";
-"view" = "Se";
-
-"login" = "Log ind";
 "clear_all" = "Ryd alle";
 "x_results_found" = "%@ resultater fundet";
 "finding_best_results" = "Finder de bedste resultater til dig";
 "app_downgrade" = "App-nedgradering";
 "search_error" = "Søgefejl";
 "purchasing" = "Køber";
-"purchase" = "Køb";
 "please_login_first" = "Log ind først for at downloade apps";
 "loading_versions" = "Indlæser versionshistorik...";
 "load_failed" = "Indlæsning mislykkedes";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "Kan ikke oprette forbindelse til serveren: %@";
 "x_versions" = "%@ versioner";
 
-"current" = "Aktuel";
 "switch" = "Skift";
 "use_account" = "Brug konto";
-"reconnecting" = "Genopretter forbindelse";
-"connected" = "Tilsluttet";
 "login_apple_id" = "Log ind med Apple ID";
 "login_apple_id_desc" = "Download og håndter apps med dit Apple ID";
 "login_apple_id_btn" = "Log ind med Apple ID";
 "sign_in_apple_id" = "Log ind på din iPhone";
 "sign_in_apple_id_desc" = "Brug dit Apple ID på denne iPhone";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "Navn, e-mail";
-"account_identifier_header" = "Kontoidentifikator";
 "country_region" = "Land/Region";
-"region_header" = "Region";
 "sign_out" = "Log ud";
 "login_your_account" = "Log ind på din konto";
 "enter_apple_id" = "Indtast dit Apple ID";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "Ugyldig IPA-fil";
 "install_failed_with_reason" = "Installationen mislykkedes: %@";
 "install_timeout" = "Installationstimeout";
-"installing_app" = "Installerer %@";
 "version_x" = "Version %@";
-"install_starting" = "Starter installation...";
-"install_manual_hint" = "Hvis automatisk installation mislykkes, tryk på knappen nedenfor for at installere manuelt:";
-"manual_install" = "Installér manuelt";
-"install_success_desc" = "Tjek din startskærm, appen installeres...";
-"install_contact_author" = "Kontakt udvikler pxx917144686, hvis du støder på problemer";
 "install_start_failed" = "Kunne ikke starte installation";
-"install_auto_started" = "✅ Installationsprogrammet er startet...";
-"install_manual_triggering" = "Manuel installation udløses...";
-"install_manual_started" = "✅ Manuel installation startet";
-"install_manual_failed" = "❌ Manuel installation mislykkedes: ";
-"retry_install" = "Prøv at installere igen";
 "view_source_code" = "👉 Se kildekode";
 "file_size_x" = "Filstørrelse: %@";
-"file_saved_to" = "Fil gemt i:";
 "preparing" = "Forbereder...";
-"waiting" = "Venter...";
-"unknown_path" = "Ukendt sti";
 "share_ipa" = "Del IPA";
 "ipa_not_found" = "IPA-fil ikke fundet, download den igen";
 "preparing_install" = "Forbereder installation...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "Nedre forskydning";
 "floating_tabbar_height" = "Højde";
 "floating_tabbar_corner_radius" = "Hjørneradius";
-"expand" = "Udvid";
-"collapse" = "Fold sammen";
-
 "hide_password" = "Skjul adgangskode";
 "show_password" = "Vis adgangskode";
 "two_factor_code_intro" = "Tjek din betroede Apple-enhed eller SMS og indtast den 6-cifrede verifikationskode nedenfor.";
 "tab_purchased" = "Købshistorik";
+"purchased_title" = "Købt";
 "purchased_search_placeholder" = "Søg i købte apps";
 "purchased_syncing" = "Synkroniserer køb…";
 "purchased_empty" = "Ingen køb endnu";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "App-ikonet kan ikke ændres. Prøv igen senere.";
 "status_owned" = "Ejet";
 "status_not_owned" = "Ikke ejet";
-"rating_count_format" = "%@ bedømmelser";
 "versions_unavailable" = "Kunne ikke indlæse versioner. Tjek din forbindelse.";
 "versions_unavailable_retry" = "Kunne ikke indlæse versionshistorik. Prøv igen.";
 "preparing_install_link" = "Forbereder installationslink…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "Ukendt fejl";
 "dl_err_offline" = "Enheden er offline. Tjek din forbindelse, og prøv igen.";
 "dl_err_timeout" = "Downloaden fik timeout. Tjek din forbindelse, og prøv igen.";
-"dl_err_failed_retry" = "Download mislykkedes. Prøv igen senere.";
 "dl_err_failed_detail" = "Download mislykkedes: %@";
 "dl_err_app_not_found" = "App blev ikke fundet: %@";
 "dl_err_license_check" = "Licenskontrol mislykkedes: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "Filsystemfejl: %@";
 "dl_err_integrity_check" = "Integritetstjek mislykkedes: %@";
 "dl_err_metadata_plist" = "FastZipArchive kunne ikke tilføje iTunesMetadata.plist.";
-"zip_err_local_header_oob" = "Lokal filhoved uden for grænserne";
-"zip_err_data_oob" = "Komprimerede data uden for grænserne";
-"zip_err_inflate_failed" = "Dekomprimering mislykkedes";
-"zip_err_unsupported_method" = "Ikke-understøttet komprimeringsmetode";
-"zip_err_path_traversal" = "Stitraversering afvist: %@";
-"zip_err_inflate_failed_detail" = "Dekomprimering mislykkedes: %@";
-"zip_err_unsupported_method_detail" = "Ikke-understøttet komprimeringsmetode: %@";
-"zip_err_filename_encoding" = "Kunne ikke kode filnavnet";
 "session_err_expired" = "Din Apple ID-session er udløbet. Log ind igen.";
 "dl_err_local_file_missing" = "Den lokale fil mangler. Download igen.";
 "session_err_no_account" = "Tilføj først et Apple ID.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "Analyserer binære filer %d/%d";
 "dc_err_cancelled" = "Dekryptering annulleret";
 "dc_err_crash_guard" = "Handlingen blev afbrudt: fatalt signal %@ fanget i et beskyttet native-kald";
-"section_diagnostics" = "Diagnostik";
-"diagnostics_crash_log" = "Nedbrudslog";
-"diagnostics_no_crash" = "Ingen nedbrudsregistreringer";
-"diagnostics_clear" = "Ryd";
-"diagnostics_clear_confirm" = "Ryd nedbrudsloggen?";
-"diagnostics_cleared" = "Nedbrudsloggen er ryddet";
-"diagnostics_selftest" = "Selvtest af nedbrudsbeskyttelse";
-"diagnostics_test_guarded_segv" = "Beskyttet dereference af null-pointer (appen overlever)";
-"diagnostics_test_guarded_abort" = "Beskyttet abort() (appen overlever)";
-"diagnostics_test_unguarded" = "Ubeskyttet dereference af null-pointer (appen afsluttes)";
-"diagnostics_test_unguarded_confirm" = "Appen afsluttes med det samme for at bekræfte registreringen af det fatale signal. Genstart den, og kom tilbage hertil.";
 "dc_cancel" = "Annuller";
 "dc_share_decrypted" = "Del dekrypteret pakke";
 "purchased" = "Købt";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "Fjerner både den oprindelige IPA-fil og den dekrypterede fil.";
 "decrypted_files_title" = "Dekrypteret";
 "decrypted_files_empty" = "Intet dekrypteret endnu";
-"decrypted_files_total" = "%d filer · %@";
 "decrypted_files_partial" = "delvis";
 "tab_order_title" = "Rækkefølge på fanerne";
-"tab_order_hint" = "Træk i håndtagene for at ændre rækkefølgen.";
 "tab_order_hint_buttons" = "Brug pilene til at omorganisere.";
 "tab_order_reset" = "Nulstil til standard";
 "tab_order_search_hint" = "Fastgjort til højre i svævende stil";
 "delisted_apps_short" = "Fjernet";
 "legacy_apps_delisted" = "Fjernede apps";
 "install_failed_title" = "Installation mislykkedes";
-"install_dns_failed_title" = "DNS-opfanging opdaget";
-"install_dns_failed" = "localhost.flarestore.vip slås ikke op til 127.0.0.1 (i øjeblikket %@). Slå VPN, proxy eller DNS-filtrering fra, og prøv igen.";
 "install_bg_expired" = "Installationen blev afbrudt, fordi appen var for længe i baggrunden.";
-"install_tls_failed_title" = "Installationstjenesten er utilgængelig";
-"install_tls_failed" = "Kunne ikke oprette forbindelse til den lokale HTTPS-tjeneste: %@. Tjek systemtiden og netværksproxyen, og prøv igen.";
-"install_manifest_failed" = "Installationstjenesten er utilgængelig";
-"install_manifest_failed_detail" = "Installationsmanifestet kunne ikke indlæses: %@";
 "install_handed_off" = "Overgivet til iOS. Tjek startskærmen.";
 "install_open_rejected" = "iOS nægtede at åbne installationslinket.";
 "install_open_failed" = "iOS kunne ikke åbne installationslinket.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "Dekrypteret";
 "dc_stat_plain" = "Klartekst";
 "dc_stat_total" = "I alt";
-"dc_stat_elapsed" = "Forløbet tid";
 "dc_console_log" = "Live-log";
 "dc_console_waiting" = "Venter på output fra motoren…";
 "dc_expand_log" = "Fold log ud";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "Færdig";
 "dc_scanning" = "Scanner";
 "tab_sign" = "Signér";
-"sign_title" = "Signeringsstudio";
-"sign_subtitle" = "Importér et certifikat og en profil, vælg en IPA, signér og installér.";
 "sign_cert_section" = "Certifikat";
 "sign_profile_section" = "Profil";
 "sign_ipa_section" = "IPA, der skal signeres";
-"sign_options_section" = "Signeringsindstillinger";
-
 "sign_config_section" = "Signeringsopsætning";
 "sign_config_group_signing" = "Signering";
 "sign_config_group_entitlements" = "Rettigheder";
 "sign_config_group_advanced" = "Avanceret";
-"sign_ent_tuning" = "Justering af rettigheder";
-"sign_config_advanced_hint" = "Disse handlinger sletter filer fra pakken. Lad dem være slået fra, medmindre det er nødvendigt.";
 "sign_select" = "Vælg";
 "sign_import_cert" = "Importér .p12";
 "sign_import_profile" = "Importér profil";
 "sign_no_ipa" = "Ingen IPA valgt";
-"sign_no_ipa_hint" = "Vælg en fuldført download, eller importér en IPA fra Filer.";
 "sign_choose_ipa" = "Vælg IPA";
 "sign_from_downloads" = "Fra Overførsler";
 "sign_from_files" = "Fra Filer";
@@ -637,7 +538,6 @@
 "sign_version" = "Version";
 "sign_ipa_size" = "Størrelse";
 "sign_remove_provision" = "Fjern indlejret profil";
-"sign_remove_provision_hint" = "Lad den være slukket, medmindre appen ikke har brug for en provisioneringsprofil.";
 "sign_remove_provision_warning" = "Den indlejrede profil fjernes; installation kan mislykkes.";
 "sign_start" = "Start signering";
 "sign_running" = "Signerer...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "Certifikatet er udløbet.";
 "sign_cert_password_missing" = "Certifikatadgangskode er ikke tilgængelig; importér .p12 igen.";
 "sign_profile_expired" = "Provisioneringsprofilen er udløbet.";
-"sign_team_mismatch" = "Certifikatet og profilen tilhører forskellige teams.";
 "sign_profile_devices" = "Enheder";
 "sign_profile_enterprise" = "Enterprise";
 "sign_delete" = "Slet";
-"sign_elapsed" = "Forløbet";
 "sign_cancel" = "Annuller signering";
 "sign_share" = "Del";
 "sign_install" = "Installér";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "Certifikatadgangskode";
 "sign_p12_display_name" = "Visningsnavn (valgfrit)";
 "sign_p12_display_name_placeholder" = "f.eks. Development";
-"sign_ipa_empty" = "Ingen downloadet IPA fundet.";
 "sign_err_bad_password" = "Forkert .p12-adgangskode.";
 "sign_err_invalid_cert" = "Certifikatet er ugyldigt eller ulæseligt.";
 "sign_err_invalid_profile" = "Provisioneringsprofilen er ugyldig eller ulæselig.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "Kunne ikke pakke IPA’en: %@";
 "sign_err_output" = "Den signerede IPA blev ikke oprettet.";
 "sign_err_unknown" = "Ukendt signeringsfejl.";
-"sign_install_self_warning" = "Den signerede pakke har samme Bundle ID som appen. Installation ville overskrive signeringsværktøjet. Del IPA’en, og installér den med matchende Bundle ID/profil, eller installér den på en anden enhet.";
 "sign_install_self_confirm" = "Denne pakke har samme Bundle ID som den aktuelle app. Installation overskriver og afslutter appen; åbn den igen fra hjemmeskærmen bagefter. Hold skærmen ulåst under installationen.";
 "sign_install_continue" = "Installér alligevel";
 "sign_install_self_trollstore" = "Overdraget til TrollStore til overskrivende installation";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "SHA-256-fingeraftryk";
 "sign_cert_detail_entitlements" = "Entitlements i provisioneringsprofilen";
 "sign_cert_detail_no_profile" = "Vælg en provisioneringsprofil for at se eller vælge entitlements.";
-"sign_cert_detail_entitlements_hint" = "Vælg de entitlements, der skal beholdes. Kun entitlements, der findes i profilen, kan vælges.";
 "sign_entitlements_title" = "Entitlements i provisioneringsprofilen";
 "sign_entitlements_count" = "%d af %d valgt";
 "sign_entitlements_select_all" = "Vælg alle";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Dylib-fil";
 "sign_injection_framework" = "Framework-mappe";
 "sign_injection_empty" = "Ingen dylib eller framework injiceret";
-"sign_injection_empty_hint" = "Injicerede elementer kopieres til Frameworks og tilføjes som load commands før signering.";
 "sign_injection_weak" = "Svag";
-"sign_injection_weak_hint" = "Svag injektion lader appen starte, selv hvis dyliben mangler; stærk injektion mislykkes ved start.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "Vælg en .framework-mappe.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "%d udvidelser";
 "sign_target_none" = "Ingen mål";
 "sign_identity_empty" = "Ingen signeringsidentitet";
-"sign_identity_empty_hint" = "Importér et .p12-certifikat og en .mobileprovision-profil; de parres automatisk.";
 "sign_select_certificate" = "Skift certifikat";
 "sign_select_profile" = "Skift profil";
 "sign_delete_cert" = "Slet certifikat";
 "sign_delete_profile" = "Slet profil";
 "sign_delete_failed" = "Kunne ikke slette";
-"sign_preflight_title" = "Kan ikke signere endnu";
-"sign_preflight_cert" = "Certifikat";
-"sign_preflight_password" = "Certifikatadgangskode";
-"sign_preflight_profile" = "Provisioneringsprofil";
-"sign_preflight_ipa" = "IPA valgt";
-"sign_preflight_bundle" = "Bundle ID og team matcher";
-"sign_preflight_import_cert" = "Importér certifikat";
-"sign_preflight_reimport_cert" = "Importér certifikat igen";
-"sign_preflight_import_profile" = "Importér profil";
-"sign_preflight_select_ipa" = "Vælg IPA";
 "sign_ocsp_check" = "Kontrollér tilbagekaldelse";
 "sign_ocsp_missing" = "Manglende oplysninger";
 "sign_ocsp_missing_message" = "Et certifikat, en profil og en adgangskode er påkrævet for at kontrollere OCSP-status.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID med jokertegn";
-"sign_cert_detail_profile_type_exact" = "Præcis App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Ingen enhedsgrænse (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d enheder";
 "sign_cert_detail_caption_appid" = "Den Bundle ID, som profilen kan signere. En præcis App ID signerer kun den bundle; udvidelser skal have egne matchende profiler.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Hver udvidelse kan signeres med sin egen matchende Bundle ID-profil. Mål uden match falder tilbage til hovedprofilen.";
 "sign_target_appgroup_note" = "App Groups autoriseres af provisioneringsprofiler. Samme gruppe skal findes i hovedappens og hver udvidelses profil. Injicering af en dylib eller et framework tilføjer ikke App Group-adgang.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "Profil matchet";
 "sign_target_coverage_wildcard" = "Wildcard-profil";
 "sign_target_coverage_missing" = "Ingen matchende profil";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "Denne IPAs hovedeksekverbare fil er stadig krypteret (FairPlay). Gensignering får den ikke til at starte. Brug en dekrypteret IPA.";
 "sign_ipa_encrypted_tag" = "Krypteret";
 "sign_auto_install" = "Installér automatisk efter signering";
-"sign_auto_install_hint" = "Fra som standard. Til: et signeret pakke med en anden Bundle ID åbner installationsflowet automatisk; pakker med samme id installeres aldrig automatisk.";
 "sig_ent_cat_core" = "Kernesignering";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "Hvert element viser det brugervenlige navn, rå key, beskrivelse og nuværende værdi. Kun entitlements, der findes i denne profil, kan vælges.";
 "sign_entitlements_app_group_hint" = "App Groups og Keychain-grupper er delte tilladelser. Hovedappen og hver udvidelse skal have samme gruppe i sin egen provisioneringsprofil; injicering af en dylib tilføjer ikke disse tilladelser.";
 "sign_entitlements_search" = "Søg entitlements";
-"sign_preflight_card_title" = "IPA-forkontrol";
 "sign_preflight_extensions" = "Udvidelser";
-"sign_preflight_encrypted" = "Kryptering";
-"sign_preflight_yes" = "Krypteret";
-"sign_preflight_no" = "Dekrypteret";
-"sign_preflight_profile_coverage" = "Profil";
-"sign_preflight_missing" = "Mangler";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "Matchet";
-"sign_preflight_partial" = "Delvis";
-"sign_preflight_extensions_missing" = "%d udvidelse(r) er ikke dækket af den aktuelle profil. Brug en wildcard-profil, eller fjern alle udvidelser.";
 "sign_install_self_title" = "Overskriv denne app";
 "sign_self_bundle_warning" = "Den signerede Bundle ID er identisk med appen. Installationen blokeres for at beskytte signeringsværktøjet; del IPA’en i stedet.";
-"sign_result_title" = "Signering fuldført";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "Denne pakke bruger samme Bundle ID som appen. Den kan ikke installeres her; del den, eller brug en profil, der matcher målappen.";
 "sign_err_invalid_ipa" = "Den signerede IPA kan ikke læses.";
 "sign_entitlements_source_title" = "Tilladelseskilde";
 "sign_entitlements_source_note" = ".p12-certifikatet bærer kun signeringsidentiteten. App Groups, iCloud-beholdere og push-tilladelser er ikke en del af certifikatet. Alle elementer nedenfor kommer fra provisioneringsprofilen; \"Kun profil\" betyder, at det ikke er erklæret af målappen og ikke er en certifikatfunktion.";
 "sign_entitlements_app_required" = "Appen kræver";
 "sign_entitlements_profile_only" = "Kun profil";
 "sign_entitlements_unknown_required" = "Målappens originale embedded.mobileprovision kunne ikke læses, så \"Appen kræver\" og \"Kun profil\" kan ikke skelnes.";
-"sign_cert_detail_entitlements_source" = "Disse tilladelser kommer fra provisioneringsprofilen, ikke fra .p12-certifikatet. Certifikatet signerer kun.";
 "sign_ent_mode" = "Entitlement-tilstand";
 "sign_ent_mode_profile" = "Profilstandard";
 "sign_ent_mode_app" = "App-erklæret";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "Signér kun de entitlements, der vælges nedenfor; hvert element kan slås til eller fra.";
 "sign_ent_mode_custom_note" = "Ikke i tilpasset tilstand. Kontakter ignoreres, indtil du skifter til Tilpasset.";
 "sign_ent_isolate_keychain" = "Isolér Keychain";
-"sign_ent_isolate_keychain_hint" = "Giv den signerede app en privat Keychain-gruppe, så den ikke deler logins eller tokens. Profilen skal tildele Keychain-adgang.";
 "sign_ent_drop_unsignable" = "Fjern ikke-signerbare entitlements";
-"sign_ent_drop_unsignable_hint" = "Fjern entitlements, som et almindeligt certifikat ikke kan bære, f.eks. com.apple.token og beta-reports-active.";
 "sign_ent_app_required_unknown" = "Målappens originale entitlements kunne ikke læses; tilstanden App-erklæret falder tilbage til profilens standard.";
 "sign_ent_custom_empty" = "Tilpasset tilstand har intet entitlement valgt; den signerede app får et tomt entitlement-sæt.";
 "sign_ent_no_keychain" = "Denne profil har ingen keychain-access-groups, så Keychain-isolering har ingen effekt.";
-"sign_audit_title" = "Provisioneringsaudit";
-"sign_audit_targets" = "%d mål";
-"sign_audit_gaps" = "%d huller";
-"sign_audit_all_good" = "Alt dækket";
-"sign_audit_unknown" = "Originale entitlements ukendt";
-"sign_audit_profile_not_covering" = "Profilens App ID dækker ikke dette mål";
-"sign_audit_no_gap" = "Ingen huller";
-"sign_audit_missing_count" = "%d mangler";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "Kun tilladelser, der er erklæret af den originale app, men ikke tildelt af den aktuelle profil, vises; ekstra profiltilladelser vises ikke.";
-"sign_audit_engine_note" = "Når en matchende profil importeres, signeres udvidelsen selvstændigt med den profil og dens entitlements; mål uden match bruger stadig hovedprofilen og kan muligvis ikke installeres.";
-"sign_audit_warning" = "Provisioneringsauditten fandt %d huller; installation eller adfærd under kørsel kan mislykkes.";
 "sign_history_title" = "Signeringsoptegnelser";
 "sign_history_empty" = "Ingen signerede apps endnu";
-"sign_history_empty_hint" = "Signerede IPA’er gemmes her automatisk efter en vellykket signering.";
-"sign_history_open" = "Åbn bibliotek";
-"sign_history_view_all" = "Vis alle";
 "sign_history_records" = "%d poster";
 "sign_history_size" = "%d i alt";
 "sign_history_file_missing" = "Fil slettet";
 "sign_history_install_self" = "Denne pakke har samme Bundle ID som appen og kan ikke installeres her. Del den i stedet.";
 "sign_history_delete_failed" = "Kunne ikke slette den signerede pakke.";
-"sign_history_select" = "Vælg";
 "sign_history_delete_selected" = "Slet %d valgte";
 "sign_history_delete_selected_message" = "De valgte signerede pakker og bevarede originale IPA-filer fjernes. Dette kan ikke fortrydes.";
 "sign_target_watch" = "Watch-app";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Fjern Watch-app";
-"sign_remove_watch_hint" = "Fjern Watch-appen før signering. En Watch-app kræver normalt sin egen profil og kan ikke signeres med hovedappens profil.";
-"sign_audit_team_mismatch" = "Profilens team matcher ikke";
-"sign_audit_profile_expired" = "Profilen er udløbet";
 "sign_device_title" = "Enhedens UDID";
 "sign_device_udid" = "Enhedens UDID";
 "sign_device_udid_placeholder" = "Sæt enhedens UDID ind";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "UDID er ikke i profielens enhedsliste";
 "sign_device_count" = "%d enheder";
 "sign_device_unknown" = "Indtast enhedens UDID for at kontrollere profilens enhedsmedlemskab.";
-"sign_audit_device_mismatch" = "UDID ikke registreret";
-"sign_audit_device_unknown" = "Enhedens UDID er ikke angivet; enhedsmedlemskab blev ikke kontrolleret.";
 "sign_ent_remove_icloud" = "Fjern iCloud-entitlements";
-"sign_ent_remove_icloud_hint" = "Fjern iCloud-beholdere, -tjenester og ubiquity-entitlements. Brug dette, når profilen ikke tildeler iCloud, og appen crasher ved start.";
 "sign_ent_keep_get_task_allow" = "Behold get-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "Behold get-task-allow, når profilen tildeler den. Nødvendig til fejlfinding, JIT og arbejdsgange til sikkerhedskopiering; distributionsprofiler kan ikke bære den.";
 "sign_ent_import" = "Importér PLIST/JSON";
 "sign_ent_export" = "Eksportér entitlements";
 "sign_ent_import_missing" = "%d importerede keys er ikke tildelt af denne profil og kan ikke signeres ind.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "Eksport mislykkedes";
 "sign_ent_export_empty" = "Ingen entitlements valgt til eksport.";
 "sign_use_target_profiles" = "Kobl udvidelsesprofiler automatisk";
-"sign_use_target_profiles_hint" = "Kobler automatisk en profil med matchende Bundle ID til hver udvidelse. Manuelle valg i ”Certifikater og profiler for udvidelser” gælder stadig, når dette er slået fra. Antal matchede mål lige nu: %d.";
-"sign_audit_per_target" = "PR. MÅL";
-"sign_audit_using_independent" = "Selvstændig profil: %@";
-"sign_audit_using_main" = "Hovedprofil: %@";
 "sign_ent_increased_memory" = "Hæv hukommelsesgrænse (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "Injicér com.apple.developer.kernel.increased-memory-limit. Hvis profilen ikke tildeler den, kan iOS ignorere den eller afvise installationen.";
 "sign_ent_increased_memory_unauthorized" = "Denne profil tildeler ikke entitlementen increased-memory-limit; den injicerede værdi kan blive ignoreret.";
 "sign_history_refresh" = "Signér igen med original IPA";
 "sign_history_source_ready" = "Original IPA gemt";
 "sign_history_refresh_source_missing" = "Original-IPA’en blev ikke gemt til denne post, så den kan ikke signeres automatisk igen. Importér IPA’en igen.";
 "sign_history_refresh_identity_missing" = "Certifikatet eller provisioneringsprofilen, der blev brugt til denne post, findes ikke længere.";
-"sign_install_phase_title" = "Installation";
-"sign_install_step_prepare" = "Forbered";
-"sign_install_step_connect" = "Tilslut";
-"sign_install_step_transfer" = "Overfør";
-"sign_install_step_install" = "Installér";
-"sign_install_step_deliver" = "Overgivet";
-"sign_install_msg_preparing" = "Forbereder den signerede pakke…";
-"sign_install_msg_connecting" = "Starter den lokale installationstjeneste…";
-"sign_install_msg_transferring" = "Sender IPA’en til iOS… %d%%";
-"sign_install_msg_awaiting" = "Venter på, at iOS installerer. Acceptér systemprompten, hvis den vises.";
-"sign_install_msg_delivered" = "IPA overgivet til iOS. Systemet fuldfører installationen.";
-"sign_ipa_source_decrypted" = "Dekrypteret %d";
-"sign_ipa_source_downloads" = "Overførsler %d";
 "sign_ipa_decrypted_empty" = "Ingen dekrypteret IPA";
 "sign_ipa_decrypted_hint" = "Dekryptér først en app, eller skift til Overførsler / importér fra Filer.";
 "sign_ipa_partial" = "DELVIS";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "Godkendelse mislykkedes";
 "sign_history_auth_failed_hint" = "Kunne ikke låse den skjulte boks op.";
 "sign_history_hidden_auth_reason" = "Lås skjulte signeringsposter op";
-"dl_transfer_left" = "Resterende %@";
 "sign_profile_fallback_warning" = "Profilen tillader kun App ID %@. Hvis du signerer med det oprindelige Bundle ID, stemmer application-identifier ikke med appen, så iOS afviser installationen. Du kan stadig signere, men det anbefales at skifte til det pågældende App ID eller importere en profil med jokertegn (*).";
-"sign_use_profile_id" = "Brug profilens App ID: %@ (erstatter enhver app med samme ID på denne enhed og fjerner udvidelser uden matchende profil)";
 "sign_team_mismatch_warning" = "Certifikatet og profilen tilhører forskellige teams. Signering forsøges, men installationen vil sandsynligvis mislykkes; vælg et certifikat og en profil fra samme team.";
 "sign_import_wrong_type" = "Vælg en .ipa- eller .zip-fil.";
 "sign_target_control_center" = "Kontrolcenter";
 "sign_remove_uncovered_extensions" = "Fjern udækkede udvidelser";
-"sign_remove_uncovered_extensions_hint" = "Udvidelser uden en dækkende profil fjernes. Lad valget være slået fra for at beholde dem; kontrollér udvidelsesprofilerne, hvis installationen mislykkes.";
 "sign_self_injection_warning" = "Du signerer dette signeringsværktøj selv. Den indbyggede 内购破解.dylib injiceres ikke; injicering kan ødelægge filvælgere og andre systemintegrationer.";
 
 "download_processing" = "Behandler…";
 "tab_decrypt" = "Dekryptér";
 "decrypt_import" = "Importér IPA";
 "decrypt_import_hint" = "Vælg en IPA-fil. Dekrypteringen starter automatisk, og du kan dele resultatet, når den er færdig.";
-"decrypt_import_failed" = "Import mislykkedes";
 "decrypt_empty" = "Ingen IPA importeret endnu";
 "decrypt_err_not_ipa" = "Ikke en gyldig IPA-fil (Payload/*.app/Info.plist mangler)";
 "decrypt_state_ready" = "Klar";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "Annuller";
 "decrypt_action_retry" = "Prøv igen";
 "decrypt_action_share" = "Del";
-"decrypt_busy" = "En anden opgave dekrypteres allerede, vent venligst";
 "decrypt_state_importing" = "Importerer";
 "decrypt_importing" = "Importerer…";
 "decrypt_empty_hint" = "Vælg en eller flere IPAs – de stilles i kø og dekrypteres automatisk.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "Samme version er allerede importeret, sprunget over";
 "decrypt_import_result" = "Importresultat";
 "sound_effects" = "Lydeffekter";
-"cp_download_title" = "Downloader %@";
-"cp_decrypt_title" = "Dekrypterer %@";
-"cp_sign_title" = "Signerer %@";
-"sign_import_wrong_cert" = "Vælg en .p12-certifikatfil";
-"sign_import_wrong_profile" = "Vælg en .mobileprovision-profil";
 "check_updates" = "Søg efter opdateringer";
 "update_latest" = "Opdateret";
-"update_failed" = "Kontrollen mislykkedes, tryk for at prøve igen";
-
 "update_rate_limited" = "Adgangen til GitHub API er begrænset (HTTP %d). Prøv igen senere.";
 "update_title" = "Opdatering tilgængelig";
 "update_current_version" = "Nuværende version %@";
 "update_changelog" = "Nyheder";
 "update_no_notes" = "Ingen udgivelsesnoter til denne version";
 "update_download" = "Download opdatering";
-"update_downloading" = "Downloader %d%%";
 "update_cancel" = "Annuller download";
 "update_share" = "Del pakke";
 "update_view_github" = "Se alle udgivelser på GitHub";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "Denne pakkestruktur understøtter ikke inkrementel pakning";
 "inc_err_pack_empty" = "Pakken er tom";
 "inc_err_pack_io" = "Pakken kunne ikke skrives";
-"dc_reason_eperm" = "Dette build har ingen dekrypteringstilladelse: signér appen igen med et udviklercertifikat, der har dynamic-codesigning";
 "dc_reason_pages" = "Kernen afviste hver side (mremap returnerede 0, men alle sider mislykkedes) – oftest det samme problem med signeringstilladelse";
 "dc_reason_unchanged" = "Indholdet ændrede sig ikke efter dekryptering: denne binærfil er måske allerede dekrypteret eller beskadiget";
 "dc_reason_parse" = "Mach-O-strukturen kan ikke læses – pakket eller ikke-standard binærfil";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "Navnet må ikke være tomt";
 "dc_rename_exists" = "Der findes allerede en fil med dette navn";
 "dc_go_decrypt" = "Gå til dekrypteringsværktøj";
-"dc_remind_install" = "Mind mig om at installere";
-"dc_remind_set" = "Indstil påmindelse";
-"dc_remind_permission" = "Notifikationer er slået fra. Tillad dem i Indstillinger";
-"dc_remind_body" = "Tid til at installere %@";
-"dc_remind_set_done" = "Installationspåmindelse indstillet";
 "sign_extension_ids" = "Bundle-ID'er for udvidelser";
 "sign_extension_credentials" = "Certifikater og profiler for udvidelser";
 "sign_extension_credentials_hint" = "Vælg et separat certifikat og en profil til NE/WE og andre udvidelser. En konfigureret udvidelse signeres med det certifikat og efterlades urørt af hovedsigneringen.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "Der er ikke gemt en adgangskode til dette certifikat.";
 "sign_extension_reset" = "Nulstil";
 "sign_extension_cert_mismatch" = "Denne profil passer ikke til det valgte certifikat.";
-"sign_extension_follow_hint" = "Udvidelses-ID'er følger hoved-Bundle-ID'en. Udvidelser med eget App-ID eller profil konfigureres under Certifikater og profiler for udvidelser.";
-"sign_certificate_id" = "Certifikat-ID";
-"sign_certificate_id_hint" = "Indtast App-ID fra certifikatet/profilen, eller udfyld det fra den valgte profil.";
 "sign_fill_from_profile" = "Udfyld fra profil";
 "sign_certificate_id_wildcard" = "Denne profil er et jokertegn. Indtast et konkret App-ID manuelt.";
-"testflight_title" = "TestFlight-downloads";
-"testflight_warning_title" = "Privat TestFlight-protokol";
-"testflight_warning" = "Bruger TestFlights ikke-offentlige klientprotokol. Download kun betaversioner, du allerede har tilladelse til at teste. IPA'en forbliver FairPlay-krypteret.";
-"testflight_session_title" = "TestFlight-session";
 "testflight_session_imported" = "Session importeret";
-"testflight_session_missing" = "Ingen session importeret";
-"testflight_import" = "Importér session";
-"testflight_clear" = "Ryd";
-"testflight_loading" = "Indlæser katalog...";
-"testflight_catalog" = "Beta-apps";
 "testflight_catalog_count" = "%d apps";
 "testflight_no_apps" = "Ingen downloadbare apps i dette katalog.";
-"testflight_manual" = "Manuelt Bundle-ID";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "Download";
-"testflight_downloaded" = "Downloadet";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "Sådan får du en session";
-"testflight_instructions" = "Log ind med dit Apple ID nedenfor, eller importér en sessions-JSON, der er oprettet på Mac med apple-auth / IPA-Decrypt. Adgangskoden bruges kun til denne login og gemmes aldrig.";
-"testflight_step_1" = "Log ind med dit Apple ID, og fuldfør to-faktor-godkendelsen.";
-"testflight_step_2" = "Hvis Apple afviser login, så importér en tf-session.json oprettet på Mac som alternativ.";
-"testflight_step_3" = "Opdater kataloget, vælg en beta-app, og download.";
-"testflight_encrypted" = "Den downloadede IPA er FairPlay-krypteret. Der kræves en matchende FairPlay-legitimation for at dekryptere den.";
 "testflight_error" = "TestFlight-fejl";
 "testflight_login" = "Log ind";
 "testflight_email" = "Apple ID";
 "testflight_password" = "Adgangskode";
-"testflight_login_hint" = "Adgangskoden bruges kun til denne login og gemmes aldrig. 2FA anmodes af Apple.";
 "testflight_logging_in" = "Logger ind...";
-"testflight_2fa_title" = "To-faktor-godkendelse";
-"testflight_2fa_message" = "Indtast den bekræftelseskode, Apple har sendt.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Indtast dit Apple ID og din adgangskode.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID logget ind";
-"testflight_testflight_pending" = "Apple ID'et er logget ind, men TestFlight-sessionen er ikke oprettet. Tryk på prøv igen; hvis det mislykkes, del diagnostikken.";
-"testflight_retry_session" = "Prøv TestFlight igen";
-"testflight_error_appleid" = "Apple ID-login mislykkedes: %@";
-"testflight_error_store" = "Butikssession mislykkedes: %@";
 "testflight_error_session" = "TestFlight-session mislykkedes: %@";
-"testflight_store_missing" = "Butikssession mangler";
-"testflight_diagnostics_title" = "Diagnostik";
-"testflight_diagnostics" = "Del diagnostik";
-"testflight_diagnostics_hint" = "Indeholder anmodnings-URL'er, HTTP-statuskoder og maskerede headere. Del ikke offentligt uden at kontrollere.";
 "testflight_error_settings" = "Apple ID-sessionen fra Indstillinger kunne ikke oprette en TestFlight-session: %@";
-"testflight_use_settings" = "Brug Apple ID fra Indstillinger";
 "testflight_local_catalog_loaded" = "%d TestFlight-apps indlæst fra det lokale katalog.";
 "testflight_download_unavailable" = "TestFlight-download er ikke tilgængelig endnu.";
 "testflight_no_build" = "%@ har ingen downloadbar build lige nu. Den kan være udløbet eller utilgængelig for dette Apple ID.";
 "testflight_login_required" = "Log ind på TestFlight først.";
-"testflight_downloading" = "Downloader";
 "testflight_history_builds" = "Tidligere builds";
 "testflight_history_loading" = "Indlæser builds…";
 "testflight_no_builds" = "Ingen tidligere builds.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "Signeringen er fuldført, men installationen blev ikke færdig. Kontrollér certifikatet og provisioning-profilen, og prøv igen.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "TestFlight-IPAs kan ikke installeres direkte via OTA. Del og signér dem først, eller installér via TestFlight.";
 "testflight_login_failed" = "TestFlight-login mislykkedes. Prøv igen.";
-"testflight_sign_to_install" = "TestFlight-IPAs skal signeres før installation. Vælg et certifikat og en profil.";
-"testflight_sign_required_title" = "Signering påkrævet";
 "sign_now" = "Gå til Signér";
 
 "tf_err_http_rejected" = "Session afvist (signaturheader eller sessions-ID matcher ikke, hvad Apple forventer)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "Kører i baggrunden";
 "island_app_tap_to_open" = "Tryk på Dynamic Island for at vende tilbage";
 
-"island_status_downloading" = "Downloader";
-"island_status_paused" = "Sat på pause";
-"island_status_waiting" = "Venter";
-
-"widget_quick_launch_name" = "Hurtig start";
-"widget_quick_launch_desc" = "Gå direkte til overførsler, signering, dekryptering og søgning";
-"widget_storage_desc" = "Ledig plads og forbrug på denne enhed";
-"widget_storage_available" = "Tilgængelig";
-"widget_storage_used" = "Brugt %d%%";
 "widget_entries_unit" = "elementer";
 
 "source_browser" = "Kildekode";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "GitHub API-grænsen er nået — prøv igen senere";
 "source_browser_not_found" = "Stien blev ikke fundet (den er måske slettet)";
 
-"zip_err_zip32_overflow" = "IPA overskrider ZIP32-grænsen på 4 GB";
-
-"sign_pane_unsigned" = "Afventer";
 "sign_pane_plugins" = "Plugins";
-"sign_pane_actions" = "Signer";
-"sign_pane_history" = "Historik";
-
 "sign_customize_section" = "Apptilpasning";
 "sign_customize_icon" = "Brugerdefineret ikon";
-"sign_customize_icon_hint" = "Erstatter ikonet på hjemmeskærmen. PNG/JPG, alle størrelser genereres.";
 "sign_customize_icon_photos" = "Billeder";
 "sign_customize_icon_files" = "Filer";
 "sign_customize_icon_clear" = "Fjern";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "Ugyldigt UDID-format. Brug 8 + 16 hexadecimale tegn, f.eks. 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "Konfigurer";
-"sign_step_history" = "Historik";
-"sign_step_prepare" = "Forbered";
 "sign_step_sign" = "Signér";
-
-"sign_preset_applied" = "Skabelon anvendt: %@";
-"sign_preset_button" = "Skabeloner";
-"sign_preset_current" = "Nuværende konfiguration";
-"sign_preset_empty" = "Ingen skabeloner endnu";
-"sign_preset_name" = "Skabelonnavn";
-"sign_preset_save" = "Gem som skabelon";
-"sign_preset_saved" = "Gemte skabeloner";
-"sign_preset_saved_toast" = "Skabelon gemt";
-"sign_preset_title" = "Signeringsskabeloner";
 
 "sign_cert_detail_cert_match" = "Certifikatmatch";
 "sign_cert_detail_country" = "Land eller region";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "Kunne ikke hente download-adressen. Tjek netværket eller VPN, og prøv igen.";
 
 "theme_glass_frosted" = "Matglas";
-"theme_glass_classic" = "Klassisk glas";
-"theme_glass_glossy" = "Blank glas";
-"theme_glass_water" = "Vandglas";
-"theme_glass_clear" = "Klar glas";
-"theme_glass_none" = "Uden glas";
-"theme_glass_shiny" = "Skinnende";
-
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "Farvefusion";
 "theme_preset_forest_environment" = "Skovmiljø";
 "theme_preset_lavender_blossom" = "Lavendelblomst";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "Glasoverflader";
-"theme_preset" = "Temaforindstillinger";
-"theme_group_classic" = "Klassiske paletter";
-"theme_group_colorful" = "Farvetemaer";
-"theme_expand_more" = "Vis %d mere";
-"theme_collapse_all" = "Vis mindre";
-"theme_preset_glass_frosted_sub" = "Mat slibet · blødt";
-"theme_preset_glass_glossy_sub" = "Spejlglans · lys kant";
-"theme_preset_glass_water_sub" = "Klart vandglas · blød kant";
-"theme_preset_glass_clear_sub" = "Rent klart · uden tone";
-"theme_preset_glass_none_sub" = "Massive flader · uden glas";
-"theme_preset_glass_shiny_sub" = "Klareste highlights · spejlskin";
 "theme_preset_catppuccin_macchiato_sub" = "Blødt varm · lav kontrast";
 "theme_preset_catppuccin_mocha_sub" = "Stærk kaffe · rolig";
 "theme_preset_nord_sub" = "Køligt blågrå · nordisk";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "Blød farvesmeltning · rolig";
 "theme_preset_forest_environment_sub" = "Skovskumring · fredfyldt";
 "theme_preset_lavender_blossom_sub" = "Lavendelmark · blid";
-"theme_preset_onemonokai_80s_sub" = "Retro-mørk · fokuseret";
-
-"sound_settings" = "Lydindstillinger";
-
-"sound_tab_switch" = "Lyd ved fanebytte";
-
 "font" = "Skrifttype";
-"font_settings" = "Skrifttyper";
-"font_global_title" = "Global skrifttype";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typografi, rytme og klarhed.";
-"font_sample_secondary" = "Høj bly gom vandt fræk sexquiz på wc. 0123";
-"font_hint" = "Den globale skrifttype gælder tekst i hele appen. Ikoner og kode forbliver uændrede. Nogle skrifttyper følger med appen; manglende systemskrifttyper erstattes af en tilsvarende skrifttype, der følger med.";
 "font_system" = "Systemstandard";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Erstatning";
-
-"settings_tagline" = "Gør appen til din egen";
 "section_tabbar" = "Fanelinje";
 "section_sound" = "Lyd";
 "about" = "Om";
-"sound_preview" = "Forhåndslyt";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "Palet";
-
 "sound_mode" = "Lydtilstand";
 
 "sound_mode_crisp" = "Klar";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "Lysere, skarpere feedback";
 "sound_mode_soft_sub" = "Blødere anslag, længere resonans";
 "sound_mode_mechanical_sub" = "Hårde, mekaniske klik";
-"sound_preview_title" = "Lydforhåndsvisning";
-"sound_preview_hint" = "Tryk for at høre hver lyd med den aktuelle tilstand og lydstyrke";
 "sound_sample_tap" = "Tryk";
 "sound_sample_tick" = "Tik";
 "sound_sample_pop" = "Pop";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "HDR-farve";
 "glass_mode" = "Glaseffekt";
-"glass_mode_off" = "Uden glas 120Hz";
-"glass_mode_full" = "Kraftigt glas";
 "glass_appearance_glossy" = "Blank";
 "glass_appearance_shiny" = "Skinnende";
 "glass_appearance_clear" = "Klar glas";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "Systemskrifter";
 
-"perf_diagnostics_title" = "Diagnostik af ydeevne";
-"perf_diagnostics_hint" = "Hæng, CPU-undtagelser og undtagelser ved diskskrivning, som MetricKit har rapporteret på denne enhed, med de callstacks, der blev registreret på det tidspunkt";
-"perf_diagnostics_empty" = "Ingen diagnosticeringsposter endnu";
-"perf_diagnostics_export" = "Eksportér";
-"perf_diagnostics_clear" = "Ryd";
-"perf_diagnostics_duration" = "Varighed";
-"perf_diagnostics_cpu" = "CPU-tid";
-"perf_diagnostics_sampled" = "Samplingstid";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "%lld dage tilbage";
 "tf_expires_today" = "Udløber i dag";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "Downloadet";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "Netværksfejl: serveren returnerede HTTP %ld. Hvis det fortsætter, skal du logge ud og logge ind på dit Apple ID igen.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Venter på opdatering";
 "widget_open" = "Åbn";
 "widget_cancel" = "Annuller";
 
-"widget_pause" = "Sæt på pause";
-"widget_resume" = "Genoptag";
-"widget_retry" = "Prøv igen";
-"sign_wizard_certificate" = "Skift certifikat";
 "sign_cert_in_advanced" = "Vælg certifikat i avancerede indstillinger";
-"color_preset" = "Farveforhåndsvalg";
-"theme_preset_browse" = "Se alle";
-"theme_preset_hint" = "Baggrund · kort · kanter · gennemsigtighed";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

@@ -3,43 +3,32 @@
 "tab_search" = "搜尋";
 
 "cancel" = "取消";
-"confirm" = "確定";
 "ok" = "👌";
 "done" = "完成";
 "back" = "返回";
 "save" = "儲存";
 "delete" = "刪除";
-"edit" = "編輯";
 "add" = "添加";
 "close" = "關閉";
-"refresh" = "重新整理";
 "retry" = "重試";
 "loading" = "載入中...";
-"success" = "成功";
 "failed" = "失敗";
 "error" = "錯誤";
-"warning" = "警告";
 "info" = "提示";
 "search" = "搜尋";
 "download" = "下載";
 "install" = "安裝";
-"update" = "更新";
-"all" = "全部";
 "none" = "無";
 "default" = "預設";
-"copy" = "複製";
 "share" = "分享";
-"export" = "匯出";
 "import" = "匯入";
 "clear" = "清除";
 "reset" = "重置";
 "continue" = "繼續";
 "confirm_delete" = "確認刪除";
-"copied" = "已複製";
 "no_result" = "沒有找到結果";
 "got_it" = "知道了";
 
-"settings" = "設定";
 "appearance" = "外觀";
 "theme" = "主題";
 "color" = "顏色";
@@ -50,16 +39,11 @@
 "color_text" = "文字顏色";
 "color_fill" = "填充顏色";
 "color_customize_hint" = "點按色塊開啟系統取色器，可用吸管從螢幕任意位置取色";
-"graphics" = "圖形";
 "corner_style" = "圓角";
-"shape" = "形狀";
-"apple_color_picker" = "Apple 顏色選擇器";
-"settings_color_picker_hint" = "點按開啟 %@";
 "icon" = "圖示";
 "language" = "語言";
 "general" = "通用";
 "version" = "版本";
-"follow_system" = "跟隨系統";
 "light_mode" = "淺色";
 "dark_mode" = "深色";
 "auto" = "自動";
@@ -116,7 +100,6 @@
 "lang_croatian" = "克羅地亞語";
 "lang_catalan" = "加泰羅尼亞語";
 
-"download_title" = "下載";
 "downloading" = "下載中";
 "download_processing" = "處理中…";
 "download_paused" = "已暫停";
@@ -129,13 +112,10 @@
 "download_waiting_sample" = "正在擷取速度資料";
 "chart_hud_detail" = "剩餘 %@ · 已用 %@";
 "quote_avg_tag" = "均速 %@";
-"quote_eta" = "剩餘 %@";
-
 "kline_hud_title" = "均 %1$@  峰 %2$@";
 "download_connections" = "每個下載任務的最大連線數";
 "download_connections_hint" = "8–32 檔可調（預設 16）。多連線分段下載，速度自動均衡；每段至少 2 MB。";
 "download_connections_effective" = "%@ · 預計實際使用 %d 條連線（每段至少 2 MB）";
-"all_start" = "全部開始";
 "no_downloads" = "暫無下載";
 
 "account" = "帳戶";
@@ -148,10 +128,8 @@
 "region" = "地區";
 "delete_account" = "刪除帳戶";
 "logout" = "退出登入";
-"delete_account_confirm" = "確認刪除帳戶";
 "delete_account_message" = "確定要刪除帳戶 %@ 嗎？刪除後將無法恢復，需要重新添加。";
 "account_detail" = "帳戶詳情";
-"no_account" = "未登入";
 "name" = "姓名";
 "email" = "信箱";
 "country" = "國家/地區";
@@ -166,12 +144,8 @@
 "size" = "大小";
 
 "get" = "獲取";
-"screenshots" = "預覽截圖";
 "description" = "應用描述";
 "developer" = "開發者";
-"category" = "類別";
-"compatibility" = "兼容性";
-"privacy" = "隱私";
 "rating" = "評分";
 
 "expired" = "已過期";
@@ -179,10 +153,6 @@
 
 "filter" = "篩選";
 "sort" = "排序";
-
-"notifications" = "通知";
-
-"storage" = "存儲空間";
 
 "select_all" = "全選";
 "selected_count" = "已選擇 %@ 項";
@@ -192,33 +162,21 @@
 "cellular" = "蜂窩網路";
 "network_error" = "網路錯誤";
 
-"installation" = "安裝";
 "installing" = "安裝中...";
-"install_success" = "安裝成功";
-"install_failed" = "安裝失敗";
-"ipa_file" = "IPA 檔案";
 "signed" = "已簽名";
 
 "status" = "狀態";
-"status_completed" = "已完成";
-"status_failed" = "失敗";
 "status_cancelled" = "已取消";
 
 "tips" = "溫馨提示";
 
 "free" = "獲取";
-"view" = "查看";
-"expand" = "展開";
-"collapse" = "收起";
-
-"login" = "登入";
 "clear_all" = "清除全部";
 "x_results_found" = "找到 %@ 個結果";
 "finding_best_results" = "為您尋找最佳結果";
 "app_downgrade" = "APP降級";
 "search_error" = "搜尋出現問題";
 "purchasing" = "購買中";
-"purchase" = "購買";
 "please_login_first" = "請先登入帳號再獲取app";
 "loading_versions" = "正在載入歷史版本...";
 "load_failed" = "載入失敗";
@@ -227,21 +185,15 @@
 "web_cannot_connect" = "無法連接至伺服器: %@";
 "x_versions" = "%@ 個版本";
 
-"current" = "當前";
 "switch" = "切換";
 "use_account" = "使用帳戶";
-"reconnecting" = "重新連接中";
-"connected" = "已連接";
 "login_apple_id" = "登入您的 Apple ID";
 "login_apple_id_desc" = "使用 Apple ID 下載和管理應用";
 "login_apple_id_btn" = "登入 Apple ID";
 "sign_in_apple_id" = "登入 iPhone";
 "sign_in_apple_id_desc" = "在此 iPhone 上使用 Apple ID";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "姓名、電子郵件";
-"account_identifier_header" = "帳戶標識";
 "country_region" = "國家/地區";
-"region_header" = "地區";
 "sign_out" = "退出登入";
 "login_your_account" = "登入您的帳戶";
 "enter_apple_id" = "輸入您的 Apple ID";
@@ -265,25 +217,11 @@
 "invalid_ipa_file" = "無效的IPA檔案";
 "install_failed_with_reason" = "安裝失敗: %@";
 "install_timeout" = "安裝超時";
-"installing_app" = "正在安裝 %@";
 "version_x" = "版本 %@";
-"install_starting" = "正在啓動安裝程式...";
-"install_manual_hint" = "如果自動安裝失敗，請點擊下方按鈕手動安裝：";
-"manual_install" = "手動安裝";
-"install_success_desc" = "請查看iPhone桌面，應用正在安裝中...";
-"install_contact_author" = "遇到問題請聯繫源代碼作者 pxx917144686";
 "install_start_failed" = "安裝啓動失敗";
-"install_auto_started" = "✅ 已啟動安裝程式...";
-"install_manual_triggering" = "手動觸發安裝...";
-"install_manual_started" = "✅ 手動安裝已啟動";
-"install_manual_failed" = "❌ 手動安裝失敗: ";
-"retry_install" = "重試安裝";
 "view_source_code" = "👉看看源代碼";
 "file_size_x" = "檔案大小: %@";
-"file_saved_to" = "檔案已儲存到:";
 "preparing" = "準備中...";
-"waiting" = "等待中...";
-"unknown_path" = "未知路徑";
 "share_ipa" = "分享IPA檔案";
 "ipa_not_found" = "IPA檔案不存在，請重新下載";
 "preparing_install" = "準備安裝...";
@@ -307,6 +245,7 @@
 "hide_password" = "隱藏密碼";
 "show_password" = "顯示密碼";
 "tab_purchased" = "已購記錄";
+"purchased_title" = "已購買";
 "purchased_search_placeholder" = "搜尋已購 App";
 "purchased_syncing" = "正在同步購買記錄…";
 "purchased_empty" = "暫無已購項目";
@@ -314,7 +253,6 @@
 "icon_set_failed_desc" = "無法更改應用圖示，請稍後重試。";
 "status_owned" = "已獲取";
 "status_not_owned" = "未獲取";
-"rating_count_format" = "%@ 個評分";
 "versions_unavailable" = "無法獲取版本資訊，請檢查網路";
 "versions_unavailable_retry" = "暫時無法獲取歷史版本，請重試";
 "preparing_install_link" = "準備安裝連結…";
@@ -335,7 +273,6 @@
 "dl_err_unknown" = "未知錯誤";
 "dl_err_offline" = "設備未連接到互聯網，請檢查網路連接後重試";
 "dl_err_timeout" = "下載超時，請檢查網路連接後重試";
-"dl_err_failed_retry" = "下載失敗，請稍後重試";
 "dl_err_failed_detail" = "下載失敗: %@";
 "dl_err_app_not_found" = "應用未找到: %@";
 "dl_err_license_check" = "許可證檢查失敗: %@";
@@ -364,14 +301,6 @@
 "dl_err_file_system" = "檔案系統錯誤: %@";
 "dl_err_integrity_check" = "完整性檢查失敗: %@";
 "dl_err_metadata_plist" = "FastZipArchive添加iTunesMetadata.plist失敗";
-"zip_err_local_header_oob" = "本地檔案頭越界";
-"zip_err_data_oob" = "壓縮資料越界";
-"zip_err_inflate_failed" = "解壓失敗";
-"zip_err_unsupported_method" = "不支援的壓縮方法";
-"zip_err_path_traversal" = "路徑穿越被拒絕: %@";
-"zip_err_inflate_failed_detail" = "解壓失敗: %@";
-"zip_err_unsupported_method_detail" = "不支援的壓縮方法: %@";
-"zip_err_filename_encoding" = "檔案名編碼失敗";
 "session_err_expired" = "Apple ID會話已過期，請重新登入";
 "dl_err_local_file_missing" = "本地檔案已丟失，請重新下載";
 "session_err_no_account" = "請先添加Apple ID帳戶";
@@ -546,17 +475,6 @@
 "detail_scanning" = "正在分析二進制 %d/%d";
 "dc_err_cancelled" = "已取消脫殼";
 "dc_err_crash_guard" = "操作已中止：受保護的本地調用捕獲致命訊號 %@";
-"section_diagnostics" = "診斷";
-"diagnostics_crash_log" = "崩潰日誌";
-"diagnostics_no_crash" = "暫無崩潰記錄";
-"diagnostics_clear" = "清空";
-"diagnostics_clear_confirm" = "確定清空崩潰日誌？";
-"diagnostics_cleared" = "崩潰日誌已清空";
-"diagnostics_selftest" = "崩潰防護自測";
-"diagnostics_test_guarded_segv" = "保護區空指針（進程存活）";
-"diagnostics_test_guarded_abort" = "保護區 abort()（進程存活）";
-"diagnostics_test_unguarded" = "無保護空指針（進程退出）";
-"diagnostics_test_unguarded_confirm" = "進程將立即退出，用於驗證致命訊號記錄。重啟 App 後回到本頁查看。";
 "dc_cancel" = "取消脫殼";
 "dc_share_decrypted" = "分享脫殼後的包";
 "purchased" = "已購";
@@ -568,24 +486,16 @@
 "delete_decrypted_hint" = "會同時刪除原始 IPA 和脫殼後的檔案";
 "decrypted_files_title" = "已脫殼";
 "decrypted_files_empty" = "還沒有脫殼過的檔案";
-"decrypted_files_total" = "%d 個檔案 · %@";
 "decrypted_files_partial" = "部分失敗";
 "lang_chinese_traditional" = "繁體中文（台灣）";
 "tab_order_title" = "底部欄順序";
-"tab_order_hint" = "拖動右側把手調整順序。";
 "tab_order_hint_buttons" = "使用右側箭頭調整順序。";
 "tab_order_reset" = "恢復預設順序";
 "tab_order_search_hint" = "懸浮樣式下固定在右側";
 "delisted_apps_short" = "下架";
 "legacy_apps_delisted" = "下架應用";
 "install_failed_title" = "安裝失敗";
-"install_dns_failed_title" = "網域名稱解析被攔截";
-"install_dns_failed" = "localhost.flarestore.vip 沒有解析到 127.0.0.1（目前 %@）。請關閉 VPN、代理或 DNS 過濾後重試。";
 "install_bg_expired" = "App 進入背景時間過長，安裝被中斷。";
-"install_tls_failed_title" = "安裝服務無法使用";
-"install_tls_failed" = "無法連線本機 HTTPS 安裝服務：%@。請檢查系統時間和網路代理後重試。";
-"install_manifest_failed" = "安裝服務無法使用";
-"install_manifest_failed_detail" = "安裝清單載入失敗：%@";
 "install_handed_off" = "已交給系統安裝，請查看主畫面";
 "install_open_rejected" = "系統拒絕開啟安裝連結";
 "install_open_failed" = "系統無法開啟安裝連結";
@@ -596,7 +506,6 @@
 "dc_stat_decrypted" = "已解密";
 "dc_stat_plain" = "明文";
 "dc_stat_total" = "總數";
-"dc_stat_elapsed" = "耗時";
 "dc_console_log" = "即時日誌";
 "dc_console_waiting" = "等待脫殼引擎輸出…";
 "dc_expand_log" = "展開日誌";
@@ -609,24 +518,17 @@
 "dc_phase_done" = "完成";
 "dc_scanning" = "掃描中";
 "tab_sign" = "簽名";
-"sign_title" = "簽名工作台";
-"sign_subtitle" = "匯入憑證與描述檔，選擇 IPA，一鍵重簽並安裝。";
 "sign_cert_section" = "憑證";
 "sign_profile_section" = "描述檔";
 "sign_ipa_section" = "待簽名 IPA";
-"sign_options_section" = "簽名選項";
-
 "sign_config_section" = "簽名配置";
 "sign_config_group_signing" = "簽名設定";
 "sign_config_group_entitlements" = "權限";
 "sign_config_group_advanced" = "進階選項";
-"sign_ent_tuning" = "權限微調";
-"sign_config_advanced_hint" = "以下操作會從安裝包裡刪除檔案，非必要不要開啟。";
 "sign_select" = "選擇";
 "sign_import_cert" = "匯入 .p12";
 "sign_import_profile" = "匯入描述檔";
 "sign_no_ipa" = "尚未選擇 IPA";
-"sign_no_ipa_hint" = "從已下載應用程式中選擇，或從檔案匯入 IPA。";
 "sign_choose_ipa" = "選擇 IPA";
 "sign_from_downloads" = "從下載中選擇";
 "sign_from_files" = "從檔案匯入";
@@ -638,7 +540,6 @@
 "sign_version" = "版本";
 "sign_ipa_size" = "大小";
 "sign_remove_provision" = "移除內嵌的描述檔";
-"sign_remove_provision_hint" = "除非目標 App 不需要描述檔，否則保持關閉。";
 "sign_remove_provision_warning" = "將移除內嵌的描述檔，安裝可能失敗。";
 "sign_start" = "開始簽名";
 "sign_running" = "簽名中…";
@@ -649,11 +550,9 @@
 "sign_cert_expired" = "憑證已過期。";
 "sign_cert_password_missing" = "憑證密碼不可用，請重新匯入 .p12。";
 "sign_profile_expired" = "描述檔已過期。";
-"sign_team_mismatch" = "憑證與描述檔不屬於同一個 Team。";
 "sign_profile_devices" = "裝置";
 "sign_profile_enterprise" = "企業";
 "sign_delete" = "刪除";
-"sign_elapsed" = "耗時";
 "sign_cancel" = "取消簽名";
 "sign_share" = "分享";
 "sign_install" = "安裝";
@@ -681,7 +580,6 @@
 "sign_p12_password_placeholder" = "憑證密碼";
 "sign_p12_display_name" = "顯示名稱（選填）";
 "sign_p12_display_name_placeholder" = "例如：開發憑證";
-"sign_ipa_empty" = "沒有找到已下載的 IPA。";
 "sign_err_bad_password" = ".p12 密碼錯誤。";
 "sign_err_invalid_cert" = "憑證無效或無法讀取。";
 "sign_err_invalid_profile" = "描述檔無效或無法讀取。";
@@ -694,7 +592,6 @@
 "sign_err_pack" = "IPA 打包失敗：%@";
 "sign_err_output" = "沒有產生簽名後的 IPA。";
 "sign_err_unknown" = "未知簽名錯誤。";
-"sign_install_self_warning" = "簽名包的 Bundle ID 與目前 App 相同，安裝會覆蓋簽名工具本身。請先分享 IPA，並改用符合目標 App 的 Bundle ID/描述檔，或在其他裝置安裝。";
 "sign_install_self_confirm" = "這個簽名包與目前 App 的 Bundle ID 相同，安裝會覆蓋目前 App 並使其結束，完成後從主畫面重新開啟。安裝期間請保持螢幕解鎖。";
 "sign_install_continue" = "繼續安裝";
 "sign_install_self_trollstore" = "已交給 TrollStore 覆蓋安裝";
@@ -711,7 +608,6 @@
 "sign_cert_detail_fingerprint" = "SHA-256 指紋";
 "sign_cert_detail_entitlements" = "描述檔權限";
 "sign_cert_detail_no_profile" = "選擇描述檔後可查看或選擇權限。";
-"sign_cert_detail_entitlements_hint" = "選擇要保留的權限；只能從描述檔已有的權限中選。";
 "sign_entitlements_title" = "描述檔權限";
 "sign_entitlements_count" = "已選 %d / %d";
 "sign_entitlements_select_all" = "全選";
@@ -724,9 +620,7 @@
 "sign_injection_dylib" = "Dylib 檔案";
 "sign_injection_framework" = "Framework 資料夾";
 "sign_injection_empty" = "尚未注入 dylib 或 framework";
-"sign_injection_empty_hint" = "注入項目會複製到 Frameworks 資料夾，並在簽名前寫入 Load Command。";
 "sign_injection_weak" = "弱注入";
-"sign_injection_weak_hint" = "弱注入在 dylib 缺少時 App 仍可啟動；強注入缺少會直接啟動失敗。";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "請選擇 .framework 資料夾。";
@@ -759,22 +653,11 @@
 "sign_target_summary_extensions" = "%d 個擴充功能";
 "sign_target_none" = "未選擇目標";
 "sign_identity_empty" = "尚未設定簽名身分";
-"sign_identity_empty_hint" = "匯入 .p12 憑證和 .mobileprovision 描述檔，會自動配對。";
 "sign_select_certificate" = "更換憑證";
 "sign_select_profile" = "更換描述檔";
 "sign_delete_cert" = "刪除憑證";
 "sign_delete_profile" = "刪除描述檔";
 "sign_delete_failed" = "刪除失敗";
-"sign_preflight_title" = "還不能開始簽名";
-"sign_preflight_cert" = "憑證";
-"sign_preflight_password" = "憑證密碼";
-"sign_preflight_profile" = "描述檔";
-"sign_preflight_ipa" = "已選擇 IPA";
-"sign_preflight_bundle" = "Bundle ID 與 Team 相符";
-"sign_preflight_import_cert" = "匯入憑證";
-"sign_preflight_reimport_cert" = "重新匯入憑證";
-"sign_preflight_import_profile" = "匯入描述檔";
-"sign_preflight_select_ipa" = "選擇 IPA";
 "sign_ocsp_check" = "檢查撤銷狀態";
 "sign_ocsp_missing" = "資訊不完整";
 "sign_ocsp_missing_message" = "檢查 OCSP 需要憑證、描述檔和憑證密碼。";
@@ -821,8 +704,6 @@
 "sign_cert_detail_profile_entitlements" = "權限數量";
 "sign_cert_detail_profile_type_enterprise" = "企業 / In-House";
 "sign_cert_detail_profile_type_wildcard" = "萬用 App ID";
-"sign_cert_detail_profile_type_exact" = "精確 App ID";
-
 "sign_cert_detail_profile_type_development" = "開發";
 "sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
 "sign_cert_detail_profile_type_appstore" = "App Store";
@@ -854,7 +735,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "每個擴充功能可以用自己符合 Bundle ID 的描述檔獨立簽名；未符合的目標會用主描述檔。";
 "sign_target_appgroup_note" = "App Group 由描述檔授權，主 App 和每個擴充功能自己的描述檔裡都必須有同一個 group。注入 dylib/framework 不會新增 App Group 權限。";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "已符合描述檔";
 "sign_target_coverage_wildcard" = "萬用描述檔涵蓋";
 "sign_target_coverage_missing" = "缺少符合的描述檔";
@@ -863,7 +743,6 @@
 "sign_ipa_encrypted" = "此 IPA 主程式仍是加密狀態（FairPlay），重簽後無法啟動。請使用已解密的 IPA。";
 "sign_ipa_encrypted_tag" = "已加密";
 "sign_auto_install" = "簽名後自動安裝";
-"sign_auto_install_hint" = "預設關閉。開啟後，Bundle ID 不同的簽名包會自動開啟安裝流程；與目前 App 同 ID 的包不會自動安裝。";
 "sig_ent_cat_core" = "核心簽名";
 "sig_ent_cat_app_group" = "App Group";
 "sig_ent_cat_keychain" = "Keychain";
@@ -922,29 +801,15 @@
 "sign_entitlements_detail_hint" = "每一項都會顯示友善名稱、原始 key、說明和目前值。只能選擇描述檔裡已有的權限。";
 "sign_entitlements_app_group_hint" = "App Group 和 Keychain group 是共享權限。主 App 和每個擴充功能都必須在自己的描述檔裡包含同一個 group；注入 dylib 不會新增這些權限。";
 "sign_entitlements_search" = "搜尋權限";
-"sign_preflight_card_title" = "IPA 預檢";
 "sign_preflight_extensions" = "擴充功能";
-"sign_preflight_encrypted" = "加密";
-"sign_preflight_yes" = "已加密";
-"sign_preflight_no" = "已解密";
-"sign_preflight_profile_coverage" = "描述檔";
-"sign_preflight_missing" = "未選擇";
-"sign_preflight_wildcard" = "萬用";
-"sign_preflight_matched" = "符合";
-"sign_preflight_partial" = "部分涵蓋";
-"sign_preflight_extensions_missing" = "%d 個擴充功能未被目前描述檔涵蓋；請改用萬用描述檔，或移除所有擴充功能。";
 "sign_install_self_title" = "覆蓋安裝目前 App";
 "sign_self_bundle_warning" = "簽名包 Bundle ID 與目前 App 相同。為避免覆蓋簽名工具，安裝已被阻止；請使用分享。";
-"sign_result_title" = "簽名完成";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "此包與目前 App 使用相同 Bundle ID，不能在本機安裝；請分享，或使用符合目標 App 的描述檔。";
 "sign_err_invalid_ipa" = "簽名包無法讀取。";
 "sign_entitlements_source_title" = "權限來源";
 "sign_entitlements_source_note" = "憑證（.p12）只負責簽名身分，不包含 App Group、iCloud 容器、推播等能力。以下所有權限都來自描述檔；標記「僅描述檔」表示它不是目標 App 原始宣告的權限，也不是憑證能力。";
 "sign_entitlements_app_required" = "App 需要";
 "sign_entitlements_profile_only" = "僅描述檔";
 "sign_entitlements_unknown_required" = "無法讀取目標 App 原始 embedded.mobileprovision，無法區分「App 需要」與「僅描述檔」。";
-"sign_cert_detail_entitlements_source" = "這些權限來自描述檔，不屬於 .p12 憑證；憑證只負責簽名。";
 "sign_ent_mode" = "權限模式";
 "sign_ent_mode_profile" = "描述檔預設";
 "sign_ent_mode_app" = "僅 App 宣告";
@@ -954,45 +819,22 @@
 "sign_ent_mode_custom_hint" = "只簽下面勾選的權限，可逐項開關。";
 "sign_ent_mode_custom_note" = "目前不是自訂模式；勾選不會生效，切換到自訂後才使用。";
 "sign_ent_isolate_keychain" = "隔離 Keychain";
-"sign_ent_isolate_keychain_hint" = "給簽名 App 單獨的 keychain group，不共享原 App 的登入/權杖；描述檔必須授權 keychain。";
 "sign_ent_drop_unsignable" = "移除不可簽權限";
-"sign_ent_drop_unsignable_hint" = "移除一般憑證無法承載的 com.apple.token、beta-reports-active 等權限。";
 "sign_ent_app_required_unknown" = "無法讀取目標 App 原始權限，App 宣告模式會回退為描述檔預設。";
 "sign_ent_custom_empty" = "自訂模式沒有勾選任何權限，會產生空權限簽名。";
 "sign_ent_no_keychain" = "描述檔沒有 keychain-access-groups，隔離 Keychain 不會生效。";
-"sign_audit_title" = "權限審計";
-"sign_audit_targets" = "%d 個目標";
-"sign_audit_gaps" = "%d 個缺口";
-"sign_audit_all_good" = "全部涵蓋";
-"sign_audit_unknown" = "原始權限未知";
-"sign_audit_profile_not_covering" = "描述檔 App ID 未涵蓋此目標";
-"sign_audit_no_gap" = "無缺口";
-"sign_audit_missing_count" = "缺 %d 項";
-"sign_audit_missing_app_groups" = "App Group：";
-"sign_audit_missing_keychain" = "Keychain：";
-"sign_audit_missing_entitlements" = "權限：";
-"sign_audit_note" = "只列出 App 原始宣告、但目前描述檔未授予的權限；描述檔多出來的權限不會列出。";
-"sign_audit_engine_note" = "匯入符合描述檔後，擴充功能會用該描述檔和權限獨立簽名；未符合的目標仍用主描述檔，可能安裝失敗。";
-"sign_audit_warning" = "權限審計發現 %d 個缺口，安裝或執行可能失敗。";
 "sign_history_title" = "簽名記錄";
 "sign_history_empty" = "還沒有簽名記錄";
-"sign_history_empty_hint" = "簽名成功後的 IPA 會自動儲存到這裡。";
-"sign_history_open" = "開啟簽名庫";
-"sign_history_view_all" = "查看全部";
 "sign_history_records" = "%d 筆記錄";
 "sign_history_size" = "共 %d";
 "sign_history_file_missing" = "檔案已刪除";
 "sign_history_install_self" = "此包與目前 App 同 Bundle ID，不能在本機安裝；請使用分享。";
 "sign_history_delete_failed" = "刪除簽名包失敗。";
-"sign_history_select" = "選擇";
 "sign_history_delete_selected" = "刪除選取的 %d 項";
 "sign_history_delete_selected_message" = "選取的簽章套件與保留的原始 IPA 將被刪除，此操作無法復原。";
 "sign_target_watch" = "Watch App";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "移除 Watch App";
-"sign_remove_watch_hint" = "簽名前移除 Watch App。Watch App 通常需要自己的描述檔，不能用主 App 描述檔簽。";
-"sign_audit_team_mismatch" = "描述檔 Team 不符";
-"sign_audit_profile_expired" = "描述檔已過期";
 "sign_device_title" = "裝置 UDID";
 "sign_device_udid" = "裝置 UDID";
 "sign_device_udid_placeholder" = "貼上裝置 UDID";
@@ -1011,12 +853,8 @@
 "sign_device_not_in_profile" = "UDID 不在描述檔裝置列表中";
 "sign_device_count" = "%d 台裝置";
 "sign_device_unknown" = "請填寫裝置 UDID 以檢查描述檔裝置列表。";
-"sign_audit_device_mismatch" = "裝置未登記";
-"sign_audit_device_unknown" = "未設定裝置 UDID，未檢查裝置列表。";
 "sign_ent_remove_icloud" = "移除 iCloud 權限";
-"sign_ent_remove_icloud_hint" = "移除 iCloud 容器、服務和 ubiquity 權限。描述檔未授權 iCloud 且 App 啟動崩潰時使用。";
 "sign_ent_keep_get_task_allow" = "保留 get-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "描述檔允許時保留 get-task-allow，用於除錯、JIT 和資料備份；發佈描述檔通常不允許。";
 "sign_ent_import" = "匯入 PLIST/JSON";
 "sign_ent_export" = "匯出權限";
 "sign_ent_import_missing" = "匯入檔案裡有 %d 個 key 不在目前描述檔中，無法簽入。";
@@ -1025,30 +863,12 @@
 "sign_ent_export_failed" = "匯出失敗";
 "sign_ent_export_empty" = "沒有勾選可匯出的權限。";
 "sign_use_target_profiles" = "自動匹配擴展描述檔";
-"sign_use_target_profiles_hint" = "自動為每個擴展匹配 Bundle ID 描述檔；關閉後仍可使用「擴展憑證與描述檔」手動設定。目前自動匹配 %d 個目標。";
-"sign_audit_per_target" = "獨立簽名";
-"sign_audit_using_independent" = "獨立描述檔：%@";
-"sign_audit_using_main" = "主描述檔：%@";
 "sign_ent_increased_memory" = "提高記憶體上限 (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "注入 com.apple.developer.kernel.increased-memory-limit。描述檔未授權時，iOS 可能忽略或拒絕安裝。";
 "sign_ent_increased_memory_unauthorized" = "此描述檔未授予 increased-memory-limit 權限，注入值可能被忽略。";
 "sign_history_refresh" = "用原始 IPA 重新簽名";
 "sign_history_source_ready" = "原始 IPA 已保留";
 "sign_history_refresh_source_missing" = "這筆記錄沒有保留原始 IPA，無法自動重簽；請重新匯入 IPA。";
 "sign_history_refresh_identity_missing" = "這筆記錄使用的憑證或描述檔已不存在。";
-"sign_install_phase_title" = "安裝進度";
-"sign_install_step_prepare" = "準備";
-"sign_install_step_connect" = "連線";
-"sign_install_step_transfer" = "傳輸";
-"sign_install_step_install" = "安裝";
-"sign_install_step_deliver" = "完成";
-"sign_install_msg_preparing" = "正在準備簽名包…";
-"sign_install_msg_connecting" = "正在啟動本機安裝服務…";
-"sign_install_msg_transferring" = "正在把 IPA 傳給 iOS… %d%%";
-"sign_install_msg_awaiting" = "等待 iOS 安裝；如果出現系統提示，請確認。";
-"sign_install_msg_delivered" = "IPA 已交給 iOS，系統會繼續完成安裝。";
-"sign_ipa_source_decrypted" = "已脫殼 %d";
-"sign_ipa_source_downloads" = "已下載 %d";
 "sign_ipa_decrypted_empty" = "沒有已脫殼 IPA";
 "sign_ipa_decrypted_hint" = "先去脫殼，或從「檔案」匯入已脫殼的 IPA。";
 "sign_ipa_partial" = "未完成";
@@ -1063,20 +883,16 @@
 "sign_history_auth_failed" = "驗證失敗";
 "sign_history_auth_failed_hint" = "無法解鎖隱藏區。";
 "sign_history_hidden_auth_reason" = "解鎖隱藏的簽名記錄";
-"dl_transfer_left" = "剩餘 %@";
 "sign_profile_fallback_warning" = "描述檔只授權 App ID %@。用原始 Bundle ID 簽名時 application-identifier 與 App 不相符，iOS 會拒絕安裝。仍可繼續簽名，但建議改用該 App ID，或匯入萬用字元（*）描述檔。";
-"sign_use_profile_id" = "改用描述檔的 App ID：%@（會替換裝置上同 ID 的應用程式，並移除沒有相符描述檔的擴充功能）";
 "sign_team_mismatch_warning" = "憑證與描述檔不屬於同一個 Team。仍會嘗試簽名，但安裝很可能失敗；請選擇同 Team 的憑證和描述檔。";
 "sign_import_wrong_type" = "請選擇 .ipa 或 .zip 檔案。";
 "sign_target_control_center" = "控制中心";
 "sign_remove_uncovered_extensions" = "移除未涵蓋擴充功能";
-"sign_remove_uncovered_extensions_hint" = "沒有描述檔覆蓋的擴展會被移除；關閉時保留，安裝失敗時請檢查擴展描述檔。";
 "sign_self_injection_warning" = "你正在簽名這個簽名工具本身。內建「内购破解.dylib」不會注入；注入它可能破壞檔案選擇器和其他系統整合。";
 
 "tab_decrypt" = "脫殼";
 "decrypt_import" = "匯入 IPA";
 "decrypt_import_hint" = "選擇任意 IPA 檔案，匯入後自動開始脫殼，完成後可直接分享";
-"decrypt_import_failed" = "匯入失敗";
 "decrypt_empty" = "還沒有匯入 IPA";
 "decrypt_err_not_ipa" = "這不是有效的 IPA 檔案（缺少 Payload/*.app/Info.plist）";
 "decrypt_state_ready" = "待脫殼";
@@ -1088,7 +904,6 @@
 "decrypt_action_cancel" = "取消";
 "decrypt_action_retry" = "重新脫殼";
 "decrypt_action_share" = "分享";
-"decrypt_busy" = "另一個任務正在脫殼，請稍候";
 "decrypt_state_importing" = "匯入中";
 "decrypt_importing" = "正在匯入…";
 "decrypt_empty_hint" = "支援一次選多個 IPA，匯入後自動排隊脫殼";
@@ -1103,22 +918,14 @@
 "decrypt_dup_skipped" = "已存在相同版本，已跳過";
 "decrypt_import_result" = "匯入結果";
 "sound_effects" = "音效";
-"cp_download_title" = "正在下載 %@";
-"cp_decrypt_title" = "正在脫殼 %@";
-"cp_sign_title" = "正在簽名 %@";
-"sign_import_wrong_cert" = "請選擇 .p12 格式的憑證檔案";
-"sign_import_wrong_profile" = "請選擇 .mobileprovision 格式的描述檔";
 "check_updates" = "檢查更新";
 "update_latest" = "已是最新";
-"update_failed" = "檢查失敗，點擊重試";
-
 "update_rate_limited" = "GitHub API 存取受限（HTTP %d），請稍後重試";
 "update_title" = "發現新版本";
 "update_current_version" = "目前版本 %@";
 "update_changelog" = "更新內容";
 "update_no_notes" = "此版本未填寫更新說明";
 "update_download" = "下載更新包";
-"update_downloading" = "下載中 %d%%";
 "update_cancel" = "取消下載";
 "update_share" = "分享安裝包";
 "update_view_github" = "在 GitHub 查看全部版本";
@@ -1139,7 +946,6 @@
 "inc_err_pack_unsupported" = "安裝包結構不支援增量打包";
 "inc_err_pack_empty" = "安裝包為空";
 "inc_err_pack_io" = "安裝包寫入失敗";
-"dc_reason_eperm" = "目前簽名沒有解密權限：需要用帶 dynamic-codesigning 的開發者憑證重簽本應用";
 "dc_reason_pages" = "核心拒絕解密任何一頁（mremap 回傳 0 但頁面全失敗），通常仍是簽名權限問題";
 "dc_reason_unchanged" = "解密後內容沒有變化，這個二進位可能本身已解密或結構異常";
 "dc_reason_parse" = "Mach-O 結構無法解析，可能是加殼或非常規二進位";
@@ -1164,12 +970,6 @@
 "dc_rename_empty" = "名稱不能為空";
 "dc_rename_exists" = "已存在同名檔案";
 "dc_go_decrypt" = "前往解密工具";
-"dc_remind_install" = "提醒安裝";
-"dc_remind_set" = "設定提醒";
-"dc_remind_permission" = "通知權限未開啟，請在設定中允許";
-"dc_remind_body" = "該安裝 %@ 了";
-"dc_remind_set_done" = "已設定安裝提醒";
-
 "sign_extension_ids" = "擴展 Bundle ID";
 
 "sign_extension_credentials" = "擴展憑證與描述檔";
@@ -1185,67 +985,27 @@
 "sign_extension_password_missing" = "該憑證的密碼未儲存。";
 "sign_extension_reset" = "重置";
 "sign_extension_cert_mismatch" = "描述檔與所選憑證不匹配。";
-"sign_extension_follow_hint" = "擴展 ID 會跟隨主 Bundle ID 派生；有獨立 App-ID/描述檔的擴展可在「擴展憑證與描述檔」中單獨設定。";
-
-"sign_certificate_id" = "憑證 ID";
-"sign_certificate_id_hint" = "可直接填憑證/描述檔的 App ID，或從描述檔填入。";
 "sign_fill_from_profile" = "從描述檔填入";
 "sign_certificate_id_wildcard" = "該描述檔是通配符，請手動填入具體的 App ID。";
 
-"testflight_title" = "TestFlight 下載";
-"testflight_warning_title" = "TestFlight 非公開協定";
-"testflight_warning" = "使用 TestFlight 非公開客戶端協定。僅下載你已有測試權限的 Beta；下載到的 IPA 仍是 FairPlay 加密包。";
-"testflight_session_title" = "TestFlight 工作階段";
 "testflight_session_imported" = "已匯入工作階段";
-"testflight_session_missing" = "未匯入工作階段";
-"testflight_import" = "匯入工作階段";
-"testflight_clear" = "清除";
-"testflight_loading" = "正在讀取目錄…";
-"testflight_catalog" = "Beta App";
 "testflight_catalog_count" = "%d 個 App";
 "testflight_no_apps" = "目錄裡沒有可下載的 App。";
-"testflight_manual" = "手動 Bundle ID";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "下載";
-"testflight_downloaded" = "已下載";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "如何取得工作階段";
-"testflight_instructions" = "可以直接用下方 Apple ID 登入；也可以在 Mac 上用 apple-auth / IPA-Decrypt 產生工作階段 JSON 匯入。密碼只用於本次登入，不會儲存。";
-"testflight_step_1" = "用 Apple ID 登入並完成雙重驗證。";
-"testflight_step_2" = "如果 Apple 拒絕登入，匯入 Mac 產生的 tf-session.json 作為備用。";
-"testflight_step_3" = "重新整理目錄，選擇 Beta App 下載。";
-"testflight_encrypted" = "下載到的 IPA 是 FairPlay 加密包，需要匹配的 FairPlay 憑證才能解密。";
 "testflight_error" = "TestFlight 錯誤";
 
 "testflight_login" = "登入";
 "testflight_email" = "Apple ID";
 "testflight_password" = "密碼";
-"testflight_login_hint" = "密碼只用於本次登入，不會儲存。驗證碼由 Apple 發送。";
 "testflight_logging_in" = "登入中…";
-"testflight_2fa_title" = "雙重驗證";
-"testflight_2fa_message" = "輸入 Apple 傳送的驗證碼。";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "請輸入 Apple ID 和密碼。";
-"tab_testflight" = "TestFlight";
-
-"testflight_appleid_logged_in" = "Apple ID 已登入";
-"testflight_testflight_pending" = "Apple ID 已登入，但 TestFlight 工作階段還沒建立。可以重試；仍失敗就匯出診斷。";
-"testflight_retry_session" = "重試 TestFlight";
-"testflight_error_appleid" = "Apple ID 登入失敗：%@";
-"testflight_error_store" = "Store 工作階段失敗：%@";
 "testflight_error_session" = "TestFlight 工作階段失敗：%@";
-"testflight_store_missing" = "Store 工作階段不存在";
-"testflight_diagnostics_title" = "診斷";
-"testflight_diagnostics" = "匯出診斷";
-"testflight_diagnostics_hint" = "包含請求 URL、HTTP 狀態碼和去識別化請求標頭；分享前請檢查。";
-
 "testflight_error_settings" = "使用設定裡的 Apple ID 建立 TestFlight 工作階段失敗：%@";
-"testflight_use_settings" = "使用設定裡的 Apple ID";
 "testflight_local_catalog_loaded" = "已從本機目錄載入 %d 個 TestFlight App。";
 "testflight_download_unavailable" = "TestFlight 下載暫不可用。";
 "testflight_no_build" = "%@ 目前沒有可下載的組建，可能已過期或該 Apple ID 無權下載。";
 "testflight_login_required" = "請先登入 TestFlight。";
-"testflight_downloading" = "下載中";
 "testflight_history_builds" = "歷史 Build";
 "testflight_history_loading" = "正在載入 Build…";
 "testflight_no_builds" = "沒有歷史 Build。";
@@ -1259,10 +1019,7 @@
 "sign_install_handed_off" = "已交給 iOS，請查看主畫面。";
 "tf_build_count_fmt" = "%d 个 Build";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "TestFlight IPA 不能直接 OTA 安裝。請先分享並簽名，或用 TestFlight 安裝。";
 "testflight_login_failed" = "TestFlight 登入失敗，請重試。";
-"testflight_sign_to_install" = "TestFlight IPA 需要先簽名才能安裝，請選擇憑證和描述檔。";
-"testflight_sign_required_title" = "需要簽名";
 "sign_now" = "去簽名";
 
 "tf_err_http_rejected" = "工作階段被拒絕（簽章標頭或工作階段 ID 與 Apple 預期不一致）";
@@ -1282,18 +1039,9 @@
 "live_island_decrypt" = "解密任務";
 "live_island_install" = "安裝任務";
 "live_island_app" = "背景顯示 APP";
-"island_collected" = "已收進靈動島";
-"island_status_downloading" = "下載中";
-"island_status_paused" = "已暫停";
-"island_status_waiting" = "等待中";
 "island_app_phase" = "在背景執行";
 "island_app_tap_to_open" = "輕點靈動島返回 APP";
 
-"widget_quick_launch_name" = "快速啟動";
-"widget_quick_launch_desc" = "一鍵進入下載、簽名、解密、搜尋";
-"widget_storage_desc" = "裝置剩餘空間與佔用比例";
-"widget_storage_available" = "可用";
-"widget_storage_used" = "已用 %d%%";
 "widget_entries_unit" = "項";
 
 "source_browser" = "原始碼";
@@ -1311,28 +1059,8 @@
 "source_browser_rate_limited" = "GitHub API 請求受限，請稍後再試";
 "source_browser_not_found" = "找不到該路徑（可能已被刪除）";
 
-"zip_err_zip32_overflow" = "IPA 超出 4GB ZIP32 上限";
-
-"sign_pane_unsigned" = "待簽名";
 "sign_pane_plugins" = "外掛庫";
-"sign_pane_actions" = "簽名操作";
-"sign_pane_history" = "簽名歷史";
-
-"sign_step_prepare" = "準備";
-"sign_step_configure" = "配置";
 "sign_step_sign" = "簽名";
-"sign_step_history" = "歷史";
-
-"sign_preset_title" = "簽名預設";
-"sign_preset_button" = "簽名預設";
-"sign_preset_current" = "目前設定";
-"sign_preset_name" = "預設名稱";
-"sign_preset_save" = "儲存為預設";
-"sign_preset_saved" = "已儲存的預設";
-"sign_preset_empty" = "尚無預設";
-"sign_preset_applied" = "已套用預設：%@";
-"sign_preset_saved_toast" = "預設已儲存";
-
 "sign_center_title" = "憑證管理中心";
 "sign_center_filter_all" = "全部";
 "sign_center_filter_valid" = "有效";
@@ -1365,7 +1093,6 @@
 
 "sign_customize_section" = "應用客製";
 "sign_customize_icon" = "自訂圖示";
-"sign_customize_icon_hint" = "取代主畫面圖示，支援 PNG/JPG，自動產生所需尺寸。";
 "sign_customize_icon_photos" = "相簿";
 "sign_customize_icon_files" = "檔案";
 "sign_customize_icon_clear" = "移除";
@@ -1394,13 +1121,6 @@
 "update_asset_unavailable" = "無法取得下載位址，請檢查網路或 VPN 後重試。";
 
 "theme_glass_frosted" = "毛玻璃";
-"theme_glass_classic" = "經典玻璃";
-"theme_glass_glossy" = "亮面玻璃";
-"theme_glass_water" = "水玻璃";
-"theme_glass_clear" = "透明玻璃";
-"theme_glass_none" = "無玻璃";
-"theme_glass_shiny" = "亮面";
-
 "theme_preset_macchiato" = "焦糖瑪奇朵";
 "theme_preset_mocha" = "摩卡";
 "theme_preset_nord" = "北歐藍";
@@ -1441,20 +1161,6 @@
 "theme_preset_color_fusion" = "色彩融合";
 "theme_preset_forest_environment" = "森林環境";
 "theme_preset_lavender_blossom" = "薰衣草花";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "玻璃質感";
-"theme_preset" = "主題預設";
-"theme_group_classic" = "經典配色";
-"theme_group_colorful" = "彩色主題";
-"theme_expand_more" = "展開其餘 %d 款";
-"theme_collapse_all" = "收起全部";
-"theme_preset_glass_frosted_sub" = "磨砂霧面 · 低高光";
-"theme_preset_glass_glossy_sub" = "鏡面反光 · 水晶亮邊";
-"theme_preset_glass_water_sub" = "通透水色 · 柔和描邊";
-"theme_preset_glass_clear_sub" = "極致清透 · 無底色";
-"theme_preset_glass_none_sub" = "純色表面 · 無玻璃";
-"theme_preset_glass_shiny_sub" = "最強高光 · 鏡面亮面";
 "theme_preset_catppuccin_macchiato_sub" = "柔和暖色 · 低對比";
 "theme_preset_catppuccin_mocha_sub" = "濃郁咖啡 · 沉穩";
 "theme_preset_nord_sub" = "冷藍灰 · 北歐風格";
@@ -1495,37 +1201,15 @@
 "theme_preset_color_fusion_sub" = "柔和漸層 · 寧靜";
 "theme_preset_forest_environment_sub" = "林間暮色 · 森系";
 "theme_preset_lavender_blossom_sub" = "薰衣草田 · 柔和";
-"theme_preset_onemonokai_80s_sub" = "復古暗色 · 專注";
-
-"sound_settings" = "聲音選項";
-
-"sound_tab_switch" = "底部欄切換音";
-
 "font" = "字體";
-"font_settings" = "字體";
-"font_global_title" = "全域字體";
-"font_sample_short" = "永字八法 Aa 123";
-"font_sample_long" = "永字八法，天地玄黃。";
-"font_sample_secondary" = "山水之間，自有風骨。Aa Bb Cc 0123";
-"font_hint" = "全域字體套用於 App 內的文字，圖示與程式碼維持原樣。部分字體隨 App 內建，系統字體缺失時自動使用內建近似字體。";
 "font_system" = "系統預設";
 "font_yahei" = "微軟雅黑";
 "font_kaiti" = "楷體";
 "font_youyuan" = "幼圓";
-"font_fallback" = "替代";
-"settings_tagline" = "個人化你的應用";
 "section_tabbar" = "標籤欄";
 "section_sound" = "聲音";
 "about" = "關於";
-"sound_preview" = "試聽";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "宋體";
-"font_weibei" = "魏碑";
-"font_wawati" = "娃娃體";
-"font_libian" = "隸變";
-"theme_group_palette" = "配色方案";
-
 "sound_mode" = "聲音模式";
 
 "sound_mode_crisp" = "清脆";
@@ -1537,8 +1221,6 @@
 "sound_mode_crisp_sub" = "高頻更亮 · 回饋更脆";
 "sound_mode_soft_sub" = "低頻更柔 · 餘音更長";
 "sound_mode_mechanical_sub" = "機械敲擊 · 邊緣更硬";
-"sound_preview_title" = "音效試聽";
-"sound_preview_hint" = "點擊試聽目前模式與音量下的聲音效果";
 "sound_sample_tap" = "輕觸";
 "sound_sample_tick" = "刻度";
 "sound_sample_pop" = "彈跳";
@@ -1551,8 +1233,6 @@
 
 "hdr_color" = "HDR 色彩";
 "glass_mode" = "玻璃效果";
-"glass_mode_off" = "無玻璃 120Hz";
-"glass_mode_full" = "重度玻璃";
 "glass_appearance_glossy" = "亮面玻璃";
 "glass_appearance_shiny" = "亮面";
 "glass_appearance_clear" = "透明玻璃";
@@ -1563,53 +1243,15 @@
 
 "system_font" = "系統字體";
 
-"perf_diagnostics_title" = "效能診斷";
-"perf_diagnostics_hint" = "MetricKit 在此裝置回報的卡頓、CPU 異常與磁碟寫入異常記錄，並附上當時擷取的呼叫堆疊";
-"perf_diagnostics_empty" = "尚無診斷記錄";
-"perf_diagnostics_export" = "匯出";
-"perf_diagnostics_clear" = "清除";
-"perf_diagnostics_duration" = "卡頓時長";
-"perf_diagnostics_cpu" = "CPU 時間";
-"perf_diagnostics_sampled" = "取樣時間";
-
-"tf_section_testing" = "正在測試";
-"tf_section_previously" = "以往測試";
-"tf_section_incompatible" = "平台不相容";
-"tf_builds_count_fmt" = "%lld 個構建";
 "tf_expires_days_fmt" = "剩 %lld 天";
 "tf_expires_today" = "今天到期";
-"tf_description" = "描述";
-"tf_whats_new" = "更新內容";
-"tf_app_info" = "應用資訊";
-"tf_support_email" = "支援信箱";
-"tf_privacy_policy" = "隱私政策";
-"tf_terms" = "服務條款";
-"tf_share" = "分享連結";
-"tf_compatibility" = "相容性";
-"tf_supported_devices" = "支援裝置";
-"tf_incompatible_hint" = "該帳號下此應用程式沒有與 iOS 相容的建置。";
-"tf_previously_hint" = "目前沒有可用建置，歷史建置僅在測試有效期內可見。";
-"tf_detail_unavailable" = "無法載入應用程式詳情，下拉可重試。";
-
-"tf_search_prompt" = "搜尋 TestFlight 應用程式";
-"tf_search_empty" = "沒有符合的應用程式";
 "tf_downloaded" = "已下載";
-"tf_copy_bundle" = "複製 Bundle ID";
-"tf_copy_appid" = "複製 App ID";
-
 "dl_err_http_status" = "網路錯誤：伺服器回傳 HTTP %ld。若持續出現，請登出並重新登入 Apple ID。";
 
 "widget_activity_stale" = "等待更新";
 "widget_open" = "開啟";
 "widget_cancel" = "取消";
-"widget_pause" = "暫停";
-"widget_resume" = "繼續";
-"widget_retry" = "重試";
-"sign_wizard_certificate" = "選擇憑證";
 "sign_cert_in_advanced" = "憑證請在進階設定中選擇";
-"color_preset" = "顏色預設";
-"theme_preset_browse" = "瀏覽全部";
-"theme_preset_hint" = "背景 · 卡片 · 邊框 · 透明度";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

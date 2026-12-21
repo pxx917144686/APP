@@ -755,8 +755,10 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
 
     func stop() {
         serverQueue.async { [weak self] in
-            self?.app?.shutdown()
-            DispatchQueue.main.async { self?.isRunning = false }
+            guard let self, let app = self.app else { return }
+            self.app = nil
+            app.shutdown()
+            DispatchQueue.main.async { self.isRunning = false }
         }
     }
 

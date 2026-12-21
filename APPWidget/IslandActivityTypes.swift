@@ -122,7 +122,7 @@ struct TaskSnapshotItem: Codable, Identifiable, Hashable {
 }
 
 enum TaskSnapshotStore {
-    static let appGroup = "group.b26d9af3ffccda33.1"
+    static let appGroup = AppGroupResolver.identifier
     private static let fileName = "task-snapshot.json"
     private static let limit = 20
 

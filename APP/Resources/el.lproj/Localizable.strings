@@ -3,43 +3,32 @@
 "tab_search" = "Αναζήτηση";
 
 "cancel" = "Ακύρωση";
-"confirm" = "Επιβεβαίωση";
 "ok" = "ΟΚ";
 "done" = "Έγινε";
 "back" = "Πίσω";
 "save" = "Αποθήκευση";
 "delete" = "Διαγραφή";
-"edit" = "Επεξεργασία";
 "add" = "Προσθήκη";
 "close" = "Κλείσιμο";
-"refresh" = "Ανανέωση";
 "retry" = "Προσπάθεια ξανά";
 "loading" = "Φόρτωση...";
-"success" = "Επιτυχία";
 "failed" = "Αποτυχία";
 "error" = "Σφάλμα";
-"warning" = "Προειδοποίηση";
 "info" = "Πληροφορία";
 "search" = "Αναζήτηση";
 "download" = "Λήψη";
 "install" = "Εγκατάσταση";
-"update" = "Ενημέρωση";
-"all" = "Όλα";
 "none" = "Κανένα";
 "default" = "Προεπιλογή";
-"copy" = "Αντιγραφή";
 "share" = "Κοινή χρήση";
-"export" = "Εξαγωγή";
 "import" = "Εισαγωγή";
 "clear" = "Εκκαθάριση";
 "reset" = "Επαναφορά";
 "continue" = "Συνέχεια";
 "confirm_delete" = "Επιβεβαίωση διαγραφής";
-"copied" = "Αντιγράφηκε";
 "no_result" = "Δεν βρέθηκαν αποτελέσματα";
 "got_it" = "Το κατάλαβα";
 
-"settings" = "Ρυθμίσεις";
 "appearance" = "Εμφάνιση";
 "theme" = "Θέμα";
 "color" = "Χρώμα";
@@ -50,16 +39,11 @@
 "color_text" = "Χρώμα κειμένου";
 "color_fill" = "Χρώμα γεμίσματος";
 "color_customize_hint" = "Πατήστε ένα δείγμα για να ανοίξει ο επιλογέας χρωμάτων του συστήματος. Χρησιμοποιήστε τον σταγονόμετρο για οποιοδήποτε χρώμα στην οθόνη.";
-"graphics" = "Γραφικά";
 "corner_style" = "Ακτίνα γωνιών";
-"shape" = "Σχήμα";
-"apple_color_picker" = "Επιλογέας χρωμάτων Apple";
-"settings_color_picker_hint" = "Πατήστε για άνοιγμα %@";
 "icon" = "Εικονίδιο";
 "language" = "Γλώσσα";
 "general" = "Γενικά";
 "version" = "Έκδοση";
-"follow_system" = "Προεπιλογή συστήματος";
 "light_mode" = "Φωτεινό";
 "dark_mode" = "Σκοτεινό";
 "app_icon" = "Εικονίδιο εφαρμογής";
@@ -106,7 +90,6 @@
 "lang_croatian" = "Κροατικά";
 "lang_catalan" = "Καταλανικά";
 
-"download_title" = "Λήψεις";
 "downloading" = "Λήψη";
 "download_paused" = "Παύση";
 "download_pause" = "Παύση";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "Συλλογή δειγμάτων ταχύτητας";
 "chart_hud_detail" = "Υπολείπεται %@ · Πέρασαν %@";
 "quote_avg_tag" = "Μέσος όρος %@";
-"quote_eta" = "Απομένουν %@";
-
 "kline_hud_title" = "Μ.Ο. %1$@  Κορυφή %2$@";
 "download_connections" = "Μέγ. συνδέσεις ανά εργασία";
 "download_connections_hint" = "Ρυθμιζόμενο από 8 έως 32 (προεπιλογή 16). Λήψη με πολλαπλές συνδέσεις, δυναμικό κατατμημό και αυτόματη εξισορρόπηση ταχύτητας· τουλάχιστον 2 MB ανά τμήμα.";
 "download_connections_effective" = "%@ · περίπου %d συνδέσεις σε χρήση (ελάχιστο 2 MB ανά τμήμα)";
-"all_start" = "Εκκίνηση όλων";
 "no_downloads" = "Χωρίς λήψεις";
 
 "account" = "Λογαριασμός";
@@ -137,10 +117,8 @@
 "region" = "Περιοχή";
 "delete_account" = "Διαγραφή λογαριασμού";
 "logout" = "Αποσύνδεση";
-"delete_account_confirm" = "Επιβεβαίωση διαγραφής λογαριασμού";
 "delete_account_message" = "Είστε βέβαιοι ότι θέλετε να διαγράψετε τον λογαριασμό %@; Αυτό δεν μπορεί να αναιρεθεί και θα πρέπει να τον προσθέσετε ξανά.";
 "account_detail" = "Λεπτομέρειες λογαριασμού";
-"no_account" = "Δεν έχει συνδεθεί";
 "name" = "Όνομα";
 "email" = "Ηλεκτρονικό ταχυδρομείο";
 "country" = "Χώρα/Περιοχή";
@@ -155,12 +133,8 @@
 "size" = "Μέγεθος";
 
 "get" = "Λήψη";
-"screenshots" = "Στιγμιότυπα";
 "description" = "Περιγραφή";
 "developer" = "Κατασκευαστής";
-"category" = "Κατηγορία";
-"compatibility" = "Συμβατότητα";
-"privacy" = "Απόρρητο";
 "rating" = "Βαθμολογία";
 
 "expired" = "Έληξε";
@@ -168,10 +142,6 @@
 
 "filter" = "Φίλτρο";
 "sort" = "Ταξινόμηση";
-
-"notifications" = "Ειδοποιήσεις";
-
-"storage" = "Αποθηκευτικός χώρος";
 
 "select_all" = "Επιλογή όλων";
 "selected_count" = "%@ επιλεγμένα";
@@ -181,31 +151,21 @@
 "cellular" = "Κινητό";
 "network_error" = "Σφάλμα δικτύου";
 
-"installation" = "Εγκατάσταση";
 "installing" = "Εγκατάσταση...";
-"install_success" = "Επιτυχής εγκατάσταση";
-"install_failed" = "Αποτυχία εγκατάστασης";
-"ipa_file" = "Αρχείο IPA";
 "signed" = "Υπογεγραμμένο";
 
 "status" = "Κατάσταση";
-"status_completed" = "Ολοκληρώθηκε";
-"status_failed" = "Απέτυχε";
 "status_cancelled" = "Ακυρώθηκε";
 
 "tips" = "Συμβουλές";
 
 "free" = "Λήψη";
-"view" = "Προβολή";
-
-"login" = "Σύνδεση";
 "clear_all" = "Εκκαθάριση όλων";
 "x_results_found" = "Βρέθηκαν %@ αποτελέσματα";
 "finding_best_results" = "Εύρεση των καλύτερων αποτελεσμάτων για εσάς";
 "app_downgrade" = "Υποβάθμιση εφαρμογής";
 "search_error" = "Σφάλμα αναζήτησης";
 "purchasing" = "Αγορά";
-"purchase" = "Αγορά";
 "please_login_first" = "Συνδεθείτε πρώτα για να κατεβάσετε εφαρμογές";
 "loading_versions" = "Φόρτωση ιστορικού εκδόσεων...";
 "load_failed" = "Αποτυχία φόρτωσης";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "Αδυναμία σύνδεσης στον διακομιστή: %@";
 "x_versions" = "%@ εκδόσεις";
 
-"current" = "Τρέχων";
 "switch" = "Εναλλαγή";
 "use_account" = "Χρήση λογαριασμού";
-"reconnecting" = "Επανασύνδεση";
-"connected" = "Συνδέθηκε";
 "login_apple_id" = "Σύνδεση με Apple ID";
 "login_apple_id_desc" = "Κατεβάστε και διαχειριστείτε εφαρμογές με το Apple ID σας";
 "login_apple_id_btn" = "Σύνδεση με Apple ID";
 "sign_in_apple_id" = "Συνδεθείτε στο iPhone σας";
 "sign_in_apple_id_desc" = "Χρησιμοποιήστε το Apple ID σας σε αυτό το iPhone";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "Όνομα, Ηλεκτρονικό ταχυδρομείο";
-"account_identifier_header" = "Αναγνωριστικό λογαριασμού";
 "country_region" = "Χώρα/Περιοχή";
-"region_header" = "Περιοχή";
 "sign_out" = "Αποσύνδεση";
 "login_your_account" = "Συνδεθείτε στον λογαριασμό σας";
 "enter_apple_id" = "Εισαγάγετε το Apple ID σας";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "Μη έγκυρο αρχείο IPA";
 "install_failed_with_reason" = "Η εγκατάσταση απέτυχε: %@";
 "install_timeout" = "Λήξη χρόνου εγκατάστασης";
-"installing_app" = "Εγκατάσταση %@";
 "version_x" = "Έκδοση %@";
-"install_starting" = "Έναρξη εγκατάστασης...";
-"install_manual_hint" = "Εάν η αυτόματη εγκατάσταση αποτύχει, πατήστε το παρακάτω κουμπί για μη αυτόματη εγκατάσταση:";
-"manual_install" = "Μη αυτόματη εγκατάσταση";
-"install_success_desc" = "Ελέγξτε την αρχική οθόνη, η εφαρμογή εγκαθίσταται...";
-"install_contact_author" = "Επικοινωνήστε με τον προγραμματιστή pxx917144686 εάν αντιμετωπίσετε προβλήματα";
 "install_start_failed" = "Αποτυχία έναρξης εγκατάστασης";
-"install_auto_started" = "✅ Ο εγκαταστάτης ξεκίνησε...";
-"install_manual_triggering" = "Ενεργοποίηση μη αυτόματης εγκατάστασης...";
-"install_manual_started" = "✅ Η μη αυτόματη εγκατάσταση ξεκίνησε";
-"install_manual_failed" = "❌ Η μη αυτόματη εγκατάσταση απέτυχε: ";
-"retry_install" = "Επανάληψη εγκατάστασης";
 "view_source_code" = "👉 Προβολή πηγαίου κώδικα";
 "file_size_x" = "Μέγεθος αρχείου: %@";
-"file_saved_to" = "Το αρχείο αποθηκεύτηκε σε:";
 "preparing" = "Προετοιμασία...";
-"waiting" = "Αναμονή...";
-"unknown_path" = "Άγνωστη διαδρομή";
 "share_ipa" = "Κοινή χρήση IPA";
 "ipa_not_found" = "Το αρχείο IPA δεν βρέθηκε, κατεβάστε το ξανά";
 "preparing_install" = "Προετοιμασία εγκατάστασης...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "Κάτω μετατόπιση";
 "floating_tabbar_height" = "Ύψος";
 "floating_tabbar_corner_radius" = "Ακτίνα γωνιών";
-"expand" = "Ανάπτυξη";
-"collapse" = "Σύμπτυξη";
-
 "hide_password" = "Απόκρυψη κωδικού";
 "show_password" = "Εμφάνιση κωδικού";
 "two_factor_code_intro" = "Ελέγξτε την αξιόπιστη συσκευή Apple ή τα SMS και εισάγετε τον 6ψήφιο κωδικό παρακάτω.";
 "tab_purchased" = "Ιστορικό αγορών";
+"purchased_title" = "Αγορασμένα";
 "purchased_search_placeholder" = "Αναζήτηση αγορασμένων εφαρμογών";
 "purchased_syncing" = "Συγχρονισμός αγορών…";
 "purchased_empty" = "Δεν υπάρχουν αγορές ακόμη";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "Δεν είναι δυνατή η αλλαγή του εικονιδίου της εφαρμογής. Δοκιμάστε ξανά αργότερα.";
 "status_owned" = "Κτήση";
 "status_not_owned" = "Μη κτήση";
-"rating_count_format" = "%@ αξιολογήσεις";
 "versions_unavailable" = "Δεν ήταν δυνατή η φόρτωση εκδόσεων. Ελέγξτε τη σύνδεση.";
 "versions_unavailable_retry" = "Δεν ήταν δυνατή η φόρτωση του ιστορικού. Δοκιμάστε ξανά.";
 "preparing_install_link" = "Προετοιμασία συνδέσμου εγκατάστασης…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "Άγνωστο σφάλμα";
 "dl_err_offline" = "Η συσκευή είναι εκτός σύνδεσης. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.";
 "dl_err_timeout" = "Η λήψη υπερβαίνει το χρονικό όριο. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.";
-"dl_err_failed_retry" = "Η λήψη απέτυχε. Δοκιμάστε ξανά αργότερα.";
 "dl_err_failed_detail" = "Αποτυχία λήψης: %@";
 "dl_err_app_not_found" = "Η εφαρμογή δεν βρέθηκε: %@";
 "dl_err_license_check" = "Ο έλεγχος άδειας απέτυχε: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "Σφάλμα συστήματος αρχείων: %@";
 "dl_err_integrity_check" = "Ο έλεγχος ακεραιότητας απέτυχε: %@";
 "dl_err_metadata_plist" = "Το FastZipArchive απέτυχε να προσθέσει το iTunesMetadata.plist.";
-"zip_err_local_header_oob" = "Η τοπική κεφαλίδα αρχείου εκτός ορίων";
-"zip_err_data_oob" = "Συμπιεσμένα δεδομένα εκτός ορίων";
-"zip_err_inflate_failed" = "Η αποσυμπίεση απέτυχε";
-"zip_err_unsupported_method" = "Μη υποστηριζόμενη μέθοδος συμπίεσης";
-"zip_err_path_traversal" = "Η διέλευση διαδρομής απορρίφθηκε: %@";
-"zip_err_inflate_failed_detail" = "Η αποσυμπίεση απέτυχε: %@";
-"zip_err_unsupported_method_detail" = "Μη υποστηριζόμενη μέθοδος συμπίεσης: %@";
-"zip_err_filename_encoding" = "Απέτυχε η κωδικοποίηση του ονόματος του αρχείου";
 "session_err_expired" = "Η συνεδρία του Apple ID σας έληξε. Συνδεθείτε ξανά.";
 "dl_err_local_file_missing" = "Το τοπικό αρχείο λείπει. Κάντε λήψη ξανά.";
 "session_err_no_account" = "Πρώτα προσθέστε ένα Apple ID.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "Ανάλυση δυαδικών %d/%d";
 "dc_err_cancelled" = "Η αποκρυπτογράφηση ακυρώθηκε";
 "dc_err_crash_guard" = "Η λειτουργία ματαιώθηκε: εντοπίστηκε μοιραίο σήμα %@ σε προστατευμένη εγγενή κλήση";
-"section_diagnostics" = "Διαγνωστικά";
-"diagnostics_crash_log" = "Καταγραφή κατάρρευσης";
-"diagnostics_no_crash" = "Δεν υπάρχουν καταγραφές κατάρρευσης";
-"diagnostics_clear" = "Εκκαθάριση";
-"diagnostics_clear_confirm" = "Εκκαθάριση της καταγραφής κατάρρευσης;";
-"diagnostics_cleared" = "Η καταγραφή κατάρρευσης εκκαθαρίστηκε";
-"diagnostics_selftest" = "Αυτοέλεγχος προστασίας από κατάρρευση";
-"diagnostics_test_guarded_segv" = "Προστατευμένη αποαναφορά μηδενικού δείκτη (η εφαρμογή επιβιώνει)";
-"diagnostics_test_guarded_abort" = "Προστατευμένο abort() (η εφαρμογή επιβιώνει)";
-"diagnostics_test_unguarded" = "Μη προστατευμένη αποαναφορά μηδενικού δείκτη (η εφαρμογή τερματίζεται)";
-"diagnostics_test_unguarded_confirm" = "Η εφαρμογή θα τερματιστεί αμέσως για να επαληθευτεί η καταγραφή του μοιραίου σήματος. Εκκινήστε την ξανά και επιστρέψτε εδώ.";
 "dc_cancel" = "Ακύρωση";
 "dc_share_decrypted" = "Κοινοποίηση αποκρυπτογραφημένου πακέτου";
 "purchased" = "Αγορασμένο";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "Αφαιρεί μαζί το πρωτότυπο IPA και το αποκρυπτογραφημένο αρχείο.";
 "decrypted_files_title" = "Αποκρυπτογραφημένα";
 "decrypted_files_empty" = "Δεν έχει αποκρυπτογραφηθεί τίποτα ακόμη";
-"decrypted_files_total" = "Αρχεία: %d · %@";
 "decrypted_files_partial" = "μερικώς";
 "tab_order_title" = "Σειρά γραμμής καρτελών";
-"tab_order_hint" = "Σύρετε τις λαβές για να αλλάξετε τη σειρά.";
 "tab_order_hint_buttons" = "Χρησιμοποιήστε τα βέλη για αλλαγή σειράς.";
 "tab_order_reset" = "Επαναφορά προεπιλογής";
 "tab_order_search_hint" = "Σταθερό στα δεξιά στο αιωρούμενο στυλ";
 "delisted_apps_short" = "Αποσύρθηκαν";
 "legacy_apps_delisted" = "Αποσυρμένες εφαρμογές";
 "install_failed_title" = "Αποτυχία εγκατάστασης";
-"install_dns_failed_title" = "Εντοπίστηκε υποκλοπή DNS";
-"install_dns_failed" = "Το localhost.flarestore.vip δεν επιλύεται σε 127.0.0.1 (αυτή τη στιγμή %@). Απενεργοποιήστε VPN, διακομιστή μεσολάβησης ή φιλτράρισμα DNS και δοκιμάστε ξανά.";
 "install_bg_expired" = "Η εγκατάσταση διακόπηκε επειδή η εφαρμογή ήταν πολύ ώρα στο παρασκήνιο.";
-"install_tls_failed_title" = "Η υπηρεσία εγκατάστασης δεν είναι διαθέσιμη";
-"install_tls_failed" = "Δεν ήταν δυνατή η σύνδεση με την τοπική υπηρεσία HTTPS: %@. Ελέγξτε την ώρα του συστήματος και τον διακομιστή μεσολάβησης δικτύου, και δοκιμάστε ξανά.";
-"install_manifest_failed" = "Η υπηρεσία εγκατάστασης δεν είναι διαθέσιμη";
-"install_manifest_failed_detail" = "Δεν ήταν δυνατή η φόρτωση του manifest εγκατάστασης: %@";
 "install_handed_off" = "Παραδόθηκε στο iOS. Ελέγξτε την Αρχική Οθόνη.";
 "install_open_rejected" = "Το iOS αρνήθηκε να ανοίξει τον σύνδεσμο εγκατάστασης.";
 "install_open_failed" = "Το iOS δεν μπόρεσε να ανοίξει τον σύνδεσμο εγκατάστασης.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "Αποκρυπτογραφημένα";
 "dc_stat_plain" = "Χωρίς κρυπτογράφηση";
 "dc_stat_total" = "Σύνολο";
-"dc_stat_elapsed" = "Χρόνος";
 "dc_console_log" = "Ζωντανή καταγραφή";
 "dc_console_waiting" = "Αναμονή για έξοδο αποκρυπτογράφησης…";
 "dc_expand_log" = "Ανάπτυξη καταγραφής";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "Ολοκληρώθηκε";
 "dc_scanning" = "Σάρωση";
 "tab_sign" = "Υπογραφή";
-"sign_title" = "Στούντιο Υπογραφής";
-"sign_subtitle" = "Εισάγετε πιστοποιητικό και προφίλ, επιλέξτε IPA, υπογράψτε και εγκαταστήστε.";
 "sign_cert_section" = "Πιστοποιητικό";
 "sign_profile_section" = "Προφίλ";
 "sign_ipa_section" = "IPA προς Υπογραφή";
-"sign_options_section" = "Επιλογές Υπογραφής";
-
 "sign_config_section" = "Ρυθμίσεις υπογραφής";
 "sign_config_group_signing" = "Υπογραφή";
 "sign_config_group_entitlements" = "Δικαιώματα";
 "sign_config_group_advanced" = "Για προχωρημένους";
-"sign_ent_tuning" = "Προσαρμογή δικαιωμάτων";
-"sign_config_advanced_hint" = "Αυτές οι ενέργειες διαγράφουν αρχεία από το πακέτο. Αφήστε τις ανενεργές εκτός αν χρειάζεται.";
 "sign_select" = "Επιλογή";
 "sign_import_cert" = "Εισαγωγή .p12";
 "sign_import_profile" = "Εισαγωγή Προφίλ";
 "sign_no_ipa" = "Δεν έχει επιλεγεί IPA";
-"sign_no_ipa_hint" = "Επιλέξτε μια ολοκληρωμένη λήψη ή εισάγετε IPA από «Αρχεία».";
 "sign_choose_ipa" = "Επιλογή IPA";
 "sign_from_downloads" = "Από τις Λήψεις";
 "sign_from_files" = "Από τα «Αρχεία»";
@@ -637,7 +538,6 @@
 "sign_version" = "Έκδοση";
 "sign_ipa_size" = "Μέγεθος";
 "sign_remove_provision" = "Αφαίρεση ενσωματωμένου προφίλ";
-"sign_remove_provision_hint" = "Αφήστε το ανενεργό εκτός αν η εφαρμογή δεν χρειάζεται προφίλ παροχής.";
 "sign_remove_provision_warning" = "Το ενσωματωμένο προφίλ θα αφαιρεθεί· η εγκατάσταση ενδέχεται να αποτύχει.";
 "sign_start" = "Έναρξη Υπογραφής";
 "sign_running" = "Υπογραφή...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "Το πιστοποιητικό έχει λήξει.";
 "sign_cert_password_missing" = "Ο κωδικός πιστοποιητικού δεν είναι διαθέσιμος· επανεισάγετε το .p12.";
 "sign_profile_expired" = "Το προφίλ παροχής έχει λήξει.";
-"sign_team_mismatch" = "Το πιστοποιητικό και το προφίλ ανήκουν σε διαφορετικά Team.";
 "sign_profile_devices" = "Συσκευές";
 "sign_profile_enterprise" = "Enterprise";
 "sign_delete" = "Διαγραφή";
-"sign_elapsed" = "Χρόνος";
 "sign_cancel" = "Ακύρωση υπογραφής";
 "sign_share" = "Κοινή χρήση";
 "sign_install" = "Εγκατάσταση";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "Κωδικός πιστοποιητικού";
 "sign_p12_display_name" = "Εμφανιζόμενο Όνομα (προαιρετικό)";
 "sign_p12_display_name_placeholder" = "π.χ. Development";
-"sign_ipa_empty" = "Δεν βρέθηκαν ληφθέντα IPA.";
 "sign_err_bad_password" = "Λάθος κωδικός .p12.";
 "sign_err_invalid_cert" = "Το πιστοποιητικό είναι άκυρο ή μη αναγνώσιμο.";
 "sign_err_invalid_profile" = "Το προφίλ παροχής είναι άκυρο ή μη αναγνώσιμο.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "Δεν ήταν δυνατή η συσκευασία του IPA: %@";
 "sign_err_output" = "Δεν δημιουργήθηκε υπογεγραμμένο IPA.";
 "sign_err_unknown" = "Άγνωστο σφάλμα υπογραφής.";
-"sign_install_self_warning" = "Το υπογεγραμμένο πακέτο έχει το ίδιο Bundle ID με αυτή την εφαρμογή. Η εγκατάστασή του θα αντικαθιστούσε το εργαλείο υπογραφής. Κοινοποιήστε το IPA και εγκαταστήστε το με ταιριαστό Bundle ID/προφίλ ή σε άλλη συσκευή.";
 "sign_install_self_confirm" = "Αυτό το πακέτο έχει το ίδιο Bundle ID με την τρέχουσα εφαρμογή. Η εγκατάσταση θα την αντικαταστήσει και θα την τερματίσει· ανοίξτε την ξανά από την αρχική οθόνη μετά την ολοκλήρωση. Κρατήστε την οθόνη ξεκλείδωτη κατά την εγκατάσταση.";
 "sign_install_continue" = "Εγκατάσταση ούτως ή άλλως";
 "sign_install_self_trollstore" = "Παραδόθηκε στο TrollStore για εγκατάσταση με αντικατάσταση";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "Αποτύπωμα SHA-256";
 "sign_cert_detail_entitlements" = "Entitlements προφίλ παροχής";
 "sign_cert_detail_no_profile" = "Επιλέξτε προφίλ παροχής για να δείτε ή να επιλέξετε entitlements.";
-"sign_cert_detail_entitlements_hint" = "Επιλέξτε τα entitlements που θα διατηρηθούν. Μπορούν να επιλεγούν μόνο entitlements που υπάρχουν στο προφίλ.";
 "sign_entitlements_title" = "Entitlements Προφίλ Παροχής";
 "sign_entitlements_count" = "Επιλέχθηκαν %d από %d";
 "sign_entitlements_select_all" = "Επιλογή όλων";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Αρχείο dylib";
 "sign_injection_framework" = "Φάκελος framework";
 "sign_injection_empty" = "Δεν έχει γίνει έγχυση dylib ή framework";
-"sign_injection_empty_hint" = "Τα στοιχεία έγχυσης αντιγράφονται στα Frameworks και προστίθενται ως load commands πριν την υπογραφή.";
 "sign_injection_weak" = "Αδύναμη";
-"sign_injection_weak_hint" = "Η αδύναμη έγχυση επιτρέπει στην εφαρμογή να εκκινηθεί ακόμη κι αν λείπει το dylib· η ισχυρή έγχυση αποτυγχάνει στην εκκίνηση.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "Επιλέξτε φάκελο .framework.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "Επεκτάσεις: %d";
 "sign_target_none" = "Χωρίς στόχους";
 "sign_identity_empty" = "Χωρίς ταυτότητα υπογραφής";
-"sign_identity_empty_hint" = "Εισάγετε πιστοποιητικό .p12 και προφίλ .mobileprovision· θα ζευγαρώσουν αυτόματα.";
 "sign_select_certificate" = "Αλλαγή Πιστοποιητικού";
 "sign_select_profile" = "Αλλαγή Προφίλ";
 "sign_delete_cert" = "Διαγραφή Πιστοποιητικού";
 "sign_delete_profile" = "Διαγραφή Προφίλ";
 "sign_delete_failed" = "Η διαγραφή απέτυχε";
-"sign_preflight_title" = "Δεν μπορεί να υπογραφεί ακόμη";
-"sign_preflight_cert" = "Πιστοποιητικό";
-"sign_preflight_password" = "Κωδικός πιστοποιητικού";
-"sign_preflight_profile" = "Προφίλ παροχής";
-"sign_preflight_ipa" = "Επιλέχθηκε IPA";
-"sign_preflight_bundle" = "Bundle ID και Team ταιριάζουν";
-"sign_preflight_import_cert" = "Εισαγωγή πιστοποιητικού";
-"sign_preflight_reimport_cert" = "Επανεισαγωγή πιστοποιητικού";
-"sign_preflight_import_profile" = "Εισαγωγή προφίλ";
-"sign_preflight_select_ipa" = "Επιλογή IPA";
 "sign_ocsp_check" = "Έλεγχος Ανάκλησης";
 "sign_ocsp_missing" = "Λείπουν Πληροφορίες";
 "sign_ocsp_missing_message" = "Για έλεγχο κατάστασης OCSP απαιτούνται πιστοποιητικό, προφίλ και κωδικός.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID με μπαλαντέρ";
-"sign_cert_detail_profile_type_exact" = "Ακριβές App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Χωρίς όριο συσκευών (enterprise)";
 "sign_cert_detail_profile_devices_value" = "Συσκευές: %d";
 "sign_cert_detail_caption_appid" = "Το Bundle ID που αυτό το προφίλ μπορεί να υπογράψει. Ένα ακριβές App ID υπογράφει μόνο αυτό το bundle· οι επεκτάσεις χρειάζονται τα δικά τους ταιριαστά προφίλ.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Κάθε επέκταση μπορεί να υπογραφεί με το δικό της ταιριαστό προφίλ Bundle ID. Οι στόχοι χωρίς ταίρι χρησιμοποιούν το κύριο προφίλ.";
 "sign_target_appgroup_note" = "Τα App Groups εξουσιοδοτούνται από προφίλ παροχής. Το ίδιο group πρέπει να υπάρχει στο προφίλ της κύριας εφαρμογής και κάθε επέκτασης. Η έγχυση dylib ή framework δεν προσθέτει πρόσβαση σε App Groups.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "Το προφίλ ταιριάζει";
 "sign_target_coverage_wildcard" = "Προφίλ Wildcard";
 "sign_target_coverage_missing" = "Χωρίς ταιριαστό προφίλ";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "Η κύρια εκτελέσιμη μονάδα αυτού του IPA είναι ακόμη κρυπτογραφημένη (FairPlay). Η επανυπογραφή δεν θα την κάνει να εκκινηθεί. Χρησιμοποιήστε αποκρυπτογραφημένο IPA.";
 "sign_ipa_encrypted_tag" = "Κρυπτογραφημένο";
 "sign_auto_install" = "Αυτόματη Εγκατάσταση μετά την Υπογραφή";
-"sign_auto_install_hint" = "Ανενεργό από προεπιλογή. Όταν είναι ενεργό, ένα υπογεγραμμένο πακέτο με διαφορετικό Bundle ID ανοίγει αυτόματα τη ροή εγκατάστασης· πακέτα με το ίδιο ID δεν εγκαθίστανται ποτέ αυτόματα.";
 "sig_ent_cat_core" = "Βασική Υπογραφή";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "Κάθε στοιχείο εμφανίζει το φιλικό όνομα, το ακατέργαστο κλειδί, την περιγραφή και την τρέχουσα τιμή. Μπορούν να επιλεγούν μόνο entitlements που υπάρχουν σε αυτό το προφίλ.";
 "sign_entitlements_app_group_hint" = "Τα App Groups και οι ομάδες Keychain είναι κοινόχρηστα δικαιώματα. Η κύρια εφαρμογή και κάθε επέκταση πρέπει να έχουν το ίδιο group στο δικό της προφίλ παροχής· η έγχυση dylib δεν προσθέτει αυτά τα δικαιώματα.";
 "sign_entitlements_search" = "Αναζήτηση entitlements";
-"sign_preflight_card_title" = "Προκαταρκτικός Έλεγχος IPA";
 "sign_preflight_extensions" = "Επεκτάσεις";
-"sign_preflight_encrypted" = "Κρυπτογράφηση";
-"sign_preflight_yes" = "Κρυπτογραφημένο";
-"sign_preflight_no" = "Αποκρυπτογραφημένο";
-"sign_preflight_profile_coverage" = "Προφίλ";
-"sign_preflight_missing" = "Λείπει";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "Ταίριαξε";
-"sign_preflight_partial" = "Μερικό";
-"sign_preflight_extensions_missing" = "%d επεκτάσεις δεν καλύπτονται από το τρέχον προφίλ. Χρησιμοποιήστε προφίλ Wildcard ή αφαιρέστε όλες τις επεκτάσεις.";
 "sign_install_self_title" = "Αντικατάσταση αυτής της εφαρμογής";
 "sign_self_bundle_warning" = "Το υπογεγραμμένο Bundle ID είναι ίδιο με αυτή την εφαρμογή. Η εγκατάσταση μπλοκάρεται για προστασία του εργαλείου υπογραφής· κοινοποιήστε το IPA.";
-"sign_result_title" = "Η υπογραφή ολοκληρώθηκε";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "Αυτό το πακέτο χρησιμοποιεί το ίδιο Bundle ID με αυτή την εφαρμογή. Δεν μπορεί να εγκατασταθεί εδώ· κοινοποιήστε το ή χρησιμοποιήστε προφίλ που ταιριάζει με την εφαρμογή-στόχο.";
 "sign_err_invalid_ipa" = "Το υπογεγραμμένο IPA δεν είναι αναγνώσιμο.";
 "sign_entitlements_source_title" = "Πηγή Δικαιωμάτων";
 "sign_entitlements_source_note" = "Το πιστοποιητικό .p12 μεταφέρει μόνο την ταυτότητα υπογραφής. Τα App Groups, τα containers iCloud και τα δικαιώματα push δεν είναι μέρος του πιστοποιητικού. Κάθε στοιχείο παρακάτω προέρχεται από το προφίλ παροχής· «Μόνο προφίλ» σημαίνει ότι δεν δηλώνεται από την εφαρμογή-στόχο και δεν είναι δυνατότητα πιστοποιητικού.";
 "sign_entitlements_app_required" = "Χρειάζεται η εφαρμογή";
 "sign_entitlements_profile_only" = "Μόνο προφίλ";
 "sign_entitlements_unknown_required" = "Το αρχικό embedded.mobileprovision της εφαρμογής-στόχου δεν μπόρεσε να διαβαστεί, οπότε δεν μπορεί να γίνει διάκριση μεταξύ «Χρειάζεται η εφαρμογή» και «Μόνο προφίλ».";
-"sign_cert_detail_entitlements_source" = "Τα δικαιώματα αυτά προέρχονται από το προφίλ παροχής, όχι από το πιστοποιητικό .p12. Το πιστοποιητικό μόνο υπογράφει.";
 "sign_ent_mode" = "Λειτουργία Entitlements";
 "sign_ent_mode_profile" = "Προεπιλογή Προφίλ";
 "sign_ent_mode_app" = "Δηλωμένα από Εφαρμογή";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "Υπογράψτε μόνο τα entitlements που επιλέγονται παρακάτω· κάθε στοιχείο μπορεί να εναλλαγεί.";
 "sign_ent_mode_custom_note" = "Δεν βρίσκεστε σε Προσαρμοσμένη λειτουργία. Οι διακόπτες αγνοούνται μέχρι να μεταβείτε σε Προσαρμοσμένη.";
 "sign_ent_isolate_keychain" = "Απομόνωση Keychain";
-"sign_ent_isolate_keychain_hint" = "Δώστε στην υπογεγραμμένη εφαρμογή ιδιωτική ομάδα Keychain ώστε να μη μοιράζεται σύνδεση ή tokens. Το προφίλ πρέπει να χορηγεί πρόσβαση Keychain.";
 "sign_ent_drop_unsignable" = "Απόρριψη Entitlements που δεν υπογράφονται";
-"sign_ent_drop_unsignable_hint" = "Αφαιρεί entitlements που ένα κανονικό πιστοποιητικό δεν μπορεί να μεταφέρει, όπως com.apple.token και beta-reports-active.";
 "sign_ent_app_required_unknown" = "Τα αρχικά entitlements της εφαρμογής-στόχου δεν μπόρεσαν να διαβαστούν· η λειτουργία «Δηλωμένα από την εφαρμογή» επιστρέφει στην προεπιλογή προφίλ.";
 "sign_ent_custom_empty" = "Δεν έχει επιλεγεί entitlement σε Προσαρμοσμένη λειτουργία· η υπογεγραμμένη εφαρμογή θα πάρει κενό σύνολο entitlements.";
 "sign_ent_no_keychain" = "Αυτό το προφίλ δεν έχει keychain-access-groups, οπότε η απομόνωση Keychain δεν έχει αποτέλεσμα.";
-"sign_audit_title" = "Έλεγχος Προφίλ Παροχής";
-"sign_audit_targets" = "Στόχοι: %d";
-"sign_audit_gaps" = "Κενά: %d";
-"sign_audit_all_good" = "Καλύπτονται όλα";
-"sign_audit_unknown" = "Άγνωστα αρχικά entitlements";
-"sign_audit_profile_not_covering" = "Το App ID του προφίλ δεν καλύπτει αυτόν τον στόχο";
-"sign_audit_no_gap" = "Χωρίς κενό";
-"sign_audit_missing_count" = "Λείπουν: %d";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "Αναφέρονται μόνο τα δικαιώματα που δήλωσε η αρχική εφαρμογή αλλά δεν χορηγεί το τρέχον προφίλ· τα επιπλέον δικαιώματα του προφίλ δεν αναφέρονται.";
-"sign_audit_engine_note" = "Όταν εισαχθεί κατάλληλο προφίλ, η επέκταση υπογράφεται ανεξάρτητα με αυτό και τα entitlements του· οι στόχοι χωρίς κάλυψη χρησιμοποιούν το κύριο προφίλ και η εγκατάσταση μπορεί να αποτύχει.";
-"sign_audit_warning" = "Ο έλεγχος προφίλ παροχής εντόπισε %d κενά· η εγκατάσταση ή η συμπεριφορά κατά την εκτέλεση ενδέχεται να αποτύχει.";
 "sign_history_title" = "Αρχεία υπογραφής";
 "sign_history_empty" = "Δεν υπάρχουν υπογεγραμμένες εφαρμογές ακόμη";
-"sign_history_empty_hint" = "Τα υπογεγραμμένα IPA αποθηκεύονται εδώ αυτόματα μετά από επιτυχή υπογραφή.";
-"sign_history_open" = "Άνοιγμα Βιβλιοθήκης";
-"sign_history_view_all" = "Προβολή όλων";
 "sign_history_records" = "Εγγραφές: %d";
 "sign_history_size" = "Σύνολο: %d";
 "sign_history_file_missing" = "Το αρχείο διαγράφηκε";
 "sign_history_install_self" = "Αυτό το πακέτο έχει το ίδιο Bundle ID με αυτή την εφαρμογή και δεν μπορεί να εγκατασταθεί εδώ. Κοινοποιήστε το αντί αυτού.";
 "sign_history_delete_failed" = "Δεν ήταν δυνατή η διαγραφή του υπογεγραμμένου πακέτου.";
-"sign_history_select" = "Επιλογή";
 "sign_history_delete_selected" = "Διαγραφή %d επιλεγμένων";
 "sign_history_delete_selected_message" = "Τα επιλεγμένα υπογεγραμμένα πακέτα και τα διατηρημένα αρχικά IPA θα αφαιρεθούν. Αυτό δεν μπορεί να αναιρεθεί.";
 "sign_target_watch" = "Εφαρμογή Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Αφαίρεση Εφαρμογής Watch";
-"sign_remove_watch_hint" = "Αφαιρέστε την εφαρμογή Watch πριν την υπογραφή. Μια εφαρμογή Watch συνήθως χρειάζεται το δικό της προφίλ και δεν μπορεί να υπογραφεί με το προφίλ της κύριας εφαρμογής.";
-"sign_audit_team_mismatch" = "Μη αντιστοιχία Team προφίλ";
-"sign_audit_profile_expired" = "Το προφίλ έληξε";
 "sign_device_title" = "UDID συσκευής";
 "sign_device_udid" = "UDID συσκευής";
 "sign_device_udid_placeholder" = "Επικολλήστε το UDID της συσκευής";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "Το UDID δεν βρίσκεται στη λίστα συσκευών του προφίλ";
 "sign_device_count" = "Συσκευές: %d";
 "sign_device_unknown" = "Εισάγετε το UDID της συσκευής για έλεγχο συμπερίληψης στις συσκευές του προφίλ.";
-"sign_audit_device_mismatch" = "Το UDID δεν είναι καταχωρημένο";
-"sign_audit_device_unknown" = "Δεν ορίστηκε UDID συσκευής· δεν έγινε έλεγχος συμπερίληψης συσκευών.";
 "sign_ent_remove_icloud" = "Αφαίρεση entitlements iCloud";
-"sign_ent_remove_icloud_hint" = "Απορρίπτει τα entitlements containers, υπηρεσιών και ubiquity του iCloud. Χρησιμοποιήστε το όταν το προφίλ δεν χορηγεί iCloud και η εφαρμογή κρασάρει στην εκκίνηση.";
 "sign_ent_keep_get_task_allow" = "Διατήρηση get-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "Διατηρείτε το get-task-allow όταν το χορηγεί το προφίλ. Απαραίτητο για αποσφαλμάτωση, JIT και ροές αντιγράφων ασφαλείας· τα προφίλ διανομής δεν μπορούν να το μεταφέρουν.";
 "sign_ent_import" = "Εισαγωγή PLIST/JSON";
 "sign_ent_export" = "Εξαγωγή entitlements";
 "sign_ent_import_missing" = "%d εισαγμένα κλειδιά δεν χορηγούνται από αυτό το προφίλ και δεν μπορούν να υπογραφούν.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "Η εξαγωγή απέτυχε";
 "sign_ent_export_empty" = "Δεν επιλέχθηκαν entitlements για εξαγωγή.";
 "sign_use_target_profiles" = "Αυτόματη αντιστοίχιση προφίλ επεκτάσεων";
-"sign_use_target_profiles_hint" = "Αντιστοιχίζει αυτόματα ένα προφίλ Bundle ID σε κάθε επέκταση. Οι χειροκίνητες επιλογές στα «Πιστοποιητικά και προφίλ επεκτάσεων» ισχύουν και όταν αυτό είναι ανενεργό. Προς το παρόν έχουν αντιστοιχιστεί %d στόχοι.";
-"sign_audit_per_target" = "ΑΝΑ ΣΤΟΧΟ";
-"sign_audit_using_independent" = "Ανεξάρτητο προφίλ: %@";
-"sign_audit_using_main" = "Κύριο προφίل: %@";
 "sign_ent_increased_memory" = "Αύξηση Ορίου Μνήμης (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "Ενσωματώνει το com.apple.developer.kernel.increased-memory-limit. Αν το προφίλ δεν το χορηγεί, το iOS ενδέχεται να το αγνοήσει ή να απορρίψει την εγκατάσταση.";
 "sign_ent_increased_memory_unauthorized" = "Αυτό το προφίλ δεν χορηγεί το entitlement increased-memory-limit· η ενσωματωμένη τιμή ενδέχεται να αγνοηθεί.";
 "sign_history_refresh" = "Επανυπογραφή με το Αρχικό IPA";
 "sign_history_source_ready" = "Το αρχικό IPA κρατήθηκε";
 "sign_history_refresh_source_missing" = "Το αρχικό IPA δεν κρατήθηκε για αυτή την εγγραφή, οπότε δεν είναι δυνατή η αυτόματη επανυπογραφή. Εισάγετε ξανά το IPA.";
 "sign_history_refresh_identity_missing" = "Το πιστοποιητικό ή το προφίλ παροχής που χρησιμοποιήθηκε για αυτή την εγγραφή δεν είναι πλέον διαθέσιμα.";
-"sign_install_phase_title" = "Εγκατάσταση";
-"sign_install_step_prepare" = "Προετοιμασία";
-"sign_install_step_connect" = "Σύνδεση";
-"sign_install_step_transfer" = "Μεταφορά";
-"sign_install_step_install" = "Εγκατάσταση";
-"sign_install_step_deliver" = "Παραδόθηκε";
-"sign_install_msg_preparing" = "Προετοιμασία του υπογεγραμμένου πακέτου…";
-"sign_install_msg_connecting" = "Εκκίνηση της τοπικής υπηρεσίας εγκατάστασης…";
-"sign_install_msg_transferring" = "Αποστολή του IPA στο iOS… %d%%";
-"sign_install_msg_awaiting" = "Αναμονή εγκατάστασης από το iOS. Αποδεχτείτε το μήνυμα του συστήματος αν εμφανιστεί.";
-"sign_install_msg_delivered" = "Το IPA παραδόθηκε στο iOS. Το σύστημα θα ολοκληρώσει την εγκατάσταση.";
-"sign_ipa_source_decrypted" = "Αποκρυπτογραφημένα: %d";
-"sign_ipa_source_downloads" = "Λήψεις: %d";
 "sign_ipa_decrypted_empty" = "Κανένα αποκρυπτογραφημένο IPA";
 "sign_ipa_decrypted_hint" = "Αποκρυπτογραφήστε πρώτα μια εφαρμογή ή αλλάξτε σε «Λήψεις» / εισάγετε από «Αρχεία».";
 "sign_ipa_partial" = "ΜΕΡΙΚΟ";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "Η Πιστοποίηση Απέτυχε";
 "sign_history_auth_failed_hint" = "Δεν ήταν δυνατό το ξεκλείδωμα της κρυφής κρύπτης.";
 "sign_history_hidden_auth_reason" = "Ξεκλείδωμα κρυφών εγγραφών υπογραφής";
-"dl_transfer_left" = "Υπολείπεται %@";
 "sign_profile_fallback_warning" = "Το προφίλ εξουσιοδοτεί μόνο το App ID %@. Η υπογραφή με το αρχικό Bundle ID κάνει το application-identifier ασυμβίβαστο με την εφαρμογή, οπότε το iOS θα απορρίψει την εγκατάσταση. Μπορείτε ακόμα να υπογράψετε, αλλά συνιστάται να μεταβείτε σε αυτό το App ID ή να εισαγάγετε ένα προφίλ με χαρακτήρα μπαλαντέρ (*).";
-"sign_use_profile_id" = "Χρήση του App ID του προφίλ: %@ (αντικαθιστά κάθε εφαρμογή με το ίδιο ID σε αυτή τη συσκευή και αφαιρεί επεκτάσεις χωρίς αντίστοιχο προφίλ)";
 "sign_team_mismatch_warning" = "Το πιστοποιητικό και το προφίλ ανήκουν σε διαφορετικά Team. Θα γίνει προσπάθεια υπογραφής, αλλά η εγκατάσταση πιθανότατα θα αποτύχει· επιλέξτε πιστοποιητικό και προφίλ από το ίδιο Team.";
 "sign_import_wrong_type" = "Επιλέξτε αρχείο .ipa ή .zip.";
 "sign_target_control_center" = "Κέντρο Ελέγχου";
 "sign_remove_uncovered_extensions" = "Αφαίρεση Μη Καλυμμένων Επεκτάσεων";
-"sign_remove_uncovered_extensions_hint" = "Οι επεκτάσεις χωρίς προφίλ που να τις καλύπτει αφαιρούνται. Αφήστε το ανενεργό για να τις κρατήσετε· ελέγξτε τα προφίλ επεκτάσεων αν αποτύχει η εγκατάσταση.";
 "sign_self_injection_warning" = "Υπογράφετε το ίδιο αυτό εργαλείο υπογραφής. Το ενσωματωμένο 内购破解.dylib δεν θα γίνει έγχυση· η έγχυσή του μπορεί να χαλάσει τους επιλογείς αρχείων και άλλες ενσωματώσεις συστήματος.";
 
 "download_processing" = "Επεξεργασία…";
 "tab_decrypt" = "Αποκρυπτογράφηση";
 "decrypt_import" = "Εισαγωγή IPA";
 "decrypt_import_hint" = "Επιλέξτε ένα αρχείο IPA. Η αποκρυπτογράφηση ξεκινά αυτόματα και μπορείτε να μοιραστείτε το αποτέλεσμα όταν ολοκληρωθεί.";
-"decrypt_import_failed" = "Η εισαγωγή απέτυχε";
 "decrypt_empty" = "Δεν έχει εισαχθεί ακόμη IPA";
 "decrypt_err_not_ipa" = "Μη έγκυρο αρχείο IPA (λείπει το Payload/*.app/Info.plist)";
 "decrypt_state_ready" = "Έτοιμο";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "Ακύρωση";
 "decrypt_action_retry" = "Επανάληψη";
 "decrypt_action_share" = "Κοινοποίηση";
-"decrypt_busy" = "Μια άλλη εργασία αποκρυπτογραφείται ήδη, περιμένετε";
 "decrypt_state_importing" = "Εισαγωγή";
 "decrypt_importing" = "Εισαγωγή…";
 "decrypt_empty_hint" = "Επιλέξτε ένα ή περισσότερα IPA — μπαίνουν σε ουρά και αποκρυπτογραφούνται αυτόματα.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "Ίδια έκδοση έχει ήδη εισαχθεί, παράλειψη";
 "decrypt_import_result" = "Αποτέλεσμα εισαγωγής";
 "sound_effects" = "Ηχητικά εφέ";
-"cp_download_title" = "Λήψη %@";
-"cp_decrypt_title" = "Αποκρυπτογράφηση %@";
-"cp_sign_title" = "Υπογραφή %@";
-"sign_import_wrong_cert" = "Επιλέξτε αρχείο πιστοποιητικού .p12";
-"sign_import_wrong_profile" = "Επιλέξτε προφίλ .mobileprovision";
 "check_updates" = "Έλεγχος ενημερώσεων";
 "update_latest" = "Ενημερωμένο";
-"update_failed" = "Ο έλεγχος απέτυχε, πατήστε για επανάληψη";
-
 "update_rate_limited" = "Η πρόσβαση στο GitHub API είναι περιορισμένη (HTTP %d). Δοκιμάστε ξανά αργότερα.";
 "update_title" = "Διαθέσιμη ενημέρωση";
 "update_current_version" = "Τρέχουσα έκδοση %@";
 "update_changelog" = "Τι νέο υπάρχει";
 "update_no_notes" = "Δεν υπάρχουν σημειώσεις έκδοσης για αυτή την έκδοση";
 "update_download" = "Λήψη ενημέρωσης";
-"update_downloading" = "Λήψη %d%%";
 "update_cancel" = "Ακύρωση λήψης";
 "update_share" = "Κοινή χρήση πακέτου";
 "update_view_github" = "Προβολή όλων των εκδόσεων στο GitHub";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "Αυτή η δομή πακέτου δεν υποστηρίζει αυξητική συσκευασία";
 "inc_err_pack_empty" = "Το πακέτο είναι κενό";
 "inc_err_pack_io" = "Δεν ήταν δυνατή η εγγραφή του πακέτου";
-"dc_reason_eperm" = "Αυτή η έκδοση δεν έχει άδεια αποκρυπτογράφησης: υπογράψτε ξανά την εφαρμογή με πιστοποιητικό προγραμματιστή που περιέχει dynamic-codesigning";
 "dc_reason_pages" = "Ο πυρήνας απέρριψε κάθε σελίδα (το mremap επέστρεψε 0 αλλά όλες οι σελίδες απέτυχαν) — συνήθως το ίδιο πρόβλημα άδειας υπογραφής";
 "dc_reason_unchanged" = "Το περιεχόμενο δεν άλλαξε μετά την αποκρυπτογράφηση: αυτό το δυαδικό μπορεί να είναι ήδη αποκρυπτογραφημένο ή κατεστραμμένο";
 "dc_reason_parse" = "Η δομή Mach-O δεν μπορεί να αναλυθεί — συσκευασμένο ή μη τυπικό δυαδικό";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "Το όνομα δεν μπορεί να είναι κενό";
 "dc_rename_exists" = "Υπάρχει ήδη αρχείο με αυτό το όνομα";
 "dc_go_decrypt" = "Άνοιγμα εργαλείου αποκρυπτογράφησης";
-"dc_remind_install" = "Υπενθύμιση για εγκατάσταση";
-"dc_remind_set" = "Ορισμός υπενθύμισης";
-"dc_remind_permission" = "Οι ειδοποιήσεις είναι ανενεργές. Επιτρέψτε τις στις Ρυθμίσεις";
-"dc_remind_body" = "Ώρα να εγκατασταθεί το %@";
-"dc_remind_set_done" = "Η υπενθύμιση εγκατάστασης ορίστηκε";
 "sign_extension_ids" = "Bundle ID επεκτάσεων";
 "sign_extension_credentials" = "Πιστοποιητικά και προφίλ επεκτάσεων";
 "sign_extension_credentials_hint" = "Επιλέξτε ξεχωριστό πιστοποιητικό και προφίλ για NE/WE και άλλες επεκτάσεις. Μια ρυθμισμένη επέκταση υπογράφεται με αυτό το πιστοποιητικό και δεν τροποποιείται από την κύρια υπογραφή.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "Δεν υπάρχει αποθηκευμένος κωδικός για αυτό το πιστοποιητικό.";
 "sign_extension_reset" = "Επαναφορά";
 "sign_extension_cert_mismatch" = "Αυτό το προφίλ δεν ταιριάζει με το επιλεγμένο πιστοποιητικό.";
-"sign_extension_follow_hint" = "Τα ID επεκτάσεων ακολουθούν το κύριο Bundle ID. Επεκτάσεις με δικό τους App ID ή προφίλ ρυθμίζονται στα Πιστοποιητικά και προφίλ επεκτάσεων.";
-"sign_certificate_id" = "ID πιστοποιητικού";
-"sign_certificate_id_hint" = "Εισαγάγετε το App ID από το πιστοποιητικό/προφίλ ή συμπληρώστε το από το επιλεγμένο προφίλ.";
 "sign_fill_from_profile" = "Συμπλήρωση από προφίλ";
 "sign_certificate_id_wildcard" = "Αυτό το προφίλ είναι μπαλαντέρ. Εισαγάγετε μη αυτόματα ένα συγκεκριμένο App ID.";
-"testflight_title" = "Λήψεις TestFlight";
-"testflight_warning_title" = "Ιδιωτικό πρωτόκολλο TestFlight";
-"testflight_warning" = "Χρησιμοποιεί το μη δημόσιο πρωτόκολλο πελάτη του TestFlight. Κατεβάστε μόνο beta για τις οποίες έχετε ήδη άδεια δοκιμής. Το IPA παραμένει κρυπτογραφημένο με FairPlay.";
-"testflight_session_title" = "Συνεδρία TestFlight";
 "testflight_session_imported" = "Η συνεδρία εισήχθη";
-"testflight_session_missing" = "Δεν έχει εισαχθεί συνεδρία";
-"testflight_import" = "Εισαγωγή συνεδρίας";
-"testflight_clear" = "Εκκαθάριση";
-"testflight_loading" = "Φόρτωση καταλόγου...";
-"testflight_catalog" = "Εφαρμογές beta";
 "testflight_catalog_count" = "%d εφαρμογές";
 "testflight_no_apps" = "Δεν υπάρχουν εφαρμογές για λήψη σε αυτόν τον κατάλογο.";
-"testflight_manual" = "Μη αυτόματο Bundle ID";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "Λήψη";
-"testflight_downloaded" = "Λήφθηκε";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "Πώς να αποκτήσετε συνεδρία";
-"testflight_instructions" = "Συνδεθείτε με το Apple ID σας παρακάτω ή εισαγάγετε ένα JSON συνεδρίας που δημιουργήθηκε σε Mac με apple-auth / IPA-Decrypt. Ο κωδικός χρησιμοποιείται μόνο για αυτή τη σύνδεση και δεν αποθηκεύεται ποτέ.";
-"testflight_step_1" = "Συνδεθείτε με το Apple ID σας και ολοκληρώστε τον έλεγχο ταυτότητας δύο παραγόντων.";
-"testflight_step_2" = "Αν η Apple απορρίψει τη σύνδεση, εισαγάγετε ένα tf-session.json που δημιουργήθηκε σε Mac ως εναλλακτική.";
-"testflight_step_3" = "Ανανεώστε τον κατάλογο, επιλέξτε μια εφαρμογή beta και κάντε λήψη.";
-"testflight_encrypted" = "Το IPA που λήφθηκε είναι κρυπτογραφημένο με FairPlay. Απαιτείται αντίστοιχο διαπιστευτήριο FairPlay για την αποκρυπτογράφηση.";
 "testflight_error" = "Σφάλμα TestFlight";
 "testflight_login" = "Σύνδεση";
 "testflight_email" = "Apple ID";
 "testflight_password" = "Κωδικός";
-"testflight_login_hint" = "Ο κωδικός χρησιμοποιείται μόνο για αυτή τη σύνδεση και δεν αποθηκεύεται ποτέ. Το 2FA ζητείται από την Apple.";
 "testflight_logging_in" = "Σύνδεση...";
-"testflight_2fa_title" = "Έλεγχος ταυτότητας δύο παραγόντων";
-"testflight_2fa_message" = "Εισαγάγετε τον κωδικό επαλήθευσης που έστειλε η Apple.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Εισαγάγετε το Apple ID και τον κωδικό σας.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Το Apple ID είναι συνδεδεμένο";
-"testflight_testflight_pending" = "Το Apple ID είναι συνδεδεμένο, αλλά η συνεδρία TestFlight δεν έχει δημιουργηθεί. Πατήστε επανάληψη· αν αποτύχει, μοιραστείτε τα διαγνωστικά.";
-"testflight_retry_session" = "Επανάληψη TestFlight";
-"testflight_error_appleid" = "Αποτυχία σύνδεσης Apple ID: %@";
-"testflight_error_store" = "Αποτυχία συνεδρίας καταστήματος: %@";
 "testflight_error_session" = "Αποτυχία συνεδρίας TestFlight: %@";
-"testflight_store_missing" = "Λείπει η συνεδρία καταστήματος";
-"testflight_diagnostics_title" = "Διαγνωστικά";
-"testflight_diagnostics" = "Κοινοποίηση διαγνωστικών";
-"testflight_diagnostics_hint" = "Περιέχει URL αιτημάτων, κωδικούς κατάστασης HTTP και κρυμμένες κεφαλίδες. Μην το κοινοποιείτε δημόσια χωρίς έλεγχο.";
 "testflight_error_settings" = "Η συνεδρία Apple ID από τις Ρυθμίσεις δεν μπόρεσε να δημιουργήσει συνεδρία TestFlight: %@";
-"testflight_use_settings" = "Χρήση Apple ID από τις Ρυθμίσεις";
 "testflight_local_catalog_loaded" = "Φορτώθηκαν %d εφαρμογές TestFlight από τον τοπικό κατάλογο.";
 "testflight_download_unavailable" = "Η λήψη TestFlight δεν είναι ακόμη διαθέσιμη.";
 "testflight_no_build" = "Το %@ δεν έχει καμία έκδοση για λήψη αυτή τη στιγμή. Μπορεί να έχει λήξει ή να μην είναι διαθέσιμο για αυτό το Apple ID.";
 "testflight_login_required" = "Συνδεθείτε πρώτα στο TestFlight.";
-"testflight_downloading" = "Λήψη";
 "testflight_history_builds" = "Προηγούμενες εκδόσεις";
 "testflight_history_loading" = "Φόρτωση εκδόσεων…";
 "testflight_no_builds" = "Δεν υπάρχουν προηγούμενες εκδόσεις.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "Η υπογραφή ολοκληρώθηκε, αλλά η εγκατάσταση δεν ολοκληρώθηκε. Ελέγξτε το πιστοποιητικό και το προφίλ παροχής και δοκιμάστε ξανά.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "Τα IPA του TestFlight δεν μπορούν να εγκατασταθούν απευθείας μέσω OTA. Μοιραστείτε και υπογράψτε τα πρώτα ή εγκαταστήστε τα από το TestFlight.";
 "testflight_login_failed" = "Η σύνδεση στο TestFlight απέτυχε. Δοκιμάστε ξανά.";
-"testflight_sign_to_install" = "Το IPA του TestFlight απαιτεί υπογραφή πριν από την εγκατάσταση. Επιλέξτε πιστοποιητικό και προφίλ.";
-"testflight_sign_required_title" = "Απαιτείται υπογραφή";
 "sign_now" = "Μετάβαση στην υπογραφή";
 
 "tf_err_http_rejected" = "Η συνεδρία απορρίφθηκε (η κεφαλίδα υπογραφής ή το αναγνωριστικό συνεδρίας δεν αντιστοιχεί σε αυτό που αναμένει η Apple)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "Εκτελείται στο παρασκήνιο";
 "island_app_tap_to_open" = "Πατήστε τη Dynamic Island για επιστροφή";
 
-"island_status_downloading" = "Λήψη";
-"island_status_paused" = "Σε παύση";
-"island_status_waiting" = "Αναμονή";
-
-"widget_quick_launch_name" = "Γρήγορη εκκίνηση";
-"widget_quick_launch_desc" = "Μετάβαση απευθείας σε λήψεις, υπογραφή, αποκρυπτογράφηση και αναζήτηση";
-"widget_storage_desc" = "Ελεύθερος χώρος και χρήση σε αυτή τη συσκευή";
-"widget_storage_available" = "Διαθέσιμο";
-"widget_storage_used" = "Σε χρήση %d%%";
 "widget_entries_unit" = "στοιχεία";
 
 "source_browser" = "Πηγαίος κώδικας";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "Συμπληρώθηκε το όριο του GitHub API — δοκιμάστε αργότερα";
 "source_browser_not_found" = "Η διαδρομή δεν βρέθηκε (ίσως διαγράφηκε)";
 
-"zip_err_zip32_overflow" = "Το IPA υπερβαίνει το όριο ZIP32 των 4 GB";
-
-"sign_pane_unsigned" = "Εκκρεμεί";
 "sign_pane_plugins" = "Πρόσθετα";
-"sign_pane_actions" = "Υπογραφή";
-"sign_pane_history" = "Ιστορικό";
-
 "sign_customize_section" = "Προσαρμογή εφαρμογής";
 "sign_customize_icon" = "Προσαρμοσμένο εικονίδιο";
-"sign_customize_icon_hint" = "Αντικαθιστά το εικονίδιο της αρχικής οθόνης. PNG/JPG, όλα τα μεγέθη δημιουργούνται αυτόματα.";
 "sign_customize_icon_photos" = "Φωτογραφίες";
 "sign_customize_icon_files" = "Αρχεία";
 "sign_customize_icon_clear" = "Αφαίρεση";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "Μη έγκυρη μορφή UDID. Χρησιμοποιήστε 8 + 16 δεκαεξαδικά ψηφία, π.χ. 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "Διαμόρφωση";
-"sign_step_history" = "Ιστορικό";
-"sign_step_prepare" = "Προετοιμασία";
 "sign_step_sign" = "Υπογραφή";
-
-"sign_preset_applied" = "Εφαρμόστηκε το πρότυπο: %@";
-"sign_preset_button" = "Πρότυπα";
-"sign_preset_current" = "Τρέχουσα διαμόρφωση";
-"sign_preset_empty" = "Δεν υπάρχουν πρότυπα ακόμη";
-"sign_preset_name" = "Όνομα προτύπου";
-"sign_preset_save" = "Αποθήκευση ως πρότυπο";
-"sign_preset_saved" = "Αποθηκευμένα πρότυπα";
-"sign_preset_saved_toast" = "Το πρότυπο αποθηκεύτηκε";
-"sign_preset_title" = "Πρότυπα υπογραφής";
 
 "sign_cert_detail_cert_match" = "Ταίρισμα πιστοποιητικού";
 "sign_cert_detail_country" = "Χώρα ή περιοχή";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "Δεν ήταν δυνατή η λήψη της διεύθυνσης λήψης. Ελέγξτε το δίκτυο ή το VPN και δοκιμάστε ξανά.";
 
 "theme_glass_frosted" = "Θαμπό γυαλί";
-"theme_glass_classic" = "Κλασικό γυαλί";
-"theme_glass_glossy" = "Γυαλιστερό γυαλί";
-"theme_glass_water" = "Γυαλί νερού";
-"theme_glass_clear" = "Διαφανές γυαλί";
-"theme_glass_none" = "Χωρίς γυαλί";
-"theme_glass_shiny" = "Λαμπερό";
-
 "theme_preset_macchiato" = "Μακιάτο";
 "theme_preset_mocha" = "Μόκα";
 "theme_preset_nord" = "Nord";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "Σύντηξη χρωμάτων";
 "theme_preset_forest_environment" = "Περιβάλλον δάσους";
 "theme_preset_lavender_blossom" = "Λουλούδι λεβάντας";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "Επιφάνειες γυαλιού";
-"theme_preset" = "Προεπιλεγμένα θέματα";
-"theme_group_classic" = "Κλασικές παλέτες";
-"theme_group_colorful" = "Χρωματιστά θέματα";
-"theme_expand_more" = "Εμφάνιση %d ακόμη";
-"theme_collapse_all" = "Εμφάνιση λιγότερων";
-"theme_preset_glass_frosted_sub" = "Παγωμένο ματ · απαλό";
-"theme_preset_glass_glossy_sub" = "Λάμψη καθρέφτη · φωτεινή άκρη";
-"theme_preset_glass_water_sub" = "Διαφανές γυαλί νερού · απαλή άκρη";
-"theme_preset_glass_clear_sub" = "Καθαρή διαφάνεια · χωρίς απόχρωση";
-"theme_preset_glass_none_sub" = "Αδιαφανείς επιφάνειες · χωρίς γυαλί";
-"theme_preset_glass_shiny_sub" = "Κορυφαίες ανταύγειες · κατοπτρισμός";
 "theme_preset_catppuccin_macchiato_sub" = "Απαλό ζεστό · χαμηλή αντίθεση";
 "theme_preset_catppuccin_mocha_sub" = "Πλούσιος καφές · ήρεμο";
 "theme_preset_nord_sub" = "Δροσερό μπλε-γκρι · σκανδιναβικό";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "Απαλή σύντηξη · ηρεμία";
 "theme_preset_forest_environment_sub" = "Σούρουπο στο δάσος · γαλήνη";
 "theme_preset_lavender_blossom_sub" = "Λιβάδι λεβάντας · απαλό";
-"theme_preset_onemonokai_80s_sub" = "Ρετρό σκοτεινό · συγκέντρωση";
-
-"sound_settings" = "Επιλογές ήχου";
-
-"sound_tab_switch" = "Ήχος αλλαγής καρτέλας";
-
 "font" = "Γραμματοσειρά";
-"font_settings" = "Γραμματοσειρές";
-"font_global_title" = "Καθολική γραμματοσειρά";
-"font_sample_short" = "Αα Ββ Γγ 0123";
-"font_sample_long" = "Τυπογραφία, ρυθμός και σαφήνεια.";
-"font_sample_secondary" = "Θέλει αρετή και τόλμη η ελευθερία. 0123";
-"font_hint" = "Η καθολική γραμματοσειρά εφαρμόζεται στο κείμενο σε όλη την εφαρμογή. Τα εικονίδια και ο κώδικας παραμένουν αμετάβλητα. Ορισμένες γραμματοσειρές περιλαμβάνονται στο πακέτο· οι γραμματοσειρές συστήματος που λείπουν αντικαθίστανται από μια ισοδύναμη που περιλαμβάνεται.";
 "font_system" = "Προεπιλογή συστήματος";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Αντικατάσταση";
-
-"settings_tagline" = "Εξατομικεύστε την εφαρμογή σας";
 "section_tabbar" = "Γραμμή καρτελών";
 "section_sound" = "Ήχος";
 "about" = "Σχετικά";
-"sound_preview" = "Ακούστε";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "Παλέτα";
-
 "sound_mode" = "Λειτουργία ήχου";
 
 "sound_mode_crisp" = "Καθαρός";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "Πιο φωτεινή, πιο καθαρή ανάδραση";
 "sound_mode_soft_sub" = "Πιο απαλή πρόσπτωση, μεγαλύτερη αντήχηση";
 "sound_mode_mechanical_sub" = "Σκληρά, μηχανικά κλικ";
-"sound_preview_title" = "Προεπισκόπηση ήχων";
-"sound_preview_hint" = "Πατήστε για να ακούσετε κάθε ήχο με την τρέχουσα λειτουργία και ένταση";
 "sound_sample_tap" = "Πάτημα";
 "sound_sample_tick" = "Τικ";
 "sound_sample_pop" = "Pop";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "Χρώματα HDR";
 "glass_mode" = "Εφέ γυαλιού";
-"glass_mode_off" = "Χωρίς γυαλί 120Hz";
-"glass_mode_full" = "Έντονο γυαλί";
 "glass_appearance_glossy" = "Γυαλιστερό";
 "glass_appearance_shiny" = "Λαμπερό";
 "glass_appearance_clear" = "Καθαρό γυαλί";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "Γραμματοσειρές συστήματος";
 
-"perf_diagnostics_title" = "Διαγνωστικά απόδοσης";
-"perf_diagnostics_hint" = "Παγώματα, εξαιρέσεις CPU και εξαιρέσεις εγγραφής σε δίσκο που ανέφερε το MetricKit σε αυτή τη συσκευή, μαζί με τις στοίβες κλήσεων που καταγράφηκαν τότε";
-"perf_diagnostics_empty" = "Δεν υπάρχουν ακόμη εγγραφές διαγνωστικών";
-"perf_diagnostics_export" = "Εξαγωγή";
-"perf_diagnostics_clear" = "Εκκαθάριση";
-"perf_diagnostics_duration" = "Διάρκεια";
-"perf_diagnostics_cpu" = "Χρόνος CPU";
-"perf_diagnostics_sampled" = "Χρόνος δειγματοληψίας";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "Ημέρες που απομένουν: %lld";
 "tf_expires_today" = "Λήγει σήμερα";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "Λήφθηκε";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "Σφάλμα δικτύου: ο διακομιστής επέστρεψε HTTP %ld. Αν αυτό συνεχίζεται, αποσυνδεθείτε από το Apple ID σας και συνδεθείτε ξανά.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Αναμονή για ενημέρωση";
 "widget_open" = "Άνοιγμα";
 "widget_cancel" = "Ακύρωση";
 
-"widget_pause" = "Παύση";
-"widget_resume" = "Συνέχεια";
-"widget_retry" = "Προσπάθεια ξανά";
-"sign_wizard_certificate" = "Αλλαγή Πιστοποιητικού";
 "sign_cert_in_advanced" = "Επιλέξτε πιστοποιητικό στις σύνθετες ρυθμίσεις";
-"color_preset" = "Χρώματα";
-"theme_preset_browse" = "Προβολή όλων";
-"theme_preset_hint" = "Φόντο · κάρτες · περίγραμμα · διαφάνεια";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

@@ -3,43 +3,32 @@
 "tab_search" = "Cari";
 
 "cancel" = "Batal";
-"confirm" = "Konfirmasi";
 "ok" = "Oke";
 "done" = "Selesai";
 "back" = "Kembali";
 "save" = "Simpan";
 "delete" = "Hapus";
-"edit" = "Edit";
 "add" = "Tambah";
 "close" = "Tutup";
-"refresh" = "Segarkan";
 "retry" = "Coba Lagi";
 "loading" = "Memuat...";
-"success" = "Berhasil";
 "failed" = "Gagal";
 "error" = "Kesalahan";
-"warning" = "Peringatan";
 "info" = "Info";
 "search" = "Cari";
 "download" = "Unduh";
 "install" = "Instal";
-"update" = "Perbarui";
-"all" = "Semua";
 "none" = "Tidak Ada";
 "default" = "Bawaan";
-"copy" = "Salin";
 "share" = "Bagikan";
-"export" = "Ekspor";
 "import" = "Impor";
 "clear" = "Hapus";
 "reset" = "Atur Ulang";
 "continue" = "Lanjutkan";
 "confirm_delete" = "Konfirmasi Hapus";
-"copied" = "Disalin";
 "no_result" = "Tidak Ditemukan Hasil";
 "got_it" = "Mengerti";
 
-"settings" = "Pengaturan";
 "appearance" = "Tampilan";
 "theme" = "Tema";
 "color" = "Warna";
@@ -50,16 +39,11 @@
 "color_text" = "Warna teks";
 "color_fill" = "Warna isian";
 "color_customize_hint" = "Ketuk contoh warna untuk membuka pemilih warna sistem. Gunakan pipet untuk mengambil warna apa pun di layar.";
-"graphics" = "Grafis";
 "corner_style" = "Radius Sudut";
-"shape" = "Bentuk";
-"apple_color_picker" = "Pemilih Warna Apple";
-"settings_color_picker_hint" = "Ketuk untuk membuka %@";
 "icon" = "Ikon";
 "language" = "Bahasa";
 "general" = "Umum";
 "version" = "Versi";
-"follow_system" = "Ikuti Sistem";
 "light_mode" = "Terang";
 "dark_mode" = "Gelap";
 "app_icon" = "Ikon Aplikasi";
@@ -106,7 +90,6 @@
 "lang_croatian" = "Kroasia";
 "lang_catalan" = "Katalan";
 
-"download_title" = "Unduhan";
 "downloading" = "Mengunduh";
 "download_paused" = "Dijeda";
 "download_pause" = "Jeda";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "Mengumpulkan sampel kecepatan";
 "chart_hud_detail" = "Baki %@ · Berlalu %@";
 "quote_avg_tag" = "Rata-rata %@";
-"quote_eta" = "Sisa %@";
-
 "kline_hud_title" = "Rata %1$@  Puncak %2$@";
 "download_connections" = "Koneksi Maks. per Tugas";
 "download_connections_hint" = "Dapat diatur dari 8 hingga 32 (bawaan 16). Unduhan multi-koneksi dengan segmentasi dinamis dan penyeimbangan kecepatan otomatis; minimal 2 MB per segmen.";
 "download_connections_effective" = "%@ · sekitar %d koneksi digunakan (minimal 2 MB per segmen)";
-"all_start" = "Mulai Semua";
 "no_downloads" = "Tidak Ada Unduhan";
 
 "account" = "Akun";
@@ -137,10 +117,8 @@
 "region" = "Wilayah";
 "delete_account" = "Hapus Akun";
 "logout" = "Keluar";
-"delete_account_confirm" = "Konfirmasi Hapus Akun";
 "delete_account_message" = "Apakah Anda yakin ingin menghapus akun %@? Tindakan ini tidak dapat dibatalkan dan Anda perlu menambahkannya kembali.";
 "account_detail" = "Detail Akun";
-"no_account" = "Belum Masuk";
 "name" = "Nama";
 "email" = "Email";
 "country" = "Negara/Wilayah";
@@ -155,12 +133,8 @@
 "size" = "Ukuran";
 
 "get" = "Dapatkan";
-"screenshots" = "Tangkapan Layar";
 "description" = "Deskripsi";
 "developer" = "Pengembang";
-"category" = "Kategori";
-"compatibility" = "Kompatibilitas";
-"privacy" = "Privasi";
 "rating" = "Peringkat";
 
 "expired" = "Kedaluwarsa";
@@ -168,10 +142,6 @@
 
 "filter" = "Filter";
 "sort" = "Urutkan";
-
-"notifications" = "Notifikasi";
-
-"storage" = "Penyimpanan";
 
 "select_all" = "Pilih Semua";
 "selected_count" = "%@ Dipilih";
@@ -181,31 +151,21 @@
 "cellular" = "Seluler";
 "network_error" = "Kesalahan Jaringan";
 
-"installation" = "Instalasi";
 "installing" = "Menginstal...";
-"install_success" = "Instalasi Berhasil";
-"install_failed" = "Instalasi Gagal";
-"ipa_file" = "Berkas IPA";
 "signed" = "Ditandatangani";
 
 "status" = "Status";
-"status_completed" = "Selesai";
-"status_failed" = "Gagal";
 "status_cancelled" = "Dibatalkan";
 
 "tips" = "Tips";
 
 "free" = "Dapatkan";
-"view" = "Lihat";
-
-"login" = "Masuk";
 "clear_all" = "Hapus Semua";
 "x_results_found" = "Ditemukan %@ Hasil";
 "finding_best_results" = "Mencari hasil terbaik untuk Anda";
 "app_downgrade" = "Penurunan Versi Aplikasi";
 "search_error" = "Kesalahan Pencarian";
 "purchasing" = "Membeli";
-"purchase" = "Beli";
 "please_login_first" = "Silakan masuk terlebih dahulu untuk mengunduh aplikasi";
 "loading_versions" = "Memuat riwayat versi...";
 "load_failed" = "Gagal Memuat";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "Tidak dapat terhubung ke server: %@";
 "x_versions" = "%@ Versi";
 
-"current" = "Saat Ini";
 "switch" = "Ganti";
 "use_account" = "Gunakan Akun";
-"reconnecting" = "Menyambungkan Ulang";
-"connected" = "Tersambung";
 "login_apple_id" = "Masuk dengan Apple ID";
 "login_apple_id_desc" = "Unduh dan kelola aplikasi dengan Apple ID Anda";
 "login_apple_id_btn" = "Masuk dengan Apple ID";
 "sign_in_apple_id" = "Masuk di iPhone Anda";
 "sign_in_apple_id_desc" = "Gunakan Apple ID Anda di iPhone ini";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "Nama, Email";
-"account_identifier_header" = "Pengenal Akun";
 "country_region" = "Negara/Wilayah";
-"region_header" = "Wilayah";
 "sign_out" = "Keluar";
 "login_your_account" = "Masuk ke Akun Anda";
 "enter_apple_id" = "Masukkan Apple ID Anda";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "Berkas IPA Tidak Valid";
 "install_failed_with_reason" = "Instalasi gagal: %@";
 "install_timeout" = "Waktu Instalasi Habis";
-"installing_app" = "Menginstal %@";
 "version_x" = "Versi %@";
-"install_starting" = "Memulai instalasi...";
-"install_manual_hint" = "Jika instalasi otomatis gagal, ketuk tombol di bawah untuk menginstal secara manual:";
-"manual_install" = "Instal Secara Manual";
-"install_success_desc" = "Periksa layar beranda, aplikasi sedang diinstal...";
-"install_contact_author" = "Jika mengalami masalah, hubungi pengembang pxx917144686";
 "install_start_failed" = "Gagal Memulai Instalasi";
-"install_auto_started" = "✅ Penginstal diluncurkan...";
-"install_manual_triggering" = "Memicu instalasi manual...";
-"install_manual_started" = "✅ Instalasi manual dimulai";
-"install_manual_failed" = "❌ Instalasi manual gagal: ";
-"retry_install" = "Coba Instal Lagi";
 "view_source_code" = "👉 Lihat Kode Sumber";
 "file_size_x" = "Ukuran Berkas: %@";
-"file_saved_to" = "Berkas disimpan ke:";
 "preparing" = "Menyiapkan...";
-"waiting" = "Menunggu...";
-"unknown_path" = "Lokasi Tidak Diketahui";
 "share_ipa" = "Bagikan IPA";
 "ipa_not_found" = "Berkas IPA tidak ditemukan, silakan unduh lagi";
 "preparing_install" = "Menyiapkan instalasi...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "Offset Bawah";
 "floating_tabbar_height" = "Tinggi";
 "floating_tabbar_corner_radius" = "Radius Sudut";
-"expand" = "Perluas";
-"collapse" = "Ciutkan";
-
 "hide_password" = "Sembunyikan Kata Sandi";
 "show_password" = "Tampilkan Kata Sandi";
 "two_factor_code_intro" = "Periksa perangkat Apple tepercaya atau SMS Anda, lalu masukkan kode verifikasi 6 digit di bawah.";
 "tab_purchased" = "Riwayat Pembelian";
+"purchased_title" = "Dibeli";
 "purchased_search_placeholder" = "Cari aplikasi yang dibeli";
 "purchased_syncing" = "Menyinkronkan pembelian…";
 "purchased_empty" = "Belum ada pembelian";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "Tidak dapat mengubah ikon aplikasi. Coba lagi nanti.";
 "status_owned" = "Dimiliki";
 "status_not_owned" = "Belum dimiliki";
-"rating_count_format" = "%@ penilaian";
 "versions_unavailable" = "Gagal memuat versi. Periksa koneksi Anda.";
 "versions_unavailable_retry" = "Gagal memuat riwayat versi. Coba lagi.";
 "preparing_install_link" = "Menyiapkan tautan pemasangan…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "Kesalahan tidak diketahui";
 "dl_err_offline" = "Perangkat sedang offline. Periksa koneksi Anda lalu coba lagi.";
 "dl_err_timeout" = "Waktu unduhan habis. Periksa koneksi Anda lalu coba lagi.";
-"dl_err_failed_retry" = "Unduhan gagal. Silakan coba lagi nanti.";
 "dl_err_failed_detail" = "Unduhan gagal: %@";
 "dl_err_app_not_found" = "Aplikasi tidak ditemukan: %@";
 "dl_err_license_check" = "Pemeriksaan lisensi gagal: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "Kesalahan sistem file: %@";
 "dl_err_integrity_check" = "Pemeriksaan integritas gagal: %@";
 "dl_err_metadata_plist" = "FastZipArchive gagal menambahkan iTunesMetadata.plist.";
-"zip_err_local_header_oob" = "Header file lokal di luar batas";
-"zip_err_data_oob" = "Data terkompresi di luar batas";
-"zip_err_inflate_failed" = "Dekompresi gagal";
-"zip_err_unsupported_method" = "Metode kompresi tidak didukung";
-"zip_err_path_traversal" = "Path traversal ditolak: %@";
-"zip_err_inflate_failed_detail" = "Dekompresi gagal: %@";
-"zip_err_unsupported_method_detail" = "Metode kompresi tidak didukung: %@";
-"zip_err_filename_encoding" = "Gagal mengodekan nama file";
 "session_err_expired" = "Sesi Apple ID telah berakhir. Silakan masuk kembali.";
 "dl_err_local_file_missing" = "File lokal tidak ada. Silakan unduh kembali.";
 "session_err_no_account" = "Silakan tambahkan Apple ID terlebih dahulu.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "Menganalisis biner %d/%d";
 "dc_err_cancelled" = "Dekripsi dibatalkan";
 "dc_err_crash_guard" = "Operasi dibatalkan: sinyal fatal %@ tertangkap dalam panggilan native yang dilindungi";
-"section_diagnostics" = "Diagnostik";
-"diagnostics_crash_log" = "Log crash";
-"diagnostics_no_crash" = "Tidak ada catatan crash";
-"diagnostics_clear" = "Hapus";
-"diagnostics_clear_confirm" = "Hapus log crash?";
-"diagnostics_cleared" = "Log crash dihapus";
-"diagnostics_selftest" = "Uji mandiri perlindungan crash";
-"diagnostics_test_guarded_segv" = "Dereferensi pointer null yang dilindungi (app tetap berjalan)";
-"diagnostics_test_guarded_abort" = "abort() yang dilindungi (app tetap berjalan)";
-"diagnostics_test_unguarded" = "Dereferensi pointer null tanpa perlindungan (app keluar)";
-"diagnostics_test_unguarded_confirm" = "App akan segera keluar untuk memverifikasi catatan sinyal fatal. Buka kembali app dan kembali ke sini.";
 "dc_cancel" = "Batal";
 "dc_share_decrypted" = "Bagikan Paket Terdekripsi";
 "purchased" = "Dibeli";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "Menghapus IPA asli dan file terdekripsi sekaligus.";
 "decrypted_files_title" = "Terdekripsi";
 "decrypted_files_empty" = "Belum ada file yang didekripsi";
-"decrypted_files_total" = "%d file · %@";
 "decrypted_files_partial" = "sebagian";
 "tab_order_title" = "Urutan Bilah Tab";
-"tab_order_hint" = "Seret pegangan untuk mengurutkan ulang.";
 "tab_order_hint_buttons" = "Gunakan panah untuk menyusun ulang.";
 "tab_order_reset" = "Atur Ulang ke Default";
 "tab_order_search_hint" = "Tetap di kanan pada gaya mengambang";
 "delisted_apps_short" = "Ditarik";
 "legacy_apps_delisted" = "Aplikasi ditarik";
 "install_failed_title" = "Instalasi Gagal";
-"install_dns_failed_title" = "Intersepsi DNS terdeteksi";
-"install_dns_failed" = "localhost.flarestore.vip tidak ter-resolve ke 127.0.0.1 (saat ini %@). Matikan VPN, proxy, atau pemfilteran DNS lalu coba lagi.";
 "install_bg_expired" = "Pemasangan terganggu karena apl terlalu lama di latar belakang.";
-"install_tls_failed_title" = "Layanan instalasi tidak tersedia";
-"install_tls_failed" = "Tidak dapat terhubung ke layanan HTTPS lokal: %@. Periksa waktu sistem dan proxy jaringan, lalu coba lagi.";
-"install_manifest_failed" = "Layanan instalasi tidak tersedia";
-"install_manifest_failed_detail" = "Tidak dapat memuat manifest instalasi: %@";
 "install_handed_off" = "Diserahkan ke iOS. Periksa layar beranda.";
 "install_open_rejected" = "iOS menolak membuka tautan instalasi.";
 "install_open_failed" = "iOS tidak dapat membuka tautan instalasi.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "Terdekripsi";
 "dc_stat_plain" = "Tanpa enkripsi";
 "dc_stat_total" = "Total";
-"dc_stat_elapsed" = "Waktu Berjalan";
 "dc_console_log" = "Log Waktu Nyata";
 "dc_console_waiting" = "Menunggu keluaran mesin...";
 "dc_expand_log" = "Bentangkan Log";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "Selesai";
 "dc_scanning" = "Memindai";
 "tab_sign" = "Tanda Tangan";
-"sign_title" = "Studio Penandatanganan";
-"sign_subtitle" = "Impor sertifikat dan profil, pilih IPA, tandatangani dan instal.";
 "sign_cert_section" = "Sertifikat";
 "sign_profile_section" = "Profil";
 "sign_ipa_section" = "IPA untuk Ditandatangani";
-"sign_options_section" = "Opsi Penandatanganan";
-
 "sign_config_section" = "Konfigurasi Tanda Tangan";
 "sign_config_group_signing" = "Tanda Tangan";
 "sign_config_group_entitlements" = "Hak Akses";
 "sign_config_group_advanced" = "Opsi Lanjutan";
-"sign_ent_tuning" = "Penyetelan Hak Akses";
-"sign_config_advanced_hint" = "Tindakan ini menghapus file dari paket. Biarkan nonaktif kecuali diperlukan.";
 "sign_select" = "Pilih";
 "sign_import_cert" = "Impor .p12";
 "sign_import_profile" = "Impor Profil";
 "sign_no_ipa" = "Belum ada IPA yang dipilih";
-"sign_no_ipa_hint" = "Pilih unduhan yang selesai atau impor IPA dari File.";
 "sign_choose_ipa" = "Pilih IPA";
 "sign_from_downloads" = "Dari Unduhan";
 "sign_from_files" = "Dari File";
@@ -637,7 +538,6 @@
 "sign_version" = "Versi";
 "sign_ipa_size" = "Ukuran";
 "sign_remove_provision" = "Hapus profil tersemat";
-"sign_remove_provision_hint" = "Biarkan mati kecuali aplikasi tidak membutuhkan profil penyediaan.";
 "sign_remove_provision_warning" = "Profil tersemat akan dihapus; instalasi mungkin gagal.";
 "sign_start" = "Mulai Menandatangani";
 "sign_running" = "Menandatangani...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "Sertifikat telah kedaluwarsa.";
 "sign_cert_password_missing" = "Kata sandi sertifikat tidak tersedia; impor ulang .p12.";
 "sign_profile_expired" = "Provisioning Profile telah kedaluwarsa.";
-"sign_team_mismatch" = "Sertifikat dan profil berasal dari tim yang berbeda.";
 "sign_profile_devices" = "Perangkat";
 "sign_profile_enterprise" = "Enterprise";
 "sign_delete" = "Hapus";
-"sign_elapsed" = "Waktu Berlalu";
 "sign_cancel" = "Batalkan penandatanganan";
 "sign_share" = "Bagikan";
 "sign_install" = "Instal";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "Kata sandi sertifikat";
 "sign_p12_display_name" = "Nama Tampilan (opsional)";
 "sign_p12_display_name_placeholder" = "mis. Pengembangan";
-"sign_ipa_empty" = "Tidak ditemukan IPA yang diunduh.";
 "sign_err_bad_password" = "Kata sandi .p12 salah.";
 "sign_err_invalid_cert" = "Sertifikat tidak valid atau tidak dapat dibaca.";
 "sign_err_invalid_profile" = "Provisioning Profile tidak valid atau tidak dapat dibaca.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "Tidak dapat mengemas IPA: %@";
 "sign_err_output" = "IPA yang ditandatangani tidak dibuat.";
 "sign_err_unknown" = "Kesalahan penandatanganan tidak diketahui.";
-"sign_install_self_warning" = "Paket yang ditandatangani memiliki Bundle ID yang sama dengan aplikasi ini. Menginstalnya akan menimpa alat penandatanganan. Bagikan IPA dan instal dengan Bundle ID/profil yang cocok, atau instal di perangkat lain.";
 "sign_install_self_confirm" = "Paket ini memiliki Bundle ID yang sama dengan aplikasi saat ini. Menginstalnya akan menimpa dan menutup aplikasi; buka kembali dari Home Screen setelah selesai. Jangan kunci layar selama instalasi.";
 "sign_install_continue" = "Tetap Instal";
 "sign_install_self_trollstore" = "Diserahkan ke TrollStore untuk instalasi timpa";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "Sidik Jari SHA-256";
 "sign_cert_detail_entitlements" = "Entitlements Provisioning Profile";
 "sign_cert_detail_no_profile" = "Pilih Provisioning Profile untuk melihat atau memilih entitlements.";
-"sign_cert_detail_entitlements_hint" = "Pilih entitlements yang akan dipertahankan. Hanya entitlements yang ada di profil yang dapat dipilih.";
 "sign_entitlements_title" = "Entitlements Provisioning Profile";
 "sign_entitlements_count" = "%d dari %d dipilih";
 "sign_entitlements_select_all" = "Pilih Semua";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Berkas Dylib";
 "sign_injection_framework" = "Folder Framework";
 "sign_injection_empty" = "Belum ada dylib atau framework yang disuntikkan";
-"sign_injection_empty_hint" = "Item yang disuntikkan disalin ke Frameworks dan ditambahkan sebagai load command sebelum penandatanganan.";
 "sign_injection_weak" = "Lemah";
-"sign_injection_weak_hint" = "Suntikan lemah memungkinkan aplikasi diluncurkan meskipun dylib hilang; suntikan kuat gagal saat peluncuran.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "Silakan pilih folder .framework.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "%d ekstensi";
 "sign_target_none" = "Tidak ada target";
 "sign_identity_empty" = "Belum ada identitas penandatanganan";
-"sign_identity_empty_hint" = "Impor sertifikat .p12 dan profil .mobileprovision; keduanya akan dipasangkan secara otomatis.";
 "sign_select_certificate" = "Ganti Sertifikat";
 "sign_select_profile" = "Ganti Profil";
 "sign_delete_cert" = "Hapus Sertifikat";
 "sign_delete_profile" = "Hapus Profil";
 "sign_delete_failed" = "Gagal menghapus";
-"sign_preflight_title" = "Belum dapat menandatangani";
-"sign_preflight_cert" = "Sertifikat";
-"sign_preflight_password" = "Kata sandi sertifikat";
-"sign_preflight_profile" = "Provisioning Profile";
-"sign_preflight_ipa" = "IPA dipilih";
-"sign_preflight_bundle" = "Bundle ID dan Tim cocok";
-"sign_preflight_import_cert" = "Impor sertifikat";
-"sign_preflight_reimport_cert" = "Impor ulang sertifikat";
-"sign_preflight_import_profile" = "Impor profil";
-"sign_preflight_select_ipa" = "Pilih IPA";
 "sign_ocsp_check" = "Periksa Pencabutan";
 "sign_ocsp_missing" = "Informasi Tidak Lengkap";
 "sign_ocsp_missing_message" = "Sertifikat, profil, dan kata sandi diperlukan untuk memeriksa status OCSP.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID Wildcard";
-"sign_cert_detail_profile_type_exact" = "App ID Persis";
 "sign_cert_detail_profile_devices_enterprise" = "Tanpa batas perangkat (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d perangkat";
 "sign_cert_detail_caption_appid" = "Bundle ID yang bisa ditandatangani profil ini. App ID yang persis hanya menandatangani bundle itu; ekstensi membutuhkan profil yang cocok sendiri.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Setiap ekstensi dapat ditandatangani dengan profil Bundle ID yang cocok miliknya. Target yang tidak cocok beralih ke profil utama.";
 "sign_target_appgroup_note" = "App Group diotorisasi oleh Provisioning Profile. Grup yang sama harus ada di aplikasi utama dan profil setiap ekstensi. Menyuntikkan dylib atau framework tidak menambahkan akses App Group.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "Profil cocok";
 "sign_target_coverage_wildcard" = "Profil wildcard";
 "sign_target_coverage_missing" = "Tidak ada profil yang cocok";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "Eksekusi utama IPA ini masih terenkripsi (FairPlay). Menandatanganinya ulang tidak akan membuatnya diluncurkan. Gunakan IPA yang sudah didekripsi.";
 "sign_ipa_encrypted_tag" = "Terenkripsi";
 "sign_auto_install" = "Instal Otomatis Setelah Penandatanganan";
-"sign_auto_install_hint" = "Mati secara default. Jika aktif, paket yang ditandatangani dengan Bundle ID berbeda akan otomatis membuka alur instalasi; paket dengan ID yang sama tidak pernah diinstal otomatis.";
 "sig_ent_cat_core" = "Penandatanganan Inti";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "Setiap item menampilkan nama ramah, kunci mentah, deskripsi, dan nilai saat ini. Hanya entitlements yang ada di profil ini yang dapat dipilih.";
 "sign_entitlements_app_group_hint" = "App Groups dan grup Keychain adalah izin bersama. Aplikasi utama dan setiap ekstensi harus memiliki grup yang sama di Provisioning Profile-nya sendiri; menyuntikkan dylib tidak menambahkan izin ini.";
 "sign_entitlements_search" = "Cari entitlements";
-"sign_preflight_card_title" = "Pemeriksaan Awal IPA";
 "sign_preflight_extensions" = "Ekstensi";
-"sign_preflight_encrypted" = "Enkripsi";
-"sign_preflight_yes" = "Terenkripsi";
-"sign_preflight_no" = "Terdekripsi";
-"sign_preflight_profile_coverage" = "Profil";
-"sign_preflight_missing" = "Belum dipilih";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "Cocok";
-"sign_preflight_partial" = "Sebagian";
-"sign_preflight_extensions_missing" = "%d ekstensi tidak tercakup oleh profil saat ini. Gunakan profil wildcard atau hapus semua ekstensi.";
 "sign_install_self_title" = "Timpa Aplikasi Ini";
 "sign_self_bundle_warning" = "Bundle ID yang ditandatangani sama dengan aplikasi ini. Instalasi diblokir untuk melindungi alat penandatanganan; bagikan IPA sebagai gantinya.";
-"sign_result_title" = "Penandatanganan Selesai";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "Paket ini menggunakan Bundle ID yang sama dengan aplikasi ini. Tidak dapat diinstal di sini; bagikan atau gunakan profil yang cocok dengan aplikasi target.";
 "sign_err_invalid_ipa" = "IPA yang ditandatangani tidak dapat dibaca.";
 "sign_entitlements_source_title" = "Sumber Izin";
 "sign_entitlements_source_note" = "Sertifikat .p12 hanya membawa identitas penandatanganan. App Groups, kontainer iCloud, dan izin push bukan bagian dari sertifikat. Setiap item di bawah berasal dari Provisioning Profile; \"Hanya profil\" berarti tidak dideklarasikan oleh aplikasi target dan bukan kemampuan sertifikat.";
 "sign_entitlements_app_required" = "Dibutuhkan aplikasi";
 "sign_entitlements_profile_only" = "Hanya profil";
 "sign_entitlements_unknown_required" = "embedded.mobileprovision asli aplikasi target tidak dapat dibaca, sehingga \"Dibutuhkan aplikasi\" dan \"Hanya profil\" tidak bisa dibedakan.";
-"sign_cert_detail_entitlements_source" = "Izin ini berasal dari Provisioning Profile, bukan dari sertifikat .p12. Sertifikat hanya menandatangani.";
 "sign_ent_mode" = "Mode Entitlements";
 "sign_ent_mode_profile" = "Default Profil";
 "sign_ent_mode_app" = "Dideklarasikan Aplikasi";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "Hanya menandatangani entitlements yang dipilih di bawah; setiap item dapat diaktifkan/dinonaktifkan.";
 "sign_ent_mode_custom_note" = "Tidak dalam mode Kustom. Toggle diabaikan sampai Anda beralih ke Kustom.";
 "sign_ent_isolate_keychain" = "Isolasi Keychain";
-"sign_ent_isolate_keychain_hint" = "Berikan grup keychain pribadi ke aplikasi yang ditandatangani agar tidak berbagi login atau token. Profil harus memberikan akses keychain.";
 "sign_ent_drop_unsignable" = "Buang Entitlements yang Tidak Bisa Ditandatangani";
-"sign_ent_drop_unsignable_hint" = "Hapus entitlements yang tidak bisa dibawa sertifikat biasa, seperti com.apple.token dan beta-reports-active.";
 "sign_ent_app_required_unknown" = "Entitlement asli aplikasi target tidak dapat dibaca; mode Dideklarasikan Aplikasi kembali ke default profil.";
 "sign_ent_custom_empty" = "Mode kustom tidak memilih entitlement mana pun; aplikasi yang ditandatangani akan mendapatkan set entitlement kosong.";
 "sign_ent_no_keychain" = "Profil ini tidak memiliki keychain-access-groups, sehingga isolasi Keychain tidak berpengaruh.";
-"sign_audit_title" = "Audit Profil";
-"sign_audit_targets" = "%d target";
-"sign_audit_gaps" = "%d celah";
-"sign_audit_all_good" = "Semua tercakup";
-"sign_audit_unknown" = "Entitlement asli tidak diketahui";
-"sign_audit_profile_not_covering" = "App ID profil tidak mencakup target ini";
-"sign_audit_no_gap" = "Tidak ada celah";
-"sign_audit_missing_count" = "%d tidak ada";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "Hanya izin yang dideklarasikan aplikasi asli tetapi tidak diberikan oleh profil saat ini yang dicantumkan; izin profil tambahan tidak dicantumkan.";
-"sign_audit_engine_note" = "Saat profil yang cocok diimpor, ekstensi ditandatangani secara independen dengan profil dan entitlements tersebut; target yang tidak cocok tetap menggunakan profil utama dan bisa gagal diinstal.";
-"sign_audit_warning" = "Audit profil menemukan %d celah; instalasi atau perilaku saat berjalan mungkin gagal.";
 "sign_history_title" = "Catatan Penandatanganan";
 "sign_history_empty" = "Belum ada aplikasi yang ditandatangani";
-"sign_history_empty_hint" = "IPA yang ditandatangani disimpan di sini secara otomatis setelah proses penandatanganan berhasil.";
-"sign_history_open" = "Buka Pustaka";
-"sign_history_view_all" = "Lihat semua";
 "sign_history_records" = "%d catatan";
 "sign_history_size" = "Total %d";
 "sign_history_file_missing" = "Berkas dihapus";
 "sign_history_install_self" = "Paket ini memiliki Bundle ID yang sama dengan aplikasi ini dan tidak dapat diinstal di sini. Bagikan saja.";
 "sign_history_delete_failed" = "Tidak dapat menghapus paket yang ditandatangani.";
-"sign_history_select" = "Pilih";
 "sign_history_delete_selected" = "Hapus %d yang dipilih";
 "sign_history_delete_selected_message" = "Paket bertanda tangan yang dipilih dan IPA asli yang disimpan akan dihapus. Tindakan ini tidak dapat dibatalkan.";
 "sign_target_watch" = "Aplikasi Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Hapus Aplikasi Watch";
-"sign_remove_watch_hint" = "Hapus aplikasi Watch sebelum menandatangani. Aplikasi Watch biasanya membutuhkan profil sendiri dan tidak dapat ditandatangani dengan profil aplikasi utama.";
-"sign_audit_team_mismatch" = "Tim profil tidak cocok";
-"sign_audit_profile_expired" = "Profil kedaluwarsa";
 "sign_device_title" = "UDID Perangkat";
 "sign_device_udid" = "UDID Perangkat";
 "sign_device_udid_placeholder" = "Tempel UDID perangkat Anda";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "UDID tidak ada di daftar perangkat profil";
 "sign_device_count" = "%d perangkat";
 "sign_device_unknown" = "Masukkan UDID perangkat untuk memeriksa keanggotaan perangkat pada profil.";
-"sign_audit_device_mismatch" = "UDID tidak terdaftar";
-"sign_audit_device_unknown" = "UDID perangkat belum diatur; keanggotaan perangkat tidak diperiksa.";
 "sign_ent_remove_icloud" = "Hapus Entitlements iCloud";
-"sign_ent_remove_icloud_hint" = "Buang entitlements kontainer, layanan, dan ubiquity iCloud. Gunakan ini saat profil tidak memberikan iCloud dan aplikasi macet saat diluncurkan.";
 "sign_ent_keep_get_task_allow" = "Pertahankan get-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "Pertahankan get-task-allow jika profil memberikannya. Diperlukan untuk debugging, JIT, dan alur kerja pencadangan data; profil distribusi tidak bisa membawanya.";
 "sign_ent_import" = "Impor PLIST/JSON";
 "sign_ent_export" = "Ekspor Entitlements";
 "sign_ent_import_missing" = "%d kunci yang diimpor tidak diberikan oleh profil ini dan tidak bisa ditandatangani.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "Ekspor Gagal";
 "sign_ent_export_empty" = "Tidak ada entitlements yang dipilih untuk diekspor.";
 "sign_use_target_profiles" = "Cocokkan Profil Ekstensi Secara Otomatis";
-"sign_use_target_profiles_hint" = "Secara otomatis mencocokkan profil Bundle ID untuk setiap ekstensi. Pilihan manual di “Sertifikat dan Profil Ekstensi” tetap berlaku saat opsi ini mati. Saat ini %d target cocok.";
-"sign_audit_per_target" = "SETIAP-TARGET";
-"sign_audit_using_independent" = "Profil independen: %@";
-"sign_audit_using_main" = "Profil utama: %@";
 "sign_ent_increased_memory" = "Naikkan Batas Memori (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "Suntikkan com.apple.developer.kernel.increased-memory-limit. Jika profil tidak memberikannya, iOS mungkin mengabaikannya atau menolak instalasi.";
 "sign_ent_increased_memory_unauthorized" = "Profil ini tidak memberikan entitlement increased-memory-limit; nilai yang disuntikkan mungkin diabaikan.";
 "sign_history_refresh" = "Tandatangani Ulang dengan IPA Asli";
 "sign_history_source_ready" = "IPA asli disimpan";
 "sign_history_refresh_source_missing" = "IPA asli tidak disimpan untuk catatan ini, sehingga tidak dapat ditandatangani ulang secara otomatis. Impor kembali IPA.";
 "sign_history_refresh_identity_missing" = "Sertifikat atau Provisioning Profile yang digunakan untuk catatan ini tidak lagi tersedia.";
-"sign_install_phase_title" = "Instalasi";
-"sign_install_step_prepare" = "Siapkan";
-"sign_install_step_connect" = "Sambungkan";
-"sign_install_step_transfer" = "Transfer";
-"sign_install_step_install" = "Instal";
-"sign_install_step_deliver" = "Diserahkan";
-"sign_install_msg_preparing" = "Menyiapkan paket yang ditandatangani…";
-"sign_install_msg_connecting" = "Memulai layanan instalasi lokal…";
-"sign_install_msg_transferring" = "Mengirim IPA ke iOS… %d%%";
-"sign_install_msg_awaiting" = "Menunggu iOS menginstal. Terima permintaan sistem jika muncul.";
-"sign_install_msg_delivered" = "IPA diserahkan ke iOS. Sistem akan menyelesaikan instalasi.";
-"sign_ipa_source_decrypted" = "Terdekripsi %d";
-"sign_ipa_source_downloads" = "Unduhan %d";
 "sign_ipa_decrypted_empty" = "Tidak ada IPA terdekripsi";
 "sign_ipa_decrypted_hint" = "Dekripsi aplikasi terlebih dahulu, atau beralih ke Unduhan / impor dari File.";
 "sign_ipa_partial" = "SEBAGIAN";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "Autentikasi Gagal";
 "sign_history_auth_failed_hint" = "Tidak dapat membuka kunci brankas tersembunyi.";
 "sign_history_hidden_auth_reason" = "Buka kunci catatan penandatanganan tersembunyi";
-"dl_transfer_left" = "Tersisa %@";
 "sign_profile_fallback_warning" = "Profil hanya mengotorisasi App ID %@. Menandatangani dengan Bundle ID asli membuat application-identifier tidak cocok dengan aplikasi, sehingga iOS akan menolak instalasi. Anda tetap dapat menandatangani, tetapi disarankan beralih ke App ID tersebut atau mengimpor profil wildcard (*).";
-"sign_use_profile_id" = "Gunakan App ID profil: %@ (mengganti aplikasi dengan ID yang sama di perangkat ini dan menghapus ekstensi tanpa profil yang cocok)";
 "sign_team_mismatch_warning" = "Sertifikat dan profil termasuk tim yang berbeda. Penandatanganan akan dicoba, tetapi instalasi kemungkinan gagal; pilih sertifikat dan profil dari tim yang sama.";
 "sign_import_wrong_type" = "Pilih berkas .ipa atau .zip.";
 "sign_target_control_center" = "Pusat Kontrol";
 "sign_remove_uncovered_extensions" = "Hapus Ekstensi yang Tidak Tercakup";
-"sign_remove_uncovered_extensions_hint" = "Ekstensi tanpa profil yang mencakupnya akan dihapus. Biarkan opsi ini mati untuk mempertahankannya; periksa profil ekstensi jika instalasi gagal.";
 "sign_self_injection_warning" = "Anda menandatangani alat penandatanganan ini sendiri. Dylib bawaan 内购破解.dylib tidak akan disuntikkan; menyuntikkannya dapat merusak pemilih berkas dan integrasi sistem lainnya.";
 
 "download_processing" = "Memproses…";
 "tab_decrypt" = "Dekripsi";
 "decrypt_import" = "Impor IPA";
 "decrypt_import_hint" = "Pilih file IPA. Dekripsi dimulai otomatis dan Anda dapat membagikan hasilnya setelah selesai.";
-"decrypt_import_failed" = "Impor gagal";
 "decrypt_empty" = "Belum ada IPA yang diimpor";
 "decrypt_err_not_ipa" = "Bukan file IPA yang valid (Payload/*.app/Info.plist tidak ada)";
 "decrypt_state_ready" = "Siap";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "Batal";
 "decrypt_action_retry" = "Coba lagi";
 "decrypt_action_share" = "Bagikan";
-"decrypt_busy" = "Tugas lain sedang mendekripsi, harap tunggu";
 "decrypt_state_importing" = "Mengimpor";
 "decrypt_importing" = "Mengimpor…";
 "decrypt_empty_hint" = "Pilih satu atau beberapa IPA — akan masuk antrean dan didekripsi otomatis.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "Versi sama sudah diimpor, dilewati";
 "decrypt_import_result" = "Hasil impor";
 "sound_effects" = "Efek suara";
-"cp_download_title" = "Mengunduh %@";
-"cp_decrypt_title" = "Mendekripsi %@";
-"cp_sign_title" = "Menandatangani %@";
-"sign_import_wrong_cert" = "Pilih file sertifikat .p12";
-"sign_import_wrong_profile" = "Pilih profil .mobileprovision";
 "check_updates" = "Periksa pembaruan";
 "update_latest" = "Sudah terbaru";
-"update_failed" = "Pemeriksaan gagal, ketuk untuk mencoba lagi";
-
 "update_rate_limited" = "Akses ke API GitHub dibatasi (HTTP %d). Silakan coba lagi nanti.";
 "update_title" = "Pembaruan Tersedia";
 "update_current_version" = "Versi saat ini %@";
 "update_changelog" = "Yang Baru";
 "update_no_notes" = "Tidak ada catatan rilis untuk versi ini";
 "update_download" = "Unduh Pembaruan";
-"update_downloading" = "Mengunduh %d%%";
 "update_cancel" = "Batalkan Unduhan";
 "update_share" = "Bagikan Paket";
 "update_view_github" = "Lihat semua rilis di GitHub";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "Struktur paket ini tidak mendukung pengemasan inkremental";
 "inc_err_pack_empty" = "Paket kosong";
 "inc_err_pack_io" = "Paket tidak dapat ditulis";
-"dc_reason_eperm" = "Build ini tidak memiliki izin dekripsi: tanda tangani ulang aplikasi dengan sertifikat pengembang yang membawa dynamic-codesigning";
 "dc_reason_pages" = "Kernel menolak semua halaman (mremap mengembalikan 0 tetapi semua halaman gagal) — biasanya masalah izin tanda tangan yang sama";
 "dc_reason_unchanged" = "Konten tidak berubah setelah dekripsi: biner ini mungkin sudah didekripsi atau rusak";
 "dc_reason_parse" = "Struktur Mach-O tidak dapat diurai — biner dipaketkan atau tidak standar";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "Nama tidak boleh kosong";
 "dc_rename_exists" = "File dengan nama ini sudah ada";
 "dc_go_decrypt" = "Buka alat dekripsi";
-"dc_remind_install" = "Ingatkan saya untuk memasang";
-"dc_remind_set" = "Atur pengingat";
-"dc_remind_permission" = "Notifikasi tidak aktif. Izinkan di Pengaturan";
-"dc_remind_body" = "Saatnya memasang %@";
-"dc_remind_set_done" = "Pengingat pemasangan diatur";
 "sign_extension_ids" = "Bundle ID ekstensi";
 "sign_extension_credentials" = "Sertifikat dan profil ekstensi";
 "sign_extension_credentials_hint" = "Pilih sertifikat dan profil terpisah untuk NE/WE dan ekstensi lain. Ekstensi yang dikonfigurasi ditandatangani dengan sertifikat itu dan tidak diubah oleh proses utama.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "Tidak ada kata sandi tersimpan untuk sertifikat ini.";
 "sign_extension_reset" = "Atur ulang";
 "sign_extension_cert_mismatch" = "Profil ini tidak cocok dengan sertifikat yang dipilih.";
-"sign_extension_follow_hint" = "ID ekstensi mengikuti Bundle ID utama. Ekstensi dengan App ID atau profil sendiri dapat dikonfigurasi di Sertifikat dan profil ekstensi.";
-"sign_certificate_id" = "ID sertifikat";
-"sign_certificate_id_hint" = "Masukkan App ID dari sertifikat/profil atau isi dari profil yang dipilih.";
 "sign_fill_from_profile" = "Isi dari profil";
 "sign_certificate_id_wildcard" = "Profil ini adalah wildcard. Masukkan App ID konkret secara manual.";
-"testflight_title" = "Unduhan TestFlight";
-"testflight_warning_title" = "Protokol TestFlight privat";
-"testflight_warning" = "Menggunakan protokol klien non-publik TestFlight. Unduh hanya beta yang sudah Anda berwenang uji. IPA tetap terenkripsi FairPlay.";
-"testflight_session_title" = "Sesi TestFlight";
 "testflight_session_imported" = "Sesi diimpor";
-"testflight_session_missing" = "Tidak ada sesi diimpor";
-"testflight_import" = "Impor sesi";
-"testflight_clear" = "Hapus";
-"testflight_loading" = "Memuat katalog...";
-"testflight_catalog" = "Aplikasi beta";
 "testflight_catalog_count" = "%d aplikasi";
 "testflight_no_apps" = "Tidak ada aplikasi yang dapat diunduh di katalog ini.";
-"testflight_manual" = "Bundle ID manual";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "Unduh";
-"testflight_downloaded" = "Terunduh";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "Cara mendapatkan sesi";
-"testflight_instructions" = "Masuk dengan Apple ID Anda di bawah, atau impor JSON sesi yang dibuat di Mac dengan apple-auth / IPA-Decrypt. Kata sandi hanya dipakai untuk masuk ini dan tidak pernah disimpan.";
-"testflight_step_1" = "Masuk dengan Apple ID dan selesaikan autentikasi dua faktor.";
-"testflight_step_2" = "Jika Apple menolak masuk, impor tf-session.json yang dibuat di Mac sebagai alternatif.";
-"testflight_step_3" = "Segarkan katalog, pilih aplikasi beta, lalu unduh.";
-"testflight_encrypted" = "IPA yang diunduh terenkripsi FairPlay. Diperlukan kredensial FairPlay yang cocok untuk mendekripsinya.";
 "testflight_error" = "Kesalahan TestFlight";
 "testflight_login" = "Masuk";
 "testflight_email" = "Apple ID";
 "testflight_password" = "Kata sandi";
-"testflight_login_hint" = "Kata sandi hanya dipakai untuk masuk ini dan tidak pernah disimpan. 2FA diminta oleh Apple.";
 "testflight_logging_in" = "Sedang masuk...";
-"testflight_2fa_title" = "Autentikasi dua faktor";
-"testflight_2fa_message" = "Masukkan kode verifikasi yang dikirim Apple.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Masukkan Apple ID dan kata sandi.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID sudah masuk";
-"testflight_testflight_pending" = "Apple ID sudah masuk, tetapi sesi TestFlight belum dibuat. Ketuk coba lagi; jika gagal, bagikan diagnostik.";
-"testflight_retry_session" = "Coba TestFlight lagi";
-"testflight_error_appleid" = "Gagal masuk Apple ID: %@";
-"testflight_error_store" = "Sesi toko gagal: %@";
 "testflight_error_session" = "Sesi TestFlight gagal: %@";
-"testflight_store_missing" = "Sesi toko tidak ada";
-"testflight_diagnostics_title" = "Diagnostik";
-"testflight_diagnostics" = "Bagikan diagnostik";
-"testflight_diagnostics_hint" = "Berisi URL permintaan, kode status HTTP, dan header yang disamarkan. Jangan bagikan ke publik tanpa memeriksa.";
 "testflight_error_settings" = "Sesi Apple ID dari Pengaturan gagal membuat sesi TestFlight: %@";
-"testflight_use_settings" = "Gunakan Apple ID dari Pengaturan";
 "testflight_local_catalog_loaded" = "%d aplikasi TestFlight dimuat dari katalog lokal.";
 "testflight_download_unavailable" = "Unduhan TestFlight belum tersedia.";
 "testflight_no_build" = "%@ tidak memiliki build yang dapat diunduh saat ini. Mungkin sudah kedaluwarsa atau tidak tersedia untuk Apple ID ini.";
 "testflight_login_required" = "Masuk ke TestFlight terlebih dahulu.";
-"testflight_downloading" = "Mengunduh";
 "testflight_history_builds" = "Build sebelumnya";
 "testflight_history_loading" = "Memuat build…";
 "testflight_no_builds" = "Tidak ada build sebelumnya.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "Penandatanganan selesai, tetapi instalasi tidak tuntas. Periksa sertifikat dan profil provisioning, lalu coba lagi.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "IPA TestFlight tidak dapat diinstal langsung via OTA. Bagikan dan tanda tangani dulu, atau instal dari TestFlight.";
 "testflight_login_failed" = "Gagal masuk TestFlight. Silakan coba lagi.";
-"testflight_sign_to_install" = "IPA TestFlight harus ditandatangani sebelum diinstal. Pilih sertifikat dan profil.";
-"testflight_sign_required_title" = "Perlu tanda tangan";
 "sign_now" = "Ke Tanda Tangan";
 
 "tf_err_http_rejected" = "Sesi ditolak (header tanda tangan atau ID sesi tidak sesuai dengan yang diharapkan Apple)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "Berjalan di latar belakang";
 "island_app_tap_to_open" = "Ketuk Dynamic Island untuk kembali";
 
-"island_status_downloading" = "Mengunduh";
-"island_status_paused" = "Dijeda";
-"island_status_waiting" = "Menunggu";
-
-"widget_quick_launch_name" = "Peluncuran Cepat";
-"widget_quick_launch_desc" = "Langsung ke unduhan, penandatanganan, dekripsi, dan pencarian";
-"widget_storage_desc" = "Ruang kosong dan penggunaan di perangkat ini";
-"widget_storage_available" = "Tersedia";
-"widget_storage_used" = "Terpakai %d%%";
 "widget_entries_unit" = "item";
 
 "source_browser" = "Kode sumber";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "Batas API GitHub tercapai — coba lagi nanti";
 "source_browser_not_found" = "Jalur tidak ditemukan (mungkin telah dihapus)";
 
-"zip_err_zip32_overflow" = "IPA melebihi batas 4GB ZIP32";
-
-"sign_pane_unsigned" = "Menunggu";
 "sign_pane_plugins" = "Plugin";
-"sign_pane_actions" = "Tandatangan";
-"sign_pane_history" = "Riwayat";
-
 "sign_customize_section" = "Kustomisasi Aplikasi";
 "sign_customize_icon" = "Ikon Kustom";
-"sign_customize_icon_hint" = "Mengganti ikon layar utama. PNG/JPG, semua ukuran dibuat otomatis.";
 "sign_customize_icon_photos" = "Foto";
 "sign_customize_icon_files" = "File";
 "sign_customize_icon_clear" = "Hapus";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "Format UDID tidak valid. Gunakan 8 + 16 digit heksadesimal, mis. 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "Konfigurasi";
-"sign_step_history" = "Riwayat";
-"sign_step_prepare" = "Siapkan";
 "sign_step_sign" = "Tandatangan";
-
-"sign_preset_applied" = "Preset diterapkan: %@";
-"sign_preset_button" = "Preset";
-"sign_preset_current" = "Konfigurasi Saat Ini";
-"sign_preset_empty" = "Belum ada preset";
-"sign_preset_name" = "Nama Preset";
-"sign_preset_save" = "Simpan sebagai Preset";
-"sign_preset_saved" = "Preset Tersimpan";
-"sign_preset_saved_toast" = "Preset disimpan";
-"sign_preset_title" = "Preset Penandatanganan";
 
 "sign_cert_detail_cert_match" = "Kecocokan Sertifikat";
 "sign_cert_detail_country" = "Negara atau Wilayah";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "Tidak dapat memperoleh URL unduhan. Periksa jaringan atau VPN lalu coba lagi.";
 
 "theme_glass_frosted" = "Kaca buram";
-"theme_glass_classic" = "Kaca klasik";
-"theme_glass_glossy" = "Kaca mengkilap";
-"theme_glass_water" = "Kaca air";
-"theme_glass_clear" = "Kaca bening";
-"theme_glass_none" = "Tanpa kaca";
-"theme_glass_shiny" = "Berkilau";
-
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "Peleburan Warna";
 "theme_preset_forest_environment" = "Lingkungan Hutan";
 "theme_preset_lavender_blossom" = "Bunga Lavender";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "Finishing Kaca";
-"theme_preset" = "Preset Tema";
-"theme_group_classic" = "Palet Klasik";
-"theme_group_colorful" = "Tema Berwarna";
-"theme_expand_more" = "Tampilkan %d lagi";
-"theme_collapse_all" = "Tampilkan Lebih Sedikit";
-"theme_preset_glass_frosted_sub" = "Mat Halus · Lembut";
-"theme_preset_glass_glossy_sub" = "Kilau Cermin · Tepi Terang";
-"theme_preset_glass_water_sub" = "Kaca Bening Berwarna Air · Tepi Lembut";
-"theme_preset_glass_clear_sub" = "Jernih Murni · Tanpa Warna";
-"theme_preset_glass_none_sub" = "Permukaan solid · tanpa kaca";
-"theme_preset_glass_shiny_sub" = "Sorotan paling terang · kilap cermin";
 "theme_preset_catppuccin_macchiato_sub" = "Hangat Lembut · Kontras Rendah";
 "theme_preset_catppuccin_mocha_sub" = "Kopi Pekat · Tenang";
 "theme_preset_nord_sub" = "Biru Abu-abu Dingin · Nordik";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "Lelehan warna lembut · tenang";
 "theme_preset_forest_environment_sub" = "Senja hutan · teduh";
 "theme_preset_lavender_blossom_sub" = "Ladang lavender · lembut";
-"theme_preset_onemonokai_80s_sub" = "Gelap retro · fokus";
-
-"sound_settings" = "Opsi suara";
-
-"sound_tab_switch" = "Suara ganti tab";
-
 "font" = "Font";
-"font_settings" = "Font";
-"font_global_title" = "Font Global";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Tipografi, ritme, dan kejernihan.";
-"font_sample_secondary" = "Muharjo seorang xenofobia universal yang takut pada warga jazirah, contohnya Qatar. 0123";
-"font_hint" = "Font global berlaku untuk teks di seluruh aplikasi. Ikon dan kode tetap tidak berubah. Beberapa font disertakan dalam aplikasi; font sistem yang hilang akan diganti dengan font serupa yang disertakan.";
 "font_system" = "Bawaan Sistem";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Pengganti";
-
-"settings_tagline" = "Personalisasi aplikasi Anda";
 "section_tabbar" = "Bilah Tab";
 "section_sound" = "Suara";
 "about" = "Tentang";
-"sound_preview" = "Dengarkan";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "Palet";
-
 "sound_mode" = "Mode suara";
 
 "sound_mode_crisp" = "Jernih";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "Umpan balik lebih terang dan tajam";
 "sound_mode_soft_sub" = "Pukulan lebih lembut, dengung lebih panjang";
 "sound_mode_mechanical_sub" = "Klik keras mekanis";
-"sound_preview_title" = "Pratinjau Suara";
-"sound_preview_hint" = "Ketuk untuk mendengar setiap suara dengan mode dan volume saat ini";
 "sound_sample_tap" = "Ketukan";
 "sound_sample_tick" = "Tik";
 "sound_sample_pop" = "Pop";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "Warna HDR";
 "glass_mode" = "Efek kaca";
-"glass_mode_off" = "Tanpa kaca 120Hz";
-"glass_mode_full" = "Kaca tebal";
 "glass_appearance_glossy" = "Mengkilap";
 "glass_appearance_shiny" = "Berkilau";
 "glass_appearance_clear" = "Kaca bening";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "Font Sistem";
 
-"perf_diagnostics_title" = "Diagnostik Performa";
-"perf_diagnostics_hint" = "Hang, pengecualian CPU, dan pengecualian penulisan disk yang dilaporkan MetricKit di perangkat ini, beserta call stack yang ditangkap saat itu";
-"perf_diagnostics_empty" = "Belum ada catatan diagnostik";
-"perf_diagnostics_export" = "Ekspor";
-"perf_diagnostics_clear" = "Hapus";
-"perf_diagnostics_duration" = "Durasi";
-"perf_diagnostics_cpu" = "Waktu CPU";
-"perf_diagnostics_sampled" = "Waktu Pengambilan Sampel";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "Sisa %lld hari";
 "tf_expires_today" = "Kedaluwarsa hari ini";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "Terunduh";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "Kesalahan jaringan: server mengembalikan HTTP %ld. Jika ini terus berlanjut, keluar lalu masuk lagi ke Apple ID Anda.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Menunggu pembaruan";
 "widget_open" = "Buka";
 "widget_cancel" = "Batal";
 
-"widget_pause" = "Jeda";
-"widget_resume" = "Lanjutkan";
-"widget_retry" = "Coba Lagi";
-"sign_wizard_certificate" = "Ganti Sertifikat";
 "sign_cert_in_advanced" = "Pilih sertifikat di Pengaturan Lanjutan";
-"color_preset" = "Preset warna";
-"theme_preset_browse" = "Lihat Semua";
-"theme_preset_hint" = "Latar belakang · kartu · tepian · transparansi";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

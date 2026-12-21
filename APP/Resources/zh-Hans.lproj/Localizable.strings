@@ -3,43 +3,32 @@
 "tab_search" = "搜索";
 
 "cancel" = "取消";
-"confirm" = "确定";
 "ok" = "👌";
 "done" = "完成";
 "back" = "返回";
 "save" = "保存";
 "delete" = "删除";
-"edit" = "编辑";
 "add" = "添加";
 "close" = "关闭";
-"refresh" = "刷新";
 "retry" = "重试";
 "loading" = "加载中...";
-"success" = "成功";
 "failed" = "失败";
 "error" = "错误";
-"warning" = "警告";
 "info" = "提示";
 "search" = "搜索";
 "download" = "下载";
 "install" = "安装";
-"update" = "更新";
-"all" = "全部";
 "none" = "无";
 "default" = "默认";
-"copy" = "复制";
 "share" = "分享";
-"export" = "导出";
 "import" = "导入";
 "clear" = "清除";
 "reset" = "重置";
 "continue" = "继续";
 "confirm_delete" = "确认删除";
-"copied" = "已复制";
 "no_result" = "没有找到结果";
 "got_it" = "知道了";
 
-"settings" = "设置";
 "appearance" = "外观";
 "theme" = "主题";
 "color" = "颜色";
@@ -50,16 +39,11 @@
 "color_text" = "文字颜色";
 "color_fill" = "填充颜色";
 "color_customize_hint" = "点按色块打开系统取色器，可用吸管从屏幕任意位置取色";
-"graphics" = "图形";
 "corner_style" = "圆角";
-"shape" = "形状";
-"apple_color_picker" = "Apple颜色选择器";
-"settings_color_picker_hint" = "点击打开 %@";
 "icon" = "图标";
 "language" = "语言";
 "general" = "通用";
 "version" = "版本";
-"follow_system" = "跟随系统";
 "light_mode" = "浅色";
 "dark_mode" = "深色";
 "auto" = "自动";
@@ -116,7 +100,6 @@
 "lang_croatian" = "克罗地亚语";
 "lang_catalan" = "加泰罗尼亚语";
 
-"download_title" = "下载";
 "downloading" = "下载中";
 "download_processing" = "处理中…";
 "download_paused" = "已暂停";
@@ -129,13 +112,10 @@
 "download_waiting_sample" = "正在采集速度数据";
 "chart_hud_detail" = "剩余 %@ · 已用 %@";
 "quote_avg_tag" = "均速 %@";
-"quote_eta" = "剩余 %@";
-
 "kline_hud_title" = "均 %1$@  峰 %2$@";
 "download_connections" = "每个下载任务的最大连接数";
 "download_connections_hint" = "8–32 档可调（默认 16）。多连接分段下载，速度自动均衡；每段至少 2 MB。";
 "download_connections_effective" = "%@ · 预计实际使用 %d 条连接（每段至少 2 MB）";
-"all_start" = "全部开始";
 "no_downloads" = "暂无下载";
 
 "account" = "账户";
@@ -148,10 +128,8 @@
 "region" = "地区";
 "delete_account" = "删除账户";
 "logout" = "退出登录";
-"delete_account_confirm" = "确认删除账户";
 "delete_account_message" = "确定要删除账户 %@ 吗？删除后将无法恢复，需要重新添加。";
 "account_detail" = "账户详情";
-"no_account" = "未登录";
 "name" = "姓名";
 "email" = "邮箱";
 "country" = "国家/地区";
@@ -166,12 +144,8 @@
 "size" = "大小";
 
 "get" = "获取";
-"screenshots" = "预览截图";
 "description" = "应用描述";
 "developer" = "开发者";
-"category" = "类别";
-"compatibility" = "兼容性";
-"privacy" = "隐私";
 "rating" = "评分";
 
 "expired" = "已过期";
@@ -179,10 +153,6 @@
 
 "filter" = "筛选";
 "sort" = "排序";
-
-"notifications" = "通知";
-
-"storage" = "存储空间";
 
 "select_all" = "全选";
 "selected_count" = "已选择 %@ 项";
@@ -192,33 +162,21 @@
 "cellular" = "蜂窝网络";
 "network_error" = "网络错误";
 
-"installation" = "安装";
 "installing" = "安装中...";
-"install_success" = "安装成功";
-"install_failed" = "安装失败";
-"ipa_file" = "IPA 文件";
 "signed" = "已签名";
 
 "status" = "状态";
-"status_completed" = "已完成";
-"status_failed" = "失败";
 "status_cancelled" = "已取消";
 
 "tips" = "温馨提示";
 
 "free" = "获取";
-"view" = "查看";
-"expand" = "展开";
-"collapse" = "收起";
-
-"login" = "登录";
 "clear_all" = "清除全部";
 "x_results_found" = "找到 %@ 个结果";
 "finding_best_results" = "为您寻找最佳结果";
 "app_downgrade" = "APP降级";
 "search_error" = "搜索出现问题";
 "purchasing" = "购买中";
-"purchase" = "购买";
 "please_login_first" = "请先登录账号再获取app";
 "loading_versions" = "正在加载历史版本...";
 "load_failed" = "加载失败";
@@ -227,21 +185,15 @@
 "web_cannot_connect" = "无法连接到服务器: %@";
 "x_versions" = "%@ 个版本";
 
-"current" = "当前";
 "switch" = "切换";
 "use_account" = "使用账户";
-"reconnecting" = "重新连接中";
-"connected" = "已连接";
 "login_apple_id" = "登录您的 Apple ID";
 "login_apple_id_desc" = "使用 Apple ID 下载和管理应用";
 "login_apple_id_btn" = "登录 Apple ID";
 "sign_in_apple_id" = "登录 iPhone";
 "sign_in_apple_id_desc" = "在此 iPhone 上使用 Apple ID";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "姓名、电子邮件";
-"account_identifier_header" = "账户标识";
 "country_region" = "国家/地区";
-"region_header" = "地区";
 "sign_out" = "退出登录";
 "login_your_account" = "登录您的账户";
 "enter_apple_id" = "输入您的 Apple ID";
@@ -265,25 +217,11 @@
 "invalid_ipa_file" = "无效的IPA文件";
 "install_failed_with_reason" = "安装失败: %@";
 "install_timeout" = "安装超时";
-"installing_app" = "正在安装 %@";
 "version_x" = "版本 %@";
-"install_starting" = "正在启动安装程序...";
-"install_manual_hint" = "如果自动安装失败，请点击下方按钮手动安装：";
-"manual_install" = "手动安装";
-"install_success_desc" = "请查看iPhone桌面，应用正在安装中...";
-"install_contact_author" = "遇到问题请联系源代码作者 pxx917144686";
 "install_start_failed" = "安装启动失败";
-"install_auto_started" = "✅ 已启动安装程序...";
-"install_manual_triggering" = "手动触发安装...";
-"install_manual_started" = "✅ 手动安装已启动";
-"install_manual_failed" = "❌ 手动安装失败: ";
-"retry_install" = "重试安装";
 "view_source_code" = "👉看看源代码";
 "file_size_x" = "文件大小: %@";
-"file_saved_to" = "文件已保存到:";
 "preparing" = "准备中...";
-"waiting" = "等待中...";
-"unknown_path" = "未知路径";
 "share_ipa" = "分享IPA文件";
 "ipa_not_found" = "IPA文件不存在，请重新下载";
 "preparing_install" = "准备安装...";
@@ -307,6 +245,7 @@
 "hide_password" = "隐藏密码";
 "show_password" = "显示密码";
 "tab_purchased" = "已购记录";
+"purchased_title" = "已购买";
 "purchased_search_placeholder" = "搜索已购 App";
 "purchased_syncing" = "正在同步购买记录…";
 "purchased_empty" = "暂无已购项目";
@@ -314,7 +253,6 @@
 "icon_set_failed_desc" = "无法更改应用图标，请稍后重试。";
 "status_owned" = "已获取";
 "status_not_owned" = "未获取";
-"rating_count_format" = "%@ 个评分";
 "versions_unavailable" = "无法获取版本信息，请检查网络";
 "versions_unavailable_retry" = "暂时无法获取历史版本，请重试";
 "preparing_install_link" = "准备安装链接…";
@@ -335,7 +273,6 @@
 "dl_err_unknown" = "未知错误";
 "dl_err_offline" = "设备未连接到互联网，请检查网络连接后重试";
 "dl_err_timeout" = "下载超时，请检查网络连接后重试";
-"dl_err_failed_retry" = "下载失败，请稍后重试";
 "dl_err_failed_detail" = "下载失败: %@";
 "dl_err_app_not_found" = "应用未找到: %@";
 "dl_err_license_check" = "许可证检查失败: %@";
@@ -364,14 +301,6 @@
 "dl_err_file_system" = "文件系统错误: %@";
 "dl_err_integrity_check" = "完整性检查失败: %@";
 "dl_err_metadata_plist" = "FastZipArchive添加iTunesMetadata.plist失败";
-"zip_err_local_header_oob" = "本地文件头越界";
-"zip_err_data_oob" = "压缩数据越界";
-"zip_err_inflate_failed" = "解压失败";
-"zip_err_unsupported_method" = "不支持的压缩方法";
-"zip_err_path_traversal" = "路径穿越被拒绝: %@";
-"zip_err_inflate_failed_detail" = "解压失败: %@";
-"zip_err_unsupported_method_detail" = "不支持的压缩方法: %@";
-"zip_err_filename_encoding" = "文件名编码失败";
 "session_err_expired" = "Apple ID会话已过期，请重新登录";
 "dl_err_local_file_missing" = "本地文件已丢失，请重新下载";
 "session_err_no_account" = "请先添加Apple ID账户";
@@ -545,17 +474,6 @@
 "detail_scanning" = "正在分析二进制 %d/%d";
 "dc_err_cancelled" = "已取消脱壳";
 "dc_err_crash_guard" = "操作已中止：受保护的本地调用捕获致命信号 %@";
-"section_diagnostics" = "诊断";
-"diagnostics_crash_log" = "崩溃日志";
-"diagnostics_no_crash" = "暂无崩溃记录";
-"diagnostics_clear" = "清空";
-"diagnostics_clear_confirm" = "确定清空崩溃日志？";
-"diagnostics_cleared" = "崩溃日志已清空";
-"diagnostics_selftest" = "崩溃防护自测";
-"diagnostics_test_guarded_segv" = "保护区空指针（进程存活）";
-"diagnostics_test_guarded_abort" = "保护区 abort()（进程存活）";
-"diagnostics_test_unguarded" = "无保护空指针（进程退出）";
-"diagnostics_test_unguarded_confirm" = "进程将立即退出，用于验证致命信号记录。重启 App 后回到本页查看。";
 "dc_cancel" = "取消脱壳";
 "dc_share_decrypted" = "分享脱壳后的包";
 "purchased" = "已购";
@@ -567,24 +485,16 @@
 "delete_decrypted_hint" = "会同时删除原始 IPA 和脱壳后的文件";
 "decrypted_files_title" = "已脱壳";
 "decrypted_files_empty" = "还没有脱壳过的文件";
-"decrypted_files_total" = "%d 个文件 · %@";
 "decrypted_files_partial" = "部分失败";
 "lang_chinese_traditional" = "繁体中文（台湾）";
 "tab_order_title" = "底部栏顺序";
-"tab_order_hint" = "拖动右侧把手调整顺序。";
 "tab_order_hint_buttons" = "使用右侧箭头调整顺序。";
 "tab_order_reset" = "恢复默认顺序";
 "tab_order_search_hint" = "悬浮样式下固定在右侧";
 "delisted_apps_short" = "下架";
 "legacy_apps_delisted" = "下架应用";
 "install_failed_title" = "安装失败";
-"install_dns_failed_title" = "域名解析被拦截";
-"install_dns_failed" = "localhost.flarestore.vip 没有解析到 127.0.0.1（当前 %@）。请关闭 VPN、代理或 DNS 过滤后重试。";
 "install_bg_expired" = "应用进入后台时间过长，安装被中断。";
-"install_tls_failed_title" = "安装服务不可用";
-"install_tls_failed" = "无法连接本地 HTTPS 安装服务：%@。请检查系统时间和网络代理后重试。";
-"install_manifest_failed" = "安装服务不可用";
-"install_manifest_failed_detail" = "安装清单加载失败：%@";
 "install_handed_off" = "已交给系统安装，请查看桌面";
 "install_open_rejected" = "系统拒绝打开安装链接";
 "install_open_failed" = "系统未能打开安装链接";
@@ -595,7 +505,6 @@
 "dc_stat_decrypted" = "已解密";
 "dc_stat_plain" = "明文";
 "dc_stat_total" = "总数";
-"dc_stat_elapsed" = "耗时";
 "dc_console_log" = "实时日志";
 "dc_console_waiting" = "等待脱壳引擎输出…";
 "dc_expand_log" = "展开日志";
@@ -608,24 +517,17 @@
 "dc_phase_done" = "完成";
 "dc_scanning" = "扫描中";
 "tab_sign" = "签名";
-"sign_title" = "签名工作台";
-"sign_subtitle" = "导入证书与描述文件，选择 IPA，一键重签并安装。";
 "sign_cert_section" = "证书";
 "sign_profile_section" = "描述文件";
 "sign_ipa_section" = "待签名 IPA";
-"sign_options_section" = "签名选项";
-
 "sign_config_section" = "签名配置";
 "sign_config_group_signing" = "签名设置";
 "sign_config_group_entitlements" = "权限";
 "sign_config_group_advanced" = "高级选项";
-"sign_ent_tuning" = "权限微调";
-"sign_config_advanced_hint" = "以下操作会从安装包里删除文件，非必要不要开启。";
 "sign_select" = "选择";
 "sign_import_cert" = "导入 .p12";
 "sign_import_profile" = "导入描述文件";
 "sign_no_ipa" = "尚未选择 IPA";
-"sign_no_ipa_hint" = "从已下载应用中选择，或从文件导入 IPA。";
 "sign_choose_ipa" = "选择 IPA";
 "sign_from_downloads" = "从下载中选择";
 "sign_from_files" = "从文件导入";
@@ -637,7 +539,6 @@
 "sign_version" = "版本";
 "sign_ipa_size" = "大小";
 "sign_remove_provision" = "移除嵌入的描述文件";
-"sign_remove_provision_hint" = "除非目标 App 不需要描述文件，否则保持关闭。";
 "sign_remove_provision_warning" = "将移除嵌入的描述文件，安装可能失败。";
 "sign_start" = "开始签名";
 "sign_running" = "签名中…";
@@ -648,11 +549,9 @@
 "sign_cert_expired" = "证书已过期。";
 "sign_cert_password_missing" = "证书密码不可用，请重新导入 .p12。";
 "sign_profile_expired" = "描述文件已过期。";
-"sign_team_mismatch" = "证书与描述文件不属于同一个 Team。";
 "sign_profile_devices" = "设备";
 "sign_profile_enterprise" = "企业";
 "sign_delete" = "删除";
-"sign_elapsed" = "耗时";
 "sign_cancel" = "取消签名";
 "sign_share" = "分享";
 "sign_install" = "安装";
@@ -680,7 +579,6 @@
 "sign_p12_password_placeholder" = "证书密码";
 "sign_p12_display_name" = "显示名称（可选）";
 "sign_p12_display_name_placeholder" = "例如：开发证书";
-"sign_ipa_empty" = "没有找到已下载的 IPA。";
 "sign_err_bad_password" = ".p12 密码错误。";
 "sign_err_invalid_cert" = "证书无效或无法读取。";
 "sign_err_invalid_profile" = "描述文件无效或无法读取。";
@@ -693,7 +591,6 @@
 "sign_err_pack" = "IPA 打包失败：%@";
 "sign_err_output" = "没有生成签名后的 IPA。";
 "sign_err_unknown" = "未知签名错误。";
-"sign_install_self_warning" = "签名包的 Bundle ID 与当前 App 相同，安装会覆盖签名工具本身。请先分享 IPA，并改用匹配目标 App 的 Bundle ID/描述文件，或在其他设备安装。";
 "sign_install_self_confirm" = "这个签名包与当前 App 的 Bundle ID 相同，安装会覆盖当前 App 并使其退出，完成后从主屏幕重新打开。安装期间请保持屏幕常亮，不要锁屏。";
 "sign_install_continue" = "继续安装";
 "sign_install_self_trollstore" = "已交给 TrollStore 覆盖安装";
@@ -710,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "SHA-256 指纹";
 "sign_cert_detail_entitlements" = "描述文件权限";
 "sign_cert_detail_no_profile" = "选择描述文件后可查看或选择权限。";
-"sign_cert_detail_entitlements_hint" = "选择要保留的权限；只能从描述文件已有的权限中选。";
 "sign_entitlements_title" = "描述文件权限";
 "sign_entitlements_count" = "已选 %d / %d";
 "sign_entitlements_select_all" = "全选";
@@ -723,9 +619,7 @@
 "sign_injection_dylib" = "Dylib 文件";
 "sign_injection_framework" = "Framework 目录";
 "sign_injection_empty" = "尚未注入 dylib 或 framework";
-"sign_injection_empty_hint" = "注入项会复制到 Frameworks 目录，并在签名前写入 Load Command。";
 "sign_injection_weak" = "弱注入";
-"sign_injection_weak_hint" = "弱注入在 dylib 缺失时 App 仍可启动；强注入缺失会直接启动失败。";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "请选择 .framework 目录。";
@@ -758,22 +652,11 @@
 "sign_target_summary_extensions" = "%d 个扩展";
 "sign_target_none" = "未选择目标";
 "sign_identity_empty" = "尚未配置签名身份";
-"sign_identity_empty_hint" = "导入 .p12 证书和 .mobileprovision 描述文件，会自动配对。";
 "sign_select_certificate" = "更换证书";
 "sign_select_profile" = "更换描述文件";
 "sign_delete_cert" = "删除证书";
 "sign_delete_profile" = "删除描述文件";
 "sign_delete_failed" = "删除失败";
-"sign_preflight_title" = "还不能开始签名";
-"sign_preflight_cert" = "证书";
-"sign_preflight_password" = "证书密码";
-"sign_preflight_profile" = "描述文件";
-"sign_preflight_ipa" = "已选择 IPA";
-"sign_preflight_bundle" = "Bundle ID 与 Team 匹配";
-"sign_preflight_import_cert" = "导入证书";
-"sign_preflight_reimport_cert" = "重新导入证书";
-"sign_preflight_import_profile" = "导入描述文件";
-"sign_preflight_select_ipa" = "选择 IPA";
 "sign_ocsp_check" = "检查吊销状态";
 "sign_ocsp_missing" = "信息不完整";
 "sign_ocsp_missing_message" = "检查 OCSP 需要证书、描述文件和证书密码。";
@@ -820,8 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "权限数量";
 "sign_cert_detail_profile_type_enterprise" = "企业 / In-House";
 "sign_cert_detail_profile_type_wildcard" = "通配 App ID";
-"sign_cert_detail_profile_type_exact" = "精确 App ID";
-
 "sign_cert_detail_profile_type_development" = "开发";
 "sign_cert_detail_profile_type_adhoc" = "Ad Hoc";
 "sign_cert_detail_profile_type_appstore" = "App Store";
@@ -853,7 +734,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "每个扩展可以用自己匹配 Bundle ID 的描述文件独立签名；未匹配的目标会用主描述文件。";
 "sign_target_appgroup_note" = "App Group 由描述文件授权，主 App 和每个扩展自己的描述文件里都必须有同一个 group。注入 dylib/framework 不会新增 App Group 权限。";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "已匹配描述文件";
 "sign_target_coverage_wildcard" = "通配描述文件覆盖";
 "sign_target_coverage_missing" = "缺少匹配描述文件";
@@ -862,7 +742,6 @@
 "sign_ipa_encrypted" = "此 IPA 主程序仍是加密状态（FairPlay），重签后无法启动。请使用已解密的 IPA。";
 "sign_ipa_encrypted_tag" = "已加密";
 "sign_auto_install" = "签名后自动安装";
-"sign_auto_install_hint" = "默认关闭。开启后，Bundle ID 不同的签名包会自动打开安装流程；与当前 App 同 ID 的包不会自动安装。";
 "sig_ent_cat_core" = "核心签名";
 "sig_ent_cat_app_group" = "App Group";
 "sig_ent_cat_keychain" = "Keychain";
@@ -921,29 +800,15 @@
 "sign_entitlements_detail_hint" = "每一项都会显示友好名称、原始 key、说明和当前值。只能选择描述文件里已有的权限。";
 "sign_entitlements_app_group_hint" = "App Group 和 Keychain group 是共享权限。主 App 和每个扩展都必须在自己的描述文件里包含同一个 group；注入 dylib 不会新增这些权限。";
 "sign_entitlements_search" = "搜索权限";
-"sign_preflight_card_title" = "IPA 预检";
 "sign_preflight_extensions" = "扩展";
-"sign_preflight_encrypted" = "加密";
-"sign_preflight_yes" = "已加密";
-"sign_preflight_no" = "已解密";
-"sign_preflight_profile_coverage" = "描述文件";
-"sign_preflight_missing" = "未选择";
-"sign_preflight_wildcard" = "通配";
-"sign_preflight_matched" = "匹配";
-"sign_preflight_partial" = "部分覆盖";
-"sign_preflight_extensions_missing" = "%d 个扩展未被当前描述文件覆盖；请改用通配描述文件，或移除所有扩展。";
 "sign_install_self_title" = "覆盖安装当前 App";
 "sign_self_bundle_warning" = "签名包 Bundle ID 与当前 App 相同。为防止覆盖签名工具，安装已被阻止；请使用分享。";
-"sign_result_title" = "签名完成";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "此包与当前 App 使用相同 Bundle ID，不能在本机安装；请分享，或使用匹配目标 App 的描述文件。";
 "sign_err_invalid_ipa" = "签名包无法读取。";
 "sign_entitlements_source_title" = "权限来源";
 "sign_entitlements_source_note" = "证书（.p12）只负责签名身份，不包含 App Group、iCloud 容器、推送等能力。下面所有权限都来自描述文件；标记「仅描述文件」表示它不是目标 App 原始声明的权限，也不是证书能力。";
 "sign_entitlements_app_required" = "App 需要";
 "sign_entitlements_profile_only" = "仅描述文件";
 "sign_entitlements_unknown_required" = "无法读取目标 App 原始 embedded.mobileprovision，无法区分「App 需要」与「仅描述文件」。";
-"sign_cert_detail_entitlements_source" = "这些权限来自描述文件，不属于 .p12 证书；证书只负责签名。";
 "sign_ent_mode" = "权限模式";
 "sign_ent_mode_profile" = "描述文件默认";
 "sign_ent_mode_app" = "仅 App 声明";
@@ -953,45 +818,22 @@
 "sign_ent_mode_custom_hint" = "只签下面勾选的权限，可逐项开关。";
 "sign_ent_mode_custom_note" = "当前不是自定义模式；勾选不会生效，切换到自定义后才使用。";
 "sign_ent_isolate_keychain" = "隔离 Keychain";
-"sign_ent_isolate_keychain_hint" = "给签名 App 单独的 keychain group，不共享原 App 的登录/令牌；描述文件必须授权 keychain。";
 "sign_ent_drop_unsignable" = "移除不可签权限";
-"sign_ent_drop_unsignable_hint" = "移除普通证书无法承载的 com.apple.token、beta-reports-active 等权限。";
 "sign_ent_app_required_unknown" = "无法读取目标 App 原始权限，App 声明模式会回退为描述文件默认。";
 "sign_ent_custom_empty" = "自定义模式没有勾选任何权限，会生成空权限签名。";
 "sign_ent_no_keychain" = "描述文件没有 keychain-access-groups，隔离 Keychain 不会生效。";
-"sign_audit_title" = "权限审计";
-"sign_audit_targets" = "%d 个目标";
-"sign_audit_gaps" = "%d 个缺口";
-"sign_audit_all_good" = "全部覆盖";
-"sign_audit_unknown" = "原始权限未知";
-"sign_audit_profile_not_covering" = "描述文件 App ID 不覆盖此目标";
-"sign_audit_no_gap" = "无缺口";
-"sign_audit_missing_count" = "缺 %d 项";
-"sign_audit_missing_app_groups" = "App Group：";
-"sign_audit_missing_keychain" = "Keychain：";
-"sign_audit_missing_entitlements" = "权限：";
-"sign_audit_note" = "只列出 App 原始声明、但当前描述文件未授予的权限；描述文件多出来的权限不会列出。";
-"sign_audit_engine_note" = "导入匹配描述文件后，扩展会用该描述文件和权限独立签名；未匹配的目标仍用主描述文件，可能安装失败。";
-"sign_audit_warning" = "权限审计发现 %d 个缺口，安装或运行可能失败。";
 "sign_history_title" = "签名记录";
 "sign_history_empty" = "还没有签名记录";
-"sign_history_empty_hint" = "签名成功后的 IPA 会自动保存到这里。";
-"sign_history_open" = "打开签名库";
-"sign_history_view_all" = "查看全部";
 "sign_history_records" = "%d 条记录";
 "sign_history_size" = "共 %d";
 "sign_history_file_missing" = "文件已删除";
 "sign_history_install_self" = "此包与当前 App 同 Bundle ID，不能在本机安装；请使用分享。";
 "sign_history_delete_failed" = "删除签名包失败。";
-"sign_history_select" = "选择";
 "sign_history_delete_selected" = "删除选中的 %d 项";
 "sign_history_delete_selected_message" = "选中的签名包和保留的原始 IPA 将被删除，此操作无法撤销。";
 "sign_target_watch" = "Watch App";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "移除 Watch App";
-"sign_remove_watch_hint" = "签名前移除 Watch App。Watch App 通常需要自己的描述文件，不能用主 App 描述文件签。";
-"sign_audit_team_mismatch" = "描述文件 Team 不匹配";
-"sign_audit_profile_expired" = "描述文件已过期";
 "sign_device_title" = "设备 UDID";
 "sign_device_udid" = "设备 UDID";
 "sign_device_udid_placeholder" = "粘贴设备 UDID";
@@ -1010,12 +852,8 @@
 "sign_device_not_in_profile" = "UDID 不在描述文件设备列表中";
 "sign_device_count" = "%d 台设备";
 "sign_device_unknown" = "请填写设备 UDID 以检查描述文件设备列表。";
-"sign_audit_device_mismatch" = "设备未登记";
-"sign_audit_device_unknown" = "未设置设备 UDID，未检查设备列表。";
 "sign_ent_remove_icloud" = "移除 iCloud 权限";
-"sign_ent_remove_icloud_hint" = "移除 iCloud 容器、服务和 ubiquity 权限。描述文件未授权 iCloud 且 App 启动崩溃时使用。";
 "sign_ent_keep_get_task_allow" = "保留 get-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "描述文件允许时保留 get-task-allow，用于调试、JIT 和数据备份；分发描述文件通常不允许。";
 "sign_ent_import" = "导入 PLIST/JSON";
 "sign_ent_export" = "导出权限";
 "sign_ent_import_missing" = "导入文件里有 %d 个 key 不在当前描述文件中，无法签入。";
@@ -1024,30 +862,12 @@
 "sign_ent_export_failed" = "导出失败";
 "sign_ent_export_empty" = "没有勾选可导出的权限。";
 "sign_use_target_profiles" = "自动匹配扩展描述文件";
-"sign_use_target_profiles_hint" = "自动为每个扩展匹配 Bundle ID 描述文件；关闭后仍可使用「扩展证书与描述文件」手动配置。当前自动匹配 %d 个目标。";
-"sign_audit_per_target" = "独立签名";
-"sign_audit_using_independent" = "独立描述文件：%@";
-"sign_audit_using_main" = "主描述文件：%@";
 "sign_ent_increased_memory" = "提高内存上限 (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "注入 com.apple.developer.kernel.increased-memory-limit。描述文件未授权时，iOS 可能忽略或拒绝安装。";
 "sign_ent_increased_memory_unauthorized" = "此描述文件未授予 increased-memory-limit 权限，注入值可能被忽略。";
 "sign_history_refresh" = "用原始 IPA 重新签名";
 "sign_history_source_ready" = "原始 IPA 已保留";
 "sign_history_refresh_source_missing" = "这条记录没有保留原始 IPA，无法自动重签；请重新导入 IPA。";
 "sign_history_refresh_identity_missing" = "这条记录使用的证书或描述文件已不存在。";
-"sign_install_phase_title" = "安装进度";
-"sign_install_step_prepare" = "准备";
-"sign_install_step_connect" = "连接";
-"sign_install_step_transfer" = "传输";
-"sign_install_step_install" = "安装";
-"sign_install_step_deliver" = "完成";
-"sign_install_msg_preparing" = "正在准备签名包…";
-"sign_install_msg_connecting" = "正在启动本地安装服务…";
-"sign_install_msg_transferring" = "正在把 IPA 传给 iOS… %d%%";
-"sign_install_msg_awaiting" = "等待 iOS 安装；如果出现系统提示，请确认。";
-"sign_install_msg_delivered" = "IPA 已交给 iOS，系统会继续完成安装。";
-"sign_ipa_source_decrypted" = "已脱壳 %d";
-"sign_ipa_source_downloads" = "已下载 %d";
 "sign_ipa_decrypted_empty" = "没有已脱壳 IPA";
 "sign_ipa_decrypted_hint" = "先去脱壳，或从「文件」导入已脱壳的 IPA。";
 "sign_ipa_partial" = "未完成";
@@ -1062,20 +882,16 @@
 "sign_history_auth_failed" = "验证失败";
 "sign_history_auth_failed_hint" = "无法解锁隐藏区。";
 "sign_history_hidden_auth_reason" = "解锁隐藏的签名记录";
-"dl_transfer_left" = "剩余 %@";
 "sign_profile_fallback_warning" = "描述文件只授权 App ID %@。用原 Bundle ID 签名时 application-identifier 与 App 不匹配，iOS 会拒绝安装。仍可继续签名，但建议改用该 App ID，或导入通配符（*）描述文件。";
-"sign_use_profile_id" = "改用描述文件的 App ID：%@（会替换设备上同 ID 的应用，并移除无匹配描述文件的扩展）";
 "sign_team_mismatch_warning" = "证书与描述文件不属于同一个 Team。仍会尝试签名，但安装很可能失败；请选择同 Team 的证书和描述文件。";
 "sign_import_wrong_type" = "请选择 .ipa 或 .zip 文件。";
 "sign_target_control_center" = "控制中心";
 "sign_remove_uncovered_extensions" = "移除未覆盖扩展";
-"sign_remove_uncovered_extensions_hint" = "没有描述文件覆盖的扩展会被移除；关闭时保留，安装失败时请检查扩展描述文件。";
 "sign_self_injection_warning" = "你正在签名这个签名工具本身。内置「内购破解.dylib」不会注入；注入它可能破坏文件选择器和其他系统集成。";
 
 "tab_decrypt" = "脱壳";
 "decrypt_import" = "导入 IPA";
 "decrypt_import_hint" = "选择任意 IPA 文件，导入后自动开始脱壳，完成后可直接分享";
-"decrypt_import_failed" = "导入失败";
 "decrypt_empty" = "还没有导入 IPA";
 "decrypt_err_not_ipa" = "这不是有效的 IPA 文件（缺少 Payload/*.app/Info.plist）";
 "decrypt_state_ready" = "待脱壳";
@@ -1087,7 +903,6 @@
 "decrypt_action_cancel" = "取消";
 "decrypt_action_retry" = "重新脱壳";
 "decrypt_action_share" = "分享";
-"decrypt_busy" = "另一台任务正在脱壳，请稍候";
 "decrypt_state_importing" = "导入中";
 "decrypt_importing" = "正在导入…";
 "decrypt_empty_hint" = "支持一次选多个 IPA，导入后自动排队脱壳";
@@ -1102,22 +917,14 @@
 "decrypt_dup_skipped" = "已存在相同版本，已跳过";
 "decrypt_import_result" = "导入结果";
 "sound_effects" = "音效";
-"cp_download_title" = "正在下载 %@";
-"cp_decrypt_title" = "正在脱壳 %@";
-"cp_sign_title" = "正在签名 %@";
-"sign_import_wrong_cert" = "请选择 .p12 格式的证书文件";
-"sign_import_wrong_profile" = "请选择 .mobileprovision 格式的描述文件";
 "check_updates" = "检查更新";
 "update_latest" = "已是最新";
-"update_failed" = "检查失败，点击重试";
-
 "update_rate_limited" = "GitHub 接口访问受限（HTTP %d），请稍后重试";
 "update_title" = "发现新版本";
 "update_current_version" = "当前版本 %@";
 "update_changelog" = "更新内容";
 "update_no_notes" = "该版本未填写更新说明";
 "update_download" = "下载更新包";
-"update_downloading" = "下载中 %d%%";
 "update_cancel" = "取消下载";
 "update_share" = "分享安装包";
 "update_view_github" = "在 GitHub 查看全部版本";
@@ -1138,7 +945,6 @@
 "inc_err_pack_unsupported" = "安装包结构不支持增量打包";
 "inc_err_pack_empty" = "安装包为空";
 "inc_err_pack_io" = "安装包写入失败";
-"dc_reason_eperm" = "当前签名没有解密权限：需要带 dynamic-codesigning 的开发者证书重签本应用";
 "dc_reason_pages" = "内核拒绝解密任何一页（mremap 返回 0 但页面全失败），通常仍是签名权限问题";
 "dc_reason_unchanged" = "解密后内容没有变化，这个二进制可能本身已解密或结构异常";
 "dc_reason_parse" = "Mach-O 结构无法解析，可能是加壳或非常规二进制";
@@ -1164,67 +970,27 @@
 "sign_extension_password_missing" = "该证书的密码未保存。";
 "sign_extension_reset" = "重置";
 "sign_extension_cert_mismatch" = "描述文件与所选证书不匹配。";
-"sign_extension_follow_hint" = "扩展 ID 会跟随主 Bundle ID 派生；有独立 App-ID/描述文件的扩展可在「扩展证书与描述文件」中单独配置。";
-
-"sign_certificate_id" = "证书 ID";
-"sign_certificate_id_hint" = "可直接填证书/描述文件的 App ID，或从描述文件填入。";
 "sign_fill_from_profile" = "从描述文件填入";
 "sign_certificate_id_wildcard" = "该描述文件是通配符，请手动填入具体的 App ID。";
 
-"testflight_title" = "TestFlight 下载";
-"testflight_warning_title" = "TestFlight 非公开协议";
-"testflight_warning" = "使用 TestFlight 非公开客户端协议。仅下载你已有测试权限的 Beta；下载到的 IPA 仍是 FairPlay 加密包。";
-"testflight_session_title" = "TestFlight 会话";
 "testflight_session_imported" = "已导入会话";
-"testflight_session_missing" = "未导入会话";
-"testflight_import" = "导入会话";
-"testflight_clear" = "清除";
-"testflight_loading" = "正在读取目录…";
-"testflight_catalog" = "Beta App";
 "testflight_catalog_count" = "%d 个 App";
 "testflight_no_apps" = "目录里没有可下载的 App。";
-"testflight_manual" = "手动 Bundle ID";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "下载";
-"testflight_downloaded" = "已下载";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "如何获取会话";
-"testflight_instructions" = "可以直接用下方 Apple ID 登录；也可以在 Mac 上用 apple-auth / IPA-Decrypt 生成会话 JSON 导入。密码只用于本次登录，不会保存。";
-"testflight_step_1" = "用 Apple ID 登录并完成双重验证。";
-"testflight_step_2" = "如果 Apple 拒绝登录，导入 Mac 生成的 tf-session.json 作为备用。";
-"testflight_step_3" = "刷新目录，选择 Beta App 下载。";
-"testflight_encrypted" = "下载到的 IPA 是 FairPlay 加密包，需要匹配的 FairPlay 凭证才能解密。";
 "testflight_error" = "TestFlight 错误";
 
 "testflight_login" = "登录";
 "testflight_email" = "Apple ID";
 "testflight_password" = "密码";
-"testflight_login_hint" = "密码只用于本次登录，不会保存。验证码由 Apple 下发。";
 "testflight_logging_in" = "登录中…";
-"testflight_2fa_title" = "双重验证";
-"testflight_2fa_message" = "输入 Apple 发送的验证码。";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "请输入 Apple ID 和密码。";
-"tab_testflight" = "TestFlight";
-
-"testflight_appleid_logged_in" = "Apple ID 已登录";
-"testflight_testflight_pending" = "Apple ID 已登录，但 TestFlight 会话还没建立。可以重试；仍失败就导出诊断。";
-"testflight_retry_session" = "重试 TestFlight";
-"testflight_error_appleid" = "Apple ID 登录失败：%@";
-"testflight_error_store" = "Store 会话失败：%@";
 "testflight_error_session" = "TestFlight 会话失败：%@";
-"testflight_store_missing" = "Store 会话不存在";
-"testflight_diagnostics_title" = "诊断";
-"testflight_diagnostics" = "导出诊断";
-"testflight_diagnostics_hint" = "包含请求 URL、HTTP 状态码和脱敏后的请求头；分享前请检查。";
-
 "testflight_error_settings" = "使用设置里的 Apple ID 创建 TestFlight 会话失败：%@";
-"testflight_use_settings" = "使用设置里的 Apple ID";
 "testflight_local_catalog_loaded" = "已从本地目录加载 %d 个 TestFlight App。";
 "testflight_download_unavailable" = "TestFlight 下载暂不可用。";
 "testflight_no_build" = "%@ 当前没有可下载的构建，可能已过期或该 Apple ID 无权下载。";
 "testflight_login_required" = "请先登录 TestFlight。";
-"testflight_downloading" = "下载中";
 "testflight_history_builds" = "历史 Build";
 "testflight_history_loading" = "正在加载 Build…";
 "testflight_no_builds" = "没有历史 Build。";
@@ -1238,10 +1004,7 @@
 "sign_install_handed_off" = "已交给 iOS，请查看主屏幕。";
 "tf_build_count_fmt" = "%d 个 Build";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "TestFlight IPA 不能直接 OTA 安装。请先分享并签名，或用 TestFlight 安装。";
 "testflight_login_failed" = "TestFlight 登录失败，请重试。";
-"testflight_sign_to_install" = "TestFlight IPA 需要先签名才能安装，请选择证书和描述文件。";
-"testflight_sign_required_title" = "需要签名";
 "sign_now" = "去签名";
 
 "tf_err_http_rejected" = "会话被拒绝（签名头或会话 ID 与 Apple 预期不一致）";
@@ -1261,18 +1024,9 @@
 "live_island_decrypt" = "解密任务";
 "live_island_install" = "安装任务";
 "live_island_app" = "后台显示 APP";
-"island_collected" = "已收进灵动岛";
-"island_status_downloading" = "下载中";
-"island_status_paused" = "已暂停";
-"island_status_waiting" = "等待中";
 "island_app_phase" = "在后台运行";
 "island_app_tap_to_open" = "轻点灵动岛返回 APP";
 
-"widget_quick_launch_name" = "快捷启动";
-"widget_quick_launch_desc" = "一键进入下载、签名、解密、搜索";
-"widget_storage_desc" = "设备剩余空间与占用比例";
-"widget_storage_available" = "可用";
-"widget_storage_used" = "已用 %d%%";
 "widget_entries_unit" = "项";
 
 "source_browser" = "源代码";
@@ -1290,28 +1044,8 @@
 "source_browser_rate_limited" = "GitHub API 请求受限，请稍后再试";
 "source_browser_not_found" = "未找到该路径（可能已被删除）";
 
-"zip_err_zip32_overflow" = "IPA 超出 4GB ZIP32 上限";
-
-"sign_pane_unsigned" = "待签名";
 "sign_pane_plugins" = "插件库";
-"sign_pane_actions" = "签名操作";
-"sign_pane_history" = "签名历史";
-
-"sign_step_prepare" = "准备";
-"sign_step_configure" = "配置";
 "sign_step_sign" = "签名";
-"sign_step_history" = "历史";
-
-"sign_preset_title" = "签名预设";
-"sign_preset_button" = "签名预设";
-"sign_preset_current" = "当前配置";
-"sign_preset_name" = "预设名称";
-"sign_preset_save" = "保存为预设";
-"sign_preset_saved" = "已保存的预设";
-"sign_preset_empty" = "暂无预设";
-"sign_preset_applied" = "已套用预设：%@";
-"sign_preset_saved_toast" = "预设已保存";
-
 "sign_center_title" = "证书管理中心";
 "sign_center_filter_all" = "全部";
 "sign_center_filter_valid" = "有效";
@@ -1344,7 +1078,6 @@
 
 "sign_customize_section" = "应用定制";
 "sign_customize_icon" = "自定义图标";
-"sign_customize_icon_hint" = "替换桌面图标，支持 PNG/JPG，自动生成所需尺寸。";
 "sign_customize_icon_photos" = "相册";
 "sign_customize_icon_files" = "文件";
 "sign_customize_icon_clear" = "移除";
@@ -1373,13 +1106,6 @@
 "update_asset_unavailable" = "无法获取下载地址，请检查网络或 VPN 后重试。";
 
 "theme_glass_frosted" = "毛玻璃";
-"theme_glass_classic" = "经典玻璃";
-"theme_glass_glossy" = "亮面玻璃";
-"theme_glass_water" = "水玻璃";
-"theme_glass_clear" = "透明玻璃";
-"theme_glass_none" = "无玻璃";
-"theme_glass_shiny" = "亮面";
-
 "theme_preset_macchiato" = "焦糖玛奇朵";
 "theme_preset_mocha" = "摩卡";
 "theme_preset_nord" = "北欧蓝";
@@ -1420,23 +1146,6 @@
 "theme_preset_color_fusion" = "色彩融合";
 "theme_preset_forest_environment" = "森林环境";
 "theme_preset_lavender_blossom" = "薰衣草花";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "玻璃质感";
-"theme_preset" = "主题预设";
-"color_preset" = "颜色预设";
-"theme_preset_browse" = "浏览全部";
-"theme_preset_hint" = "背景 · 卡片 · 边框 · 透明度";
-"theme_group_classic" = "经典配色";
-"theme_group_colorful" = "彩色主题";
-"theme_expand_more" = "展开其余 %d 款";
-"theme_collapse_all" = "收起全部";
-"theme_preset_glass_frosted_sub" = "磨砂雾面 · 低高光";
-"theme_preset_glass_glossy_sub" = "镜面反光 · 水晶亮边";
-"theme_preset_glass_water_sub" = "通透水色 · 柔和描边";
-"theme_preset_glass_clear_sub" = "极致清透 · 无底色";
-"theme_preset_glass_none_sub" = "纯色表面 · 无玻璃";
-"theme_preset_glass_shiny_sub" = "最强高光 · 镜面亮面";
 "theme_preset_catppuccin_macchiato_sub" = "柔和暖色 · 低对比";
 "theme_preset_catppuccin_mocha_sub" = "浓郁咖啡 · 沉稳";
 "theme_preset_nord_sub" = "冷蓝灰 · 北欧风格";
@@ -1477,37 +1186,15 @@
 "theme_preset_color_fusion_sub" = "柔和渐变 · 宁静";
 "theme_preset_forest_environment_sub" = "林间暮色 · 森系";
 "theme_preset_lavender_blossom_sub" = "薰衣草田 · 柔和";
-"theme_preset_onemonokai_80s_sub" = "复古暗色 · 专注";
-
-"sound_settings" = "声音选项";
-
-"sound_tab_switch" = "底部栏切换音";
-
 "font" = "字体";
-"font_settings" = "字体";
-"font_global_title" = "全局字体";
-"font_sample_short" = "永字八法 Aa 123";
-"font_sample_long" = "永字八法，天地玄黄。";
-"font_sample_secondary" = "山水之间，自有风骨。Aa Bb Cc 0123";
-"font_hint" = "全局字体应用于应用内的文字，图标与代码保持原样。部分字体随应用内置，系统字体缺失时自动使用内置近似字体。";
 "font_system" = "系统默认";
 "font_yahei" = "微软雅黑";
 "font_kaiti" = "楷体";
 "font_youyuan" = "幼圆";
-"font_fallback" = "替代";
-"settings_tagline" = "个性化你的应用";
 "section_tabbar" = "标签栏";
 "section_sound" = "声音";
 "about" = "关于";
-"sound_preview" = "试听";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "宋体";
-"font_weibei" = "魏碑";
-"font_wawati" = "娃娃体";
-"font_libian" = "隶变";
-"theme_group_palette" = "配色方案";
-
 "sound_mode" = "声音模式";
 
 "sound_mode_crisp" = "清脆";
@@ -1519,8 +1206,6 @@
 "sound_mode_crisp_sub" = "高频更亮 · 反馈更脆";
 "sound_mode_soft_sub" = "低频更柔 · 余音更长";
 "sound_mode_mechanical_sub" = "机械敲击 · 边缘更硬";
-"sound_preview_title" = "音效试听";
-"sound_preview_hint" = "点击试听当前模式与音量下的声音效果";
 "sound_sample_tap" = "轻触";
 "sound_sample_tick" = "刻度";
 "sound_sample_pop" = "弹跳";
@@ -1533,8 +1218,6 @@
 
 "hdr_color" = "HDR 色彩";
 "glass_mode" = "玻璃效果";
-"glass_mode_off" = "无玻璃 120Hz";
-"glass_mode_full" = "重度玻璃";
 "glass_appearance_glossy" = "亮面玻璃";
 "glass_appearance_shiny" = "亮面";
 "glass_appearance_clear" = "透明玻璃";
@@ -1545,49 +1228,14 @@
 
 "system_font" = "系统字体";
 
-"perf_diagnostics_title" = "性能诊断";
-"perf_diagnostics_hint" = "MetricKit 在本设备上报的卡顿、CPU 异常和磁盘写入异常记录，附带当时采集的调用栈";
-"perf_diagnostics_empty" = "暂无诊断记录";
-"perf_diagnostics_export" = "导出";
-"perf_diagnostics_clear" = "清除";
-"perf_diagnostics_duration" = "卡顿时长";
-"perf_diagnostics_cpu" = "CPU 时间";
-"perf_diagnostics_sampled" = "采样时间";
-
-"tf_section_testing" = "正在测试";
-"tf_section_previously" = "以往测试";
-"tf_section_incompatible" = "平台不兼容";
-"tf_builds_count_fmt" = "%lld 个构建";
 "tf_expires_days_fmt" = "剩 %lld 天";
 "tf_expires_today" = "今天到期";
-"tf_description" = "描述";
-"tf_whats_new" = "更新内容";
-"tf_app_info" = "应用信息";
-"tf_support_email" = "支持邮箱";
-"tf_privacy_policy" = "隐私政策";
-"tf_terms" = "服务条款";
-"tf_share" = "分享链接";
-"tf_compatibility" = "兼容性";
-"tf_supported_devices" = "支持设备";
-"tf_incompatible_hint" = "该账号下此应用没有与 iOS 兼容的构建。";
-"tf_previously_hint" = "当前没有可用构建，历史构建仅在测试有效期内可见。";
-"tf_detail_unavailable" = "未能加载应用详情，下拉可重试。";
-
-"tf_search_prompt" = "搜索 TestFlight 应用";
-"tf_search_empty" = "没有匹配的应用";
 "tf_downloaded" = "已下载";
-"tf_copy_bundle" = "复制 Bundle ID";
-"tf_copy_appid" = "复制 App ID";
-
 "dl_err_http_status" = "网络错误：服务器返回 HTTP %ld。若持续出现，请退出并重新登录 Apple ID。";
 
 "widget_activity_stale" = "等待更新";
 "widget_open" = "打开";
 "widget_cancel" = "取消";
-"widget_pause" = "暂停";
-"widget_resume" = "继续";
-"widget_retry" = "重试";
-"sign_wizard_certificate" = "选择证书";
 "sign_cert_in_advanced" = "证书请在高级设置中选择";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
@@ -1651,8 +1299,3 @@
 "dc_go_decrypt" = "去解密工具";
 
 /* Glass kit · 安装提醒 */
-"dc_remind_install" = "提醒安装";
-"dc_remind_set" = "设定提醒";
-"dc_remind_permission" = "通知权限未开启，请在设置中允许";
-"dc_remind_body" = "该安装 %@ 了";
-"dc_remind_set_done" = "已设定安装提醒";

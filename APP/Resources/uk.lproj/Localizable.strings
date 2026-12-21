@@ -3,43 +3,32 @@
 "tab_search" = "Пошук";
 
 "cancel" = "Скасувати";
-"confirm" = "Підтвердити";
 "ok" = "Гаразд";
 "done" = "Готово";
 "back" = "Назад";
 "save" = "Зберегти";
 "delete" = "Видалити";
-"edit" = "Редагувати";
 "add" = "Додати";
 "close" = "Закрити";
-"refresh" = "Оновити";
 "retry" = "Повторити";
 "loading" = "Завантаження...";
-"success" = "Успішно";
 "failed" = "Не вдалося";
 "error" = "Помилка";
-"warning" = "Попередження";
 "info" = "Інформація";
 "search" = "Пошук";
 "download" = "Завантажити";
 "install" = "Встановити";
-"update" = "Оновити";
-"all" = "Усі";
 "none" = "Жоден";
 "default" = "За замовчуванням";
-"copy" = "Копіювати";
 "share" = "Поділитися";
-"export" = "Експортувати";
 "import" = "Імпортувати";
 "clear" = "Очистити";
 "reset" = "Скинути";
 "continue" = "Продовжити";
 "confirm_delete" = "Підтвердити видалення";
-"copied" = "Скопійовано";
 "no_result" = "Результатів не знайдено";
 "got_it" = "Зрозуміло";
 
-"settings" = "Налаштування";
 "appearance" = "Зовнішній вигляд";
 "theme" = "Тема";
 "color" = "Колір";
@@ -50,16 +39,11 @@
 "color_text" = "Колір тексту";
 "color_fill" = "Колір заливки";
 "color_customize_hint" = "Торкніться зразка, щоб відкрити системний вибір кольору. Піпеткою можна взяти будь-який колір з екрана.";
-"graphics" = "Графіка";
 "corner_style" = "Радіус кутів";
-"shape" = "Форма";
-"apple_color_picker" = "Вибір кольору Apple";
-"settings_color_picker_hint" = "Натисніть, щоб відкрити %@";
 "icon" = "Значок";
 "language" = "Мова";
 "general" = "Загальні";
 "version" = "Версія";
-"follow_system" = "Системне значення";
 "light_mode" = "Світлий";
 "dark_mode" = "Темний";
 "app_icon" = "Значок програми";
@@ -106,7 +90,6 @@
 "lang_croatian" = "Хорватська";
 "lang_catalan" = "Каталонська";
 
-"download_title" = "Завантаження";
 "downloading" = "Завантажується";
 "download_paused" = "Призупинено";
 "download_pause" = "Пауза";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "Збір даних про швидкість";
 "chart_hud_detail" = "Залишилося %@ · Минуло %@";
 "quote_avg_tag" = "Серед. %@";
-"quote_eta" = "Залишилось %@";
-
 "kline_hud_title" = "Сер %1$@  Пік %2$@";
 "download_connections" = "Макс. з'єднань на задачу";
 "download_connections_hint" = "Налаштовується від 8 до 32 (за замовчуванням 16). Багатопотокове завантаження з динамічним розбиттям і автоматичним балансом швидкості; щонайменше 2 МБ на сегмент.";
 "download_connections_effective" = "%@ · фактично використовується близько %d з'єднань (щонайменше 2 МБ на сегмент)";
-"all_start" = "Запустити всі";
 "no_downloads" = "Немає завантажень";
 
 "account" = "Обліковий запис";
@@ -137,10 +117,8 @@
 "region" = "Регіон";
 "delete_account" = "Видалити обліковий запис";
 "logout" = "Вийти";
-"delete_account_confirm" = "Підтвердити видалення облікового запису";
 "delete_account_message" = "Ви впевнені, що хочете видалити обліковий запис %@? Це не можна скасувати, і вам доведеться додавати його знову.";
 "account_detail" = "Деталі облікового запису";
-"no_account" = "Не ввійдено";
 "name" = "Ім'я";
 "email" = "Електронна пошта";
 "country" = "Країна/Регіон";
@@ -155,12 +133,8 @@
 "size" = "Розмір";
 
 "get" = "Отримати";
-"screenshots" = "Знімки екрана";
 "description" = "Опис";
 "developer" = "Розробник";
-"category" = "Категорія";
-"compatibility" = "Сумісність";
-"privacy" = "Конфіденційність";
 "rating" = "Рейтинг";
 
 "expired" = "Термін закінчився";
@@ -168,10 +142,6 @@
 
 "filter" = "Фільтр";
 "sort" = "Сортування";
-
-"notifications" = "Сповіщення";
-
-"storage" = "Сховище";
 
 "select_all" = "Вибрати всі";
 "selected_count" = "%@ вибрано";
@@ -181,31 +151,21 @@
 "cellular" = "Стільниковий зв'язок";
 "network_error" = "Мережева помилка";
 
-"installation" = "Встановлення";
 "installing" = "Встановлення...";
-"install_success" = "Встановлення успішне";
-"install_failed" = "Не вдалося встановити";
-"ipa_file" = "Файл IPA";
 "signed" = "Підписано";
 
 "status" = "Статус";
-"status_completed" = "Завершено";
-"status_failed" = "Не вдалося";
 "status_cancelled" = "Скасовано";
 
 "tips" = "Поради";
 
 "free" = "Отримати";
-"view" = "Переглянути";
-
-"login" = "Увійти";
 "clear_all" = "Очистити все";
 "x_results_found" = "Знайдено %@ результатів";
 "finding_best_results" = "Пошук найкращих результатів для вас";
 "app_downgrade" = "Пониження версії програми";
 "search_error" = "Помилка пошуку";
 "purchasing" = "Покупка";
-"purchase" = "Купити";
 "please_login_first" = "Увійдіть спочатку, щоб завантажувати програми";
 "loading_versions" = "Завантаження історії версій...";
 "load_failed" = "Не вдалося завантажити";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "Не вдається підключитися до сервера: %@";
 "x_versions" = "%@ версій";
 
-"current" = "Поточний";
 "switch" = "Змінити";
 "use_account" = "Використати обліковий запис";
-"reconnecting" = "Підключення знову";
-"connected" = "Підключено";
 "login_apple_id" = "Увійти за допомогою Apple ID";
 "login_apple_id_desc" = "Завантажуйте та керуйте програмами за допомогою свого Apple ID";
 "login_apple_id_btn" = "Увійти за допомогою Apple ID";
 "sign_in_apple_id" = "Увійдіть на своєму iPhone";
 "sign_in_apple_id_desc" = "Використовуйте свій Apple ID на цьому iPhone";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "Ім'я, електронна пошта";
-"account_identifier_header" = "Ідентифікатор облікового запису";
 "country_region" = "Країна/Регіон";
-"region_header" = "Регіон";
 "sign_out" = "Вийти";
 "login_your_account" = "Увійдіть у свій обліковий запис";
 "enter_apple_id" = "Введіть свій Apple ID";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "Недійсний файл IPA";
 "install_failed_with_reason" = "Не вдалося встановити: %@";
 "install_timeout" = "Час очікування встановлення вичерпано";
-"installing_app" = "Встановлення %@";
 "version_x" = "Версія %@";
-"install_starting" = "Початок встановлення...";
-"install_manual_hint" = "Якщо автоматичне встановлення не вдалося, натисніть кнопку нижче для ручного встановлення:";
-"manual_install" = "Встановити вручну";
-"install_success_desc" = "Перевірте головний екран, програма встановлюється...";
-"install_contact_author" = "Зверніться до розробника pxx917144686, якщо виникли проблеми";
 "install_start_failed" = "Не вдалося розпочати встановлення";
-"install_auto_started" = "✅ Установник запущено...";
-"install_manual_triggering" = "Запуск ручного встановлення...";
-"install_manual_started" = "✅ Ручне встановлення запущено";
-"install_manual_failed" = "❌ Ручне встановлення не вдалося: ";
-"retry_install" = "Повторити встановлення";
 "view_source_code" = "👉 Переглянути вихідний код";
 "file_size_x" = "Розмір файлу: %@";
-"file_saved_to" = "Файл збережено в:";
 "preparing" = "Підготовка...";
-"waiting" = "Очікування...";
-"unknown_path" = "Невідомий шлях";
 "share_ipa" = "Поділитися IPA";
 "ipa_not_found" = "Файл IPA не знайдено, завантажте його знову";
 "preparing_install" = "Підготовка до встановлення...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "Нижнє зміщення";
 "floating_tabbar_height" = "Висота";
 "floating_tabbar_corner_radius" = "Радіус заокруглення";
-"expand" = "Розгорнути";
-"collapse" = "Згорнути";
-
 "hide_password" = "Сховати пароль";
 "show_password" = "Показати пароль";
 "two_factor_code_intro" = "Перевірте довірене пристрій Apple або SMS і введіть 6-значний код підтвердження нижче.";
 "tab_purchased" = "Історія покупок";
+"purchased_title" = "Куплено";
 "purchased_search_placeholder" = "Пошук придбаних програм";
 "purchased_syncing" = "Синхронізація покупок…";
 "purchased_empty" = "Покупок ще немає";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "Не вдалося змінити піктограму програми. Спробуйте пізніше.";
 "status_owned" = "Отримано";
 "status_not_owned" = "Не отримано";
-"rating_count_format" = "Оцінок: %@";
 "versions_unavailable" = "Не вдалося завантажити версії. Перевірте з'єднання.";
 "versions_unavailable_retry" = "Не вдалося завантажити історію версій. Спробуйте ще раз.";
 "preparing_install_link" = "Підготовка посилання для встановлення…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "Невідома помилка";
 "dl_err_offline" = "Пристрій не в мережі. Перевірте з'єднання та спробуйте ще раз.";
 "dl_err_timeout" = "Перевищено час очікування завантаження. Перевірте з'єднання та спробуйте ще раз.";
-"dl_err_failed_retry" = "Не вдалося завантажити. Спробуйте пізніше.";
 "dl_err_failed_detail" = "Не вдалося завантажити: %@";
 "dl_err_app_not_found" = "Застосунок не знайдено: %@";
 "dl_err_license_check" = "Перевірку ліцензії не пройдено: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "Помилка файлової системи: %@";
 "dl_err_integrity_check" = "Перевірку цілісності не пройдено: %@";
 "dl_err_metadata_plist" = "FastZipArchive не зміг додати iTunesMetadata.plist.";
-"zip_err_local_header_oob" = "Локальний заголовок файлу за межами";
-"zip_err_data_oob" = "Стиснуті дані за межами";
-"zip_err_inflate_failed" = "Не вдалося розпакувати";
-"zip_err_unsupported_method" = "Непідтримуваний метод стиснення";
-"zip_err_path_traversal" = "Перехід шляхом відхилено: %@";
-"zip_err_inflate_failed_detail" = "Не вдалося розпакувати: %@";
-"zip_err_unsupported_method_detail" = "Непідтримуваний метод стиснення: %@";
-"zip_err_filename_encoding" = "Не вдалося закодувати назву файлу";
 "session_err_expired" = "Строк дії сеансу вашого Apple ID минув. Увійдіть знову.";
 "dl_err_local_file_missing" = "Локальний файл відсутній. Завантажте його знову.";
 "session_err_no_account" = "Спочатку додайте Apple ID.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "Аналіз двійкових файлів %d/%d";
 "dc_err_cancelled" = "Розшифрування скасовано";
 "dc_err_crash_guard" = "Операцію перервано: у захищеному нативному виклику перехоплено фатальний сигнал %@";
-"section_diagnostics" = "Діагностика";
-"diagnostics_crash_log" = "Журнал збоїв";
-"diagnostics_no_crash" = "Записів про збої немає";
-"diagnostics_clear" = "Очистити";
-"diagnostics_clear_confirm" = "Очистити журнал збоїв?";
-"diagnostics_cleared" = "Журнал збоїв очищено";
-"diagnostics_selftest" = "Самоперевірка захисту від збоїв";
-"diagnostics_test_guarded_segv" = "Захищене розіменування нульового вказівника (застосунок виживає)";
-"diagnostics_test_guarded_abort" = "Захищений abort() (застосунок виживає)";
-"diagnostics_test_unguarded" = "Незахищене розіменування нульового вказівника (застосунок завершується)";
-"diagnostics_test_unguarded_confirm" = "Застосунок негайно завершиться, щоб перевірити запис про фатальний сигнал. Запустіть його знову й поверніться сюди.";
 "dc_cancel" = "Скасувати";
 "dc_share_decrypted" = "Поділитися розшифрованим пакетом";
 "purchased" = "Придбано";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "Видаляє вихідний IPA і розшифрований файл разом.";
 "decrypted_files_title" = "Розшифровано";
 "decrypted_files_empty" = "Поки нічого не розшифровано";
-"decrypted_files_total" = "Файлів: %d · %@";
 "decrypted_files_partial" = "частково";
 "tab_order_title" = "Порядок панелі вкладок";
-"tab_order_hint" = "Перетягніть маркери, щоб змінити порядок.";
 "tab_order_hint_buttons" = "Використовуйте стрілки, щоб змінити порядок.";
 "tab_order_reset" = "Відновити за замовчуванням";
 "tab_order_search_hint" = "Закріплено праворуч у плаваючому стилі";
 "delisted_apps_short" = "Знято";
 "legacy_apps_delisted" = "Зняті програми";
 "install_failed_title" = "Не вдалося встановити";
-"install_dns_failed_title" = "Виявлено перехоплення DNS";
-"install_dns_failed" = "localhost.flarestore.vip не перетворюється на 127.0.0.1 (зараз %@). Вимкніть VPN, проксі або DNS-фільтрацію та спробуйте ще раз.";
 "install_bg_expired" = "Встановлення було перервано, оскільки застосунок занадто довго перебував у фоновому режимі.";
-"install_tls_failed_title" = "Служба встановлення недоступна";
-"install_tls_failed" = "Не вдалося підключитися до локальної служби HTTPS: %@. Перевірте системний час і мережеве проксі, потім повторіть спробу.";
-"install_manifest_failed" = "Служба встановлення недоступна";
-"install_manifest_failed_detail" = "Не вдалося завантажити маніфест встановлення: %@";
 "install_handed_off" = "Передано iOS. Перевірте головний екран.";
 "install_open_rejected" = "iOS відмовився відкривати посилання для встановлення.";
 "install_open_failed" = "iOS не зміг відкрити посилання для встановлення.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "Розшифровано";
 "dc_stat_plain" = "Відкритий текст";
 "dc_stat_total" = "Усього";
-"dc_stat_elapsed" = "Витрачено часу";
 "dc_console_log" = "Журнал у реальному часі";
 "dc_console_waiting" = "Очікування виводу розшифрування…";
 "dc_expand_log" = "Розгорнути журнал";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "Готово";
 "dc_scanning" = "Сканування";
 "tab_sign" = "Підписання";
-"sign_title" = "Студія підписання";
-"sign_subtitle" = "Імпортуйте сертифікат і профіль, виберіть IPA, підпишіть і встановіть.";
 "sign_cert_section" = "Сертифікат";
 "sign_profile_section" = "Профіль";
 "sign_ipa_section" = "IPA для підписання";
-"sign_options_section" = "Параметри підписання";
-
 "sign_config_section" = "Налаштування підпису";
 "sign_config_group_signing" = "Підпис";
 "sign_config_group_entitlements" = "Дозволи";
 "sign_config_group_advanced" = "Додатково";
-"sign_ent_tuning" = "Налаштування дозволів";
-"sign_config_advanced_hint" = "Ці дії видаляють файли з пакета. Залиште вимкненим, якщо не потрібно.";
 "sign_select" = "Вибрати";
 "sign_import_cert" = "Імпортувати .p12";
 "sign_import_profile" = "Імпортувати профіль";
 "sign_no_ipa" = "IPA не вибрано";
-"sign_no_ipa_hint" = "Виберіть завершене завантаження або імпортуйте IPA із «Файлів».";
 "sign_choose_ipa" = "Вибрати IPA";
 "sign_from_downloads" = "Із завантажень";
 "sign_from_files" = "Із «Файлів»";
@@ -637,7 +538,6 @@
 "sign_version" = "Версія";
 "sign_ipa_size" = "Розмір";
 "sign_remove_provision" = "Видалити вбудований профіль";
-"sign_remove_provision_hint" = "Залишайте вимкненим, якщо застосунку не потрібен профіль підготовки.";
 "sign_remove_provision_warning" = "Вбудований профіль буде видалено; встановлення може завершитися помилкою.";
 "sign_start" = "Почати підписання";
 "sign_running" = "Підписання...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "Строк дії сертифіката минув.";
 "sign_cert_password_missing" = "Пароль сертифіката недоступний; імпортуйте .p12 знову.";
 "sign_profile_expired" = "Строк дії профілю підготовки минув.";
-"sign_team_mismatch" = "Сертифікат і профіль належать до різних Team.";
 "sign_profile_devices" = "Пристрої";
 "sign_profile_enterprise" = "Enterprise";
 "sign_delete" = "Видалити";
-"sign_elapsed" = "Минуло";
 "sign_cancel" = "Скасувати підписання";
 "sign_share" = "Поділитися";
 "sign_install" = "Встановити";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "Пароль сертифіката";
 "sign_p12_display_name" = "Ім’я для відображення (необов’язково)";
 "sign_p12_display_name_placeholder" = "наприклад Development";
-"sign_ipa_empty" = "Завантажених IPA не знайдено.";
 "sign_err_bad_password" = "Неправильний пароль .p12.";
 "sign_err_invalid_cert" = "Сертифікат недійсний або нечитабельний.";
 "sign_err_invalid_profile" = "Профіль підготовки недійсний або нечитабельний.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "Не вдалося упакувати IPA: %@";
 "sign_err_output" = "Підписаний IPA не створено.";
 "sign_err_unknown" = "Невідома помилка підписання.";
-"sign_install_self_warning" = "Підписаний пакет має той самий Bundle ID, що й цей застосунок. Його встановлення перезапише інструмент підписання. Поділіться IPA та встановіть його з відповідним Bundle ID/профілем або на іншому пристрої.";
 "sign_install_self_confirm" = "Цей пакунок має той самий Bundle ID, що й поточний застосунок. Під час встановлення застосунок буде перезаписано і він закриється; після завершення знову відкрийте його з головного екрана. Під час встановлення тримайте екран розблокованим.";
 "sign_install_continue" = "Усе одно встановити";
 "sign_install_self_trollstore" = "Передано TrollStore для встановлення з перезаписом";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "Відбиток SHA-256";
 "sign_cert_detail_entitlements" = "Entitlements профілю підготовки";
 "sign_cert_detail_no_profile" = "Виберіть профіль підготовки, щоб переглянути або вибрати entitlements.";
-"sign_cert_detail_entitlements_hint" = "Виберіть entitlements для збереження. Можна вибрати лише entitlements, наявні в профілі.";
 "sign_entitlements_title" = "Entitlements профілю підготовки";
 "sign_entitlements_count" = "Вибрано %d з %d";
 "sign_entitlements_select_all" = "Вибрати всі";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Файл dylib";
 "sign_injection_framework" = "Папка framework";
 "sign_injection_empty" = "Немає ін’єкцій dylib чи framework";
-"sign_injection_empty_hint" = "Ін’єктовані елементи копіюються до Frameworks і додаються як load commands перед підписанням.";
 "sign_injection_weak" = "Слабка";
-"sign_injection_weak_hint" = "Слабка ін’єкція дозволяє застосунку запуститися навіть без dylib; сильна ін’єкція призводить до збою запуску.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "Виберіть папку .framework.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "Розширень: %d";
 "sign_target_none" = "Немає цілей";
 "sign_identity_empty" = "Немає ідентичності підписання";
-"sign_identity_empty_hint" = "Імпортуйте сертифікат .p12 і профіль .mobileprovision; вони утворять пару автоматично.";
 "sign_select_certificate" = "Змінити сертифікат";
 "sign_select_profile" = "Змінити профіль";
 "sign_delete_cert" = "Видалити сертифікат";
 "sign_delete_profile" = "Видалити профіль";
 "sign_delete_failed" = "Не вдалося видалити";
-"sign_preflight_title" = "Ще не можна підписати";
-"sign_preflight_cert" = "Сертифікат";
-"sign_preflight_password" = "Пароль сертифіката";
-"sign_preflight_profile" = "Профіль підготовки";
-"sign_preflight_ipa" = "IPA вибрано";
-"sign_preflight_bundle" = "Bundle ID і Team збігаються";
-"sign_preflight_import_cert" = "Імпортувати сертифікат";
-"sign_preflight_reimport_cert" = "Імпортувати сертифікат знову";
-"sign_preflight_import_profile" = "Імпортувати профіль";
-"sign_preflight_select_ipa" = "Вибрати IPA";
 "sign_ocsp_check" = "Перевірити відкликання";
 "sign_ocsp_missing" = "Бракує відомостей";
 "sign_ocsp_missing_message" = "Для перевірки стану OCSP потрібні сертифікат, профіль і пароль.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID із підстановним знаком";
-"sign_cert_detail_profile_type_exact" = "Точний App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Без обмеження пристроїв (enterprise)";
 "sign_cert_detail_profile_devices_value" = "Пристроїв: %d";
 "sign_cert_detail_caption_appid" = "Bundle ID, який цей профіль може підписувати. Точний App ID підписує лише цей bundle; розширенням потрібні власні відповідні профілі.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Кожне розширення можна підписувати власним відповідним профілем Bundle ID. Непокриті цілі використовують основний профіль.";
 "sign_target_appgroup_note" = "App Groups авторизуються профілями підготовки. Та сама група має бути в профілі основного застосунку й кожного розширення. Ін’єкція dylib чи framework не додає доступу до App Groups.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "Профіль збігається";
 "sign_target_coverage_wildcard" = "Wildcard-профіль";
 "sign_target_coverage_missing" = "Немає відповідного профілю";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "Головний виконуваний файл цього IPA ще зашифровано (FairPlay). Повторне підписання не змусить його запускатися. Використайте розшифрований IPA.";
 "sign_ipa_encrypted_tag" = "Зашифровано";
 "sign_auto_install" = "Автовстановлення після підписання";
-"sign_auto_install_hint" = "Усталено вимкнено. Коли увімкнено, підписаний пакет з іншим Bundle ID автоматично відкриває потік встановлення; пакети з тим самим ID ніколи не встановлюються автоматично.";
 "sig_ent_cat_core" = "Базове підписання";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "Кожен елемент показує зрозумілу назву, вихідний ключ, опис і поточне значення. Можна вибрати лише entitlements, наявні в цьому профілі.";
 "sign_entitlements_app_group_hint" = "App Groups і групи Keychain — спільні дозволи. Основний застосунок і кожне розширення мають мати одну групу у власному профілі підготовки; ін’єкція dylib не додає цих дозволів.";
 "sign_entitlements_search" = "Пошук entitlements";
-"sign_preflight_card_title" = "Попередня перевірка IPA";
 "sign_preflight_extensions" = "Розширення";
-"sign_preflight_encrypted" = "Шифрування";
-"sign_preflight_yes" = "Зашифровано";
-"sign_preflight_no" = "Розшифровано";
-"sign_preflight_profile_coverage" = "Профіль";
-"sign_preflight_missing" = "Бракує";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "Збігається";
-"sign_preflight_partial" = "Частково";
-"sign_preflight_extensions_missing" = "%d розширень не покрито поточним профілем. Використайте wildcard-профіль або видаліть усі розширення.";
 "sign_install_self_title" = "Перезаписати цей застосунок";
 "sign_self_bundle_warning" = "Підписаний Bundle ID збігається з цим застосунком. Встановлення заблоковано для захисту інструменту підписання; поділіться IPA.";
-"sign_result_title" = "Підписання завершено";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "Цей пакет використовує той самий Bundle ID, що й цей застосунок. Установити його тут не можна; поділіться ним або використайте профіль, що відповідає цільовому застосунку.";
 "sign_err_invalid_ipa" = "Підписаний IPA нечитабельний.";
 "sign_entitlements_source_title" = "Джерело дозволів";
 "sign_entitlements_source_note" = "Сертифікат .p12 несе лише ідентичність підписання. App Groups, контейнери iCloud і push-дозволи не є частиною сертифіката. Усі елементи нижче походять із профілю підготовки; «Лише профіль» означає, що елемент не оголошений цільовим застосунком і не є можливістю сертифіката.";
 "sign_entitlements_app_required" = "Потрібно застосунку";
 "sign_entitlements_profile_only" = "Лише профіль";
 "sign_entitlements_unknown_required" = "Не вдалося прочитати вихідний embedded.mobileprovision цільового застосунку, тому «Потрібно застосунку» та «Лише профіль» розрізнити не можна.";
-"sign_cert_detail_entitlements_source" = "Ці дозволи походять із профілю підготовки, а не з сертифіката .p12. Сертифікат лише підписує.";
 "sign_ent_mode" = "Режим entitlements";
 "sign_ent_mode_profile" = "З профілю (усталено)";
 "sign_ent_mode_app" = "Оголошені застосунком";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "Підписувати лише entitlements, вибрані нижче; кожен елемент можна перемкнути.";
 "sign_ent_mode_custom_note" = "Користувацький режим не ввімкнено. Перемикачі ігноруються, доки не перейдете до користувацького режиму.";
 "sign_ent_isolate_keychain" = "Ізолювати Keychain";
-"sign_ent_isolate_keychain_hint" = "Надайте підписаному застосунку приватну групу Keychain, щоб він не використовував чужі логіни й токени. Профіль має надавати доступ до Keychain.";
 "sign_ent_drop_unsignable" = "Відкинути непідписувані entitlements";
-"sign_ent_drop_unsignable_hint" = "Видаляє entitlements, які звичайний сертифікат не може нести, як-от com.apple.token і beta-reports-active.";
 "sign_ent_app_required_unknown" = "Вихідні entitlements цільового застосунку не вдалося прочитати; режим «Оголошені застосунком» повертається до усталеного профілю.";
 "sign_ent_custom_empty" = "У користувацькому режимі не вибрано жодного entitlement; підписаний застосунок отримає порожній набір entitlements.";
 "sign_ent_no_keychain" = "У цьому профілі немає keychain-access-groups, тому ізоляція Keychain не діє.";
-"sign_audit_title" = "Аудит профілів підготовки";
-"sign_audit_targets" = "Цілей: %d";
-"sign_audit_gaps" = "Пробілів: %d";
-"sign_audit_all_good" = "Усе покрито";
-"sign_audit_unknown" = "Вихідні entitlements невідомі";
-"sign_audit_profile_not_covering" = "App ID профілю не покриває цю ціль";
-"sign_audit_no_gap" = "Пробілів немає";
-"sign_audit_missing_count" = "Бракує: %d";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "Перелічуються лише дозволи, оголошені вихідним застосунком, але не надані поточним профілем; додаткові дозволи профілю не перелічуються.";
-"sign_audit_engine_note" = "Після імпорту відповідного профілю розширення підписується ним незалежно разом зі своїми entitlements; непокриті цілі досі використовують основний профіль, і встановлення може завершитися помилкою.";
-"sign_audit_warning" = "Аудит профілів підготовки виявив %d пробілів; встановлення або робота застосунку можуть порушитися.";
 "sign_history_title" = "Записи підпису";
 "sign_history_empty" = "Підписаних застосунків ще немає";
-"sign_history_empty_hint" = "Підписані IPA автоматично зберігаються тут після успішного підписання.";
-"sign_history_open" = "Відкрити бібліотеку";
-"sign_history_view_all" = "Переглянути всі";
 "sign_history_records" = "Записів: %d";
 "sign_history_size" = "Усього: %d";
 "sign_history_file_missing" = "Файл видалено";
 "sign_history_install_self" = "Цей пакет має той самий Bundle ID, що й цей застосунок, і не може бути встановлений тут. Поділіться ним натомість.";
 "sign_history_delete_failed" = "Не вдалося видалити підписаний пакет.";
-"sign_history_select" = "Вибрати";
 "sign_history_delete_selected" = "Видалити вибраних: %d";
 "sign_history_delete_selected_message" = "Вибрані підписані пакети та збережені вихідні IPA буде видалено. Цю дію неможливо скасувати.";
 "sign_target_watch" = "Застосунок Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Видалити застосунок Watch";
-"sign_remove_watch_hint" = "Видаліть застосунок Watch перед підписанням. Застосунку Watch зазвичай потрібен власний профіль, і його не можна підписати профілем основного застосунку.";
-"sign_audit_team_mismatch" = "Team профілю не збігається";
-"sign_audit_profile_expired" = "Профіль прострочений";
 "sign_device_title" = "UDID пристрою";
 "sign_device_udid" = "UDID пристрою";
 "sign_device_udid_placeholder" = "Вставте UDID пристрою";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "UDID немає в списку пристроїв профілю";
 "sign_device_count" = "Пристроїв: %d";
 "sign_device_unknown" = "Введіть UDID пристрою, щоб перевірити його наявність у профілі.";
-"sign_audit_device_mismatch" = "UDID не зареєстровано";
-"sign_audit_device_unknown" = "UDID пристрою не задано; належність пристроїв не перевірено.";
 "sign_ent_remove_icloud" = "Видалити entitlements iCloud";
-"sign_ent_remove_icloud_hint" = "Відкидає контейнери, служби та ubiquity-entitlements iCloud. Використовуйте, коли профіль не надає iCloud, а застосунок падає під час запуску.";
 "sign_ent_keep_get_task_allow" = "Зберегти get-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "Зберігайте get-task-allow, якщо профіль його надає. Потрібно для налагодження, JIT і робочих потоків резервного копіювання; профілі дистрибуції не можуть його нести.";
 "sign_ent_import" = "Імпорт PLIST/JSON";
 "sign_ent_export" = "Експорт entitlements";
 "sign_ent_import_missing" = "Імпортовані ключі (%d) не надані цим профілем і не можуть бути підписані.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "Не вдалося експортувати";
 "sign_ent_export_empty" = "Не вибрано entitlements для експорту.";
 "sign_use_target_profiles" = "Автоматично підбирати профілі розширень";
-"sign_use_target_profiles_hint" = "Автоматично підбирає профіль Bundle ID для кожного розширення. Ручний вибір у «Сертифікатах і профілях розширень» діє й тоді, коли цю опцію вимкнено. Зараз підібрано цілей: %d.";
-"sign_audit_per_target" = "ЗА ЦІЛЯМИ";
-"sign_audit_using_independent" = "Окремий профіль: %@";
-"sign_audit_using_main" = "Основний профіль: %@";
 "sign_ent_increased_memory" = "Підняти ліміт пам’яті (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "Ін’єктує com.apple.developer.kernel.increased-memory-limit. Якщо профіль його не надає, iOS може проігнорувати його або відхилити встановлення.";
 "sign_ent_increased_memory_unauthorized" = "Цей профіль не надає entitlement increased-memory-limit; ін’єктоване значення може бути проігноровано.";
 "sign_history_refresh" = "Перепідписати вихідним IPA";
 "sign_history_source_ready" = "Вихідний IPA збережено";
 "sign_history_refresh_source_missing" = "Вихідний IPA для цього запису не збережено, тому автоматично перепідписати не можна. Імпортуйте IPA знову.";
 "sign_history_refresh_identity_missing" = "Сертифікат або профіль підготовки, використані для цього запису, більше недоступні.";
-"sign_install_phase_title" = "Встановлення";
-"sign_install_step_prepare" = "Підготовка";
-"sign_install_step_connect" = "З’єднання";
-"sign_install_step_transfer" = "Передача";
-"sign_install_step_install" = "Встановлення";
-"sign_install_step_deliver" = "Доставлено";
-"sign_install_msg_preparing" = "Підготовка підписаного пакета…";
-"sign_install_msg_connecting" = "Запуск локальної служби встановлення…";
-"sign_install_msg_transferring" = "Надсилання IPA в iOS… %d%%";
-"sign_install_msg_awaiting" = "Очікування встановлення в iOS. Прийміть системний запит, якщо він з’явиться.";
-"sign_install_msg_delivered" = "IPA доставлено в iOS. Система завершить встановлення.";
-"sign_ipa_source_decrypted" = "Розшифровано: %d";
-"sign_ipa_source_downloads" = "Завантаження: %d";
 "sign_ipa_decrypted_empty" = "Немає розшифрованих IPA";
 "sign_ipa_decrypted_hint" = "Спочатку розшифруйте застосунок або перемкніться на «Завантаження» / імпортуйте з «Файлів».";
 "sign_ipa_partial" = "ЧАСТКОВИЙ";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "Не вдалося автентифікувати";
 "sign_history_auth_failed_hint" = "Не вдалося розблокувати сховище.";
 "sign_history_hidden_auth_reason" = "Розблокувати сховані записи підписань";
-"dl_transfer_left" = "Залишилося %@";
 "sign_profile_fallback_warning" = "Профіль авторизує лише App ID %@. Підписання початковим Bundle ID робить application-identifier несумісним із застосунком, тому iOS відхилить інсталяцію. Підписати все ще можна, але рекомендується перейти на цей App ID або імпортувати профіль із підстановним знаком (*).";
-"sign_use_profile_id" = "Використати App ID профілю: %@ (замінює будь-який застосунок із таким самим ID на цьому пристрої та вилучає розширення без відповідного профілю)";
 "sign_team_mismatch_warning" = "Сертифікат і профіль належать до різних Team. Підписання буде виконано, але встановлення, найімовірніше, завершиться помилкою; виберіть сертифікат і профіль одного Team.";
 "sign_import_wrong_type" = "Виберіть файл .ipa або .zip.";
 "sign_target_control_center" = "Пункт керування";
 "sign_remove_uncovered_extensions" = "Видалити непокриті розширення";
-"sign_remove_uncovered_extensions_hint" = "Розширення без профілю, що їх охоплює, видаляються. Залиште опцію вимкненою, щоб зберегти їх; якщо інсталяція не вдається, перевірте профілі розширень.";
 "sign_self_injection_warning" = "Ви підписуєте сам цей інструмент підписання. Вбудований 内购破解.dylib не буде ін’єктовано; його ін’єкція може зламати вибір файлів та інші системні інтеграції.";
 
 "download_processing" = "Обробка…";
 "tab_decrypt" = "Розшифрувати";
 "decrypt_import" = "Імпорт IPA";
 "decrypt_import_hint" = "Виберіть файл IPA. Розшифрування почнеться автоматично, а після завершення результат можна надіслати.";
-"decrypt_import_failed" = "Помилка імпорту";
 "decrypt_empty" = "IPA ще не імпортовано";
 "decrypt_err_not_ipa" = "Це не файл IPA (немає Payload/*.app/Info.plist)";
 "decrypt_state_ready" = "Готово";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "Скасувати";
 "decrypt_action_retry" = "Повторити";
 "decrypt_action_share" = "Поділитися";
-"decrypt_busy" = "Інше завдання вже розшифровується, зачекайте";
 "decrypt_state_importing" = "Імпорт";
 "decrypt_importing" = "Імпорт…";
 "decrypt_empty_hint" = "Виберіть один або кілька IPA — вони стануть у чергу й розшифруються автоматично.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "Ця версія вже імпортована, пропущено";
 "decrypt_import_result" = "Результат імпорту";
 "sound_effects" = "Звукові ефекти";
-"cp_download_title" = "Завантаження %@";
-"cp_decrypt_title" = "Розшифрування %@";
-"cp_sign_title" = "Підписування %@";
-"sign_import_wrong_cert" = "Виберіть файл сертифіката .p12";
-"sign_import_wrong_profile" = "Виберіть профіль .mobileprovision";
 "check_updates" = "Перевірити оновлення";
 "update_latest" = "Оновлено";
-"update_failed" = "Перевірка не вдалася, торкніться для повтору";
-
 "update_rate_limited" = "Доступ до GitHub API обмежено (HTTP %d). Спробуйте пізніше.";
 "update_title" = "Доступне оновлення";
 "update_current_version" = "Поточна версія %@";
 "update_changelog" = "Нове";
 "update_no_notes" = "Для цієї версії немає приміток до релізу";
 "update_download" = "Завантажити оновлення";
-"update_downloading" = "Завантаження %d%%";
 "update_cancel" = "Скасувати завантаження";
 "update_share" = "Поділитися пакунком";
 "update_view_github" = "Переглянути всі версії на GitHub";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "Ця структура пакунка не підтримує інкрементне пакування";
 "inc_err_pack_empty" = "Пакунок порожній";
 "inc_err_pack_io" = "Не вдалося записати пакунок";
-"dc_reason_eperm" = "Ця збірка не має дозволу на розшифрування: підпишіть застосунок заново сертифікатом розробника з dynamic-codesigning";
 "dc_reason_pages" = "Ядро відхилило кожну сторінку (mremap повернув 0, але всі сторінки не вдалися) — зазвичай це та сама проблема з дозволом на підпис";
 "dc_reason_unchanged" = "Вміст не змінився після розшифрування: цей двійковий файл уже розшифровано або пошкоджено";
 "dc_reason_parse" = "Не вдається розібрати структуру Mach-O — упакований або нестандартний двійковий файл";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "Назва не може бути порожньою";
 "dc_rename_exists" = "Файл із такою назвою вже існує";
 "dc_go_decrypt" = "Відкрити інструмент розшифрування";
-"dc_remind_install" = "Нагадати про встановлення";
-"dc_remind_set" = "Створити нагадування";
-"dc_remind_permission" = "Сповіщення вимкнено. Дозвольте їх у Налаштуваннях";
-"dc_remind_body" = "Час установити %@";
-"dc_remind_set_done" = "Нагадування про встановлення створено";
 "sign_extension_ids" = "Bundle ID розширень";
 "sign_extension_credentials" = "Сертифікати й профілі розширень";
 "sign_extension_credentials_hint" = "Виберіть окремий сертифікат і профіль для NE/WE та інших розширень. Налаштоване розширення підписується цим сертифікатом і не змінюється основним підписом.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "Для цього сертифіката не збережено пароль.";
 "sign_extension_reset" = "Скинути";
 "sign_extension_cert_mismatch" = "Цей профіль не відповідає вибраному сертифікату.";
-"sign_extension_follow_hint" = "ID розширень відповідають основному Bundle ID. Розширення з власним App ID або профілем налаштовуються в розділі «Сертифікати й профілі розширень».";
-"sign_certificate_id" = "ID сертифіката";
-"sign_certificate_id_hint" = "Введіть App ID із сертифіката/профілю або заповніть його з вибраного профілю.";
 "sign_fill_from_profile" = "Заповнити з профілю";
 "sign_certificate_id_wildcard" = "Цей профіль є шаблоном (wildcard). Введіть конкретний App ID вручну.";
-"testflight_title" = "Завантаження TestFlight";
-"testflight_warning_title" = "Приватний протокол TestFlight";
-"testflight_warning" = "Використовується непублічний клієнтський протокол TestFlight. Завантажуйте лише ті бета-версії, на тестування яких ви вже маєте право. IPA залишається зашифрованим FairPlay.";
-"testflight_session_title" = "Сеанс TestFlight";
 "testflight_session_imported" = "Сеанс імпортовано";
-"testflight_session_missing" = "Сеанс не імпортовано";
-"testflight_import" = "Імпортувати сеанс";
-"testflight_clear" = "Очистити";
-"testflight_loading" = "Завантаження каталогу...";
-"testflight_catalog" = "Бета-застосунки";
 "testflight_catalog_count" = "Застосунків: %d";
 "testflight_no_apps" = "У цьому каталозі немає застосунків для завантаження.";
-"testflight_manual" = "Bundle ID вручну";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "Завантажити";
-"testflight_downloaded" = "Завантажено";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "Як отримати сеанс";
-"testflight_instructions" = "Увійдіть зі своїм Apple ID нижче або імпортуйте JSON сеансу, створений на Mac за допомогою apple-auth / IPA-Decrypt. Пароль використовується лише для цього входу й ніколи не зберігається.";
-"testflight_step_1" = "Увійдіть зі своїм Apple ID і завершіть двофакторну автентифікацію.";
-"testflight_step_2" = "Якщо Apple відхилить вхід, імпортуйте створений на Mac tf-session.json як запасний варіант.";
-"testflight_step_3" = "Оновіть каталог, виберіть бета-застосунок і завантажте його.";
-"testflight_encrypted" = "Завантажений IPA зашифровано FairPlay. Для розшифрування потрібні відповідні дані FairPlay.";
 "testflight_error" = "Помилка TestFlight";
 "testflight_login" = "Увійти";
 "testflight_email" = "Apple ID";
 "testflight_password" = "Пароль";
-"testflight_login_hint" = "Пароль використовується лише для цього входу й ніколи не зберігається. 2FA запитує Apple.";
 "testflight_logging_in" = "Вхід...";
-"testflight_2fa_title" = "Двофакторна автентифікація";
-"testflight_2fa_message" = "Введіть код підтвердження, надісланий Apple.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Введіть Apple ID і пароль.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID: вхід виконано";
-"testflight_testflight_pending" = "Apple ID авторизовано, але сеанс TestFlight не створено. Торкніться «Повторити»; якщо не допоможе, поділіться діагностикою.";
-"testflight_retry_session" = "Повторити TestFlight";
-"testflight_error_appleid" = "Помилка входу в Apple ID: %@";
-"testflight_error_store" = "Помилка сеансу магазину: %@";
 "testflight_error_session" = "Помилка сеансу TestFlight: %@";
-"testflight_store_missing" = "Сеанс магазину відсутній";
-"testflight_diagnostics_title" = "Діагностика";
-"testflight_diagnostics" = "Поділитися діагностикою";
-"testflight_diagnostics_hint" = "Містить URL запитів, коди стану HTTP і приховані заголовки. Не публікуйте без перевірки.";
 "testflight_error_settings" = "Сеанс Apple ID з «Налаштувань» не зміг створити сеанс TestFlight: %@";
-"testflight_use_settings" = "Використати Apple ID з «Налаштувань»";
 "testflight_local_catalog_loaded" = "Завантажено %d застосунків TestFlight з локального каталогу.";
 "testflight_download_unavailable" = "Завантаження через TestFlight поки недоступне.";
 "testflight_no_build" = "У %@ зараз немає збірки для завантаження. Можливо, термін дії минув або вона недоступна для цього Apple ID.";
 "testflight_login_required" = "Спочатку увійдіть у TestFlight.";
-"testflight_downloading" = "Завантаження";
 "testflight_history_builds" = "Попередні збірки";
 "testflight_history_loading" = "Завантаження збірок…";
 "testflight_no_builds" = "Попередніх збірок немає.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "Підпис завершено, але встановлення не завершилося. Перевірте сертифікат і профіль підготовки та повторіть спробу.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "IPA з TestFlight не можна встановити напряму через OTA. Спершу поділіться й підпишіть його або встановіть із TestFlight.";
 "testflight_login_failed" = "Не вдалося увійти в TestFlight. Спробуйте ще раз.";
-"testflight_sign_to_install" = "IPA з TestFlight потрібно підписати перед встановленням. Виберіть сертифікат і профіль.";
-"testflight_sign_required_title" = "Потрібен підпис";
 "sign_now" = "Перейти до підпису";
 
 "tf_err_http_rejected" = "Сеанс відхилено (заголовок підпису або ідентифікатор сеансу не збігається з очікуваним Apple)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "Працює у фоновому режимі";
 "island_app_tap_to_open" = "Торкніться Dynamic Island, щоб повернутися";
 
-"island_status_downloading" = "Завантажується";
-"island_status_paused" = "Призупинено";
-"island_status_waiting" = "Очікування";
-
-"widget_quick_launch_name" = "Швидкий запуск";
-"widget_quick_launch_desc" = "Одразу переходьте до завантажень, підписання, розшифрування та пошуку";
-"widget_storage_desc" = "Вільне місце й використання на цьому пристрої";
-"widget_storage_available" = "Вільно";
-"widget_storage_used" = "Використано %d%%";
 "widget_entries_unit" = "елементів";
 
 "source_browser" = "Вихідний код";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "Досягнуто ліміт GitHub API — спробуйте пізніше";
 "source_browser_not_found" = "Шлях не знайдено (можливо, видалено)";
 
-"zip_err_zip32_overflow" = "IPA перевищує ліміт ZIP32 у 4 ГБ";
-
-"sign_pane_unsigned" = "Очікує";
 "sign_pane_plugins" = "Плагіни";
-"sign_pane_actions" = "Підписати";
-"sign_pane_history" = "Історія";
-
 "sign_customize_section" = "Налаштування програми";
 "sign_customize_icon" = "Власна іконка";
-"sign_customize_icon_hint" = "Замінює іконку на головному екрані. PNG/JPG, усі розміри створюються автоматично.";
 "sign_customize_icon_photos" = "Фото";
 "sign_customize_icon_files" = "Файли";
 "sign_customize_icon_clear" = "Видалити";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "Невірний формат UDID. Потрібно 8 + 16 шістнадцяткових символів, напр. 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "Налаштування";
-"sign_step_history" = "Історія";
-"sign_step_prepare" = "Підготовка";
 "sign_step_sign" = "Підписати";
-
-"sign_preset_applied" = "Пресет застосовано: %@";
-"sign_preset_button" = "Пресети";
-"sign_preset_current" = "Поточна конфігурація";
-"sign_preset_empty" = "Пресетів ще немає";
-"sign_preset_name" = "Назва пресета";
-"sign_preset_save" = "Зберегти як пресет";
-"sign_preset_saved" = "Збережені пресети";
-"sign_preset_saved_toast" = "Пресет збережено";
-"sign_preset_title" = "Пресети підпису";
 
 "sign_cert_detail_cert_match" = "Збіг сертифіката";
 "sign_cert_detail_country" = "Країна або регіон";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "Не вдалося отримати адресу завантаження. Перевірте мережу або VPN і повторіть спробу.";
 
 "theme_glass_frosted" = "Матове скло";
-"theme_glass_classic" = "Класичне скло";
-"theme_glass_glossy" = "Глянцеве скло";
-"theme_glass_water" = "Водяне скло";
-"theme_glass_clear" = "Прозоре скло";
-"theme_glass_none" = "Без скла";
-"theme_glass_shiny" = "Блискучий";
-
 "theme_preset_macchiato" = "Макіато";
 "theme_preset_mocha" = "Мока";
 "theme_preset_nord" = "Nord";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "Злиття кольорів";
 "theme_preset_forest_environment" = "Лісове середовище";
 "theme_preset_lavender_blossom" = "Цвіт лаванди";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "Скляні поверхні";
-"theme_preset" = "Теми";
-"theme_group_classic" = "Класичні палітри";
-"theme_group_colorful" = "Кольорові теми";
-"theme_expand_more" = "Показати ще %d";
-"theme_collapse_all" = "Згорнути";
-"theme_preset_glass_frosted_sub" = "Матовий шліфований · м’який";
-"theme_preset_glass_glossy_sub" = "Дзеркальний блиск · світлий край";
-"theme_preset_glass_water_sub" = "Прозоре водно-блакитне скло · м’який край";
-"theme_preset_glass_clear_sub" = "Чиста прозорість · без відтінку";
-"theme_preset_glass_none_sub" = "Однотонні поверхні · без скла";
-"theme_preset_glass_shiny_sub" = "Найяскравіші відблиски · дзеркальний блиск";
 "theme_preset_catppuccin_macchiato_sub" = "М’яке тепло · низький контраст";
 "theme_preset_catppuccin_mocha_sub" = "Насичена кава · спокійний";
 "theme_preset_nord_sub" = "Холодний синьо-сірий · північний";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "М'який градієнт · спокій";
 "theme_preset_forest_environment_sub" = "Лісові сутінки · умиротворення";
 "theme_preset_lavender_blossom_sub" = "Лавандове поле · ніжність";
-"theme_preset_onemonokai_80s_sub" = "Ретро-темрява · зосередженість";
-
-"sound_settings" = "Параметри звуку";
-
-"sound_tab_switch" = "Звук перемикання вкладок";
-
 "font" = "Шрифт";
-"font_settings" = "Шрифти";
-"font_global_title" = "Глобальний шрифт";
-"font_sample_short" = "Аа Бб Вв 0123";
-"font_sample_long" = "Типографіка, ритм і ясність.";
-"font_sample_secondary" = "Тиха вода на ґанку, аж за селом журавлі полетіли. 0123";
-"font_hint" = "Глобальний шрифт застосовується до тексту в усьому застосунку. Піктограми й код лишаються без змін. Деякі шрифти вбудовані; відсутні системні шрифти замінюються вбудованим аналогом.";
 "font_system" = "Типова системна";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Заміна";
-
-"settings_tagline" = "Персоналізуйте свій застосунок";
 "section_tabbar" = "Панель вкладок";
 "section_sound" = "Звук";
 "about" = "Про програму";
-"sound_preview" = "Прослухати";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "Палітра";
-
 "sound_mode" = "Режим звуку";
 
 "sound_mode_crisp" = "Чіткий";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "Яскравіший і чіткіший відгук";
 "sound_mode_soft_sub" = "М'якіший натиск, довше звучання";
 "sound_mode_mechanical_sub" = "Тверді механічні клацання";
-"sound_preview_title" = "Прослуховування звуків";
-"sound_preview_hint" = "Торкніться, щоб прослухати кожен звук із поточним режимом і гучністю";
 "sound_sample_tap" = "Дотик";
 "sound_sample_tick" = "Тік";
 "sound_sample_pop" = "Поп";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "Колір HDR";
 "glass_mode" = "Ефект скла";
-"glass_mode_off" = "Без скла 120 Гц";
-"glass_mode_full" = "Насичене скло";
 "glass_appearance_glossy" = "Глянцевий";
 "glass_appearance_shiny" = "Блискучий";
 "glass_appearance_clear" = "Прозоре скло";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "Системні шрифти";
 
-"perf_diagnostics_title" = "Діагностика продуктивності";
-"perf_diagnostics_hint" = "Зависання, винятки ЦП і винятки запису на диск, про які MetricKit повідомив на цьому пристрої, разом зі стеками викликів, записаними на той момент";
-"perf_diagnostics_empty" = "Записів діагностики ще немає";
-"perf_diagnostics_export" = "Експортувати";
-"perf_diagnostics_clear" = "Очистити";
-"perf_diagnostics_duration" = "Тривалість";
-"perf_diagnostics_cpu" = "Час ЦП";
-"perf_diagnostics_sampled" = "Час вибірки";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "Залишилося днів: %lld";
 "tf_expires_today" = "Минає сьогодні";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "Завантажено";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "Помилка мережі: сервер повернув HTTP %ld. Якщо це триває, вийдіть з Apple ID та увійдіть знову.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Очікування оновлення";
 "widget_open" = "Відкрити";
 "widget_cancel" = "Скасувати";
 
-"widget_pause" = "Пауза";
-"widget_resume" = "Продовжити";
-"widget_retry" = "Повторити";
-"sign_wizard_certificate" = "Змінити сертифікат";
 "sign_cert_in_advanced" = "Виберіть сертифікат у додаткових налаштуваннях";
-"color_preset" = "Кольорові пресети";
-"theme_preset_browse" = "Показати всі";
-"theme_preset_hint" = "Фон · картки · рамки · прозорість";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

@@ -3,43 +3,32 @@
 "tab_search" = "بحث";
 
 "cancel" = "إلغاء";
-"confirm" = "تأكيد";
 "ok" = "موافق";
 "done" = "تم";
 "back" = "رجوع";
 "save" = "حفظ";
 "delete" = "حذف";
-"edit" = "تعديل";
 "add" = "إضافة";
 "close" = "إغلاق";
-"refresh" = "تحديث";
 "retry" = "إعادة المحاولة";
 "loading" = "جارٍ التحميل...";
-"success" = "نجاح";
 "failed" = "فشل";
 "error" = "خطأ";
-"warning" = "تحذير";
 "info" = "معلومات";
 "search" = "بحث";
 "download" = "تنزيل";
 "install" = "تثبيت";
-"update" = "تحديث";
-"all" = "الكل";
 "none" = "لا شيء";
 "default" = "افتراضي";
-"copy" = "نسخ";
 "share" = "مشاركة";
-"export" = "تصدير";
 "import" = "استيراد";
 "clear" = "مسح";
 "reset" = "إعادة تعيين";
 "continue" = "متابعة";
 "confirm_delete" = "تأكيد الحذف";
-"copied" = "تم النسخ";
 "no_result" = "لا توجد نتائج";
 "got_it" = "فهمت";
 
-"settings" = "الإعدادات";
 "appearance" = "المظهر";
 "theme" = "السمة";
 "color" = "اللون";
@@ -50,16 +39,11 @@
 "color_text" = "لون النص";
 "color_fill" = "لون التعبئة";
 "color_customize_hint" = "اضغط على عينة لفتح منتقي الألوان في النظام. استخدم القطارة لالتقاط أي لون من الشاشة.";
-"graphics" = "الرسومات";
 "corner_style" = "نصف قطر الزوايا";
-"shape" = "الشكل";
-"apple_color_picker" = "منتق الألوان من Apple";
-"settings_color_picker_hint" = "اضغط لفتح %@";
 "icon" = "الأيقونة";
 "language" = "اللغة";
 "general" = "عام";
 "version" = "الإصدار";
-"follow_system" = "افتراضي النظام";
 "light_mode" = "فاتح";
 "dark_mode" = "داكن";
 "app_icon" = "أيقونة التطبيق";
@@ -106,7 +90,6 @@
 "lang_croatian" = "الكرواتية";
 "lang_catalan" = "الكتالانية";
 
-"download_title" = "التنزيلات";
 "downloading" = "جارٍ التنزيل";
 "download_paused" = "متوقف مؤقتًا";
 "download_pause" = "إيقاف مؤقت";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "جمع عينات السرعة";
 "chart_hud_detail" = "المتبقي %@ · المنقضي %@";
 "quote_avg_tag" = "المتوسط %@";
-"quote_eta" = "المتبقي %@";
-
 "kline_hud_title" = "مت %1$@  ذروة %2$@";
 "download_connections" = "أقصى اتصالات لكل مهمة";
 "download_connections_hint" = "قابل للضبط من 8 إلى 32 (الافتراضي 16). تنزيل متعدد الاتصالات بتقسيم ديناميكي وتوازن تلقائي للسرعة؛ 2 MB كحد أدنى لكل جزء.";
 "download_connections_effective" = "%@ · حوالي %d اتصالات قيد الاستخدام (حد أدنى 2 MB لكل جزء)";
-"all_start" = "بدء الكل";
 "no_downloads" = "لا توجد تنزيلات";
 
 "account" = "الحساب";
@@ -137,10 +117,8 @@
 "region" = "المنطقة";
 "delete_account" = "حذف الحساب";
 "logout" = "تسجيل الخروج";
-"delete_account_confirm" = "تأكيد حذف الحساب";
 "delete_account_message" = "هل أنت متأكد من أنك تريد حذف الحساب %@؟ لا يمكن التراجع عن هذا وستحتاج إلى إضافته مرة أخرى.";
 "account_detail" = "تفاصيل الحساب";
-"no_account" = "لم تسجل الدخول";
 "name" = "الاسم";
 "email" = "البريد الإلكتروني";
 "country" = "البلد/المنطقة";
@@ -155,12 +133,8 @@
 "size" = "الحجم";
 
 "get" = "الحصول";
-"screenshots" = "لقطات الشاشة";
 "description" = "الوصف";
 "developer" = "المطور";
-"category" = "الفئة";
-"compatibility" = "التوافق";
-"privacy" = "الخصوصية";
 "rating" = "التقييم";
 
 "expired" = "منتهي الصلاحية";
@@ -168,10 +142,6 @@
 
 "filter" = "تصفية";
 "sort" = "ترتيب";
-
-"notifications" = "الإشعارات";
-
-"storage" = "التخزين";
 
 "select_all" = "تحديد الكل";
 "selected_count" = "%@ محددة";
@@ -181,31 +151,21 @@
 "cellular" = "البيانات الخلوية";
 "network_error" = "خطأ في الشبكة";
 
-"installation" = "التثبيت";
 "installing" = "جارٍ التثبيت...";
-"install_success" = "تم التثبيت بنجاح";
-"install_failed" = "فشل التثبيت";
-"ipa_file" = "ملف IPA";
 "signed" = "موقّع";
 
 "status" = "الحالة";
-"status_completed" = "مكتمل";
-"status_failed" = "فشل";
 "status_cancelled" = "تم الإلغاء";
 
 "tips" = "نصائح";
 
 "free" = "الحصول";
-"view" = "عرض";
-
-"login" = "تسجيل الدخول";
 "clear_all" = "مسح الكل";
 "x_results_found" = "تم العثور على %@ نتيجة";
 "finding_best_results" = "البحث عن أفضل النتائج لك";
 "app_downgrade" = "خفض إصدار التطبيق";
 "search_error" = "خطأ في البحث";
 "purchasing" = "جارٍ الشراء";
-"purchase" = "شراء";
 "please_login_first" = "يرجى تسجيل الدخول أولاً لتنزيل التطبيقات";
 "loading_versions" = "جارٍ تحميل سجل الإصدارات...";
 "load_failed" = "فشل التحميل";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "تعذر الاتصال بالخادم: %@";
 "x_versions" = "%@ إصدارات";
 
-"current" = "الحالي";
 "switch" = "تبديل";
 "use_account" = "استخدام الحساب";
-"reconnecting" = "جارٍ إعادة الاتصال";
-"connected" = "متصل";
 "login_apple_id" = "تسجيل الدخول باستخدام Apple ID";
 "login_apple_id_desc" = "قم بتنزيل وإدارة التطبيقات باستخدام Apple ID الخاص بك";
 "login_apple_id_btn" = "تسجيل الدخول باستخدام Apple ID";
 "sign_in_apple_id" = "تسجيل الدخول على جهاز iPhone الخاص بك";
 "sign_in_apple_id_desc" = "استخدم Apple ID الخاص بك على هذا iPhone";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "الاسم، البريد الإلكتروني";
-"account_identifier_header" = "معرف الحساب";
 "country_region" = "البلد/المنطقة";
-"region_header" = "المنطقة";
 "sign_out" = "تسجيل الخروج";
 "login_your_account" = "تسجيل الدخول إلى حسابك";
 "enter_apple_id" = "أدخل Apple ID الخاص بك";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "ملف IPA غير صالح";
 "install_failed_with_reason" = "فشل التثبيت: %@";
 "install_timeout" = "انتهت مهلة التثبيت";
-"installing_app" = "جارٍ تثبيت %@";
 "version_x" = "الإصدار %@";
-"install_starting" = "جارٍ بدء التثبيت...";
-"install_manual_hint" = "إذا فشل التثبيت التلقائي، انقر على الزر أدناه للتثبيت يدويًا:";
-"manual_install" = "تثبيت يدوي";
-"install_success_desc" = "تحقق من الشاشة الرئيسية، التطبيق قيد التثبيت...";
-"install_contact_author" = "اتصل بالمطور pxx917144686 إذا واجهت مشكلات";
 "install_start_failed" = "فشل بدء التثبيت";
-"install_auto_started" = "✅ تم تشغيل المثبّت...";
-"install_manual_triggering" = "جارٍ تفعيل التثبيت اليدوي...";
-"install_manual_started" = "✅ تم بدء التثبيت اليدوي";
-"install_manual_failed" = "❌ فشل التثبيت اليدوي: ";
-"retry_install" = "إعادة محاولة التثبيت";
 "view_source_code" = "👉 عرض الكود المصدري";
 "file_size_x" = "حجم الملف: %@";
-"file_saved_to" = "تم حفظ الملف في:";
 "preparing" = "جارٍ التحضير...";
-"waiting" = "انتظار...";
-"unknown_path" = "مسار غير معروف";
 "share_ipa" = "مشاركة IPA";
 "ipa_not_found" = "ملف IPA غير موجود، يرجى التنزيل مرة أخرى";
 "preparing_install" = "جارٍ التحضير للتثبيت...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "إزاحة سفلية";
 "floating_tabbar_height" = "الارتفاع";
 "floating_tabbar_corner_radius" = "نصف قطر الزوايا";
-"expand" = "توسيع";
-"collapse" = "طي";
-
 "hide_password" = "إخفاء كلمة المرور";
 "show_password" = "إظهار كلمة المرور";
 "two_factor_code_intro" = "تحقق من جهاز Apple الموثوق أو الرسائل النصية، ثم أدخل رمز التحقق المكون من 6 أرقام أدناه.";
 "tab_purchased" = "سجل المشتريات";
+"purchased_title" = "تم الشراء";
 "purchased_search_placeholder" = "البحث في التطبيقات المشتراة";
 "purchased_syncing" = "جارٍ مزامنة المشتريات…";
 "purchased_empty" = "لا توجد مشتريات بعد";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "تعذّر تغيير رمز التطبيق. يُرجى المحاولة لاحقًا.";
 "status_owned" = "مملوك";
 "status_not_owned" = "غير مملوك";
-"rating_count_format" = "%@ تقييم";
 "versions_unavailable" = "تعذّر تحميل الإصدارات. تحقّق من اتصالك.";
 "versions_unavailable_retry" = "تعذّر تحميل سجل الإصدارات. يُرجى المحاولة مجددًا.";
 "preparing_install_link" = "جارٍ تحضير رابط التثبيت…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "خطأ غير معروف";
 "dl_err_offline" = "الجهاز غير متصل بالإنترنت. تحقق من الاتصال وحاول مرة أخرى.";
 "dl_err_timeout" = "انتهت مهلة التنزيل. تحقق من الاتصال وحاول مرة أخرى.";
-"dl_err_failed_retry" = "فشل التنزيل. يرجى المحاولة مرة أخرى لاحقًا.";
 "dl_err_failed_detail" = "فشل التنزيل: %@";
 "dl_err_app_not_found" = "التطبيق غير موجود: %@";
 "dl_err_license_check" = "فشل التحقق من الترخيص: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "خطأ في نظام الملفات: %@";
 "dl_err_integrity_check" = "فشل التحقق من السلامة: %@";
 "dl_err_metadata_plist" = "فشل FastZipArchive في إضافة iTunesMetadata.plist.";
-"zip_err_local_header_oob" = "ترويسة الملف المحلي خارج الحدود";
-"zip_err_data_oob" = "بيانات مضغوطة خارج الحدود";
-"zip_err_inflate_failed" = "فشل فك الضغط";
-"zip_err_unsupported_method" = "طريقة ضغط غير مدعومة";
-"zip_err_path_traversal" = "تم رفض تجاوز المسار: %@";
-"zip_err_inflate_failed_detail" = "فشل فك الضغط: %@";
-"zip_err_unsupported_method_detail" = "طريقة ضغط غير مدعومة: %@";
-"zip_err_filename_encoding" = "فشل ترميز اسم الملف";
 "session_err_expired" = "انتهت صلاحية جلسة Apple ID الخاصة بك. يرجى تسجيل الدخول مرة أخرى.";
 "dl_err_local_file_missing" = "الملف المحلي مفقود. يرجى التنزيل مرة أخرى.";
 "session_err_no_account" = "يرجى إضافة Apple ID أولاً.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "جارٍ تحليل الملفات الثنائية %d/%d";
 "dc_err_cancelled" = "تم إلغاء فك التشفير";
 "dc_err_crash_guard" = "تم إيقاف العملية: تم التقاط إشارة فادحة %@ في استدعاء أصلي محمي";
-"section_diagnostics" = "التشخيصات";
-"diagnostics_crash_log" = "سجل الأعطال";
-"diagnostics_no_crash" = "لا توجد سجلات أعطال";
-"diagnostics_clear" = "مسح";
-"diagnostics_clear_confirm" = "هل تريد مسح سجل الأعطال؟";
-"diagnostics_cleared" = "تم مسح سجل الأعطال";
-"diagnostics_selftest" = "اختبار ذاتي للحماية من الأعطال";
-"diagnostics_test_guarded_segv" = "الوصول المحمي إلى مؤشر فارغ (يبقى التطبيق يعمل)";
-"diagnostics_test_guarded_abort" = "استدعاء abort محمي (يبقى التطبيق يعمل)";
-"diagnostics_test_unguarded" = "الوصول غير المحمي إلى مؤشر فارغ (يُغلق التطبيق)";
-"diagnostics_test_unguarded_confirm" = "سيتم إنهاء التطبيق فورًا للتحقق من سجل الإشارة الفادحة. أعد تشغيل التطبيق ثم عُد إلى هنا.";
 "dc_cancel" = "إلغاء";
 "dc_share_decrypted" = "مشاركة الحزمة بعد فك التشفير";
 "purchased" = "تم الشراء";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "يزيل ملف IPA الأصلي والملف بعد فك التشفير معًا.";
 "decrypted_files_title" = "تم فك التشفير";
 "decrypted_files_empty" = "لم يُفك تشفير أي شيء بعد";
-"decrypted_files_total" = "%d من الملفات · %@";
 "decrypted_files_partial" = "جزئي";
 "tab_order_title" = "ترتيب شريط التبويبات";
-"tab_order_hint" = "اسحب المقابض لإعادة الترتيب.";
 "tab_order_hint_buttons" = "استخدم الأسهم لإعادة الترتيب.";
 "tab_order_reset" = "إعادة التعيين إلى الافتراضي";
 "tab_order_search_hint" = "ثابت على اليمين في النمط العائم";
 "delisted_apps_short" = "أُزيلت";
 "legacy_apps_delisted" = "تطبيقات مُزالة";
 "install_failed_title" = "فشل التثبيت";
-"install_dns_failed_title" = "تم اكتشاف اعتراض DNS";
-"install_dns_failed" = "لا يتم حل localhost.flarestore.vip إلى 127.0.0.1 (حاليًا %@). أوقف VPN أو الوكيل أو تصفية DNS وحاول مرة أخرى.";
 "install_bg_expired" = "تمت مقاطعة التثبيت لأن التطبيق بقي في الخلفية لفترة طويلة جدًا.";
-"install_tls_failed_title" = "خدمة التثبيت غير متوفرة";
-"install_tls_failed" = "تعذر الاتصال بخدمة HTTPS المحلية: %@. تحقق من وقت النظام والوكيل الشبكي، ثم أعد المحاولة.";
-"install_manifest_failed" = "خدمة التثبيت غير متوفرة";
-"install_manifest_failed_detail" = "تعذر تحميل بيان التثبيت: %@";
 "install_handed_off" = "تم التسليم إلى iOS. تحقق من الشاشة الرئيسية.";
 "install_open_rejected" = "رفض iOS فتح رابط التثبيت.";
 "install_open_failed" = "تعذر على iOS فتح رابط التثبيت.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "تم فك التشفير";
 "dc_stat_plain" = "غير مشفر";
 "dc_stat_total" = "الإجمالي";
-"dc_stat_elapsed" = "الوقت المنقضي";
 "dc_console_log" = "السجل المباشر";
 "dc_console_waiting" = "في انتظار مخرجات المحرك…";
 "dc_expand_log" = "توسيع السجل";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "تم";
 "dc_scanning" = "جارٍ الفحص";
 "tab_sign" = "توقيع";
-"sign_title" = "استوديو التوقيع";
-"sign_subtitle" = "استورد شهادة وملفًا، اختر IPA، وقّع وثبّت.";
 "sign_cert_section" = "الشهادة";
 "sign_profile_section" = "الملف";
 "sign_ipa_section" = "IPA للتوقيع";
-"sign_options_section" = "خيارات التوقيع";
-
 "sign_config_section" = "إعدادات التوقيع";
 "sign_config_group_signing" = "التوقيع";
 "sign_config_group_entitlements" = "الاستحقاقات";
 "sign_config_group_advanced" = "خيارات متقدمة";
-"sign_ent_tuning" = "ضبط الاستحقاقات";
-"sign_config_advanced_hint" = "تحذف هذه الإجراءات ملفات من الحزمة. اتركها معطلة إلا عند الحاجة.";
 "sign_select" = "اختيار";
 "sign_import_cert" = "استيراد .p12";
 "sign_import_profile" = "استيراد ملف";
 "sign_no_ipa" = "لم يتم اختيار IPA";
-"sign_no_ipa_hint" = "اختر تنزيلًا مكتملًا أو استورد IPA من الملفات.";
 "sign_choose_ipa" = "اختيار IPA";
 "sign_from_downloads" = "من التنزيلات";
 "sign_from_files" = "من الملفات";
@@ -637,7 +538,6 @@
 "sign_version" = "الإصدار";
 "sign_ipa_size" = "الحجم";
 "sign_remove_provision" = "إزالة الملف المضمّن";
-"sign_remove_provision_hint" = "اتركه معطلًا ما لم يحتج التطبيق إلى ملف توفير.";
 "sign_remove_provision_warning" = "سيُزال الملف المضمّن؛ قد يفشل التثبيت.";
 "sign_start" = "بدء التوقيع";
 "sign_running" = "جارٍ التوقيع...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "انتهت صلاحية الشهادة.";
 "sign_cert_password_missing" = "كلمة مرور الشهادة غير متاحة؛ أعد استيراد ملف .p12.";
 "sign_profile_expired" = "انتهت صلاحية ملف التوفير.";
-"sign_team_mismatch" = "الشهادة والملف يخصان فريقين مختلفين.";
 "sign_profile_devices" = "الأجهزة";
 "sign_profile_enterprise" = "مؤسسي";
 "sign_delete" = "حذف";
-"sign_elapsed" = "المنقضي";
 "sign_cancel" = "إلغاء التوقيع";
 "sign_share" = "مشاركة";
 "sign_install" = "تثبيت";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "كلمة مرور الشهادة";
 "sign_p12_display_name" = "اسم العرض (اختياري)";
 "sign_p12_display_name_placeholder" = "مثال: تطوير";
-"sign_ipa_empty" = "لم يتم العثور على IPA مُنزَّل.";
 "sign_err_bad_password" = "كلمة مرور .p12 خاطئة.";
 "sign_err_invalid_cert" = "الشهادة غير صالحة أو لا يمكن قراءتها.";
 "sign_err_invalid_profile" = "ملف التوفير غير صالح أو لا يمكن قراءته.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "تعذر تغليف ملف IPA: %@";
 "sign_err_output" = "لم يتم إنشاء ملف IPA الموقّع.";
 "sign_err_unknown" = "خطأ توقيع غير معروف.";
-"sign_install_self_warning" = "تحتوي الحزمة الموقعة على الـBundle ID نفسه مثل هذا التطبيق. تثبيتها سيستبدل أداة التوقيع. شارك الـIPA وثبّته بملف توفير مطابق، أو ثبّته على جهاز آخر.";
 "sign_install_self_confirm" = "هذه الحزمة لها نفس Bundle ID الخاص بالتطبيق الحالي. سيؤدي تثبيتها إلى استبدال التطبيق وإغلاقه؛ أعد فتحه من الشاشة الرئيسية بعد الانتهاء. أبقِ الشاشة غير مقفلة أثناء التثبيت.";
 "sign_install_continue" = "التثبيت على أي حال";
 "sign_install_self_trollstore" = "تم التسليم إلى TrollStore للتثبيت بالاستبدال";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "بصمة SHA-256";
 "sign_cert_detail_entitlements" = "صلاحيات ملف التوفير";
 "sign_cert_detail_no_profile" = "اختر ملف توفير لعرض الصلاحيات أو اختيارها.";
-"sign_cert_detail_entitlements_hint" = "اختر الصلاحيات التي تريد الاحتفاظ بها. يمكن اختيار الصلاحيات الموجودة في الملف فقط.";
 "sign_entitlements_title" = "صلاحيات ملف التوفير";
 "sign_entitlements_count" = "تم اختيار %d من %d";
 "sign_entitlements_select_all" = "تحديد الكل";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "ملف Dylib";
 "sign_injection_framework" = "مجلد Framework";
 "sign_injection_empty" = "لم يُحقن أي dylib أو framework";
-"sign_injection_empty_hint" = "تُنسخ العناصر المحقونة إلى Frameworks وتُضاف كأوامر تحميل قبل التوقيع.";
 "sign_injection_weak" = "ضعيف";
-"sign_injection_weak_hint" = "الحقن الضعيف يسمح للتطبيق بالتشغيل حتى إذا كان dylib مفقودًا؛ الحقن القوي يفشل عند التشغيل.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "يرجى اختيار مجلد .framework.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "%d امتدادات";
 "sign_target_none" = "لا أهداف";
 "sign_identity_empty" = "لا توجد هوية توقيع";
-"sign_identity_empty_hint" = "استورد شهادة .p12 وملف .mobileprovision؛ سيتم إقرانهما تلقائيًا.";
 "sign_select_certificate" = "تغيير الشهادة";
 "sign_select_profile" = "تغيير الملف";
 "sign_delete_cert" = "حذف الشهادة";
 "sign_delete_profile" = "حذف الملف";
 "sign_delete_failed" = "فشل الحذف";
-"sign_preflight_title" = "لا يمكن التوقيع بعد";
-"sign_preflight_cert" = "الشهادة";
-"sign_preflight_password" = "كلمة مرور الشهادة";
-"sign_preflight_profile" = "ملف التوفير";
-"sign_preflight_ipa" = "تم اختيار IPA";
-"sign_preflight_bundle" = "تطابق الـBundle ID والـTeam";
-"sign_preflight_import_cert" = "استيراد شهادة";
-"sign_preflight_reimport_cert" = "إعادة استيراد الشهادة";
-"sign_preflight_import_profile" = "استيراد ملف";
-"sign_preflight_select_ipa" = "اختيار IPA";
 "sign_ocsp_check" = "فحص الإبطال";
 "sign_ocsp_missing" = "معلومات ناقصة";
 "sign_ocsp_missing_message" = "يلزم شهادة وملف وكلمة مرور لفحص حالة OCSP.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "الصلاحيات";
 "sign_cert_detail_profile_type_enterprise" = "مؤسسي / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID Wildcard";
-"sign_cert_detail_profile_type_exact" = "App ID دقيق";
 "sign_cert_detail_profile_devices_enterprise" = "بدون حد للأجهزة (مؤسسي)";
 "sign_cert_detail_profile_devices_value" = "%d أجهزة";
 "sign_cert_detail_caption_appid" = "معرّف Bundle الذي يمكن لهذا الملف توقيعه. الـApp ID الدقيق يوقّع تلك الحزمة فقط؛ الامتدادات تحتاج ملفات توفير مطابقة خاصة بها.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "يمكن توقيع كل امتداد بملفه المطابق لمعرّف Bundle الخاص به. تعود الأهداف غير المطابقة إلى الملف الرئيسي.";
 "sign_target_appgroup_note" = "تُصرَّح الـApp Groups بواسطة ملفات التوفير. يجب أن توجد المجموعة نفسها في التطبيق الرئيسي وملف كل امتداد. حقن dylib أو framework لا يضيف وصول App Group.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "الملف مطابق";
 "sign_target_coverage_wildcard" = "ملف Wildcard";
 "sign_target_coverage_missing" = "لا يوجد ملف مطابق";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "الملف التنفيذي الرئيسي لهذا الـIPA لا يزال مشفرًا (FairPlay). إعادة التوقيع لن تجعله يعمل. استخدم IPA مفكوك التشفير.";
 "sign_ipa_encrypted_tag" = "مشفر";
 "sign_auto_install" = "تثبيت تلقائي بعد التوقيع";
-"sign_auto_install_hint" = "معطل افتراضيًا. عند التفعيل، تفتح الحزمة الموقعة بمعرّف Bundle مختلف مسار التثبيت تلقائيًا؛ الحزم بالمعرّف نفسه لا تُثبَّت تلقائيًا أبدًا.";
 "sig_ent_cat_core" = "التوقيع الأساسي";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "يعرض كل عنصر الاسم الودود والمفتاح الخام والوصف والقيمة الحالية. يمكن اختيار الصلاحيات الموجودة في هذا الملف فقط.";
 "sign_entitlements_app_group_hint" = "الـApp Groups ومجموعات Keychain صلاحيات مشتركة. يجب أن يتضمن التطبيق الرئيسي وكل امتداد المجموعة نفسها في ملف التوفير الخاص به؛ حقن dylib لا يضيف هذه الصلاحيات.";
 "sign_entitlements_search" = "بحث في الصلاحيات";
-"sign_preflight_card_title" = "فحص مسبق للـIPA";
 "sign_preflight_extensions" = "الامتدادات";
-"sign_preflight_encrypted" = "التشفير";
-"sign_preflight_yes" = "مشفر";
-"sign_preflight_no" = "مفكوك";
-"sign_preflight_profile_coverage" = "الملف";
-"sign_preflight_missing" = "مفقود";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "مطابق";
-"sign_preflight_partial" = "جزئي";
-"sign_preflight_extensions_missing" = "%d من الامتدادات غير مغطاة بالملف الحالي. استخدم ملف Wildcard أو أزل كل الامتدادات.";
 "sign_install_self_title" = "استبدال هذا التطبيق";
 "sign_self_bundle_warning" = "الـBundle ID الموقّع يساوي هذا التطبيق. تم حظر التثبيت لحماية أداة التوقيع؛ شارك الـIPA بدلًا من ذلك.";
-"sign_result_title" = "اكتمل التوقيع";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "تستخدم هذه الحزمة الـBundle ID نفسه مثل هذا التطبيق. لا يمكن تثبيتها هنا؛ شاركها أو استخدم ملفًا مطابقًا للتطبيق الهدف.";
 "sign_err_invalid_ipa" = "ملف IPA الموقّع غير قابل للقراءة.";
 "sign_entitlements_source_title" = "مصدر الصلاحيات";
 "sign_entitlements_source_note" = "شهادة .p12 تحمل هوية التوقيع فقط. الـApp Groups وحاويات iCloud وصلاحيات Push ليست جزءًا من الشهادة. كل عنصر أدناه يأتي من ملف التوفير؛ \"الملف فقط\" يعني أنه غير معلن من التطبيق الهدف وليس قدرة شهادة.";
 "sign_entitlements_app_required" = "يحتاجه التطبيق";
 "sign_entitlements_profile_only" = "الملف فقط";
 "sign_entitlements_unknown_required" = "تعذّر قراءة embedded.mobileprovision الأصلي للتطبيق الهدف، لذا لا يمكن التمييز بين \"يحتاجه التطبيق\" و\"الملف فقط\".";
-"sign_cert_detail_entitlements_source" = "هذه الصلاحيات تأتي من ملف التوفير، وليس من شهادة .p12. الشهادة توقّع فقط.";
 "sign_ent_mode" = "وضع الصلاحيات";
 "sign_ent_mode_profile" = "افتراضي الملف";
 "sign_ent_mode_app" = "معلن من التطبيق";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "توقيع الصلاحيات المحددة أدناه فقط؛ يمكن تشغيل كل عنصر أو إيقافه.";
 "sign_ent_mode_custom_note" = "لست في الوضع المخصص. يتم تجاهل المفاتيح حتى تنتقل إلى المخصص.";
 "sign_ent_isolate_keychain" = "عزل Keychain";
-"sign_ent_isolate_keychain_hint" = "منح التطبيق الموقّع مجموعة Keychain خاصة حتى لا يشارك عمليات تسجيل الدخول أو الرموز. يجب أن يصرح الملف بوصول Keychain.";
 "sign_ent_drop_unsignable" = "إسقاط الصلاحيات غير القابلة للتوقيع";
-"sign_ent_drop_unsignable_hint" = "إزالة الصلاحيات التي لا يمكن لشهادة عادية حملها، مثل com.apple.token وbeta-reports-active.";
 "sign_ent_app_required_unknown" = "تعذّر قراءة الصلاحيات الأصلية للتطبيق الهدف؛ يعود وضع \"معلن من التطبيق\" إلى الافتراضي للملف.";
 "sign_ent_custom_empty" = "الوضع المخصص بلا صلاحيات محددة؛ سيحصل التطبيق الموقّع على مجموعة صلاحيات فارغة.";
 "sign_ent_no_keychain" = "لا يحتوي هذا الملف على keychain-access-groups، لذا لا تأثير لعزل Keychain.";
-"sign_audit_title" = "تدقيق التوفير";
-"sign_audit_targets" = "%d أهداف";
-"sign_audit_gaps" = "%d فجوات";
-"sign_audit_all_good" = "تغطية كاملة";
-"sign_audit_unknown" = "الصلاحيات الأصلية غير معروفة";
-"sign_audit_profile_not_covering" = "App ID في الملف لا يغطي هذا الهدف";
-"sign_audit_no_gap" = "لا فجوات";
-"sign_audit_missing_count" = "%d مفقود";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "الصلاحيات:";
-"sign_audit_note" = "تُدرج فقط الصلاحيات المعلنة في التطبيق الأصلي وغير الممنوحة من الملف الحالي؛ الصلاحيات الإضافية في الملف لا تُدرج.";
-"sign_audit_engine_note" = "عند استيراد ملف توفير مطابق، يُوقَّع الامتداد بشكل مستقل بذلك الملف وصلاحياته؛ الأهداف غير المطابقة لا تزال تستخدم الملف الرئيسي وقد يفشل تثبيتها.";
-"sign_audit_warning" = "عثر تدقيق التوفير على %d فجوات؛ قد يفشل التثبيت أو سلوك التشغيل.";
 "sign_history_title" = "سجلات التوقيع";
 "sign_history_empty" = "لا توجد تطبيقات موقعة بعد";
-"sign_history_empty_hint" = "تُحفظ ملفات IPA الموقعة هنا تلقائيًا بعد عملية توقيع ناجحة.";
-"sign_history_open" = "فتح المكتبة";
-"sign_history_view_all" = "عرض الكل";
 "sign_history_records" = "%d سجلات";
 "sign_history_size" = "الإجمالي %d";
 "sign_history_file_missing" = "تم حذف الملف";
 "sign_history_install_self" = "تحتوي هذه الحزمة على الـBundle ID نفسه مثل هذا التطبيق ولا يمكن تثبيتها هنا. شاركها بدلًا من ذلك.";
 "sign_history_delete_failed" = "تعذر حذف الحزمة الموقعة.";
-"sign_history_select" = "تحديد";
 "sign_history_delete_selected" = "حذف %d المحددة";
 "sign_history_delete_selected_message" = "ستتم إزالة الحزم الموقعة المحددة وملفات IPA الأصلية المحفوظة. لا يمكن التراجع عن هذا الإجراء.";
 "sign_target_watch" = "تطبيق Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "إزالة تطبيق Watch";
-"sign_remove_watch_hint" = "إزالة تطبيق Watch قبل التوقيع. يحتاج تطبيق Watch عادةً إلى ملف خاص به ولا يمكن توقيعه بملف التطبيق الرئيسي.";
-"sign_audit_team_mismatch" = "عدم تطابق Team في الملف";
-"sign_audit_profile_expired" = "انتهت صلاحية الملف";
 "sign_device_title" = "UDID الخاص بالجهاز";
 "sign_device_udid" = "UDID الخاص بالجهاز";
 "sign_device_udid_placeholder" = "الصق UDID جهازك";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "الـUDID ليس في قائمة أجهزة الملف";
 "sign_device_count" = "%d أجهزة";
 "sign_device_unknown" = "أدخل الـUDID الخاص بالجهاز للتحقق من عضويته في قائمة أجهزة الملف.";
-"sign_audit_device_mismatch" = "الـUDID غير مضمّن في الملف";
-"sign_audit_device_unknown" = "لم يتم تعيين UDID للجهاز؛ لم يتم التحقق من عضوية الجهاز.";
 "sign_ent_remove_icloud" = "إزالة صلاحيات iCloud";
-"sign_ent_remove_icloud_hint" = "إسقاط حاويات iCloud والخدمات وصلاحيات ubiquity. استخدم هذا عندما لا يمنح الملف iCloud ويتعطل التطبيق عند التشغيل.";
 "sign_ent_keep_get_task_allow" = "الاحتفاظ بـget-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "الاحتفاظ بـget-task-allow عندما يصرح به الملف. مطلوب للتصحيح وJIT وسير عمل النسخ الاحتياطي للبيانات؛ ملفات التوزيع لا يمكنها حمله.";
 "sign_ent_import" = "استيراد PLIST/JSON";
 "sign_ent_export" = "تصدير الصلاحيات";
 "sign_ent_import_missing" = "%d من المفاتيح المستوردة غير ممنوحة من هذا الملف ولا يمكن توقيعها.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "فشل التصدير";
 "sign_ent_export_empty" = "لا توجد صلاحيات محددة للتصدير.";
 "sign_use_target_profiles" = "مطابقة ملفات الامتدادات تلقائيًا";
-"sign_use_target_profiles_hint" = "يطابق تلقائيًا ملف توفير Bundle ID لكل امتداد. تظل الاختيارات اليدوية في «شهادات وملفات الامتدادات» سارية عند إيقاف هذا الخيار. عدد الأهداف المطابقة حاليًا: %d.";
-"sign_audit_per_target" = "توقيع مستقل لكل هدف";
-"sign_audit_using_independent" = "ملف مستقل: %@";
-"sign_audit_using_main" = "الملف الرئيسي: %@";
 "sign_ent_increased_memory" = "رفع حد الذاكرة (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "حقن com.apple.developer.kernel.increased-memory-limit. إذا لم يمنح الملف ذلك، قد يتجاهله iOS أو يرفض التثبيت.";
 "sign_ent_increased_memory_unauthorized" = "لا يمنح هذا الملف صلاحية increased-memory-limit؛ قد يتم تجاهل القيمة المحقونة.";
 "sign_history_refresh" = "إعادة التوقيع بالـIPA الأصلي";
 "sign_history_source_ready" = "الـIPA الأصلي محفوظ";
 "sign_history_refresh_source_missing" = "لم يتم الاحتفاظ بالـIPA الأصلي لهذا السجل، لذا لا يمكن إعادة توقيعه تلقائيًا. أعد استيراد ملف IPA.";
 "sign_history_refresh_identity_missing" = "الشهادة أو ملف التوفير المستخدم لهذا السجل لم يعد متاحًا.";
-"sign_install_phase_title" = "التثبيت";
-"sign_install_step_prepare" = "تحضير";
-"sign_install_step_connect" = "اتصال";
-"sign_install_step_transfer" = "نقل";
-"sign_install_step_install" = "تثبيت";
-"sign_install_step_deliver" = "تم التسليم";
-"sign_install_msg_preparing" = "تحضير الحزمة الموقعة…";
-"sign_install_msg_connecting" = "بدء خدمة التثبيت المحلية…";
-"sign_install_msg_transferring" = "إرسال IPA إلى iOS… %d%%";
-"sign_install_msg_awaiting" = "في انتظار تثبيت iOS. اقبل مطالبة النظام إذا ظهرت.";
-"sign_install_msg_delivered" = "تم تسليم IPA إلى iOS. سينهي النظام التثبيت.";
-"sign_ipa_source_decrypted" = "مفكوك التشفير %d";
-"sign_ipa_source_downloads" = "التنزيلات %d";
 "sign_ipa_decrypted_empty" = "لا يوجد IPA مفكوك التشفير";
 "sign_ipa_decrypted_hint" = "فك تشفير تطبيق أولًا، أو انتقل إلى التنزيلات / الاستيراد من الملفات.";
 "sign_ipa_partial" = "جزئي";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "فشل المصادقة";
 "sign_history_auth_failed_hint" = "تعذر فتح الخزنة المخفية.";
 "sign_history_hidden_auth_reason" = "فتح سجلات التوقيع المخفية";
-"dl_transfer_left" = "المتبقي %@";
 "sign_profile_fallback_warning" = "الملف يخوّل App ID %@ فقط. التوقيع بـ Bundle ID الأصلي يجعل application-identifier غير مطابق للتطبيق، لذا سيرفض iOS التثبيت. لا يزال بإمكانك التوقيع، لكن يُنصح بالانتقال إلى هذا App ID أو استيراد ملف شامل بعلامة (*).";
-"sign_use_profile_id" = "استخدام App ID الخاص بالملف الشخصي: %@ (يستبدل أي تطبيق بنفس المعرف على هذا الجهاز ويزيل الإضافات بدون ملف تعريف مطابق)";
 "sign_team_mismatch_warning" = "الشهادة والملف ينتميان إلى Team مختلفين. سيُحاول التوقيع على أي حال، لكن التثبيت سيفشل على الأرجح؛ اختر شهادة وملفًا من الـTeam نفسه.";
 "sign_import_wrong_type" = "اختر ملف .ipa أو .zip.";
 "sign_target_control_center" = "مركز التحكم";
 "sign_remove_uncovered_extensions" = "إزالة الامتدادات غير المغطاة";
-"sign_remove_uncovered_extensions_hint" = "تُزال الامتدادات التي لا يغطيها أي ملف توفير. أوقف هذا الخيار للاحتفاظ بها؛ وتحقق من ملفات الامتدادات إذا فشل التثبيت.";
 "sign_self_injection_warning" = "أنت توقّع أداة التوقيع نفسها. لن يُحقن 内购破解.dylib المدمج؛ حقنه قد يكسر منتقي الملفات وتكاملات النظام الأخرى.";
 
 "download_processing" = "جارٍ المعالجة…";
 "tab_decrypt" = "فك التشفير";
 "decrypt_import" = "استيراد IPA";
 "decrypt_import_hint" = "اختر ملف IPA. يبدأ فك التشفير تلقائيًا ويمكنك مشاركة النتيجة عند الانتهاء.";
-"decrypt_import_failed" = "فشل الاستيراد";
 "decrypt_empty" = "لم يتم استيراد أي IPA بعد";
 "decrypt_err_not_ipa" = "ليس ملف IPA صالحًا (Payload/*.app/Info.plist مفقود)";
 "decrypt_state_ready" = "جاهز";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "إلغاء";
 "decrypt_action_retry" = "إعادة المحاولة";
 "decrypt_action_share" = "مشاركة";
-"decrypt_busy" = "هناك مهمة أخرى قيد فك التشفير، يرجى الانتظار";
 "decrypt_state_importing" = "جارٍ الاستيراد";
 "decrypt_importing" = "جارٍ الاستيراد…";
 "decrypt_empty_hint" = "اختر ملف IPA واحدًا أو أكثر — تُضاف إلى قائمة الانتظار وتُفك تشفيرها تلقائيًا.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "الإصدار نفسه مستورد بالفعل، تم التخطي";
 "decrypt_import_result" = "نتيجة الاستيراد";
 "sound_effects" = "المؤثرات الصوتية";
-"cp_download_title" = "جارٍ تنزيل %@";
-"cp_decrypt_title" = "جارٍ فك تشفير %@";
-"cp_sign_title" = "جارٍ توقيع %@";
-"sign_import_wrong_cert" = "اختر ملف شهادة .p12";
-"sign_import_wrong_profile" = "اختر ملف تعريف .mobileprovision";
 "check_updates" = "التحقق من التحديثات";
 "update_latest" = "محدث";
-"update_failed" = "فشل التحقق، اضغط لإعادة المحاولة";
-
 "update_rate_limited" = "الوصول إلى GitHub API مقيّد (HTTP %d). يرجى المحاولة مرة أخرى لاحقًا.";
 "update_title" = "يتوفر تحديث";
 "update_current_version" = "الإصدار الحالي %@";
 "update_changelog" = "الجديد";
 "update_no_notes" = "لا توجد ملاحظات إصدار لهذا الإصدار";
 "update_download" = "تنزيل التحديث";
-"update_downloading" = "جارٍ التنزيل %d%%";
 "update_cancel" = "إلغاء التنزيل";
 "update_share" = "مشاركة الحزمة";
 "update_view_github" = "عرض جميع الإصدارات على GitHub";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "بنية الحزمة هذه لا تدعم التغليف التزايدي";
 "inc_err_pack_empty" = "الحزمة فارغة";
 "inc_err_pack_io" = "تعذرت كتابة الحزمة";
-"dc_reason_eperm" = "هذا البناء ليس لديه إذن فك التشفير: أعد توقيع التطبيق بشهادة مطور تحمل dynamic-codesigning";
 "dc_reason_pages" = "رفض النواة كل الصفحات (أعاد mremap القيمة 0 لكن كل الصفحات فشلت) — عادةً تكون المشكلة نفسها في إذن التوقيع";
 "dc_reason_unchanged" = "لم يتغير المحتوى بعد فك التشفير: قد يكون هذا الملف الثنائي مفكوكًا بالفعل أو تالفًا";
 "dc_reason_parse" = "لا يمكن تحليل بنية Mach-O — ملف ثنائي مضغوط أو غير قياسي";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "لا يمكن أن يكون الاسم فارغًا";
 "dc_rename_exists" = "يوجد ملف بنفس الاسم بالفعل";
 "dc_go_decrypt" = "الانتقال إلى أداة فك التشفير";
-"dc_remind_install" = "ذكّرني بالتثبيت";
-"dc_remind_set" = "تعيين تذكير";
-"dc_remind_permission" = "الإشعارات معطلة. يُرجى السماح بها في الإعدادات";
-"dc_remind_body" = "حان وقت تثبيت %@";
-"dc_remind_set_done" = "تم تعيين تذكير التثبيت";
 "sign_extension_ids" = "معرفات حزم الإضافات";
 "sign_extension_credentials" = "شهادات وملفات تعريف الإضافات";
 "sign_extension_credentials_hint" = "اختر شهادة وملف تعريف منفصلين لـ NE/WE والإضافات الأخرى. تُوقَّع الإضافة المهيأة بتلك الشهادة ولا تمسها عملية التوقيع الرئيسية.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "لا توجد كلمة مرور محفوظة لهذه الشهادة.";
 "sign_extension_reset" = "إعادة تعيين";
 "sign_extension_cert_mismatch" = "ملف التعريف هذا لا يطابق الشهادة المحددة.";
-"sign_extension_follow_hint" = "تتبع معرفات الإضافات معرف الحزمة الرئيسي. يمكن تهيئة الإضافات ذات App ID أو ملف تعريف خاص في شهادات وملفات تعريف الإضافات.";
-"sign_certificate_id" = "معرف الشهادة";
-"sign_certificate_id_hint" = "أدخل App ID من الشهادة/الملف أو املأه من الملف المحدد.";
 "sign_fill_from_profile" = "التعبئة من ملف التعريف";
 "sign_certificate_id_wildcard" = "ملف التعريف هذا عام. أدخل App ID محددًا يدويًا.";
-"testflight_title" = "تنزيلات TestFlight";
-"testflight_warning_title" = "بروتوكول TestFlight الخاص";
-"testflight_warning" = "يستخدم بروتوكول العميل غير العام الخاص بـ TestFlight. نزّل فقط النسخ التجريبية المصرح لك باختبارها. يبقى IPA مشفرًا بـ FairPlay.";
-"testflight_session_title" = "جلسة TestFlight";
 "testflight_session_imported" = "تم استيراد الجلسة";
-"testflight_session_missing" = "لم تُستورد جلسة";
-"testflight_import" = "استيراد الجلسة";
-"testflight_clear" = "مسح";
-"testflight_loading" = "جارٍ تحميل الكتالوج...";
-"testflight_catalog" = "تطبيقات تجريبية";
 "testflight_catalog_count" = "%d تطبيقات";
 "testflight_no_apps" = "لا توجد تطبيقات قابلة للتنزيل في هذا الكتالوج.";
-"testflight_manual" = "معرف الحزمة يدويًا";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "تنزيل";
-"testflight_downloaded" = "تم التنزيل";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "كيفية الحصول على جلسة";
-"testflight_instructions" = "سجّل الدخول بحساب Apple ID أدناه، أو استورد ملف JSON للجلسة أُنشئ على Mac باستخدام apple-auth / IPA-Decrypt. تُستخدم كلمة المرور لهذا الدخول فقط ولا تُحفظ أبدًا.";
-"testflight_step_1" = "سجّل الدخول بحساب Apple ID وأكمل المصادقة الثنائية.";
-"testflight_step_2" = "إذا رفضت Apple تسجيل الدخول، استورد ملف tf-session.json المُنشأ على Mac كبديل.";
-"testflight_step_3" = "حدّث الكتالوج واختر تطبيقًا تجريبيًا ونزّله.";
-"testflight_encrypted" = "ملف IPA المنزّل مشفر بـ FairPlay. يلزم اعتماد FairPlay مطابق لفك تشفيره.";
 "testflight_error" = "خطأ TestFlight";
 "testflight_login" = "تسجيل الدخول";
 "testflight_email" = "Apple ID";
 "testflight_password" = "كلمة المرور";
-"testflight_login_hint" = "تُستخدم كلمة المرور لهذا الدخول فقط ولا تُحفظ أبدًا. تطلب Apple المصادقة الثنائية.";
 "testflight_logging_in" = "جارٍ تسجيل الدخول...";
-"testflight_2fa_title" = "المصادقة الثنائية";
-"testflight_2fa_message" = "أدخل رمز التحقق المرسل من Apple.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "أدخل Apple ID وكلمة المرور.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "تم تسجيل الدخول بحساب Apple ID";
-"testflight_testflight_pending" = "تم تسجيل الدخول بحساب Apple ID، لكن لم تُنشأ جلسة TestFlight. اضغط إعادة المحاولة؛ وإن فشلت، شارك التشخيص.";
-"testflight_retry_session" = "إعادة محاولة TestFlight";
-"testflight_error_appleid" = "فشل تسجيل الدخول بحساب Apple ID: %@";
-"testflight_error_store" = "فشلت جلسة المتجر: %@";
 "testflight_error_session" = "فشلت جلسة TestFlight: %@";
-"testflight_store_missing" = "جلسة المتجر مفقودة";
-"testflight_diagnostics_title" = "التشخيص";
-"testflight_diagnostics" = "مشاركة التشخيص";
-"testflight_diagnostics_hint" = "يتضمن عناوين URL للطلبات ورموز حالة HTTP وترويسات محجوبة. لا تشاركه علنًا دون مراجعة.";
 "testflight_error_settings" = "فشلت جلسة Apple ID من الإعدادات في إنشاء جلسة TestFlight: %@";
-"testflight_use_settings" = "استخدام Apple ID من الإعدادات";
 "testflight_local_catalog_loaded" = "تم تحميل %d تطبيق TestFlight من الكتالوج المحلي.";
 "testflight_download_unavailable" = "تنزيل TestFlight غير متاح بعد.";
 "testflight_no_build" = "لا يوجد لـ %@ بناء قابل للتنزيل الآن. قد يكون منتهي الصلاحية أو غير متاح لحساب Apple ID هذا.";
 "testflight_login_required" = "سجّل الدخول إلى TestFlight أولًا.";
-"testflight_downloading" = "جارٍ التنزيل";
 "testflight_history_builds" = "عمليات البناء السابقة";
 "testflight_history_loading" = "جارٍ تحميل عمليات البناء…";
 "testflight_no_builds" = "لا توجد عمليات بناء سابقة.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "اكتمل التوقيع، لكن التثبيت لم ينته. تحقق من الشهادة وملف تعريف التزويد ثم أعد المحاولة.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "لا يمكن تثبيت ملفات IPA من TestFlight مباشرة عبر OTA. شاركه ووقّعه أولًا، أو ثبّته من TestFlight.";
 "testflight_login_failed" = "فشل تسجيل الدخول إلى TestFlight. يرجى المحاولة مرة أخرى.";
-"testflight_sign_to_install" = "يتطلب IPA من TestFlight التوقيع قبل التثبيت. اختر شهادة وملف تعريف.";
-"testflight_sign_required_title" = "التوقيع مطلوب";
 "sign_now" = "الانتقال إلى التوقيع";
 
 "tf_err_http_rejected" = "رُفضت الجلسة (ترويسة التوقيع أو معرّف الجلسة لا يطابق ما تتوقعه Apple)";
@@ -1261,15 +1022,6 @@
 "live_island_app" = "التطبيق في الخلفية";
 "island_app_phase" = "يعمل في الخلفية";
 "island_app_tap_to_open" = "انقر على Dynamic Island للعودة";
-"island_status_downloading" = "جارٍ التنزيل";
-"island_status_paused" = "متوقف مؤقتًا";
-"island_status_waiting" = "في الانتظار";
-
-"widget_quick_launch_name" = "تشغيل سريع";
-"widget_quick_launch_desc" = "انتقل مباشرة إلى التنزيلات والتوقيع وفك التشفير والبحث";
-"widget_storage_desc" = "المساحة المتاحة والاستخدام على هذا الجهاز";
-"widget_storage_available" = "متاح";
-"widget_storage_used" = "مستخدم %d%%";
 "widget_entries_unit" = "عناصر";
 
 "source_browser" = "الكود المصدري";
@@ -1287,16 +1039,9 @@
 "source_browser_rate_limited" = "تم بلوغ حد طلبات GitHub API — حاول لاحقًا";
 "source_browser_not_found" = "المسار غير موجود (ربما تم حذفه)";
 
-"zip_err_zip32_overflow" = "يتجاوز ملف IPA حد 4GB لـ ZIP32";
-
-"sign_pane_unsigned" = "بانتظار التوقيع";
 "sign_pane_plugins" = "الإضافات";
-"sign_pane_actions" = "توقيع";
-"sign_pane_history" = "السجل";
-
 "sign_customize_section" = "تخصيص التطبيق";
 "sign_customize_icon" = "أيقونة مخصصة";
-"sign_customize_icon_hint" = "يستبدل أيقونة الشاشة الرئيسية. PNG/JPG، تُنشأ جميع الأحجام تلقائيًا.";
 "sign_customize_icon_photos" = "الصور";
 "sign_customize_icon_files" = "الملفات";
 "sign_customize_icon_clear" = "إزالة";
@@ -1368,31 +1113,10 @@
 "sign_cert_detail_match_yes" = "ملف التوفير يتضمن هذه الشهادة";
 "sign_cert_detail_match_no" = "الشهادة غير موجودة في ملف التوفير";
 
-"sign_preset_button" = "الإعدادات المسبقة";
-"sign_preset_title" = "إعدادات التوقيع المسبقة";
-"sign_preset_current" = "الإعداد الحالي";
-"sign_preset_name" = "اسم الإعداد المسبق";
-"sign_preset_save" = "حفظ كإعداد مسبق";
-"sign_preset_saved" = "الإعدادات المسبقة المحفوظة";
-"sign_preset_empty" = "لا توجد إعدادات مسبقة بعد";
-"sign_preset_saved_toast" = "تم حفظ الإعداد المسبق";
-"sign_preset_applied" = "تم تطبيق الإعداد المسبق: %@";
-
-"sign_step_prepare" = "التحضير";
-"sign_step_configure" = "الإعداد";
 "sign_step_sign" = "التوقيع";
-"sign_step_history" = "السجل";
-
 "update_asset_unavailable" = "تعذّر الحصول على رابط التنزيل. تحقق من الشبكة أو VPN وحاول مرة أخرى.";
 
 "theme_glass_frosted" = "زجاج مصنفر";
-"theme_glass_classic" = "زجاج كلاسيكي";
-"theme_glass_glossy" = "زجاج لامع";
-"theme_glass_water" = "زجاج مائي";
-"theme_glass_clear" = "زجاج شفاف";
-"theme_glass_none" = "بدون زجاج";
-"theme_glass_shiny" = "برّاق";
-
 "theme_preset_macchiato" = "ماكياتو";
 "theme_preset_mocha" = "موكا";
 "theme_preset_nord" = "نورد";
@@ -1433,20 +1157,6 @@
 "theme_preset_color_fusion" = "اندماج الألوان";
 "theme_preset_forest_environment" = "بيئة الغابة";
 "theme_preset_lavender_blossom" = "زهرة الخزامى";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "لمسات زجاجية";
-"theme_preset" = "السمات الجاهزة";
-"theme_group_classic" = "لوحات ألوان كلاسيكية";
-"theme_group_colorful" = "سمات ملونة";
-"theme_expand_more" = "عرض %d أخرى";
-"theme_collapse_all" = "عرض أقل";
-"theme_preset_glass_frosted_sub" = "مصنفر مطفي · ناعم";
-"theme_preset_glass_glossy_sub" = "لمعان مرآتي · حافة ساطعة";
-"theme_preset_glass_water_sub" = "زجاج مائي صافٍ · حافة ناعمة";
-"theme_preset_glass_clear_sub" = "صافٍ خالص · بلا لون";
-"theme_preset_glass_none_sub" = "أسطح صلبة · بدون زجاج";
-"theme_preset_glass_shiny_sub" = "أقوى إبرازات · لمعان مرآتي";
 "theme_preset_catppuccin_macchiato_sub" = "دافئ ناعم · تباين منخفض";
 "theme_preset_catppuccin_mocha_sub" = "قهوة غنية · هادئ";
 "theme_preset_nord_sub" = "أزرق رمادي بارد · شمالي";
@@ -1487,39 +1197,15 @@
 "theme_preset_color_fusion_sub" = "انصهار ألوان ناعم · هدوء";
 "theme_preset_forest_environment_sub" = "غسق الغابة · صفاء";
 "theme_preset_lavender_blossom_sub" = "حقل الخزامى · ناعم";
-"theme_preset_onemonokai_80s_sub" = "داكن بروح الماضي · تركيز";
-
-"sound_settings" = "خيارات الصوت";
-
-"sound_tab_switch" = "صوت تبديل التبويب";
-
 "font" = "الخط";
-"font_settings" = "الخطوط";
-"font_global_title" = "الخط العام";
-"font_sample_short" = "أ ب ت ث 0123";
-"font_sample_long" = "نوع الخط والإيقاع والوضوح.";
-"font_sample_secondary" = "العلم في الصغر كالنقش على الحجر. 0123";
-"font_hint" = "ينطبق الخط العام على النصوص في جميع أنحاء التطبيق. تبقى الرموز والشيفرات دون تغيير. بعض الخطوط مضمّنة في التطبيق؛ وعند غياب خطوط النظام يُستبدل بخط مكافئ مضمّن.";
 "font_system" = "افتراضي النظام";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "بديل";
-
-"settings_tagline" = "خصّص تطبيقك";
 "section_tabbar" = "شريط التبويبات";
 "section_sound" = "الصوت";
 "about" = "حول";
-"sound_preview" = "استماع";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "لوحة الألوان";
-
 "sound_mode" = "وضع الصوت";
 
 "sound_mode_crisp" = "واضح";
@@ -1531,8 +1217,6 @@
 "sound_mode_crisp_sub" = "استجابة ألمع وأوضح";
 "sound_mode_soft_sub" = "ضربة أنعم ورنين أطول";
 "sound_mode_mechanical_sub" = "نقرات قوية ميكانيكية";
-"sound_preview_title" = "معاينة الصوت";
-"sound_preview_hint" = "انقر لسماع كل صوت بالوضع ومستوى الصوت الحاليين";
 "sound_sample_tap" = "نقرة";
 "sound_sample_tick" = "تكتكة";
 "sound_sample_pop" = "فرقعة";
@@ -1545,8 +1229,6 @@
 
 "hdr_color" = "ألوان HDR";
 "glass_mode" = "تأثير الزجاج";
-"glass_mode_off" = "بدون زجاج 120 هرتز";
-"glass_mode_full" = "زجاج قوي";
 "glass_appearance_glossy" = "لامع";
 "glass_appearance_shiny" = "برّاق";
 "glass_appearance_clear" = "زجاج صافٍ";
@@ -1557,55 +1239,16 @@
 
 "system_font" = "خطوط النظام";
 
-"perf_diagnostics_title" = "تشخيص الأداء";
-"perf_diagnostics_hint" = "التوقفات واستثناءات المعالج واستثناءات الكتابة على القرص التي أبلغ عنها MetricKit على هذا الجهاز، مع عمليات الاستدعاء المُلتقطة في ذلك الوقت";
-"perf_diagnostics_empty" = "لا توجد سجلات تشخيص بعد";
-"perf_diagnostics_export" = "تصدير";
-"perf_diagnostics_clear" = "مسح";
-"perf_diagnostics_duration" = "المدة";
-"perf_diagnostics_cpu" = "وقت المعالج";
-"perf_diagnostics_sampled" = "وقت أخذ العينات";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "يتبقى %lld يومًا";
 "tf_expires_today" = "ينتهي اليوم";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "تم التنزيل";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "خطأ في الشبكة: أعاد الخادم HTTP %ld. إذا استمر ذلك، سجّل الخروج من Apple ID ثم سجّل الدخول مرة أخرى.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "في انتظار التحديث";
 "widget_open" = "فتح";
 "widget_cancel" = "إلغاء";
 
-"widget_pause" = "إيقاف مؤقت";
-"widget_resume" = "استئناف";
-"widget_retry" = "إعادة المحاولة";
-"sign_wizard_certificate" = "تغيير الشهادة";
 "sign_cert_in_advanced" = "اختر الشهادة في الإعدادات المتقدمة";
-"color_preset" = "إعدادات الألوان";
-"theme_preset_browse" = "عرض الكل";
-"theme_preset_hint" = "الخلفية · البطاقات · الحدود · الشفافية";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

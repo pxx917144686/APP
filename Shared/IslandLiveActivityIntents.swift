@@ -3,7 +3,7 @@ import AppIntents
 import Foundation
 
 enum IslandLiveActivityCommandBridge {
-    static let suiteName = "group.b26d9af3ffccda33.1"
+    static let suiteName = AppGroupResolver.identifier
     static let storageKey = "island.pendingCommands"
     static let darwinNotification = "com.pxx917144686.App.islandCommand"
 

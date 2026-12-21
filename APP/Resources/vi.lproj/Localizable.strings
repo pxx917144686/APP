@@ -3,43 +3,32 @@
 "tab_search" = "Tìm kiếm";
 
 "cancel" = "Hủy";
-"confirm" = "Xác nhận";
 "ok" = "Đồng ý";
 "done" = "Xong";
 "back" = "Quay lại";
 "save" = "Lưu";
 "delete" = "Xóa";
-"edit" = "Chỉnh sửa";
 "add" = "Thêm";
 "close" = "Đóng";
-"refresh" = "Làm mới";
 "retry" = "Thử lại";
 "loading" = "Đang tải...";
-"success" = "Thành công";
 "failed" = "Thất bại";
 "error" = "Lỗi";
-"warning" = "Cảnh báo";
 "info" = "Thông tin";
 "search" = "Tìm kiếm";
 "download" = "Tải xuống";
 "install" = "Cài đặt";
-"update" = "Cập nhật";
-"all" = "Tất cả";
 "none" = "Không có";
 "default" = "Mặc định";
-"copy" = "Sao chép";
 "share" = "Chia sẻ";
-"export" = "Xuất";
 "import" = "Nhập";
 "clear" = "Xóa";
 "reset" = "Đặt lại";
 "continue" = "Tiếp tục";
 "confirm_delete" = "Xác nhận xóa";
-"copied" = "Đã sao chép";
 "no_result" = "Không tìm thấy kết quả";
 "got_it" = "Đã hiểu";
 
-"settings" = "Cài đặt";
 "appearance" = "Giao diện";
 "theme" = "Chủ đề";
 "color" = "Màu sắc";
@@ -50,16 +39,11 @@
 "color_text" = "Màu chữ";
 "color_fill" = "Màu tô";
 "color_customize_hint" = "Chạm vào mẫu để mở bộ chọn màu hệ thống. Dùng ống hút để lấy bất kỳ màu nào trên màn hình.";
-"graphics" = "Đồ họa";
 "corner_style" = "Bo góc";
-"shape" = "Hình dạng";
-"apple_color_picker" = "Bộ chọn màu Apple";
-"settings_color_picker_hint" = "Nhấn để mở %@";
 "icon" = "Biểu tượng";
 "language" = "Ngôn ngữ";
 "general" = "Chung";
 "version" = "Phiên bản";
-"follow_system" = "Theo hệ thống";
 "light_mode" = "Sáng";
 "dark_mode" = "Tối";
 "app_icon" = "Biểu tượng ứng dụng";
@@ -106,7 +90,6 @@
 "lang_croatian" = "Tiếng Croatia";
 "lang_catalan" = "Tiếng Catalan";
 
-"download_title" = "Tải xuống";
 "downloading" = "Đang tải xuống";
 "download_paused" = "Đã tạm dừng";
 "download_pause" = "Tạm dừng";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "Đang thu thập mẫu tốc độ";
 "chart_hud_detail" = "Còn lại %@ · Đã trôi qua %@";
 "quote_avg_tag" = "TB %@";
-"quote_eta" = "Còn lại %@";
-
 "kline_hud_title" = "TB %1$@  Đỉnh %2$@";
 "download_connections" = "Số kết nối tối đa mỗi tác vụ";
 "download_connections_hint" = "Điều chỉnh được từ 8 đến 32 (mặc định 16). Tải xuống đa kết nối với phân đoạn động và tự động cân bằng tốc độ; mỗi phân đoạn tối thiểu 2 MB.";
 "download_connections_effective" = "%@ · đang dùng khoảng %d kết nối (mỗi phân đoạn tối thiểu 2 MB)";
-"all_start" = "Bắt đầu tất cả";
 "no_downloads" = "Không có tải xuống";
 
 "account" = "Tài khoản";
@@ -137,10 +117,8 @@
 "region" = "Khu vực";
 "delete_account" = "Xóa tài khoản";
 "logout" = "Đăng xuất";
-"delete_account_confirm" = "Xác nhận xóa tài khoản";
 "delete_account_message" = "Bạn có chắc chắn muốn xóa tài khoản %@ không? Hành động này không thể hoàn tác và bạn sẽ cần thêm lại.";
 "account_detail" = "Chi tiết tài khoản";
-"no_account" = "Chưa đăng nhập";
 "name" = "Tên";
 "email" = "Email";
 "country" = "Quốc gia/Khu vực";
@@ -155,12 +133,8 @@
 "size" = "Kích thước";
 
 "get" = "Nhận";
-"screenshots" = "Ảnh chụp màn hình";
 "description" = "Mô tả";
 "developer" = "Nhà phát triển";
-"category" = "Danh mục";
-"compatibility" = "Tính tương thích";
-"privacy" = "Quyền riêng tư";
 "rating" = "Đánh giá";
 
 "expired" = "Đã hết hạn";
@@ -168,10 +142,6 @@
 
 "filter" = "Bộ lọc";
 "sort" = "Sắp xếp";
-
-"notifications" = "Thông báo";
-
-"storage" = "Lưu trữ";
 
 "select_all" = "Chọn tất cả";
 "selected_count" = "Đã chọn %@";
@@ -181,31 +151,21 @@
 "cellular" = "Di động";
 "network_error" = "Lỗi mạng";
 
-"installation" = "Cài đặt";
 "installing" = "Đang cài đặt...";
-"install_success" = "Cài đặt thành công";
-"install_failed" = "Cài đặt thất bại";
-"ipa_file" = "Tệp IPA";
 "signed" = "Đã ký";
 
 "status" = "Trạng thái";
-"status_completed" = "Đã hoàn thành";
-"status_failed" = "Thất bại";
 "status_cancelled" = "Đã hủy";
 
 "tips" = "Mẹo";
 
 "free" = "Nhận";
-"view" = "Xem";
-
-"login" = "Đăng nhập";
 "clear_all" = "Xóa tất cả";
 "x_results_found" = "Tìm thấy %@ kết quả";
 "finding_best_results" = "Đang tìm kiếm kết quả tốt nhất cho bạn";
 "app_downgrade" = "Hạ cấp ứng dụng";
 "search_error" = "Lỗi tìm kiếm";
 "purchasing" = "Đang mua";
-"purchase" = "Mua";
 "please_login_first" = "Vui lòng đăng nhập trước để tải xuống ứng dụng";
 "loading_versions" = "Đang tải lịch sử phiên bản...";
 "load_failed" = "Tải thất bại";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "Không thể kết nối với máy chủ: %@";
 "x_versions" = "%@ phiên bản";
 
-"current" = "Hiện tại";
 "switch" = "Chuyển đổi";
 "use_account" = "Sử dụng tài khoản";
-"reconnecting" = "Đang kết nối lại";
-"connected" = "Đã kết nối";
 "login_apple_id" = "Đăng nhập bằng Apple ID";
 "login_apple_id_desc" = "Tải xuống và quản lý ứng dụng bằng Apple ID của bạn";
 "login_apple_id_btn" = "Đăng nhập bằng Apple ID";
 "sign_in_apple_id" = "Đăng nhập trên iPhone của bạn";
 "sign_in_apple_id_desc" = "Sử dụng Apple ID của bạn trên iPhone này";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "Tên, Email";
-"account_identifier_header" = "Mã định danh tài khoản";
 "country_region" = "Quốc gia/Khu vực";
-"region_header" = "Khu vực";
 "sign_out" = "Đăng xuất";
 "login_your_account" = "Đăng nhập vào tài khoản của bạn";
 "enter_apple_id" = "Nhập Apple ID của bạn";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "Tệp IPA không hợp lệ";
 "install_failed_with_reason" = "Cài đặt thất bại: %@";
 "install_timeout" = "Hết thời gian cài đặt";
-"installing_app" = "Đang cài đặt %@";
 "version_x" = "Phiên bản %@";
-"install_starting" = "Đang bắt đầu cài đặt...";
-"install_manual_hint" = "Nếu cài đặt tự động thất bại, nhấn nút bên dưới để cài đặt thủ công:";
-"manual_install" = "Cài đặt thủ công";
-"install_success_desc" = "Kiểm tra màn hình chính của bạn, ứng dụng đang được cài đặt...";
-"install_contact_author" = "Nếu gặp sự cố, vui lòng liên hệ nhà phát triển pxx917144686";
 "install_start_failed" = "Không thể bắt đầu cài đặt";
-"install_auto_started" = "✅ Đã khởi chạy trình cài đặt...";
-"install_manual_triggering" = "Đang kích hoạt cài đặt thủ công...";
-"install_manual_started" = "✅ Đã bắt đầu cài đặt thủ công";
-"install_manual_failed" = "❌ Cài đặt thủ công thất bại: ";
-"retry_install" = "Thử cài đặt lại";
 "view_source_code" = "👉 Xem mã nguồn";
 "file_size_x" = "Kích thước tệp: %@";
-"file_saved_to" = "Đã lưu tệp vào:";
 "preparing" = "Đang chuẩn bị...";
-"waiting" = "Đang chờ...";
-"unknown_path" = "Đường dẫn không xác định";
 "share_ipa" = "Chia sẻ IPA";
 "ipa_not_found" = "Không tìm thấy tệp IPA, vui lòng tải xuống lại";
 "preparing_install" = "Đang chuẩn bị cài đặt...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "Độ lệch dưới";
 "floating_tabbar_height" = "Chiều cao";
 "floating_tabbar_corner_radius" = "Bán kính bo góc";
-"expand" = "Mở rộng";
-"collapse" = "Thu gọn";
-
 "hide_password" = "Ẩn mật khẩu";
 "show_password" = "Hiện mật khẩu";
 "two_factor_code_intro" = "Kiểm tra thiết bị Apple đáng tin cậy hoặc SMS, sau đó nhập mã xác minh 6 chữ số bên dưới.";
 "tab_purchased" = "Lịch sử mua hàng";
+"purchased_title" = "Đã mua";
 "purchased_search_placeholder" = "Tìm ứng dụng đã mua";
 "purchased_syncing" = "Đang đồng bộ giao dịch mua…";
 "purchased_empty" = "Chưa có mục đã mua";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "Không thể thay đổi biểu tượng ứng dụng. Vui lòng thử lại sau.";
 "status_owned" = "Đã có";
 "status_not_owned" = "Chưa có";
-"rating_count_format" = "%@ đánh giá";
 "versions_unavailable" = "Không tải được phiên bản. Kiểm tra kết nối mạng.";
 "versions_unavailable_retry" = "Không tải được lịch sử phiên bản. Vui lòng thử lại.";
 "preparing_install_link" = "Đang chuẩn bị liên kết cài đặt…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "Lỗi không xác định";
 "dl_err_offline" = "Thiết bị đang ngoại tuyến. Hãy kiểm tra kết nối rồi thử lại.";
 "dl_err_timeout" = "Tải xuống hết thời gian chờ. Hãy kiểm tra kết nối rồi thử lại.";
-"dl_err_failed_retry" = "Tải xuống thất bại. Vui lòng thử lại sau.";
 "dl_err_failed_detail" = "Tải xuống thất bại: %@";
 "dl_err_app_not_found" = "Không tìm thấy ứng dụng: %@";
 "dl_err_license_check" = "Kiểm tra giấy phép thất bại: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "Lỗi hệ thống tệp: %@";
 "dl_err_integrity_check" = "Kiểm tra toàn vẹn thất bại: %@";
 "dl_err_metadata_plist" = "FastZipArchive không thêm được iTunesMetadata.plist.";
-"zip_err_local_header_oob" = "Tiêu đề tệp cục bộ vượt quá phạm vi";
-"zip_err_data_oob" = "Dữ liệu nén vượt quá phạm vi";
-"zip_err_inflate_failed" = "Giải nén thất bại";
-"zip_err_unsupported_method" = "Phương thức nén không được hỗ trợ";
-"zip_err_path_traversal" = "Từ chối path traversal: %@";
-"zip_err_inflate_failed_detail" = "Giải nén thất bại: %@";
-"zip_err_unsupported_method_detail" = "Phương thức nén không được hỗ trợ: %@";
-"zip_err_filename_encoding" = "Không thể mã hóa tên tệp";
 "session_err_expired" = "Phiên Apple ID đã hết hạn. Vui lòng đăng nhập lại.";
 "dl_err_local_file_missing" = "Tệp cục bộ bị thiếu. Vui lòng tải xuống lại.";
 "session_err_no_account" = "Vui lòng thêm Apple ID trước.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "Đang phân tích tệp nhị phân %d/%d";
 "dc_err_cancelled" = "Đã hủy giải mã";
 "dc_err_crash_guard" = "Thao tác đã bị hủy: bắt được tín hiệu nghiêm trọng %@ trong lệnh gọi native được bảo vệ";
-"section_diagnostics" = "Chẩn đoán";
-"diagnostics_crash_log" = "Nhật ký sự cố";
-"diagnostics_no_crash" = "Không có bản ghi sự cố";
-"diagnostics_clear" = "Xóa";
-"diagnostics_clear_confirm" = "Xóa nhật ký sự cố?";
-"diagnostics_cleared" = "Đã xóa nhật ký sự cố";
-"diagnostics_selftest" = "Tự kiểm tra bảo vệ khỏi sự cố";
-"diagnostics_test_guarded_segv" = "Truy cập con trỏ null có bảo vệ (ứng dụng vẫn chạy)";
-"diagnostics_test_guarded_abort" = "abort() có bảo vệ (ứng dụng vẫn chạy)";
-"diagnostics_test_unguarded" = "Truy cập con trỏ null không bảo vệ (ứng dụng thoát)";
-"diagnostics_test_unguarded_confirm" = "Ứng dụng sẽ thoát ngay để xác minh bản ghi tín hiệu nghiêm trọng. Hãy mở lại ứng dụng và quay lại đây.";
 "dc_cancel" = "Hủy";
 "dc_share_decrypted" = "Chia sẻ gói đã giải mã";
 "purchased" = "Đã mua";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "Sẽ xóa cả IPA gốc và tệp đã giải mã.";
 "decrypted_files_title" = "Đã giải mã";
 "decrypted_files_empty" = "Chưa có tệp nào được giải mã";
-"decrypted_files_total" = "%d tệp · %@";
 "decrypted_files_partial" = "một phần";
 "tab_order_title" = "Thứ tự thanh tab";
-"tab_order_hint" = "Kéo tay cầm để sắp xếp lại thứ tự.";
 "tab_order_hint_buttons" = "Dùng mũi tên để sắp xếp lại thứ tự.";
 "tab_order_reset" = "Đặt lại về mặc định";
 "tab_order_search_hint" = "Cố định ở bên phải trong kiểu nổi";
 "delisted_apps_short" = "Đã gỡ";
 "legacy_apps_delisted" = "Ứng dụng đã gỡ";
 "install_failed_title" = "Cài đặt thất bại";
-"install_dns_failed_title" = "Phát hiện DNS bị chặn";
-"install_dns_failed" = "localhost.flarestore.vip không phân giải về 127.0.0.1 (hiện tại %@). Hãy tắt VPN, proxy hoặc bộ lọc DNS rồi thử lại.";
 "install_bg_expired" = "Quá trình cài đặt bị gián đoạn vì ứng dụng ở nền trong thời gian quá lâu.";
-"install_tls_failed_title" = "Dịch vụ cài đặt không khả dụng";
-"install_tls_failed" = "Không thể kết nối với dịch vụ HTTPS cục bộ: %@. Hãy kiểm tra giờ hệ thống và proxy mạng rồi thử lại.";
-"install_manifest_failed" = "Dịch vụ cài đặt không khả dụng";
-"install_manifest_failed_detail" = "Không thể tải manifest cài đặt: %@";
 "install_handed_off" = "Đã chuyển cho iOS. Hãy kiểm tra màn hình chính.";
 "install_open_rejected" = "iOS từ chối mở liên kết cài đặt.";
 "install_open_failed" = "iOS không thể mở liên kết cài đặt.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "Đã giải mã";
 "dc_stat_plain" = "Không mã hóa";
 "dc_stat_total" = "Tổng";
-"dc_stat_elapsed" = "Thời gian đã trôi";
 "dc_console_log" = "Nhật ký trực tiếp";
 "dc_console_waiting" = "Đang chờ đầu ra từ engine...";
 "dc_expand_log" = "Mở rộng nhật ký";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "Hoàn tất";
 "dc_scanning" = "Đang quét";
 "tab_sign" = "Ký";
-"sign_title" = "Phòng ký";
-"sign_subtitle" = "Nhập chứng chỉ và hồ sơ, chọn IPA, rồi ký và cài đặt.";
 "sign_cert_section" = "Chứng chỉ";
 "sign_profile_section" = "Hồ sơ";
 "sign_ipa_section" = "IPA cần ký";
-"sign_options_section" = "Tùy chọn ký";
-
 "sign_config_section" = "Cấu hình chữ ký";
 "sign_config_group_signing" = "Chữ ký";
 "sign_config_group_entitlements" = "Quyền";
 "sign_config_group_advanced" = "Tùy chọn nâng cao";
-"sign_ent_tuning" = "Tinh chỉnh quyền";
-"sign_config_advanced_hint" = "Các thao tác này xóa tệp khỏi gói. Để tắt trừ khi cần thiết.";
 "sign_select" = "Chọn";
 "sign_import_cert" = "Nhập .p12";
 "sign_import_profile" = "Nhập hồ sơ";
 "sign_no_ipa" = "Chưa chọn IPA";
-"sign_no_ipa_hint" = "Chọn mục tải xuống đã hoàn tất hoặc nhập IPA từ Tệp.";
 "sign_choose_ipa" = "Chọn IPA";
 "sign_from_downloads" = "Từ Tải xuống";
 "sign_from_files" = "Từ Tệp";
@@ -637,7 +538,6 @@
 "sign_version" = "Phiên bản";
 "sign_ipa_size" = "Kích thước";
 "sign_remove_provision" = "Xóa hồ sơ nhúng";
-"sign_remove_provision_hint" = "Giữ tắt trừ khi ứng dụng không cần Provisioning Profile.";
 "sign_remove_provision_warning" = "Hồ sơ nhúng sẽ bị xóa; cài đặt có thể thất bại.";
 "sign_start" = "Bắt đầu ký";
 "sign_running" = "Đang ký...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "Chứng chỉ đã hết hạn.";
 "sign_cert_password_missing" = "Không có mật khẩu chứng chỉ; hãy nhập lại .p12.";
 "sign_profile_expired" = "Provisioning Profile đã hết hạn.";
-"sign_team_mismatch" = "Chứng chỉ và hồ sơ thuộc về hai nhóm khác nhau.";
 "sign_profile_devices" = "Thiết bị";
 "sign_profile_enterprise" = "Doanh nghiệp";
 "sign_delete" = "Xóa";
-"sign_elapsed" = "Thời gian đã trôi qua";
 "sign_cancel" = "Hủy ký";
 "sign_share" = "Chia sẻ";
 "sign_install" = "Cài đặt";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "Mật khẩu chứng chỉ";
 "sign_p12_display_name" = "Tên hiển thị (không bắt buộc)";
 "sign_p12_display_name_placeholder" = "vd: Phát triển";
-"sign_ipa_empty" = "Không tìm thấy IPA nào đã tải xuống.";
 "sign_err_bad_password" = "Mật khẩu .p12 sai.";
 "sign_err_invalid_cert" = "Chứng chỉ không hợp lệ hoặc không đọc được.";
 "sign_err_invalid_profile" = "Provisioning Profile không hợp lệ hoặc không đọc được.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "Không đóng gói được IPA: %@";
 "sign_err_output" = "Không tạo được IPA đã ký.";
 "sign_err_unknown" = "Lỗi ký không xác định.";
-"sign_install_self_warning" = "Gói đã ký có cùng Bundle ID với ứng dụng này. Cài sẽ ghi đè công cụ ký. Hãy chia sẻ IPA và cài bằng Bundle ID/hồ sơ khớp, hoặc cài trên thiết bị khác.";
 "sign_install_self_confirm" = "Gói này có cùng Bundle ID với ứng dụng hiện tại. Cài đặt sẽ ghi đè và làm ứng dụng thoát; sau khi xong hãy mở lại từ Màn hình chính. Trong lúc cài đặt, hãy giữ màn hình không khóa.";
 "sign_install_continue" = "Vẫn cài đặt";
 "sign_install_self_trollstore" = "Đã chuyển cho TrollStore để cài đè";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "Dấu vân tay SHA-256";
 "sign_cert_detail_entitlements" = "Entitlements của Provisioning Profile";
 "sign_cert_detail_no_profile" = "Chọn Provisioning Profile để xem hoặc chọn entitlements.";
-"sign_cert_detail_entitlements_hint" = "Chọn entitlements cần giữ. Chỉ chọn được entitlements có trong hồ sơ.";
 "sign_entitlements_title" = "Entitlements của Provisioning Profile";
 "sign_entitlements_count" = "Đã chọn %d/%d";
 "sign_entitlements_select_all" = "Chọn tất cả";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Tệp Dylib";
 "sign_injection_framework" = "Thư mục Framework";
 "sign_injection_empty" = "Chưa tiêm dylib hay framework nào";
-"sign_injection_empty_hint" = "Mục đã tiêm được sao chép vào Frameworks và thêm dưới dạng lệnh nạp trước khi ký.";
 "sign_injection_weak" = "Yếu";
-"sign_injection_weak_hint" = "Tiêm yếu cho phép ứng dụng khởi chạy dù thiếu dylib; tiêm mạnh sẽ thất bại khi khởi chạy.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "Vui lòng chọn thư mục .framework.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "%d tiện ích";
 "sign_target_none" = "Không có mục tiêu";
 "sign_identity_empty" = "Chưa có danh tính ký";
-"sign_identity_empty_hint" = "Nhập chứng chỉ .p12 và hồ sơ .mobileprovision; chúng sẽ được ghép cặp tự động.";
 "sign_select_certificate" = "Đổi chứng chỉ";
 "sign_select_profile" = "Đổi hồ sơ";
 "sign_delete_cert" = "Xóa chứng chỉ";
 "sign_delete_profile" = "Xóa hồ sơ";
 "sign_delete_failed" = "Xóa thất bại";
-"sign_preflight_title" = "Chưa thể ký";
-"sign_preflight_cert" = "Chứng chỉ";
-"sign_preflight_password" = "Mật khẩu chứng chỉ";
-"sign_preflight_profile" = "Provisioning Profile";
-"sign_preflight_ipa" = "Đã chọn IPA";
-"sign_preflight_bundle" = "Bundle ID và nhóm khớp";
-"sign_preflight_import_cert" = "Nhập chứng chỉ";
-"sign_preflight_reimport_cert" = "Nhập lại chứng chỉ";
-"sign_preflight_import_profile" = "Nhập hồ sơ";
-"sign_preflight_select_ipa" = "Chọn IPA";
 "sign_ocsp_check" = "Kiểm tra thu hồi";
 "sign_ocsp_missing" = "Thiếu thông tin";
 "sign_ocsp_missing_message" = "Cần có chứng chỉ, hồ sơ và mật khẩu để kiểm tra trạng thái OCSP.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Doanh nghiệp / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID dạng wildcard";
-"sign_cert_detail_profile_type_exact" = "App ID chính xác";
 "sign_cert_detail_profile_devices_enterprise" = "Không giới hạn thiết bị (doanh nghiệp)";
 "sign_cert_detail_profile_devices_value" = "%d thiết bị";
 "sign_cert_detail_caption_appid" = "Bundle ID mà hồ sơ này có thể ký. App ID chính xác chỉ ký được bundle đó; tiện ích mở rộng cần hồ sơ khớp riêng.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Mỗi tiện ích mở rộng có thể ký bằng hồ sơ khớp Bundle ID riêng. Mục tiêu không khớp sẽ dùng hồ sơ chính.";
 "sign_target_appgroup_note" = "App Group được Provisioning Profile ủy quyền. Cùng nhóm phải tồn tại trong hồ sơ của ứng dụng chính và từng tiện ích mở rộng. Tiêm dylib hay framework không thêm quyền truy cập App Group.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "Hồ sơ khớp";
 "sign_target_coverage_wildcard" = "Hồ sơ wildcard";
 "sign_target_coverage_missing" = "Không có hồ sơ khớp";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "Tệp thực thi chính của IPA này vẫn được mã hóa (FairPlay). Ký lại cũng không khiến nó khởi chạy. Hãy dùng IPA đã giải mã.";
 "sign_ipa_encrypted_tag" = "Đã mã hóa";
 "sign_auto_install" = "Tự động cài đặt sau khi ký";
-"sign_auto_install_hint" = "Mặc định tắt. Khi bật, gói đã ký có Bundle ID khác sẽ tự mở quy trình cài đặt; gói cùng ID không bao giờ được tự động cài.";
 "sig_ent_cat_core" = "Ký cốt lõi";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "Mỗi mục hiển thị tên dễ hiểu, khóa gốc, mô tả và giá trị hiện tại. Chỉ chọn được entitlements có trong hồ sơ này.";
 "sign_entitlements_app_group_hint" = "App Groups và nhóm Keychain là quyền dùng chung. Ứng dụng chính và mọi tiện ích mở rộng phải có cùng nhóm trong Provisioning Profile của riêng mình; tiêm dylib không thêm các quyền này.";
 "sign_entitlements_search" = "Tìm kiếm entitlements";
-"sign_preflight_card_title" = "Kiểm tra trước IPA";
 "sign_preflight_extensions" = "Tiện ích mở rộng";
-"sign_preflight_encrypted" = "Mã hóa";
-"sign_preflight_yes" = "Đã mã hóa";
-"sign_preflight_no" = "Đã giải mã";
-"sign_preflight_profile_coverage" = "Hồ sơ";
-"sign_preflight_missing" = "Chưa chọn";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "Khớp";
-"sign_preflight_partial" = "Một phần";
-"sign_preflight_extensions_missing" = "%d tiện ích mở rộng không được hồ sơ hiện tại bao phủ. Dùng hồ sơ wildcard hoặc xóa tất cả tiện ích mở rộng.";
 "sign_install_self_title" = "Ghi đè lên ứng dụng này";
 "sign_self_bundle_warning" = "Bundle ID đã ký trùng với ứng dụng này. Việc cài đặt bị chặn để bảo vệ công cụ ký; hãy chia sẻ IPA thay thế.";
-"sign_result_title" = "Ký hoàn tất";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "Gói này dùng cùng Bundle ID với ứng dụng này nên không thể cài tại đây; hãy chia sẻ hoặc dùng hồ sơ khớp với ứng dụng đích.";
 "sign_err_invalid_ipa" = "IPA đã ký không đọc được.";
 "sign_entitlements_source_title" = "Nguồn quyền";
 "sign_entitlements_source_note" = "Chứng chỉ .p12 chỉ mang danh tính ký. App Groups, bộ chứa iCloud và quyền đẩy thông báo không thuộc chứng chỉ. Mọi mục bên dưới đều đến từ Provisioning Profile; \"Chỉ hồ sơ\" nghĩa là ứng dụng đích không khai báo và không phải khả năng của chứng chỉ.";
 "sign_entitlements_app_required" = "Ứng dụng cần";
 "sign_entitlements_profile_only" = "Chỉ hồ sơ";
 "sign_entitlements_unknown_required" = "Không đọc được embedded.mobileprovision gốc của ứng dụng đích nên không phân biệt được \"Ứng dụng cần\" và \"Chỉ hồ sơ\".";
-"sign_cert_detail_entitlements_source" = "Các quyền này đến từ Provisioning Profile chứ không phải chứng chỉ .p12. Chứng chỉ chỉ ký.";
 "sign_ent_mode" = "Chế độ Entitlements";
 "sign_ent_mode_profile" = "Mặc định của hồ sơ";
 "sign_ent_mode_app" = "Ứng dụng khai báo";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "Chỉ ký các entitlements đã chọn bên dưới; có thể bật/tắt từng mục.";
 "sign_ent_mode_custom_note" = "Không ở chế độ Tùy chỉnh. Các bật/tắt sẽ bị bỏ qua cho đến khi bạn chuyển sang Tùy chỉnh.";
 "sign_ent_isolate_keychain" = "Cô lập Keychain";
-"sign_ent_isolate_keychain_hint" = "Cung cấp nhóm keychain riêng cho ứng dụng đã ký để không chia sẻ thông tin đăng nhập hay token. Hồ sơ phải cấp quyền truy cập keychain.";
 "sign_ent_drop_unsignable" = "Bỏ entitlements không thể ký";
-"sign_ent_drop_unsignable_hint" = "Xóa các entitlements mà chứng chỉ thường không mang được, như com.apple.token và beta-reports-active.";
 "sign_ent_app_required_unknown" = "Không đọc được entitlements gốc của ứng dụng đích; chế độ \"Ứng dụng khai báo\" sẽ quay về mặc định của hồ sơ.";
 "sign_ent_custom_empty" = "Chế độ tùy chỉnh chưa chọn entitlement nào; ứng dụng đã ký sẽ có bộ entitlement rỗng.";
 "sign_ent_no_keychain" = "Hồ sơ này không có keychain-access-groups nên việc cô lập Keychain không có tác dụng.";
-"sign_audit_title" = "Kiểm toán hồ sơ cấp phép";
-"sign_audit_targets" = "%d mục tiêu";
-"sign_audit_gaps" = "%d khoảng trống";
-"sign_audit_all_good" = "Đã bao phủ tất cả";
-"sign_audit_unknown" = "Không rõ entitlements gốc";
-"sign_audit_profile_not_covering" = "App ID của hồ sơ không bao phủ mục tiêu này";
-"sign_audit_no_gap" = "Không có khoảng trống";
-"sign_audit_missing_count" = "Thiếu %d";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "Chỉ liệt kê các quyền mà ứng dụng gốc khai báo nhưng hồ sơ hiện tại không cấp; các quyền thừa của hồ sơ không được liệt kê.";
-"sign_audit_engine_note" = "Khi nhập hồ sơ khớp, tiện ích mở rộng sẽ được ký độc lập bằng hồ sơ và entitlements đó; mục tiêu không khớp vẫn dùng hồ sơ chính và có thể cài đặt thất bại.";
-"sign_audit_warning" = "Kiểm toán hồ sơ phát hiện %d khoảng trống; việc cài đặt hoặc hoạt động khi chạy có thể thất bại.";
 "sign_history_title" = "Bản ghi ký";
 "sign_history_empty" = "Chưa có ứng dụng nào đã ký";
-"sign_history_empty_hint" = "IPA đã ký được lưu tự động vào đây sau mỗi lần ký thành công.";
-"sign_history_open" = "Mở thư viện";
-"sign_history_view_all" = "Xem tất cả";
 "sign_history_records" = "%d bản ghi";
 "sign_history_size" = "Tổng %d";
 "sign_history_file_missing" = "Tệp đã bị xóa";
 "sign_history_install_self" = "Gói này có cùng Bundle ID với ứng dụng này nên không thể cài tại đây. Hãy chia sẻ thay thế.";
 "sign_history_delete_failed" = "Không xóa được gói đã ký.";
-"sign_history_select" = "Chọn";
 "sign_history_delete_selected" = "Xóa %d mục đã chọn";
 "sign_history_delete_selected_message" = "Các gói đã ký được chọn và IPA gốc đã lưu sẽ bị xóa. Không thể hoàn tác thao tác này.";
 "sign_target_watch" = "Ứng dụng Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Xóa ứng dụng Watch";
-"sign_remove_watch_hint" = "Xóa ứng dụng Watch trước khi ký. Ứng dụng Watch thường cần hồ sơ riêng và không thể ký bằng hồ sơ của ứng dụng chính.";
-"sign_audit_team_mismatch" = "Nhóm của hồ sơ không khớp";
-"sign_audit_profile_expired" = "Hồ sơ đã hết hạn";
 "sign_device_title" = "UDID thiết bị";
 "sign_device_udid" = "UDID thiết bị";
 "sign_device_udid_placeholder" = "Dán UDID thiết bị";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "UDID không có trong danh sách thiết bị của hồ sơ";
 "sign_device_count" = "%d thiết bị";
 "sign_device_unknown" = "Nhập UDID thiết bị để kiểm tra thiết bị có trong hồ sơ không.";
-"sign_audit_device_mismatch" = "UDID chưa được đăng ký";
-"sign_audit_device_unknown" = "Chưa đặt UDID thiết bị; chưa kiểm tra tư cách thiết bị.";
 "sign_ent_remove_icloud" = "Xóa entitlements iCloud";
-"sign_ent_remove_icloud_hint" = "Bỏ các entitlements bộ chứa, dịch vụ và ubiquity của iCloud. Dùng khi hồ sơ không cấp iCloud và ứng dụng bị văng khi khởi chạy.";
 "sign_ent_keep_get_task_allow" = "Giữ get-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "Giữ get-task-allow khi hồ sơ cấp. Cần cho gỡ lỗi, JIT và quy trình sao lưu dữ liệu; hồ sơ phân phối không mang được.";
 "sign_ent_import" = "Nhập PLIST/JSON";
 "sign_ent_export" = "Xuất entitlements";
 "sign_ent_import_missing" = "%d khóa đã nhập không được hồ sơ này cấp và không thể ký vào.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "Xuất thất bại";
 "sign_ent_export_empty" = "Chưa chọn entitlements để xuất.";
 "sign_use_target_profiles" = "Tự động ghép hồ sơ tiện ích mở rộng";
-"sign_use_target_profiles_hint" = "Tự động ghép một hồ sơ Bundle ID cho từng tiện ích mở rộng. Lựa chọn thủ công trong “Chứng chỉ và hồ sơ tiện ích mở rộng” vẫn được áp dụng khi tùy chọn này tắt. Hiện đã ghép được %d đích.";
-"sign_audit_per_target" = "THEO-MỤC-TIÊU";
-"sign_audit_using_independent" = "Hồ sơ độc lập: %@";
-"sign_audit_using_main" = "Hồ sơ chính: %@";
 "sign_ent_increased_memory" = "Tăng giới hạn bộ nhớ (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "Tiêm com.apple.developer.kernel.increased-memory-limit. Nếu hồ sơ không cấp, iOS có thể bỏ qua hoặc từ chối cài đặt.";
 "sign_ent_increased_memory_unauthorized" = "Hồ sơ này không cấp entitlement increased-memory-limit; giá trị tiêm vào có thể bị bỏ qua.";
 "sign_history_refresh" = "Ký lại bằng IPA gốc";
 "sign_history_source_ready" = "Đã giữ IPA gốc";
 "sign_history_refresh_source_missing" = "Bản ghi này không giữ IPA gốc nên không thể tự ký lại. Hãy nhập lại IPA.";
 "sign_history_refresh_identity_missing" = "Chứng chỉ hoặc Provisioning Profile dùng cho bản ghi này không còn.";
-"sign_install_phase_title" = "Cài đặt";
-"sign_install_step_prepare" = "Chuẩn bị";
-"sign_install_step_connect" = "Kết nối";
-"sign_install_step_transfer" = "Truyền";
-"sign_install_step_install" = "Cài đặt";
-"sign_install_step_deliver" = "Đã chuyển";
-"sign_install_msg_preparing" = "Đang chuẩn bị gói đã ký…";
-"sign_install_msg_connecting" = "Đang khởi động dịch vụ cài đặt cục bộ…";
-"sign_install_msg_transferring" = "Đang gửi IPA cho iOS… %d%%";
-"sign_install_msg_awaiting" = "Đang chờ iOS cài đặt. Chấp nhận lời nhắc của hệ thống nếu nó hiện ra.";
-"sign_install_msg_delivered" = "Đã chuyển IPA cho iOS. Hệ thống sẽ hoàn tất cài đặt.";
-"sign_ipa_source_decrypted" = "Đã giải mã %d";
-"sign_ipa_source_downloads" = "Tải xuống %d";
 "sign_ipa_decrypted_empty" = "Không có IPA đã giải mã";
 "sign_ipa_decrypted_hint" = "Hãy giải mã ứng dụng trước, hoặc chuyển sang Tải xuống / nhập từ Tệp.";
 "sign_ipa_partial" = "MỘT PHẦN";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "Xác thực thất bại";
 "sign_history_auth_failed_hint" = "Không mở khóa được kho ẩn.";
 "sign_history_hidden_auth_reason" = "Mở khóa các bản ghi ký ẩn";
-"dl_transfer_left" = "Còn lại %@";
 "sign_profile_fallback_warning" = "Hồ sơ chỉ ủy quyền cho App ID %@. Ký bằng Bundle ID gốc sẽ khiến application-identifier không khớp với ứng dụng, nên iOS sẽ từ chối cài đặt. Bạn vẫn có thể ký, nhưng nên chuyển sang App ID đó hoặc nhập hồ sơ đại diện (*).";
-"sign_use_profile_id" = "Dùng App ID của hồ sơ: %@ (sẽ thay thế ứng dụng cùng ID trên máy này và gỡ bỏ tiện ích mở rộng không có hồ sơ tương ứng)";
 "sign_team_mismatch_warning" = "Chứng chỉ và hồ sơ thuộc các nhóm khác nhau. Việc ký vẫn được thử nhưng cài đặt có lẽ sẽ thất bại; hãy chọn chứng chỉ và hồ sơ cùng nhóm.";
 "sign_import_wrong_type" = "Chọn tệp .ipa hoặc .zip.";
 "sign_target_control_center" = "Trung tâm điều khiển";
 "sign_remove_uncovered_extensions" = "Xóa tiện ích mở rộng không được bao phủ";
-"sign_remove_uncovered_extensions_hint" = "Các tiện ích mở rộng không có hồ sơ bao phủ sẽ bị xóa. Hãy để tắt nếu muốn giữ chúng; kiểm tra hồ sơ tiện ích mở rộng nếu việc cài đặt thất bại.";
 "sign_self_injection_warning" = "Bạn đang ký chính công cụ ký này. Dylib có sẵn 内购破解.dylib sẽ không được tiêm; tiêm nó có thể làm hỏng bộ chọn tệp và các tích hợp hệ thống khác.";
 
 "download_processing" = "Đang xử lý…";
 "tab_decrypt" = "Giải mã";
 "decrypt_import" = "Nhập IPA";
 "decrypt_import_hint" = "Chọn một tệp IPA. Quá trình giải mã sẽ tự bắt đầu và bạn có thể chia sẻ kết quả khi xong.";
-"decrypt_import_failed" = "Nhập thất bại";
 "decrypt_empty" = "Chưa nhập IPA nào";
 "decrypt_err_not_ipa" = "Không phải tệp IPA hợp lệ (thiếu Payload/*.app/Info.plist)";
 "decrypt_state_ready" = "Sẵn sàng";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "Hủy";
 "decrypt_action_retry" = "Thử lại";
 "decrypt_action_share" = "Chia sẻ";
-"decrypt_busy" = "Tác vụ khác đang giải mã, vui lòng đợi";
 "decrypt_state_importing" = "Đang nhập";
 "decrypt_importing" = "Đang nhập…";
 "decrypt_empty_hint" = "Chọn một hoặc nhiều IPA — chúng sẽ vào hàng đợi và tự động giải mã.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "Phiên bản này đã được nhập, bỏ qua";
 "decrypt_import_result" = "Kết quả nhập";
 "sound_effects" = "Hiệu ứng âm thanh";
-"cp_download_title" = "Đang tải %@";
-"cp_decrypt_title" = "Đang giải mã %@";
-"cp_sign_title" = "Đang ký %@";
-"sign_import_wrong_cert" = "Chọn tệp chứng chỉ .p12";
-"sign_import_wrong_profile" = "Chọn hồ sơ .mobileprovision";
 "check_updates" = "Kiểm tra cập nhật";
 "update_latest" = "Đã là bản mới nhất";
-"update_failed" = "Kiểm tra thất bại, chạm để thử lại";
-
 "update_rate_limited" = "Truy cập GitHub API bị giới hạn (HTTP %d). Vui lòng thử lại sau.";
 "update_title" = "Có bản cập nhật";
 "update_current_version" = "Phiên bản hiện tại %@";
 "update_changelog" = "Có gì mới";
 "update_no_notes" = "Chưa có ghi chú phát hành cho phiên bản này";
 "update_download" = "Tải bản cập nhật";
-"update_downloading" = "Đang tải %d%%";
 "update_cancel" = "Hủy tải xuống";
 "update_share" = "Chia sẻ gói";
 "update_view_github" = "Xem tất cả các bản phát hành trên GitHub";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "Cấu trúc gói này không hỗ trợ đóng gói gia tăng";
 "inc_err_pack_empty" = "Gói trống";
 "inc_err_pack_io" = "Không ghi được gói";
-"dc_reason_eperm" = "Bản dựng này không có quyền giải mã: ký lại ứng dụng bằng chứng chỉ nhà phát triển có dynamic-codesigning";
 "dc_reason_pages" = "Kernel từ chối mọi trang (mremap trả về 0 nhưng tất cả trang đều thất bại) — thường là cùng vấn đề quyền ký";
 "dc_reason_unchanged" = "Nội dung không thay đổi sau khi giải mã: tệp nhị phân này có thể đã được giải mã hoặc bị hỏng";
 "dc_reason_parse" = "Không thể phân tích cấu trúc Mach-O — tệp nhị phân đã đóng gói hoặc không chuẩn";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "Tên không được để trống";
 "dc_rename_exists" = "Đã có tệp trùng tên";
 "dc_go_decrypt" = "Mở công cụ giải mã";
-"dc_remind_install" = "Nhắc tôi cài đặt";
-"dc_remind_set" = "Đặt nhắc nhở";
-"dc_remind_permission" = "Thông báo đang tắt. Hãy cho phép trong Cài đặt";
-"dc_remind_body" = "Đến giờ cài đặt %@";
-"dc_remind_set_done" = "Đã đặt nhắc nhở cài đặt";
 "sign_extension_ids" = "Bundle ID của tiện ích mở rộng";
 "sign_extension_credentials" = "Chứng chỉ và hồ sơ của tiện ích mở rộng";
 "sign_extension_credentials_hint" = "Chọn chứng chỉ và hồ sơ riêng cho NE/WE và các tiện ích khác. Tiện ích đã cấu hình sẽ được ký bằng chứng chỉ đó và không bị bước ký chính thay đổi.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "Không có mật khẩu nào được lưu cho chứng chỉ này.";
 "sign_extension_reset" = "Đặt lại";
 "sign_extension_cert_mismatch" = "Hồ sơ này không khớp với chứng chỉ đã chọn.";
-"sign_extension_follow_hint" = "ID tiện ích theo Bundle ID chính. Tiện ích có App ID hoặc hồ sơ riêng có thể cấu hình trong Chứng chỉ và hồ sơ của tiện ích mở rộng.";
-"sign_certificate_id" = "ID chứng chỉ";
-"sign_certificate_id_hint" = "Nhập App ID từ chứng chỉ/hồ sơ hoặc điền từ hồ sơ đã chọn.";
 "sign_fill_from_profile" = "Điền từ hồ sơ";
 "sign_certificate_id_wildcard" = "Hồ sơ này là wildcard. Hãy nhập App ID cụ thể thủ công.";
-"testflight_title" = "Tải xuống TestFlight";
-"testflight_warning_title" = "Giao thức TestFlight riêng";
-"testflight_warning" = "Dùng giao thức máy khách không công khai của TestFlight. Chỉ tải các bản beta mà bạn đã được cấp quyền thử. IPA vẫn được mã hóa FairPlay.";
-"testflight_session_title" = "Phiên TestFlight";
 "testflight_session_imported" = "Đã nhập phiên";
-"testflight_session_missing" = "Chưa nhập phiên";
-"testflight_import" = "Nhập phiên";
-"testflight_clear" = "Xóa";
-"testflight_loading" = "Đang tải danh mục...";
-"testflight_catalog" = "Ứng dụng beta";
 "testflight_catalog_count" = "%d ứng dụng";
 "testflight_no_apps" = "Không có ứng dụng nào có thể tải trong danh mục này.";
-"testflight_manual" = "Bundle ID thủ công";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "Tải xuống";
-"testflight_downloaded" = "Đã tải";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "Cách lấy phiên";
-"testflight_instructions" = "Đăng nhập bằng Apple ID bên dưới, hoặc nhập JSON phiên được tạo trên Mac bằng apple-auth / IPA-Decrypt. Mật khẩu chỉ dùng cho lần đăng nhập này và không bao giờ được lưu.";
-"testflight_step_1" = "Đăng nhập bằng Apple ID và hoàn tất xác thực hai yếu tố.";
-"testflight_step_2" = "Nếu Apple từ chối đăng nhập, hãy nhập tf-session.json được tạo trên Mac để thay thế.";
-"testflight_step_3" = "Làm mới danh mục, chọn một ứng dụng beta và tải xuống.";
-"testflight_encrypted" = "IPA đã tải được mã hóa FairPlay. Cần thông tin xác thực FairPlay tương ứng để giải mã.";
 "testflight_error" = "Lỗi TestFlight";
 "testflight_login" = "Đăng nhập";
 "testflight_email" = "Apple ID";
 "testflight_password" = "Mật khẩu";
-"testflight_login_hint" = "Mật khẩu chỉ dùng cho lần đăng nhập này và không bao giờ được lưu. Apple sẽ yêu cầu 2FA.";
 "testflight_logging_in" = "Đang đăng nhập...";
-"testflight_2fa_title" = "Xác thực hai yếu tố";
-"testflight_2fa_message" = "Nhập mã xác minh do Apple gửi.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Nhập Apple ID và mật khẩu.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Đã đăng nhập Apple ID";
-"testflight_testflight_pending" = "Apple ID đã đăng nhập nhưng phiên TestFlight chưa được tạo. Chạm thử lại; nếu vẫn lỗi, hãy chia sẻ chẩn đoán.";
-"testflight_retry_session" = "Thử lại TestFlight";
-"testflight_error_appleid" = "Đăng nhập Apple ID thất bại: %@";
-"testflight_error_store" = "Phiên cửa hàng thất bại: %@";
 "testflight_error_session" = "Phiên TestFlight thất bại: %@";
-"testflight_store_missing" = "Thiếu phiên cửa hàng";
-"testflight_diagnostics_title" = "Chẩn đoán";
-"testflight_diagnostics" = "Chia sẻ chẩn đoán";
-"testflight_diagnostics_hint" = "Chứa URL yêu cầu, mã trạng thái HTTP và tiêu đề đã ẩn. Không chia sẻ công khai khi chưa kiểm tra.";
 "testflight_error_settings" = "Phiên Apple ID trong Cài đặt không tạo được phiên TestFlight: %@";
-"testflight_use_settings" = "Dùng Apple ID trong Cài đặt";
 "testflight_local_catalog_loaded" = "Đã tải %d ứng dụng TestFlight từ danh mục cục bộ.";
 "testflight_download_unavailable" = "Tính năng tải TestFlight chưa khả dụng.";
 "testflight_no_build" = "%@ hiện không có bản dựng nào để tải. Có thể đã hết hạn hoặc không khả dụng với Apple ID này.";
 "testflight_login_required" = "Hãy đăng nhập TestFlight trước.";
-"testflight_downloading" = "Đang tải xuống";
 "testflight_history_builds" = "Bản dựng trước";
 "testflight_history_loading" = "Đang tải bản dựng…";
 "testflight_no_builds" = "Không có bản dựng trước.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "Đã ký xong nhưng quá trình cài đặt chưa hoàn tất. Kiểm tra chứng chỉ và hồ sơ cấp phép rồi thử lại.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "IPA từ TestFlight không thể cài trực tiếp qua OTA. Hãy chia sẻ và ký trước, hoặc cài từ TestFlight.";
 "testflight_login_failed" = "Đăng nhập TestFlight thất bại. Vui lòng thử lại.";
-"testflight_sign_to_install" = "IPA từ TestFlight cần được ký trước khi cài. Chọn chứng chỉ và hồ sơ.";
-"testflight_sign_required_title" = "Cần ký";
 "sign_now" = "Đến phần Ký";
 
 "tf_err_http_rejected" = "Phiên bị từ chối (tiêu đề chữ ký hoặc ID phiên không khớp với điều Apple mong đợi)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "Đang chạy trong nền";
 "island_app_tap_to_open" = "Chạm vào Dynamic Island để quay lại ứng dụng";
 
-"island_status_downloading" = "Đang tải xuống";
-"island_status_paused" = "Đã tạm dừng";
-"island_status_waiting" = "Đang chờ";
-
-"widget_quick_launch_name" = "Khởi động nhanh";
-"widget_quick_launch_desc" = "Vào ngay tải xuống, ký, giải mã và tìm kiếm";
-"widget_storage_desc" = "Dung lượng trống và mức sử dụng trên thiết bị này";
-"widget_storage_available" = "Còn trống";
-"widget_storage_used" = "Đã dùng %d%%";
 "widget_entries_unit" = "mục";
 
 "source_browser" = "Mã nguồn";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "Đạt giới hạn GitHub API — thử lại sau";
 "source_browser_not_found" = "Không tìm thấy đường dẫn (có thể đã bị xóa)";
 
-"zip_err_zip32_overflow" = "IPA vượt giới hạn 4GB của ZIP32";
-
-"sign_pane_unsigned" = "Chờ ký";
 "sign_pane_plugins" = "Plugin";
-"sign_pane_actions" = "Ký";
-"sign_pane_history" = "Lịch sử";
-
 "sign_customize_section" = "Tùy chỉnh ứng dụng";
 "sign_customize_icon" = "Biểu tượng tùy chỉnh";
-"sign_customize_icon_hint" = "Thay biểu tượng màn hình chính. PNG/JPG, mọi kích thước được tạo tự động.";
 "sign_customize_icon_photos" = "Ảnh";
 "sign_customize_icon_files" = "Tệp";
 "sign_customize_icon_clear" = "Xóa";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "Định dạng UDID không hợp lệ. Dùng 8 + 16 ký tự hex, ví dụ 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "Cấu hình";
-"sign_step_history" = "Lịch sử";
-"sign_step_prepare" = "Chuẩn bị";
 "sign_step_sign" = "Ký";
-
-"sign_preset_applied" = "Đã áp dụng cài đặt sẵn: %@";
-"sign_preset_button" = "Cài đặt sẵn";
-"sign_preset_current" = "Cấu hình hiện tại";
-"sign_preset_empty" = "Chưa có cài đặt sẵn";
-"sign_preset_name" = "Tên cài đặt sẵn";
-"sign_preset_save" = "Lưu thành cài đặt sẵn";
-"sign_preset_saved" = "Cài đặt sẵn đã lưu";
-"sign_preset_saved_toast" = "Đã lưu cài đặt sẵn";
-"sign_preset_title" = "Cài đặt sẵn chữ ký";
 
 "sign_cert_detail_cert_match" = "Khớp chứng chỉ";
 "sign_cert_detail_country" = "Quốc gia hoặc vùng";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "Không lấy được URL tải xuống. Kiểm tra mạng hoặc VPN rồi thử lại.";
 
 "theme_glass_frosted" = "Kính mờ";
-"theme_glass_classic" = "Kính cổ điển";
-"theme_glass_glossy" = "Kính bóng";
-"theme_glass_water" = "Kính nước";
-"theme_glass_clear" = "Kính trong suốt";
-"theme_glass_none" = "Không kính";
-"theme_glass_shiny" = "Lấp lánh";
-
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "Pha trộn màu";
 "theme_preset_forest_environment" = "Môi trường rừng";
 "theme_preset_lavender_blossom" = "Hoa oải hương";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "Hiệu ứng kính";
-"theme_preset" = "Chủ đề dựng sẵn";
-"theme_group_classic" = "Bảng màu cổ điển";
-"theme_group_colorful" = "Chủ đề nhiều màu";
-"theme_expand_more" = "Hiện thêm %d";
-"theme_collapse_all" = "Thu gọn";
-"theme_preset_glass_frosted_sub" = "Mờ mài · dịu nhẹ";
-"theme_preset_glass_glossy_sub" = "Bóng gương · viền sáng";
-"theme_preset_glass_water_sub" = "Kính nước trong · viền dịu";
-"theme_preset_glass_clear_sub" = "Trong suốt tinh khiết · không pha màu";
-"theme_preset_glass_none_sub" = "Bề mặt đặc · không kính";
-"theme_preset_glass_shiny_sub" = "Điểm sáng rực nhất · bóng gương";
 "theme_preset_catppuccin_macchiato_sub" = "Ấm áp dịu dàng · tương phản thấp";
 "theme_preset_catppuccin_mocha_sub" = "Cà phê đậm · điềm tĩnh";
 "theme_preset_nord_sub" = "Xanh xám lạnh · Bắc Âu";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "Chuyển màu dịu · bình yên";
 "theme_preset_forest_environment_sub" = "Hoàng hôn rừng · thanh bình";
 "theme_preset_lavender_blossom_sub" = "Cánh đồng oải hương · dịu dàng";
-"theme_preset_onemonokai_80s_sub" = "Tối chất retro · tập trung";
-
-"sound_settings" = "Tùy chọn âm thanh";
-
-"sound_tab_switch" = "Âm thanh chuyển tab";
-
 "font" = "Phông chữ";
-"font_settings" = "Phông chữ";
-"font_global_title" = "Phông chữ toàn cục";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Kiểu chữ, nhịp điệu và sự rõ ràng.";
-"font_sample_secondary" = "Nắng sớm trải dài trên con ngõ nhỏ, tiếng chim hót vang trong gió. 0123";
-"font_hint" = "Phông chữ toàn cục áp dụng cho văn bản trong toàn bộ ứng dụng. Biểu tượng và mã giữ nguyên. Một số phông chữ được đóng gói kèm ứng dụng; phông chữ hệ thống bị thiếu sẽ được thay bằng phông chữ tương đương có sẵn.";
 "font_system" = "Mặc định hệ thống";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Thay thế";
-
-"settings_tagline" = "Cá nhân hóa ứng dụng của bạn";
 "section_tabbar" = "Thanh tab";
 "section_sound" = "Âm thanh";
 "about" = "Giới thiệu";
-"sound_preview" = "Nghe thử";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "Bảng màu";
-
 "sound_mode" = "Chế độ âm thanh";
 
 "sound_mode_crisp" = "Trong trẻo";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "Phản hồi sáng và sắc hơn";
 "sound_mode_soft_sub" = "Đập nhẹ hơn, vang dài hơn";
 "sound_mode_mechanical_sub" = "Tiếng bấm cứng, cơ khí";
-"sound_preview_title" = "Xem trước âm thanh";
-"sound_preview_hint" = "Chạm để nghe từng âm với chế độ và âm lượng hiện tại";
 "sound_sample_tap" = "Chạm";
 "sound_sample_tick" = "Tích";
 "sound_sample_pop" = "Pop";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "Màu HDR";
 "glass_mode" = "Hiệu ứng kính";
-"glass_mode_off" = "Không kính 120Hz";
-"glass_mode_full" = "Kính đậm";
 "glass_appearance_glossy" = "Bóng kính";
 "glass_appearance_shiny" = "Lấp lánh";
 "glass_appearance_clear" = "Kính trong";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "Phông chữ hệ thống";
 
-"perf_diagnostics_title" = "Chẩn đoán hiệu suất";
-"perf_diagnostics_hint" = "Các sự cố treo, ngoại lệ CPU và ngoại lệ ghi đĩa mà MetricKit báo cáo trên thiết bị này, kèm theo ngăn xếp lệnh gọi được ghi lại tại thời điểm đó";
-"perf_diagnostics_empty" = "Chưa có bản ghi chẩn đoán nào";
-"perf_diagnostics_export" = "Xuất";
-"perf_diagnostics_clear" = "Xóa";
-"perf_diagnostics_duration" = "Thời lượng";
-"perf_diagnostics_cpu" = "Thời gian CPU";
-"perf_diagnostics_sampled" = "Thời gian lấy mẫu";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "Còn %lld ngày";
 "tf_expires_today" = "Hết hạn hôm nay";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "Đã tải";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "Lỗi mạng: máy chủ trả về HTTP %ld. Nếu tình trạng này tiếp diễn, hãy đăng xuất rồi đăng nhập lại Apple ID của bạn.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Đang chờ cập nhật";
 "widget_open" = "Mở";
 "widget_cancel" = "Hủy";
 
-"widget_pause" = "Tạm dừng";
-"widget_resume" = "Tiếp tục";
-"widget_retry" = "Thử lại";
-"sign_wizard_certificate" = "Đổi chứng chỉ";
 "sign_cert_in_advanced" = "Chọn chứng chỉ trong Cài đặt nâng cao";
-"color_preset" = "Cài đặt màu";
-"theme_preset_browse" = "Xem tất cả";
-"theme_preset_hint" = "Nền · thẻ · viền · độ trong suốt";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

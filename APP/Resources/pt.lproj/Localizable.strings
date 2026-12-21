@@ -3,43 +3,32 @@
 "tab_search" = "Buscar";
 
 "cancel" = "Cancelar";
-"confirm" = "Confirmar";
 "ok" = "OK";
 "done" = "Concluído";
 "back" = "Voltar";
 "save" = "Salvar";
 "delete" = "Excluir";
-"edit" = "Editar";
 "add" = "Adicionar";
 "close" = "Fechar";
-"refresh" = "Atualizar";
 "retry" = "Tentar novamente";
 "loading" = "Carregando...";
-"success" = "Sucesso";
 "failed" = "Falhou";
 "error" = "Erro";
-"warning" = "Aviso";
 "info" = "Informações";
 "search" = "Buscar";
 "download" = "Baixar";
 "install" = "Instalar";
-"update" = "Atualizar";
-"all" = "Todos";
 "none" = "Nenhum";
 "default" = "Padrão";
-"copy" = "Copiar";
 "share" = "Compartilhar";
-"export" = "Exportar";
 "import" = "Importar";
 "clear" = "Limpar";
 "reset" = "Redefinir";
 "continue" = "Continuar";
 "confirm_delete" = "Confirmar exclusão";
-"copied" = "Copiado";
 "no_result" = "Sem resultados";
 "got_it" = "Entendi";
 
-"settings" = "Configurações";
 "appearance" = "Aparência";
 "theme" = "Tema";
 "color" = "Cor";
@@ -50,16 +39,11 @@
 "color_text" = "Cor do texto";
 "color_fill" = "Cor de preenchimento";
 "color_customize_hint" = "Toque em uma amostra para abrir o seletor de cores do sistema. Use o conta-gotas para capturar qualquer cor da tela.";
-"graphics" = "Gráficos";
 "corner_style" = "Raio dos cantos";
-"shape" = "Forma";
-"apple_color_picker" = "Seletor de Cores da Apple";
-"settings_color_picker_hint" = "Toque para abrir %@";
 "icon" = "Ícone";
 "language" = "Idioma";
 "general" = "Geral";
 "version" = "Versão";
-"follow_system" = "Padrão do sistema";
 "light_mode" = "Claro";
 "dark_mode" = "Escuro";
 "app_icon" = "Ícone do app";
@@ -106,7 +90,6 @@
 "lang_croatian" = "Croata";
 "lang_catalan" = "Catalão";
 
-"download_title" = "Downloads";
 "downloading" = "Baixando";
 "download_paused" = "Pausado";
 "download_pause" = "Pausar";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "Coletando amostras de velocidade";
 "chart_hud_detail" = "Restante %@ · Decorrido %@";
 "quote_avg_tag" = "Média %@";
-"quote_eta" = "Restante %@";
-
 "kline_hud_title" = "Média %1$@  Pico %2$@";
 "download_connections" = "Máx. de conexões por tarefa";
 "download_connections_hint" = "Ajustável de 8 a 32 (padrão 16). Download multi-conexão com segmentação dinâmica e equilíbrio automático de velocidade; no mínimo 2 MB por segmento.";
 "download_connections_effective" = "%@ · cerca de %d conexões em uso (mínimo de 2 MB por segmento)";
-"all_start" = "Iniciar todos";
 "no_downloads" = "Sem downloads";
 
 "account" = "Conta";
@@ -137,10 +117,8 @@
 "region" = "Região";
 "delete_account" = "Excluir conta";
 "logout" = "Sair";
-"delete_account_confirm" = "Confirmar exclusão da conta";
 "delete_account_message" = "Tem certeza de que deseja excluir a conta %@? Isso não pode ser desfeito e você precisará adicioná-la novamente.";
 "account_detail" = "Detalhes da conta";
-"no_account" = "Não conectado";
 "name" = "Nome";
 "email" = "E-mail";
 "country" = "País/Região";
@@ -155,12 +133,8 @@
 "size" = "Tamanho";
 
 "get" = "Obter";
-"screenshots" = "Capturas de tela";
 "description" = "Descrição";
 "developer" = "Desenvolvedor";
-"category" = "Categoria";
-"compatibility" = "Compatibilidade";
-"privacy" = "Privacidade";
 "rating" = "Avaliação";
 
 "expired" = "Expirado";
@@ -168,10 +142,6 @@
 
 "filter" = "Filtrar";
 "sort" = "Ordenar";
-
-"notifications" = "Notificações";
-
-"storage" = "Armazenamento";
 
 "select_all" = "Selecionar todos";
 "selected_count" = "%@ selecionados";
@@ -181,31 +151,21 @@
 "cellular" = "Celular";
 "network_error" = "Erro de rede";
 
-"installation" = "Instalação";
 "installing" = "Instalando...";
-"install_success" = "Instalação bem-sucedida";
-"install_failed" = "Falha na instalação";
-"ipa_file" = "Arquivo IPA";
 "signed" = "Assinado";
 
 "status" = "Status";
-"status_completed" = "Concluído";
-"status_failed" = "Falhou";
 "status_cancelled" = "Cancelado";
 
 "tips" = "Dicas";
 
 "free" = "Obter";
-"view" = "Ver";
-
-"login" = "Entrar";
 "clear_all" = "Limpar tudo";
 "x_results_found" = "%@ resultados encontrados";
 "finding_best_results" = "Buscando os melhores resultados para você";
 "app_downgrade" = "Rebaixamento de app";
 "search_error" = "Erro de busca";
 "purchasing" = "Comprando";
-"purchase" = "Comprar";
 "please_login_first" = "Faça login primeiro para baixar apps";
 "loading_versions" = "Carregando histórico de versões...";
 "load_failed" = "Falha ao carregar";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "Não é possível conectar ao servidor: %@";
 "x_versions" = "%@ versões";
 
-"current" = "Atual";
 "switch" = "Trocar";
 "use_account" = "Usar conta";
-"reconnecting" = "Reconectando";
-"connected" = "Conectado";
 "login_apple_id" = "Entrar com Apple ID";
 "login_apple_id_desc" = "Baixe e gerencie apps com seu Apple ID";
 "login_apple_id_btn" = "Entrar com Apple ID";
 "sign_in_apple_id" = "Entrar no seu iPhone";
 "sign_in_apple_id_desc" = "Use seu Apple ID neste iPhone";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "Nome, E-mail";
-"account_identifier_header" = "Identificador da conta";
 "country_region" = "País/Região";
-"region_header" = "Região";
 "sign_out" = "Sair";
 "login_your_account" = "Entre na sua conta";
 "enter_apple_id" = "Digite seu Apple ID";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "Arquivo IPA inválido";
 "install_failed_with_reason" = "Falha na instalação: %@";
 "install_timeout" = "Tempo esgotado na instalação";
-"installing_app" = "Instalando %@";
 "version_x" = "Versão %@";
-"install_starting" = "Iniciando instalação...";
-"install_manual_hint" = "Se a instalação automática falhar, toque no botão abaixo para instalar manualmente:";
-"manual_install" = "Instalar manualmente";
-"install_success_desc" = "Verifique sua tela inicial, o app está sendo instalado...";
-"install_contact_author" = "Contate o desenvolvedor pxx917144686 se encontrar problemas";
 "install_start_failed" = "Falha ao iniciar a instalação";
-"install_auto_started" = "✅ Instalador iniciado...";
-"install_manual_triggering" = "Instalação manual acionada...";
-"install_manual_started" = "✅ Instalação manual iniciada";
-"install_manual_failed" = "❌ Falha na instalação manual: ";
-"retry_install" = "Tentar instalação novamente";
 "view_source_code" = "👉 Ver código-fonte";
 "file_size_x" = "Tamanho do arquivo: %@";
-"file_saved_to" = "Arquivo salvo em:";
 "preparing" = "Preparando...";
-"waiting" = "Aguardando...";
-"unknown_path" = "Caminho desconhecido";
 "share_ipa" = "Compartilhar IPA";
 "ipa_not_found" = "Arquivo IPA não encontrado, baixe novamente";
 "preparing_install" = "Preparando instalação...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "Deslocamento inferior";
 "floating_tabbar_height" = "Altura";
 "floating_tabbar_corner_radius" = "Raio dos cantos";
-"expand" = "Expandir";
-"collapse" = "Recolher";
-
 "hide_password" = "Ocultar senha";
 "show_password" = "Mostrar senha";
 "two_factor_code_intro" = "Verifique seu dispositivo Apple de confiança ou SMS e insira o código de 6 dígitos abaixo.";
 "tab_purchased" = "Histórico de compras";
+"purchased_title" = "Compras";
 "purchased_search_placeholder" = "Pesquisar apps comprados";
 "purchased_syncing" = "Sincronizando compras…";
 "purchased_empty" = "Nenhuma compra ainda";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "Não foi possível alterar o ícone do app. Tente novamente mais tarde.";
 "status_owned" = "Obtido";
 "status_not_owned" = "Não obtido";
-"rating_count_format" = "%@ avaliações";
 "versions_unavailable" = "Não foi possível carregar as versões. Verifique a ligação.";
 "versions_unavailable_retry" = "Não foi possível carregar o histórico. Tente novamente.";
 "preparing_install_link" = "A preparar a ligação de instalação…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "Erro desconhecido";
 "dl_err_offline" = "O dispositivo está offline. Verifique sua conexão e tente novamente.";
 "dl_err_timeout" = "O download excedeu o tempo limite. Verifique sua conexão e tente novamente.";
-"dl_err_failed_retry" = "Falha no download. Tente novamente mais tarde.";
 "dl_err_failed_detail" = "Falha no download: %@";
 "dl_err_app_not_found" = "App não encontrado: %@";
 "dl_err_license_check" = "Falha na verificação da licença: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "Erro do sistema de arquivos: %@";
 "dl_err_integrity_check" = "Falha na verificação de integridade: %@";
 "dl_err_metadata_plist" = "O FastZipArchive não conseguiu adicionar o iTunesMetadata.plist.";
-"zip_err_local_header_oob" = "Cabeçalho de arquivo local fora dos limites";
-"zip_err_data_oob" = "Dados compactados fora dos limites";
-"zip_err_inflate_failed" = "Falha ao descompactar";
-"zip_err_unsupported_method" = "Método de compactação não compatível";
-"zip_err_path_traversal" = "Path traversal rejeitado: %@";
-"zip_err_inflate_failed_detail" = "Falha ao descompactar: %@";
-"zip_err_unsupported_method_detail" = "Método de compactação não compatível: %@";
-"zip_err_filename_encoding" = "Falha ao codificar o nome do arquivo";
 "session_err_expired" = "Sua sessão do Apple ID expirou. Faça login novamente.";
 "dl_err_local_file_missing" = "O arquivo local está ausente. Baixe novamente.";
 "session_err_no_account" = "Adicione primeiro um Apple ID.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "Analisando binários %d/%d";
 "dc_err_cancelled" = "Descriptografia cancelada";
 "dc_err_crash_guard" = "Operação interrompida: sinal fatal %@ capturado em uma chamada nativa protegida";
-"section_diagnostics" = "Diagnóstico";
-"diagnostics_crash_log" = "Registro de falhas";
-"diagnostics_no_crash" = "Nenhum registro de falha";
-"diagnostics_clear" = "Limpar";
-"diagnostics_clear_confirm" = "Limpar o registro de falhas?";
-"diagnostics_cleared" = "Registro de falhas limpo";
-"diagnostics_selftest" = "Autoteste da proteção contra falhas";
-"diagnostics_test_guarded_segv" = "Desreferência de ponteiro nulo protegida (o app sobrevive)";
-"diagnostics_test_guarded_abort" = "abort() protegido (o app sobrevive)";
-"diagnostics_test_unguarded" = "Desreferência de ponteiro nulo sem proteção (o app é encerrado)";
-"diagnostics_test_unguarded_confirm" = "O app será encerrado imediatamente para verificar o registro do sinal fatal. Abra-o novamente e volte aqui.";
 "dc_cancel" = "Cancelar";
 "dc_share_decrypted" = "Compartilhar o pacote descriptografado";
 "purchased" = "Comprado";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "Remove juntos o IPA original e o arquivo descriptografado.";
 "decrypted_files_title" = "Descriptografado";
 "decrypted_files_empty" = "Nada descriptografado ainda";
-"decrypted_files_total" = "%d arquivos · %@";
 "decrypted_files_partial" = "parcial";
 "tab_order_title" = "Ordem da barra de abas";
-"tab_order_hint" = "Arraste as alças para reordenar.";
 "tab_order_hint_buttons" = "Use as setas para reordenar.";
 "tab_order_reset" = "Restaurar para o padrão";
 "tab_order_search_hint" = "Fixo à direita no estilo flutuante";
 "delisted_apps_short" = "Removidos";
 "legacy_apps_delisted" = "Apps removidos";
 "install_failed_title" = "Falha na instalação";
-"install_dns_failed_title" = "Interceptação de DNS detectada";
-"install_dns_failed" = "localhost.flarestore.vip não é resolvido para 127.0.0.1 (atualmente %@). Desative VPN, proxy ou filtragem de DNS e tente novamente.";
 "install_bg_expired" = "A instalação foi interrompida porque o app ficou em segundo plano por tempo demais.";
-"install_tls_failed_title" = "Serviço de instalação indisponível";
-"install_tls_failed" = "Não foi possível conectar ao serviço HTTPS local: %@. Verifique a hora do sistema e o proxy de rede e tente novamente.";
-"install_manifest_failed" = "Serviço de instalação indisponível";
-"install_manifest_failed_detail" = "Não foi possível carregar o manifesto de instalação: %@";
 "install_handed_off" = "Entregue ao iOS. Verifique a tela inicial.";
 "install_open_rejected" = "O iOS recusou-se a abrir o link de instalação.";
 "install_open_failed" = "O iOS não pôde abrir o link de instalação.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "Descriptografado";
 "dc_stat_plain" = "Sem criptografia";
 "dc_stat_total" = "Total";
-"dc_stat_elapsed" = "Decorrido";
 "dc_console_log" = "Log em tempo real";
 "dc_console_waiting" = "Aguardando a saída do motor…";
 "dc_expand_log" = "Expandir log";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "Concluído";
 "dc_scanning" = "Escaneando";
 "tab_sign" = "Assinar";
-"sign_title" = "Estúdio de assinatura";
-"sign_subtitle" = "Importe um certificado e um perfil, escolha uma IPA, assine e instale.";
 "sign_cert_section" = "Certificado";
 "sign_profile_section" = "Perfil";
 "sign_ipa_section" = "IPA a assinar";
-"sign_options_section" = "Opções de assinatura";
-
 "sign_config_section" = "Configuração de assinatura";
 "sign_config_group_signing" = "Assinatura";
 "sign_config_group_entitlements" = "Permissões";
 "sign_config_group_advanced" = "Opções avançadas";
-"sign_ent_tuning" = "Ajuste de permissões";
-"sign_config_advanced_hint" = "Estas ações removem arquivos do pacote. Deixe desativado, a menos que necessário.";
 "sign_select" = "Selecionar";
 "sign_import_cert" = "Importar o .p12";
 "sign_import_profile" = "Importar perfil";
 "sign_no_ipa" = "Nenhuma IPA selecionada";
-"sign_no_ipa_hint" = "Escolha um download concluído ou importe uma IPA de Arquivos.";
 "sign_choose_ipa" = "Escolher IPA";
 "sign_from_downloads" = "De Downloads";
 "sign_from_files" = "De Arquivos";
@@ -637,7 +538,6 @@
 "sign_version" = "Versão";
 "sign_ipa_size" = "Tamanho";
 "sign_remove_provision" = "Remover perfil incorporado";
-"sign_remove_provision_hint" = "Mantenha desativado, a menos que o app não precise de um perfil de provisionamento.";
 "sign_remove_provision_warning" = "O perfil incorporado será removido; a instalação pode falhar.";
 "sign_start" = "Iniciar assinatura";
 "sign_running" = "Assinando...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "O certificado expirou.";
 "sign_cert_password_missing" = "Senha do certificado indisponível; reimporte o .p12.";
 "sign_profile_expired" = "O perfil de provisionamento expirou.";
-"sign_team_mismatch" = "O certificado e o perfil pertencem a equipes diferentes.";
 "sign_profile_devices" = "Dispositivos";
 "sign_profile_enterprise" = "Enterprise";
 "sign_delete" = "Excluir";
-"sign_elapsed" = "Decorrido";
 "sign_cancel" = "Cancelar assinatura";
 "sign_share" = "Compartilhar";
 "sign_install" = "Instalar";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "Senha do certificado";
 "sign_p12_display_name" = "Nome de exibição (opcional)";
 "sign_p12_display_name_placeholder" = "ex.: Desenvolvimento";
-"sign_ipa_empty" = "Nenhuma IPA baixada encontrada.";
 "sign_err_bad_password" = "Senha do .p12 incorreta.";
 "sign_err_invalid_cert" = "O certificado é inválido ou ilegível.";
 "sign_err_invalid_profile" = "O perfil de provisionamento é inválido ou ilegível.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "Não foi possível empacotar a IPA: %@";
 "sign_err_output" = "A IPA assinada não foi criada.";
 "sign_err_unknown" = "Erro de assinatura desconhecido.";
-"sign_install_self_warning" = "O pacote assinado tem o mesmo Bundle ID deste app. Instalá-lo substituiria a ferramenta de assinatura. Compartilhe a IPA e instale-a com um Bundle ID/perfil correspondente, ou instale-a em outro dispositivo.";
 "sign_install_self_confirm" = "Este pacote tem o mesmo Bundle ID do app atual. A instalação vai sobrescrever o app e fechá-lo; reabra-o na Tela de Início quando terminar. Mantenha a tela desbloqueada durante a instalação.";
 "sign_install_continue" = "Instalar mesmo assim";
 "sign_install_self_trollstore" = "Entregue ao TrollStore para instalação por substituição";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "Impressão digital SHA-256";
 "sign_cert_detail_entitlements" = "Entitlements do perfil de provisionamento";
 "sign_cert_detail_no_profile" = "Selecione um perfil de provisionamento para ver ou escolher entitlements.";
-"sign_cert_detail_entitlements_hint" = "Escolha os entitlements que serão mantidos. Só é possível selecionar os entitlements presentes no perfil.";
 "sign_entitlements_title" = "Entitlements do perfil de provisionamento";
 "sign_entitlements_count" = "%d de %d selecionados";
 "sign_entitlements_select_all" = "Selecionar todos";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Arquivo dylib";
 "sign_injection_framework" = "Pasta framework";
 "sign_injection_empty" = "Nenhuma dylib ou framework injetado";
-"sign_injection_empty_hint" = "Os itens injetados são copiados para Frameworks e adicionados como load commands antes de assinar.";
 "sign_injection_weak" = "Fraca";
-"sign_injection_weak_hint" = "A injeção fraca permite que o app inicie mesmo se a dylib estiver ausente; a injeção forte falha ao iniciar.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "Escolha uma pasta .framework.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "%d extensões";
 "sign_target_none" = "Nenhum destino";
 "sign_identity_empty" = "Nenhuma identidade de assinatura";
-"sign_identity_empty_hint" = "Importe um certificado .p12 e um perfil .mobileprovision; eles são pareados automaticamente.";
 "sign_select_certificate" = "Alterar certificado";
 "sign_select_profile" = "Alterar perfil";
 "sign_delete_cert" = "Excluir certificado";
 "sign_delete_profile" = "Excluir perfil";
 "sign_delete_failed" = "Falha ao excluir";
-"sign_preflight_title" = "Ainda não é possível assinar";
-"sign_preflight_cert" = "Certificado";
-"sign_preflight_password" = "Senha do certificado";
-"sign_preflight_profile" = "Perfil de provisionamento";
-"sign_preflight_ipa" = "IPA selecionada";
-"sign_preflight_bundle" = "O Bundle ID e a equipe correspondem";
-"sign_preflight_import_cert" = "Importar certificado";
-"sign_preflight_reimport_cert" = "Reimportar certificado";
-"sign_preflight_import_profile" = "Importar perfil";
-"sign_preflight_select_ipa" = "Escolher IPA";
 "sign_ocsp_check" = "Verificar revogação";
 "sign_ocsp_missing" = "Informações ausentes";
 "sign_ocsp_missing_message" = "São necessários certificado, perfil e senha para verificar o status OCSP.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID curinga";
-"sign_cert_detail_profile_type_exact" = "App ID exato";
 "sign_cert_detail_profile_devices_enterprise" = "Sem limite de dispositivos (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d dispositivos";
 "sign_cert_detail_caption_appid" = "O Bundle ID que este perfil pode assinar. Um App ID exato assina apenas esse bundle; as extensões precisam dos próprios perfis correspondentes.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Cada extensão pode ser assinada com o próprio perfil correspondente ao Bundle ID dela. Os destinos não correspondentes usam o perfil principal.";
 "sign_target_appgroup_note" = "Os App Groups são autorizados pelos perfis de provisionamento. O mesmo grupo deve existir no perfil do app principal e de cada extensão. Injetar uma dylib ou um framework não adiciona acesso aos App Groups.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "Perfil correspondente";
 "sign_target_coverage_wildcard" = "Perfil curinga";
 "sign_target_coverage_missing" = "Nenhum perfil correspondente";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "O executável principal desta IPA ainda está criptografado (FairPlay). Reassinar não fará com que inicie. Use uma IPA descriptografada.";
 "sign_ipa_encrypted_tag" = "Criptografada";
 "sign_auto_install" = "Instalação automática após assinar";
-"sign_auto_install_hint" = "Desativado por padrão. Quando ativado, um pacote assinado com um Bundle ID diferente abre automaticamente o fluxo de instalação; pacotes com o mesmo ID nunca são instalados automaticamente.";
 "sig_ent_cat_core" = "Assinatura essencial";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "Cada item mostra o nome descritivo, a chave original, a descrição e o valor atual. Só é possível selecionar os entitlements presentes neste perfil.";
 "sign_entitlements_app_group_hint" = "App Groups e grupos de Keychain são permissões compartilhadas. O app principal e cada extensão devem ter o mesmo grupo no próprio perfil de provisionamento; injetar uma dylib não adiciona essas permissões.";
 "sign_entitlements_search" = "Buscar entitlements";
-"sign_preflight_card_title" = "Verificação prévia da IPA";
 "sign_preflight_extensions" = "Extensões";
-"sign_preflight_encrypted" = "Criptografia";
-"sign_preflight_yes" = "Criptografada";
-"sign_preflight_no" = "Descriptografada";
-"sign_preflight_profile_coverage" = "Perfil";
-"sign_preflight_missing" = "Faltando";
-"sign_preflight_wildcard" = "Curinga";
-"sign_preflight_matched" = "Corresponde";
-"sign_preflight_partial" = "Parcial";
-"sign_preflight_extensions_missing" = "%d extensão(ões) não são cobertas pelo perfil atual. Use um perfil curinga ou remova todas as extensões.";
 "sign_install_self_title" = "Substituir esta app";
 "sign_self_bundle_warning" = "O Bundle ID assinado é igual ao deste app. A instalação está bloqueada para proteger a ferramenta de assinatura; em vez disso, compartilhe a IPA.";
-"sign_result_title" = "Assinatura concluída";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "Este pacote usa o mesmo Bundle ID deste app. Ele não pode ser instalado aqui; compartilhe-o ou use um perfil correspondente ao app de destino.";
 "sign_err_invalid_ipa" = "A IPA assinada é ilegível.";
 "sign_entitlements_source_title" = "Origem das permissões";
 "sign_entitlements_source_note" = "O certificado .p12 contém apenas a identidade de assinatura. App Groups, contêineres do iCloud e permissões push não fazem parte do certificado. Cada item abaixo vem do perfil de provisionamento; \"Somente perfil\" significa que não é declarado pelo app de destino e não é um recurso do certificado.";
 "sign_entitlements_app_required" = "Necessário para o app";
 "sign_entitlements_profile_only" = "Somente perfil";
 "sign_entitlements_unknown_required" = "Não foi possível ler o embedded.mobileprovision original do app de destino, então \"Necessário para o app\" e \"Somente perfil\" não podem ser distinguidos.";
-"sign_cert_detail_entitlements_source" = "Essas permissões vêm do perfil de provisionamento, não do certificado .p12. O certificado apenas assina.";
 "sign_ent_mode" = "Modo de entitlements";
 "sign_ent_mode_profile" = "Padrão do perfil";
 "sign_ent_mode_app" = "Declarados pelo app";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "Assina apenas os entitlements selecionados abaixo; cada item pode ser ativado ou desativado.";
 "sign_ent_mode_custom_note" = "Você não está no modo personalizado. As seleções são ignoradas até você mudar para Personalizado.";
 "sign_ent_isolate_keychain" = "Isolar Keychain";
-"sign_ent_isolate_keychain_hint" = "Dá ao app assinado um grupo de Keychain privado para que ele não compartilhe logins nem tokens. O perfil deve conceder acesso à Keychain.";
 "sign_ent_drop_unsignable" = "Remover entitlements não assináveis";
-"sign_ent_drop_unsignable_hint" = "Remove os entitlements que um certificado normal não pode conter, como com.apple.token e beta-reports-active.";
 "sign_ent_app_required_unknown" = "Não foi possível ler os entitlements originais do app de destino; o modo \"Declarados pelo app\" volta ao padrão do perfil.";
 "sign_ent_custom_empty" = "O modo personalizado não tem entitlements selecionados; o app assinado receberá um conjunto vazio de entitlements.";
 "sign_ent_no_keychain" = "Este perfil não tem keychain-access-groups, então o isolamento da Keychain não tem efeito.";
-"sign_audit_title" = "Auditoria de provisionamento";
-"sign_audit_targets" = "%d destinos";
-"sign_audit_gaps" = "%d lacunas";
-"sign_audit_all_good" = "Tudo coberto";
-"sign_audit_unknown" = "Entitlements originais desconhecidos";
-"sign_audit_profile_not_covering" = "O App ID do perfil não cobre este destino";
-"sign_audit_no_gap" = "Nenhuma lacuna";
-"sign_audit_missing_count" = "%d ausentes";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "São listadas apenas as permissões declaradas pelo app original mas não concedidas pelo perfil atual; permissões extras do perfil não são listadas.";
-"sign_audit_engine_note" = "Quando um perfil correspondente é importado, a extensão é assinada de forma independente com esse perfil e seus entitlements; os destinos não correspondentes ainda usam o perfil principal e podem não instalar.";
-"sign_audit_warning" = "A auditoria de provisionamento encontrou %d lacunas; a instalação ou o comportamento em tempo de execução podem falhar.";
 "sign_history_title" = "Registros de assinatura";
 "sign_history_empty" = "Ainda não há apps assinados";
-"sign_history_empty_hint" = "As IPAs assinadas são salvas aqui automaticamente após uma assinatura bem-sucedida.";
-"sign_history_open" = "Abrir a biblioteca";
-"sign_history_view_all" = "Ver tudo";
 "sign_history_records" = "%d registros";
 "sign_history_size" = "%d no total";
 "sign_history_file_missing" = "Arquivo excluído";
 "sign_history_install_self" = "Este pacote tem o mesmo Bundle ID deste app e não pode ser instalado aqui. Em vez disso, compartilhe-o.";
 "sign_history_delete_failed" = "Não foi possível excluir o pacote assinado.";
-"sign_history_select" = "Selecionar";
 "sign_history_delete_selected" = "Excluir %d selecionados";
 "sign_history_delete_selected_message" = "Os pacotes assinados selecionados e os IPAs originais conservados serão removidos. Esta ação não pode ser desfeita.";
 "sign_target_watch" = "App Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Remover app Watch";
-"sign_remove_watch_hint" = "Remove o app Watch antes de assinar. Um app Watch normalmente precisa do próprio perfil e não pode ser assinado com o perfil do app principal.";
-"sign_audit_team_mismatch" = "A equipe do perfil não corresponde";
-"sign_audit_profile_expired" = "Perfil expirado";
 "sign_device_title" = "UDID do dispositivo";
 "sign_device_udid" = "UDID do dispositivo";
 "sign_device_udid_placeholder" = "Cole o UDID do seu dispositivo";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "O UDID não está na lista de dispositivos do perfil";
 "sign_device_count" = "%d dispositivos";
 "sign_device_unknown" = "Informe o UDID do dispositivo para verificar a presença no perfil.";
-"sign_audit_device_mismatch" = "UDID não registrado";
-"sign_audit_device_unknown" = "UDID do dispositivo não definido; a presença do dispositivo não foi verificada.";
 "sign_ent_remove_icloud" = "Remover entitlements do iCloud";
-"sign_ent_remove_icloud_hint" = "Remove contêineres, serviços e entitlements ubiquity do iCloud. Use quando o perfil não conceder iCloud e o app travar ao iniciar.";
 "sign_ent_keep_get_task_allow" = "Manter get-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "Mantém get-task-allow quando o perfil o concede. Necessário para depuração, JIT e backups de dados; perfis de distribuição não podem contê-lo.";
 "sign_ent_import" = "Importar PLIST/JSON";
 "sign_ent_export" = "Exportar entitlements";
 "sign_ent_import_missing" = "%d chaves importadas não são concedidas por este perfil e não podem ser assinadas.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "Falha na exportação";
 "sign_ent_export_empty" = "Nenhum entitlement selecionado para exportar.";
 "sign_use_target_profiles" = "Associar perfis de extensão automaticamente";
-"sign_use_target_profiles_hint" = "Associa automaticamente um perfil de Bundle ID a cada extensão. As escolhas manuais em “Certificados e perfis das extensões” continuam a aplicar-se quando isto está desativado. Atualmente associados: %d destino(s).";
-"sign_audit_per_target" = "POR DESTINO";
-"sign_audit_using_independent" = "Perfil independente: %@";
-"sign_audit_using_main" = "Perfil principal: %@";
 "sign_ent_increased_memory" = "Aumentar limite de memória (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "Injeta com.apple.developer.kernel.increased-memory-limit. Se o perfil não o conceder, o iOS pode ignorá-lo ou recusar a instalação.";
 "sign_ent_increased_memory_unauthorized" = "Este perfil não concede o entitlement increased-memory-limit; o valor injetado pode ser ignorado.";
 "sign_history_refresh" = "Reassinar com a IPA original";
 "sign_history_source_ready" = "IPA original mantida";
 "sign_history_refresh_source_missing" = "A IPA original não foi mantida para este registro, por isso não pode ser reassinada automaticamente. Importe a IPA novamente.";
 "sign_history_refresh_identity_missing" = "O certificado ou o perfil de provisionamento usado para este registro não está mais disponível.";
-"sign_install_phase_title" = "Instalação";
-"sign_install_step_prepare" = "Preparação";
-"sign_install_step_connect" = "Conexão";
-"sign_install_step_transfer" = "Transferência";
-"sign_install_step_install" = "Instalação";
-"sign_install_step_deliver" = "Entregue";
-"sign_install_msg_preparing" = "Preparando o pacote assinado…";
-"sign_install_msg_connecting" = "Iniciando o serviço de instalação local…";
-"sign_install_msg_transferring" = "Enviando a IPA ao iOS… %d%%";
-"sign_install_msg_awaiting" = "Aguardando o iOS instalar. Aceite o aviso do sistema se ele aparecer.";
-"sign_install_msg_delivered" = "IPA entregue ao iOS. O sistema concluirá a instalação.";
-"sign_ipa_source_decrypted" = "Descriptografadas %d";
-"sign_ipa_source_downloads" = "Downloads %d";
 "sign_ipa_decrypted_empty" = "Nenhuma IPA descriptografada";
 "sign_ipa_decrypted_hint" = "Primeiro descriptografe um app, ou mude para Downloads / importe de Arquivos.";
 "sign_ipa_partial" = "PARCIAL";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "Falha na autenticação";
 "sign_history_auth_failed_hint" = "Não foi possível desbloquear o cofre oculto.";
 "sign_history_hidden_auth_reason" = "Desbloquear as assinaturas ocultas";
-"dl_transfer_left" = "Restante %@";
 "sign_profile_fallback_warning" = "O perfil apenas autoriza o App ID %@. Assinar com o Bundle ID original faz com que o application-identifier não corresponda à app, pelo que o iOS rejeitará a instalação. Pode ainda assinar, mas recomenda-se que mude para esse App ID ou que importe um perfil universal (*).";
-"sign_use_profile_id" = "Usar o App ID do perfil: %@ (substitui qualquer app com o mesmo ID neste dispositivo e remove extensões sem perfil correspondente)";
 "sign_team_mismatch_warning" = "O certificado e o perfil pertencem a equipes diferentes. A assinatura será tentada, mas a instalação provavelmente falhará; escolha um certificado e um perfil da mesma equipe.";
 "sign_import_wrong_type" = "Escolha um arquivo .ipa ou .zip.";
 "sign_target_control_center" = "Central de Controle";
 "sign_remove_uncovered_extensions" = "Remover extensões não cobertas";
-"sign_remove_uncovered_extensions_hint" = "As extensões sem um perfil que as cubra são removidas. Deixe a opção desativada para as manter; verifique os perfis das extensões se a instalação falhar.";
 "sign_self_injection_warning" = "Você está assinando esta própria ferramenta de assinatura. A dylib integrada 内购破解.dylib não será injetada; injetá-la pode quebrar o seletor de arquivos e outras integrações do sistema.";
 
 "download_processing" = "Processando…";
 "tab_decrypt" = "Descriptografar";
 "decrypt_import" = "Importar IPA";
 "decrypt_import_hint" = "Escolha um arquivo IPA. A descriptografia começa automaticamente e você pode compartilhar o resultado ao terminar.";
-"decrypt_import_failed" = "Falha na importação";
 "decrypt_empty" = "Nenhum IPA importado ainda";
 "decrypt_err_not_ipa" = "Arquivo IPA inválido (falta Payload/*.app/Info.plist)";
 "decrypt_state_ready" = "Pronto";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "Cancelar";
 "decrypt_action_retry" = "Tentar novamente";
 "decrypt_action_share" = "Compartilhar";
-"decrypt_busy" = "Outra tarefa já está sendo descriptografada, aguarde";
 "decrypt_state_importing" = "Importando";
 "decrypt_importing" = "Importando…";
 "decrypt_empty_hint" = "Escolha um ou mais IPAs: eles entram na fila e são descriptografados automaticamente.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "Mesma versão já importada, ignorada";
 "decrypt_import_result" = "Resultado da importação";
 "sound_effects" = "Efeitos sonoros";
-"cp_download_title" = "Baixando %@";
-"cp_decrypt_title" = "Descriptografando %@";
-"cp_sign_title" = "Assinando %@";
-"sign_import_wrong_cert" = "Escolha um arquivo de certificado .p12";
-"sign_import_wrong_profile" = "Escolha um perfil .mobileprovision";
 "check_updates" = "Verificar atualizações";
 "update_latest" = "Atualizado";
-"update_failed" = "Falha na verificação, toque para tentar novamente";
-
 "update_rate_limited" = "O acesso à API do GitHub está restrito (HTTP %d). Tente novamente mais tarde.";
 "update_title" = "Atualização disponível";
 "update_current_version" = "Versão atual %@";
 "update_changelog" = "Novidades";
 "update_no_notes" = "Sem notas de versão para esta versão";
 "update_download" = "Baixar atualização";
-"update_downloading" = "Baixando %d%%";
 "update_cancel" = "Cancelar download";
 "update_share" = "Compartilhar pacote";
 "update_view_github" = "Ver todas as versões no GitHub";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "Esta estrutura de pacote não oferece suporte ao empacotamento incremental";
 "inc_err_pack_empty" = "O pacote está vazio";
 "inc_err_pack_io" = "Não foi possível gravar o pacote";
-"dc_reason_eperm" = "Esta build não tem permissão de descriptografia: assine o app novamente com um certificado de desenvolvedor que inclua dynamic-codesigning";
 "dc_reason_pages" = "O kernel recusou todas as páginas (mremap retornou 0, mas todas as páginas falharam); geralmente é o mesmo problema de permissão de assinatura";
 "dc_reason_unchanged" = "O conteúdo não mudou após a descriptografia: este binário pode já estar descriptografado ou malformado";
 "dc_reason_parse" = "Não é possível analisar a estrutura Mach-O: binário empacotado ou fora do padrão";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "O nome não pode estar vazio";
 "dc_rename_exists" = "Já existe um arquivo com esse nome";
 "dc_go_decrypt" = "Ir para a ferramenta de descriptografia";
-"dc_remind_install" = "Lembrar de instalar";
-"dc_remind_set" = "Definir lembrete";
-"dc_remind_permission" = "As notificações estão desativadas. Permita nos Ajustes";
-"dc_remind_body" = "Hora de instalar %@";
-"dc_remind_set_done" = "Lembrete de instalação definido";
 "sign_extension_ids" = "Bundle IDs das extensões";
 "sign_extension_credentials" = "Certificados e perfis das extensões";
 "sign_extension_credentials_hint" = "Escolha um certificado e um perfil separados para NE/WE e outras extensões. Uma extensão configurada é assinada com esse certificado e não é alterada pela assinatura principal.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "Nenhuma senha salva para este certificado.";
 "sign_extension_reset" = "Redefinir";
 "sign_extension_cert_mismatch" = "Este perfil não corresponde ao certificado selecionado.";
-"sign_extension_follow_hint" = "Os IDs de extensão seguem o Bundle ID principal. Extensões com App ID ou perfil próprio podem ser configuradas em Certificados e perfis das extensões.";
-"sign_certificate_id" = "ID do certificado";
-"sign_certificate_id_hint" = "Introduza o App ID do certificado/perfil ou preencha-o a partir do perfil selecionado.";
 "sign_fill_from_profile" = "Preencher pelo perfil";
 "sign_certificate_id_wildcard" = "Este perfil é curinga. Informe um App ID concreto manualmente.";
-"testflight_title" = "Downloads do TestFlight";
-"testflight_warning_title" = "Protocolo privado do TestFlight";
-"testflight_warning" = "Usa o protocolo de cliente não público do TestFlight. Baixe apenas betas para os quais você já tem autorização. O IPA continua criptografado com FairPlay.";
-"testflight_session_title" = "Sessão do TestFlight";
 "testflight_session_imported" = "Sessão importada";
-"testflight_session_missing" = "Nenhuma sessão importada";
-"testflight_import" = "Importar sessão";
-"testflight_clear" = "Limpar";
-"testflight_loading" = "Carregando catálogo...";
-"testflight_catalog" = "Apps beta";
 "testflight_catalog_count" = "%d apps";
 "testflight_no_apps" = "Nenhum app disponível para download neste catálogo.";
-"testflight_manual" = "Bundle ID manual";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "Baixar";
-"testflight_downloaded" = "Baixado";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "Como obter uma sessão";
-"testflight_instructions" = "Entre com seu Apple ID abaixo ou importe um JSON de sessão gerado no Mac com apple-auth / IPA-Decrypt. A senha é usada apenas neste login e nunca é armazenada.";
-"testflight_step_1" = "Entre com seu Apple ID e conclua a autenticação de dois fatores.";
-"testflight_step_2" = "Se a Apple recusar o login, importe um tf-session.json gerado no Mac como alternativa.";
-"testflight_step_3" = "Atualize o catálogo, escolha um app beta e baixe.";
-"testflight_encrypted" = "O IPA baixado está criptografado com FairPlay. É necessária uma credencial FairPlay correspondente para descriptografá-lo.";
 "testflight_error" = "Erro do TestFlight";
 "testflight_login" = "Entrar";
 "testflight_email" = "Apple ID";
 "testflight_password" = "Senha";
-"testflight_login_hint" = "A senha é usada apenas neste login e nunca é salva. A 2FA é solicitada pela Apple.";
 "testflight_logging_in" = "Entrando...";
-"testflight_2fa_title" = "Autenticação de dois fatores";
-"testflight_2fa_message" = "Digite o código de verificação enviado pela Apple.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Informe seu Apple ID e senha.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID conectado";
-"testflight_testflight_pending" = "O Apple ID está conectado, mas a sessão do TestFlight não foi criada. Toque em tentar novamente; se falhar, compartilhe o diagnóstico.";
-"testflight_retry_session" = "Tentar TestFlight novamente";
-"testflight_error_appleid" = "Falha no login do Apple ID: %@";
-"testflight_error_store" = "Falha na sessão da loja: %@";
 "testflight_error_session" = "Falha na sessão do TestFlight: %@";
-"testflight_store_missing" = "A sessão da loja está ausente";
-"testflight_diagnostics_title" = "Diagnóstico";
-"testflight_diagnostics" = "Compartilhar diagnóstico";
-"testflight_diagnostics_hint" = "Contém URLs de requisição, códigos de status HTTP e cabeçalhos ocultados. Não compartilhe publicamente sem verificar.";
 "testflight_error_settings" = "A sessão do Apple ID dos Ajustes não conseguiu criar uma sessão do TestFlight: %@";
-"testflight_use_settings" = "Usar Apple ID dos Ajustes";
 "testflight_local_catalog_loaded" = "%d apps do TestFlight carregados do catálogo local.";
 "testflight_download_unavailable" = "O download do TestFlight ainda não está disponível.";
 "testflight_no_build" = "%@ não tem build disponível para download agora. Pode ter expirado ou não estar disponível para este Apple ID.";
 "testflight_login_required" = "Entre no TestFlight primeiro.";
-"testflight_downloading" = "Baixando";
 "testflight_history_builds" = "Builds anteriores";
 "testflight_history_loading" = "Carregando builds…";
 "testflight_no_builds" = "Nenhuma build anterior.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "A assinatura foi concluída, mas a instalação não terminou. Verifique o certificado e o perfil de provisionamento e tente novamente.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "IPAs do TestFlight não podem ser instalados diretamente via OTA. Compartilhe e assine primeiro, ou instale pelo TestFlight.";
 "testflight_login_failed" = "Falha no login do TestFlight. Tente novamente.";
-"testflight_sign_to_install" = "O IPA do TestFlight precisa de assinatura antes da instalação. Selecione um certificado e um perfil.";
-"testflight_sign_required_title" = "Assinatura necessária";
 "sign_now" = "Ir para Assinar";
 
 "tf_err_http_rejected" = "Sessão recusada (o cabeçalho de assinatura ou o ID da sessão não corresponde ao esperado pela Apple)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "Em execução em segundo plano";
 "island_app_tap_to_open" = "Toque na Dynamic Island para voltar";
 
-"island_status_downloading" = "Baixando";
-"island_status_paused" = "Pausado";
-"island_status_waiting" = "Aguardando";
-
-"widget_quick_launch_name" = "Lançamento rápido";
-"widget_quick_launch_desc" = "Acesse diretamente transferências, assinatura, descriptografia e busca";
-"widget_storage_desc" = "Espaço livre e uso neste dispositivo";
-"widget_storage_available" = "Disponível";
-"widget_storage_used" = "Usado %d%%";
 "widget_entries_unit" = "itens";
 
 "source_browser" = "Código-fonte";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "Limite da API do GitHub atingido — tente novamente mais tarde";
 "source_browser_not_found" = "Caminho não encontrado (pode ter sido eliminado)";
 
-"zip_err_zip32_overflow" = "O IPA excede o limite de 4 GB do ZIP32";
-
-"sign_pane_unsigned" = "Aguarda";
 "sign_pane_plugins" = "Plugins";
-"sign_pane_actions" = "Assinar";
-"sign_pane_history" = "Histórico";
-
 "sign_customize_section" = "Personalização";
 "sign_customize_icon" = "Ícone personalizado";
-"sign_customize_icon_hint" = "Substitui o ícone do ecrã inicial. PNG/JPG, todos os tamanhos são gerados.";
 "sign_customize_icon_photos" = "Fotografias";
 "sign_customize_icon_files" = "Ficheiros";
 "sign_customize_icon_clear" = "Remover";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "Formato de UDID inválido. Use 8 + 16 dígitos hexadecimais, ex. 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "Configurar";
-"sign_step_history" = "Histórico";
-"sign_step_prepare" = "Preparar";
 "sign_step_sign" = "Assinar";
-
-"sign_preset_applied" = "Predefinição aplicada: %@";
-"sign_preset_button" = "Predefinições";
-"sign_preset_current" = "Configuração atual";
-"sign_preset_empty" = "Ainda não há predefinições";
-"sign_preset_name" = "Nome da predefinição";
-"sign_preset_save" = "Salvar como predefinição";
-"sign_preset_saved" = "Predefinições salvas";
-"sign_preset_saved_toast" = "Predefinição salva";
-"sign_preset_title" = "Predefinições de assinatura";
 
 "sign_cert_detail_cert_match" = "Correspondência de certificado";
 "sign_cert_detail_country" = "País ou região";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "Não foi possível obter o URL de download. Verifique a rede ou a VPN e tente novamente.";
 
 "theme_glass_frosted" = "Vidro fosco";
-"theme_glass_classic" = "Vidro clássico";
-"theme_glass_glossy" = "Vidro brilhante";
-"theme_glass_water" = "Vidro de água";
-"theme_glass_clear" = "Vidro transparente";
-"theme_glass_none" = "Sem vidro";
-"theme_glass_shiny" = "Reluzente";
-
 "theme_preset_macchiato" = "Macchiato caramelo";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "Fusão de cores";
 "theme_preset_forest_environment" = "Ambiente de floresta";
 "theme_preset_lavender_blossom" = "Flor de lavanda";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "Acabamentos de vidro";
-"theme_preset" = "Temas predefinidos";
-"theme_group_classic" = "Paletas clássicas";
-"theme_group_colorful" = "Temas coloridos";
-"theme_expand_more" = "Mostrar mais %d";
-"theme_collapse_all" = "Mostrar menos";
-"theme_preset_glass_frosted_sub" = "Fosco mate · suave";
-"theme_preset_glass_glossy_sub" = "Brilho de espelho · margem luminosa";
-"theme_preset_glass_water_sub" = "Vidro cor de água cristalino · margem suave";
-"theme_preset_glass_clear_sub" = "Transparente puro · sem tingimento";
-"theme_preset_glass_none_sub" = "Superfícies sólidas · sem vidro";
-"theme_preset_glass_shiny_sub" = "Brilhos mais fortes · lustro espelhado";
 "theme_preset_catppuccin_macchiato_sub" = "Quente suave · baixo contraste";
 "theme_preset_catppuccin_mocha_sub" = "Café intenso · calmo";
 "theme_preset_nord_sub" = "Azul-cinzento frio · nórdico";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "Degradê suave · calma";
 "theme_preset_forest_environment_sub" = "Crepúsculo na floresta · sereno";
 "theme_preset_lavender_blossom_sub" = "Campo de lavanda · suave";
-"theme_preset_onemonokai_80s_sub" = "Escuro retrô · focado";
-
-"sound_settings" = "Opções de som";
-
-"sound_tab_switch" = "Som de troca de aba";
-
 "font" = "Fonte";
-"font_settings" = "Fontes";
-"font_global_title" = "Fonte global";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Tipografia, ritmo e clareza.";
-"font_sample_secondary" = "Luís argüia à Júlia que brações, fé, chá, óxido, pôr, zângão eram palavras do português.";
-"font_hint" = "A fonte global aplica-se ao texto da app. Ícones e código permanecem inalterados. Algumas fontes estão incluídas; fontes do sistema ausentes são substituídas por uma equivalente incluída.";
 "font_system" = "Fonte do sistema";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Substituta";
-
-"settings_tagline" = "Personalize a sua app";
 "section_tabbar" = "Barra de separadores";
 "section_sound" = "Som";
 "about" = "Acerca";
-"sound_preview" = "Ouvir";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "Paleta";
-
 "sound_mode" = "Modo de som";
 
 "sound_mode_crisp" = "Nítido";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "Resposta mais brilhante e nítida";
 "sound_mode_soft_sub" = "Ataque mais suave, ressonância mais longa";
 "sound_mode_mechanical_sub" = "Cliques duros e mecânicos";
-"sound_preview_title" = "Prévia de som";
-"sound_preview_hint" = "Toque para ouvir cada som com o modo e volume atuais";
 "sound_sample_tap" = "Toque";
 "sound_sample_tick" = "Tique";
 "sound_sample_pop" = "Pop";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "Cor HDR";
 "glass_mode" = "Efeito de vidro";
-"glass_mode_off" = "Sem vidro 120Hz";
-"glass_mode_full" = "Vidro intenso";
 "glass_appearance_glossy" = "Brilhante";
 "glass_appearance_shiny" = "Reluzente";
 "glass_appearance_clear" = "Vidro transparente";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "Fontes do sistema";
 
-"perf_diagnostics_title" = "Diagnóstico de desempenho";
-"perf_diagnostics_hint" = "Bloqueios, exceções de CPU e exceções de escrita no disco reportados pelo MetricKit neste dispositivo, com as pilhas de chamadas capturadas nesse momento";
-"perf_diagnostics_empty" = "Ainda não há registos de diagnóstico";
-"perf_diagnostics_export" = "Exportar";
-"perf_diagnostics_clear" = "Limpar";
-"perf_diagnostics_duration" = "Duração";
-"perf_diagnostics_cpu" = "Tempo de CPU";
-"perf_diagnostics_sampled" = "Tempo amostrado";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "%lld dias restantes";
 "tf_expires_today" = "Expira hoje";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "Baixado";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "Erro de rede: o servidor retornou HTTP %ld. Se isso persistir, saia da conta do seu Apple ID e entre novamente.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Aguardando atualização";
 "widget_open" = "Abrir";
 "widget_cancel" = "Cancelar";
 
-"widget_pause" = "Pausar";
-"widget_resume" = "Retomar";
-"widget_retry" = "Tentar novamente";
-"sign_wizard_certificate" = "Alterar certificado";
 "sign_cert_in_advanced" = "Escolha o certificado nas Configurações Avançadas";
-"color_preset" = "Predefinições de cor";
-"theme_preset_browse" = "Ver tudo";
-"theme_preset_hint" = "Plano de fundo · cartões · bordas · transparência";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

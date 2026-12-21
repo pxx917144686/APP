@@ -3,43 +3,32 @@
 "tab_search" = "Pretraživanje";
 
 "cancel" = "Otkaži";
-"confirm" = "Potvrdi";
 "ok" = "U redu";
 "done" = "Gotovo";
 "back" = "Natrag";
 "save" = "Spremi";
 "delete" = "Izbriši";
-"edit" = "Uredi";
 "add" = "Dodaj";
 "close" = "Zatvori";
-"refresh" = "Osvježi";
 "retry" = "Ponovi";
 "loading" = "Učitavanje...";
-"success" = "Uspjeh";
 "failed" = "Neuspjelo";
 "error" = "Greška";
-"warning" = "Upozorenje";
 "info" = "Informacije";
 "search" = "Pretraži";
 "download" = "Preuzmi";
 "install" = "Instaliraj";
-"update" = "Ažuriraj";
-"all" = "Sve";
 "none" = "Ništa";
 "default" = "Zadano";
-"copy" = "Kopiraj";
 "share" = "Podijeli";
-"export" = "Izvezi";
 "import" = "Uvezi";
 "clear" = "Očisti";
 "reset" = "Resetiraj";
 "continue" = "Nastavi";
 "confirm_delete" = "Potvrdi brisanje";
-"copied" = "Kopirano";
 "no_result" = "Nema pronađenih rezultata";
 "got_it" = "Razumijem";
 
-"settings" = "Postavke";
 "appearance" = "Izgled";
 "theme" = "Tema";
 "color" = "Boja";
@@ -50,16 +39,11 @@
 "color_text" = "Boja teksta";
 "color_fill" = "Boja ispune";
 "color_customize_hint" = "Dodirnite uzorak da biste otvorili sistemski birač boja. Kapaljkom možete uzeti bilo koju boju sa zaslona.";
-"graphics" = "Grafika";
 "corner_style" = "Radijus kutova";
-"shape" = "Oblik";
-"apple_color_picker" = "Appleov birač boja";
-"settings_color_picker_hint" = "Dodirnite za otvaranje %@";
 "icon" = "Ikona";
 "language" = "Jezik";
 "general" = "Općenito";
 "version" = "Verzija";
-"follow_system" = "Zadano sustava";
 "light_mode" = "Svijetli";
 "dark_mode" = "Tamni";
 "app_icon" = "Ikona aplikacije";
@@ -106,7 +90,6 @@
 "lang_croatian" = "Hrvatski";
 "lang_catalan" = "Katalonski";
 
-"download_title" = "Preuzimanja";
 "downloading" = "Preuzimanje";
 "download_paused" = "Pauzirano";
 "download_pause" = "Pauziraj";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "Prikupljanje uzoraka brzine";
 "chart_hud_detail" = "Preostalo %@ · Proteklo %@";
 "quote_avg_tag" = "Prosjek %@";
-"quote_eta" = "Preostalo %@";
-
 "kline_hud_title" = "Pros %1$@  Max %2$@";
 "download_connections" = "Maks. veza po zadatku";
 "download_connections_hint" = "Podesivo od 8 do 32 (zadano 16). Preuzimanje s više veza, dinamička podjela i automatsko uravnoteženje brzine; najmanje 2 MB po segmentu.";
 "download_connections_effective" = "%@ · otprilike %d veza u upotrebi (najmanje 2 MB po segmentu)";
-"all_start" = "Pokreni sve";
 "no_downloads" = "Nema preuzimanja";
 
 "account" = "Račun";
@@ -137,10 +117,8 @@
 "region" = "Regija";
 "delete_account" = "Izbriši račun";
 "logout" = "Odjavi se";
-"delete_account_confirm" = "Potvrdi brisanje računa";
 "delete_account_message" = "Jeste li sigurni da želite izbrisati račun %@? Ovo se ne može poništiti i morat ćete ga ponovno dodati.";
 "account_detail" = "Pojedinosti o računu";
-"no_account" = "Niste prijavljeni";
 "name" = "Ime";
 "email" = "E-pošta";
 "country" = "Zemlja/regija";
@@ -155,12 +133,8 @@
 "size" = "Veličina";
 
 "get" = "Preuzmi";
-"screenshots" = "Snimke zaslona";
 "description" = "Opis";
 "developer" = "Programer";
-"category" = "Kategorija";
-"compatibility" = "Kompatibilnost";
-"privacy" = "Privatnost";
 "rating" = "Ocjena";
 
 "expired" = "Isteklo";
@@ -168,10 +142,6 @@
 
 "filter" = "Filter";
 "sort" = "Sortiraj";
-
-"notifications" = "Obavijesti";
-
-"storage" = "Skladište";
 
 "select_all" = "Odaberi sve";
 "selected_count" = "Odabrano: %@";
@@ -181,31 +151,21 @@
 "cellular" = "Mobilna mreža";
 "network_error" = "Mrežna greška";
 
-"installation" = "Instalacija";
 "installing" = "Instalacija...";
-"install_success" = "Instalacija je uspjela";
-"install_failed" = "Instalacija nije uspjela";
-"ipa_file" = "IPA datoteka";
 "signed" = "Potpisano";
 
 "status" = "Status";
-"status_completed" = "Dovršeno";
-"status_failed" = "Neuspjelo";
 "status_cancelled" = "Otkazano";
 
 "tips" = "Savjeti";
 
 "free" = "Preuzmi";
-"view" = "Prikaži";
-
-"login" = "Prijavi se";
 "clear_all" = "Očisti sve";
 "x_results_found" = "Pronađeno %@ rezultata";
 "finding_best_results" = "Pronalazimo najbolje rezultate za vas";
 "app_downgrade" = "Poništavanje nadogradnje aplikacije";
 "search_error" = "Greška pretraživanja";
 "purchasing" = "Kupovina";
-"purchase" = "Kupi";
 "please_login_first" = "Prijavite se prvo kako biste mogli preuzimati aplikacije";
 "loading_versions" = "Učitavanje povijesti verzija...";
 "load_failed" = "Učitavanje nije uspjelo";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "Nije moguće povezati se s poslužiteljem: %@";
 "x_versions" = "%@ verzija";
 
-"current" = "Trenutni";
 "switch" = "Prebaci";
 "use_account" = "Koristi račun";
-"reconnecting" = "Ponovno spajanje";
-"connected" = "Povezano";
 "login_apple_id" = "Prijavite se pomoću Apple ID-a";
 "login_apple_id_desc" = "Preuzimajte i upravljajte aplikacijama pomoću svog Apple ID-a";
 "login_apple_id_btn" = "Prijavite se pomoću Apple ID-a";
 "sign_in_apple_id" = "Prijavite se na svom iPhoneu";
 "sign_in_apple_id_desc" = "Koristite svoj Apple ID na ovom iPhoneu";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "Ime, e-pošta";
-"account_identifier_header" = "Identifikator računa";
 "country_region" = "Zemlja/regija";
-"region_header" = "Regija";
 "sign_out" = "Odjavi se";
 "login_your_account" = "Prijavite se u svoj račun";
 "enter_apple_id" = "Unesite svoj Apple ID";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "Neispravna IPA datoteka";
 "install_failed_with_reason" = "Instalacija nije uspjela: %@";
 "install_timeout" = "Vrijeme isteka instalacije";
-"installing_app" = "Instalacija %@";
 "version_x" = "Verzija %@";
-"install_starting" = "Pokretanje instalacije...";
-"install_manual_hint" = "Ako automatska instalacija ne uspije, dodirnite gumb ispod za ručnu instalaciju:";
-"manual_install" = "Ručna instalacija";
-"install_success_desc" = "Pogledajte svoj početni zaslon, aplikacija se instalira...";
-"install_contact_author" = "U slučaju problema kontaktirajte programera pxx917144686";
 "install_start_failed" = "Instalaciju nije uspjelo pokrenuti";
-"install_auto_started" = "✅ Instalater je pokrenut...";
-"install_manual_triggering" = "Pokretanje ručne instalacije...";
-"install_manual_started" = "✅ Ručna instalacija je pokrenuta";
-"install_manual_failed" = "❌ Ručna instalacija nije uspjela: ";
-"retry_install" = "Ponovi instalaciju";
 "view_source_code" = "👉 Prikaži izvorni kod";
 "file_size_x" = "Veličina datoteke: %@";
-"file_saved_to" = "Datoteka spremljena u:";
 "preparing" = "Priprema...";
-"waiting" = "Čekanje...";
-"unknown_path" = "Nepoznata putanja";
 "share_ipa" = "Podijeli IPA";
 "ipa_not_found" = "IPA datoteka nije pronađena, preuzmite je ponovno";
 "preparing_install" = "Priprema instalacije...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "Donji pomak";
 "floating_tabbar_height" = "Visina";
 "floating_tabbar_corner_radius" = "Radij kutova";
-"expand" = "Proširi";
-"collapse" = "Skupi";
-
 "hide_password" = "Sakrij lozinku";
 "show_password" = "Prikaži lozinku";
 "two_factor_code_intro" = "Provjerite svoje pouzdano Apple uređaj ili SMS i unesite 6-znamenkasti kod za provjeru u nastavku.";
 "tab_purchased" = "Povijest kupnji";
+"purchased_title" = "Kupljeno";
 "purchased_search_placeholder" = "Pretraži kupljene aplikacije";
 "purchased_syncing" = "Sinkronizacija kupnji…";
 "purchased_empty" = "Još nema kupnji";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "Nije moguće promijeniti ikonu aplikacije. Pokušajte kasnije.";
 "status_owned" = "Posjedovano";
 "status_not_owned" = "Nije posjedovano";
-"rating_count_format" = "%@ ocjena";
 "versions_unavailable" = "Verzije nije moguće učitati. Provjerite vezu.";
 "versions_unavailable_retry" = "Povijest verzija nije dostupna. Pokušajte ponovno.";
 "preparing_install_link" = "Priprema veze za instalaciju…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "Nepoznata greška";
 "dl_err_offline" = "Uređaj je izvan mreže. Provjerite vezu i pokušajte ponovno.";
 "dl_err_timeout" = "Isteklo je vrijeme preuzimanja. Provjerite vezu i pokušajte ponovno.";
-"dl_err_failed_retry" = "Preuzimanje nije uspjelo. Pokušajte ponovno kasnije.";
 "dl_err_failed_detail" = "Preuzimanje nije uspjelo: %@";
 "dl_err_app_not_found" = "Aplikacija nije pronađena: %@";
 "dl_err_license_check" = "Provjera licence nije uspjela: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "Greška datotečnog sustava: %@";
 "dl_err_integrity_check" = "Provjera cjelovitosti nije uspjela: %@";
 "dl_err_metadata_plist" = "FastZipArchive nije uspio dodati iTunesMetadata.plist.";
-"zip_err_local_header_oob" = "Lokalno zaglavlje datoteke izvan granica";
-"zip_err_data_oob" = "Komprimirani podaci izvan granica";
-"zip_err_inflate_failed" = "Raspakiravanje nije uspjelo";
-"zip_err_unsupported_method" = "Nepodržana metoda kompresije";
-"zip_err_path_traversal" = "Prelazak putanje je odbijen: %@";
-"zip_err_inflate_failed_detail" = "Raspakiravanje nije uspjelo: %@";
-"zip_err_unsupported_method_detail" = "Nepodržana metoda kompresije: %@";
-"zip_err_filename_encoding" = "Nije uspjelo kodiranje naziva datoteke";
 "session_err_expired" = "Sesija vašeg Apple ID-a istekla je. Prijavite se ponovno.";
 "dl_err_local_file_missing" = "Lokalna datoteka nedostaje. Preuzmite je ponovno.";
 "session_err_no_account" = "Prvo dodajte Apple ID.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "Analiza binarnih datoteka %d/%d";
 "dc_err_cancelled" = "Dešifriranje otkazano";
 "dc_err_crash_guard" = "Radnja prekinuta: fatalni signal %@ uhvaćen je u zaštićenom nativnom pozivu";
-"section_diagnostics" = "Dijagnostika";
-"diagnostics_crash_log" = "Dnevnik rušenja";
-"diagnostics_no_crash" = "Nema zapisa o rušenju";
-"diagnostics_clear" = "Očisti";
-"diagnostics_clear_confirm" = "Očistiti dnevnik rušenja?";
-"diagnostics_cleared" = "Dnevnik rušenja je očišćen";
-"diagnostics_selftest" = "Samoprovjera zaštite od rušenja";
-"diagnostics_test_guarded_segv" = "Zaštićeno dereferenciranje null pokazivača (aplikacija preživi)";
-"diagnostics_test_guarded_abort" = "Zaštićeni abort() (aplikacija preživi)";
-"diagnostics_test_unguarded" = "Nezaštićeno dereferenciranje null pokazivača (aplikacija se zatvara)";
-"diagnostics_test_unguarded_confirm" = "Aplikacija će se odmah zatvoriti radi provjere zapisa o fatalnom signalu. Ponovno je pokrenite i vratite se ovdje.";
 "dc_cancel" = "Odustani";
 "dc_share_decrypted" = "Podijeli dešifrirani paket";
 "purchased" = "Kupljeno";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "Uklanja izvornu IPA i dešifriranu datoteku zajedno.";
 "decrypted_files_title" = "Dešifrirano";
 "decrypted_files_empty" = "Još ništa nije dešifrirano";
-"decrypted_files_total" = "Datoteka: %d · %@";
 "decrypted_files_partial" = "djelomično";
 "tab_order_title" = "Redoslijed trake kartica";
-"tab_order_hint" = "Povucite ručke za promjenu redoslijeda.";
 "tab_order_hint_buttons" = "Strelicama promijenite redoslijed.";
 "tab_order_reset" = "Vrati na zadano";
 "tab_order_search_hint" = "Fiksirano desno u plutajućem stilu";
 "delisted_apps_short" = "Povučene";
 "legacy_apps_delisted" = "Povučene aplikacije";
 "install_failed_title" = "Instalacija nije uspjela";
-"install_dns_failed_title" = "Otkriveno presretanje DNS-a";
-"install_dns_failed" = "localhost.flarestore.vip se ne razrješuje na 127.0.0.1 (trenutačno %@). Isključite VPN, proxy ili DNS filtriranje i pokušajte ponovno.";
 "install_bg_expired" = "Instalacija je prekinuta jer je aplikacija bila predugo u pozadini.";
-"install_tls_failed_title" = "Usluga instalacije nije dostupna";
-"install_tls_failed" = "Nije se moguće povezati s lokalnom HTTPS uslugom: %@. Provjerite sustavsko vrijeme i mrežni proxy, pa pokušajte ponovno.";
-"install_manifest_failed" = "Usluga instalacije nije dostupna";
-"install_manifest_failed_detail" = "Manifest instalacije nije moguće učitati: %@";
 "install_handed_off" = "Predano iOS-u. Provjerite početni zaslon.";
 "install_open_rejected" = "iOS je odbio otvoriti vezu za instalaciju.";
 "install_open_failed" = "iOS nije mogao otvoriti vezu za instalaciju.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "Dešifrirano";
 "dc_stat_plain" = "Nešifrirano";
 "dc_stat_total" = "Ukupno";
-"dc_stat_elapsed" = "Proteklo vrijeme";
 "dc_console_log" = "Dnevnik u stvarnom vremenu";
 "dc_console_waiting" = "Čekanje na izlaz dešifriranja…";
 "dc_expand_log" = "Proširi dnevnik";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "Gotovo";
 "dc_scanning" = "Skeniranje";
 "tab_sign" = "Potpisivanje";
-"sign_title" = "Studio potpisivanja";
-"sign_subtitle" = "Uvezite certifikat i profil, odaberite IPA, potpišite i instalirajte.";
 "sign_cert_section" = "Certifikat";
 "sign_profile_section" = "Profil";
 "sign_ipa_section" = "IPA za potpisivanje";
-"sign_options_section" = "Opcije potpisivanja";
-
 "sign_config_section" = "Konfiguracija potpisa";
 "sign_config_group_signing" = "Potpis";
 "sign_config_group_entitlements" = "Ovlasti";
 "sign_config_group_advanced" = "Napredno";
-"sign_ent_tuning" = "Podešavanje ovlasti";
-"sign_config_advanced_hint" = "Ove radnje brišu datoteke iz paketa. Ostavite isključeno osim ako je potrebno.";
 "sign_select" = "Odaberi";
 "sign_import_cert" = "Uvezi .p12";
 "sign_import_profile" = "Uvezi profil";
 "sign_no_ipa" = "IPA nije odabran";
-"sign_no_ipa_hint" = "Odaberite završeno preuzimanje ili uvezite IPA iz Datoteka.";
 "sign_choose_ipa" = "Odaberi IPA";
 "sign_from_downloads" = "Iz preuzimanja";
 "sign_from_files" = "Iz Datoteka";
@@ -637,7 +538,6 @@
 "sign_version" = "Verzija";
 "sign_ipa_size" = "Veličina";
 "sign_remove_provision" = "Ukloni ugrađeni profil";
-"sign_remove_provision_hint" = "Ostavite isključeno osim ako aplikacija ne treba provisioning profil.";
 "sign_remove_provision_warning" = "Ugrađeni profil bit će uklonjen; instalacija može zakazati.";
 "sign_start" = "Pokreni potpisivanje";
 "sign_running" = "Potpisivanje...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "Certifikat je istekao.";
 "sign_cert_password_missing" = "Lozinka certifikata nije dostupna; ponovno uvezite .p12.";
 "sign_profile_expired" = "Provisioning profil je istekao.";
-"sign_team_mismatch" = "Certifikat i profil pripadaju različitim Teamima.";
 "sign_profile_devices" = "Uređaji";
 "sign_profile_enterprise" = "Enterprise";
 "sign_delete" = "Izbriši";
-"sign_elapsed" = "Proteklo vrijeme";
 "sign_cancel" = "Otkaži potpisivanje";
 "sign_share" = "Podijeli";
 "sign_install" = "Instaliraj";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "Lozinka certifikata";
 "sign_p12_display_name" = "Naziv za prikaz (neobavezno)";
 "sign_p12_display_name_placeholder" = "npr. Development";
-"sign_ipa_empty" = "Nije pronađen nijedan preuzet IPA.";
 "sign_err_bad_password" = "Pogrešna .p12 lozinka.";
 "sign_err_invalid_cert" = "Certifikat je nevažeći ili nečitljiv.";
 "sign_err_invalid_profile" = "Provisioning profil je nevažeći ili nečitljiv.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "Nije bilo moguće zapakirati IPA: %@";
 "sign_err_output" = "Potpisani IPA nije stvoren.";
 "sign_err_unknown" = "Nepoznata pogreška potpisivanja.";
-"sign_install_self_warning" = "Potpisani paket ima isti Bundle ID kao ova aplikacija. Njegova bi instalacija prebrisala alat za potpisivanje. Podijelite IPA i instalirajte ga s odgovarajućim Bundle ID/profilom ili na drugom uređaju.";
 "sign_install_self_confirm" = "Ovaj paket ima isti Bundle ID kao trenutačna aplikacija. Instalacija će prebrisati i zatvoriti aplikaciju; nakon završetka otvorite je ponovno s početnog zaslona. Tijekom instalacije držite zaslon otključan.";
 "sign_install_continue" = "Svejedno instaliraj";
 "sign_install_self_trollstore" = "Predano TrollStoreu za instalaciju s prebrisivanjem";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "SHA-256 otisak";
 "sign_cert_detail_entitlements" = "Entitlements provisioning profila";
 "sign_cert_detail_no_profile" = "Odaberite provisioning profil za prikaz ili odabir entitlements.";
-"sign_cert_detail_entitlements_hint" = "Odaberite entitlements za zadržavanje. Možete odabrati samo entitlements prisutne u profilu.";
 "sign_entitlements_title" = "Entitlements provisioning profila";
 "sign_entitlements_count" = "Odabrano %d od %d";
 "sign_entitlements_select_all" = "Odaberi sve";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Dylib datoteka";
 "sign_injection_framework" = "Mapa frameworka";
 "sign_injection_empty" = "Nije ubačen dylib ni framework";
-"sign_injection_empty_hint" = "Ubacene stavke kopiraju se u Frameworks i dodaju se kao load commands prije potpisivanja.";
 "sign_injection_weak" = "Slaba";
-"sign_injection_weak_hint" = "Slaba injekcija dopušta pokretanje aplikacije čak i ako dylib nedostaje; jaka injekcija zakazuje pri pokretanju.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "Odaberite mapu .framework.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "Proširenja: %d";
 "sign_target_none" = "Nema ciljeva";
 "sign_identity_empty" = "Nema identiteta za potpisivanje";
-"sign_identity_empty_hint" = "Uvezite .p12 certifikat i .mobileprovision profil; uparit će se automatski.";
 "sign_select_certificate" = "Promijeni certifikat";
 "sign_select_profile" = "Promijeni profil";
 "sign_delete_cert" = "Izbriši certifikat";
 "sign_delete_profile" = "Izbriši profil";
 "sign_delete_failed" = "Brisanje nije uspjelo";
-"sign_preflight_title" = "Još se ne može potpisati";
-"sign_preflight_cert" = "Certifikat";
-"sign_preflight_password" = "Lozinka certifikata";
-"sign_preflight_profile" = "Provisioning profil";
-"sign_preflight_ipa" = "IPA odabran";
-"sign_preflight_bundle" = "Bundle ID i Team odgovaraju";
-"sign_preflight_import_cert" = "Uvezi certifikat";
-"sign_preflight_reimport_cert" = "Ponovno uvezi certifikat";
-"sign_preflight_import_profile" = "Uvezi profil";
-"sign_preflight_select_ipa" = "Odaberi IPA";
 "sign_ocsp_check" = "Provjeri opoziv";
 "sign_ocsp_missing" = "Nedostaju informacije";
 "sign_ocsp_missing_message" = "Za provjeru OCSP statusa potrebni su certifikat, profil i lozinka.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID s džokerom";
-"sign_cert_detail_profile_type_exact" = "Točan App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Bez ograničenja uređaja (enterprise)";
 "sign_cert_detail_profile_devices_value" = "Uređaja: %d";
 "sign_cert_detail_caption_appid" = "Bundle ID koji ovaj profil može potpisati. Točan App ID potpisuje samo taj bundle; proširenja trebaju vlastite odgovarajuće profile.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Svako proširenje može se potpisati vlastitim odgovarajućim profilom Bundle ID. Nepokriveni ciljevi koriste glavni profil.";
 "sign_target_appgroup_note" = "App Groups odobravaju provisioning profili. Isti profil mora postojati u profilu glavne aplikacije i svakog proširenja. Ubacivanje dyliba ili frameworka ne dodaje pristup App Groups.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "Profil odgovara";
 "sign_target_coverage_wildcard" = "Wildcard profil";
 "sign_target_coverage_missing" = "Nema odgovarajućeg profila";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "Glavna izvršna datoteka ovog IPA još je šifrirana (FairPlay). Ponovno potpisivanje neće omogućiti njegovo pokretanje. Koristite dešifrirani IPA.";
 "sign_ipa_encrypted_tag" = "Šifrirano";
 "sign_auto_install" = "Automatska instalacija nakon potpisivanja";
-"sign_auto_install_hint" = "Zadano isključeno. Kada je uključeno, potpisani paket s drugim Bundle ID automatski otvara postupak instalacije; paketi s istim ID nikada se ne instaliraju automatski.";
 "sig_ent_cat_core" = "Osnovno potpisivanje";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "Svaka stavka prikazuje prijateljski naziv, sirovi ključ, opis i trenutnu vrijednost. Možete odabrati samo entitlements prisutne u ovom profilu.";
 "sign_entitlements_app_group_hint" = "App Groups i Keychain grupe su zajedničke dozvole. Glavna aplikacija i svako proširenje moraju imati istu grupu u vlastitom provisioning profilu; ubacivanje dyliba ne dodaje te dozvole.";
 "sign_entitlements_search" = "Pretraži entitlements";
-"sign_preflight_card_title" = "Predkontrola IPA";
 "sign_preflight_extensions" = "Proširenja";
-"sign_preflight_encrypted" = "Šifriranje";
-"sign_preflight_yes" = "Šifrirano";
-"sign_preflight_no" = "Dešifrirano";
-"sign_preflight_profile_coverage" = "Profil";
-"sign_preflight_missing" = "Nedostaje";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "Odgovara";
-"sign_preflight_partial" = "Djelomično";
-"sign_preflight_extensions_missing" = "%d proširenja nije pokriveno trenutnim profilom. Koristite wildcard profil ili uklonite sva proširenja.";
 "sign_install_self_title" = "Prepiši ovu aplikaciju";
 "sign_self_bundle_warning" = "Potpisani Bundle ID jednak je ovoj aplikaciji. Instalacija je blokirana radi zaštite alata za potpisivanje; podijelite IPA.";
-"sign_result_title" = "Potpisivanje dovršeno";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "Ovaj paket koristi isti Bundle ID kao ova aplikacija. Ne može se instalirati ovdje; podijelite ga ili koristite profil koji odgovara ciljnoj aplikaciji.";
 "sign_err_invalid_ipa" = "Potpisani IPA nije čitljiv.";
 "sign_entitlements_source_title" = "Izvor dozvola";
 "sign_entitlements_source_note" = ".p12 certifikat nosi samo identitet potpisivanja. App Groups, iCloud kontejneri i push dozvole nisu dio certifikata. Svaka stavka dolazi iz provisioning profila; \"Samo profil\" znači da je nije deklarirala ciljna aplikacija i da nije mogućnost certifikata.";
 "sign_entitlements_app_required" = "Aplikaciji treba";
 "sign_entitlements_profile_only" = "Samo profil";
 "sign_entitlements_unknown_required" = "Izvorni embedded.mobileprovision ciljne aplikacije nije moguće pročitati, pa \"Aplikaciji treba\" i \"Samo profil\" nije moguće razlikovati.";
-"sign_cert_detail_entitlements_source" = "Te dozvole dolaze iz provisioning profila, ne iz .p12 certifikata. Certifikat samo potpisuje.";
 "sign_ent_mode" = "Način entitlements";
 "sign_ent_mode_profile" = "Zadano iz profila";
 "sign_ent_mode_app" = "Deklarirano aplikacijom";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "Potpišite samo entitlements odabrane dolje; svaku stavku možete prebaciti.";
 "sign_ent_mode_custom_note" = "Niste u Prilagođenom načinu. Prekidači se zanemaruju dok ne pređete na Prilagođeno.";
 "sign_ent_isolate_keychain" = "Izoliraj Keychain";
-"sign_ent_isolate_keychain_hint" = "Dajte potpisanoj aplikaciji privatnu Keychain grupu da ne dijeli prijave ni tokene. Profil mora dodjeljivati Keychain pristup.";
 "sign_ent_drop_unsignable" = "Odbaci nepotpisive entitlements";
-"sign_ent_drop_unsignable_hint" = "Uklanja entitlements koje obični certifikat ne može nositi, poput com.apple.token i beta-reports-active.";
 "sign_ent_app_required_unknown" = "Izvorne entitlements ciljne aplikacije nije moguće pročitati; način \"Deklarirano aplikacijom\" vraća se na zadano iz profila.";
 "sign_ent_custom_empty" = "U Prilagođenom načinu nije odabran nijedan entitlement; potpisana aplikacija dobit će prazan skup entitlements.";
 "sign_ent_no_keychain" = "Ovaj profil nema keychain-access-groups, pa izolacija Keychain nema učinka.";
-"sign_audit_title" = "Provisioning audit";
-"sign_audit_targets" = "Ciljeva: %d";
-"sign_audit_gaps" = "Praznina: %d";
-"sign_audit_all_good" = "Sve pokriveno";
-"sign_audit_unknown" = "Izvorne entitlements nepoznate";
-"sign_audit_profile_not_covering" = "App ID profila ne pokriva ovaj cilj";
-"sign_audit_no_gap" = "Bez praznina";
-"sign_audit_missing_count" = "Nedostaje: %d";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "Navode se samo dozvole koje je deklarirala izvorna aplikacija, a ne dodjeljuje trenutni profil; dodatne dozvole profila se ne navode.";
-"sign_audit_engine_note" = "Nakon uvoza odgovarajućeg profila, proširenje se potpisuje neovisno tim profilom i njegovim entitlements; nepokriveni ciljevi i dalje koriste glavni profil i instalacija može zakazati.";
-"sign_audit_warning" = "Provisioning audit pronašao je %d praznina; instalacija ili radno ponašanje mogu zakazati.";
 "sign_history_title" = "Zapisi potpisivanja";
 "sign_history_empty" = "Još nema potpisanih aplikacija";
-"sign_history_empty_hint" = "Potpisani IPA-ovi automatski se spremaju ovdje nakon uspješnog potpisivanja.";
-"sign_history_open" = "Otvori knjižnicu";
-"sign_history_view_all" = "Prikaži sve";
 "sign_history_records" = "Zapisa: %d";
 "sign_history_size" = "Ukupno: %d";
 "sign_history_file_missing" = "Datoteka izbrisana";
 "sign_history_install_self" = "Ovaj paket ima isti Bundle ID kao ova aplikacija i ne može se instalirati ovdje. Umjesto toga podijelite ga.";
 "sign_history_delete_failed" = "Brisanje potpisanog paketa nije uspjelo.";
-"sign_history_select" = "Odaberi";
 "sign_history_delete_selected" = "Izbriši %d odabranih";
 "sign_history_delete_selected_message" = "Odabrani potpisani paketi i sačuvani izvorni IPA bit će uklonjeni. Ova se radnja ne može poništiti.";
 "sign_target_watch" = "Watch aplikacija";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Ukloni Watch aplikaciju";
-"sign_remove_watch_hint" = "Uklonite Watch aplikaciju prije potpisivanja. Watch aplikacija obično treba vlastiti profil i ne može se potpisati profilom glavne aplikacije.";
-"sign_audit_team_mismatch" = "Team profila se ne podudara";
-"sign_audit_profile_expired" = "Profil je istekao";
 "sign_device_title" = "UDID uređaja";
 "sign_device_udid" = "UDID uređaja";
 "sign_device_udid_placeholder" = "Zalijepite UDID uređaja";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "UDID nije na popisu uređaja profila";
 "sign_device_count" = "Uređaja: %d";
 "sign_device_unknown" = "Unesite UDID uređaja za provjeru članstva uređaja u profilu.";
-"sign_audit_device_mismatch" = "UDID nije dodijeljen";
-"sign_audit_device_unknown" = "UDID uređaja nije postavljen; članstvo uređaja nije provjereno.";
 "sign_ent_remove_icloud" = "Ukloni iCloud entitlements";
-"sign_ent_remove_icloud_hint" = "Odbacuje iCloud kontejnere, servise i ubiquity entitlements. Koristite kada profil ne dodjeljuje iCloud i aplikacija se ruši pri pokretanju.";
 "sign_ent_keep_get_task_allow" = "Zadrži get-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "Zadržite get-task-allow kada ga profil dodjeljuje. Potrebno za otklanjanje pogrešaka, JIT i tijekove sigurnosnih kopija; distribucijski profili ga ne mogu nositi.";
 "sign_ent_import" = "Uvezi PLIST/JSON";
 "sign_ent_export" = "Izvezi entitlements";
 "sign_ent_import_missing" = "%d uvezenih ključeva ne dodjeljuje ovaj profil i ne mogu se potpisati.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "Izvoz nije uspio";
 "sign_ent_export_empty" = "Nije odabran entitlements za izvoz.";
 "sign_use_target_profiles" = "Automatski poveži profile proširenja";
-"sign_use_target_profiles_hint" = "Automatski povezuje profil Bundle ID-a sa svakim proširenjem. Ručni odabiri u „Certifikatima i profilima proširenja“ i dalje vrijede kada je ovo isključeno. Trenutačno povezano ciljeva: %d.";
-"sign_audit_per_target" = "PO CILJU";
-"sign_audit_using_independent" = "Neovisni profil: %@";
-"sign_audit_using_main" = "Glavni profil: %@";
 "sign_ent_increased_memory" = "Poviši ograničenje memorije (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "Ubacuje com.apple.developer.kernel.increased-memory-limit. Ako mu profil ne dodjeljuje, iOS ga može zanemariti ili odbiti instalaciju.";
 "sign_ent_increased_memory_unauthorized" = "Ovaj profil ne dodjeljuje entitlement increased-memory-limit; ubačena vrijednost može se zanemariti.";
 "sign_history_refresh" = "Ponovno potpiši izvornim IPA";
 "sign_history_source_ready" = "Izvorni IPA sačuvan";
 "sign_history_refresh_source_missing" = "Izvorni IPA nije sačuvan za ovaj zapis, pa se ne može automatski ponovno potpisati. Ponovno uvezite IPA.";
 "sign_history_refresh_identity_missing" = "Certifikat ili provisioning profil korišteni za ovaj zapis više nisu dostupni.";
-"sign_install_phase_title" = "Instalacija";
-"sign_install_step_prepare" = "Priprema";
-"sign_install_step_connect" = "Povezivanje";
-"sign_install_step_transfer" = "Prijenos";
-"sign_install_step_install" = "Instalacija";
-"sign_install_step_deliver" = "Dostavljeno";
-"sign_install_msg_preparing" = "Priprema potpisanog paketa…";
-"sign_install_msg_connecting" = "Pokretanje lokalne instalacijske usluge…";
-"sign_install_msg_transferring" = "Slanje IPA u iOS… %d%%";
-"sign_install_msg_awaiting" = "Čekanje da iOS instalira. Prihvatite sistemski upit ako se pojavi.";
-"sign_install_msg_delivered" = "IPA je dostavljen iOS-u. Sistem će dovršiti instalaciju.";
-"sign_ipa_source_decrypted" = "Dešifrirano: %d";
-"sign_ipa_source_downloads" = "Preuzimanja: %d";
 "sign_ipa_decrypted_empty" = "Nema dešifriranih IPA";
 "sign_ipa_decrypted_hint" = "Prvo dešifrirajte aplikaciju ili prebacite na Preuzimanja / uvezite iz Datoteka.";
 "sign_ipa_partial" = "DJELOMIČNO";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "Provjera autentičnosti nije uspjela";
 "sign_history_auth_failed_hint" = "Otključavanje skrivenog sefa nije uspjelo.";
 "sign_history_hidden_auth_reason" = "Otključaj skrivene zapise potpisivanja";
-"dl_transfer_left" = "Preostalo %@";
 "sign_profile_fallback_warning" = "Profil ovlašćuje samo App ID %@. Potpisivanje izvornim Bundle ID-om čini application-identifier neusklađenim s aplikacijom, pa će iOS odbiti instalaciju. Još uvijek možete potpisati, ali preporučuje se prijelaz na taj App ID ili uvoz profila s džokerom (*).";
-"sign_use_profile_id" = "Koristi App ID profila: %@ (zamjenjuje svaku aplikaciju s istim ID-om na ovom uređaju i uklanja proširenja bez odgovarajućeg profila)";
 "sign_team_mismatch_warning" = "Certifikat i profil pripadaju različitim Teamima. Potpisivanje će se pokušati, ali instalacija će vjerojatno zakazati; odaberite certifikat i profil iz istog Teama.";
 "sign_import_wrong_type" = "Odaberite .ipa ili .zip datoteku.";
 "sign_target_control_center" = "Centar upravljanja";
 "sign_remove_uncovered_extensions" = "Ukloni nepokrivena proširenja";
-"sign_remove_uncovered_extensions_hint" = "Proširenja bez profila koji ih pokriva uklanjaju se. Ostavite opciju isključenu da biste ih zadržali; ako instalacija ne uspije, provjerite profile proširenja.";
 "sign_self_injection_warning" = "Potpisujete sam ovaj alat za potpisivanje. Ugrađeni 内购破解.dylib neće se ubaciti; njegovo ubacivanje može pokvariti birače datoteka i druge sistemske integracije.";
 
 "download_processing" = "Obrada…";
 "tab_decrypt" = "Dešifriraj";
 "decrypt_import" = "Uvezi IPA";
 "decrypt_import_hint" = "Odaberite IPA datoteku. Dešifriranje počinje automatski, a rezultat možete podijeliti kad završi.";
-"decrypt_import_failed" = "Uvoz nije uspio";
 "decrypt_empty" = "Još nema uvezenog IPA-a";
 "decrypt_err_not_ipa" = "Nije valjana IPA datoteka (nedostaje Payload/*.app/Info.plist)";
 "decrypt_state_ready" = "Spremno";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "Odustani";
 "decrypt_action_retry" = "Pokušaj ponovno";
 "decrypt_action_share" = "Podijeli";
-"decrypt_busy" = "Drugi se zadatak već dešifrira, pričekajte";
 "decrypt_state_importing" = "Uvoz";
 "decrypt_importing" = "Uvoz…";
 "decrypt_empty_hint" = "Odaberite jedan ili više IPA-a — ulaze u red i automatski se dešifriraju.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "Ista je verzija već uvezena, preskočeno";
 "decrypt_import_result" = "Rezultat uvoza";
 "sound_effects" = "Zvučni efekti";
-"cp_download_title" = "Preuzimanje %@";
-"cp_decrypt_title" = "Dešifriranje %@";
-"cp_sign_title" = "Potpisivanje %@";
-"sign_import_wrong_cert" = "Odaberite datoteku certifikata .p12";
-"sign_import_wrong_profile" = "Odaberite profil .mobileprovision";
 "check_updates" = "Provjeri ažuriranja";
 "update_latest" = "Ažurno";
-"update_failed" = "Provjera nije uspjela, dodirnite za ponovni pokušaj";
-
 "update_rate_limited" = "Pristup GitHub API-ju je ograničen (HTTP %d). Pokušajte ponovno kasnije.";
 "update_title" = "Dostupno ažuriranje";
 "update_current_version" = "Trenutačna verzija %@";
 "update_changelog" = "Novosti";
 "update_no_notes" = "Nema napomena o izdanju za ovu verziju";
 "update_download" = "Preuzmi ažuriranje";
-"update_downloading" = "Preuzimanje %d%%";
 "update_cancel" = "Otkaži preuzimanje";
 "update_share" = "Podijeli paket";
 "update_view_github" = "Pogledaj sva izdanja na GitHubu";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "Ova struktura paketa ne podržava inkrementalno pakiranje";
 "inc_err_pack_empty" = "Paket je prazan";
 "inc_err_pack_io" = "Paket nije bilo moguće zapisati";
-"dc_reason_eperm" = "Ova verzija nema dopuštenje za dešifriranje: ponovno potpišite aplikaciju razvojnim certifikatom koji sadrži dynamic-codesigning";
 "dc_reason_pages" = "Jezgra je odbila svaku stranicu (mremap je vratio 0, ali sve su stranice neuspjele) — obično isti problem s dopuštenjem potpisa";
 "dc_reason_unchanged" = "Sadržaj se nije promijenio nakon dešifriranja: ova je binarna datoteka možda već dešifrirana ili oštećena";
 "dc_reason_parse" = "Struktura Mach-O ne može se analizirati — pakirana ili nestandardna binarna datoteka";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "Naziv ne može biti prazan";
 "dc_rename_exists" = "Datoteka s tim nazivom već postoji";
 "dc_go_decrypt" = "Otvori alat za dešifriranje";
-"dc_remind_install" = "Podsjeti me da instaliram";
-"dc_remind_set" = "Postavi podsjetnik";
-"dc_remind_permission" = "Obavijesti su isključene. Dopusti ih u Postavkama";
-"dc_remind_body" = "Vrijeme je za instalaciju %@";
-"dc_remind_set_done" = "Podsjetnik za instalaciju postavljen";
 "sign_extension_ids" = "Bundle ID-ovi proširenja";
 "sign_extension_credentials" = "Certifikati i profili proširenja";
 "sign_extension_credentials_hint" = "Odaberite zaseban certifikat i profil za NE/WE i druga proširenja. Konfigurirano se proširenje potpisuje tim certifikatom i glavni ga potpis ne mijenja.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "Za ovaj certifikat nije spremljena zaporka.";
 "sign_extension_reset" = "Poništi";
 "sign_extension_cert_mismatch" = "Ovaj profil ne odgovara odabranom certifikatu.";
-"sign_extension_follow_hint" = "ID-ovi proširenja slijede glavni Bundle ID. Proširenja s vlastitim App ID-om ili profilom mogu se konfigurirati u Certifikati i profili proširenja.";
-"sign_certificate_id" = "ID certifikata";
-"sign_certificate_id_hint" = "Unesite App ID iz certifikata/profila ili ga ispunite iz odabranog profila.";
 "sign_fill_from_profile" = "Ispuni iz profila";
 "sign_certificate_id_wildcard" = "Ovaj je profil zamjenski znak. Ručno unesite konkretan App ID.";
-"testflight_title" = "TestFlight preuzimanja";
-"testflight_warning_title" = "Privatni TestFlight protokol";
-"testflight_warning" = "Koristi TestFlightov nejavni klijentski protokol. Preuzimajte samo bete za koje već imate ovlaštenje testiranja. IPA ostaje FairPlay šifriran.";
-"testflight_session_title" = "TestFlight sesija";
 "testflight_session_imported" = "Sesija uvezena";
-"testflight_session_missing" = "Nije uvezena sesija";
-"testflight_import" = "Uvezi sesiju";
-"testflight_clear" = "Očisti";
-"testflight_loading" = "Učitavanje kataloga...";
-"testflight_catalog" = "Beta aplikacije";
 "testflight_catalog_count" = "%d aplikacija";
 "testflight_no_apps" = "U ovom katalogu nema aplikacija za preuzimanje.";
-"testflight_manual" = "Ručni Bundle ID";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "Preuzmi";
-"testflight_downloaded" = "Preuzeto";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "Kako dobiti sesiju";
-"testflight_instructions" = "Prijavite se svojim Apple ID-om ispod ili uvezite JSON sesije stvoren na Macu pomoću apple-auth / IPA-Decrypt. Zaporka se koristi samo za ovu prijavu i nikad se ne pohranjuje.";
-"testflight_step_1" = "Prijavite se svojim Apple ID-om i dovršite dvofaktorsku autentifikaciju.";
-"testflight_step_2" = "Ako Apple odbije prijavu, uvezite tf-session.json stvoren na Macu kao rezervu.";
-"testflight_step_3" = "Osvježite katalog, odaberite beta aplikaciju i preuzmite je.";
-"testflight_encrypted" = "Preuzeti IPA je FairPlay šifriran. Za dešifriranje su potrebni odgovarajući FairPlay podaci.";
 "testflight_error" = "TestFlight pogreška";
 "testflight_login" = "Prijava";
 "testflight_email" = "Apple ID";
 "testflight_password" = "Zaporka";
-"testflight_login_hint" = "Zaporka se koristi samo za ovu prijavu i nikad se ne sprema. 2FA traži Apple.";
 "testflight_logging_in" = "Prijava...";
-"testflight_2fa_title" = "Dvofaktorska autentifikacija";
-"testflight_2fa_message" = "Unesite verifikacijski kod koji je poslao Apple.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Unesite Apple ID i zaporku.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID prijavljen";
-"testflight_testflight_pending" = "Apple ID je prijavljen, ali TestFlight sesija nije stvorena. Dodirnite pokušaj ponovno; ako ne uspije, podijelite dijagnostiku.";
-"testflight_retry_session" = "Pokušaj TestFlight ponovno";
-"testflight_error_appleid" = "Prijava Apple ID-om nije uspjela: %@";
-"testflight_error_store" = "Sesija trgovine nije uspjela: %@";
 "testflight_error_session" = "TestFlight sesija nije uspjela: %@";
-"testflight_store_missing" = "Nedostaje sesija trgovine";
-"testflight_diagnostics_title" = "Dijagnostika";
-"testflight_diagnostics" = "Podijeli dijagnostiku";
-"testflight_diagnostics_hint" = "Sadrži URL-ove zahtjeva, HTTP statusne kodove i maskirana zaglavlja. Ne dijelite javno bez provjere.";
 "testflight_error_settings" = "Sesija Apple ID-a iz Postavki nije uspjela stvoriti TestFlight sesiju: %@";
-"testflight_use_settings" = "Koristi Apple ID iz Postavki";
 "testflight_local_catalog_loaded" = "Učitano %d TestFlight aplikacija iz lokalnog kataloga.";
 "testflight_download_unavailable" = "TestFlight preuzimanje još nije dostupno.";
 "testflight_no_build" = "%@ trenutačno nema verziju za preuzimanje. Možda je istekla ili nije dostupna za ovaj Apple ID.";
 "testflight_login_required" = "Najprije se prijavite u TestFlight.";
-"testflight_downloading" = "Preuzimanje";
 "testflight_history_builds" = "Prethodne verzije";
 "testflight_history_loading" = "Učitavanje verzija…";
 "testflight_no_builds" = "Nema prethodnih verzija.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "Potpisivanje je dovršeno, ali instalacija nije završila. Provjerite certifikat i provisioning profil pa pokušajte ponovno.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "TestFlight IPA-e ne mogu se instalirati izravno putem OTA-e. Najprije ih podijelite i potpišite ili instalirajte iz TestFlighta.";
 "testflight_login_failed" = "TestFlight prijava nije uspjela. Pokušajte ponovno.";
-"testflight_sign_to_install" = "TestFlight IPA mora se potpisati prije instalacije. Odaberite certifikat i profil.";
-"testflight_sign_required_title" = "Potreban je potpis";
 "sign_now" = "Idi na potpisivanje";
 
 "tf_err_http_rejected" = "Sesija je odbijena (zaglavlje potpisa ili ID sesije ne odgovara onome što Apple očekuje)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "Radi u pozadini";
 "island_app_tap_to_open" = "Dodirnite Dynamic Island za povratak";
 
-"island_status_downloading" = "Preuzimanje";
-"island_status_paused" = "Pauzirano";
-"island_status_waiting" = "Čekanje";
-
-"widget_quick_launch_name" = "Brzo pokretanje";
-"widget_quick_launch_desc" = "Skočite izravno na preuzimanja, potpisivanje, dešifriranje i pretraživanje";
-"widget_storage_desc" = "Slobodan prostor i iskorištenost na ovom uređaju";
-"widget_storage_available" = "Dostupno";
-"widget_storage_used" = "Iskorišteno %d%%";
 "widget_entries_unit" = "stavki";
 
 "source_browser" = "Izvorni kod";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "Dostignuto ograničenje GitHub API-ja — pokušajte kasnije";
 "source_browser_not_found" = "Putanja nije pronađena (možda je obrisana)";
 
-"zip_err_zip32_overflow" = "IPA prelazi ZIP32 ograničenje od 4 GB";
-
-"sign_pane_unsigned" = "Čeka potpis";
 "sign_pane_plugins" = "Dodaci";
-"sign_pane_actions" = "Potpis";
-"sign_pane_history" = "Povijest";
-
 "sign_customize_section" = "Prilagodba aplikacije";
 "sign_customize_icon" = "Prilagođena ikona";
-"sign_customize_icon_hint" = "Zamjenjuje ikonu na početnom zaslonu. PNG/JPG, sve veličine se izrađuju automatski.";
 "sign_customize_icon_photos" = "Fotografije";
 "sign_customize_icon_files" = "Datoteke";
 "sign_customize_icon_clear" = "Ukloni";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "Neispravan format UDID-a. Koristite 8 + 16 heksadecimalnih znakova, npr. 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "Konfiguracija";
-"sign_step_history" = "Povijest";
-"sign_step_prepare" = "Priprema";
 "sign_step_sign" = "Potpis";
-
-"sign_preset_applied" = "Predložak primijenjen: %@";
-"sign_preset_button" = "Predlošci";
-"sign_preset_current" = "Trenutna konfiguracija";
-"sign_preset_empty" = "Još nema predložaka";
-"sign_preset_name" = "Naziv predloška";
-"sign_preset_save" = "Spremi kao predložak";
-"sign_preset_saved" = "Spremljeni predlošci";
-"sign_preset_saved_toast" = "Predložak spremljen";
-"sign_preset_title" = "Predlošci potpisivanja";
 
 "sign_cert_detail_cert_match" = "Podudaranje certifikata";
 "sign_cert_detail_country" = "Država ili regija";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "Nije moguće dohvatiti adresu za preuzimanje. Provjerite mrežu ili VPN i pokušajte ponovno.";
 
 "theme_glass_frosted" = "Matirano staklo";
-"theme_glass_classic" = "Klasično staklo";
-"theme_glass_glossy" = "Sjajno staklo";
-"theme_glass_water" = "Vodeno staklo";
-"theme_glass_clear" = "Prozirno staklo";
-"theme_glass_none" = "Bez stakla";
-"theme_glass_shiny" = "Blještavo";
-
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "Fuzija boja";
 "theme_preset_forest_environment" = "Šumsko okruženje";
 "theme_preset_lavender_blossom" = "Cvijet lavande";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "Staklene završne obrade";
-"theme_preset" = "Unaprijed postavljene teme";
-"theme_group_classic" = "Klasične palete";
-"theme_group_colorful" = "Šarene teme";
-"theme_expand_more" = "Prikaži još %d";
-"theme_collapse_all" = "Prikaži manje";
-"theme_preset_glass_frosted_sub" = "Matirano · meko";
-"theme_preset_glass_glossy_sub" = "Zrcalni sjaj · svijetli rub";
-"theme_preset_glass_water_sub" = "Bistro vodeno staklo · meki rub";
-"theme_preset_glass_clear_sub" = "Čisto prozirno · bez nijanse";
-"theme_preset_glass_none_sub" = "Pune površine · bez stakla";
-"theme_preset_glass_shiny_sub" = "Najjači odsjaji · zrcalni sjaj";
 "theme_preset_catppuccin_macchiato_sub" = "Meko toplo · nizak kontrast";
 "theme_preset_catppuccin_mocha_sub" = "Jaka kava · smireno";
 "theme_preset_nord_sub" = "Hladna sivo-plava · nordijski";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "Blagi prijelaz boja · mirno";
 "theme_preset_forest_environment_sub" = "Sumrak u šumi · smireno";
 "theme_preset_lavender_blossom_sub" = "Polje lavande · nježno";
-"theme_preset_onemonokai_80s_sub" = "Retro tamno · fokus";
-
-"sound_settings" = "Mogućnosti zvuka";
-
-"sound_tab_switch" = "Zvuk promjene kartice";
-
 "font" = "Font";
-"font_settings" = "Fontovi";
-"font_global_title" = "Globalni font";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Tipografija, ritam i jasnoća.";
-"font_sample_secondary" = "U jutro je sunce izašlo iznad brda, a vjetar je nosio miris mora. 0123";
-"font_hint" = "Globalni font primjenjuje se na tekst u cijeloj aplikaciji. Ikone i kod ostaju nepromijenjeni. Neki fontovi su priloženi; fontovi sustava koji nedostaju zamjenjuju se priloženim ekvivalentom.";
 "font_system" = "Zadano sustava";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Zamjena";
-
-"settings_tagline" = "Prilagodite aplikaciju sebi";
 "section_tabbar" = "Traka kartica";
 "section_sound" = "Zvuk";
 "about" = "O aplikaciji";
-"sound_preview" = "Preslušaj";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "Paleta";
-
 "sound_mode" = "Način zvuka";
 
 "sound_mode_crisp" = "Jasan";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "Svjetlija i oštrija povratna informacija";
 "sound_mode_soft_sub" = "Mekši udar, duže zvonjenje";
 "sound_mode_mechanical_sub" = "Tvrdi, mehanički klikovi";
-"sound_preview_title" = "Pretpregled zvukova";
-"sound_preview_hint" = "Dodirnite da čujete svaki zvuk s trenutnim načinom i glasnoćom";
 "sound_sample_tap" = "Dodir";
 "sound_sample_tick" = "Tik";
 "sound_sample_pop" = "Pop";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "HDR boja";
 "glass_mode" = "Efekt stakla";
-"glass_mode_off" = "Bez stakla 120Hz";
-"glass_mode_full" = "Izraženo staklo";
 "glass_appearance_glossy" = "Sjajno";
 "glass_appearance_shiny" = "Blještavo";
 "glass_appearance_clear" = "Bistro staklo";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "Sistemski fontovi";
 
-"perf_diagnostics_title" = "Dijagnostika performansi";
-"perf_diagnostics_hint" = "Zastoji, iznimke procesora i iznimke pri pisanju na disk koje je MetricKit prijavio na ovom uređaju, uz tada snimljene stogove poziva";
-"perf_diagnostics_empty" = "Još nema dijagnostičkih zapisa";
-"perf_diagnostics_export" = "Izvezi";
-"perf_diagnostics_clear" = "Očisti";
-"perf_diagnostics_duration" = "Trajanje";
-"perf_diagnostics_cpu" = "Vrijeme procesora";
-"perf_diagnostics_sampled" = "Vrijeme uzorkovanja";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "Preostalo dana: %lld";
 "tf_expires_today" = "Istječe danas";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "Preuzeto";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "Mrežna pogreška: poslužitelj je vratio HTTP %ld. Ako se to nastavi, odjavite se i ponovno prijavite svojim Apple ID-om.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Čekanje ažuriranja";
 "widget_open" = "Otvori";
 "widget_cancel" = "Otkaži";
 
-"widget_pause" = "Pauza";
-"widget_resume" = "Nastavi";
-"widget_retry" = "Ponovi";
-"sign_wizard_certificate" = "Promijeni certifikat";
 "sign_cert_in_advanced" = "Odaberite certifikat u naprednim postavkama";
-"color_preset" = "Boje unaprijed";
-"theme_preset_browse" = "Prikaži sve";
-"theme_preset_hint" = "Pozadina · kartice · rubovi · prozirnost";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

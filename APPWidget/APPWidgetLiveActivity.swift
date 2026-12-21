@@ -275,7 +275,7 @@ private struct Artwork: View {
     static func loadIcon(named file: String?) -> UIImage? {
         guard let file, !file.isEmpty,
               let root = FileManager.default.containerURL(
-                  forSecurityApplicationGroupIdentifier: "group.b26d9af3ffccda33.1"
+                  forSecurityApplicationGroupIdentifier: AppGroupResolver.identifier
               ) else { return nil }
         return UIImage(contentsOfFile: root.appendingPathComponent("island-icons/\(file)").path)
     }

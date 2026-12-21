@@ -3,43 +3,32 @@
 "tab_search" = "Arama";
 
 "cancel" = "İptal";
-"confirm" = "Onayla";
 "ok" = "Tamam";
 "done" = "Bitti";
 "back" = "Geri";
 "save" = "Kaydet";
 "delete" = "Sil";
-"edit" = "Düzenle";
 "add" = "Ekle";
 "close" = "Kapat";
-"refresh" = "Yenile";
 "retry" = "Tekrar Dene";
 "loading" = "Yükleniyor...";
-"success" = "Başarılı";
 "failed" = "Başarısız";
 "error" = "Hata";
-"warning" = "Uyarı";
 "info" = "Bilgi";
 "search" = "Ara";
 "download" = "İndir";
 "install" = "Kur";
-"update" = "Güncelle";
-"all" = "Tümü";
 "none" = "Yok";
 "default" = "Varsayılan";
-"copy" = "Kopyala";
 "share" = "Paylaş";
-"export" = "Dışa Aktar";
 "import" = "İçe Aktar";
 "clear" = "Temizle";
 "reset" = "Sıfırla";
 "continue" = "Devam Et";
 "confirm_delete" = "Silmeyi Onayla";
-"copied" = "Kopyalandı";
 "no_result" = "Sonuç Bulunamadı";
 "got_it" = "Anladım";
 
-"settings" = "Ayarlar";
 "appearance" = "Görünüm";
 "theme" = "Tema";
 "color" = "Renk";
@@ -50,16 +39,11 @@
 "color_text" = "Metin rengi";
 "color_fill" = "Dolgu rengi";
 "color_customize_hint" = "Sistem renk seçicisini açmak için bir renk örneğine dokunun. Ekrandaki herhangi bir rengi damlalıkla alabilirsiniz.";
-"graphics" = "Grafik";
 "corner_style" = "Köşe yarıçapı";
-"shape" = "Şekil";
-"apple_color_picker" = "Apple Renk Seçici";
-"settings_color_picker_hint" = "%@ öğesini açmak için dokunun";
 "icon" = "Simge";
 "language" = "Dil";
 "general" = "Genel";
 "version" = "Sürüm";
-"follow_system" = "Sistem Varsayılanı";
 "light_mode" = "Açık";
 "dark_mode" = "Koyu";
 "app_icon" = "Uygulama Simgesi";
@@ -106,7 +90,6 @@
 "lang_croatian" = "Hırvatça";
 "lang_catalan" = "Katalanca";
 
-"download_title" = "İndirmeler";
 "downloading" = "İndiriliyor";
 "download_paused" = "Duraklatıldı";
 "download_pause" = "Duraklat";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "Hız örnekleri toplanıyor";
 "chart_hud_detail" = "Kalan %@ · Geçen %@";
 "quote_avg_tag" = "Ort. %@";
-"quote_eta" = "Kalan %@";
-
 "kline_hud_title" = "Ort %1$@  Tepe %2$@";
 "download_connections" = "Görev başına en fazla bağlantı";
 "download_connections_hint" = "8–32 arası ayarlanabilir (varsayılan 16). Çok bağlantılı, dinamik segmentli indirme; hız otomatik dengelenir. Segment başına en az 2 MB.";
 "download_connections_effective" = "%@ · yaklaşık %d bağlantı kullanımda (segment başına en az 2 MB)";
-"all_start" = "Tümünü Başlat";
 "no_downloads" = "İndirme Yok";
 
 "account" = "Hesap";
@@ -137,10 +117,8 @@
 "region" = "Bölge";
 "delete_account" = "Hesabı Sil";
 "logout" = "Oturumu Kapat";
-"delete_account_confirm" = "Hesap Silmeyi Onayla";
 "delete_account_message" = "%@ hesabını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz ve tekrar eklemeniz gerekir.";
 "account_detail" = "Hesap Detayları";
-"no_account" = "Oturum Açılmamış";
 "name" = "Ad";
 "email" = "E-posta";
 "country" = "Ülke/Bölge";
@@ -155,12 +133,8 @@
 "size" = "Boyut";
 
 "get" = "Al";
-"screenshots" = "Ekran Görüntüleri";
 "description" = "Açıklama";
 "developer" = "Geliştirici";
-"category" = "Kategori";
-"compatibility" = "Uyumluluk";
-"privacy" = "Gizlilik";
 "rating" = "Değerlendirme";
 
 "expired" = "Süresi Doldu";
@@ -168,10 +142,6 @@
 
 "filter" = "Filtrele";
 "sort" = "Sırala";
-
-"notifications" = "Bildirimler";
-
-"storage" = "Depolama";
 
 "select_all" = "Tümünü Seç";
 "selected_count" = "%@ Seçildi";
@@ -181,31 +151,21 @@
 "cellular" = "Hücresel";
 "network_error" = "Ağ Hatası";
 
-"installation" = "Kurulum";
 "installing" = "Kuruluyor...";
-"install_success" = "Kurulum Başarılı";
-"install_failed" = "Kurulum Başarısız";
-"ipa_file" = "IPA Dosyası";
 "signed" = "İmzalı";
 
 "status" = "Durum";
-"status_completed" = "Tamamlandı";
-"status_failed" = "Başarısız";
 "status_cancelled" = "İptal Edildi";
 
 "tips" = "İpuçları";
 
 "free" = "Al";
-"view" = "Görüntüle";
-
-"login" = "Oturum Aç";
 "clear_all" = "Tümünü Temizle";
 "x_results_found" = "%@ Sonuç Bulundu";
 "finding_best_results" = "Size en iyi sonuçlar aranıyor";
 "app_downgrade" = "Uygulama Sürüm Düşürme";
 "search_error" = "Arama Hatası";
 "purchasing" = "Satın Alınıyor";
-"purchase" = "Satın Al";
 "please_login_first" = "Uygulama indirmek için lütfen önce oturum açın";
 "loading_versions" = "Sürüm geçmişi yükleniyor...";
 "load_failed" = "Yükleme Başarısız";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "Sunucuya bağlanılamıyor: %@";
 "x_versions" = "%@ Sürüm";
 
-"current" = "Mevcut";
 "switch" = "Değiştir";
 "use_account" = "Hesap Kullan";
-"reconnecting" = "Yeniden Bağlanılıyor";
-"connected" = "Bağlandı";
 "login_apple_id" = "Apple Kimliği ile Oturum Aç";
 "login_apple_id_desc" = "Apple Kimliğinizle uygulama indirin ve yönetin";
 "login_apple_id_btn" = "Apple Kimliği ile Oturum Aç";
 "sign_in_apple_id" = "iPhone'unuzda Oturum Açın";
 "sign_in_apple_id_desc" = "Apple Kimliğinizi bu iPhone'da kullanın";
 "apple_id_email" = "Apple Kimliği";
-"name_email_header" = "Ad, E-posta";
-"account_identifier_header" = "Hesap Tanımlayıcı";
 "country_region" = "Ülke/Bölge";
-"region_header" = "Bölge";
 "sign_out" = "Oturumu Kapat";
 "login_your_account" = "Hesabınızda Oturum Açın";
 "enter_apple_id" = "Apple Kimliğinizi girin";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "Geçersiz IPA Dosyası";
 "install_failed_with_reason" = "Kurulum başarısız: %@";
 "install_timeout" = "Kurulum Zaman Aşımı";
-"installing_app" = "%@ Kuruluyor";
 "version_x" = "%@ Sürüm";
-"install_starting" = "Kurulum başlıyor...";
-"install_manual_hint" = "Otomatik kurulum başarısız olursa, manuel kurulum için aşağıdaki düğmeye dokunun:";
-"manual_install" = "Manuel Kur";
-"install_success_desc" = "Ana ekranınızı kontrol edin, uygulama kuruluyor...";
-"install_contact_author" = "Sorun yaşarsanız geliştirici pxx917144686 ile iletişime geçin";
 "install_start_failed" = "Kurulum Başlatılamadı";
-"install_auto_started" = "✅ Yükleyici başlatıldı...";
-"install_manual_triggering" = "Manuel kurulum tetiklendi...";
-"install_manual_started" = "✅ Manuel kurulum başlatıldı";
-"install_manual_failed" = "❌ Manuel kurulum başarısız: ";
-"retry_install" = "Kurulumu Tekrar Dene";
 "view_source_code" = "👉 Kaynak Kodu Görüntüle";
 "file_size_x" = "Dosya Boyutu: %@";
-"file_saved_to" = "Dosya şuraya kaydedildi:";
 "preparing" = "Hazırlanıyor...";
-"waiting" = "Bekleniyor...";
-"unknown_path" = "Bilinmeyen Yol";
 "share_ipa" = "IPA'yı Paylaş";
 "ipa_not_found" = "IPA dosyası bulunamadı, lütfen tekrar indirin";
 "preparing_install" = "Kurulum hazırlanıyor...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "Alt Kaydırma";
 "floating_tabbar_height" = "Yükseklik";
 "floating_tabbar_corner_radius" = "Köşe Yarıçapı";
-"expand" = "Genişlet";
-"collapse" = "Daralt";
-
 "hide_password" = "Şifreyi Gizle";
 "show_password" = "Şifreyi Göster";
 "two_factor_code_intro" = "Güvenilen Apple cihazınızı veya SMS'i kontrol edin ve aşağıya 6 haneli doğrulama kodunu girin.";
 "tab_purchased" = "Satın Alma Geçmişi";
+"purchased_title" = "Satın Alınan";
 "purchased_search_placeholder" = "Satın alınan uygulamalarda ara";
 "purchased_syncing" = "Satın alımlar eşitleniyor…";
 "purchased_empty" = "Henüz satın alım yok";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "Uygulama simgesi değiştirilemedi. Lütfen daha sonra tekrar deneyin.";
 "status_owned" = "Alındı";
 "status_not_owned" = "Alınmadı";
-"rating_count_format" = "%@ değerlendirme";
 "versions_unavailable" = "Sürümler yüklenemedi. Bağlantınızı kontrol edin.";
 "versions_unavailable_retry" = "Sürüm geçmişi yüklenemedi. Lütfen tekrar deneyin.";
 "preparing_install_link" = "Yükleme bağlantısı hazırlanıyor…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "Bilinmeyen hata";
 "dl_err_offline" = "Cihaz çevrimdışı. Bağlantınızı kontrol edin ve tekrar deneyin.";
 "dl_err_timeout" = "İndirme zaman aşımına uğradı. Bağlantınızı kontrol edin ve tekrar deneyin.";
-"dl_err_failed_retry" = "İndirme başarısız oldu. Lütfen daha sonra tekrar deneyin.";
 "dl_err_failed_detail" = "İndirme başarısız: %@";
 "dl_err_app_not_found" = "Uygulama bulunamadı: %@";
 "dl_err_license_check" = "Lisans doğrulaması başarısız: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "Dosya sistemi hatası: %@";
 "dl_err_integrity_check" = "Bütünlük doğrulaması başarısız: %@";
 "dl_err_metadata_plist" = "FastZipArchive, iTunesMetadata.plist'i ekleyemedi.";
-"zip_err_local_header_oob" = "Yerel dosya başlığı sınırların dışında";
-"zip_err_data_oob" = "Sıkıştırılmış veri sınırların dışında";
-"zip_err_inflate_failed" = "Açma başarısız";
-"zip_err_unsupported_method" = "Desteklenmeyen sıkıştırma yöntemi";
-"zip_err_path_traversal" = "Yol geçişi reddedildi: %@";
-"zip_err_inflate_failed_detail" = "Açma başarısız: %@";
-"zip_err_unsupported_method_detail" = "Desteklenmeyen sıkıştırma yöntemi: %@";
-"zip_err_filename_encoding" = "Dosya adı kodlanamadı";
 "session_err_expired" = "Apple Kimliği oturumunuzun süresi doldu. Lütfen tekrar oturum açın.";
 "dl_err_local_file_missing" = "Yerel dosya eksik. Lütfen tekrar indirin.";
 "session_err_no_account" = "Lütfen önce bir Apple Kimliği ekleyin.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "İkili dosyalar analiz ediliyor %d/%d";
 "dc_err_cancelled" = "Şifre çözme iptal edildi";
 "dc_err_crash_guard" = "İşlem durduruldu: korumalı yerel çağrıda kritik sinyal %@ yakalandı";
-"section_diagnostics" = "Tanılama";
-"diagnostics_crash_log" = "Çökme günlüğü";
-"diagnostics_no_crash" = "Çökme kaydı yok";
-"diagnostics_clear" = "Temizle";
-"diagnostics_clear_confirm" = "Çökme günlüğü temizlensin mi?";
-"diagnostics_cleared" = "Çökme günlüğü temizlendi";
-"diagnostics_selftest" = "Çökme koruması öz testi";
-"diagnostics_test_guarded_segv" = "Korumalı null işaretçi erişimi (uygulama çalışmaya devam eder)";
-"diagnostics_test_guarded_abort" = "Korumalı abort() (uygulama çalışmaya devam eder)";
-"diagnostics_test_unguarded" = "Korumasız null işaretçi erişimi (uygulama kapanır)";
-"diagnostics_test_unguarded_confirm" = "Kritik sinyal kaydını doğrulamak için uygulama hemen kapanacak. Uygulamayı yeniden başlatıp buraya geri dönün.";
 "dc_cancel" = "İptal";
 "dc_share_decrypted" = "Şifresi çözülmüş paketi paylaş";
 "purchased" = "Satın Alındı";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "Orijinal IPA'yı ve şifresi çözülmüş dosyayı birlikte kaldırır.";
 "decrypted_files_title" = "Çözülenler";
 "decrypted_files_empty" = "Henüz bir şeyin şifresi çözülmedi";
-"decrypted_files_total" = "%d dosya · %@";
 "decrypted_files_partial" = "kısmi";
 "tab_order_title" = "Sekme Çubuğu Sırası";
-"tab_order_hint" = "Yeniden sıralamak için tutamaçları sürükleyin.";
 "tab_order_hint_buttons" = "Yeniden sıralamak için okları kullanın.";
 "tab_order_reset" = "Varsayılana Sıfırla";
 "tab_order_search_hint" = "Yüzen stilde sağda sabittir";
 "delisted_apps_short" = "Kaldırıldı";
 "legacy_apps_delisted" = "Kaldırılan uygulamalar";
 "install_failed_title" = "Kurulum Başarısız";
-"install_dns_failed_title" = "DNS müdahalesi algılandı";
-"install_dns_failed" = "localhost.flarestore.vip, 127.0.0.1 adresine çözümlenmiyor (şu anda %@). VPN'yi, proxy'yi veya DNS filtrelemesini kapatın ve tekrar deneyin.";
 "install_bg_expired" = "Uygulama arka planda çok uzun kaldığı için yükleme kesildi.";
-"install_tls_failed_title" = "Kurulum servisi kullanılamıyor";
-"install_tls_failed" = "Yerel HTTPS servisine bağlanılamadı: %@. Sistem saatini ve ağ proxy'sini kontrol edin, sonra tekrar deneyin.";
-"install_manifest_failed" = "Kurulum servisi kullanılamıyor";
-"install_manifest_failed_detail" = "Kurulum manifestosu yüklenemedi: %@";
 "install_handed_off" = "iOS'a devredildi. Ana Ekran'ı kontrol edin.";
 "install_open_rejected" = "iOS kurulum bağlantısını açmayı reddetti.";
 "install_open_failed" = "iOS kurulum bağlantısını açamadı.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "Çözülen";
 "dc_stat_plain" = "Şifresiz";
 "dc_stat_total" = "Toplam";
-"dc_stat_elapsed" = "Geçen Süre";
 "dc_console_log" = "Canlı Günlük";
 "dc_console_waiting" = "Şifre çözme çıktısı bekleniyor…";
 "dc_expand_log" = "Günlüğü Genişlet";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "Tamamlandı";
 "dc_scanning" = "Taranıyor";
 "tab_sign" = "İmzalama";
-"sign_title" = "İmzalama Stüdyosu";
-"sign_subtitle" = "Bir sertifika ve profil içe aktarın, bir IPA seçin, imzalayın ve yükleyin.";
 "sign_cert_section" = "Sertifika";
 "sign_profile_section" = "Profil";
 "sign_ipa_section" = "İmzalanacak IPA";
-"sign_options_section" = "İmzalama Seçenekleri";
-
 "sign_config_section" = "İmza Yapılandırması";
 "sign_config_group_signing" = "İmza";
 "sign_config_group_entitlements" = "Yetkiler";
 "sign_config_group_advanced" = "Gelişmiş";
-"sign_ent_tuning" = "Yetki ayarları";
-"sign_config_advanced_hint" = "Bu işlemler paketten dosya siler. Gerekmedikçe kapalı bırakın.";
 "sign_select" = "Seç";
 "sign_import_cert" = ".p12 İçe Aktar";
 "sign_import_profile" = "Profil İçe Aktar";
 "sign_no_ipa" = "IPA seçilmedi";
-"sign_no_ipa_hint" = "Tamamlanmış bir indirmeden seçin veya Dosyalar'dan bir IPA içe aktarın.";
 "sign_choose_ipa" = "IPA Seç";
 "sign_from_downloads" = "İndirilenlerden";
 "sign_from_files" = "Dosyalar'dan";
@@ -637,7 +538,6 @@
 "sign_version" = "Sürüm";
 "sign_ipa_size" = "Boyut";
 "sign_remove_provision" = "Gömülü profili kaldır";
-"sign_remove_provision_hint" = "Uygulamanın provisioning profiline ihtiyacı yoksa kapalı bırakın.";
 "sign_remove_provision_warning" = "Gömülü profil kaldırılacak; yükleme başarısız olabilir.";
 "sign_start" = "İmzalamayı Başlat";
 "sign_running" = "İmzalanıyor...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "Sertifikanın süresi dolmuş.";
 "sign_cert_password_missing" = "Sertifika şifresi kullanılamıyor; .p12'yi yeniden içe aktarın.";
 "sign_profile_expired" = "Provisioning profilinin süresi dolmuş.";
-"sign_team_mismatch" = "Sertifika ve profil farklı Team'lere ait.";
 "sign_profile_devices" = "Cihazlar";
 "sign_profile_enterprise" = "Enterprise";
 "sign_delete" = "Sil";
-"sign_elapsed" = "Geçen Süre";
 "sign_cancel" = "İmzalamayı İptal Et";
 "sign_share" = "Paylaş";
 "sign_install" = "Yükle";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "Sertifika şifresi";
 "sign_p12_display_name" = "Görünen Ad (isteğe bağlı)";
 "sign_p12_display_name_placeholder" = "örn. Development";
-"sign_ipa_empty" = "İndirilmiş IPA bulunamadı.";
 "sign_err_bad_password" = ".p12 şifresi hatalı.";
 "sign_err_invalid_cert" = "Sertifika geçersiz veya okunamıyor.";
 "sign_err_invalid_profile" = "Provisioning profili geçersiz veya okunamıyor.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "IPA paketlenemedi: %@";
 "sign_err_output" = "İmzalı IPA oluşturulmadı.";
 "sign_err_unknown" = "Bilinmeyen imzalama hatası.";
-"sign_install_self_warning" = "İmzalı paket bu uygulamayla aynı Bundle ID'ye sahip. Yüklenmesi imzalama aracının üzerine yazardı. IPA'yı paylaşın ve eşleşen bir Bundle ID/profil ile ya da başka bir cihaza yükleyin.";
 "sign_install_self_confirm" = "Bu paket, geçerli uygulamayla aynı Bundle ID'ye sahip. Yükleme uygulamayı üzerine yazacak ve uygulamayı kapatacaktır; bittikten sonra Ana Ekrandan yeniden açın. Yükleme sırasında ekranı kilitli tutmayın.";
 "sign_install_continue" = "Yine de yükle";
 "sign_install_self_trollstore" = "Üzerine yazma yüklentisi için TrollStore'a devredildi";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "SHA-256 Parmak İzi";
 "sign_cert_detail_entitlements" = "Provisioning Profili Entitlements";
 "sign_cert_detail_no_profile" = "Entitlements'i görüntülemek veya seçmek için bir provisioning profili seçin.";
-"sign_cert_detail_entitlements_hint" = "Korunacak entitlements'i seçin. Yalnızca profilde bulunan entitlements seçilebilir.";
 "sign_entitlements_title" = "Provisioning Profili Entitlements";
 "sign_entitlements_count" = "%d / %d seçildi";
 "sign_entitlements_select_all" = "Tümünü Seç";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Dylib Dosyası";
 "sign_injection_framework" = "Framework Klasörü";
 "sign_injection_empty" = "Enjekte edilmiş dylib veya framework yok";
-"sign_injection_empty_hint" = "Enjekte edilen öğeler Frameworks içine kopyalanır ve imzalamadan önce load command olarak eklenir.";
 "sign_injection_weak" = "Zayıf";
-"sign_injection_weak_hint" = "Zayıf injection, dylib eksikken bile uygulamanın başlatılmasını sağlar; güçlü injection başlatmada başarısız olur.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "Lütfen bir .framework klasörü seçin.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "%d uzantı";
 "sign_target_none" = "Hedef yok";
 "sign_identity_empty" = "İmzalama kimliği yok";
-"sign_identity_empty_hint" = "Bir .p12 sertifikası ve bir .mobileprovision profili içe aktarın; otomatik eşleştirilirler.";
 "sign_select_certificate" = "Sertifikayı Değiştir";
 "sign_select_profile" = "Profili Değiştir";
 "sign_delete_cert" = "Sertifikayı Sil";
 "sign_delete_profile" = "Profili Sil";
 "sign_delete_failed" = "Silinemedi";
-"sign_preflight_title" = "Henüz imzalanamaz";
-"sign_preflight_cert" = "Sertifika";
-"sign_preflight_password" = "Sertifika şifresi";
-"sign_preflight_profile" = "Provisioning profili";
-"sign_preflight_ipa" = "IPA seçildi";
-"sign_preflight_bundle" = "Bundle ID ve Team eşleşiyor";
-"sign_preflight_import_cert" = "Sertifika içe aktar";
-"sign_preflight_reimport_cert" = "Sertifikayı yeniden içe aktar";
-"sign_preflight_import_profile" = "Profil içe aktar";
-"sign_preflight_select_ipa" = "IPA Seç";
 "sign_ocsp_check" = "İptali Kontrol Et";
 "sign_ocsp_missing" = "Eksik Bilgi";
 "sign_ocsp_missing_message" = "OCSP durumunu kontrol etmek için sertifika, profil ve şifre gereklidir.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
 "sign_cert_detail_profile_type_wildcard" = "Joker App ID";
-"sign_cert_detail_profile_type_exact" = "Kesin App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Cihaz sınırı yok (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d cihaz";
 "sign_cert_detail_caption_appid" = "Bu profilin imzalayabileceği Bundle ID. Kesin bir App ID yalnızca o bundle'ı imzalar; uzantıların kendi eşleşen profillerine ihtiyacı vardır.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Her uzantı kendi eşleşen Bundle ID profiliyle imzalanabilir. Eşleşmeyen hedefler ana profili kullanır.";
 "sign_target_appgroup_note" = "App Groups, provisioning profilleri tarafından yetkilendirilir. Aynı grup ana uygulamanın ve her uzantının profilinde bulunmalıdır. Dylib veya framework enjekte etmek App Group erişimi eklemez.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "Profil eşleşti";
 "sign_target_coverage_wildcard" = "Wildcard profil";
 "sign_target_coverage_missing" = "Eşleşen profil yok";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "Bu IPA'nın ana çalıştırılabilir dosyası hâlâ şifreli (FairPlay). Yeniden imzalamak onu başlatmayacaktır. Şifresi çözülmüş bir IPA kullanın.";
 "sign_ipa_encrypted_tag" = "Şifreli";
 "sign_auto_install" = "İmzaladan Sonra Otomatik Yükleme";
-"sign_auto_install_hint" = "Varsayılan olarak kapalı. Açıldığında, farklı Bundle ID'li imzalı bir paket kurulum akışını otomatik açar; aynı ID'li paketler asla otomatik yüklenmez.";
 "sig_ent_cat_core" = "Temel İmzalama";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "Her öğe kolay adı, ham anahtarı, açıklamayı ve geçerli değeri gösterir. Yalnızca bu profilde bulunan entitlements seçilebilir.";
 "sign_entitlements_app_group_hint" = "App Groups ve Keychain grupları paylaşılan izinlerdir. Ana uygulama ve her uzantı kendi provisioning profilinde aynı gruba sahip olmalıdır; dylib enjekte etmek bu izinleri eklemez.";
 "sign_entitlements_search" = "Entitlements ara";
-"sign_preflight_card_title" = "IPA Ön Kontrolü";
 "sign_preflight_extensions" = "Uzantılar";
-"sign_preflight_encrypted" = "Şifreleme";
-"sign_preflight_yes" = "Şifreli";
-"sign_preflight_no" = "Şifresi Çözülmüş";
-"sign_preflight_profile_coverage" = "Profil";
-"sign_preflight_missing" = "Eksik";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "Eşleşti";
-"sign_preflight_partial" = "Kısmi";
-"sign_preflight_extensions_missing" = "%d uzantı geçerli profil tarafından kapsanmıyor. Bir Wildcard profil kullanın veya tüm uzantıları kaldırın.";
 "sign_install_self_title" = "Bu Uygulamanın Üzerine Yaz";
 "sign_self_bundle_warning" = "İmzalı Bundle ID bu uygulamayla aynı. Yükleme, imzalama aracını korumak için engellendi; bunun yerine IPA'yı paylaşın.";
-"sign_result_title" = "İmzalama Tamamlandı";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "Bu paket bu uygulamayla aynı Bundle ID'yi kullanıyor. Buraya yüklenemez; paylaşın veya hedef uygulamayla eşleşen bir profil kullanın.";
 "sign_err_invalid_ipa" = "İmzalı IPA okunamıyor.";
 "sign_entitlements_source_title" = "İzin Kaynağı";
 "sign_entitlements_source_note" = ".p12 sertifikası yalnızca imzalama kimliğini taşır. App Groups, iCloud kapsayıcıları ve push izinleri sertifikanın parçası değildir. Aşağıdaki her öğe provisioning profilinden gelir; \"Yalnızca profil\", hedef uygulama tarafından bildirilmediği ve sertifika yeteneği olmadığı anlamına gelir.";
 "sign_entitlements_app_required" = "Uygulama İhtiyacı";
 "sign_entitlements_profile_only" = "Yalnızca profil";
 "sign_entitlements_unknown_required" = "Hedef uygulamanın orijinal embedded.mobileprovision'u okunamadı; \"Uygulama İhtiyacı\" ile \"Yalnızca profil\" ayrıştırılamıyor.";
-"sign_cert_detail_entitlements_source" = "Bu izinler .p12 sertifikasından değil provisioning profilinden gelir. Sertifika yalnızca imzalar.";
 "sign_ent_mode" = "Entitlements Modu";
 "sign_ent_mode_profile" = "Profil Varsayılanı";
 "sign_ent_mode_app" = "Uygulamanın Bildirdikleri";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "Yalnızca aşağıda seçilen entitlements'i imzalayın; her öğe açılıp kapatılabilir.";
 "sign_ent_mode_custom_note" = "Özel modda değilsiniz. Özel moda geçene kadar anahtarlar yok sayılır.";
 "sign_ent_isolate_keychain" = "Keychain'i İzole Et";
-"sign_ent_isolate_keychain_hint" = "İmzalı uygulamaya özel bir Keychain grubu verin, böylece oturum açma veya token paylaşmaz. Profilin Keychain erişimi vermesi gerekir.";
 "sign_ent_drop_unsignable" = "İmzalanamayan Entitlements'i Kaldır";
-"sign_ent_drop_unsignable_hint" = "com.apple.token ve beta-reports-active gibi normal bir sertifikanın taşıyamayacağı entitlements'i kaldırır.";
 "sign_ent_app_required_unknown" = "Hedef uygulamanın orijinal entitlements'i okunamadı; \"Uygulamanın Bildirdikleri\" modu profil varsayılanına döner.";
 "sign_ent_custom_empty" = "Özel modda hiçbir entitlement seçilmedi; imzalı uygulama boş bir entitlements seti alacak.";
 "sign_ent_no_keychain" = "Bu profilin keychain-access-groups'u yok, bu yüzden Keychain izolasyonunun etkisi yoktur.";
-"sign_audit_title" = "Provisioning Denetimi";
-"sign_audit_targets" = "Hedefler: %d";
-"sign_audit_gaps" = "Eksikler: %d";
-"sign_audit_all_good" = "Tümü kapsanıyor";
-"sign_audit_unknown" = "Orijinal entitlements bilinmiyor";
-"sign_audit_profile_not_covering" = "Profil App ID'si bu hedefi kapsamıyor";
-"sign_audit_no_gap" = "Eksik yok";
-"sign_audit_missing_count" = "Eksik: %d";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "Yalnızca orijinal uygulama tarafından bildirilen ancak geçerli profil tarafından verilmeyen izinler listelenir; profilin fazladan izinleri listelenmez.";
-"sign_audit_engine_note" = "Eşleşen bir profil içe aktarıldığında, uzantı o profil ve entitlements ile bağımsız olarak imzalanır; eşleşmeyen hedefler ana profili kullanmaya devam eder ve yükleme başarısız olabilir.";
-"sign_audit_warning" = "Provisioning denetimi %d eksik buldu; yükleme veya çalışma zamanı davranışı başarısız olabilir.";
 "sign_history_title" = "İmza kayıtları";
 "sign_history_empty" = "Henüz imzalı uygulama yok";
-"sign_history_empty_hint" = "İmzalı IPA'lar başarılı bir imzalama işleminden sonra buraya otomatik olarak kaydedilir.";
-"sign_history_open" = "Kitaplığı Aç";
-"sign_history_view_all" = "Tümünü gör";
 "sign_history_records" = "%d kayıt";
 "sign_history_size" = "Toplam: %d";
 "sign_history_file_missing" = "Dosya silindi";
 "sign_history_install_self" = "Bu paket bu uygulamayla aynı Bundle ID'ye sahip ve buraya yüklenemez. Bunun yerine paylaşın.";
 "sign_history_delete_failed" = "İmzalı paket silinemedi.";
-"sign_history_select" = "Seç";
 "sign_history_delete_selected" = "%d seçiliyi sil";
 "sign_history_delete_selected_message" = "Seçili imzalı paketler ve saklanan orijinal IPA'lar kaldırılacak. Bu işlem geri alınamaz.";
 "sign_target_watch" = "Watch Uygulaması";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Watch Uygulamasını Kaldır";
-"sign_remove_watch_hint" = "İmzalamadan önce Watch uygulamasını kaldırın. Watch uygulaması genellikle kendi profiline ihtiyaç duyar ve ana uygulama profiliyle imzalanamaz.";
-"sign_audit_team_mismatch" = "Profil Team uyumsuzluğu";
-"sign_audit_profile_expired" = "Profilin süresi dolmuş";
 "sign_device_title" = "Cihaz UDID";
 "sign_device_udid" = "Cihaz UDID";
 "sign_device_udid_placeholder" = "Cihaz UDID'nizi yapıştırın";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "UDID profilin cihaz listesinde yok";
 "sign_device_count" = "%d cihaz";
 "sign_device_unknown" = "Profil cihaz üyeliğini kontrol etmek için cihaz UDID'sini girin.";
-"sign_audit_device_mismatch" = "UDID profilde kayıtlı değil";
-"sign_audit_device_unknown" = "Cihaz UDID'si ayarlanmadı; cihaz üyeliği kontrol edilmedi.";
 "sign_ent_remove_icloud" = "iCloud Entitlements'i Kaldır";
-"sign_ent_remove_icloud_hint" = "iCloud kapsayıcılarını, hizmetlerini ve ubiquity entitlements'ini düşürür. Profil iCloud vermediğinde ve uygulama başlangıçta çöktüğünde kullanın.";
 "sign_ent_keep_get_task_allow" = "get-task-allow'ı Koru";
-"sign_ent_keep_get_task_allow_hint" = "Profil verdiğinde get-task-allow'ı koruyun. Hata ayıklama, JIT ve veri yedekleme akışları için gereklidir; dağıtım profilleri taşıyamaz.";
 "sign_ent_import" = "PLIST/JSON İçe Aktar";
 "sign_ent_export" = "Entitlements'i Dışa Aktar";
 "sign_ent_import_missing" = "İçe aktarılan %d anahtar bu profil tarafından verilmiyor ve imzalanamıyor.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "Dışa Aktarma Başarısız";
 "sign_ent_export_empty" = "Dışa aktarılacak entitlements seçilmedi.";
 "sign_use_target_profiles" = "Uzantı Profillerini Otomatik Eşleştir";
-"sign_use_target_profiles_hint" = "Her uzantı için eşleşen bir Bundle ID profili otomatik olarak eşleştirilir. Bu kapalıyken “Uzantı Sertifikaları ve Profilleri”ndeki manuel seçimler geçerliliğini korur. Şu anda eşleşen hedef sayısı: %d.";
-"sign_audit_per_target" = "HEDEF BAŞINA";
-"sign_audit_using_independent" = "Bağımsız profil: %@";
-"sign_audit_using_main" = "Ana profil: %@";
 "sign_ent_increased_memory" = "Bellek Sınırını Yükselt (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "com.apple.developer.kernel.increased-memory-limit enjekte eder. Profil vermiyorsa iOS bunu yok sayabilir veya yüklemeyi reddedebilir.";
 "sign_ent_increased_memory_unauthorized" = "Bu profil increased-memory-limit entitlement'i vermiyor; enjekte edilen değer yok sayılabilir.";
 "sign_history_refresh" = "Orijinal IPA ile Yeniden İmzala";
 "sign_history_source_ready" = "Orijinal IPA saklandı";
 "sign_history_refresh_source_missing" = "Bu kayıt için orijinal IPA saklanmadı, bu yüzden otomatik yeniden imzalama yapılamaz. IPA'yı yeniden içe aktarın.";
 "sign_history_refresh_identity_missing" = "Bu kayıt için kullanılan sertifika veya provisioning profili artık mevcut değil.";
-"sign_install_phase_title" = "Kurulum";
-"sign_install_step_prepare" = "Hazırlık";
-"sign_install_step_connect" = "Bağlantı";
-"sign_install_step_transfer" = "Aktarım";
-"sign_install_step_install" = "Yükleme";
-"sign_install_step_deliver" = "Teslim Edildi";
-"sign_install_msg_preparing" = "İmzalı paket hazırlanıyor…";
-"sign_install_msg_connecting" = "Yerel kurulum servisi başlatılıyor…";
-"sign_install_msg_transferring" = "IPA iOS'e gönderiliyor… %d%%";
-"sign_install_msg_awaiting" = "iOS'in yüklemesi bekleniyor. Sistem istemi görünürse onaylayın.";
-"sign_install_msg_delivered" = "IPA iOS'e teslim edildi. Sistem kurulumu tamamlayacak.";
-"sign_ipa_source_decrypted" = "Şifresi Çözülmüş %d";
-"sign_ipa_source_downloads" = "İndirilenler %d";
 "sign_ipa_decrypted_empty" = "Şifresi çözülmüş IPA yok";
 "sign_ipa_decrypted_hint" = "Önce bir uygulamanın şifresini çözün veya İndirilenler'e geçin / Dosyalar'dan içe aktarın.";
 "sign_ipa_partial" = "KISMİ";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "Kimlik Doğrulama Başarısız";
 "sign_history_auth_failed_hint" = "Gizli kasa açılamadı.";
 "sign_history_hidden_auth_reason" = "Gizli imzalama kayıtlarının kilidini aç";
-"dl_transfer_left" = "Kalan %@";
 "sign_profile_fallback_warning" = "Profil yalnızca %@ App ID’sini yetkilendiriyor. Özgün Bundle ID ile imzalama, application-identifier’ın uygulamayla eşleşmemesine yol açar; bu nedenle iOS yüklemeyi reddeder. Yine de imzalayabilirsiniz ancak o App ID’ye geçmeniz veya joker (*) profil içe aktarmanız önerilir.";
-"sign_use_profile_id" = "Profilin App ID'sini kullan: %@ (bu cihazda aynı ID'li tüm uygulamaların yerine geçer ve eşleşen profili olmayan uzantıları kaldırır)";
 "sign_team_mismatch_warning" = "Sertifika ve profil farklı Team'lere ait. İmzalama denenecek ancak yükleme büyük olasılıkla başarısız olacak; aynı Team'den sertifika ve profil seçin.";
 "sign_import_wrong_type" = "Bir .ipa veya .zip dosyası seçin.";
 "sign_target_control_center" = "Denetim Merkezi";
 "sign_remove_uncovered_extensions" = "Kapsanmayan Uzantıları Kaldır";
-"sign_remove_uncovered_extensions_hint" = "Kapsayan profili olmayan uzantılar kaldırılır. Bunları tutmak için kapalı bırakın; yükleme başarısız olursa uzantı profillerini kontrol edin.";
 "sign_self_injection_warning" = "Bu imzalama aracının kendisini imzalıyorsunuz. Yerleşik 内购破解.dylib enjekte edilmeyecek; enjekte edilmesi dosya seçicileri ve diğer sistem entegrasyonlarını bozabilir.";
 
 "download_processing" = "İşleniyor…";
 "tab_decrypt" = "Şifresini çöz";
 "decrypt_import" = "IPA içe aktar";
 "decrypt_import_hint" = "Bir IPA dosyası seçin. Şifre çözme otomatik başlar ve bitince sonucu paylaşabilirsiniz.";
-"decrypt_import_failed" = "İçe aktarma başarısız";
 "decrypt_empty" = "Henüz IPA içe aktarılmadı";
 "decrypt_err_not_ipa" = "Geçerli bir IPA dosyası değil (Payload/*.app/Info.plist eksik)";
 "decrypt_state_ready" = "Hazır";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "İptal";
 "decrypt_action_retry" = "Yeniden dene";
 "decrypt_action_share" = "Paylaş";
-"decrypt_busy" = "Başka bir görev zaten şifre çözüyor, lütfen bekleyin";
 "decrypt_state_importing" = "İçe aktarılıyor";
 "decrypt_importing" = "İçe aktarılıyor…";
 "decrypt_empty_hint" = "Bir veya daha fazla IPA seçin — sıraya alınır ve otomatik olarak şifresi çözülür.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "Aynı sürüm zaten içe aktarılmış, atlandı";
 "decrypt_import_result" = "İçe aktarma sonucu";
 "sound_effects" = "Ses efektleri";
-"cp_download_title" = "%@ indiriliyor";
-"cp_decrypt_title" = "%@ şifresi çözülüyor";
-"cp_sign_title" = "%@ imzalanıyor";
-"sign_import_wrong_cert" = "Bir .p12 sertifika dosyası seçin";
-"sign_import_wrong_profile" = "Bir .mobileprovision profili seçin";
 "check_updates" = "Güncellemeleri denetle";
 "update_latest" = "Güncel";
-"update_failed" = "Denetim başarısız, yeniden denemek için dokunun";
-
 "update_rate_limited" = "GitHub API erişimi kısıtlı (HTTP %d). Lütfen daha sonra tekrar deneyin.";
 "update_title" = "Güncelleme var";
 "update_current_version" = "Geçerli sürüm %@";
 "update_changelog" = "Yenilikler";
 "update_no_notes" = "Bu sürüm için sürüm notu yok";
 "update_download" = "Güncellemeyi indir";
-"update_downloading" = "İndiriliyor %d%%";
 "update_cancel" = "İndirmeyi iptal et";
 "update_share" = "Paketi paylaş";
 "update_view_github" = "GitHub'da tüm sürümleri gör";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "Bu paket yapısı artımlı paketlemeyi desteklemiyor";
 "inc_err_pack_empty" = "Paket boş";
 "inc_err_pack_io" = "Paket yazılamadı";
-"dc_reason_eperm" = "Bu derlemede şifre çözme izni yok: uygulamayı dynamic-codesigning içeren bir geliştirici sertifikasıyla yeniden imzalayın";
 "dc_reason_pages" = "Çekirdek her sayfayı reddetti (mremap 0 döndürdü ama tüm sayfalar başarısız oldu) — genellikle aynı imzalama izni sorunu";
 "dc_reason_unchanged" = "Şifre çözmeden sonra içerik değişmedi: bu ikili dosya zaten çözülmüş veya bozuk olabilir";
 "dc_reason_parse" = "Mach-O yapısı çözümlenemiyor — paketlenmiş veya standart dışı ikili dosya";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "Ad boş olamaz";
 "dc_rename_exists" = "Bu adda bir dosya zaten var";
 "dc_go_decrypt" = "Şifre çözme aracına git";
-"dc_remind_install" = "Kurmamı hatırlat";
-"dc_remind_set" = "Hatırlatıcı ayarla";
-"dc_remind_permission" = "Bildirimler kapalı. Ayarlar'dan izin verin";
-"dc_remind_body" = "%@ kurma zamanı";
-"dc_remind_set_done" = "Kurma hatırlatıcısı ayarlandı";
 "sign_extension_ids" = "Uzantı Bundle ID'leri";
 "sign_extension_credentials" = "Uzantı sertifikaları ve profilleri";
 "sign_extension_credentials_hint" = "NE/WE ve diğer uzantılar için ayrı bir sertifika ve profil seçin. Yapılandırılmış uzantı o sertifikayla imzalanır ve ana imzalama tarafından değiştirilmez.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "Bu sertifika için kayıtlı parola yok.";
 "sign_extension_reset" = "Sıfırla";
 "sign_extension_cert_mismatch" = "Bu profil seçilen sertifikayla eşleşmiyor.";
-"sign_extension_follow_hint" = "Uzantı ID'leri ana Bundle ID'yi izler. Kendi App ID'si veya profili olan uzantılar Uzantı sertifikaları ve profilleri bölümünde yapılandırılabilir.";
-"sign_certificate_id" = "Sertifika ID";
-"sign_certificate_id_hint" = "Sertifika/profilden App ID girin veya seçili profilden doldurun.";
 "sign_fill_from_profile" = "Profilden doldur";
 "sign_certificate_id_wildcard" = "Bu profil joker karakter. Somut bir App ID'yi elle girin.";
-"testflight_title" = "TestFlight indirmeleri";
-"testflight_warning_title" = "Özel TestFlight protokolü";
-"testflight_warning" = "TestFlight'ın herkese açık olmayan istemci protokolünü kullanır. Yalnızca test etmeye zaten yetkili olduğunuz beta sürümleri indirin. IPA FairPlay ile şifreli kalır.";
-"testflight_session_title" = "TestFlight oturumu";
 "testflight_session_imported" = "Oturum içe aktarıldı";
-"testflight_session_missing" = "Oturum içe aktarılmadı";
-"testflight_import" = "Oturumu içe aktar";
-"testflight_clear" = "Temizle";
-"testflight_loading" = "Katalog yükleniyor...";
-"testflight_catalog" = "Beta uygulamalar";
 "testflight_catalog_count" = "%d uygulama";
 "testflight_no_apps" = "Bu katalogda indirilebilir uygulama yok.";
-"testflight_manual" = "Elle Bundle ID";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "İndir";
-"testflight_downloaded" = "İndirildi";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "Oturum nasıl alınır";
-"testflight_instructions" = "Aşağıda Apple ID'nizle oturum açın veya Mac'te apple-auth / IPA-Decrypt ile oluşturulmuş bir oturum JSON'u içe aktarın. Parola yalnızca bu oturum açma için kullanılır ve asla saklanmaz.";
-"testflight_step_1" = "Apple ID'nizle oturum açın ve iki faktörlü kimlik doğrulamayı tamamlayın.";
-"testflight_step_2" = "Apple oturum açmayı reddederse, yedek olarak Mac'te oluşturulmuş bir tf-session.json içe aktarın.";
-"testflight_step_3" = "Kataloğu yenileyin, bir beta uygulama seçin ve indirin.";
-"testflight_encrypted" = "İndirilen IPA FairPlay ile şifrelidir. Şifresini çözmek için eşleşen bir FairPlay kimlik bilgisi gerekir.";
 "testflight_error" = "TestFlight hatası";
 "testflight_login" = "Oturum aç";
 "testflight_email" = "Apple ID";
 "testflight_password" = "Parola";
-"testflight_login_hint" = "Parola yalnızca bu oturum açma için kullanılır ve asla kaydedilmez. 2FA Apple tarafından istenir.";
 "testflight_logging_in" = "Oturum açılıyor...";
-"testflight_2fa_title" = "İki faktörlü kimlik doğrulama";
-"testflight_2fa_message" = "Apple'ın gönderdiği doğrulama kodunu girin.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Apple ID ve parolanızı girin.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID oturumu açık";
-"testflight_testflight_pending" = "Apple ID oturumu açık, ancak TestFlight oturumu oluşturulmadı. Yeniden dene'ye dokunun; başarısız olursa tanılamayı paylaşın.";
-"testflight_retry_session" = "TestFlight'ı yeniden dene";
-"testflight_error_appleid" = "Apple ID oturum açma başarısız: %@";
-"testflight_error_store" = "Mağaza oturumu başarısız: %@";
 "testflight_error_session" = "TestFlight oturumu başarısız: %@";
-"testflight_store_missing" = "Mağaza oturumu eksik";
-"testflight_diagnostics_title" = "Tanılama";
-"testflight_diagnostics" = "Tanılamayı paylaş";
-"testflight_diagnostics_hint" = "İstek URL'lerini, HTTP durum kodlarını ve gizlenmiş başlıkları içerir. Kontrol etmeden herkese açık paylaşmayın.";
 "testflight_error_settings" = "Ayarlar'daki Apple ID oturumu bir TestFlight oturumu oluşturamadı: %@";
-"testflight_use_settings" = "Ayarlar'daki Apple ID'yi kullan";
 "testflight_local_catalog_loaded" = "Yerel katalogdan %d TestFlight uygulaması yüklendi.";
 "testflight_download_unavailable" = "TestFlight indirme henüz kullanılamıyor.";
 "testflight_no_build" = "%@ için şu anda indirilebilir derleme yok. Süresi dolmuş veya bu Apple ID için kullanılamıyor olabilir.";
 "testflight_login_required" = "Önce TestFlight'ta oturum açın.";
-"testflight_downloading" = "İndiriliyor";
 "testflight_history_builds" = "Önceki derlemeler";
 "testflight_history_loading" = "Derlemeler yükleniyor…";
 "testflight_no_builds" = "Önceki derleme yok.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "İmzalama tamamlandı, ancak kurulum bitmedi. Sertifikayı ve sağlama profilini kontrol edip yeniden deneyin.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "TestFlight IPA'ları doğrudan OTA ile kurulamaz. Önce paylaşıp imzalayın veya TestFlight'tan kurun.";
 "testflight_login_failed" = "TestFlight oturum açma başarısız. Lütfen yeniden deneyin.";
-"testflight_sign_to_install" = "TestFlight IPA'sı kurulumdan önce imzalanmalıdır. Bir sertifika ve profil seçin.";
-"testflight_sign_required_title" = "İmzalama gerekli";
 "sign_now" = "İmzalamaya git";
 
 "tf_err_http_rejected" = "Oturum reddedildi (imza başlığı veya oturum kimliği Apple'ın beklediğiyle eşleşmiyor)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "Arka planda çalışıyor";
 "island_app_tap_to_open" = "Geri dönmek için Dynamic Island'a dokunun";
 
-"island_status_downloading" = "İndiriliyor";
-"island_status_paused" = "Duraklatıldı";
-"island_status_waiting" = "Bekleniyor";
-
-"widget_quick_launch_name" = "Hızlı Başlat";
-"widget_quick_launch_desc" = "Doğrudan indirmelere, imzalamaya, şifre çözmeye ve aramaya geçin";
-"widget_storage_desc" = "Bu cihazdaki boş alan ve kullanım";
-"widget_storage_available" = "Kullanılabilir";
-"widget_storage_used" = "Kullanılan %d%%";
 "widget_entries_unit" = "öğe";
 
 "source_browser" = "Kaynak kodu";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "GitHub API sınırına ulaşıldı — daha sonra tekrar deneyin";
 "source_browser_not_found" = "Yol bulunamadı (silinmiş olabilir)";
 
-"zip_err_zip32_overflow" = "IPA, 4 GB ZIP32 sınırını aşıyor";
-
-"sign_pane_unsigned" = "İmza bekliyor";
 "sign_pane_plugins" = "Eklentiler";
-"sign_pane_actions" = "İmzala";
-"sign_pane_history" = "Geçmiş";
-
 "sign_customize_section" = "Uygulama Özelleştirme";
 "sign_customize_icon" = "Özel Simge";
-"sign_customize_icon_hint" = "Ana ekran simgesini değiştirir. PNG/JPG, tüm boyutlar otomatik oluşturulur.";
 "sign_customize_icon_photos" = "Fotoğraflar";
 "sign_customize_icon_files" = "Dosyalar";
 "sign_customize_icon_clear" = "Kaldır";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "Geçersiz UDID biçimi. 8 + 16 onaltılık karakter kullanın, ör. 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "Yapılandır";
-"sign_step_history" = "Geçmiş";
-"sign_step_prepare" = "Hazırla";
 "sign_step_sign" = "İmzala";
-
-"sign_preset_applied" = "Ön ayar uygulandı: %@";
-"sign_preset_button" = "Ön Ayarlar";
-"sign_preset_current" = "Mevcut Yapılandırma";
-"sign_preset_empty" = "Henüz ön ayar yok";
-"sign_preset_name" = "Ön Ayar Adı";
-"sign_preset_save" = "Ön Ayar Olarak Kaydet";
-"sign_preset_saved" = "Kaydedilen Ön Ayarlar";
-"sign_preset_saved_toast" = "Ön ayar kaydedildi";
-"sign_preset_title" = "İmzalama Ön Ayarları";
 
 "sign_cert_detail_cert_match" = "Sertifika Eşleşmesi";
 "sign_cert_detail_country" = "Ülke veya Bölge";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "İndirme adresi alınamadı. Ağı veya VPN'i kontrol edip yeniden deneyin.";
 
 "theme_glass_frosted" = "Buzlu cam";
-"theme_glass_classic" = "Klasik cam";
-"theme_glass_glossy" = "Parlak cam";
-"theme_glass_water" = "Su camı";
-"theme_glass_clear" = "Şeffaf cam";
-"theme_glass_none" = "Cam yok";
-"theme_glass_shiny" = "Işıltılı";
-
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "Renk Harmanı";
 "theme_preset_forest_environment" = "Orman Ortamı";
 "theme_preset_lavender_blossom" = "Lavanta Çiçeği";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "Cam yüzeyler";
-"theme_preset" = "Tema Ön Ayarları";
-"theme_group_classic" = "Klasik paletler";
-"theme_group_colorful" = "Renkli temalar";
-"theme_expand_more" = "%d tane daha göster";
-"theme_collapse_all" = "Daha az göster";
-"theme_preset_glass_frosted_sub" = "Buzlu mat · yumuşak";
-"theme_preset_glass_glossy_sub" = "Ayna parlaklığı · aydınlık kenar";
-"theme_preset_glass_water_sub" = "Berrak su camı · yumuşak kenar";
-"theme_preset_glass_clear_sub" = "Saf berrak · renksiz";
-"theme_preset_glass_none_sub" = "Düz yüzeyler · cam yok";
-"theme_preset_glass_shiny_sub" = "En güçlü parlamalar · ayna parlaklığı";
 "theme_preset_catppuccin_macchiato_sub" = "Yumuşak sıcak · düşük kontrast";
 "theme_preset_catppuccin_mocha_sub" = "Koyu kahve · sakin";
 "theme_preset_nord_sub" = "Serin mavi-gri · İskandinav";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "Yumuşak renk geçişi · sakin";
 "theme_preset_forest_environment_sub" = "Orman alacakaranlığı · dingin";
 "theme_preset_lavender_blossom_sub" = "Lavanta tarlası · yumuşak";
-"theme_preset_onemonokai_80s_sub" = "Retro karanlık · odaklı";
-
-"sound_settings" = "Ses seçenekleri";
-
-"sound_tab_switch" = "Sekme geçiş sesi";
-
 "font" = "Yazı Tipi";
-"font_settings" = "Yazı Tipleri";
-"font_global_title" = "Genel Yazı Tipi";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Tipografi, ritim ve netlik.";
-"font_sample_secondary" = "Pijamalı hasta yağız şoföre çabucak güvendi. 0123";
-"font_hint" = "Genel yazı tipi uygulamadaki tüm metinlere uygulanır. Simgeler ve kod değişmez. Bazı yazı tipleri uygulamanın içine gömülüdür; eksik sistem yazı tipleri gömülü bir eşdeğeriyle değiştirilir.";
 "font_system" = "Sistem Varsayılanı";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Yedek";
-
-"settings_tagline" = "Uygulamanızı kişiselleştirin";
 "section_tabbar" = "Sekme Çubuğu";
 "section_sound" = "Ses";
 "about" = "Hakkında";
-"sound_preview" = "Dinle";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "Palet";
-
 "sound_mode" = "Ses modu";
 
 "sound_mode_crisp" = "Net";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "Daha parlak, daha keskin geri bildirim";
 "sound_mode_soft_sub" = "Daha yumuşak vuruş, daha uzun yankı";
 "sound_mode_mechanical_sub" = "Sert, mekanik tıklamalar";
-"sound_preview_title" = "Ses Önizlemesi";
-"sound_preview_hint" = "Her sesi geçerli mod ve ses seviyesiyle dinlemek için dokunun";
 "sound_sample_tap" = "Dokunuş";
 "sound_sample_tick" = "Tık";
 "sound_sample_pop" = "Pop";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "HDR Rengi";
 "glass_mode" = "Cam efekti";
-"glass_mode_off" = "Cam yok 120Hz";
-"glass_mode_full" = "Yoğun cam";
 "glass_appearance_glossy" = "Parlak";
 "glass_appearance_shiny" = "Işıltılı";
 "glass_appearance_clear" = "Berrak cam";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "Sistem Yazı Tipleri";
 
-"perf_diagnostics_title" = "Performans Tanılama";
-"perf_diagnostics_hint" = "MetricKit tarafından bu cihazda bildirilen takılmalar, CPU istisnaları ve diske yazma istisnaları, o an yakalanan çağrı yığınlarıyla birlikte";
-"perf_diagnostics_empty" = "Henüz tanılama kaydı yok";
-"perf_diagnostics_export" = "Dışa Aktar";
-"perf_diagnostics_clear" = "Temizle";
-"perf_diagnostics_duration" = "Süre";
-"perf_diagnostics_cpu" = "CPU Süresi";
-"perf_diagnostics_sampled" = "Örneklenen Süre";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "%lld gün kaldı";
 "tf_expires_today" = "Bugün sona eriyor";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "İndirildi";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "Ağ hatası: sunucu HTTP %ld döndürdü. Bu sürerse Apple Kimliğinizdeki oturumu kapatıp yeniden açın.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Güncelleme bekleniyor";
 "widget_open" = "Aç";
 "widget_cancel" = "İptal";
 
-"widget_pause" = "Duraklat";
-"widget_resume" = "Devam Et";
-"widget_retry" = "Tekrar Dene";
-"sign_wizard_certificate" = "Sertifikayı Değiştir";
 "sign_cert_in_advanced" = "Sertifikayı Gelişmiş Ayarlar bölümünde seçin";
-"color_preset" = "Renk önayarları";
-"theme_preset_browse" = "Tümünü Göster";
-"theme_preset_hint" = "Arka plan · kartlar · kenarlıklar · saydamlık";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

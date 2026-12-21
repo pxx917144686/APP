@@ -875,12 +875,14 @@ final class TestFlightDownloadManager: ObservableObject {
                     for (appID, detail) in details {
                         guard let index = apps.firstIndex(where: { $0.appID == appID }) else { continue }
                         apps[index].apply(detail: detail)
+                        let targetID = apps[index].id
                         guard let asset = detail.iconAsset,
                               let url = asset.urlTemplate.flatMap({ TFIcon.url(from: $0, side: 128) }) else { continue }
                         let cached = await TFIcon.cache(appID: appID, asset: asset, log: log)
                         let final = cached ?? url
-                        if apps[index].iconURL == nil || cached != nil {
-                            apps[index].iconURL = final
+                        if let idx = apps.firstIndex(where: { $0.id == targetID }),
+                           apps[idx].iconURL == nil || cached != nil {
+                            apps[idx].iconURL = final
                         }
                         TFIcon.remember(appID: appID, url: final)
                         prefetch.append(AppImagePipeline.request(url: final,

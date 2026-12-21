@@ -3,43 +3,32 @@
 "tab_search" = "Haku";
 
 "cancel" = "Peruuta";
-"confirm" = "Vahvista";
 "ok" = "OK";
 "done" = "Valmis";
 "back" = "Takaisin";
 "save" = "Tallenna";
 "delete" = "Poista";
-"edit" = "Muokkaa";
 "add" = "Lisää";
 "close" = "Sulje";
-"refresh" = "Päivitä";
 "retry" = "Yritä uudelleen";
 "loading" = "Ladataan...";
-"success" = "Onnistui";
 "failed" = "Epäonnistui";
 "error" = "Virhe";
-"warning" = "Varoitus";
 "info" = "Tiedot";
 "search" = "Hae";
 "download" = "Lataa";
 "install" = "Asenna";
-"update" = "Päivitä";
-"all" = "Kaikki";
 "none" = "Ei yhtään";
 "default" = "Oletus";
-"copy" = "Kopioi";
 "share" = "Jaa";
-"export" = "Vie";
 "import" = "Tuo";
 "clear" = "Tyhjennä";
 "reset" = "Nollaa";
 "continue" = "Jatka";
 "confirm_delete" = "Vahvista poisto";
-"copied" = "Kopioitu";
 "no_result" = "Ei tuloksia";
 "got_it" = "Ymmärretty";
 
-"settings" = "Asetukset";
 "appearance" = "Ulkoasu";
 "theme" = "Teema";
 "color" = "Väri";
@@ -50,16 +39,11 @@
 "color_text" = "Tekstin väri";
 "color_fill" = "Täyttöväri";
 "color_customize_hint" = "Napauta väriä avataksesi järjestelmän värinvalitsimen. Valitse mikä tahansa näytön väri pipetillä.";
-"graphics" = "Grafiikka";
 "corner_style" = "Kulman säde";
-"shape" = "Muoto";
-"apple_color_picker" = "Apple-värivalitsin";
-"settings_color_picker_hint" = "Napauta avataksesi %@";
 "icon" = "Kuvake";
 "language" = "Kieli";
 "general" = "Yleinen";
 "version" = "Versio";
-"follow_system" = "Järjestelmän oletus";
 "light_mode" = "Vaalea";
 "dark_mode" = "Tumma";
 "app_icon" = "Sovelluksen kuvake";
@@ -106,7 +90,6 @@
 "lang_croatian" = "Kroatia";
 "lang_catalan" = "Katalonia";
 
-"download_title" = "Lataukset";
 "downloading" = "Ladataan";
 "download_paused" = "Pysäytetty";
 "download_pause" = "Keskeytä";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "Kerätään nopeusnäytteitä";
 "chart_hud_detail" = "Jäljellä %@ · Kulunut %@";
 "quote_avg_tag" = "Keskiarvo %@";
-"quote_eta" = "Jäljellä %@";
-
 "kline_hud_title" = "Ka %1$@  Max %2$@";
 "download_connections" = "Tehtävän enimmäisyhteydet";
 "download_connections_hint" = "Säädettävissä 8–32 (oletus 16). Moniyhteydinen lataus dynaamisella segmentoinnilla ja automaattisella nopeustasapainolla; vähintään 2 MB per osa.";
 "download_connections_effective" = "%@ · käytössä noin %d yhteyttä (vähintään 2 MB per osa)";
-"all_start" = "Käynnistä kaikki";
 "no_downloads" = "Ei latauksia";
 
 "account" = "Tili";
@@ -137,10 +117,8 @@
 "region" = "Alue";
 "delete_account" = "Poista tili";
 "logout" = "Kirjaudu ulos";
-"delete_account_confirm" = "Vahvista tilin poisto";
 "delete_account_message" = "Haluatko varmasti poistaa tilin %@? Tätä ei voi kumota, ja sinun on lisättävä se uudelleen.";
 "account_detail" = "Tilin tiedot";
-"no_account" = "Ei kirjauduttu";
 "name" = "Nimi";
 "email" = "Sähköposti";
 "country" = "Maa/Alue";
@@ -155,12 +133,8 @@
 "size" = "Koko";
 
 "get" = "Hae";
-"screenshots" = "Kuvankaappaukset";
 "description" = "Kuvaus";
 "developer" = "Kehittäjä";
-"category" = "Kategoria";
-"compatibility" = "Yhteensopivuus";
-"privacy" = "Yksityisyys";
 "rating" = "Arvio";
 
 "expired" = "Vanhentunut";
@@ -168,10 +142,6 @@
 
 "filter" = "Suodata";
 "sort" = "Lajittele";
-
-"notifications" = "Ilmoitukset";
-
-"storage" = "Tallennustila";
 
 "select_all" = "Valitse kaikki";
 "selected_count" = "%@ valittu";
@@ -181,31 +151,21 @@
 "cellular" = "Matkapuhelinverkko";
 "network_error" = "Verkkovirhe";
 
-"installation" = "Asennus";
 "installing" = "Asennetaan...";
-"install_success" = "Asennus onnistui";
-"install_failed" = "Asennus epäonnistui";
-"ipa_file" = "IPA-tiedosto";
 "signed" = "Allekirjoitettu";
 
 "status" = "Tila";
-"status_completed" = "Valmis";
-"status_failed" = "Epäonnistunut";
 "status_cancelled" = "Peruutettu";
 
 "tips" = "Vinkit";
 
 "free" = "Hae";
-"view" = "Näytä";
-
-"login" = "Kirjaudu sisään";
 "clear_all" = "Tyhjennä kaikki";
 "x_results_found" = "%@ tulosta löytyi";
 "finding_best_results" = "Etsitään sinulle parhaita tuloksia";
 "app_downgrade" = "Sovelluksen version alennus";
 "search_error" = "Hakuvirhe";
 "purchasing" = "Ostetaan";
-"purchase" = "Osta";
 "please_login_first" = "Kirjaudu ensin sisään ladataksesi sovelluksia";
 "loading_versions" = "Ladataan versiohistoriaa...";
 "load_failed" = "Lataaminen epäonnistui";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "Palvelimeen ei saada yhteyttä: %@";
 "x_versions" = "%@ versiota";
 
-"current" = "Nykyinen";
 "switch" = "Vaihda";
 "use_account" = "Käytä tiliä";
-"reconnecting" = "Yhdistetään uudelleen";
-"connected" = "Yhdistetty";
 "login_apple_id" = "Kirjaudu sisään Apple ID:llä";
 "login_apple_id_desc" = "Lataa ja hallitse sovelluksia Apple ID:lläsi";
 "login_apple_id_btn" = "Kirjaudu sisään Apple ID:llä";
 "sign_in_apple_id" = "Kirjaudu iPhone:llesi";
 "sign_in_apple_id_desc" = "Käytä Apple ID:täsi tällä iPhone:lla";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "Nimi, sähköposti";
-"account_identifier_header" = "Tilin tunniste";
 "country_region" = "Maa/Alue";
-"region_header" = "Alue";
 "sign_out" = "Kirjaudu ulos";
 "login_your_account" = "Kirjaudu tilillesi";
 "enter_apple_id" = "Syötä Apple ID:si";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "Virheellinen IPA-tiedosto";
 "install_failed_with_reason" = "Asennus epäonnistui: %@";
 "install_timeout" = "Asennus aikakatkaistiin";
-"installing_app" = "Asennetaan %@";
 "version_x" = "Versio %@";
-"install_starting" = "Aloitetaan asennus...";
-"install_manual_hint" = "Jos automaattinen asennus epäonnistuu, napauta alla olevaa painiketta asentaaksesi manuaalisesti:";
-"manual_install" = "Asenna manuaalisesti";
-"install_success_desc" = "Tarkita aloitusnäyttö, sovellusta asennetaan...";
-"install_contact_author" = "Ota yhteyttä kehittäjään pxx917144686, jos kohtaat ongelmia";
 "install_start_failed" = "Asennuksen aloittaminen epäonnistui";
-"install_auto_started" = "✅ Asennusohjelma käynnistetty...";
-"install_manual_triggering" = "Manuaalista asennusta käynnistetään...";
-"install_manual_started" = "✅ Manuaalinen asennus käynnistetty";
-"install_manual_failed" = "❌ Manuaalinen asennus epäonnistui: ";
-"retry_install" = "Yritä asentaa uudelleen";
 "view_source_code" = "👉 Näytä lähdekoodi";
 "file_size_x" = "Tiedoston koko: %@";
-"file_saved_to" = "Tiedosto tallennettu:";
 "preparing" = "Valmistellaan...";
-"waiting" = "Odottaa...";
-"unknown_path" = "Tuntematon polku";
 "share_ipa" = "Jaa IPA";
 "ipa_not_found" = "IPA-tiedostoa ei löytynyt, lataa se uudelleen";
 "preparing_install" = "Valmistellaan asennusta...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "Alareunan siirros";
 "floating_tabbar_height" = "Korkeus";
 "floating_tabbar_corner_radius" = "Kulman säde";
-"expand" = "Laajenna";
-"collapse" = "Tiivistä";
-
 "hide_password" = "Piilota salasana";
 "show_password" = "Näytä salasana";
 "two_factor_code_intro" = "Tarkista luotettu Apple-laitteesi tai tekstiviesti ja syötä 6-numeroinen vahvistuskoodi alle.";
 "tab_purchased" = "Ostoshistoria";
+"purchased_title" = "Ostetut";
 "purchased_search_placeholder" = "Hae ostettuja sovelluksia";
 "purchased_syncing" = "Synkronoidaan ostoksia…";
 "purchased_empty" = "Ei vielä ostoksia";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "Sovelluskuvaketta ei voi vaihtaa. Yritä myöhemmin uudelleen.";
 "status_owned" = "Omistuksessa";
 "status_not_owned" = "Ei omistuksessa";
-"rating_count_format" = "%@ arvostelua";
 "versions_unavailable" = "Versioiden lataus epäonnistui. Tarkista yhteys.";
 "versions_unavailable_retry" = "Versiohistorian lataus epäonnistui. Yritä uudelleen.";
 "preparing_install_link" = "Valmistellaan asennuslinkkiä…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "Tuntematon virhe";
 "dl_err_offline" = "Laite on offline-tilassa. Tarkista yhteys ja yritä uudelleen.";
 "dl_err_timeout" = "Lataus aikakatkaistiin. Tarkista verkkoyhteys ja yritä uudelleen.";
-"dl_err_failed_retry" = "Lataus epäonnistui. Yritä myöhemmin uudelleen.";
 "dl_err_failed_detail" = "Lataus epäonnistui: %@";
 "dl_err_app_not_found" = "Sovellusta ei löytynyt: %@";
 "dl_err_license_check" = "Lisenssitarkistus epäonnistui: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "Tiedostojärjestelmävirhe: %@";
 "dl_err_integrity_check" = "Eheystarkistus epäonnistui: %@";
 "dl_err_metadata_plist" = "FastZipArchive ei onnistunut lisäämään iTunesMetadata.plistia.";
-"zip_err_local_header_oob" = "Paikallinen tiedosto-otsikko rajojen ulkopuolella";
-"zip_err_data_oob" = "Pakatut tiedot rajojen ulkopuolella";
-"zip_err_inflate_failed" = "Pakkauksen purkaminen epäonnistui";
-"zip_err_unsupported_method" = "Pakkausmenetelmää ei tueta";
-"zip_err_path_traversal" = "Polun ylitys hylättiin: %@";
-"zip_err_inflate_failed_detail" = "Pakkauksen purkaminen epäonnistui: %@";
-"zip_err_unsupported_method_detail" = "Pakkausmenetelmää ei tueta: %@";
-"zip_err_filename_encoding" = "Tiedostonimen koodaaminen epäonnistui";
 "session_err_expired" = "Apple ID -istunto on vanhentunut. Kirjaudu sisään uudelleen.";
 "dl_err_local_file_missing" = "Paikallinen tiedosto puuttuu. Lataa uudelleen.";
 "session_err_no_account" = "Lisää ensin Apple ID.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "Analysoidaan binäärejä %d/%d";
 "dc_err_cancelled" = "Salauksen purku peruutettiin";
 "dc_err_crash_guard" = "Toiminto keskeytettiin: vakava signaali %@ siepattiin suojatussa natiivikutsussa";
-"section_diagnostics" = "Diagnostiikka";
-"diagnostics_crash_log" = "Kaatumisloki";
-"diagnostics_no_crash" = "Ei kaatumistietueita";
-"diagnostics_clear" = "Tyhjennä";
-"diagnostics_clear_confirm" = "Tyhjennetäänkö kaatumisloki?";
-"diagnostics_cleared" = "Kaatumisloki tyhjennettiin";
-"diagnostics_selftest" = "Kaatumissuojan itsetesti";
-"diagnostics_test_guarded_segv" = "Suojattu nollaosoittimen dereferointi (sovellus selviää)";
-"diagnostics_test_guarded_abort" = "Suojattu abort() (sovellus selviää)";
-"diagnostics_test_unguarded" = "Suojaamaton nollaosoittimen dereferointi (sovellus sulkeutuu)";
-"diagnostics_test_unguarded_confirm" = "Sovellus sulkeutuu heti, jotta vakavan signaalin tietue voidaan vahvistaa. Käynnistä se uudelleen ja palaa tänne.";
 "dc_cancel" = "Peruuta";
 "dc_share_decrypted" = "Jaa purettu paketti";
 "purchased" = "Ostettu";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "Poistaa sekä alkuperäisen IPA-tiedoston että puretun tiedoston.";
 "decrypted_files_title" = "Puretut tiedostot";
 "decrypted_files_empty" = "Mitään ei ole vielä purettu";
-"decrypted_files_total" = "%d tiedostoa · %@";
 "decrypted_files_partial" = "osittain";
 "tab_order_title" = "Välilehtien järjestys";
-"tab_order_hint" = "Vedä kahvoja järjestyksen muuttamiseksi.";
 "tab_order_hint_buttons" = "Järjestä uudelleen nuolilla.";
 "tab_order_reset" = "Palauta oletusarvoihin";
 "tab_order_search_hint" = "Kiinnitetty oikealle kelluvassa tyylissä";
 "delisted_apps_short" = "Poistetut";
 "legacy_apps_delisted" = "Poistetut sovellukset";
 "install_failed_title" = "Asennus epäonnistui";
-"install_dns_failed_title" = "DNS-sieppaus havaittu";
-"install_dns_failed" = "localhost.flarestore.vip ei ratkaise osoitteeseen 127.0.0.1 (tällä hetkellä %@). Poista VPN, välityspalvelin tai DNS-suodatus käytöstä ja yritä uudelleen.";
 "install_bg_expired" = "Asennus keskeytyi, koska sovellus oli taustalla liian kauan.";
-"install_tls_failed_title" = "Asennuspalvelu ei ole käytettävissä";
-"install_tls_failed" = "Paikalliseen HTTPS-palveluun ei saada yhteyttä: %@. Tarkista järjestelmän aika ja verkon välityspalvelin ja yritä uudelleen.";
-"install_manifest_failed" = "Asennuspalvelu ei ole käytettävissä";
-"install_manifest_failed_detail" = "Asennuksen manifestia ei voitu ladata: %@";
 "install_handed_off" = "Siirretty iOS:lle. Tarkista aloitusnäyttö.";
 "install_open_rejected" = "iOS kieltäytyi avaamasta asennuslinkkiä.";
 "install_open_failed" = "iOS ei voinut avata asennuslinkkiä.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "Purettu";
 "dc_stat_plain" = "Salaamaton";
 "dc_stat_total" = "Yhteensä";
-"dc_stat_elapsed" = "Kulunut aika";
 "dc_console_log" = "Reaaliaikaloki";
 "dc_console_waiting" = "Odotetaan moottorin tulostetta…";
 "dc_expand_log" = "Laajenna loki";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "Valmis";
 "dc_scanning" = "Skannataan";
 "tab_sign" = "Allekirjoita";
-"sign_title" = "Allekirjoitusstudio";
-"sign_subtitle" = "Tuo varmenne ja profiili, valitse IPA, allekirjoita ja asenna.";
 "sign_cert_section" = "Varmenne";
 "sign_profile_section" = "Profiili";
 "sign_ipa_section" = "Allekirjoitettava IPA";
-"sign_options_section" = "Allekirjoitusasetukset";
-
 "sign_config_section" = "Allekirjoitusasetukset";
 "sign_config_group_signing" = "Allekirjoitus";
 "sign_config_group_entitlements" = "Oikeudet";
 "sign_config_group_advanced" = "Lisäasetukset";
-"sign_ent_tuning" = "Oikeuksien säätö";
-"sign_config_advanced_hint" = "Nämä toiminnot poistavat tiedostoja paketista. Jätä pois päältä, ellei tarvita.";
 "sign_select" = "Valitse";
 "sign_import_cert" = "Tuo .p12";
 "sign_import_profile" = "Tuo profiili";
 "sign_no_ipa" = "IPA:ta ei ole valittu";
-"sign_no_ipa_hint" = "Valitse valmis lataus tai tuo IPA Tiedostoista.";
 "sign_choose_ipa" = "Valitse IPA";
 "sign_from_downloads" = "Latauksista";
 "sign_from_files" = "Tiedostoista";
@@ -637,7 +538,6 @@
 "sign_version" = "Versio";
 "sign_ipa_size" = "Koko";
 "sign_remove_provision" = "Poista upotettu profiili";
-"sign_remove_provision_hint" = "Jätä pois päältä, ellei sovellus tarvitse provisioning profiilia.";
 "sign_remove_provision_warning" = "Upotettu profiili poistetaan; asennus voi epäonnistua.";
 "sign_start" = "Aloita allekirjoitus";
 "sign_running" = "Allekirjoitetaan...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "Varmenne on vanhentunut.";
 "sign_cert_password_missing" = "Varmenteen salasana ei ole käytettävissä; tuo .p12 uudelleen.";
 "sign_profile_expired" = "Provisioning profiili on vanhentunut.";
-"sign_team_mismatch" = "Varmenne ja profiili kuuluvat eri tiimeihin.";
 "sign_profile_devices" = "Laitteet";
 "sign_profile_enterprise" = "Enterprise";
 "sign_delete" = "Poista";
-"sign_elapsed" = "Kulunut aika";
 "sign_cancel" = "Peruuta allekirjoitus";
 "sign_share" = "Jaa";
 "sign_install" = "Asenna";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "Varmenteen salasana";
 "sign_p12_display_name" = "Näyttönimi (valinnainen)";
 "sign_p12_display_name_placeholder" = "esim. Development";
-"sign_ipa_empty" = "Ladattua IPA:ta ei löytynyt.";
 "sign_err_bad_password" = "Väärä .p12-salasana.";
 "sign_err_invalid_cert" = "Varmenne on virheellinen tai sitä ei voi lukea.";
 "sign_err_invalid_profile" = "Provisioning profiili on virheellinen tai sitä ei voi lukea.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "IPA:n pakkaaminen ei onnistunut: %@";
 "sign_err_output" = "Allekirjoitettua IPA:ta ei luotu.";
 "sign_err_unknown" = "Tuntematon allekirjoitusvirhe.";
-"sign_install_self_warning" = "Allekirjoitetulla paketilla on sama Bundle ID kuin tällä sovelluksella. Sen asentaminen korvaisi allekirjoitustyökalun. Jaa IPA ja asenna se vastaavalla Bundle ID:llä/profiililla tai asenna se toiselle laitteelle.";
 "sign_install_self_confirm" = "Tällä paketilla on sama Bundle ID kuin nykyisellä sovelluksella. Asennus ylikirjoittaa sovelluksen ja sulkee sen; avaa se uudelleen aloitusnäytöltä valmistuttua. Pidä näyttö lukitsemattomana asennuksen ajan.";
 "sign_install_continue" = "Asenna silti";
 "sign_install_self_trollstore" = "Siirretty TrollStorelle ylikirjoitusasennusta varten";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "SHA-256-sormenjälki";
 "sign_cert_detail_entitlements" = "Provisioning profiilin entitlementit";
 "sign_cert_detail_no_profile" = "Valitse provisioning profiili, jotta voit tarkastella tai valita entitlementeja.";
-"sign_cert_detail_entitlements_hint" = "Valitse säilytettävät entitlementit. Vain profiilissa olevia entitlementeja voi valita.";
 "sign_entitlements_title" = "Provisioning profiilin entitlementit";
 "sign_entitlements_count" = "%d / %d valittu";
 "sign_entitlements_select_all" = "Valitse kaikki";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Dylib-tiedosto";
 "sign_injection_framework" = "Framework-kansio";
 "sign_injection_empty" = "Ei injektoitua dylibia tai frameworkia";
-"sign_injection_empty_hint" = "Injektoidut kohteet kopioidaan Frameworks-kansioon ja lisätään load command -komentoina ennen allekirjoitusta.";
 "sign_injection_weak" = "Heikko";
-"sign_injection_weak_hint" = "Heikko injektointi sallii sovelluksen käynnistyä, vaikka dylib puuttuu; vahva injektointi epäonnistuu käynnistyksessä.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "Valitse .framework-kansio.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "%d laajennusta";
 "sign_target_none" = "Ei kohteita";
 "sign_identity_empty" = "Ei allekirjoitustunnistetta";
-"sign_identity_empty_hint" = "Tuo .p12-varmenne ja .mobileprovision-profiili; ne paritetaan automaattisesti.";
 "sign_select_certificate" = "Vaihda varmenne";
 "sign_select_profile" = "Vaihda profiili";
 "sign_delete_cert" = "Poista varmenne";
 "sign_delete_profile" = "Poista profiili";
 "sign_delete_failed" = "Poistaminen epäonnistui";
-"sign_preflight_title" = "Ei voi vielä allekirjoittaa";
-"sign_preflight_cert" = "Varmenne";
-"sign_preflight_password" = "Varmenteen salasana";
-"sign_preflight_profile" = "Provisioning profiili";
-"sign_preflight_ipa" = "IPA valittu";
-"sign_preflight_bundle" = "Bundle ID ja Team täsmäävät";
-"sign_preflight_import_cert" = "Tuo varmenne";
-"sign_preflight_reimport_cert" = "Tuo varmenne uudelleen";
-"sign_preflight_import_profile" = "Tuo profiili";
-"sign_preflight_select_ipa" = "Valitse IPA";
 "sign_ocsp_check" = "Tarkista mitätöinti";
 "sign_ocsp_missing" = "Tietoja puuttuu";
 "sign_ocsp_missing_message" = "OCSP-tilan tarkistamiseen vaaditaan varmenne, profiili ja salasana.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlementit";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
 "sign_cert_detail_profile_type_wildcard" = "Jokerimerkkinen App ID";
-"sign_cert_detail_profile_type_exact" = "Tarkka App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Ei laiterajoitusta (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d laitetta";
 "sign_cert_detail_caption_appid" = "Bundle ID, jonka tämä profiili voi allekirjoittaa. Tarkka App ID allekirjoittaa vain kyseisen bundlen; laajennuksilla on oltava omat vastaavat profiilit.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Jokainen laajennus voidaan allekirjoittaa omalla vastaavalla Bundle ID -profiilillaan. Vastaamattomat kohteet käyttävät pääprofiilia.";
 "sign_target_appgroup_note" = "App Groups sallitaan provisioning profiileissa. Sama ryhmä on oltava sekä pääsovelluksen että jokaisen laajennuksen profiilissa. Dylibin tai frameworkin injektointi ei lisää App Group -oikeutta.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "Profiili vastaa";
 "sign_target_coverage_wildcard" = "Wildcard-profiili";
 "sign_target_coverage_missing" = "Ei vastaavaa profiilia";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "Tämän IPA:n pääsuoritettava tiedosto on edelleen salattu (FairPlay). Uudelleenallekirjoitus ei saa sitä käynnistymään. Käytä purettua IPA:ta.";
 "sign_ipa_encrypted_tag" = "Salattu";
 "sign_auto_install" = "Asenna automaattisesti allekirjoituksen jälkeen";
-"sign_auto_install_hint" = "Oletuksena pois. Kun käytössä, allekirjoitettu paketti, jonka Bundle ID on eri, avaa asennuksen automaattisesti; saman id:n paketteja ei koskaan asenneta automaattisesti.";
 "sig_ent_cat_core" = "Ydin-allekirjoitus";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "Jokainen kohde näyttää ystävällisen nimen, raakavaimen, kuvauksen ja nykyisen arvon. Vain tässä profiilissa olevia entitlementeja voi valita.";
 "sign_entitlements_app_group_hint" = "App Groups ja Keychain-ryhmät ovat jaettuja oikeuksia. Pääsovelluksella ja jokaisella laajennuksella on oltava sama ryhmä omassa provisioning profiilissaan; dylibin injektointi ei lisää näitä oikeuksia.";
 "sign_entitlements_search" = "Hae entitlementeja";
-"sign_preflight_card_title" = "IPA-esitarkistus";
 "sign_preflight_extensions" = "Laajennukset";
-"sign_preflight_encrypted" = "Salaus";
-"sign_preflight_yes" = "Salattu";
-"sign_preflight_no" = "Purettu";
-"sign_preflight_profile_coverage" = "Profiili";
-"sign_preflight_missing" = "Puuttuu";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "Vastaa";
-"sign_preflight_partial" = "Osittainen";
-"sign_preflight_extensions_missing" = "%d laajennusta ei ole nykyisen profiilin katteessa. Käytä wildcard-profiilia tai poista kaikki laajennukset.";
 "sign_install_self_title" = "Korvaa tämä appi";
 "sign_self_bundle_warning" = "Allekirjoitettu Bundle ID on sama kuin tämä sovellus. Asennus estetään suojatakseen allekirjoitustyökalua; jaa IPA sen sijaan.";
-"sign_result_title" = "Allekirjoitus valmis";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "Tällä paketilla on sama Bundle ID kuin tällä sovelluksella. Sitä ei voi asentaa tähän; jaa se tai käytä kohdesovellusta vastaavaa profiilia.";
 "sign_err_invalid_ipa" = "Allekirjoitettua IPA:ta ei voi lukea.";
 "sign_entitlements_source_title" = "Oikeuksien lähde";
 "sign_entitlements_source_note" = ".p12-varmenne sisältää vain allekirjoitustunnisteen. App Groups, iCloud-säilöt ja push-oikeudet eivät kuulu varmenteeseen. Jokainen alla oleva kohde tulee provisioning profiilista; \"Vain profiili\" tarkoittaa, ettei kohdesovellus ilmoita sitä eikä se ole varmenteen ominaisuus.";
 "sign_entitlements_app_required" = "Sovellus vaatii";
 "sign_entitlements_profile_only" = "Vain profiili";
 "sign_entitlements_unknown_required" = "Kohdesovelluksen alkuperäistä embedded.mobileprovisionia ei voitu lukea, joten \"Sovellus vaatii\" ja \"Vain profiili\" ei voi erottaa.";
-"sign_cert_detail_entitlements_source" = "Nämä oikeudet tulevat provisioning profiilista, ei .p12-varmenteesta. Varmenne vain allekirjoittaa.";
 "sign_ent_mode" = "Entitlement-tila";
 "sign_ent_mode_profile" = "Profiilin oletus";
 "sign_ent_mode_app" = "Sovelluksen ilmoittamat";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "Allekirjoita vain alla valitut entitlementit; jokaisen kohteen voi kytkeä päälle tai pois.";
 "sign_ent_mode_custom_note" = "Ei mukautetussa tilassa. Kytkimiä ei huomioida, ennen kuin vaihdat Mukautettuun.";
 "sign_ent_isolate_keychain" = "Eristä Keychain";
-"sign_ent_isolate_keychain_hint" = "Anna allekirjoitetulle sovellukselle oma Keychain-ryhmä, jotta se ei jaa kirjautumisia tai tokeneita. Profiilin on myönnettävä Keychain-oikeus.";
 "sign_ent_drop_unsignable" = "Poista allekirjoittamiskelvottomat entitlementit";
-"sign_ent_drop_unsignable_hint" = "Poista entitlementit, joita tavallinen varmenne ei voi kantaa, kuten com.apple.token ja beta-reports-active.";
 "sign_ent_app_required_unknown" = "Kohdesovelluksen alkuperäisiä entitlementeja ei voitu lukea; Sovelluksen ilmoittamat -tila palautuu profiilin oletukseen.";
 "sign_ent_custom_empty" = "Mukautetussa tilassa ei ole valittua entitlementia; allekirjoitettu sovellus saa tyhjän entitlement-joukon.";
 "sign_ent_no_keychain" = "Tällä profiililla ei ole keychain-access-groups-arvoa, joten Keychain-eristys ei vaikuta mitään.";
-"sign_audit_title" = "Provisioning-auditointi";
-"sign_audit_targets" = "%d kohdetta";
-"sign_audit_gaps" = "%d puutetta";
-"sign_audit_all_good" = "Kaikki katettu";
-"sign_audit_unknown" = "Alkuperäiset entitlementit tuntemattomia";
-"sign_audit_profile_not_covering" = "Profiilin App ID ei kata tätä kohdetta";
-"sign_audit_no_gap" = "Ei puutteita";
-"sign_audit_missing_count" = "%d puuttuu";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "Luettelossa ovat vain ne oikeudet, jotka alkuperäinen sovellus ilmoittaa mutta nykyinen profiili ei myönnä; profiilin ylimääräisiä oikeuksia ei luetteloida.";
-"sign_audit_engine_note" = "Kun vastaava profiili tuodaan, laajennus allekirjoitetaan erikseen kyseisellä profiililla ja sen entitlementeilla; vastaamattomat kohteet käyttävät yhä pääprofiilia, eikä niiden asennus välttämättä onnistu.";
-"sign_audit_warning" = "Provisioning-auditointi havaitsi %d puutetta; asennus tai toiminta käytön aikana voi epäonnistua.";
 "sign_history_title" = "Allekirjoitusten tiedot";
 "sign_history_empty" = "Ei vielä allekirjoitettuja sovelluksia";
-"sign_history_empty_hint" = "Allekirjoitetut IPA:t tallennetaan tänne automaattisesti onnistuneen allekirjoituksen jälkeen.";
-"sign_history_open" = "Avaa kirjasto";
-"sign_history_view_all" = "Näytä kaikki";
 "sign_history_records" = "%d tietuetta";
 "sign_history_size" = "%d yhteensä";
 "sign_history_file_missing" = "Tiedosto poistettu";
 "sign_history_install_self" = "Tällä paketilla on sama Bundle ID kuin tällä sovelluksella, eikä sitä voi asentaa tähän. Jaa se sen sijaan.";
 "sign_history_delete_failed" = "Allekirjoitettua pakettia ei voitu poistaa.";
-"sign_history_select" = "Valitse";
 "sign_history_delete_selected" = "Poista %d valittua";
 "sign_history_delete_selected_message" = "Valitut allekirjoitetut paketit ja säilytetyt alkuperäiset IPA-tiedostot poistetaan. Tätä ei voi perua.";
 "sign_target_watch" = "Watch-sovellus";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Poista Watch-sovellus";
-"sign_remove_watch_hint" = "Poista Watch-sovellus ennen allekirjoittamista. Watch-sovellus tarvitsee yleensä oman profiilin, eikä sitä voi allekirjoittaa pääsovelluksen profiililla.";
-"sign_audit_team_mismatch" = "Profiilin Team ei täsmää";
-"sign_audit_profile_expired" = "Profiili vanhentunut";
 "sign_device_title" = "Laitteen UDID";
 "sign_device_udid" = "Laitteen UDID";
 "sign_device_udid_placeholder" = "Liitä laitteesi UDID";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "UDID ei ole profiilin laiteluettelossa";
 "sign_device_count" = "%d laitetta";
 "sign_device_unknown" = "Syötä laitteen UDID tarkistaaksesi profiilin laitejäsenyyden.";
-"sign_audit_device_mismatch" = "UDID ei rekisteröity";
-"sign_audit_device_unknown" = "Laitteen UDID ei ole asetettu; laitteen jäsenyyttä ei tarkistettu.";
 "sign_ent_remove_icloud" = "Poista iCloud-entitlementit";
-"sign_ent_remove_icloud_hint" = "Poista iCloud-säilöt, -palvelut ja ubiquity-entitlementit. Käytä tätä, kun profiili ei myönnä iCloudia ja sovellus kaatuu käynnistyksessä.";
 "sign_ent_keep_get_task_allow" = "Säilytä get-task-allow";
-"sign_ent_keep_get_task_allow_hint" = "Säilytä get-task-allow, kun profiili myöntää sen. Tarvitaan debuggaukseen, JIT:hen ja varmuuskopiointityönkulkuihin; jakeluprofiilit eivät voi kantaa sitä.";
 "sign_ent_import" = "Tuo PLIST/JSON";
 "sign_ent_export" = "Vie entitlementit";
 "sign_ent_import_missing" = "%d tuotua avainta ei myönnetä tässä profiilissa, eikä niitä voi ottaa mukaan allekirjoitukseen.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "Vienti epäonnistui";
 "sign_ent_export_empty" = "Vietäviä entitlementeja ei ole valittu.";
 "sign_use_target_profiles" = "Sovita laajennusten profiilit automaattisesti";
-"sign_use_target_profiles_hint" = "Sovittaa automaattisesti kullekin laajennukselle sopivan Bundle ID -profiilin. Laajennusten varmenteiden ja profiilien manuaaliset valinnat ovat voimassa myös, kun tämä on pois päältä. Tällä hetkellä sovitettuja kohteita: %d.";
-"sign_audit_per_target" = "KOHTAITTAIN";
-"sign_audit_using_independent" = "Erillinen profiili: %@";
-"sign_audit_using_main" = "Pääprofiili: %@";
 "sign_ent_increased_memory" = "Nosta muistirajoitusta (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "Injektoi com.apple.developer.kernel.increased-memory-limit. Jos profiili ei myönnä sitä, iOS voi ohittaa sen tai hylätä asennuksen.";
 "sign_ent_increased_memory_unauthorized" = "Tämä profiili ei myönnä increased-memory-limit-entitlementia; injektoitua arvoa ei välttämättä huomioida.";
 "sign_history_refresh" = "Allekirjoita uudelleen alkuperäisellä IPA:lla";
 "sign_history_source_ready" = "Alkuperäinen IPA säilytetty";
 "sign_history_refresh_source_missing" = "Tämän tietueen alkuperäistä IPA:ta ei säilytetty, joten sitä ei voi allekirjoittaa automaattisesti uudelleen. Tuo IPA uudelleen.";
 "sign_history_refresh_identity_missing" = "Tämän tietueen käyttämää varmennetta tai provisioning profiilia ei ole enää saatavilla.";
-"sign_install_phase_title" = "Asennus";
-"sign_install_step_prepare" = "Valmistele";
-"sign_install_step_connect" = "Yhdistä";
-"sign_install_step_transfer" = "Siirrä";
-"sign_install_step_install" = "Asenna";
-"sign_install_step_deliver" = "Toimitettu";
-"sign_install_msg_preparing" = "Valmistellaan allekirjoitettua pakettia…";
-"sign_install_msg_connecting" = "Käynnistetään paikallista asennuspalvelua…";
-"sign_install_msg_transferring" = "Lähetetään IPA:ta iOS:lle… %d%%";
-"sign_install_msg_awaiting" = "Odotetaan iOS:n asennusta. Hyväksy järjestelmän kehote, jos se ilmestyy.";
-"sign_install_msg_delivered" = "IPA toimitettu iOS:lle. Järjestelmä viimeistlee asennuksen.";
-"sign_ipa_source_decrypted" = "Purettu %d";
-"sign_ipa_source_downloads" = "Lataukset %d";
 "sign_ipa_decrypted_empty" = "Ei purettua IPA:ta";
 "sign_ipa_decrypted_hint" = "Pura sovelluksen salaus ensin tai siirry Latauksiin / tuo Tiedostoista.";
 "sign_ipa_partial" = "KESKEN";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "Tunnistautuminen epäonnistui";
 "sign_history_auth_failed_hint" = "Piilotettua holvia ei voitu avata.";
 "sign_history_hidden_auth_reason" = "Avaa piilotetut allekirjoitustietueet";
-"dl_transfer_left" = "Jäljellä %@";
 "sign_profile_fallback_warning" = "Profiili sallii vain App ID:n %@. Alkuperäisellä Bundle ID:llä allekirjoittaminen tekee application-identifierista epäsopivan apin kanssa, joten iOS hylkää asennuksen. Allekirjoittaminen onnistuu silti, mutta on suositeltavaa vaihtaa kyseiseen App ID:hen tai tuoda jokerimerkillinen (*) profiili.";
-"sign_use_profile_id" = "Käytä profiilin App ID:tä: %@ (korvaa kaikki saman ID:n sovellukset tällä laitteella ja poistaa laajennukset, joilla ei ole vastaavaa profiilia)";
 "sign_team_mismatch_warning" = "Varmenne ja profiili kuuluvat eri tiimeihin. Allekirjoitusta yritetään, mutta asennus epäonnistuu todennäköisesti; valitse samaan tiimiin kuuluva varmenne ja profiili.";
 "sign_import_wrong_type" = "Valitse .ipa- tai .zip-tiedosto.";
 "sign_target_control_center" = "Ohjauskeskus";
 "sign_remove_uncovered_extensions" = "Poista kattamattomat laajennukset";
-"sign_remove_uncovered_extensions_hint" = "Profiilin kattamattomat laajennukset poistetaan. Jätä asetus pois päältä, jos haluat säilyttää ne; tarkista laajennusten profiilit, jos asennus epäonnistuu.";
 "sign_self_injection_warning" = "Olet allekirjoittamassa tätä allekirjoitustyökalua itseään. Sisäänrakennettua 内购破解.dylib:ta ei injektoida; sen injektointi voi rikkoa tiedostonvalitsimia ja muita järjestelmäintegraatioita.";
 
 "download_processing" = "Käsitellään…";
 "tab_decrypt" = "Pura salaus";
 "decrypt_import" = "Tuo IPA";
 "decrypt_import_hint" = "Valitse IPA-tiedosto. Salauksen purku alkaa automaattisesti, ja voit jakaa tuloksen, kun se valmistuu.";
-"decrypt_import_failed" = "Tuonti epäonnistui";
 "decrypt_empty" = "IPA-tiedostoa ei ole vielä tuotu";
 "decrypt_err_not_ipa" = "Ei kelvollinen IPA-tiedosto (Payload/*.app/Info.plist puuttuu)";
 "decrypt_state_ready" = "Valmis";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "Peruuta";
 "decrypt_action_retry" = "Yritä uudelleen";
 "decrypt_action_share" = "Jaa";
-"decrypt_busy" = "Toinen tehtävä on jo salauksen purussa, odota";
 "decrypt_state_importing" = "Tuodaan";
 "decrypt_importing" = "Tuodaan…";
 "decrypt_empty_hint" = "Valitse yksi tai useampi IPA – ne jonottavat ja salauksen purku alkaa automaattisesti.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "Sama versio on jo tuotu, ohitettu";
 "decrypt_import_result" = "Tuonnin tulos";
 "sound_effects" = "Äänitehosteet";
-"cp_download_title" = "Ladataan %@";
-"cp_decrypt_title" = "Puretaan salausta %@";
-"cp_sign_title" = "Allekirjoitetaan %@";
-"sign_import_wrong_cert" = "Valitse .p12-varmennetiedosto";
-"sign_import_wrong_profile" = "Valitse .mobileprovision-profiili";
 "check_updates" = "Tarkista päivitykset";
 "update_latest" = "Ajan tasalla";
-"update_failed" = "Tarkistus epäonnistui, napauta yrittääksesi uudelleen";
-
 "update_rate_limited" = "GitHub API:n käyttö on rajoitettu (HTTP %d). Yritä myöhemmin uudelleen.";
 "update_title" = "Päivitys saatavilla";
 "update_current_version" = "Nykyinen versio %@";
 "update_changelog" = "Uutta";
 "update_no_notes" = "Ei julkaisutietoja tälle versiolle";
 "update_download" = "Lataa päivitys";
-"update_downloading" = "Ladataan %d%%";
 "update_cancel" = "Peruuta lataus";
 "update_share" = "Jaa paketti";
 "update_view_github" = "Katso kaikki julkaisut GitHubissa";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "Tämä pakettirakenne ei tue inkrementaalista paketointia";
 "inc_err_pack_empty" = "Paketti on tyhjä";
 "inc_err_pack_io" = "Pakettia ei voitu kirjoittaa";
-"dc_reason_eperm" = "Tässä buildissa ei ole salauksenpurkuoikeutta: allekirjoita sovellus uudelleen kehittäjävarmenteella, jossa on dynamic-codesigning";
 "dc_reason_pages" = "Ydin hylkäsi jokaisen sivun (mremap palautti 0, mutta kaikki sivut epäonnistuivat) – yleensä sama allekirjoitusoikeuden ongelma";
 "dc_reason_unchanged" = "Sisältö ei muuttunut salauksen purun jälkeen: tämä binaari on ehkä jo purettu tai vioittunut";
 "dc_reason_parse" = "Mach-O-rakennetta ei voi jäsentää – pakattu tai epätyypillinen binaari";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "Nimi ei voi olla tyhjä";
 "dc_rename_exists" = "Samanniminen tiedosto on jo olemassa";
 "dc_go_decrypt" = "Avaa salauksen purkutyökalu";
-"dc_remind_install" = "Muistuta asentamisesta";
-"dc_remind_set" = "Aseta muistutus";
-"dc_remind_permission" = "Ilmoitukset ovat pois päältä. Salli ne asetuksissa";
-"dc_remind_body" = "On aika asentaa %@";
-"dc_remind_set_done" = "Asennusmuistutus asetettu";
 "sign_extension_ids" = "Laajennusten Bundle ID:t";
 "sign_extension_credentials" = "Laajennusten varmenteet ja profiilit";
 "sign_extension_credentials_hint" = "Valitse erillinen varmenne ja profiili NE/WE:lle ja muille laajennuksille. Määritetty laajennus allekirjoitetaan kyseisellä varmenteella, eikä pääallekirjoitus koske siihen.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "Tälle varmenteelle ei ole tallennettu salasanaa.";
 "sign_extension_reset" = "Palauta";
 "sign_extension_cert_mismatch" = "Tämä profiili ei vastaa valittua varmennetta.";
-"sign_extension_follow_hint" = "Laajennusten ID:t noudattavat pää-Bundle ID:tä. Laajennukset, joilla on oma App ID tai profiili, määritetään kohdassa Laajennusten varmenteet ja profiilit.";
-"sign_certificate_id" = "Varmenteen ID";
-"sign_certificate_id_hint" = "Syötä varmenteen/profiilin App ID tai täytä se valitusta profiilista.";
 "sign_fill_from_profile" = "Täytä profiilista";
 "sign_certificate_id_wildcard" = "Tämä profiili on jokerimerkki. Syötä konkreettinen App ID käsin.";
-"testflight_title" = "TestFlight-lataukset";
-"testflight_warning_title" = "Yksityinen TestFlight-protokolla";
-"testflight_warning" = "Käyttää TestFlightin ei-julkista asiakasprotokollaa. Lataa vain beta-versioita, joihin sinulla on jo testausoikeus. IPA pysyy FairPlay-salattuna.";
-"testflight_session_title" = "TestFlight-istunto";
 "testflight_session_imported" = "Istunto tuotu";
-"testflight_session_missing" = "Istuntoa ei ole tuotu";
-"testflight_import" = "Tuo istunto";
-"testflight_clear" = "Tyhjennä";
-"testflight_loading" = "Ladataan luetteloa...";
-"testflight_catalog" = "Beta-sovellukset";
 "testflight_catalog_count" = "%d sovellusta";
 "testflight_no_apps" = "Luettelossa ei ole ladattavia sovelluksia.";
-"testflight_manual" = "Bundle ID käsin";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "Lataa";
-"testflight_downloaded" = "Ladattu";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "Istunnon hankkiminen";
-"testflight_instructions" = "Kirjaudu alla Apple ID:lläsi tai tuo Macilla apple-auth / IPA-Decrypt -työkalulla luotu istunto-JSON. Salasanaa käytetään vain tähän kirjautumiseen, eikä sitä tallenneta koskaan.";
-"testflight_step_1" = "Kirjaudu Apple ID:lläsi ja suorita kaksivaiheinen todennus.";
-"testflight_step_2" = "Jos Apple hylkää kirjautumisen, tuo Macilla luotu tf-session.json vaihtoehtona.";
-"testflight_step_3" = "Päivitä luettelo, valitse beta-sovellus ja lataa.";
-"testflight_encrypted" = "Ladattu IPA on FairPlay-salattu. Sen purkamiseen tarvitaan vastaava FairPlay-tunnus.";
 "testflight_error" = "TestFlight-virhe";
 "testflight_login" = "Kirjaudu";
 "testflight_email" = "Apple ID";
 "testflight_password" = "Salasana";
-"testflight_login_hint" = "Salasanaa käytetään vain tähän kirjautumiseen, eikä sitä tallenneta koskaan. Apple pyytää 2FA:n.";
 "testflight_logging_in" = "Kirjaudutaan...";
-"testflight_2fa_title" = "Kaksivaiheinen todennus";
-"testflight_2fa_message" = "Syötä Applen lähettämä vahvistuskoodi.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Syötä Apple ID ja salasana.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID kirjautunut";
-"testflight_testflight_pending" = "Apple ID on kirjautunut, mutta TestFlight-istuntoa ei ole luotu. Napauta yritä uudelleen; jos se epäonnistuu, jaa diagnostiikka.";
-"testflight_retry_session" = "Yritä TestFlight uudelleen";
-"testflight_error_appleid" = "Apple ID -kirjautuminen epäonnistui: %@";
-"testflight_error_store" = "Kauppasession epäonnistui: %@";
 "testflight_error_session" = "TestFlight-istunto epäonnistui: %@";
-"testflight_store_missing" = "Kauppasession puuttuu";
-"testflight_diagnostics_title" = "Diagnostiikka";
-"testflight_diagnostics" = "Jaa diagnostiikka";
-"testflight_diagnostics_hint" = "Sisältää pyyntö-URL:t, HTTP-tilakoodit ja peitetyt otsikot. Älä jaa julkisesti tarkistamatta.";
 "testflight_error_settings" = "Asetusten Apple ID -istunto ei voinut luoda TestFlight-istuntoa: %@";
-"testflight_use_settings" = "Käytä Asetusten Apple ID:tä";
 "testflight_local_catalog_loaded" = "%d TestFlight-sovellusta ladattiin paikallisesta luettelosta.";
 "testflight_download_unavailable" = "TestFlight-lataus ei ole vielä saatavilla.";
 "testflight_no_build" = "%@:lla ei ole juuri nyt ladattavaa buildia. Se voi olla vanhentunut tai ei saatavilla tälle Apple ID:lle.";
 "testflight_login_required" = "Kirjaudu ensin TestFlightiin.";
-"testflight_downloading" = "Ladataan";
 "testflight_history_builds" = "Aiemmat buildit";
 "testflight_history_loading" = "Ladataan buildeja…";
 "testflight_no_builds" = "Ei aiempia buildeja.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "Allekirjoitus valmistui, mutta asennus ei ehtinyt loppuun. Tarkista varmenne ja provisiointiprofiili ja yritä uudelleen.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "TestFlight-IPA-tiedostoja ei voi asentaa suoraan OTA:na. Jaa ja allekirjoita ensin tai asenna TestFlightista.";
 "testflight_login_failed" = "TestFlight-kirjautuminen epäonnistui. Yritä uudelleen.";
-"testflight_sign_to_install" = "TestFlight-IPA on allekirjoitettava ennen asennusta. Valitse varmenne ja profiili.";
-"testflight_sign_required_title" = "Allekirjoitus vaaditaan";
 "sign_now" = "Siirry allekirjoitukseen";
 
 "tf_err_http_rejected" = "Istunto hylättiin (allekirjoitusotsikko tai istunnon tunnus ei vastaa Applen odotuksia)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "Taustalla";
 "island_app_tap_to_open" = "Palaa napauttamalla Dynamic Islandia";
 
-"island_status_downloading" = "Ladataan";
-"island_status_paused" = "Keskeytetty";
-"island_status_waiting" = "Odotetaan";
-
-"widget_quick_launch_name" = "Pikakäynnistys";
-"widget_quick_launch_desc" = "Siirry suoraan latauksiin, allekirjoitukseen, salauksen purkuun ja hakuun";
-"widget_storage_desc" = "Vapaa tila ja käyttö tällä laitteella";
-"widget_storage_available" = "Vapaana";
-"widget_storage_used" = "Käytetty %d%%";
 "widget_entries_unit" = "kohdetta";
 
 "source_browser" = "Lähdekoodi";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "GitHub API -raja saavutettu — yritä myöhemmin uudelleen";
 "source_browser_not_found" = "Polkua ei löytynyt (saatetaan olla poistettu)";
 
-"zip_err_zip32_overflow" = "IPA ylittää ZIP32-rajan (4 GB)";
-
-"sign_pane_unsigned" = "Odottaa";
 "sign_pane_plugins" = "Liitännäiset";
-"sign_pane_actions" = "Allekirjoita";
-"sign_pane_history" = "Historia";
-
 "sign_customize_section" = "Sovelluksen mukautus";
 "sign_customize_icon" = "Oma kuvake";
-"sign_customize_icon_hint" = "Korvaa kotinäytön kuvakkeen. PNG/JPG, kaikki koot luodaan automaattisesti.";
 "sign_customize_icon_photos" = "Kuvat";
 "sign_customize_icon_files" = "Tiedostot";
 "sign_customize_icon_clear" = "Poista";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "Virheellinen UDID-muoto. Käytä 8 + 16 heksadesimaalimerkkiä, esim. 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "Määritä";
-"sign_step_history" = "Historia";
-"sign_step_prepare" = "Valmistele";
 "sign_step_sign" = "Allekirjoita";
-
-"sign_preset_applied" = "Esiasetus käytössä: %@";
-"sign_preset_button" = "Esiasetukset";
-"sign_preset_current" = "Nykyinen määritys";
-"sign_preset_empty" = "Ei vielä esiasetuksia";
-"sign_preset_name" = "Esiasetuksen nimi";
-"sign_preset_save" = "Tallenna esiasetuksena";
-"sign_preset_saved" = "Tallennetut esiasetukset";
-"sign_preset_saved_toast" = "Esiasetus tallennettu";
-"sign_preset_title" = "Allekirjoituksen esiasetukset";
 
 "sign_cert_detail_cert_match" = "Varmenteen vastaavuus";
 "sign_cert_detail_country" = "Maa tai alue";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "Latausosoitetta ei saatu. Tarkista verkko tai VPN ja yritä uudelleen.";
 
 "theme_glass_frosted" = "Huurtunut lasi";
-"theme_glass_classic" = "Klassinen lasi";
-"theme_glass_glossy" = "Kiiltävä lasi";
-"theme_glass_water" = "Vesilasi";
-"theme_glass_clear" = "Kirkas lasi";
-"theme_glass_none" = "Ei lasia";
-"theme_glass_shiny" = "Kimallus";
-
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "Värien fuusio";
 "theme_preset_forest_environment" = "Metsäympäristö";
 "theme_preset_lavender_blossom" = "Laventelinkukka";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "Lasipinnat";
-"theme_preset" = "Teemaesiasetukset";
-"theme_group_classic" = "Klassiset paletit";
-"theme_group_colorful" = "Väriteemat";
-"theme_expand_more" = "Näytä %d lisää";
-"theme_collapse_all" = "Näytä vähemmän";
-"theme_preset_glass_frosted_sub" = "Huurrettu matta · pehmeä";
-"theme_preset_glass_glossy_sub" = "Peilikirkas · valoisa reuna";
-"theme_preset_glass_water_sub" = "Kirkas vesilasi · pehmeä reuna";
-"theme_preset_glass_clear_sub" = "Kirkas ja puhdas · sävytön";
-"theme_preset_glass_none_sub" = "Yhtenäiset pinnat · ei lasia";
-"theme_preset_glass_shiny_sub" = "Kirkkaimmat kiillot · peilikiilto";
 "theme_preset_catppuccin_macchiato_sub" = "Pehmeä lämmin · matala kontrasti";
 "theme_preset_catppuccin_mocha_sub" = "Vahva kahvi · rauhallinen";
 "theme_preset_nord_sub" = "Viileä sinharmaa · pohjoismainen";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "Pehmeä väriliu'us · rauhallinen";
 "theme_preset_forest_environment_sub" = "Metsän hämärä · tyyni";
 "theme_preset_lavender_blossom_sub" = "Laventelipelto · hellä";
-"theme_preset_onemonokai_80s_sub" = "Retro-pimeä · keskittynyt";
-
-"sound_settings" = "Ääniasetukset";
-
-"sound_tab_switch" = "Välilehden vaihtoääni";
-
 "font" = "Fontti";
-"font_settings" = "Fontit";
-"font_global_title" = "Yleinen fontti";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typografia, rytmi ja selkeys.";
-"font_sample_secondary" = "Aamulla aurinko nousi metsän ylle ja kettu juoksi lumin raiteita pitkin. 0123";
-"font_hint" = "Yleinen fontti koskee tekstiä koko apissa. Kuvakkeet ja koodi pysyvät ennallaan. Osa fonteista on mukana; puuttuvat järjestelmäfontit korvataan mukana toimitetulla vastaavalla fontilla.";
 "font_system" = "Järjestelmän oletus";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Korvaava";
-
-"settings_tagline" = "Mukauta appia";
 "section_tabbar" = "Välilehtipalkki";
 "section_sound" = "Ääni";
 "about" = "Tietoja";
-"sound_preview" = "Esikuuntelu";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "Paletti";
-
 "sound_mode" = "Äänitila";
 
 "sound_mode_crisp" = "Kirkas";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "Kirkkaampi, terävämpi palaute";
 "sound_mode_soft_sub" = "Pehmeämpi isku, pidempi kaiku";
 "sound_mode_mechanical_sub" = "Kovat, mekaaniset napsahdukset";
-"sound_preview_title" = "Ääniesikatselu";
-"sound_preview_hint" = "Kuuntele jokainen ääni nykyisellä tilalla ja äänenvoimakkuudella napauttamalla";
 "sound_sample_tap" = "Napautus";
 "sound_sample_tick" = "Tik";
 "sound_sample_pop" = "Pop";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "HDR-väri";
 "glass_mode" = "Lasitehoste";
-"glass_mode_off" = "Ei lasia 120Hz";
-"glass_mode_full" = "Vahva lasi";
 "glass_appearance_glossy" = "Kiiltävä";
 "glass_appearance_shiny" = "Kimallus";
 "glass_appearance_clear" = "Kirkas lasi";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "Järjestelmän fontit";
 
-"perf_diagnostics_title" = "Suorituskyvyn diagnostiikka";
-"perf_diagnostics_hint" = "MetricKitin tällä laitteella raportoimat jumiutumiset, CPU-poikkeukset ja levylle kirjoittamisen poikkeukset sekä silloin tallennetut kutsupinot";
-"perf_diagnostics_empty" = "Ei vielä diagnostiikkatietueita";
-"perf_diagnostics_export" = "Vie";
-"perf_diagnostics_clear" = "Tyhjennä";
-"perf_diagnostics_duration" = "Kesto";
-"perf_diagnostics_cpu" = "CPU-aika";
-"perf_diagnostics_sampled" = "Näytteistysaika";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "%lld päivää jäljellä";
 "tf_expires_today" = "Vanhenee tänään";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "Ladattu";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "Verkkovirhe: palvelin palautti HTTP-tilakoodin %ld. Jos tämä jatkuu, kirjaudu ulos Apple ID:ltäsi ja takaisin sisään.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Odotetaan päivitystä";
 "widget_open" = "Avaa";
 "widget_cancel" = "Peruuta";
 
-"widget_pause" = "Keskeytä";
-"widget_resume" = "Jatka";
-"widget_retry" = "Yritä uudelleen";
-"sign_wizard_certificate" = "Vaihda varmenne";
 "sign_cert_in_advanced" = "Valitse varmenne lisäasetuksissa";
-"color_preset" = "Väriasetukset";
-"theme_preset_browse" = "Näytä kaikki";
-"theme_preset_hint" = "Tausta · kortit · reunat · läpinäkyvyys";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

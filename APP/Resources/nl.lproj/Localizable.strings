@@ -3,43 +3,32 @@
 "tab_search" = "Zoeken";
 
 "cancel" = "Annuleren";
-"confirm" = "Bevestigen";
 "ok" = "OK";
 "done" = "Gereed";
 "back" = "Terug";
 "save" = "Opslaan";
 "delete" = "Verwijderen";
-"edit" = "Bewerken";
 "add" = "Toevoegen";
 "close" = "Sluiten";
-"refresh" = "Vernieuwen";
 "retry" = "Opnieuw proberen";
 "loading" = "Laden...";
-"success" = "Succes";
 "failed" = "Mislukt";
 "error" = "Fout";
-"warning" = "Waarschuwing";
 "info" = "Info";
 "search" = "Zoeken";
 "download" = "Downloaden";
 "install" = "Installeren";
-"update" = "Bijwerken";
-"all" = "Alle";
 "none" = "Geen";
 "default" = "Standaard";
-"copy" = "Kopiëren";
 "share" = "Delen";
-"export" = "Exporteren";
 "import" = "Importeren";
 "clear" = "Wissen";
 "reset" = "Resetten";
 "continue" = "Doorgaan";
 "confirm_delete" = "Verwijderen bevestigen";
-"copied" = "Gekopieerd";
 "no_result" = "Geen resultaten gevonden";
 "got_it" = "Begrepen";
 
-"settings" = "Instellingen";
 "appearance" = "Uiterlijk";
 "theme" = "Thema";
 "color" = "Kleur";
@@ -50,16 +39,11 @@
 "color_text" = "Tekstkleur";
 "color_fill" = "Vulkleur";
 "color_customize_hint" = "Tik op een staal om de systeemkleurkiezer te openen. Met de pipet kun je elke kleur op het scherm pakken.";
-"graphics" = "Grafisch";
 "corner_style" = "Hoekradius";
-"shape" = "Vorm";
-"apple_color_picker" = "Apple-kleurenkiezer";
-"settings_color_picker_hint" = "Tik om %@ te openen";
 "icon" = "Pictogram";
 "language" = "Taal";
 "general" = "Algemeen";
 "version" = "Versie";
-"follow_system" = "Systeemstandaard";
 "light_mode" = "Licht";
 "dark_mode" = "Donker";
 "app_icon" = "App-pictogram";
@@ -106,7 +90,6 @@
 "lang_croatian" = "Kroatisch";
 "lang_catalan" = "Catalaans";
 
-"download_title" = "Downloads";
 "downloading" = "Downloaden";
 "download_paused" = "Gepauzeerd";
 "download_pause" = "Pauzeren";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "Snelheidsmetingen worden verzameld";
 "chart_hud_detail" = "Resterend %@ · Verstreken %@";
 "quote_avg_tag" = "Gem. %@";
-"quote_eta" = "Resterend %@";
-
 "kline_hud_title" = "Gem %1$@  Piek %2$@";
 "download_connections" = "Max. verbindingen per taak";
 "download_connections_hint" = "Instelbaar van 8 tot 32 (standaard 16). Download met meerdere verbindingen, dynamische segmentering en automatische snelheidsbalans; minimaal 2 MB per segment.";
 "download_connections_effective" = "%@ · ongeveer %d verbindingen in gebruik (minimaal 2 MB per segment)";
-"all_start" = "Alle starten";
 "no_downloads" = "Geen downloads";
 
 "account" = "Account";
@@ -137,10 +117,8 @@
 "region" = "Regio";
 "delete_account" = "Account verwijderen";
 "logout" = "Uitloggen";
-"delete_account_confirm" = "Account verwijderen bevestigen";
 "delete_account_message" = "Weet je zeker dat je account %@ wilt verwijderen? Dit kan niet ongedaan worden gemaakt en je moet het opnieuw toevoegen.";
 "account_detail" = "Accountdetails";
-"no_account" = "Niet ingelogd";
 "name" = "Naam";
 "email" = "E-mail";
 "country" = "Land/Regio";
@@ -155,12 +133,8 @@
 "size" = "Grootte";
 
 "get" = "Krijg";
-"screenshots" = "Screenshots";
 "description" = "Beschrijving";
 "developer" = "Ontwikkelaar";
-"category" = "Categorie";
-"compatibility" = "Compatibiliteit";
-"privacy" = "Privacy";
 "rating" = "Beoordeling";
 
 "expired" = "Verlopen";
@@ -168,10 +142,6 @@
 
 "filter" = "Filter";
 "sort" = "Sorteren";
-
-"notifications" = "Meldingen";
-
-"storage" = "Opslag";
 
 "select_all" = "Alles selecteren";
 "selected_count" = "%@ geselecteerd";
@@ -181,31 +151,21 @@
 "cellular" = "Mobiel";
 "network_error" = "Netwerkfout";
 
-"installation" = "Installatie";
 "installing" = "Installeren...";
-"install_success" = "Installatie succesvol";
-"install_failed" = "Installatie mislukt";
-"ipa_file" = "IPA-bestand";
 "signed" = "Ondertekend";
 
 "status" = "Status";
-"status_completed" = "Voltooid";
-"status_failed" = "Mislukt";
 "status_cancelled" = "Geannuleerd";
 
 "tips" = "Tips";
 
 "free" = "Krijg";
-"view" = "Bekijken";
-
-"login" = "Inloggen";
 "clear_all" = "Alles wissen";
 "x_results_found" = "%@ resultaten gevonden";
 "finding_best_results" = "De beste resultaten voor je aan het vinden";
 "app_downgrade" = "App downgrad";
 "search_error" = "Zoekfout";
 "purchasing" = "Kopen";
-"purchase" = "Kopen";
 "please_login_first" = "Log eerst in om apps te downloaden";
 "loading_versions" = "Versiegeschiedenis laden...";
 "load_failed" = "Laden mislukt";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "Kan geen verbinding maken met de server: %@";
 "x_versions" = "%@ versies";
 
-"current" = "Huidig";
 "switch" = "Wisselen";
 "use_account" = "Account gebruiken";
-"reconnecting" = "Opnieuw verbinden";
-"connected" = "Verbonden";
 "login_apple_id" = "Inloggen met Apple ID";
 "login_apple_id_desc" = "Download en beheer apps met je Apple ID";
 "login_apple_id_btn" = "Inloggen met Apple ID";
 "sign_in_apple_id" = "Inloggen op je iPhone";
 "sign_in_apple_id_desc" = "Gebruik je Apple ID op deze iPhone";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "Naam, E-mail";
-"account_identifier_header" = "Account-ID";
 "country_region" = "Land/Regio";
-"region_header" = "Regio";
 "sign_out" = "Uitloggen";
 "login_your_account" = "Inloggen op je account";
 "enter_apple_id" = "Voer je Apple ID in";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "Ongeldig IPA-bestand";
 "install_failed_with_reason" = "Installatie mislukt: %@";
 "install_timeout" = "Installatie time-out";
-"installing_app" = "%@ installeren";
 "version_x" = "Versie %@";
-"install_starting" = "Installatie starten...";
-"install_manual_hint" = "Als automatische installatie mislukt, tik op de knop hieronder om handmatig te installeren:";
-"manual_install" = "Handmatig installeren";
-"install_success_desc" = "Controleer je startscherm, de app wordt geïnstalleerd...";
-"install_contact_author" = "Neem bij problemen contact op met ontwikkelaar pxx917144686";
 "install_start_failed" = "Kan installatie niet starten";
-"install_auto_started" = "✅ Installatieprogramma gestart...";
-"install_manual_triggering" = "Handmatige installatie wordt geactiveerd...";
-"install_manual_started" = "✅ Handmatige installatie gestart";
-"install_manual_failed" = "❌ Handmatige installatie mislukt: ";
-"retry_install" = "Installatie opnieuw proberen";
 "view_source_code" = "👉 Broncode bekijken";
 "file_size_x" = "Bestandsgrootte: %@";
-"file_saved_to" = "Bestand opgeslagen in:";
 "preparing" = "Voorbereiden...";
-"waiting" = "Wachten...";
-"unknown_path" = "Onbekend pad";
 "share_ipa" = "IPA delen";
 "ipa_not_found" = "IPA-bestand niet gevonden, download het opnieuw";
 "preparing_install" = "Installatie voorbereiden...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "Onderste verschuiving";
 "floating_tabbar_height" = "Hoogte";
 "floating_tabbar_corner_radius" = "Hoekstraal";
-"expand" = "Uitklappen";
-"collapse" = "Inklappen";
-
 "hide_password" = "Wachtwoord verbergen";
 "show_password" = "Wachtwoord tonen";
 "two_factor_code_intro" = "Controleer je vertrouwde Apple-apparaat of SMS en voer de 6-cijferige verificatiecode hieronder in.";
 "tab_purchased" = "Aankoopgeschiedenis";
+"purchased_title" = "Gekocht";
 "purchased_search_placeholder" = "Gekochte apps zoeken";
 "purchased_syncing" = "Aankopen synchroniseren…";
 "purchased_empty" = "Nog geen aankopen";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "Kan het app-pictogram niet wijzigen. Probeer het later opnieuw.";
 "status_owned" = "In bezit";
 "status_not_owned" = "Niet in bezit";
-"rating_count_format" = "%@ beoordelingen";
 "versions_unavailable" = "Kan versies niet laden. Controleer je verbinding.";
 "versions_unavailable_retry" = "Kan versiegeschiedenis niet laden. Probeer opnieuw.";
 "preparing_install_link" = "Installatielink voorbereiden…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "Onbekende fout";
 "dl_err_offline" = "Het apparaat is offline. Controleer je verbinding en probeer het opnieuw.";
 "dl_err_timeout" = "Er is een time-out opgetreden bij het downloaden. Controleer je verbinding en probeer het opnieuw.";
-"dl_err_failed_retry" = "Download mislukt. Probeer het later opnieuw.";
 "dl_err_failed_detail" = "Download mislukt: %@";
 "dl_err_app_not_found" = "App niet gevonden: %@";
 "dl_err_license_check" = "Licentiecontrole mislukt: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "Bestandssysteemfout: %@";
 "dl_err_integrity_check" = "Integriteitscontrole mislukt: %@";
 "dl_err_metadata_plist" = "FastZipArchive kon iTunesMetadata.plist niet toevoegen.";
-"zip_err_local_header_oob" = "Lokale bestandsheader buiten bereik";
-"zip_err_data_oob" = "Gecomprimeerde gegevens buiten bereik";
-"zip_err_inflate_failed" = "Decomprimeren mislukt";
-"zip_err_unsupported_method" = "Niet-ondersteunde compressiemethode";
-"zip_err_path_traversal" = "Padtraversal geweigerd: %@";
-"zip_err_inflate_failed_detail" = "Decomprimeren mislukt: %@";
-"zip_err_unsupported_method_detail" = "Niet-ondersteunde compressiemethode: %@";
-"zip_err_filename_encoding" = "Kan de bestandsnaam niet coderen";
 "session_err_expired" = "Je Apple ID-sessie is verlopen. Log opnieuw in.";
 "dl_err_local_file_missing" = "Het lokale bestand ontbreekt. Download het opnieuw.";
 "session_err_no_account" = "Voeg eerst een Apple ID toe.";
@@ -546,17 +474,6 @@
 "detail_scanning" = "Binaire bestanden analyseren %d/%d";
 "dc_err_cancelled" = "Ontsleuteling geannuleerd";
 "dc_err_crash_guard" = "Bewerking afgebroken: fataal signaal %@ opgevangen in een beveiligde native aanroep";
-"section_diagnostics" = "Diagnose";
-"diagnostics_crash_log" = "Crashlogboek";
-"diagnostics_no_crash" = "Geen crashregistraties";
-"diagnostics_clear" = "Wissen";
-"diagnostics_clear_confirm" = "Crashlogboek wissen?";
-"diagnostics_cleared" = "Crashlogboek gewist";
-"diagnostics_selftest" = "Zelftest van de crashbeveiliging";
-"diagnostics_test_guarded_segv" = "Beveiligde dereferentie van null-pointer (app blijft draaien)";
-"diagnostics_test_guarded_abort" = "Beveiligde abort() (app blijft draaien)";
-"diagnostics_test_unguarded" = "Onbeveiligde dereferentie van null-pointer (app stopt)";
-"diagnostics_test_unguarded_confirm" = "De app stopt onmiddellijk om de registratie van het fatale signaal te controleren. Start de app opnieuw en kom hier terug.";
 "dc_cancel" = "Annuleren";
 "dc_share_decrypted" = "Ontsleuteld pakket delen";
 "purchased" = "Gekocht";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "Verwijdert de originele IPA en het ontsleutelde bestand samen.";
 "decrypted_files_title" = "Ontsleuteld";
 "decrypted_files_empty" = "Nog niets ontsleuteld";
-"decrypted_files_total" = "%d bestanden · %@";
 "decrypted_files_partial" = "gedeeltelijk";
 "tab_order_title" = "Volgorde van de tabbladen";
-"tab_order_hint" = "Sleep de grepen om de volgorde te wijzigen.";
 "tab_order_hint_buttons" = "Gebruik de pijltjes om te herschikken.";
 "tab_order_reset" = "Standaard herstellen";
 "tab_order_search_hint" = "Vastgemaakt aan de rechterkant in zwevende stijl";
 "delisted_apps_short" = "Verwijderd";
 "legacy_apps_delisted" = "Verwijderde apps";
 "install_failed_title" = "Installatie mislukt";
-"install_dns_failed_title" = "DNS-onderschepping gedetecteerd";
-"install_dns_failed" = "localhost.flarestore.vip wordt niet omgezet naar 127.0.0.1 (momenteel %@). Schakel VPN, proxy of DNS-filtering uit en probeer het opnieuw.";
 "install_bg_expired" = "De installatie is onderbroken omdat de app te lang op de achtergrond was.";
-"install_tls_failed_title" = "Installatieservice niet beschikbaar";
-"install_tls_failed" = "Kan geen verbinding maken met de lokale HTTPS-service: %@. Controleer de systeemtijd en de netwerkproxy en probeer het opnieuw.";
-"install_manifest_failed" = "Installatieservice niet beschikbaar";
-"install_manifest_failed_detail" = "Het installatiemanifest kon niet worden geladen: %@";
 "install_handed_off" = "Overgedragen aan iOS. Controleer het startscherm.";
 "install_open_rejected" = "iOS heeft geweigerd de installatielink te openen.";
 "install_open_failed" = "iOS kon de installatielink niet openen.";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "Ontsleuteld";
 "dc_stat_plain" = "Klartekst";
 "dc_stat_total" = "Totaal";
-"dc_stat_elapsed" = "Verstreken";
 "dc_console_log" = "Live log";
 "dc_console_waiting" = "Wachten op uitvoer van de engine…";
 "dc_expand_log" = "Log uitklappen";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "Klaar";
 "dc_scanning" = "Scannen";
 "tab_sign" = "Ondertekenen";
-"sign_title" = "Ondertekenstudio";
-"sign_subtitle" = "Importeer een certificaat en profiel, kies een IPA, onderteken en installeer.";
 "sign_cert_section" = "Certificaat";
 "sign_profile_section" = "Profiel";
 "sign_ipa_section" = "Te ondertekenen IPA";
-"sign_options_section" = "Ondertekeningsopties";
-
 "sign_config_section" = "Ondertekeningsconfiguratie";
 "sign_config_group_signing" = "Ondertekening";
 "sign_config_group_entitlements" = "Rechten";
 "sign_config_group_advanced" = "Geavanceerd";
-"sign_ent_tuning" = "Rechten aanpassen";
-"sign_config_advanced_hint" = "Deze acties verwijderen bestanden uit het pakket. Laat uitgeschakeld tenzij nodig.";
 "sign_select" = "Selecteren";
 "sign_import_cert" = ".p12 importeren";
 "sign_import_profile" = "Profiel importeren";
 "sign_no_ipa" = "Geen IPA geselecteerd";
-"sign_no_ipa_hint" = "Kies een voltooide download of importeer een IPA uit Bestanden.";
 "sign_choose_ipa" = "Kies IPA";
 "sign_from_downloads" = "Uit Downloads";
 "sign_from_files" = "Uit Bestanden";
@@ -637,7 +538,6 @@
 "sign_version" = "Versie";
 "sign_ipa_size" = "Grootte";
 "sign_remove_provision" = "Ingebed profiel verwijderen";
-"sign_remove_provision_hint" = "Laat dit uit, tenzij de app geen provisioneringsprofiel nodig heeft.";
 "sign_remove_provision_warning" = "Het ingebedde profiel wordt verwijderd; installatie kan mislukken.";
 "sign_start" = "Ondertekening starten";
 "sign_running" = "Ondertekenen...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "Het certificaat is verlopen.";
 "sign_cert_password_missing" = "Certificaatwachtwoord niet beschikbaar; importeer de .p12 opnieuw.";
 "sign_profile_expired" = "Het provisioneringsprofiel is verlopen.";
-"sign_team_mismatch" = "Het certificaat en het profiel horen bij verschillende teams.";
 "sign_profile_devices" = "Apparaten";
 "sign_profile_enterprise" = "Enterprise";
 "sign_delete" = "Verwijderen";
-"sign_elapsed" = "Verstreken";
 "sign_cancel" = "Ondertekening annuleren";
 "sign_share" = "Delen";
 "sign_install" = "Installeren";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "Certificaatwachtwoord";
 "sign_p12_display_name" = "Weergavenaam (optioneel)";
 "sign_p12_display_name_placeholder" = "bijv. Development";
-"sign_ipa_empty" = "Geen gedownloade IPA gevonden.";
 "sign_err_bad_password" = "Onjuist .p12-wachtwoord.";
 "sign_err_invalid_cert" = "Het certificaat is ongeldig of niet leesbaar.";
 "sign_err_invalid_profile" = "Het provisioneringsprofiel is ongeldig of niet leesbaar.";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "Kan de IPA niet inpakken: %@";
 "sign_err_output" = "De ondertekende IPA is niet gemaakt.";
 "sign_err_unknown" = "Onbekende ondertekeningsfout.";
-"sign_install_self_warning" = "Het ondertekende pakket heeft dezelfde Bundle ID als deze app. Installatie zou de ondertekeningstool overschrijven. Deel de IPA en installeer deze met een overeenkomende Bundle ID/profiel, of installeer deze op een ander apparaat.";
 "sign_install_self_confirm" = "Dit pakket heeft dezelfde Bundle ID als de huidige app. Bij installatie wordt de app overschreven en afgesloten; open deze daarna opnieuw vanaf het beginscherm. Houd het scherm tijdens de installatie ontgrendeld.";
 "sign_install_continue" = "Toch installeren";
 "sign_install_self_trollstore" = "Overgedragen aan TrollStore voor overschrijdende installatie";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "SHA-256-vingerafdruk";
 "sign_cert_detail_entitlements" = "Entitlements van het provisioneringsprofiel";
 "sign_cert_detail_no_profile" = "Selecteer een provisioneringsprofiel om entitlements te bekijken of te kiezen.";
-"sign_cert_detail_entitlements_hint" = "Kies de te behouden entitlements. Alleen entitlements die in het profiel staan, kunnen worden geselecteerd.";
 "sign_entitlements_title" = "Entitlements van het provisioneringsprofiel";
 "sign_entitlements_count" = "%d van %d geselecteerd";
 "sign_entitlements_select_all" = "Alles selecteren";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Dylib-bestand";
 "sign_injection_framework" = "Framework-map";
 "sign_injection_empty" = "Geen dylib of framework geïnjecteerd";
-"sign_injection_empty_hint" = "Geïnjecteerde items worden naar Frameworks gekopieerd en vóór het ondertekenen als load commands toegevoegd.";
 "sign_injection_weak" = "Zwak";
-"sign_injection_weak_hint" = "Zwakke injectie laat de app starten, zelfs als de dylib ontbreekt; sterke injectie mislukt bij het starten.";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "Kies een .framework-map.";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "%d extensies";
 "sign_target_none" = "Geen doelen";
 "sign_identity_empty" = "Geen ondertekeningsidentiteit";
-"sign_identity_empty_hint" = "Importeer een .p12-certificaat en een .mobileprovision-profiel; deze worden automatisch gekoppeld.";
 "sign_select_certificate" = "Certificaat wijzigen";
 "sign_select_profile" = "Profiel wijzigen";
 "sign_delete_cert" = "Certificaat verwijderen";
 "sign_delete_profile" = "Profiel verwijderen";
 "sign_delete_failed" = "Verwijderen mislukt";
-"sign_preflight_title" = "Kan nog niet ondertekenen";
-"sign_preflight_cert" = "Certificaat";
-"sign_preflight_password" = "Certificaatwachtwoord";
-"sign_preflight_profile" = "Provisioneringsprofiel";
-"sign_preflight_ipa" = "IPA geselecteerd";
-"sign_preflight_bundle" = "Bundle ID en team komen overeen";
-"sign_preflight_import_cert" = "Certificaat importeren";
-"sign_preflight_reimport_cert" = "Certificaat opnieuw importeren";
-"sign_preflight_import_profile" = "Profiel importeren";
-"sign_preflight_select_ipa" = "Kies IPA";
 "sign_ocsp_check" = "Intrekking controleren";
 "sign_ocsp_missing" = "Ontbrekende informatie";
 "sign_ocsp_missing_message" = "Voor het controleren van de OCSP-status zijn een certificaat, profiel en wachtwoord vereist.";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "Enterprise / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID met wildcard";
-"sign_cert_detail_profile_type_exact" = "Exacte App ID";
 "sign_cert_detail_profile_devices_enterprise" = "Geen apparaatlimiet (enterprise)";
 "sign_cert_detail_profile_devices_value" = "%d apparaten";
 "sign_cert_detail_caption_appid" = "De Bundle ID die dit profiel kan ondertekenen. Een exacte App ID ondertekent alleen die bundle; extensies hebben hun eigen overeenkomende profielen nodig.";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Elke extensie kan worden ondertekend met zijn eigen overeenkomende Bundle ID-profiel. Doelen zonder overeenkomst vallen terug op het hoofdprofiel.";
 "sign_target_appgroup_note" = "App Groups worden geautoriseerd door provisioneringsprofielen. Dezelfde groep moet bestaan in het profiel van de hoofd-app en van elke extensie. Het injecteren van een dylib of framework voegt geen App Group-toegang toe.";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "Profiel komt overeen";
 "sign_target_coverage_wildcard" = "Wildcardprofiel";
 "sign_target_coverage_missing" = "Geen overeenkomend profiel";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "De hoofduitvoerbare code van deze IPA is nog versleuteld (FairPlay). Opnieuw ondertekenen zorgt niet dat deze start. Gebruik een ontsleutelde IPA.";
 "sign_ipa_encrypted_tag" = "Versleuteld";
 "sign_auto_install" = "Automatisch installeren na ondertekening";
-"sign_auto_install_hint" = "Standaard uit. Aan: een ondertekend pakket met een andere Bundle ID opent automatisch de installatiestroom; pakketten met dezelfde id worden nooit automatisch geïnstalleerd.";
 "sig_ent_cat_core" = "Kernondertekening";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "Elk item toont de gebruiksvriendelijke naam, de ruwe key, de beschrijving en de huidige waarde. Alleen entitlements die in dit profiel staan, kunnen worden geselecteerd.";
 "sign_entitlements_app_group_hint" = "App Groups en Keychain-groepen zijn gedeelde machtigingen. De hoofd-app en elke extensie moeten dezelfde groep in het eigen provisioneringsprofiel hebben; het injecteren van een dylib voegt deze machtigingen niet toe.";
 "sign_entitlements_search" = "Entitlements zoeken";
-"sign_preflight_card_title" = "IPA-voorcontrole";
 "sign_preflight_extensions" = "Extensies";
-"sign_preflight_encrypted" = "Versleuteling";
-"sign_preflight_yes" = "Versleuteld";
-"sign_preflight_no" = "Ontsleuteld";
-"sign_preflight_profile_coverage" = "Profiel";
-"sign_preflight_missing" = "Ontbreekt";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "Komt overeen";
-"sign_preflight_partial" = "Gedeeltelijk";
-"sign_preflight_extensions_missing" = "%d extensie(s) wordt/zijn niet gedekt door het huidige profiel. Gebruik een wildcardprofiel of verwijder alle extensies.";
 "sign_install_self_title" = "Deze app overschrijven";
 "sign_self_bundle_warning" = "De ondertekende Bundle ID is gelijk aan deze app. Installatie is geblokkeerd om de ondertekeningstool te beschermen; deel de IPA in plaats daarvan.";
-"sign_result_title" = "Ondertekening voltooid";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "Dit pakket gebruikt dezelfde Bundle ID als deze app. Het kan hier niet worden geïnstalleerd; deel het of gebruik een profiel dat overeenkomt met de doel-app.";
 "sign_err_invalid_ipa" = "De ondertekende IPA is niet leesbaar.";
 "sign_entitlements_source_title" = "Bron van machtigingen";
 "sign_entitlements_source_note" = "Het .p12-certificaat bevat alleen de ondertekeningsidentiteit. App Groups, iCloud-containers en pushmachtigingen maken geen deel uit van het certificaat. Elk item hieronder komt uit het provisioneringsprofiel; \"Alleen profiel\" betekent dat het niet door de doel-app wordt gedeclareerd en geen certificaatfunctie is.";
 "sign_entitlements_app_required" = "App vereist";
 "sign_entitlements_profile_only" = "Alleen profiel";
 "sign_entitlements_unknown_required" = "De oorspronkelijke embedded.mobileprovision van de doel-app kon niet worden gelezen, dus \"App vereist\" en \"Alleen profiel\" kunnen niet worden onderscheiden.";
-"sign_cert_detail_entitlements_source" = "Deze machtigingen komen uit het provisioneringsprofiel, niet uit het .p12-certificaat. Het certificaat ondertekent alleen.";
 "sign_ent_mode" = "Entitlements-modus";
 "sign_ent_mode_profile" = "Profielstandaard";
 "sign_ent_mode_app" = "App gedeclareerd";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "Onderteken alleen de hieronder geselecteerde entitlements; elk item kan worden in- of uitgeschakeld.";
 "sign_ent_mode_custom_note" = "Niet in de aangepaste modus. Schakelaars worden genegeerd totdat je naar Aangepast schakelt.";
 "sign_ent_isolate_keychain" = "Keychain isoleren";
-"sign_ent_isolate_keychain_hint" = "Geef de ondertekende app een eigen Keychain-groep, zodat deze geen logins of tokens deelt. Het profiel moet Keychain-toegang verlenen.";
 "sign_ent_drop_unsignable" = "Niet-signeerbare entitlements verwijderen";
-"sign_ent_drop_unsignable_hint" = "Verwijder entitlements die een normaal certificaat niet kan dragen, zoals com.apple.token en beta-reports-active.";
 "sign_ent_app_required_unknown" = "De oorspronkelijke entitlements van de doel-app konden niet worden gelezen; de modus App gedeclareerd valt terug op de profielstandaard.";
 "sign_ent_custom_empty" = "In de aangepaste modus is geen entitlement geselecteerd; de ondertekende app krijgt een lege set entitlements.";
 "sign_ent_no_keychain" = "Dit profiel heeft geen keychain-access-groups, dus Keychain-isolatie heeft geen effect.";
-"sign_audit_title" = "Provisioning-audit";
-"sign_audit_targets" = "%d doelen";
-"sign_audit_gaps" = "%d gaten";
-"sign_audit_all_good" = "Alles gedekt";
-"sign_audit_unknown" = "Oorspronkelijke entitlements onbekend";
-"sign_audit_profile_not_covering" = "App ID van het profiel dekt dit doel niet";
-"sign_audit_no_gap" = "Geen gaten";
-"sign_audit_missing_count" = "%d ontbrekend";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "Er worden alleen machtigingen vermeld die door de oorspronkelijke app zijn gedeclareerd maar niet door het huidige profiel worden verleend; extra machtigingen uit het profiel worden niet vermeld.";
-"sign_audit_engine_note" = "Wanneer een overeenkomend profiel wordt geïmporteerd, wordt de extensie onafhankelijk ondertekend met dat profiel en die entitlements; doelen zonder overeenkomst gebruiken nog steeds het hoofdprofiel en kunnen mogelijk niet worden geïnstalleerd.";
-"sign_audit_warning" = "De provisioning-audit vond %d gaten; installatie of gedrag tijdens gebruik kan mislukken.";
 "sign_history_title" = "Ondertekeningsrecords";
 "sign_history_empty" = "Nog geen ondertekende apps";
-"sign_history_empty_hint" = "Ondertekende IPA’s worden hier automatisch opgeslagen na een geslaagde ondertekening.";
-"sign_history_open" = "Bibliotheek openen";
-"sign_history_view_all" = "Alles bekijken";
 "sign_history_records" = "%d items";
 "sign_history_size" = "%d totaal";
 "sign_history_file_missing" = "Bestand verwijderd";
 "sign_history_install_self" = "Dit pakket heeft dezelfde Bundle ID als deze app en kan hier niet worden geïnstalleerd. Deel het in plaats daarvan.";
 "sign_history_delete_failed" = "Kan het ondertekende pakket niet verwijderen.";
-"sign_history_select" = "Selecteren";
 "sign_history_delete_selected" = "%d geselecteerde verwijderen";
 "sign_history_delete_selected_message" = "De geselecteerde ondertekende pakketten en bewaarde oorspronkelijke IPA's worden verwijderd. Dit kan niet ongedaan worden gemaakt.";
 "sign_target_watch" = "Watch-app";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Watch-app verwijderen";
-"sign_remove_watch_hint" = "Verwijder de Watch-app vóór het ondertekenen. Een Watch-app heeft meestal een eigen profiel nodig en kan niet met het profiel van de hoofd-app worden ondertekend.";
-"sign_audit_team_mismatch" = "Team van profiel komt niet overeen";
-"sign_audit_profile_expired" = "Profiel verlopen";
 "sign_device_title" = "Apparaat-UDID";
 "sign_device_udid" = "Apparaat-UDID";
 "sign_device_udid_placeholder" = "Plak de UDID van je apparaat";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "UDID staat niet in de apparatenlijst van het profiel";
 "sign_device_count" = "%d apparaten";
 "sign_device_unknown" = "Voer de apparaat-UDID in om het apparaatlidmaatschap van het profiel te controleren.";
-"sign_audit_device_mismatch" = "UDID niet geregistreerd";
-"sign_audit_device_unknown" = "Apparaat-UDID niet ingesteld; apparaatlidmaatschap is niet gecontroleerd.";
 "sign_ent_remove_icloud" = "iCloud-entitlements verwijderen";
-"sign_ent_remove_icloud_hint" = "Verwijder iCloud-containers, -services en ubiquity-entitlements. Gebruik dit wanneer het profiel geen iCloud verleent en de app bij het starten crasht.";
 "sign_ent_keep_get_task_allow" = "get-task-allow behouden";
-"sign_ent_keep_get_task_allow_hint" = "Behoud get-task-allow wanneer het profiel dit verleent. Nodig voor debuggen, JIT en workflows voor gegevensback-up; distributieprofielen kunnen dit niet dragen.";
 "sign_ent_import" = "PLIST/JSON importeren";
 "sign_ent_export" = "Entitlements exporteren";
 "sign_ent_import_missing" = "%d geïmporteerde keys worden niet door dit profiel verleend en kunnen niet worden ondertekend.";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "Export mislukt";
 "sign_ent_export_empty" = "Geen entitlements geselecteerd om te exporteren.";
 "sign_use_target_profiles" = "Extensieprofielen automatisch koppelen";
-"sign_use_target_profiles_hint" = "Koppelt automatisch een profiel met passende Bundle ID aan elke extensie. Handmatige keuzes in ‘Certificaten en profielen van extensies’ blijven gelden als dit uitstaat. Momenteel gekoppeld: %d target(s).";
-"sign_audit_per_target" = "PER DOEL";
-"sign_audit_using_independent" = "Onafhankelijk profiel: %@";
-"sign_audit_using_main" = "Hoofdprofiel: %@";
 "sign_ent_increased_memory" = "Geheugenlimiet verhogen (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "Injecteer com.apple.developer.kernel.increased-memory-limit. Als het profiel dit niet verleent, kan iOS dit negeren of de installatie weigeren.";
 "sign_ent_increased_memory_unauthorized" = "Dit profiel verleent de entitlement increased-memory-limit niet; de geïnjecteerde waarde kan worden genegeerd.";
 "sign_history_refresh" = "Opnieuw ondertekenen met originele IPA";
 "sign_history_source_ready" = "Originele IPA bewaard";
 "sign_history_refresh_source_missing" = "De originele IPA is voor dit item niet bewaard, dus het kan niet automatisch opnieuw worden ondertekend. Importeer de IPA opnieuw.";
 "sign_history_refresh_identity_missing" = "Het certificaat of provisioneringsprofiel dat voor dit item is gebruikt, is niet meer beschikbaar.";
-"sign_install_phase_title" = "Installatie";
-"sign_install_step_prepare" = "Voorbereiden";
-"sign_install_step_connect" = "Verbinden";
-"sign_install_step_transfer" = "Overdracht";
-"sign_install_step_install" = "Installeren";
-"sign_install_step_deliver" = "Afgeleverd";
-"sign_install_msg_preparing" = "Het ondertekende pakket wordt voorbereid…";
-"sign_install_msg_connecting" = "De lokale installatieservice wordt gestart…";
-"sign_install_msg_transferring" = "IPA wordt naar iOS verzonden… %d%%";
-"sign_install_msg_awaiting" = "Wachten tot iOS installeert. Accepteer de systeemmelding als deze verschijnt.";
-"sign_install_msg_delivered" = "IPA afgeleverd bij iOS. Het systeem voltooit de installatie.";
-"sign_ipa_source_decrypted" = "Ontsleuteld %d";
-"sign_ipa_source_downloads" = "Gedownload %d";
 "sign_ipa_decrypted_empty" = "Geen ontsleutelde IPA";
 "sign_ipa_decrypted_hint" = "Ontsleutel eerst een app of ga naar Downloads / importeer uit Bestanden.";
 "sign_ipa_partial" = "GEDEELTELIJK";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "Verificatie mislukt";
 "sign_history_auth_failed_hint" = "Kan de verborgen kluis niet ontgrendelen.";
 "sign_history_hidden_auth_reason" = "Verborgen ondertekeningsitems ontgrendelen";
-"dl_transfer_left" = "Resterend %@";
 "sign_profile_fallback_warning" = "Het profiel autoriseert alleen App ID %@. Ondertekenen met de oorspronkelijke Bundle ID zorgt ervoor dat de application-identifier niet overeenkomt met de app, dus iOS weigert de installatie. Ondertekenen kan nog wel, maar het is aan te raden over te schakelen naar die App ID of een profiel met wildcard (*) te importeren.";
-"sign_use_profile_id" = "App ID van het profiel gebruiken: %@ (vervangt elke app met dezelfde ID op dit apparaat en verwijdert extensies zonder passend profiel)";
 "sign_team_mismatch_warning" = "Het certificaat en het profiel behoren tot verschillende teams. Ondertekening wordt geprobeerd, maar de installatie zal waarschijnlijk mislukken; kies een certificaat en profiel van hetzelfde team.";
 "sign_import_wrong_type" = "Kies een .ipa- of .zip-bestand.";
 "sign_target_control_center" = "Controlecentrum";
 "sign_remove_uncovered_extensions" = "Niet-gedekte extensies verwijderen";
-"sign_remove_uncovered_extensions_hint" = "Extensies zonder dekkend profiel worden verwijderd. Laat dit uit staan om ze te behouden; controleer de extensieprofielen als de installatie mislukt.";
 "sign_self_injection_warning" = "Je ondertekent deze ondertekeningstool zelf. De ingebouwde 内购破解.dylib wordt niet geïnjecteerd; injectie kan bestandskiezers en andere systeemintegraties breken.";
 
 "download_processing" = "Verwerken…";
 "tab_decrypt" = "Ontsleutelen";
 "decrypt_import" = "IPA importeren";
 "decrypt_import_hint" = "Kies een IPA-bestand. Het ontsleutelen start automatisch en je kunt het resultaat daarna delen.";
-"decrypt_import_failed" = "Importeren mislukt";
 "decrypt_empty" = "Nog geen IPA geïmporteerd";
 "decrypt_err_not_ipa" = "Geen geldig IPA-bestand (Payload/*.app/Info.plist ontbreekt)";
 "decrypt_state_ready" = "Gereed";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "Annuleren";
 "decrypt_action_retry" = "Opnieuw";
 "decrypt_action_share" = "Delen";
-"decrypt_busy" = "Een andere taak wordt al ontsleuteld, even geduld";
 "decrypt_state_importing" = "Importeren";
 "decrypt_importing" = "Importeren…";
 "decrypt_empty_hint" = "Kies een of meer IPAs — ze worden in de wachtrij gezet en automatisch ontsleuteld.";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "Zelfde versie al geïmporteerd, overgeslagen";
 "decrypt_import_result" = "Importresultaat";
 "sound_effects" = "Geluidseffecten";
-"cp_download_title" = "%@ downloaden";
-"cp_decrypt_title" = "%@ ontsleutelen";
-"cp_sign_title" = "%@ ondertekenen";
-"sign_import_wrong_cert" = "Kies een .p12-certificaatbestand";
-"sign_import_wrong_profile" = "Kies een .mobileprovision-profiel";
 "check_updates" = "Controleren op updates";
 "update_latest" = "Up-to-date";
-"update_failed" = "Controle mislukt, tik om opnieuw te proberen";
-
 "update_rate_limited" = "De toegang tot de GitHub API is beperkt (HTTP %d). Probeer het later opnieuw.";
 "update_title" = "Update beschikbaar";
 "update_current_version" = "Huidige versie %@";
 "update_changelog" = "Nieuw";
 "update_no_notes" = "Geen release-opmerkingen voor deze versie";
 "update_download" = "Update downloaden";
-"update_downloading" = "Downloaden %d%%";
 "update_cancel" = "Download annuleren";
 "update_share" = "Pakket delen";
 "update_view_github" = "Alle releases op GitHub bekijken";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "Deze pakketstructuur ondersteunt geen incrementele verpakking";
 "inc_err_pack_empty" = "Het pakket is leeg";
 "inc_err_pack_io" = "Het pakket kon niet worden geschreven";
-"dc_reason_eperm" = "Deze build heeft geen ontsleutelingsrechten: onderteken de app opnieuw met een ontwikkelaarscertificaat met dynamic-codesigning";
 "dc_reason_pages" = "De kernel weigerde elke pagina (mremap gaf 0 terug, maar alle pagina's faalden) — meestal hetzelfde probleem met ondertekeningsrechten";
 "dc_reason_unchanged" = "De inhoud is na het ontsleutelen niet gewijzigd: deze binary is mogelijk al ontsleuteld of beschadigd";
 "dc_reason_parse" = "De Mach-O-structuur kan niet worden gelezen — gepakte of niet-standaard binary";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "De naam mag niet leeg zijn";
 "dc_rename_exists" = "Er bestaat al een bestand met deze naam";
 "dc_go_decrypt" = "Naar ontsleutelingshulpmiddel";
-"dc_remind_install" = "Herinneren om te installeren";
-"dc_remind_set" = "Herinnering instellen";
-"dc_remind_permission" = "Meldingen zijn uitgeschakeld. Sta ze toe in Instellingen";
-"dc_remind_body" = "Tijd om %@ te installeren";
-"dc_remind_set_done" = "Herinnering voor installatie ingesteld";
 "sign_extension_ids" = "Bundle-ID's van extensies";
 "sign_extension_credentials" = "Certificaten en profielen van extensies";
 "sign_extension_credentials_hint" = "Kies een apart certificaat en profiel voor NE/WE en andere extensies. Een geconfigureerde extensie wordt met dat certificaat ondertekend en blijft buiten de hoofdondertekening.";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "Voor dit certificaat is geen wachtwoord opgeslagen.";
 "sign_extension_reset" = "Herstellen";
 "sign_extension_cert_mismatch" = "Dit profiel hoort niet bij het geselecteerde certificaat.";
-"sign_extension_follow_hint" = "Extensie-ID's volgen de hoofd-Bundle-ID. Extensies met een eigen App-ID of profiel configureer je bij Certificaten en profielen van extensies.";
-"sign_certificate_id" = "Certificaat-ID";
-"sign_certificate_id_hint" = "Voer de App-ID van het certificaat/profiel in of vul deze uit het geselecteerde profiel.";
 "sign_fill_from_profile" = "Invullen vanuit profiel";
 "sign_certificate_id_wildcard" = "Dit profiel is een wildcard. Voer handmatig een concrete App-ID in.";
-"testflight_title" = "TestFlight-downloads";
-"testflight_warning_title" = "Privé-TestFlight-protocol";
-"testflight_warning" = "Gebruikt het niet-openbare clientprotocol van TestFlight. Download alleen bèta's die je al mag testen. De IPA blijft FairPlay-versleuteld.";
-"testflight_session_title" = "TestFlight-sessie";
 "testflight_session_imported" = "Sessie geïmporteerd";
-"testflight_session_missing" = "Geen sessie geïmporteerd";
-"testflight_import" = "Sessie importeren";
-"testflight_clear" = "Wissen";
-"testflight_loading" = "Catalogus laden...";
-"testflight_catalog" = "Bèta-apps";
 "testflight_catalog_count" = "%d apps";
 "testflight_no_apps" = "Geen downloadbare apps in deze catalogus.";
-"testflight_manual" = "Handmatige Bundle-ID";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "Downloaden";
-"testflight_downloaded" = "Gedownload";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "Een sessie verkrijgen";
-"testflight_instructions" = "Meld je hieronder aan met je Apple ID, of importeer een sessie-JSON die op de Mac is gemaakt met apple-auth / IPA-Decrypt. Het wachtwoord wordt alleen voor deze aanmelding gebruikt en nooit opgeslagen.";
-"testflight_step_1" = "Meld je aan met je Apple ID en voltooi tweestapsverificatie.";
-"testflight_step_2" = "Als Apple de aanmelding weigert, importeer dan een op de Mac gemaakte tf-session.json als alternatief.";
-"testflight_step_3" = "Vernieuw de catalogus, kies een bèta-app en download.";
-"testflight_encrypted" = "De gedownloade IPA is FairPlay-versleuteld. Er is een bijpassende FairPlay-credential nodig om hem te ontsleutelen.";
 "testflight_error" = "TestFlight-fout";
 "testflight_login" = "Aanmelden";
 "testflight_email" = "Apple ID";
 "testflight_password" = "Wachtwoord";
-"testflight_login_hint" = "Het wachtwoord wordt alleen voor deze aanmelding gebruikt en nooit opgeslagen. Apple vraagt om 2FA.";
 "testflight_logging_in" = "Aanmelden...";
-"testflight_2fa_title" = "Tweestapsverificatie";
-"testflight_2fa_message" = "Voer de verificatiecode in die Apple heeft gestuurd.";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "Voer je Apple ID en wachtwoord in.";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID aangemeld";
-"testflight_testflight_pending" = "De Apple ID is aangemeld, maar de TestFlight-sessie is niet aangemaakt. Tik op opnieuw; als het mislukt, deel de diagnostiek.";
-"testflight_retry_session" = "TestFlight opnieuw proberen";
-"testflight_error_appleid" = "Apple ID-aanmelding mislukt: %@";
-"testflight_error_store" = "Store-sessie mislukt: %@";
 "testflight_error_session" = "TestFlight-sessie mislukt: %@";
-"testflight_store_missing" = "Store-sessie ontbreekt";
-"testflight_diagnostics_title" = "Diagnostiek";
-"testflight_diagnostics" = "Diagnostiek delen";
-"testflight_diagnostics_hint" = "Bevat aanvraag-URL's, HTTP-statuscodes en geredigeerde headers. Deel niet openbaar zonder te controleren.";
 "testflight_error_settings" = "De Apple ID-sessie uit Instellingen kon geen TestFlight-sessie aanmaken: %@";
-"testflight_use_settings" = "Apple ID uit Instellingen gebruiken";
 "testflight_local_catalog_loaded" = "%d TestFlight-apps geladen uit de lokale catalogus.";
 "testflight_download_unavailable" = "TestFlight-download is nog niet beschikbaar.";
 "testflight_no_build" = "%@ heeft momenteel geen downloadbare build. Mogelijk verlopen of niet beschikbaar voor deze Apple ID.";
 "testflight_login_required" = "Meld je eerst aan bij TestFlight.";
-"testflight_downloading" = "Downloaden";
 "testflight_history_builds" = "Eerdere builds";
 "testflight_history_loading" = "Builds laden…";
 "testflight_no_builds" = "Geen eerdere builds.";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "De ondertekening is voltooid, maar de installatie is niet afgerond. Controleer het certificaat en het provisioning-profiel en probeer opnieuw.";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "TestFlight-IPA's kunnen niet rechtstreeks via OTA worden geïnstalleerd. Deel en onderteken ze eerst, of installeer via TestFlight.";
 "testflight_login_failed" = "Aanmelden bij TestFlight mislukt. Probeer het opnieuw.";
-"testflight_sign_to_install" = "TestFlight-IPA's moeten vóór installatie worden ondertekend. Selecteer een certificaat en profiel.";
-"testflight_sign_required_title" = "Ondertekening vereist";
 "sign_now" = "Naar Ondertekenen";
 
 "tf_err_http_rejected" = "Sessie geweigerd (de signatuurheader of sessie-ID komt niet overeen met wat Apple verwacht)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "Actief op achtergrond";
 "island_app_tap_to_open" = "Tik op de Dynamic Island om terug te keren";
 
-"island_status_downloading" = "Downloaden";
-"island_status_paused" = "Gepauzeerd";
-"island_status_waiting" = "Wachten";
-
-"widget_quick_launch_name" = "Snelstart";
-"widget_quick_launch_desc" = "Ga meteen naar downloads, ondertekenen, ontsleutelen en zoeken";
-"widget_storage_desc" = "Vrije ruimte en gebruik op dit apparaat";
-"widget_storage_available" = "Beschikbaar";
-"widget_storage_used" = "Gebruikt %d%%";
 "widget_entries_unit" = "items";
 
 "source_browser" = "Broncode";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "GitHub API-limiet bereikt — probeer het later opnieuw";
 "source_browser_not_found" = "Pad niet gevonden (mogelijk verwijderd)";
 
-"zip_err_zip32_overflow" = "IPA overschrijdt de 4 GB ZIP32-limiet";
-
-"sign_pane_unsigned" = "Wachtend";
 "sign_pane_plugins" = "Plug-ins";
-"sign_pane_actions" = "Ondertekenen";
-"sign_pane_history" = "Geschiedenis";
-
 "sign_customize_section" = "App-aanpassing";
 "sign_customize_icon" = "Eigen pictogram";
-"sign_customize_icon_hint" = "Vervangt het beginschermpictogram. PNG/JPG, alle formaten worden automatisch gemaakt.";
 "sign_customize_icon_photos" = "Foto's";
 "sign_customize_icon_files" = "Bestanden";
 "sign_customize_icon_clear" = "Verwijderen";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "Ongeldig UDID-formaat. Gebruik 8 + 16 hexadecimale tekens, bijv. 00008110-001A2B3C4D5E6F70.";
 
-"sign_step_configure" = "Instellen";
-"sign_step_history" = "Geschiedenis";
-"sign_step_prepare" = "Voorbereiden";
 "sign_step_sign" = "Ondertekenen";
-
-"sign_preset_applied" = "Voorinstelling toegepast: %@";
-"sign_preset_button" = "Voorinstellingen";
-"sign_preset_current" = "Huidige configuratie";
-"sign_preset_empty" = "Nog geen voorinstellingen";
-"sign_preset_name" = "Naam van voorinstelling";
-"sign_preset_save" = "Bewaren als voorinstelling";
-"sign_preset_saved" = "Opgeslagen voorinstellingen";
-"sign_preset_saved_toast" = "Voorinstelling opgeslagen";
-"sign_preset_title" = "Ondertekeningsvoorinstellingen";
 
 "sign_cert_detail_cert_match" = "Certificaatmatch";
 "sign_cert_detail_country" = "Land of regio";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "Kan de download-URL niet ophalen. Controleer het netwerk of de VPN en probeer opnieuw.";
 
 "theme_glass_frosted" = "Matglas";
-"theme_glass_classic" = "Klassiek glas";
-"theme_glass_glossy" = "Glanzend glas";
-"theme_glass_water" = "Waterglas";
-"theme_glass_clear" = "Helder glas";
-"theme_glass_none" = "Zonder glas";
-"theme_glass_shiny" = "Sprankelend";
-
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "Kleurfusie";
 "theme_preset_forest_environment" = "Bosomgeving";
 "theme_preset_lavender_blossom" = "Lavendelbloesem";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "Glasafwerkingen";
-"theme_preset" = "Themavoorinstellingen";
-"theme_group_classic" = "Klassieke paletten";
-"theme_group_colorful" = "Kleurthema’s";
-"theme_expand_more" = "%d meer tonen";
-"theme_collapse_all" = "Minder tonen";
-"theme_preset_glass_frosted_sub" = "Geslepen mat · zacht";
-"theme_preset_glass_glossy_sub" = "Spiegelglans · lichte rand";
-"theme_preset_glass_water_sub" = "Helder waterglas · zachte rand";
-"theme_preset_glass_clear_sub" = "Helder transparant · zonder tint";
-"theme_preset_glass_none_sub" = "Effen oppervlakken · zonder glas";
-"theme_preset_glass_shiny_sub" = "Felste highlights · spiegelglans";
 "theme_preset_catppuccin_macchiato_sub" = "Zacht warm · laag contrast";
 "theme_preset_catppuccin_mocha_sub" = "Vol koffie · rustig";
 "theme_preset_nord_sub" = "Koel blauwgrijs · Noors";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "Zachte kleurovergang · rustig";
 "theme_preset_forest_environment_sub" = "Schemering in het bos · sereen";
 "theme_preset_lavender_blossom_sub" = "Lavendelveld · zacht";
-"theme_preset_onemonokai_80s_sub" = "Retro-donker · gericht";
-
-"sound_settings" = "Geluidsopties";
-
-"sound_tab_switch" = "Tabwisselgeluid";
-
 "font" = "Lettertype";
-"font_settings" = "Lettertypen";
-"font_global_title" = "Globaal lettertype";
-"font_sample_short" = "Aa Bb Cc 0123";
-"font_sample_long" = "Typografie, ritme en helderheid.";
-"font_sample_secondary" = "Pa’s wijze lynx bezag vroom het fikse aquaduct. 0123";
-"font_hint" = "Het globale lettertype geldt voor tekst in de hele app. Iconen en code blijven ongewijzigd. Sommige lettertypen zijn meegeleverd; ontbrekende systeemlettertypen vallen terug op een meegeleverd equivalent.";
 "font_system" = "Systeemstandaard";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "Vervanging";
-
-"settings_tagline" = "Personaliseer je app";
 "section_tabbar" = "Tabbalk";
 "section_sound" = "Geluid";
 "about" = "Over";
-"sound_preview" = "Voorvertoning";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "Palet";
-
 "sound_mode" = "Geluidsmodus";
 
 "sound_mode_crisp" = "Helder";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "Helderere, scherpere feedback";
 "sound_mode_soft_sub" = "Zachtere aanslag, langere nagalm";
 "sound_mode_mechanical_sub" = "Harde, mechanische klikken";
-"sound_preview_title" = "Geluidsvoorbeeld";
-"sound_preview_hint" = "Tik om elk geluid te horen met de huidige modus en het huidige volume";
 "sound_sample_tap" = "Tik";
 "sound_sample_tick" = "Tik";
 "sound_sample_pop" = "Pop";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "HDR-kleur";
 "glass_mode" = "Glaseffect";
-"glass_mode_off" = "Zonder glas 120Hz";
-"glass_mode_full" = "Sterk glas";
 "glass_appearance_glossy" = "Glanzend";
 "glass_appearance_shiny" = "Sprankelend";
 "glass_appearance_clear" = "Helder glas";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "Systeemlettertypen";
 
-"perf_diagnostics_title" = "Prestatiediagnose";
-"perf_diagnostics_hint" = "Haperingen, CPU-uitzonderingen en uitzonderingen bij schrijven naar schijf die MetricKit op dit apparaat heeft gerapporteerd, met de toen vastgelegde aanroepstacks";
-"perf_diagnostics_empty" = "Nog geen diagnoseregels";
-"perf_diagnostics_export" = "Exporteren";
-"perf_diagnostics_clear" = "Wissen";
-"perf_diagnostics_duration" = "Duur";
-"perf_diagnostics_cpu" = "CPU-tijd";
-"perf_diagnostics_sampled" = "Bemonsterde tijd";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "%lld dagen over";
 "tf_expires_today" = "Verloopt vandaag";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "Gedownload";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "Netwerkfout: de server retourneerde HTTP %ld. Als dit aanhoudt, log dan uit en log opnieuw in met je Apple ID.";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "Wachten op update";
 "widget_open" = "Openen";
 "widget_cancel" = "Annuleren";
 
-"widget_pause" = "Pauzeren";
-"widget_resume" = "Hervatten";
-"widget_retry" = "Opnieuw proberen";
-"sign_wizard_certificate" = "Certificaat wijzigen";
 "sign_cert_in_advanced" = "Kies het certificaat in Geavanceerde instellingen";
-"color_preset" = "Kleurvoorkeuren";
-"theme_preset_browse" = "Alles bekijken";
-"theme_preset_hint" = "Achtergrond · kaarten · randen · transparantie";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

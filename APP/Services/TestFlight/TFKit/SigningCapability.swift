@@ -30,7 +30,6 @@ public enum SigningCapability {
             values.append(configured)
         }
         values.append(contentsOf: profileGroups)
-        values.append(contentsOf: researchGroups)
         var seen = Set<String>()
         return values.filter { seen.insert($0).inserted }
     }()
@@ -49,14 +48,6 @@ public enum SigningCapability {
         else { return [] }
         return groups
     }()
-
-    static let researchGroups = [
-        "group.b049540b2af108ef.1",
-        "group.b049540b2af108ef.2",
-        "group.b049540b2af108ef.3",
-        "group.b049540b2af108ef.4",
-        "group.b049540b2af108ef.5",
-    ]
 
     public static let state: State = {
         #if canImport(Darwin)

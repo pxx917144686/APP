@@ -2,7 +2,9 @@ import Foundation
 
 public enum TFCookieJar {
     public static let storage: HTTPCookieStorage = {
-        HTTPCookieStorage.sharedCookieStorage(forGroupContainerIdentifier: "group.b26d9af3ffccda33.1")
+        let group = AppGroupResolver.identifier
+        if group.isEmpty { return HTTPCookieStorage.shared }
+        return HTTPCookieStorage.sharedCookieStorage(forGroupContainerIdentifier: group)
     }()
 }
 

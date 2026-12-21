@@ -3,43 +3,32 @@
 "tab_search" = "खोजें";
 
 "cancel" = "रद्द करें";
-"confirm" = "पुष्टि करें";
 "ok" = "ठीक है";
 "done" = "हो गया";
 "back" = "वापस";
 "save" = "सहेजें";
 "delete" = "हटाएं";
-"edit" = "संपादित करें";
 "add" = "जोड़ें";
 "close" = "बंद करें";
-"refresh" = "रिफ्रेश करें";
 "retry" = "पुनः प्रयास करें";
 "loading" = "लोड हो रहा है...";
-"success" = "सफल";
 "failed" = "असफल";
 "error" = "त्रुटि";
-"warning" = "चेतावनी";
 "info" = "जानकारी";
 "search" = "खोजें";
 "download" = "डाउनलोड करें";
 "install" = "इंस्टॉल करें";
-"update" = "अपडेट करें";
-"all" = "सभी";
 "none" = "कोई नहीं";
 "default" = "डिफ़ॉल्ट";
-"copy" = "कॉपी करें";
 "share" = "साझा करें";
-"export" = "निर्यात करें";
 "import" = "आयात करें";
 "clear" = "साफ़ करें";
 "reset" = "रीसेट करें";
 "continue" = "जारी रखें";
 "confirm_delete" = "हटाने की पुष्टि करें";
-"copied" = "कॉपी हो गया";
 "no_result" = "कोई परिणाम नहीं मिला";
 "got_it" = "समझ गया";
 
-"settings" = "सेटिंग्स";
 "appearance" = "दिखावट";
 "theme" = "थीम";
 "color" = "रंग";
@@ -50,16 +39,11 @@
 "color_text" = "टेक्स्ट रंग";
 "color_fill" = "भरण रंग";
 "color_customize_hint" = "सिस्टम रंग चयनकर्ता खोलने के लिए स्वैच पर टैप करें। स्क्रीन पर किसी भी रंग को लेने के लिए आईड्रॉपर का उपयोग करें।";
-"graphics" = "ग्राफ़िक्स";
 "corner_style" = "कोना त्रिज्या";
-"shape" = "आकार";
-"apple_color_picker" = "Apple रंग चयनकर्ता";
-"settings_color_picker_hint" = "%@ खोलने के लिए टैप करें";
 "icon" = "आइकन";
 "language" = "भाषा";
 "general" = "सामान्य";
 "version" = "संस्करण";
-"follow_system" = "सिस्टम डिफ़ॉल्ट";
 "light_mode" = "लाइट";
 "dark_mode" = "डार्क";
 "app_icon" = "ऐप आइकन";
@@ -106,7 +90,6 @@
 "lang_croatian" = "क्रोएशियाई";
 "lang_catalan" = "कातालान";
 
-"download_title" = "डाउनलोड";
 "downloading" = "डाउनलोड हो रहा है";
 "download_paused" = "रुका हुआ";
 "download_pause" = "रोकें";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "स्पीड सैंपल एकत्र किए जा रहे हैं";
 "chart_hud_detail" = "शेष %@ · बीता समय %@";
 "quote_avg_tag" = "औसत %@";
-"quote_eta" = "शेष %@";
-
 "kline_hud_title" = "औसत %1$@  चरम %2$@";
 "download_connections" = "प्रति टास्क अधिकतम कनेक्शन";
 "download_connections_hint" = "8–32 में समायोज्य (डिफ़ॉल्ट 16)। मल्टी-कनेक्शन सेगमेंटेड डाउनलोड, गति स्वतः संतुलित; प्रति सेगमेंट न्यूनतम 2 MB।";
 "download_connections_effective" = "%@ · लगभग %d कनेक्शन उपयोग में (प्रति सेगमेंट न्यूनतम 2 MB)";
-"all_start" = "सभी शुरू करें";
 "no_downloads" = "कोई डाउनलोड नहीं";
 
 "account" = "खाता";
@@ -137,10 +117,8 @@
 "region" = "क्षेत्र";
 "delete_account" = "खाता हटाएं";
 "logout" = "साइन आउट";
-"delete_account_confirm" = "खाता हटाने की पुष्टि करें";
 "delete_account_message" = "क्या आप वाकई %@ खाता हटाना चाहते हैं? यह पूर्ववत नहीं किया जा सकता और आपको इसे फिर से जोड़ना होगा।";
 "account_detail" = "खाता विवरण";
-"no_account" = "साइन इन नहीं है";
 "name" = "नाम";
 "email" = "ईमेल";
 "country" = "देश/क्षेत्र";
@@ -155,12 +133,8 @@
 "size" = "आकार";
 
 "get" = "प्राप्त करें";
-"screenshots" = "स्क्रीनशॉट";
 "description" = "विवरण";
 "developer" = "डेवलपर";
-"category" = "श्रेणी";
-"compatibility" = "संगतता";
-"privacy" = "गोपनीयता";
 "rating" = "रेटिंग";
 
 "expired" = "समाप्त";
@@ -168,10 +142,6 @@
 
 "filter" = "फ़िल्टर";
 "sort" = "क्रमबद्ध करें";
-
-"notifications" = "सूचनाएं";
-
-"storage" = "स्टोरेज";
 
 "select_all" = "सभी चुनें";
 "selected_count" = "%@ चुने गए";
@@ -181,31 +151,21 @@
 "cellular" = "सेलुलर";
 "network_error" = "नेटवर्क त्रुटि";
 
-"installation" = "इंस्टॉलेशन";
 "installing" = "इंस्टॉल हो रहा है...";
-"install_success" = "इंस्टॉलेशन सफल";
-"install_failed" = "इंस्टॉलेशन असफल";
-"ipa_file" = "IPA फ़ाइल";
 "signed" = "हस्ताक्षरित";
 
 "status" = "स्थिति";
-"status_completed" = "पूर्ण";
-"status_failed" = "असफल";
 "status_cancelled" = "रद्द";
 
 "tips" = "युक्तियाँ";
 
 "free" = "प्राप्त करें";
-"view" = "देखें";
-
-"login" = "साइन इन करें";
 "clear_all" = "सभी साफ़ करें";
 "x_results_found" = "%@ परिणाम मिले";
 "finding_best_results" = "आपके लिए सर्वोत्तम परिणाम ढूंढ रहे हैं";
 "app_downgrade" = "ऐप डाउनग्रेड";
 "search_error" = "खोज त्रुटि";
 "purchasing" = "खरीद रहे हैं";
-"purchase" = "खरीदें";
 "please_login_first" = "ऐप डाउनलोड करने के लिए कृपया पहले साइन इन करें";
 "loading_versions" = "संस्करण इतिहास लोड हो रहा है...";
 "load_failed" = "लोड असफल";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "सर्वर से कनेक्ट नहीं हो सका: %@";
 "x_versions" = "%@ संस्करण";
 
-"current" = "वर्तमान";
 "switch" = "बदलें";
 "use_account" = "खाता उपयोग करें";
-"reconnecting" = "पुनः कनेक्ट हो रहे हैं";
-"connected" = "कनेक्टेड";
 "login_apple_id" = "Apple ID के साथ साइन इन करें";
 "login_apple_id_desc" = "अपने Apple ID के साथ ऐप्स डाउनलोड और प्रबंधित करें";
 "login_apple_id_btn" = "Apple ID के साथ साइन इन करें";
 "sign_in_apple_id" = "अपने iPhone पर साइन इन करें";
 "sign_in_apple_id_desc" = "इस iPhone पर अपना Apple ID उपयोग करें";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "नाम, ईमेल";
-"account_identifier_header" = "खाता पहचानकर्ता";
 "country_region" = "देश/क्षेत्र";
-"region_header" = "क्षेत्र";
 "sign_out" = "साइन आउट";
 "login_your_account" = "अपने खाते में साइन इन करें";
 "enter_apple_id" = "अपना Apple ID दर्ज करें";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "अमान्य IPA फ़ाइल";
 "install_failed_with_reason" = "इंस्टॉलेशन असफल: %@";
 "install_timeout" = "इंस्टॉलेशन टाइमआउट";
-"installing_app" = "%@ इंस्टॉल हो रहा है";
 "version_x" = "संस्करण %@";
-"install_starting" = "इंस्टॉलेशन शुरू हो रहा है...";
-"install_manual_hint" = "यदि स्वचालित इंस्टॉलेशन विफल हो जाता है, तो मैन्युअल रूप से इंस्टॉल करने के लिए नीचे दिए गए बटन पर टैप करें:";
-"manual_install" = "मैन्युअल रूप से इंस्टॉल करें";
-"install_success_desc" = "अपने होम स्क्रीन की जाँच करें, ऐप इंस्टॉल हो रहा है...";
-"install_contact_author" = "यदि आप समस्याओं का सामना करते हैं तो डेवलपर pxx917144686 से संपर्क करें";
 "install_start_failed" = "इंस्टॉलेशन शुरू करने में असफल";
-"install_auto_started" = "✅ इंस्टॉलर लॉन्च हो गया...";
-"install_manual_triggering" = "मैन्युअल इंस्टॉलेशन ट्रिगर किया जा रहा है...";
-"install_manual_started" = "✅ मैन्युअल इंस्टॉलेशन शुरू हो गया";
-"install_manual_failed" = "❌ मैन्युअल इंस्टॉलेशन असफल: ";
-"retry_install" = "इंस्टॉलेशन पुनः प्रयास करें";
 "view_source_code" = "👉 स्रोत कोड देखें";
 "file_size_x" = "फ़ाइल आकार: %@";
-"file_saved_to" = "फ़ाइल यहाँ सहेजी गई:";
 "preparing" = "तैयारी हो रही है...";
-"waiting" = "प्रतीक्षा में...";
-"unknown_path" = "अज्ञात पथ";
 "share_ipa" = "IPA साझा करें";
 "ipa_not_found" = "IPA फ़ाइल नहीं मिली, कृपया फिर से डाउनलोड करें";
 "preparing_install" = "इंस्टॉलेशन की तैयारी हो रही है...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "निचला ऑफ़सेट";
 "floating_tabbar_height" = "ऊंचाई";
 "floating_tabbar_corner_radius" = "कोने की त्रिज्या";
-"expand" = "विस्तारित करें";
-"collapse" = "संकुचित करें";
-
 "hide_password" = "पासवर्ड छिपाएं";
 "show_password" = "पासवर्ड दिखाएं";
 "two_factor_code_intro" = "अपना भरोसेमंद Apple डिवाइस या SMS देखें और नीचे 6 अंकों का सत्यापन कोड दर्ज करें।";
 "tab_purchased" = "खरीदारी का इतिहास";
+"purchased_title" = "खरीदे गए";
 "purchased_search_placeholder" = "खरीदे गए ऐप्स खोजें";
 "purchased_syncing" = "खरीदारी सिंक हो रही है…";
 "purchased_empty" = "अभी कोई खरीदारी नहीं";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "ऐप आइकन बदला नहीं जा सका। कृपया बाद में पुनः प्रयास करें।";
 "status_owned" = "प्राप्त";
 "status_not_owned" = "प्राप्त नहीं";
-"rating_count_format" = "%@ रेटिंग";
 "versions_unavailable" = "वर्ज़न लोड नहीं हो सके। नेटवर्क जाँचें।";
 "versions_unavailable_retry" = "वर्ज़न इतिहास लोड नहीं हो सका। पुनः प्रयास करें।";
 "preparing_install_link" = "इंस्टॉल लिंक तैयार हो रहा है…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "अज्ञात त्रुटि";
 "dl_err_offline" = "डिवाइस ऑफ़लाइन है। अपना कनेक्शन जाँचें और पुनः प्रयास करें।";
 "dl_err_timeout" = "डाउनलोड का समय समाप्त हो गया। अपना कनेक्शन जाँचें और पुनः प्रयास करें।";
-"dl_err_failed_retry" = "डाउनलोड विफल हुआ। कृपया बाद में पुनः प्रयास करें।";
 "dl_err_failed_detail" = "डाउनलोड विफल: %@";
 "dl_err_app_not_found" = "ऐप नहीं मिला: %@";
 "dl_err_license_check" = "लाइसेंस जाँच विफल: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "फ़ाइल सिस्टम त्रुटि: %@";
 "dl_err_integrity_check" = "अखंडता जाँच विफल: %@";
 "dl_err_metadata_plist" = "FastZipArchive iTunesMetadata.plist जोड़ने में विफल रहा।";
-"zip_err_local_header_oob" = "स्थानीय फ़ाइल हेडर सीमा से बाहर";
-"zip_err_data_oob" = "संपीड़ित डेटा सीमा से बाहर";
-"zip_err_inflate_failed" = "डिकंप्रेशन विफल";
-"zip_err_unsupported_method" = "असमर्थित कंप्रेशन विधि";
-"zip_err_path_traversal" = "पाथ ट्रैवर्सल अस्वीकृत: %@";
-"zip_err_inflate_failed_detail" = "डिकंप्रेशन विफल: %@";
-"zip_err_unsupported_method_detail" = "असमर्थित कंप्रेशन विधि: %@";
-"zip_err_filename_encoding" = "फ़ाइल नाम एन्कोड करने में विफल";
 "session_err_expired" = "आपका Apple ID सत्र समाप्त हो गया है। कृपया दोबारा साइन इन करें।";
 "dl_err_local_file_missing" = "स्थानीय फ़ाइल गायब है। कृपया दोबारा डाउनलोड करें।";
 "session_err_no_account" = "कृपया पहले एक Apple ID जोड़ें।";
@@ -546,17 +474,6 @@
 "detail_scanning" = "बाइनरी का विश्लेषण हो रहा है %d/%d";
 "dc_err_cancelled" = "डिक्रिप्शन रद्द हुआ";
 "dc_err_crash_guard" = "कार्रवाई निरस्त: सुरक्षित नेटिव कॉल में घातक सिग्नल %@ पकड़ा गया";
-"section_diagnostics" = "निदान";
-"diagnostics_crash_log" = "क्रैश लॉग";
-"diagnostics_no_crash" = "कोई क्रैश रिकॉर्ड नहीं";
-"diagnostics_clear" = "साफ़ करें";
-"diagnostics_clear_confirm" = "क्रैश लॉग साफ़ करें?";
-"diagnostics_cleared" = "क्रैश लॉग साफ़ किया गया";
-"diagnostics_selftest" = "क्रैश सुरक्षा सेल्फ-टेस्ट";
-"diagnostics_test_guarded_segv" = "सुरक्षित नल पॉइंटर एक्सेस (ऐप चालू रहता है)";
-"diagnostics_test_guarded_abort" = "सुरक्षित abort() (ऐप चालू रहता है)";
-"diagnostics_test_unguarded" = "असुरक्षित नल पॉइंटर एक्सेस (ऐप बंद हो जाता है)";
-"diagnostics_test_unguarded_confirm" = "घातक सिग्नल रिकॉर्ड को सत्यापित करने के लिए ऐप तुरंत बंद हो जाएगा। ऐप फिर से खोलें और यहां वापस आएं।";
 "dc_cancel" = "रद्द करें";
 "dc_share_decrypted" = "डिक्रिप्टेड पैकेज साझा करें";
 "purchased" = "खरीदा गया";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "मूल IPA और डिक्रिप्टेड फ़ाइल दोनों को एक साथ हटाता है।";
 "decrypted_files_title" = "डिक्रिप्टेड";
 "decrypted_files_empty" = "अभी कुछ भी डिक्रिप्ट नहीं हुआ";
-"decrypted_files_total" = "%d फ़ाइलें · %@";
 "decrypted_files_partial" = "आंशिक";
 "tab_order_title" = "टैब बार क्रम";
-"tab_order_hint" = "क्रम बदलने के लिए हैंडल खींचें।";
 "tab_order_hint_buttons" = "क्रम बदलने के लिए तीरों का उपयोग करें।";
 "tab_order_reset" = "डिफ़ॉल्ट पर रीसेट करें";
 "tab_order_search_hint" = "फ़्लोटिंग स्टाइल में दाईं ओर स्थिर";
 "delisted_apps_short" = "हटाए गए";
 "legacy_apps_delisted" = "हटाए गए ऐप्स";
 "install_failed_title" = "इंस्टॉलेशन असफल";
-"install_dns_failed_title" = "DNS इंटरसेप्शन का पता चला है";
-"install_dns_failed" = "localhost.flarestore.vip 127.0.0.1 पर रिज़ॉल्व नहीं हो रहा (वर्तमान में %@)। VPN, प्रॉक्सी या DNS फ़िल्टरिंग बंद करें और पुनः प्रयास करें।";
 "install_bg_expired" = "ऐप बहुत देर तक बैकग्राउंड में रहने के कारण इंस्टॉलेशन बाधित हो गया।";
-"install_tls_failed_title" = "इंस्टॉलेशन सेवा उपलब्ध नहीं";
-"install_tls_failed" = "स्थानीय HTTPS सेवा से कनेक्ट नहीं हो सका: %@। सिस्टम समय और नेटवर्क प्रॉक्सी जाँचें, फिर पुनः प्रयास करें।";
-"install_manifest_failed" = "इंस्टॉलेशन सेवा उपलब्ध नहीं";
-"install_manifest_failed_detail" = "इंस्टॉल मैनिफेस्ट लोड नहीं हो सका: %@";
 "install_handed_off" = "iOS को सौंप दिया गया। होम स्क्रीन जाँचें।";
 "install_open_rejected" = "iOS ने इंस्टॉल लिंक खोलने से मना कर दिया।";
 "install_open_failed" = "iOS इंस्टॉल लिंक नहीं खोल सका।";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "डिक्रिप्ट हुआ";
 "dc_stat_plain" = "बिना एन्क्रिप्शन";
 "dc_stat_total" = "कुल";
-"dc_stat_elapsed" = "बीता समय";
 "dc_console_log" = "लाइव लॉग";
 "dc_console_waiting" = "इंजन आउटपुट की प्रतीक्षा में…";
 "dc_expand_log" = "लॉग विस्तृत करें";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "पूर्ण";
 "dc_scanning" = "स्कैन हो रहा है";
 "tab_sign" = "साइन";
-"sign_title" = "साइनिंग स्टूडियो";
-"sign_subtitle" = "प्रमाणपत्र और प्रोफ़ाइल इंपोर्ट करें, IPA चुनें, साइन करें और इंस्टॉल करें।";
 "sign_cert_section" = "प्रमाणपत्र";
 "sign_profile_section" = "प्रोफ़ाइल";
 "sign_ipa_section" = "साइन करने के लिए IPA";
-"sign_options_section" = "साइनिंग विकल्प";
-
 "sign_config_section" = "साइनिंग कॉन्फ़िगरेशन";
 "sign_config_group_signing" = "साइनिंग";
 "sign_config_group_entitlements" = "एंटाइटलमेंट";
 "sign_config_group_advanced" = "उन्नत विकल्प";
-"sign_ent_tuning" = "एंटाइटलमेंट ट्यूनिंग";
-"sign_config_advanced_hint" = "ये क्रियाएँ पैकेज से फ़ाइलें हटा देती हैं। ज़रूरत न हो तो बंद रखें।";
 "sign_select" = "चुनें";
 "sign_import_cert" = ".p12 इंपोर्ट करें";
 "sign_import_profile" = "प्रोफ़ाइल इंपोर्ट करें";
 "sign_no_ipa" = "कोई IPA चयनित नहीं";
-"sign_no_ipa_hint" = "पूर्ण डाउनलोड चुनें या फ़ाइलों से IPA इंपोर्ट करें।";
 "sign_choose_ipa" = "IPA चुनें";
 "sign_from_downloads" = "डाउनलोड से";
 "sign_from_files" = "फ़ाइलों से";
@@ -637,7 +538,6 @@
 "sign_version" = "संस्करण";
 "sign_ipa_size" = "आकार";
 "sign_remove_provision" = "एम्बेडेड प्रोफ़ाइल हटाएँ";
-"sign_remove_provision_hint" = "तब तक बंद रखें जब तक ऐप को Provisioning Profile की आवश्यकता न हो।";
 "sign_remove_provision_warning" = "एम्बेडेड प्रोफ़ाइल हट जाएगी; इंस्टॉल विफल हो सकता है।";
 "sign_start" = "साइनिंग शुरू करें";
 "sign_running" = "साइन हो रहा है...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "प्रमाणपत्र की अवधि समाप्त हो गई है।";
 "sign_cert_password_missing" = "प्रमाणपत्र पासवर्ड उपलब्ध नहीं; .p12 फिर से इंपोर्ट करें।";
 "sign_profile_expired" = "Provisioning Profile की अवधि समाप्त हो गई है।";
-"sign_team_mismatch" = "प्रमाणपत्र और प्रोफ़ाइल अलग-अलग टीमों के हैं।";
 "sign_profile_devices" = "डिवाइस";
 "sign_profile_enterprise" = "एंटरप्राइज़";
 "sign_delete" = "हटाएँ";
-"sign_elapsed" = "बीता समय";
 "sign_cancel" = "साइनिंग रद्द करें";
 "sign_share" = "साझा करें";
 "sign_install" = "इंस्टॉल करें";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "प्रमाणपत्र पासवर्ड";
 "sign_p12_display_name" = "डिस्प्ले नाम (वैकल्पिक)";
 "sign_p12_display_name_placeholder" = "जैसे डेवलपमेंट";
-"sign_ipa_empty" = "कोई डाउनलोड किया गया IPA नहीं मिला।";
 "sign_err_bad_password" = ".p12 पासवर्ड गलत है।";
 "sign_err_invalid_cert" = "प्रमाणपत्र अवैध या पढ़ने योग्य नहीं है।";
 "sign_err_invalid_profile" = "Provisioning Profile अवैध या पढ़ने योग्य नहीं है।";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "IPA पैक नहीं किया जा सका: %@";
 "sign_err_output" = "साइन किया गया IPA नहीं बनाया गया।";
 "sign_err_unknown" = "अज्ञात साइनिंग त्रुटि।";
-"sign_install_self_warning" = "साइन किए गए पैकेज का Bundle ID इस ऐप जैसा ही है। इसे इंस्टॉल करने से साइनिंग टूल ओवरराइट हो जाएगा। IPA साझा करें और मैचिंग Bundle ID/प्रोफ़ाइल से इंस्टॉल करें, या इसे किसी अन्य डिवाइस पर इंस्टॉल करें।";
 "sign_install_self_confirm" = "इस पैकेज का Bundle ID मौजूदा ऐप जैसा ही है। इंस्टॉल करने पर ऐप ओवरराइट होकर बंद हो जाएगा; पूरा होने पर होम स्क्रीन से उसे दोबारा खोलें। इंस्टॉलेशन के दौरान स्क्रीन अनलॉक रखें।";
 "sign_install_continue" = "फिर भी इंस्टॉल करें";
 "sign_install_self_trollstore" = "ओवरराइट इंस्टॉल के लिए TrollStore को सौंपा गया";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "SHA-256 फ़िंगरप्रिंट";
 "sign_cert_detail_entitlements" = "प्रोविज़निंग प्रोफ़ाइल एंटाइटलमेंट";
 "sign_cert_detail_no_profile" = "Entitlements देखने या चुनने के लिए Provisioning Profile चुनें।";
-"sign_cert_detail_entitlements_hint" = "रखने के लिए Entitlements चुनें। केवल प्रोफ़ाइल में मौजूद Entitlements ही चुने जा सकते हैं।";
 "sign_entitlements_title" = "प्रोविज़निंग प्रोफ़ाइल एंटाइटलमेंट";
 "sign_entitlements_count" = "%d में से %d चयनित";
 "sign_entitlements_select_all" = "सब चुनें";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "Dylib फ़ाइल";
 "sign_injection_framework" = "Framework फ़ोल्डर";
 "sign_injection_empty" = "कोई dylib या framework इंजेक्ट नहीं हुआ";
-"sign_injection_empty_hint" = "इंजेक्ट किए गए आइटम Frameworks में कॉपी होते हैं और साइनिंग से पहले Load Command के रूप में जोड़े जाते हैं।";
 "sign_injection_weak" = "कमज़ोर";
-"sign_injection_weak_hint" = "कमज़ोर इंजेक्शन में dylib गुम होने पर भी ऐप चल सकता है; मज़बूत इंजेक्शन में लॉन्च विफल होता है।";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "कृपया .framework फ़ोल्डर चुनें।";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "%d एक्सटेंशन";
 "sign_target_none" = "कोई टारगेट नहीं";
 "sign_identity_empty" = "कोई साइनिंग पहचान नहीं";
-"sign_identity_empty_hint" = ".p12 प्रमाणपत्र और .mobileprovision प्रोफ़ाइल इंपोर्ट करें; ये स्वतः जोड़े बनाते हैं।";
 "sign_select_certificate" = "प्रमाणपत्र बदलें";
 "sign_select_profile" = "प्रोफ़ाइल बदलें";
 "sign_delete_cert" = "प्रमाणपत्र हटाएँ";
 "sign_delete_profile" = "प्रोफ़ाइल हटाएँ";
 "sign_delete_failed" = "हटाना विफल";
-"sign_preflight_title" = "अभी साइन नहीं हो सकता";
-"sign_preflight_cert" = "प्रमाणपत्र";
-"sign_preflight_password" = "प्रमाणपत्र पासवर्ड";
-"sign_preflight_profile" = "Provisioning Profile";
-"sign_preflight_ipa" = "IPA चयनित";
-"sign_preflight_bundle" = "Bundle ID और Team मेल खाते हैं";
-"sign_preflight_import_cert" = "प्रमाणपत्र इंपोर्ट करें";
-"sign_preflight_reimport_cert" = "प्रमाणपत्र फिर इंपोर्ट करें";
-"sign_preflight_import_profile" = "प्रोफ़ाइल इंपोर्ट करें";
-"sign_preflight_select_ipa" = "IPA चुनें";
 "sign_ocsp_check" = "रद्दीकरण जाँचें";
 "sign_ocsp_missing" = "जानकारी अधूरी";
 "sign_ocsp_missing_message" = "OCSP स्थिति जाँचने के लिए प्रमाणपत्र, प्रोफ़ाइल और पासवर्ड आवश्यक हैं।";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "एंटरप्राइज़ / In-House";
 "sign_cert_detail_profile_type_wildcard" = "वाइल्डकार्ड App ID";
-"sign_cert_detail_profile_type_exact" = "सटीक App ID";
 "sign_cert_detail_profile_devices_enterprise" = "कोई डिवाइस सीमा नहीं (एंटरप्राइज़)";
 "sign_cert_detail_profile_devices_value" = "%d डिवाइस";
 "sign_cert_detail_caption_appid" = "वह Bundle ID जिसे यह प्रोफ़ाइल साइन कर सकती है। सटीक App ID केवल वही बंडल साइन करता है; एक्सटेंशन को अपनी मैचिंग प्रोफ़ाइल चाहिए।";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "हर एक्सटेंशन अपनी मैचिंग Bundle ID प्रोफ़ाइल से साइन हो सकता है। बिना मैच वाले टारगेट मुख्य प्रोफ़ाइल पर लौटते हैं।";
 "sign_target_appgroup_note" = "App Groups प्रोविज़निंग प्रोफ़ाइल द्वारा अधिकृत होते हैं। मुख्य ऐप और हर एक्सटेंशन की प्रोफ़ाइल में वही ग्रुप होना चाहिए। dylib या framework इंजेक्शन App Group एक्सेस नहीं जोड़ता।";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "प्रोफ़ाइल मेल खाई";
 "sign_target_coverage_wildcard" = "Wildcard प्रोफ़ाइल";
 "sign_target_coverage_missing" = "कोई मैचिंग प्रोफ़ाइल नहीं";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "इस IPA का मुख्य एक्ज़ीक्यूटेबल अभी भी एन्क्रिप्टेड है (FairPlay)। इसे फिर साइन करने से लॉन्च नहीं होगा। डिक्रिप्टेड IPA का उपयोग करें।";
 "sign_ipa_encrypted_tag" = "एन्क्रिप्टेड";
 "sign_auto_install" = "साइनिंग के बाद ऑटो इंस्टॉल";
-"sign_auto_install_hint" = "डिफ़ॉल्ट रूप से बंद। चालू होने पर, अलग Bundle ID वाला साइन किया गया पैकेज इंस्टॉल फ़्लो अपने आप खोलता है; समान ID वाले पैकेज कभी ऑटो-इंस्टॉल नहीं होते।";
 "sig_ent_cat_core" = "मूल साइनिंग";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "हर आइटम मित्रवत नाम, कच्ची key, विवरण और वर्तमान मान दिखाता है। केवल इस प्रोफ़ाइल में मौजूद Entitlements चुने जा सकते हैं।";
 "sign_entitlements_app_group_hint" = "App Groups और Keychain ग्रुप साझा अनुमतियाँ हैं। मुख्य ऐप और हर एक्सटेंशन को अपनी Provisioning Profile में वही ग्रुप रखना होगा; dylib इंजेक्शन ये अनुमतियाँ नहीं जोड़ता।";
 "sign_entitlements_search" = "Entitlements खोजें";
-"sign_preflight_card_title" = "IPA प्रीफ़्लाइट";
 "sign_preflight_extensions" = "एक्सटेंशन";
-"sign_preflight_encrypted" = "एन्क्रिप्शन";
-"sign_preflight_yes" = "एन्क्रिप्टेड";
-"sign_preflight_no" = "डिक्रिप्टेड";
-"sign_preflight_profile_coverage" = "प्रोफ़ाइल";
-"sign_preflight_missing" = "गुम";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "मेल खाया";
-"sign_preflight_partial" = "आंशिक";
-"sign_preflight_extensions_missing" = "%d एक्सटेंशन वर्तमान प्रोफ़ाइल द्वारा कवर नहीं हैं। Wildcard प्रोफ़ाइल का उपयोग करें या सभी एक्सटेंशन हटाएँ।";
 "sign_install_self_title" = "इस ऐप को ओवरराइट करें";
 "sign_self_bundle_warning" = "साइन किया गया Bundle ID इसी ऐप के बराबर है। साइनिंग टूल की रक्षा हेतु इंस्टॉल रोक दिया गया है; इसके बजाय IPA साझा करें।";
-"sign_result_title" = "साइनिंग पूर्ण";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "इस पैकेज का Bundle ID इस ऐप जैसा ही है। इसे यहाँ इंस्टॉल नहीं किया जा सकता; इसे साझा करें या टारगेट ऐप से मेल खाती प्रोफ़ाइल का उपयोग करें।";
 "sign_err_invalid_ipa" = "साइन किया गया IPA पढ़ने योग्य नहीं है।";
 "sign_entitlements_source_title" = "अनुमति स्रोत";
 "sign_entitlements_source_note" = ".p12 प्रमाणपत्र केवल साइनिंग पहचान रखता है। App Groups, iCloud कंटेनर और push अनुमतियाँ प्रमाणपत्र का हिस्सा नहीं हैं। नीचे का हर आइटम Provisioning Profile से आता है; \"केवल प्रोफ़ाइल\" का अर्थ है कि यह टारगेट ऐप द्वारा घोषित नहीं है और प्रमाणपत्र क्षमता नहीं है।";
 "sign_entitlements_app_required" = "ऐप को चाहिए";
 "sign_entitlements_profile_only" = "केवल प्रोफ़ाइल";
 "sign_entitlements_unknown_required" = "टारगेट ऐप का मूल embedded.mobileprovision नहीं पढ़ा जा सका, इसलिए \"ऐप को चाहिए\" और \"केवल प्रोफ़ाइल\" में भेद नहीं किया जा सकता।";
-"sign_cert_detail_entitlements_source" = "ये अनुमतियाँ Provisioning Profile से आती हैं, .p12 प्रमाणपत्र से नहीं। प्रमाणपत्र केवल साइन करता है।";
 "sign_ent_mode" = "Entitlements मोड";
 "sign_ent_mode_profile" = "प्रोफ़ाइल डिफ़ॉल्ट";
 "sign_ent_mode_app" = "ऐप द्वारा घोषित";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "केवल नीचे चयनित Entitlements साइन करें; हर आइटम टॉगल किया जा सकता है।";
 "sign_ent_mode_custom_note" = "कस्टम मोड में नहीं है। कस्टम पर जाने तक टॉगल अनदेखा रहेंगे।";
 "sign_ent_isolate_keychain" = "Keychain अलग करें";
-"sign_ent_isolate_keychain_hint" = "साइन किए गए ऐप को निजी keychain ग्रुप दें ताकि वह लॉगिन या टोकन साझा न करे। प्रोफ़ाइल को keychain एक्सेस देना चाहिए।";
 "sign_ent_drop_unsignable" = "साइन न होने वाले Entitlements हटाएँ";
-"sign_ent_drop_unsignable_hint" = "com.apple.token और beta-reports-active जैसी सामान्य प्रमाणपत्र से नहीं ले जाई जा सकने वाली अनुमतियाँ हटाएँ।";
 "sign_ent_app_required_unknown" = "टारगेट ऐप के मूल Entitlements नहीं पढ़े जा सके; ऐप द्वारा घोषित मोड प्रोफ़ाइल डिफ़ॉल्ट पर लौट जाएगा।";
 "sign_ent_custom_empty" = "कस्टम मोड में कोई Entitlement चयनित नहीं; साइन किया गया ऐप खाली Entitlement सेट पाएगा।";
 "sign_ent_no_keychain" = "इस प्रोफ़ाइल में keychain-access-groups नहीं है, इसलिए Keychain अलगाव का कोई प्रभाव नहीं।";
-"sign_audit_title" = "प्रोविज़निंग ऑडिट";
-"sign_audit_targets" = "%d टारगेट";
-"sign_audit_gaps" = "%d गैप";
-"sign_audit_all_good" = "सब कवर";
-"sign_audit_unknown" = "मूल Entitlements अज्ञात";
-"sign_audit_profile_not_covering" = "प्रोफ़ाइल का App ID इस टारगेट को कवर नहीं करता";
-"sign_audit_no_gap" = "कोई गैप नहीं";
-"sign_audit_missing_count" = "%d गायब";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "केवल वे अनुमतियाँ सूचीबद्ध होती हैं जो मूल ऐप द्वारा घोषित हैं परंतु वर्तमान प्रोफ़ाइल द्वारा नहीं दी गई हैं; प्रोफ़ाइल की अतिरिक्त अनुमतियाँ सूचीबद्ध नहीं होती हैं।";
-"sign_audit_engine_note" = "जब कोई मैचिंग प्रोफ़ाइल इंपोर्ट होती है, तो एक्सटेंशन उस प्रोफ़ाइल और Entitlements के साथ स्वतंत्र रूप से साइन होता है; बिना मैच वाले टारगेट अब भी मुख्य प्रोफ़ाइल का उपयोग करते हैं और इंस्टॉल होने में विफल हो सकते हैं।";
-"sign_audit_warning" = "प्रोविज़निंग ऑडिट ने %d गैप पाए; इंस्टॉलेशन या रनटाइम व्यवहार विफल हो सकता है।";
 "sign_history_title" = "हस्ताक्षर रिकॉर्ड";
 "sign_history_empty" = "अभी कोई साइन किए गए ऐप नहीं";
-"sign_history_empty_hint" = "सफल साइनिंग के बाद साइन किए गए IPA यहाँ स्वतः सहेजे जाते हैं।";
-"sign_history_open" = "लाइब्रेरी खोलें";
-"sign_history_view_all" = "सभी देखें";
 "sign_history_records" = "%d रिकॉर्ड";
 "sign_history_size" = "%d कुल";
 "sign_history_file_missing" = "फ़ाइल हटा दी गई";
 "sign_history_install_self" = "इस पैकेज का Bundle ID इस ऐप जैसा ही है और इसे यहाँ इंस्टॉल नहीं किया जा सकता। इसके बजाय इसे साझा करें।";
 "sign_history_delete_failed" = "साइन किया गया पैकेज हटाया नहीं जा सका।";
-"sign_history_select" = "चुनें";
 "sign_history_delete_selected" = "%d चयनित हटाएँ";
 "sign_history_delete_selected_message" = "चयनित हस्ताक्षरित पैकेज और संरक्षित मूल IPA हटा दिए जाएँगे। इस कार्रवाई को पूर्ववत नहीं किया जा सकता।";
 "sign_target_watch" = "Watch ऐप";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "Watch ऐप हटाएँ";
-"sign_remove_watch_hint" = "साइन करने से पहले Watch ऐप हटाएँ। Watch ऐप को आम तौर पर अपनी प्रोफ़ाइल चाहिए और वह मुख्य ऐप की प्रोफ़ाइल से साइन नहीं हो सकता।";
-"sign_audit_team_mismatch" = "प्रोफ़ाइल का Team मेल नहीं खाता";
-"sign_audit_profile_expired" = "प्रोफ़ाइल समाप्त";
 "sign_device_title" = "डिवाइस UDID";
 "sign_device_udid" = "डिवाइस UDID";
 "sign_device_udid_placeholder" = "अपने डिवाइस का UDID पेस्ट करें";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "UDID प्रोफ़ाइल की डिवाइस सूची में नहीं है";
 "sign_device_count" = "%d डिवाइस";
 "sign_device_unknown" = "प्रोफ़ाइल डिवाइस सदस्यता जाँचने के लिए डिवाइस UDID दर्ज करें।";
-"sign_audit_device_mismatch" = "UDID प्रोफ़ाइल में दर्ज नहीं";
-"sign_audit_device_unknown" = "डिवाइस UDID सेट नहीं है; डिवाइस सदस्यता जाँची नहीं गई।";
 "sign_ent_remove_icloud" = "iCloud Entitlements हटाएँ";
-"sign_ent_remove_icloud_hint" = "iCloud कंटेनर, सेवाएँ और ubiquity Entitlements हटाएँ। जब प्रोफ़ाइल iCloud न दे और ऐप लॉन्च पर क्रैश हो, तब उपयोग करें।";
 "sign_ent_keep_get_task_allow" = "get-task-allow रखें";
-"sign_ent_keep_get_task_allow_hint" = "प्रोफ़ाइल देने पर get-task-allow रखें। डिबगिंग, JIT और डेटा बैकअप वर्कफ़्लो के लिए आवश्यक; डिस्ट्रिब्यूशन प्रोफ़ाइल इसे नहीं रख सकतीं।";
 "sign_ent_import" = "PLIST/JSON इंपोर्ट करें";
 "sign_ent_export" = "Entitlements निर्यात करें";
 "sign_ent_import_missing" = "%d इंपोर्ट की गई keys इस प्रोफ़ाइल द्वारा नहीं दी गई हैं और साइन नहीं की जा सकतीं।";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "निर्यात विफल";
 "sign_ent_export_empty" = "निर्यात के लिए कोई Entitlement चयनित नहीं।";
 "sign_use_target_profiles" = "एक्सटेंशन प्रोफ़ाइल अपने-आप मैच करें";
-"sign_use_target_profiles_hint" = "हर एक्सटेंशन के लिए Bundle ID प्रोफ़ाइल अपने-आप मैच करता है। यह बंद होने पर भी “एक्सटेंशन प्रमाणपत्र और प्रोफ़ाइल” में किए गए मैनुअल चुनाव लागू रहते हैं। फ़िलहाल %d टारगेट मैच हुए हैं।";
-"sign_audit_per_target" = "प्रति टारगेट";
-"sign_audit_using_independent" = "स्वतंत्र प्रोफ़ाइल: %@";
-"sign_audit_using_main" = "मुख्य प्रोफ़ाइल: %@";
 "sign_ent_increased_memory" = "मेमोरी सीमा बढ़ाएँ (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "com.apple.developer.kernel.increased-memory-limit इंजेक्ट करता है। यदि प्रोफ़ाइल इसे नहीं देती, तो iOS इसे अनदेखा कर सकता है या इंस्टॉल अस्वीकार कर सकता है।";
 "sign_ent_increased_memory_unauthorized" = "यह प्रोफ़ाइल increased-memory-limit अनुमति नहीं देती; इंजेक्ट किया गया मान अनदेखा हो सकता है।";
 "sign_history_refresh" = "मूल IPA से फिर साइन करें";
 "sign_history_source_ready" = "मूल IPA सहेजा गया";
 "sign_history_refresh_source_missing" = "इस रिकॉर्ड के लिए मूल IPA सहेजा नहीं गया, इसलिए स्वतः फिर साइन नहीं किया जा सकता। IPA फिर से इंपोर्ट करें।";
 "sign_history_refresh_identity_missing" = "इस रिकॉर्ड के लिए उपयोग किया गया प्रमाणपत्र या Provisioning Profile अब उपलब्ध नहीं है।";
-"sign_install_phase_title" = "इंस्टॉलेशन";
-"sign_install_step_prepare" = "तैयार";
-"sign_install_step_connect" = "कनेक्ट";
-"sign_install_step_transfer" = "ट्रांसफ़र";
-"sign_install_step_install" = "इंस्टॉल";
-"sign_install_step_deliver" = "सौंप दिया";
-"sign_install_msg_preparing" = "साइन किया गया पैकेज तैयार हो रहा है…";
-"sign_install_msg_connecting" = "स्थानीय इंस्टॉल सेवा शुरू हो रही है…";
-"sign_install_msg_transferring" = "IPA iOS को भेजा जा रहा है… %d%%";
-"sign_install_msg_awaiting" = "iOS के इंस्टॉल की प्रतीक्षा में। सिस्टम प्रॉम्प्ट दिखे तो स्वीकार करें।";
-"sign_install_msg_delivered" = "IPA iOS को सौंप दिया गया। सिस्टम इंस्टॉलेशन पूरा करेगा।";
-"sign_ipa_source_decrypted" = "डिक्रिप्टेड %d";
-"sign_ipa_source_downloads" = "डाउनलोड %d";
 "sign_ipa_decrypted_empty" = "कोई डिक्रिप्टेड IPA नहीं";
 "sign_ipa_decrypted_hint" = "पहले कोई ऐप डिक्रिप्ट करें, या डाउनलोड / फ़ाइलों से इंपोर्ट पर जाएँ।";
 "sign_ipa_partial" = "आंशिक";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "प्रमाणीकरण विफल";
 "sign_history_auth_failed_hint" = "छिपी वॉल्ट अनलॉक नहीं हो सकी।";
 "sign_history_hidden_auth_reason" = "छिपे हुए साइनिंग रिकॉर्ड अनलॉक करें";
-"dl_transfer_left" = "शेष %@";
 "sign_profile_fallback_warning" = "प्रोफ़ाइल केवल App ID %@ को अधिकृत करती है। मूल Bundle ID से साइन करने पर application-identifier ऐप से मेल नहीं खाता, इसलिए iOS इंस्टॉल अस्वीकार कर देगा। आप अभी भी साइन कर सकते हैं, लेकिन उस App ID पर स्विच करने या वाइल्डकार्ड (*) प्रोफ़ाइल इंपोर्ट करने की सलाह दी जाती है।";
-"sign_use_profile_id" = "प्रोफ़ाइल का App ID उपयोग करें: %@ (इस डिवाइस पर उसी ID वाले ऐप को बदल देगा और बिना मैचिंग प्रोफ़ाइल वाले एक्सटेंशन हटा देगा)";
 "sign_team_mismatch_warning" = "प्रमाणपत्र और प्रोफ़ाइल अलग-अलग Team के हैं। फिर भी साइनिंग का प्रयास होगा, पर इंस्टॉल संभवतः विफल होगा; एक ही Team के प्रमाणपत्र और प्रोफ़ाइल चुनें।";
 "sign_import_wrong_type" = ".ipa या .zip फ़ाइल चुनें।";
 "sign_target_control_center" = "कंट्रोल सेंटर";
 "sign_remove_uncovered_extensions" = "बिना कवर वाले एक्सटेंशन हटाएँ";
-"sign_remove_uncovered_extensions_hint" = "जिन एक्सटेंशन को कवर करने वाली कोई प्रोफ़ाइल नहीं है, उन्हें हटा दिया जाता है। उन्हें रखने के लिए इसे बंद रखें; इंस्टॉल विफल होने पर एक्सटेंशन प्रोफ़ाइल जाँचें।";
 "sign_self_injection_warning" = "आप इस साइनिंग टूल को ही साइन कर रहे हैं। बिल्ट-इन 内购破解.dylib इंजेक्ट नहीं होगा; इसे इंजेक्ट करने से फ़ाइल पिकर और अन्य सिस्टम एकीकरण टूट सकते हैं।";
 
 "download_processing" = "प्रोसेस हो रहा है…";
 "tab_decrypt" = "डिक्रिप्ट करें";
 "decrypt_import" = "IPA इम्पोर्ट करें";
 "decrypt_import_hint" = "कोई IPA फ़ाइल चुनें। डिक्रिप्शन अपने आप शुरू होगा और पूरा होने पर आप परिणाम साझा कर सकते हैं।";
-"decrypt_import_failed" = "इम्पोर्ट विफल";
 "decrypt_empty" = "अभी कोई IPA इम्पोर्ट नहीं हुआ";
 "decrypt_err_not_ipa" = "मान्य IPA फ़ाइल नहीं है (Payload/*.app/Info.plist अनुपस्थित)";
 "decrypt_state_ready" = "तैयार";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "रद्द करें";
 "decrypt_action_retry" = "पुनः प्रयास";
 "decrypt_action_share" = "साझा करें";
-"decrypt_busy" = "कोई अन्य कार्य पहले से डिक्रिप्ट हो रहा है, कृपया प्रतीक्षा करें";
 "decrypt_state_importing" = "इम्पोर्ट हो रहा है";
 "decrypt_importing" = "इम्पोर्ट हो रहा है…";
 "decrypt_empty_hint" = "एक या अधिक IPA चुनें — वे कतार में लगते हैं और अपने आप डिक्रिप्ट होते हैं।";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "यही संस्करण पहले से इम्पोर्ट है, छोड़ दिया गया";
 "decrypt_import_result" = "इम्पोर्ट परिणाम";
 "sound_effects" = "ध्वनि प्रभाव";
-"cp_download_title" = "%@ डाउनलोड हो रहा है";
-"cp_decrypt_title" = "%@ डिक्रिप्ट हो रहा है";
-"cp_sign_title" = "%@ साइन हो रहा है";
-"sign_import_wrong_cert" = ".p12 प्रमाणपत्र फ़ाइल चुनें";
-"sign_import_wrong_profile" = ".mobileprovision प्रोफ़ाइल चुनें";
 "check_updates" = "अपडेट जाँचें";
 "update_latest" = "अप टू डेट";
-"update_failed" = "जाँच विफल, पुनः प्रयास के लिए टैप करें";
-
 "update_rate_limited" = "GitHub API तक पहुँच सीमित है (HTTP %d)। कृपया बाद में पुनः प्रयास करें।";
 "update_title" = "अपडेट उपलब्ध";
 "update_current_version" = "वर्तमान वर्शन %@";
 "update_changelog" = "नया क्या है";
 "update_no_notes" = "इस वर्शन के लिए कोई रिलीज़ नोट नहीं";
 "update_download" = "अपडेट डाउनलोड करें";
-"update_downloading" = "डाउनलोड हो रहा है %d%%";
 "update_cancel" = "डाउनलोड रद्द करें";
 "update_share" = "पैकेज साझा करें";
 "update_view_github" = "GitHub पर सभी रिलीज़ देखें";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "यह पैकेज संरचना इंक्रीमेंटल पैकेजिंग का समर्थन नहीं करती";
 "inc_err_pack_empty" = "पैकेज खाली है";
 "inc_err_pack_io" = "पैकेज लिखा नहीं जा सका";
-"dc_reason_eperm" = "इस बिल्ड में डिक्रिप्शन अनुमति नहीं है: ऐप को dynamic-codesigning वाले डेवलपर प्रमाणपत्र से फिर से साइन करें";
 "dc_reason_pages" = "कर्नेल ने हर पेज अस्वीकार किया (mremap ने 0 लौटाया पर सभी पेज विफल) — सामान्यतः यही साइनिंग अनुमति की समस्या है";
 "dc_reason_unchanged" = "डिक्रिप्शन के बाद सामग्री नहीं बदली: यह बाइनरी पहले से डिक्रिप्टेड या ख़राब हो सकती है";
 "dc_reason_parse" = "Mach-O संरचना पढ़ी नहीं जा सकती — पैक की गई या असामान्य बाइनरी";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "नाम खाली नहीं हो सकता";
 "dc_rename_exists" = "इस नाम की फ़ाइल पहले से मौजूद है";
 "dc_go_decrypt" = "डिक्रिप्शन टूल पर जाएँ";
-"dc_remind_install" = "इंस्टॉल करने के लिए याद दिलाएँ";
-"dc_remind_set" = "रिमाइंडर सेट करें";
-"dc_remind_permission" = "सूचनाएँ बंद हैं। कृपया सेटिंग्स में अनुमति दें";
-"dc_remind_body" = "%@ इंस्टॉल करने का समय";
-"dc_remind_set_done" = "इंस्टॉल रिमाइंडर सेट किया गया";
 "sign_extension_ids" = "एक्सटेंशन Bundle ID";
 "sign_extension_credentials" = "एक्सटेंशन प्रमाणपत्र और प्रोफ़ाइल";
 "sign_extension_credentials_hint" = "NE/WE और अन्य एक्सटेंशन के लिए अलग प्रमाणपत्र और प्रोफ़ाइल चुनें। कॉन्फ़िगर किया गया एक्सटेंशन उसी प्रमाणपत्र से साइन होता है और मुख्य साइनिंग उसे नहीं बदलती।";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "इस प्रमाणपत्र के लिए कोई पासवर्ड संग्रहीत नहीं है।";
 "sign_extension_reset" = "रीसेट";
 "sign_extension_cert_mismatch" = "यह प्रोफ़ाइल चुने गए प्रमाणपत्र से मेल नहीं खाती।";
-"sign_extension_follow_hint" = "एक्सटेंशन ID मुख्य Bundle ID का अनुसरण करते हैं। अपने App ID या प्रोफ़ाइल वाले एक्सटेंशन को एक्सटेंशन प्रमाणपत्र और प्रोफ़ाइल में कॉन्फ़िगर किया जा सकता है।";
-"sign_certificate_id" = "प्रमाणपत्र ID";
-"sign_certificate_id_hint" = "प्रमाणपत्र/प्रोफ़ाइल से App ID दर्ज करें या चुनी गई प्रोफ़ाइल से भरें।";
 "sign_fill_from_profile" = "प्रोफ़ाइल से भरें";
 "sign_certificate_id_wildcard" = "यह प्रोफ़ाइल वाइल्डकार्ड है। ठोस App ID मैन्युअल रूप से दर्ज करें।";
-"testflight_title" = "TestFlight डाउनलोड";
-"testflight_warning_title" = "निजी TestFlight प्रोटोकॉल";
-"testflight_warning" = "TestFlight के गैर-सार्वजनिक क्लाइंट प्रोटोकॉल का उपयोग करता है। केवल वे बीटा डाउनलोड करें जिन्हें परखने की आपको अनुमति है। IPA FairPlay-एन्क्रिप्टेड रहता है।";
-"testflight_session_title" = "TestFlight सत्र";
 "testflight_session_imported" = "सत्र इम्पोर्ट हुआ";
-"testflight_session_missing" = "कोई सत्र इम्पोर्ट नहीं हुआ";
-"testflight_import" = "सत्र इम्पोर्ट करें";
-"testflight_clear" = "साफ़ करें";
-"testflight_loading" = "कैटलॉग लोड हो रहा है...";
-"testflight_catalog" = "बीटा ऐप";
 "testflight_catalog_count" = "%d ऐप";
 "testflight_no_apps" = "इस कैटलॉग में कोई डाउनलोड योग्य ऐप नहीं है।";
-"testflight_manual" = "Bundle ID मैन्युअल";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "डाउनलोड";
-"testflight_downloaded" = "डाउनलोड हुआ";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "सत्र कैसे प्राप्त करें";
-"testflight_instructions" = "नीचे अपने Apple ID से साइन इन करें, या Mac पर apple-auth / IPA-Decrypt से बनाया गया सत्र JSON इम्पोर्ट करें। पासवर्ड केवल इस साइन-इन के लिए उपयोग होता है और कभी संग्रहीत नहीं होता।";
-"testflight_step_1" = "अपने Apple ID से साइन इन करें और दो-चरणीय प्रमाणीकरण पूरा करें।";
-"testflight_step_2" = "यदि Apple साइन-इन अस्वीकार करे, तो Mac पर बनाया गया tf-session.json विकल्प के रूप में इम्पोर्ट करें।";
-"testflight_step_3" = "कैटलॉग रीफ़्रेश करें, बीटा ऐप चुनें और डाउनलोड करें।";
-"testflight_encrypted" = "डाउनलोड किया गया IPA FairPlay-एन्क्रिप्टेड है। इसे डिक्रिप्ट करने के लिए मेल खाता FairPlay क्रेडेंशियल आवश्यक है।";
 "testflight_error" = "TestFlight त्रुटि";
 "testflight_login" = "साइन इन";
 "testflight_email" = "Apple ID";
 "testflight_password" = "पासवर्ड";
-"testflight_login_hint" = "पासवर्ड केवल इस साइन-इन के लिए उपयोग होता है और कभी सहेजा नहीं जाता। 2FA Apple मांगता है।";
 "testflight_logging_in" = "साइन इन हो रहा है...";
-"testflight_2fa_title" = "दो-चरणीय प्रमाणीकरण";
-"testflight_2fa_message" = "Apple द्वारा भेजा गया सत्यापन कोड दर्ज करें।";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "अपना Apple ID और पासवर्ड दर्ज करें।";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "Apple ID साइन इन है";
-"testflight_testflight_pending" = "Apple ID साइन इन है, लेकिन TestFlight सत्र नहीं बना। पुनः प्रयास टैप करें; विफल होने पर डायग्नोस्टिक्स साझा करें।";
-"testflight_retry_session" = "TestFlight पुनः प्रयास";
-"testflight_error_appleid" = "Apple ID साइन-इन विफल: %@";
-"testflight_error_store" = "स्टोर सत्र विफल: %@";
 "testflight_error_session" = "TestFlight सत्र विफल: %@";
-"testflight_store_missing" = "स्टोर सत्र अनुपस्थित है";
-"testflight_diagnostics_title" = "डायग्नोस्टिक्स";
-"testflight_diagnostics" = "डायग्नोस्टिक्स साझा करें";
-"testflight_diagnostics_hint" = "इसमें अनुरोध URL, HTTP स्थिति कोड और छिपे हेडर शामिल हैं। जाँच के बिना सार्वजनिक रूप से साझा न करें।";
 "testflight_error_settings" = "सेटिंग्स का Apple ID सत्र TestFlight सत्र नहीं बना सका: %@";
-"testflight_use_settings" = "सेटिंग्स का Apple ID उपयोग करें";
 "testflight_local_catalog_loaded" = "स्थानीय कैटलॉग से %d TestFlight ऐप लोड हुए।";
 "testflight_download_unavailable" = "TestFlight डाउनलोड अभी उपलब्ध नहीं है।";
 "testflight_no_build" = "%@ के पास अभी कोई डाउनलोड योग्य बिल्ड नहीं है। यह समाप्त हो सकता है या इस Apple ID के लिए उपलब्ध न हो।";
 "testflight_login_required" = "पहले TestFlight में साइन इन करें।";
-"testflight_downloading" = "डाउनलोड हो रहा है";
 "testflight_history_builds" = "पिछले बिल्ड";
 "testflight_history_loading" = "बिल्ड लोड हो रहे हैं…";
 "testflight_no_builds" = "कोई पिछला बिल्ड नहीं।";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "साइनिंग पूरी हुई, लेकिन इंस्टॉलेशन पूरा नहीं हुआ। प्रमाणपत्र और प्रोविज़निंग प्रोफ़ाइल जाँचें, फिर पुनः प्रयास करें।";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "TestFlight IPA को सीधे OTA इंस्टॉल नहीं किया जा सकता। पहले इसे साझा करके साइन करें, या TestFlight से इंस्टॉल करें।";
 "testflight_login_failed" = "TestFlight साइन-इन विफल। कृपया पुनः प्रयास करें।";
-"testflight_sign_to_install" = "TestFlight IPA को इंस्टॉल करने से पहले साइनिंग आवश्यक है। प्रमाणपत्र और प्रोफ़ाइल चुनें।";
-"testflight_sign_required_title" = "साइनिंग आवश्यक";
 "sign_now" = "साइन पर जाएँ";
 
 "tf_err_http_rejected" = "सत्र अस्वीकृत (सिग्नेचर हेडर या सत्र ID, Apple की अपेक्षा से मेल नहीं खाता)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "बैकग्राउंड में चल रहा है";
 "island_app_tap_to_open" = "वापस आने के लिए Dynamic Island पर टैप करें";
 
-"island_status_downloading" = "डाउनलोड हो रहा है";
-"island_status_paused" = "रुका हुआ";
-"island_status_waiting" = "प्रतीक्षा में";
-
-"widget_quick_launch_name" = "त्वरित लॉन्च";
-"widget_quick_launch_desc" = "सीधे डाउनलोड, साइन, डिक्रिप्ट और खोज पर जाएँ";
-"widget_storage_desc" = "इस डिवाइस का खाली स्थान और उपयोग";
-"widget_storage_available" = "उपलब्ध";
-"widget_storage_used" = "उपयोगित %d%%";
 "widget_entries_unit" = "आइटम";
 
 "source_browser" = "सोर्स कोड";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "GitHub API सीमा पार — बाद में पुनः प्रयास करें";
 "source_browser_not_found" = "पथ नहीं मिला (शायद हटा दिया गया)";
 
-"zip_err_zip32_overflow" = "IPA, 4GB ZIP32 सीमा से अधिक है";
-
-"sign_pane_unsigned" = "हस्ताक्षर बाकी";
 "sign_pane_plugins" = "प्लगइन";
-"sign_pane_actions" = "हस्ताक्षर";
-"sign_pane_history" = "इतिहास";
-
 "sign_customize_section" = "ऐप अनुकूलन";
 "sign_customize_icon" = "कस्टम आइकन";
-"sign_customize_icon_hint" = "होम स्क्रीन आइकन बदलता है। PNG/JPG, सभी आकार अपने आप बनते हैं।";
 "sign_customize_icon_photos" = "फ़ोटो";
 "sign_customize_icon_files" = "फ़ाइलें";
 "sign_customize_icon_clear" = "हटाएँ";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "UDID प्रारूप अमान्य है। 8 + 16 हेक्स अंक उपयोग करें, जैसे 00008110-001A2B3C4D5E6F70।";
 
-"sign_step_configure" = "कॉन्फ़िगर करें";
-"sign_step_history" = "इतिहास";
-"sign_step_prepare" = "तैयार करें";
 "sign_step_sign" = "हस्ताक्षर करें";
-
-"sign_preset_applied" = "प्रीसेट लागू हुआ: %@";
-"sign_preset_button" = "प्रीसेट";
-"sign_preset_current" = "वर्तमान कॉन्फ़िगरेशन";
-"sign_preset_empty" = "अभी कोई प्रीसेट नहीं";
-"sign_preset_name" = "प्रीसेट नाम";
-"sign_preset_save" = "प्रीसेट के रूप में सहेजें";
-"sign_preset_saved" = "सहेजे गए प्रीसेट";
-"sign_preset_saved_toast" = "प्रीसेट सहेजा गया";
-"sign_preset_title" = "हस्ताक्षर प्रीसेट";
 
 "sign_cert_detail_cert_match" = "प्रमाणपत्र मैच";
 "sign_cert_detail_country" = "देश या क्षेत्र";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "डाउनलोड URL प्राप्त नहीं हो सका। नेटवर्क या VPN जाँचें और फिर से प्रयास करें।";
 
 "theme_glass_frosted" = "फ्रॉस्टेड ग्लास";
-"theme_glass_classic" = "क्लासिक कांच";
-"theme_glass_glossy" = "चमकीला ग्लास";
-"theme_glass_water" = "वाटर ग्लास";
-"theme_glass_clear" = "पारदर्शी ग्लास";
-"theme_glass_none" = "बिना कांच";
-"theme_glass_shiny" = "चमकीला";
-
 "theme_preset_macchiato" = "मकियातो";
 "theme_preset_mocha" = "मोका";
 "theme_preset_nord" = "नॉर्ड";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "रंग मिश्रण";
 "theme_preset_forest_environment" = "वन पर्यावरण";
 "theme_preset_lavender_blossom" = "लैवेंडर फूल";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "ग्लास फ़िनिश";
-"theme_preset" = "थीम प्रीसेट";
-"theme_group_classic" = "क्लासिक पैलेट";
-"theme_group_colorful" = "रंगीन थीम";
-"theme_expand_more" = "%d और दिखाएँ";
-"theme_collapse_all" = "कम दिखाएँ";
-"theme_preset_glass_frosted_sub" = "फ्रॉस्टेड मैट · सॉफ़्ट";
-"theme_preset_glass_glossy_sub" = "मिरर ग्लॉस · चमकता किनारा";
-"theme_preset_glass_water_sub" = "साफ़ जल-रंगीन काँच · मुलायम किनारा";
-"theme_preset_glass_clear_sub" = "एकदम साफ़ · बिना रंग";
-"theme_preset_glass_none_sub" = "ठोस सतहें · बिना कांच";
-"theme_preset_glass_shiny_sub" = "सबसे तेज़ हाइलाइट · दर्पण चमक";
 "theme_preset_catppuccin_macchiato_sub" = "सॉफ़्ट वार्म · कम कंट्रास्ट";
 "theme_preset_catppuccin_mocha_sub" = "गहरी कॉफ़ी · शांत";
 "theme_preset_nord_sub" = "ठंडा नीला-ग्रे · नॉर्डिक";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "कोमल रंग मिश्रण · शांत";
 "theme_preset_forest_environment_sub" = "वन संध्या · शांत";
 "theme_preset_lavender_blossom_sub" = "लैवेंडर खेत · कोमल";
-"theme_preset_onemonokai_80s_sub" = "रेट्रो गहरा · केंद्रित";
-
-"sound_settings" = "ध्वनि विकल्प";
-
-"sound_tab_switch" = "टैब बदलने की ध्वनि";
-
 "font" = "फ़ॉन्ट";
-"font_settings" = "फ़ॉन्ट";
-"font_global_title" = "ग्लोबल फ़ॉन्ट";
-"font_sample_short" = "अआ इई 0123";
-"font_sample_long" = "अक्षर, लय और स्पष्टता।";
-"font_sample_secondary" = "ज्ञान की गंगा बहती रहती है, बस सीखने की ज़रूरत है। 0123";
-"font_hint" = "ग्लोबल फ़ॉन्ट पूरे ऐप के टेक्स्ट पर लागू होता है। आइकन और कोड वैसे ही रहते हैं। कुछ फ़ॉन्ट ऐप के साथ बंडल हैं; गायब सिस्टम फ़ॉन्ट की जगह बंडल किया गया मिलता-जुलता फ़ॉन्ट इस्तेमाल होता है।";
 "font_system" = "सिस्टम डिफ़ॉल्ट";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "स्थानापन्न";
-
-"settings_tagline" = "अपने ऐप को अपनी पसंद के अनुसार बनाएँ";
 "section_tabbar" = "टैब बार";
 "section_sound" = "ध्वनि";
 "about" = "के बारे में";
-"sound_preview" = "सुनकर देखें";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "पैलेट";
-
 "sound_mode" = "ध्वनि मोड";
 
 "sound_mode_crisp" = "स्पष्ट";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "अधिक चमकदार, तेज़ फ़ीडबैक";
 "sound_mode_soft_sub" = "नरम दस्तक, लंबी गूंज";
 "sound_mode_mechanical_sub" = "कड़े, मैकेनिकल क्लिक";
-"sound_preview_title" = "साउंड प्रीव्यू";
-"sound_preview_hint" = "वर्तमान मोड और वॉल्यूम के साथ हर आवाज़ सुनने के लिए टैप करें";
 "sound_sample_tap" = "टैप";
 "sound_sample_tick" = "टिक";
 "sound_sample_pop" = "पॉप";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "HDR रंग";
 "glass_mode" = "ग्लास इफ़ेक्ट";
-"glass_mode_off" = "बिना कांच 120Hz";
-"glass_mode_full" = "गहरा कांच";
 "glass_appearance_glossy" = "चमकदार";
 "glass_appearance_shiny" = "चमकीला";
 "glass_appearance_clear" = "साफ़ कांच";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "सिस्टम फ़ॉन्ट";
 
-"perf_diagnostics_title" = "परफ़ॉर्मेंस डायग्नोस्टिक्स";
-"perf_diagnostics_hint" = "इस डिवाइस पर MetricKit द्वारा रिपोर्ट किए गए हैंग, CPU अपवाद और डिस्क राइट अपवाद, उस समय कैप्चर किए गए कॉल स्टैक के साथ";
-"perf_diagnostics_empty" = "अभी कोई डायग्नोस्टिक रिकॉर्ड नहीं है";
-"perf_diagnostics_export" = "निर्यात करें";
-"perf_diagnostics_clear" = "साफ़ करें";
-"perf_diagnostics_duration" = "अवधि";
-"perf_diagnostics_cpu" = "CPU समय";
-"perf_diagnostics_sampled" = "सैंपल किया गया समय";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "%lld दिन बाकी";
 "tf_expires_today" = "आज समाप्त";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "डाउनलोड हुआ";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "नेटवर्क त्रुटि: सर्वर ने HTTP %ld लौटाया। यदि यह जारी रहता है, तो अपने Apple ID से साइन आउट करें और दोबारा साइन इन करें।";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "अपडेट की प्रतीक्षा में";
 "widget_open" = "खोलें";
 "widget_cancel" = "रद्द करें";
 
-"widget_pause" = "रोकें";
-"widget_resume" = "फिर शुरू करें";
-"widget_retry" = "पुनः प्रयास करें";
-"sign_wizard_certificate" = "प्रमाणपत्र बदलें";
 "sign_cert_in_advanced" = "उन्नत सेटिंग्स में प्रमाणपत्र चुनें";
-"color_preset" = "रंग प्रीसेट";
-"theme_preset_browse" = "सभी देखें";
-"theme_preset_hint" = "पृष्ठभूमि · कार्ड · किनारे · पारदर्शिता";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";

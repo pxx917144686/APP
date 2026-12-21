@@ -3,43 +3,32 @@
 "tab_search" = "ค้นหา";
 
 "cancel" = "ยกเลิก";
-"confirm" = "ยืนยัน";
 "ok" = "ตกลง";
 "done" = "เสร็จสิ้น";
 "back" = "ย้อนกลับ";
 "save" = "บันทึก";
 "delete" = "ลบ";
-"edit" = "แก้ไข";
 "add" = "เพิ่ม";
 "close" = "ปิด";
-"refresh" = "รีเฟรช";
 "retry" = "ลองใหม่";
 "loading" = "กำลังโหลด...";
-"success" = "สำเร็จ";
 "failed" = "ล้มเหลว";
 "error" = "ข้อผิดพลาด";
-"warning" = "คำเตือน";
 "info" = "ข้อมูล";
 "search" = "ค้นหา";
 "download" = "ดาวน์โหลด";
 "install" = "ติดตั้ง";
-"update" = "อัปเดต";
-"all" = "ทั้งหมด";
 "none" = "ไม่มี";
 "default" = "ค่าเริ่มต้น";
-"copy" = "คัดลอก";
 "share" = "แชร์";
-"export" = "ส่งออก";
 "import" = "นำเข้า";
 "clear" = "ล้าง";
 "reset" = "รีเซ็ต";
 "continue" = "ดำเนินต่อ";
 "confirm_delete" = "ยืนยันการลบ";
-"copied" = "คัดลอกแล้ว";
 "no_result" = "ไม่พบผลลัพธ์";
 "got_it" = "เข้าใจแล้ว";
 
-"settings" = "การตั้งค่า";
 "appearance" = "รูปแบบการแสดงผล";
 "theme" = "ธีม";
 "color" = "สี";
@@ -50,16 +39,11 @@
 "color_text" = "สีข้อความ";
 "color_fill" = "สีเติม";
 "color_customize_hint" = "แตะตัวอย่างสีเพื่อเปิดตัวเลือกสีของระบบ ใช้หลอดดูดเพื่อเก็บสีใดก็ได้บนหน้าจอ";
-"graphics" = "กราฟิก";
 "corner_style" = "รัศมีมุม";
-"shape" = "รูปร่าง";
-"apple_color_picker" = "เครื่องเลือกสีของ Apple";
-"settings_color_picker_hint" = "แตะเพื่อเปิด %@";
 "icon" = "ไอคอน";
 "language" = "ภาษา";
 "general" = "ทั่วไป";
 "version" = "เวอร์ชัน";
-"follow_system" = "ตามระบบ";
 "light_mode" = "สว่าง";
 "dark_mode" = "มืด";
 "app_icon" = "ไอคอนแอป";
@@ -106,7 +90,6 @@
 "lang_croatian" = "โครเอเชีย";
 "lang_catalan" = "คาตาลัน";
 
-"download_title" = "ดาวน์โหลด";
 "downloading" = "กำลังดาวน์โหลด";
 "download_paused" = "หยุดชั่วคราว";
 "download_pause" = "หยุดชั่วคราว";
@@ -118,13 +101,10 @@
 "download_waiting_sample" = "กำลังเก็บตัวอย่างความเร็ว";
 "chart_hud_detail" = "เหลือ %@ · ใช้ไป %@";
 "quote_avg_tag" = "เฉลี่ย %@";
-"quote_eta" = "เหลือ %@";
-
 "kline_hud_title" = "เฉลี่ย %1$@  สูงสุด %2$@";
 "download_connections" = "การเชื่อมต่อสูงสุดต่องาน";
 "download_connections_hint" = "ปรับได้ตั้งแต่ 8–32 (ค่าเริ่มต้น 16) ดาวน์โหลดแบบหลายการเชื่อมต่อ แบ่งส่วนแบบไดนามิก ปรับสมดุลความเร็วอัตโนมัติ แต่ละส่วนขั้นต่ำ 2 MB";
 "download_connections_effective" = "%@ · ใช้งานประมาณ %d การเชื่อมต่อ (แต่ละส่วนอย่างน้อย 2 MB)";
-"all_start" = "เริ่มทั้งหมด";
 "no_downloads" = "ไม่มีดาวน์โหลด";
 
 "account" = "บัญชี";
@@ -137,10 +117,8 @@
 "region" = "ภูมิภาค";
 "delete_account" = "ลบบัญชี";
 "logout" = "ออกจากระบบ";
-"delete_account_confirm" = "ยืนยันการลบบัญชี";
 "delete_account_message" = "คุณแน่ใจหรือไม่ที่จะลบบัญชี %@? การดำเนินการนี้ไม่สามารถย้อนกลับได้ และคุณจะต้องเพิ่มอีกครั้ง";
 "account_detail" = "รายละเอียดบัญชี";
-"no_account" = "ยังไม่ได้เข้าสู่ระบบ";
 "name" = "ชื่อ";
 "email" = "อีเมล";
 "country" = "ประเทศ/ภูมิภาค";
@@ -155,12 +133,8 @@
 "size" = "ขนาด";
 
 "get" = "รับ";
-"screenshots" = "ภาพหน้าจอ";
 "description" = "คำอธิบาย";
 "developer" = "ผู้พัฒนา";
-"category" = "หมวดหมู่";
-"compatibility" = "ความเข้ากันได้";
-"privacy" = "ความเป็นส่วนตัว";
 "rating" = "เรตติ้ง";
 
 "expired" = "หมดอายุ";
@@ -168,10 +142,6 @@
 
 "filter" = "กรอง";
 "sort" = "จัดเรียง";
-
-"notifications" = "การแจ้งเตือน";
-
-"storage" = "พื้นที่จัดเก็บ";
 
 "select_all" = "เลือกทั้งหมด";
 "selected_count" = "เลือกไว้ %@ รายการ";
@@ -181,31 +151,21 @@
 "cellular" = "เซลลูลาร์";
 "network_error" = "ข้อผิดพลาดเครือข่าย";
 
-"installation" = "การติดตั้ง";
 "installing" = "กำลังติดตั้ง...";
-"install_success" = "ติดตั้งสำเร็จ";
-"install_failed" = "ติดตั้งล้มเหลว";
-"ipa_file" = "ไฟล์ IPA";
 "signed" = "มีลายเซ็น";
 
 "status" = "สถานะ";
-"status_completed" = "เสร็จสมบูรณ์";
-"status_failed" = "ล้มเหลว";
 "status_cancelled" = "ยกเลิก";
 
 "tips" = "เคล็ดลับ";
 
 "free" = "รับ";
-"view" = "ดู";
-
-"login" = "เข้าสู่ระบบ";
 "clear_all" = "ล้างทั้งหมด";
 "x_results_found" = "พบ %@ ผลลัพธ์";
 "finding_best_results" = "กำลังค้นหาผลลัพธ์ที่ดีที่สุดสำหรับคุณ";
 "app_downgrade" = "ดาวน์เกรดแอป";
 "search_error" = "ข้อผิดพลาดในการค้นหา";
 "purchasing" = "กำลังซื้อ";
-"purchase" = "ซื้อ";
 "please_login_first" = "กรุณาเข้าสู่ระบบก่อนดาวน์โหลดแอป";
 "loading_versions" = "กำลังโหลดประวัติเวอร์ชัน...";
 "load_failed" = "โหลดล้มเหลว";
@@ -214,21 +174,15 @@
 "web_cannot_connect" = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: %@";
 "x_versions" = "%@ เวอร์ชัน";
 
-"current" = "ปัจจุบัน";
 "switch" = "เปลี่ยน";
 "use_account" = "ใช้บัญชีนี้";
-"reconnecting" = "กำลังเชื่อมต่อใหม่";
-"connected" = "เชื่อมต่อแล้ว";
 "login_apple_id" = "เข้าสู่ระบบด้วย Apple ID";
 "login_apple_id_desc" = "ดาวน์โหลดและจัดการแอปด้วย Apple ID ของคุณ";
 "login_apple_id_btn" = "เข้าสู่ระบบด้วย Apple ID";
 "sign_in_apple_id" = "เข้าสู่ระบบบน iPhone ของคุณ";
 "sign_in_apple_id_desc" = "ใช้ Apple ID ของคุณบน iPhone นี้";
 "apple_id_email" = "Apple ID";
-"name_email_header" = "ชื่อ, อีเมล";
-"account_identifier_header" = "ตัวระบุบัญชี";
 "country_region" = "ประเทศ/ภูมิภาค";
-"region_header" = "ภูมิภาค";
 "sign_out" = "ออกจากระบบ";
 "login_your_account" = "เข้าสู่ระบบบัญชีของคุณ";
 "enter_apple_id" = "กรอก Apple ID ของคุณ";
@@ -251,25 +205,11 @@
 "invalid_ipa_file" = "ไฟล์ IPA ไม่ถูกต้อง";
 "install_failed_with_reason" = "การติดตั้งล้มเหลว: %@";
 "install_timeout" = "การติดตั้งหมดเวลา";
-"installing_app" = "กำลังติดตั้ง %@";
 "version_x" = "เวอร์ชัน %@";
-"install_starting" = "กำลังเริ่มติดตั้ง...";
-"install_manual_hint" = "หากการติดตั้งอัตโนมัติล้มเหลว แตะปุ่มด้านล่างเพื่อติดตั้งด้วยตัวเอง:";
-"manual_install" = "ติดตั้งด้วยตัวเอง";
-"install_success_desc" = "ตรวจสอบหน้าจอโฮมของคุณ แอปกำลังติดตั้ง...";
-"install_contact_author" = "หากพบปัญหาโปรดติดต่อผู้พัฒนา pxx917144686";
 "install_start_failed" = "ไม่สามารถเริ่มติดตั้งได้";
-"install_auto_started" = "✅ เปิดโปรแกรมติดตั้งแล้ว...";
-"install_manual_triggering" = "กำลังเรียกใช้การติดตั้งด้วยตนเอง...";
-"install_manual_started" = "✅ เริ่มการติดตั้งด้วยตนเองแล้ว";
-"install_manual_failed" = "❌ การติดตั้งด้วยตนเองล้มเหลว: ";
-"retry_install" = "ลองติดตั้งใหม่";
 "view_source_code" = "👉 ดูซอร์สโค้ด";
 "file_size_x" = "ขนาดไฟล์: %@";
-"file_saved_to" = "บันทึกไฟล์ไว้ที่:";
 "preparing" = "กำลังเตรียม...";
-"waiting" = "รอ...";
-"unknown_path" = "ที่อยู่ไม่ทราบ";
 "share_ipa" = "แชร์ IPA";
 "ipa_not_found" = "ไม่พบไฟล์ IPA กรุณาดาวน์โหลดใหม่";
 "preparing_install" = "กำลังเตรียมการติดตั้ง...";
@@ -300,13 +240,11 @@
 "floating_tabbar_bottom_offset" = "ตำแหน่งเยื้องด้านล่าง";
 "floating_tabbar_height" = "ความสูง";
 "floating_tabbar_corner_radius" = "รัศมีมุม";
-"expand" = "ขยาย";
-"collapse" = "ย่อ";
-
 "hide_password" = "ซ่อนรหัสผ่าน";
 "show_password" = "แสดงรหัสผ่าน";
 "two_factor_code_intro" = "ตรวจสอบอุปกรณ์ Apple ที่เชื่อถือได้หรือ SMS แล้วกรอกรหัสยืนยัน 6 หลักด้านล่าง";
 "tab_purchased" = "ประวัติการซื้อ";
+"purchased_title" = "ซื้อแล้ว";
 "purchased_search_placeholder" = "ค้นหาแอปที่ซื้อแล้ว";
 "purchased_syncing" = "กำลังซิงค์รายการที่ซื้อ…";
 "purchased_empty" = "ยังไม่มีรายการที่ซื้อ";
@@ -314,7 +252,6 @@
 "icon_set_failed_desc" = "ไม่สามารถเปลี่ยนไอคอนแอปได้ โปรดลองอีกครั้งภายหลัง";
 "status_owned" = "มีแล้ว";
 "status_not_owned" = "ยังไม่มี";
-"rating_count_format" = "%@ รีวิว";
 "versions_unavailable" = "โหลดเวอร์ชันไม่สำเร็จ ตรวจสอบการเชื่อมต่อ";
 "versions_unavailable_retry" = "โหลดประวัติเวอร์ชันไม่สำเร็จ โปรดลองอีกครั้ง";
 "preparing_install_link" = "กำลังเตรียมลิงก์ติดตั้ง…";
@@ -337,7 +274,6 @@
 "dl_err_unknown" = "ข้อผิดพลาดที่ไม่ทราบสาเหตุ";
 "dl_err_offline" = "อุปกรณ์ออฟไลน์อยู่ กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง";
 "dl_err_timeout" = "ดาวน์โหลดหมดเวลา กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง";
-"dl_err_failed_retry" = "ดาวน์โหลดล้มเหลว กรุณาลองอีกครั้งภายหลัง";
 "dl_err_failed_detail" = "ดาวน์โหลดล้มเหลว: %@";
 "dl_err_app_not_found" = "ไม่พบแอป: %@";
 "dl_err_license_check" = "ตรวจสอบไลเซนส์ล้มเหลว: %@";
@@ -366,14 +302,6 @@
 "dl_err_file_system" = "ข้อผิดพลาดระบบไฟล์: %@";
 "dl_err_integrity_check" = "ตรวจสอบความสมบูรณ์ล้มเหลว: %@";
 "dl_err_metadata_plist" = "FastZipArchive เพิ่ม iTunesMetadata.plist ไม่สำเร็จ";
-"zip_err_local_header_oob" = "ส่วนหัวไฟล์ภายในอยู่นอกขอบเขต";
-"zip_err_data_oob" = "ข้อมูลบีบอัดอยู่นอกขอบเขต";
-"zip_err_inflate_failed" = "คลายการบีบอัดล้มเหลว";
-"zip_err_unsupported_method" = "ไม่รองรับวิธีบีบอัดนี้";
-"zip_err_path_traversal" = "ปฏิเสธ path traversal: %@";
-"zip_err_inflate_failed_detail" = "คลายการบีบอัดล้มเหลว: %@";
-"zip_err_unsupported_method_detail" = "ไม่รองรับวิธีบีบอัดนี้: %@";
-"zip_err_filename_encoding" = "เข้ารหัสชื่อไฟล์ไม่สำเร็จ";
 "session_err_expired" = "เซสชัน Apple ID หมดอายุแล้ว กรุณาเข้าสู่ระบบอีกครั้ง";
 "dl_err_local_file_missing" = "ไฟล์ในเครื่องหายไป กรุณาดาวน์โหลดอีกครั้ง";
 "session_err_no_account" = "กรุณาเพิ่ม Apple ID ก่อน";
@@ -546,17 +474,6 @@
 "detail_scanning" = "กำลังวิเคราะห์ไบนารี %d/%d";
 "dc_err_cancelled" = "ยกเลิกการถอดรหัสแล้ว";
 "dc_err_crash_guard" = "ยกเลิกการทำงาน: พบสัญญาณร้ายแรง %@ ในการเรียกเนทีฟที่ได้รับการป้องกัน";
-"section_diagnostics" = "การวินิจฉัย";
-"diagnostics_crash_log" = "บันทึกการขัดข้อง";
-"diagnostics_no_crash" = "ไม่มีบันทึกการขัดข้อง";
-"diagnostics_clear" = "ล้าง";
-"diagnostics_clear_confirm" = "ล้างบันทึกการขัดข้องหรือไม่";
-"diagnostics_cleared" = "ล้างบันทึกการขัดข้องแล้ว";
-"diagnostics_selftest" = "ทดสอบตัวเองของการป้องกันการขัดข้อง";
-"diagnostics_test_guarded_segv" = "เข้าถึงพอยน์เตอร์ null แบบมีการป้องกัน (แอปยังทำงานต่อ)";
-"diagnostics_test_guarded_abort" = "abort() แบบมีการป้องกัน (แอปยังทำงานต่อ)";
-"diagnostics_test_unguarded" = "เข้าถึงพอยน์เตอร์ null แบบไม่มีการป้องกัน (แอปจะปิดตัว)";
-"diagnostics_test_unguarded_confirm" = "แอปจะปิดตัวทันทีเพื่อตรวจสอบบันทึกสัญญาณร้ายแรง เปิดแอปอีกครั้งแล้วกลับมาที่นี่";
 "dc_cancel" = "ยกเลิก";
 "dc_share_decrypted" = "แชร์แพ็กเกจที่ถอดรหัสแล้ว";
 "purchased" = "ซื้อแล้ว";
@@ -568,23 +485,15 @@
 "delete_decrypted_hint" = "จะลบ IPA ต้นฉบับและไฟล์ที่ถอดรหัสแล้วพร้อมกัน";
 "decrypted_files_title" = "ถอดรหัสแล้ว";
 "decrypted_files_empty" = "ยังไม่มีไฟล์ที่ถอดรหัส";
-"decrypted_files_total" = "%d ไฟล์ · %@";
 "decrypted_files_partial" = "บางส่วน";
 "tab_order_title" = "ลำดับแถบแท็บ";
-"tab_order_hint" = "ลากจุดจับเพื่อจัดลำดับใหม่";
 "tab_order_hint_buttons" = "ใช้ลูกศรเพื่อจัดลำดับใหม่";
 "tab_order_reset" = "รีเซ็ตเป็นค่าเริ่มต้น";
 "tab_order_search_hint" = "อยู่ด้านขวาแบบคงที่ในสไตล์ลอย";
 "delisted_apps_short" = "นำออกแล้ว";
 "legacy_apps_delisted" = "แอปที่นำออก";
 "install_failed_title" = "การติดตั้งล้มเหลว";
-"install_dns_failed_title" = "ตรวจพบการดักจับ DNS";
-"install_dns_failed" = "localhost.flarestore.vip ไม่ได้ resolve เป็น 127.0.0.1 (ปัจจุบัน %@) กรุณาปิด VPN พร็อกซี หรือการกรอง DNS แล้วลองอีกครั้ง";
 "install_bg_expired" = "การติดตั้งถูกขัดจังหวะเพราะแอปอยู่ในพื้นหลังนานเกินไป";
-"install_tls_failed_title" = "บริการติดตั้งใช้งานไม่ได้";
-"install_tls_failed" = "เชื่อมต่อบริการ HTTPS ในเครื่องไม่ได้: %@ กรุณาตรวจสอบเวลาระบบและพร็อกซีเครือข่ายแล้วลองอีกครั้ง";
-"install_manifest_failed" = "บริการติดตั้งใช้งานไม่ได้";
-"install_manifest_failed_detail" = "โหลด manifest การติดตั้งไม่สำเร็จ: %@";
 "install_handed_off" = "ส่งต่อให้ iOS แล้ว กรุณาตรวจสอบหน้าจอโฮม";
 "install_open_rejected" = "iOS ปฏิเสธการเปิดลิงก์ติดตั้ง";
 "install_open_failed" = "iOS เปิดลิงก์ติดตั้งไม่สำเร็จ";
@@ -595,7 +504,6 @@
 "dc_stat_decrypted" = "ถอดรหัสแล้ว";
 "dc_stat_plain" = "ไม่เข้ารหัส";
 "dc_stat_total" = "ทั้งหมด";
-"dc_stat_elapsed" = "เวลาที่ใช้ไป";
 "dc_console_log" = "บันทึกแบบเรียลไทม์";
 "dc_console_waiting" = "กำลังรอเอาต์พุตจากเอนจิน...";
 "dc_expand_log" = "ขยายบันทึก";
@@ -608,24 +516,17 @@
 "dc_phase_done" = "เสร็จสิ้น";
 "dc_scanning" = "กำลังสแกน";
 "tab_sign" = "ลงนาม";
-"sign_title" = "สตูดิโอลงนาม";
-"sign_subtitle" = "นำเข้าใบรับรองและโปรไฟล์ เลือก IPA แล้วลงนามและติดตั้ง";
 "sign_cert_section" = "ใบรับรอง";
 "sign_profile_section" = "โปรไฟล์";
 "sign_ipa_section" = "IPA ที่จะลงนาม";
-"sign_options_section" = "ตัวเลือกการลงนาม";
-
 "sign_config_section" = "การตั้งค่าลายเซ็น";
 "sign_config_group_signing" = "ลายเซ็น";
 "sign_config_group_entitlements" = "สิทธิ์";
 "sign_config_group_advanced" = "ตัวเลือกขั้นสูง";
-"sign_ent_tuning" = "ปรับแต่งสิทธิ์";
-"sign_config_advanced_hint" = "การดำเนินการเหล่านี้จะลบไฟล์ออกจากแพ็กเกจ ปิดไว้เว้นแต่จำเป็น";
 "sign_select" = "เลือก";
 "sign_import_cert" = "นำเข้า .p12";
 "sign_import_profile" = "นำเข้าโปรไฟล์";
 "sign_no_ipa" = "ยังไม่ได้เลือก IPA";
-"sign_no_ipa_hint" = "เลือกจากรายการดาวน์โหลดที่เสร็จแล้ว หรือนำเข้า IPA จากไฟล์";
 "sign_choose_ipa" = "เลือก IPA";
 "sign_from_downloads" = "จากรายการดาวน์โหลด";
 "sign_from_files" = "จากไฟล์";
@@ -637,7 +538,6 @@
 "sign_version" = "เวอร์ชัน";
 "sign_ipa_size" = "ขนาด";
 "sign_remove_provision" = "ลบโปรไฟล์ที่ฝังอยู่";
-"sign_remove_provision_hint" = "ปล่อยปิดไว้ เว้นแต่แอปไม่ต้องใช้โปรไฟล์";
 "sign_remove_provision_warning" = "โปรไฟล์ที่ฝังอยู่จะถูกลบ การติดตั้งอาจล้มเหลว";
 "sign_start" = "เริ่มลงนาม";
 "sign_running" = "กำลังลงนาม...";
@@ -648,11 +548,9 @@
 "sign_cert_expired" = "ใบรับรองหมดอายุแล้ว";
 "sign_cert_password_missing" = "รหัสผ่านใบรับรองใช้ไม่ได้ โปรดนำเข้า .p12 อีกครั้ง";
 "sign_profile_expired" = "โปรไฟล์หมดอายุแล้ว";
-"sign_team_mismatch" = "ใบรับรองและโปรไฟล์อยู่คนละทีมกัน";
 "sign_profile_devices" = "อุปกรณ์";
 "sign_profile_enterprise" = "องค์กร";
 "sign_delete" = "ลบ";
-"sign_elapsed" = "เวลาที่ใช้ไป";
 "sign_cancel" = "ยกเลิกการลงนาม";
 "sign_share" = "แชร์";
 "sign_install" = "ติดตั้ง";
@@ -681,7 +579,6 @@
 "sign_p12_password_placeholder" = "รหัสผ่านใบรับรอง";
 "sign_p12_display_name" = "ชื่อที่แสดง (ไม่บังคับ)";
 "sign_p12_display_name_placeholder" = "เช่น พัฒนา";
-"sign_ipa_empty" = "ไม่พบ IPA ที่ดาวน์โหลดแล้ว";
 "sign_err_bad_password" = "รหัสผ่าน .p12 ไม่ถูกต้อง";
 "sign_err_invalid_cert" = "ใบรับรองไม่ถูกต้องหรืออ่านไม่ได้";
 "sign_err_invalid_profile" = "โปรไฟล์ไม่ถูกต้องหรืออ่านไม่ได้";
@@ -694,7 +591,6 @@
 "sign_err_pack" = "แพ็ก IPA ไม่สำเร็จ: %@";
 "sign_err_output" = "ไม่ได้สร้าง IPA ที่ลงนามแล้ว";
 "sign_err_unknown" = "ข้อผิดพลาดการลงนามที่ไม่รู้จัก";
-"sign_install_self_warning" = "แพ็กเกจที่ลงนามแล้วมี Bundle ID เดียวกับแอปนี้ หากติดตั้งจะเขียนทับเครื่องมือลงนาม โปรดแชร์ IPA แล้วติดตั้งด้วย Bundle ID/โปรไฟล์ที่ตรงกัน หรือติดตั้งบนอุปกรณ์อื่น";
 "sign_install_self_confirm" = "แพ็กเกจนี้มี Bundle ID เดียวกับแอปปัจจุบัน การติดตั้งจะเขียนทับและทำให้แอปออก เมื่อเสร็จให้เปิดใหม่จากหน้าจอหลัก ระหว่างติดตั้งกรุณาอย่าล็อกหน้าจอ";
 "sign_install_continue" = "ยังคงติดตั้ง";
 "sign_install_self_trollstore" = "ส่งต่อให้ TrollStore ติดตั้งแบบเขียนทับแล้ว";
@@ -711,7 +607,6 @@
 "sign_cert_detail_fingerprint" = "ลายนิ้วมือ SHA-256";
 "sign_cert_detail_entitlements" = "Entitlements ของ Provisioning Profile";
 "sign_cert_detail_no_profile" = "เลือก Provisioning Profile เพื่อดูหรือเลือก entitlements";
-"sign_cert_detail_entitlements_hint" = "เลือก entitlements ที่จะเก็บไว้ เลือกได้เฉพาะ entitlements ที่มีอยู่ในโปรไฟล์";
 "sign_entitlements_title" = "Entitlements ของ Provisioning Profile";
 "sign_entitlements_count" = "เลือกแล้ว %d จาก %d";
 "sign_entitlements_select_all" = "เลือกทั้งหมด";
@@ -724,9 +619,7 @@
 "sign_injection_dylib" = "ไฟล์ Dylib";
 "sign_injection_framework" = "โฟลเดอร์ Framework";
 "sign_injection_empty" = "ยังไม่มี dylib หรือ framework ที่ฉีดเข้าไป";
-"sign_injection_empty_hint" = "รายการที่ฉีดจะถูกคัดลอกไปยัง Frameworks และเพิ่มเป็น load commands ก่อนลงนาม";
 "sign_injection_weak" = "ฉีดแบบอ่อน";
-"sign_injection_weak_hint" = "การฉีดแบบอ่อนทำให้แอปเปิดได้แม้ dylib จะหายไป ส่วนแบบเข้มจะเปิดไม่สำเร็จเลย";
 "sign_injection_dylib_type" = "Dylib";
 "sign_injection_framework_type" = "Framework";
 "sign_injection_framework_invalid" = "โปรดเลือกโฟลเดอร์ .framework";
@@ -759,22 +652,11 @@
 "sign_target_summary_extensions" = "Extension %d ตัว";
 "sign_target_none" = "ไม่มีเป้าหมาย";
 "sign_identity_empty" = "ยังไม่มีตัวตนสำหรับลงนาม";
-"sign_identity_empty_hint" = "นำเข้าใบรับรอง .p12 และโปรไฟล์ .mobileprovision ระบบจะจับคู่ให้เอง";
 "sign_select_certificate" = "เปลี่ยนใบรับรอง";
 "sign_select_profile" = "เปลี่ยนโปรไฟล์";
 "sign_delete_cert" = "ลบใบรับรอง";
 "sign_delete_profile" = "ลบโปรไฟล์";
 "sign_delete_failed" = "ลบไม่สำเร็จ";
-"sign_preflight_title" = "ยังลงนามไม่ได้";
-"sign_preflight_cert" = "ใบรับรอง";
-"sign_preflight_password" = "รหัสผ่านใบรับรอง";
-"sign_preflight_profile" = "Provisioning Profile";
-"sign_preflight_ipa" = "เลือก IPA แล้ว";
-"sign_preflight_bundle" = "Bundle ID และทีมตรงกัน";
-"sign_preflight_import_cert" = "นำเข้าใบรับรอง";
-"sign_preflight_reimport_cert" = "นำเข้าใบรับรองอีกครั้ง";
-"sign_preflight_import_profile" = "นำเข้าโปรไฟล์";
-"sign_preflight_select_ipa" = "เลือก IPA";
 "sign_ocsp_check" = "ตรวจสอบการเพิกถอน";
 "sign_ocsp_missing" = "ข้อมูลไม่ครบ";
 "sign_ocsp_missing_message" = "การตรวจสอบสถานะ OCSP ต้องมีใบรับรอง โปรไฟล์ และรหัสผ่าน";
@@ -821,7 +703,6 @@
 "sign_cert_detail_profile_entitlements" = "Entitlements";
 "sign_cert_detail_profile_type_enterprise" = "องค์กร / In-House";
 "sign_cert_detail_profile_type_wildcard" = "App ID แบบ Wildcard";
-"sign_cert_detail_profile_type_exact" = "App ID แบบเจาะจง";
 "sign_cert_detail_profile_devices_enterprise" = "ไม่จำกัดจำนวนอุปกรณ์ (องค์กร)";
 "sign_cert_detail_profile_devices_value" = "%d อุปกรณ์";
 "sign_cert_detail_caption_appid" = "Bundle ID ที่โปรไฟล์นี้ลงนามได้ App ID แบบเจาะจงจะลงนามได้เฉพาะ bundle นั้น ส่วน Extension ต้องมีโปรไฟล์ที่ตรงกันของตัวเอง";
@@ -837,7 +718,6 @@
 "sign_cert_detail_aps" = "aps-environment";
 "sign_target_profile_note" = "Extension แต่ละตัวสามารถลงนามด้วยโปรไฟล์ที่ตรงกับ Bundle ID ของตัวเอง เป้าหมายที่ไม่ตรงจะใช้โปรไฟล์หลักแทน";
 "sign_target_appgroup_note" = "App Group ได้รับอนุญาตจากโปรไฟล์ กลุ่มเดียวกันต้องมีอยู่ในแอปหลักและโปรไฟล์ของ Extension แต่ละตัว การฉีด dylib หรือ framework ไม่ได้เพิ่มสิทธิ์เข้าถึง App Group";
-"sign_target_app_groups" = "App Group";
 "sign_target_coverage_matched" = "โปรไฟล์ตรงกัน";
 "sign_target_coverage_wildcard" = "โปรไฟล์แบบ Wildcard";
 "sign_target_coverage_missing" = "ไม่มีโปรไฟล์ที่ตรง";
@@ -846,7 +726,6 @@
 "sign_ipa_encrypted" = "ไฟล์ปฏิบัติการหลักของ IPA นี้ยังถูกเข้ารหัส (FairPlay) ลงนามใหม่ก็จะเปิดไม่ได้ โปรดใช้ IPA ที่ถอดรหัสแล้ว";
 "sign_ipa_encrypted_tag" = "เข้ารหัสแล้ว";
 "sign_auto_install" = "ติดตั้งอัตโนมัติหลังลงนาม";
-"sign_auto_install_hint" = "ปิดอยู่โดยค่าเริ่มต้น เมื่อเปิด แพ็กเกจที่ลงนามแล้วซึ่งมี Bundle ID ต่างกันจะเปิดขั้นตอนการติดตั้งอัตโนมัติ ส่วนแพ็กเกจที่ Bundle ID เดียวกับแอปนี้จะไม่ถูกติดตั้งอัตโนมัติ";
 "sig_ent_cat_core" = "การลงนามพื้นฐาน";
 "sig_ent_cat_app_group" = "App Groups";
 "sig_ent_cat_keychain" = "Keychain";
@@ -905,29 +784,15 @@
 "sign_entitlements_detail_hint" = "แต่ละรายการแสดงชื่อที่เข้าใจง่าย คีย์ดิบ คำอธิบาย และค่าปัจจุบัน เลือกได้เฉพาะ entitlements ที่มีอยู่ในโปรไฟล์นี้";
 "sign_entitlements_app_group_hint" = "App Groups และกลุ่ม Keychain เป็นสิทธิ์ที่ใช้ร่วมกัน แอปหลักและ Extension ทุกตัวต้องมีกลุ่มเดียวกันในโปรไฟล์ของตัวเอง การฉีด dylib ไม่ได้เพิ่มสิทธิ์เหล่านี้";
 "sign_entitlements_search" = "ค้นหา entitlements";
-"sign_preflight_card_title" = "ตรวจ IPA ล่วงหน้า";
 "sign_preflight_extensions" = "Extension";
-"sign_preflight_encrypted" = "การเข้ารหัส";
-"sign_preflight_yes" = "เข้ารหัสแล้ว";
-"sign_preflight_no" = "ถอดรหัสแล้ว";
-"sign_preflight_profile_coverage" = "โปรไฟล์";
-"sign_preflight_missing" = "ยังไม่ได้เลือก";
-"sign_preflight_wildcard" = "Wildcard";
-"sign_preflight_matched" = "ตรงกัน";
-"sign_preflight_partial" = "บางส่วน";
-"sign_preflight_extensions_missing" = "Extension %d รายการไม่ได้รับการครอบคลุมจากโปรไฟล์ปัจจุบัน ใช้โปรไฟล์แบบ Wildcard หรือลบ Extension ทั้งหมด";
 "sign_install_self_title" = "เขียนทับแอปนี้";
 "sign_self_bundle_warning" = "Bundle ID ที่ลงนามเหมือนกับแอปนี้ ระบบจะบล็อกการติดตั้งเพื่อป้องกันเครื่องมือลงนาม โปรดแชร์ IPA แทน";
-"sign_result_title" = "ลงนามเสร็จสมบูรณ์";
-"sign_result_bundle_id" = "Bundle ID";
-"sign_result_same_warning" = "แพ็กเกจนี้ใช้ Bundle ID เดียวกับแอปนี้ จึงติดตั้งที่นี่ไม่ได้ โปรดแชร์หรือใช้โปรไฟล์ที่ตรงกับแอปเป้าหมาย";
 "sign_err_invalid_ipa" = "อ่าน IPA ที่ลงนามแล้วไม่ได้";
 "sign_entitlements_source_title" = "แหล่งที่มาของสิทธิ์";
 "sign_entitlements_source_note" = "ใบรับรอง .p12 มีแค่ตัวตนสำหรับการลงนามเท่านั้น App Groups, iCloud container และสิทธิ์ push ไม่ได้เป็นส่วนหนึ่งของใบรับรอง รายการด้านล่างทั้งหมดมาจากโปรไฟล์ \"เฉพาะโปรไฟล์\" หมายความว่าแอปเป้าหมายไม่ได้ประกาศและไม่ใช่ความสามารถของใบรับรอง";
 "sign_entitlements_app_required" = "แอปต้องใช้";
 "sign_entitlements_profile_only" = "เฉพาะโปรไฟล์";
 "sign_entitlements_unknown_required" = "อ่าน embedded.mobileprovision ต้นฉบับของแอปเป้าหมายไม่ได้ จึงแยก \"แอปต้องใช้\" กับ \"เฉพาะโปรไฟล์\" ไม่ได้";
-"sign_cert_detail_entitlements_source" = "สิทธิ์เหล่านี้มาจากโปรไฟล์ ไม่ใช่จากใบรับรอง .p12 ใบรับรองทำหน้าที่ลงนามเท่านั้น";
 "sign_ent_mode" = "โหมด Entitlements";
 "sign_ent_mode_profile" = "ค่าเริ่มต้นของโปรไฟล์";
 "sign_ent_mode_app" = "แอปประกาศ";
@@ -937,45 +802,22 @@
 "sign_ent_mode_custom_hint" = "ลงนามเฉพาะ entitlements ที่เลือกไว้ด้านล่าง เปิด/ปิดรายการได้ทีละรายการ";
 "sign_ent_mode_custom_note" = "ขณะนี้ไม่ได้อยู่ในโหมดกำหนดเอง การเปิด/ปิดจะยังไม่มีผลจนกว่าจะสลับไปโหมดกำหนดเอง";
 "sign_ent_isolate_keychain" = "แยก Keychain";
-"sign_ent_isolate_keychain_hint" = "ให้แอปที่ลงนามแล้วมีกลุ่ม keychain ของตัวเองเพื่อไม่แชร์การเข้าสู่ระบบหรือโทเค็น โปรไฟล์ต้องอนุญาตการเข้าถึง keychain";
 "sign_ent_drop_unsignable" = "ตัด Entitlements ที่ลงนามไม่ได้ออก";
-"sign_ent_drop_unsignable_hint" = "ลบ entitlements ที่ใบรับรองปกตินำไปไม่ได้ เช่น com.apple.token และ beta-reports-active";
 "sign_ent_app_required_unknown" = "อ่าน entitlements ต้นฉบับของแอปเป้าหมายไม่ได้ โหมดแอปประกาศจะกลับไปใช้ค่าเริ่มต้นของโปรไฟล์";
 "sign_ent_custom_empty" = "โหมดกำหนดเองไม่ได้เลือก entitlement ใด ๆ แอปที่ลงนามแล้วจะได้ชุด entitlement ว่างเปล่า";
 "sign_ent_no_keychain" = "โปรไฟล์นี้ไม่มี keychain-access-groups การแยก Keychain จึงไม่มีผล";
-"sign_audit_title" = "ตรวจสอบโปรไฟล์";
-"sign_audit_targets" = "%d เป้าหมาย";
-"sign_audit_gaps" = "ช่องว่าง %d รายการ";
-"sign_audit_all_good" = "ครอบคลุมทั้งหมด";
-"sign_audit_unknown" = "ไม่ทราบ entitlements ต้นฉบับ";
-"sign_audit_profile_not_covering" = "App ID ของโปรไฟล์ไม่ครอบคลุมเป้าหมายนี้";
-"sign_audit_no_gap" = "ไม่มีช่องว่าง";
-"sign_audit_missing_count" = "ขาด %d รายการ";
-"sign_audit_missing_app_groups" = "App Groups:";
-"sign_audit_missing_keychain" = "Keychain:";
-"sign_audit_missing_entitlements" = "Entitlements:";
-"sign_audit_note" = "แสดงเฉพาะสิทธิ์ที่แอปต้นฉบับประกาศแต่โปรไฟล์ปัจจุบันไม่ได้ให้ ส่วนสิทธิ์เพิ่มเติมของโปรไฟล์จะไม่แสดง";
-"sign_audit_engine_note" = "เมื่อนำเข้าโปรไฟล์ที่ตรงกัน Extension จะถูกลงนามแยกด้วยโปรไฟล์และ entitlements นั้น ส่วนเป้าหมายที่ไม่ตรงยังใช้โปรไฟล์หลักและอาจติดตั้งไม่สำเร็จ";
-"sign_audit_warning" = "การตรวจสอบโปรไฟล์พบช่องว่าง %d รายการ การติดตั้งหรือการทำงานขณะรันอาจล้มเหลว";
 "sign_history_title" = "บันทึกการเซ็น";
 "sign_history_empty" = "ยังไม่มีแอปที่ลงนามแล้ว";
-"sign_history_empty_hint" = "IPA ที่ลงนามแล้วจะถูกบันทึกที่นี่โดยอัตโนมัติเมื่อลงนามสำเร็จ";
-"sign_history_open" = "เปิดคลัง";
-"sign_history_view_all" = "ดูทั้งหมด";
 "sign_history_records" = "%d รายการ";
 "sign_history_size" = "รวม %d";
 "sign_history_file_missing" = "ไฟล์ถูกลบแล้ว";
 "sign_history_install_self" = "แพ็กเกจนี้มี Bundle ID เดียวกับแอปนี้ จึงติดตั้งที่นี่ไม่ได้ โปรดแชร์แทน";
 "sign_history_delete_failed" = "ลบแพ็กเกจที่ลงนามแล้วไม่สำเร็จ";
-"sign_history_select" = "เลือก";
 "sign_history_delete_selected" = "ลบ %d รายการที่เลือก";
 "sign_history_delete_selected_message" = "แพ็กเกจที่เซ็นชื่อที่เลือกและ IPA ต้นฉบับที่เก็บไว้จะถูกลบ ไม่สามารถย้อนกลับได้";
 "sign_target_watch" = "แอป Watch";
 "sign_target_app_clip" = "App Clip";
 "sign_remove_watch" = "ลบแอป Watch";
-"sign_remove_watch_hint" = "ลบแอป Watch ก่อนลงนาม แอป Watch มักต้องใช้โปรไฟล์ของตัวเอง และลงนามด้วยโปรไฟล์ของแอปหลักไม่ได้";
-"sign_audit_team_mismatch" = "ทีมของโปรไฟล์ไม่ตรง";
-"sign_audit_profile_expired" = "โปรไฟล์หมดอายุ";
 "sign_device_title" = "UDID ของอุปกรณ์";
 "sign_device_udid" = "UDID ของอุปกรณ์";
 "sign_device_udid_placeholder" = "วาง UDID ของอุปกรณ์";
@@ -994,12 +836,8 @@
 "sign_device_not_in_profile" = "UDID ไม่อยู่ในรายการอุปกรณ์ของโปรไฟล์";
 "sign_device_count" = "%d อุปกรณ์";
 "sign_device_unknown" = "ป้อน UDID ของอุปกรณ์เพื่อตรวจสอบว่าอุปกรณ์อยู่ในโปรไฟล์หรือไม่";
-"sign_audit_device_mismatch" = "UDID ยังไม่ได้ลงทะเบียน";
-"sign_audit_device_unknown" = "ยังไม่ได้ตั้งค่า UDID ของอุปกรณ์ จึงไม่ได้ตรวจสอบการลงทะเบียนอุปกรณ์";
 "sign_ent_remove_icloud" = "ลบ Entitlements ของ iCloud ออก";
-"sign_ent_remove_icloud_hint" = "ตัด entitlements ของ iCloud container บริการ และ ubiquity ออก ใช้เมื่อโปรไฟล์ไม่ได้อนุญาต iCloud และแอปเดี๋ยวเปิดก็เด้ง";
 "sign_ent_keep_get_task_allow" = "เก็บ get-task-allow ไว้";
-"sign_ent_keep_get_task_allow_hint" = "เก็บ get-task-allow ไว้เมื่อโปรไฟล์อนุญาต จำเป็นสำหรับการดีบัก JIT และการสำรองข้อมูล โปรไฟล์สำหรับเผยแพร่นำไปไม่ได้";
 "sign_ent_import" = "นำเข้า PLIST/JSON";
 "sign_ent_export" = "ส่งออก Entitlements";
 "sign_ent_import_missing" = "คีย์ที่นำเข้ามา %d รายการไม่ได้รับอนุญาตจากโปรไฟล์นี้ จึงลงนามรวมไม่ได้";
@@ -1008,30 +846,12 @@
 "sign_ent_export_failed" = "ส่งออกล้มเหลว";
 "sign_ent_export_empty" = "ยังไม่ได้เลือก entitlements ที่จะส่งออก";
 "sign_use_target_profiles" = "จับคู่โปรไฟล์ Extension อัตโนมัติ";
-"sign_use_target_profiles_hint" = "จับคู่โปรไฟล์ Bundle ID ให้แต่ละ Extension โดยอัตโนมัติ การเลือกด้วยตนเองใน “ใบรับรองและโปรไฟล์ของ Extension” ยังคงมีผลเมื่อปิดตัวเลือกนี้ ขณะนี้จับคู่แล้ว %d เป้าหมาย";
-"sign_audit_per_target" = "แยกตามเป้าหมาย";
-"sign_audit_using_independent" = "โปรไฟล์อิสระ: %@";
-"sign_audit_using_main" = "โปรไฟล์หลัก: %@";
 "sign_ent_increased_memory" = "เพิ่มขีดจำกัดหน่วยความจำ (GetMoreRam)";
-"sign_ent_increased_memory_hint" = "ฉีด com.apple.developer.kernel.increased-memory-limit หากโปรไฟล์ไม่ได้อนุญาต iOS อาจเมินค่านี้หรือปฏิเสธการติดตั้ง";
 "sign_ent_increased_memory_unauthorized" = "โปรไฟล์นี้ไม่ได้อนุญาต entitlement increased-memory-limit ค่าที่ฉีดเข้าไปอาจถูกเมิน";
 "sign_history_refresh" = "ลงนามใหม่ด้วย IPA ต้นฉบับ";
 "sign_history_source_ready" = "เก็บ IPA ต้นฉบับไว้แล้ว";
 "sign_history_refresh_source_missing" = "รายการนี้ไม่ได้เก็บ IPA ต้นฉบับไว้ จึงลงนามใหม่อัตโนมัติไม่ได้ โปรดนำเข้า IPA อีกครั้ง";
 "sign_history_refresh_identity_missing" = "ใบรับรองหรือโปรไฟล์ที่ใช้กับรายการนี้ใช้ไม่ได้อีกต่อไป";
-"sign_install_phase_title" = "การติดตั้ง";
-"sign_install_step_prepare" = "เตรียม";
-"sign_install_step_connect" = "เชื่อมต่อ";
-"sign_install_step_transfer" = "โอน";
-"sign_install_step_install" = "ติดตั้ง";
-"sign_install_step_deliver" = "ส่งแล้ว";
-"sign_install_msg_preparing" = "กำลังเตรียมแพ็กเกจที่ลงนามแล้ว…";
-"sign_install_msg_connecting" = "กำลังเริ่มบริการติดตั้งในเครื่อง…";
-"sign_install_msg_transferring" = "กำลังส่ง IPA ไปยัง iOS… %d%%";
-"sign_install_msg_awaiting" = "กำลังรอให้ iOS ติดตั้ง หากมีข้อความจากระบบให้ยืนยัน";
-"sign_install_msg_delivered" = "ส่ง IPA ให้ iOS แล้ว ระบบจะติดตั้งให้เสร็จ";
-"sign_ipa_source_decrypted" = "ถอดรหัสแล้ว %d";
-"sign_ipa_source_downloads" = "ดาวน์โหลด %d";
 "sign_ipa_decrypted_empty" = "ไม่มี IPA ที่ถอดรหัสแล้ว";
 "sign_ipa_decrypted_hint" = "ถอดรหัสแอปก่อน หรือสลับไปที่รายการดาวน์โหลด / นำเข้าจากไฟล์";
 "sign_ipa_partial" = "บางส่วน";
@@ -1046,21 +866,17 @@
 "sign_history_auth_failed" = "การยืนยันตัวตนล้มเหลว";
 "sign_history_auth_failed_hint" = "ปลดล็อกห้องนิรภัยที่ซ่อนไว้ไม่สำเร็จ";
 "sign_history_hidden_auth_reason" = "ปลดล็อกรายการลงนามที่ซ่อนไว้";
-"dl_transfer_left" = "เหลือ %@";
 "sign_profile_fallback_warning" = "โปรไฟล์นี้อนุญาตเฉพาะ App ID %@ การลงนามด้วย Bundle ID เดิมจะทำให้ application-identifier ไม่ตรงกับแอป และ iOS จะปฏิเสธการติดตั้ง คุณยังลงนามได้ แต่แนะนำให้เปลี่ยนไปใช้ App ID ดังกล่าวหรือนำเข้าโปรไฟล์แบบไวลด์การ์ด (*)";
-"sign_use_profile_id" = "ใช้ App ID ของโปรไฟล์: %@ (จะแทนที่แอปที่มี ID เดียวกันในเครื่องนี้ และลบส่วนเสริมที่ไม่มีโปรไฟล์ตรงกัน)";
 "sign_team_mismatch_warning" = "ใบรับรองและโปรไฟล์อยู่ต่างทีมกัน จะพยายามลงนามต่อ แต่การติดตั้งมักล้มเหลว โปรดเลือกใบรับรองและโปรไฟล์จากทีมเดียวกัน";
 "sign_import_wrong_type" = "เลือกไฟล์ .ipa หรือ .zip";
 "sign_target_control_center" = "ศูนย์ควบคุม";
 "sign_remove_uncovered_extensions" = "ลบ Extension ที่ไม่ครอบคลุม";
-"sign_remove_uncovered_extensions_hint" = "Extension ที่ไม่มีโปรไฟล์ครอบคลุมจะถูกลบ ปล่อยตัวเลือกนี้ปิดไว้เพื่อเก็บ Extension เหล่านั้นไว้ และตรวจสอบโปรไฟล์ของ Extension หากการติดตั้งไม่สำเร็จ";
 "sign_self_injection_warning" = "คุณกำลังลงนามเครื่องมือลงนามตัวนี้เอง dylib ในตัว 内购破解.dylib จะไม่ถูกฉีด หากฉีดอาจทำให้ตัวเลือกไฟล์และการเชื่อมต่อระบบอื่น ๆ พัง";
 
 "download_processing" = "กำลังประมวลผล…";
 "tab_decrypt" = "ถอดรหัส";
 "decrypt_import" = "นำเข้า IPA";
 "decrypt_import_hint" = "เลือกไฟล์ IPA ระบบจะเริ่มถอดรหัสอัตโนมัติ และคุณสามารถแชร์ผลลัพธ์ได้เมื่อเสร็จ";
-"decrypt_import_failed" = "นำเข้าไม่สำเร็จ";
 "decrypt_empty" = "ยังไม่มี IPA ที่นำเข้า";
 "decrypt_err_not_ipa" = "ไม่ใช่ไฟล์ IPA ที่ถูกต้อง (ไม่มี Payload/*.app/Info.plist)";
 "decrypt_state_ready" = "พร้อม";
@@ -1072,7 +888,6 @@
 "decrypt_action_cancel" = "ยกเลิก";
 "decrypt_action_retry" = "ลองใหม่";
 "decrypt_action_share" = "แชร์";
-"decrypt_busy" = "มีงานอื่นกำลังถอดรหัสอยู่ โปรดรอ";
 "decrypt_state_importing" = "กำลังนำเข้า";
 "decrypt_importing" = "กำลังนำเข้า…";
 "decrypt_empty_hint" = "เลือก IPA หนึ่งไฟล์ขึ้นไป ระบบจะจัดคิวและถอดรหัสให้อัตโนมัติ";
@@ -1087,22 +902,14 @@
 "decrypt_dup_skipped" = "เวอร์ชันนี้ถูกนำเข้าแล้ว ข้ามไป";
 "decrypt_import_result" = "ผลการนำเข้า";
 "sound_effects" = "เสียงเอฟเฟกต์";
-"cp_download_title" = "กำลังดาวน์โหลด %@";
-"cp_decrypt_title" = "กำลังถอดรหัส %@";
-"cp_sign_title" = "กำลังลงนาม %@";
-"sign_import_wrong_cert" = "เลือกไฟล์ใบรับรอง .p12";
-"sign_import_wrong_profile" = "เลือกโปรไฟล์ .mobileprovision";
 "check_updates" = "ตรวจหาอัปเดต";
 "update_latest" = "เป็นเวอร์ชันล่าสุด";
-"update_failed" = "ตรวจสอบไม่สำเร็จ แตะเพื่อลองใหม่";
-
 "update_rate_limited" = "การเข้าถึง GitHub API ถูกจำกัด (HTTP %d) กรุณาลองอีกครั้งภายหลัง";
 "update_title" = "มีอัปเดตใหม่";
 "update_current_version" = "เวอร์ชันปัจจุบัน %@";
 "update_changelog" = "มีอะไรใหม่";
 "update_no_notes" = "ไม่มีบันทึกประจำรุ่นสำหรับเวอร์ชันนี้";
 "update_download" = "ดาวน์โหลดอัปเดต";
-"update_downloading" = "กำลังดาวน์โหลด %d%%";
 "update_cancel" = "ยกเลิกการดาวน์โหลด";
 "update_share" = "แชร์แพ็กเกจ";
 "update_view_github" = "ดูทุกรุ่นบน GitHub";
@@ -1123,7 +930,6 @@
 "inc_err_pack_unsupported" = "โครงสร้างแพ็กเกจนี้ไม่รองรับการแพ็กแบบเพิ่มเติม";
 "inc_err_pack_empty" = "แพ็กเกจว่างเปล่า";
 "inc_err_pack_io" = "เขียนแพ็กเกจไม่สำเร็จ";
-"dc_reason_eperm" = "บิลด์นี้ไม่มีสิทธิ์ถอดรหัส: ลงนามแอปใหม่ด้วยใบรับรองนักพัฒนาที่มี dynamic-codesigning";
 "dc_reason_pages" = "เคอร์เนลปฏิเสธทุกหน้า (mremap คืนค่า 0 แต่ทุกหน้าล้มเหลว) มักเป็นปัญหาเดียวกันกับสิทธิ์การลงนาม";
 "dc_reason_unchanged" = "เนื้อหาไม่เปลี่ยนแปลงหลังถอดรหัส: ไบนารีนี้อาจถูกถอดรหัสแล้วหรือเสียหาย";
 "dc_reason_parse" = "ไม่สามารถแยกโครงสร้าง Mach-O ได้: ไบนารีถูกแพ็กหรือไม่ได้มาตรฐาน";
@@ -1148,11 +954,6 @@
 "dc_rename_empty" = "ชื่อต้องไม่ว่าง";
 "dc_rename_exists" = "มีไฟล์ชื่อนี้อยู่แล้ว";
 "dc_go_decrypt" = "ไปที่เครื่องมือถอดรหัส";
-"dc_remind_install" = "แจ้งเตือนให้ติดตั้ง";
-"dc_remind_set" = "ตั้งเวลาแจ้งเตือน";
-"dc_remind_permission" = "การแจ้งเตือนถูกปิดอยู่ โปรดอนุญาตในการตั้งค่า";
-"dc_remind_body" = "ถึงเวลาติดตั้ง %@ แล้ว";
-"dc_remind_set_done" = "ตั้งเวลาแจ้งเตือนการติดตั้งแล้ว";
 "sign_extension_ids" = "Bundle ID ของส่วนขยาย";
 "sign_extension_credentials" = "ใบรับรองและโปรไฟล์ของส่วนขยาย";
 "sign_extension_credentials_hint" = "เลือกใบรับรองและโปรไฟล์แยกสำหรับ NE/WE และส่วนขยายอื่น ส่วนขยายที่กำหนดไว้จะลงนามด้วยใบรับรองนั้นและไม่ถูกแก้ไขในการลงนามหลัก";
@@ -1167,62 +968,25 @@
 "sign_extension_password_missing" = "ไม่มีรหัสผ่านที่บันทึกไว้สำหรับใบรับรองนี้";
 "sign_extension_reset" = "รีเซ็ต";
 "sign_extension_cert_mismatch" = "โปรไฟล์นี้ไม่ตรงกับใบรับรองที่เลือก";
-"sign_extension_follow_hint" = "ID ของส่วนขยายจะเป็นไปตาม Bundle ID หลัก ส่วนขยายที่มี App ID หรือโปรไฟล์ของตัวเองสามารถกำหนดค่าได้ในใบรับรองและโปรไฟล์ของส่วนขยาย";
-"sign_certificate_id" = "ID ใบรับรอง";
-"sign_certificate_id_hint" = "ป้อน App ID จากใบรับรอง/โปรไฟล์ หรือกรอกจากโปรไฟล์ที่เลือก";
 "sign_fill_from_profile" = "เติมจากโปรไฟล์";
 "sign_certificate_id_wildcard" = "โปรไฟล์นี้เป็นไวลด์การ์ด กรุณากรอก App ID ที่เจาะจงด้วยตนเอง";
-"testflight_title" = "ดาวน์โหลด TestFlight";
-"testflight_warning_title" = "โปรโตคอล TestFlight ส่วนตัว";
-"testflight_warning" = "ใช้โปรโตคอลไคลเอนต์ที่ไม่เปิดเผยของ TestFlight ดาวน์โหลดเฉพาะเบต้าที่คุณได้รับอนุญาตให้ทดสอบแล้วเท่านั้น IPA ยังคงเข้ารหัสด้วย FairPlay";
-"testflight_session_title" = "เซสชัน TestFlight";
 "testflight_session_imported" = "นำเข้าเซสชันแล้ว";
-"testflight_session_missing" = "ยังไม่ได้นำเข้าเซสชัน";
-"testflight_import" = "นำเข้าเซสชัน";
-"testflight_clear" = "ล้าง";
-"testflight_loading" = "กำลังโหลดแค็ตตาล็อก...";
-"testflight_catalog" = "แอปเบต้า";
 "testflight_catalog_count" = "%d แอป";
 "testflight_no_apps" = "ไม่มีแอปที่ดาวน์โหลดได้ในแค็ตตาล็อกนี้";
-"testflight_manual" = "Bundle ID ด้วยตนเอง";
-"testflight_manual_placeholder" = "com.example.app";
 "testflight_download" = "ดาวน์โหลด";
-"testflight_downloaded" = "ดาวน์โหลดแล้ว";
 "testflight_downloaded_format" = "%@ · %.1f MB";
-"testflight_howto" = "วิธีรับเซสชัน";
-"testflight_instructions" = "ลงชื่อเข้าใช้ด้วย Apple ID ด้านล่าง หรือนำเข้า JSON เซสชันที่สร้างบน Mac ด้วย apple-auth / IPA-Decrypt รหัสผ่านใช้เฉพาะการลงชื่อเข้าใช้นี้และจะไม่ถูกจัดเก็บ";
-"testflight_step_1" = "ลงชื่อเข้าใช้ด้วย Apple ID และยืนยันตัวตนสองขั้นตอนให้เสร็จ";
-"testflight_step_2" = "หาก Apple ปฏิเสธการลงชื่อเข้าใช้ ให้นำเข้า tf-session.json ที่สร้างบน Mac เป็นทางเลือกสำรอง";
-"testflight_step_3" = "รีเฟรชแค็ตตาล็อก เลือกแอปเบต้า แล้วดาวน์โหลด";
-"testflight_encrypted" = "IPA ที่ดาวน์โหลดถูกเข้ารหัสด้วย FairPlay ต้องใช้ข้อมูลรับรอง FairPlay ที่ตรงกันเพื่อถอดรหัส";
 "testflight_error" = "ข้อผิดพลาด TestFlight";
 "testflight_login" = "ลงชื่อเข้าใช้";
 "testflight_email" = "Apple ID";
 "testflight_password" = "รหัสผ่าน";
-"testflight_login_hint" = "รหัสผ่านใช้เฉพาะการลงชื่อเข้าใช้นี้และจะไม่ถูกบันทึก Apple จะขอการยืนยันสองขั้นตอน";
 "testflight_logging_in" = "กำลังลงชื่อเข้าใช้...";
-"testflight_2fa_title" = "การยืนยันตัวตนสองขั้นตอน";
-"testflight_2fa_message" = "กรอกรหัสยืนยันที่ Apple ส่งมา";
-"testflight_2fa_placeholder" = "123456";
 "testflight_login_empty" = "กรอก Apple ID และรหัสผ่าน";
-"tab_testflight" = "TestFlight";
-"testflight_appleid_logged_in" = "ลงชื่อเข้าใช้ Apple ID แล้ว";
-"testflight_testflight_pending" = "ลงชื่อเข้าใช้ Apple ID แล้ว แต่ยังไม่ได้สร้างเซสชัน TestFlight แตะลองใหม่ หากยังล้มเหลว โปรดแชร์ข้อมูลวินิจฉัย";
-"testflight_retry_session" = "ลอง TestFlight อีกครั้ง";
-"testflight_error_appleid" = "ลงชื่อเข้าใช้ Apple ID ไม่สำเร็จ: %@";
-"testflight_error_store" = "เซสชันสโตร์ล้มเหลว: %@";
 "testflight_error_session" = "เซสชัน TestFlight ล้มเหลว: %@";
-"testflight_store_missing" = "ไม่มีเซสชันสโตร์";
-"testflight_diagnostics_title" = "การวินิจฉัย";
-"testflight_diagnostics" = "แชร์ข้อมูลวินิจฉัย";
-"testflight_diagnostics_hint" = "มี URL ของคำขอ รหัสสถานะ HTTP และเฮดเดอร์ที่ถูกปิดบัง อย่าแชร์ต่อสาธารณะโดยไม่ตรวจสอบ";
 "testflight_error_settings" = "เซสชัน Apple ID จากตั้งค่าไม่สามารถสร้างเซสชัน TestFlight ได้: %@";
-"testflight_use_settings" = "ใช้ Apple ID จากตั้งค่า";
 "testflight_local_catalog_loaded" = "โหลดแอป TestFlight %d รายการจากแค็ตตาล็อกในเครื่องแล้ว";
 "testflight_download_unavailable" = "การดาวน์โหลด TestFlight ยังไม่พร้อมใช้งาน";
 "testflight_no_build" = "%@ ไม่มีบิลด์ที่ดาวน์โหลดได้ในขณะนี้ อาจหมดอายุหรือไม่พร้อมใช้งานสำหรับ Apple ID นี้";
 "testflight_login_required" = "ลงชื่อเข้าใช้ TestFlight ก่อน";
-"testflight_downloading" = "กำลังดาวน์โหลด";
 "testflight_history_builds" = "บิลด์ก่อนหน้า";
 "testflight_history_loading" = "กำลังโหลดบิลด์…";
 "testflight_no_builds" = "ไม่มีบิลด์ก่อนหน้า";
@@ -1231,10 +995,7 @@
 "sign_install_failed_message" = "ลงนามเสร็จแล้ว แต่การติดตั้งไม่เสร็จสิ้น ตรวจสอบใบรับรองและโปรไฟล์การจัดเตรียม แล้วลองใหม่";
 "tf_build_count_fmt" = "%d Builds";
 "tab_testflight_short" = "TF";
-"testflight_ipa_install_hint" = "IPA จาก TestFlight ไม่สามารถติดตั้งผ่าน OTA โดยตรงได้ โปรดแชร์และลงนามก่อน หรือติดตั้งจาก TestFlight";
 "testflight_login_failed" = "ลงชื่อเข้าใช้ TestFlight ไม่สำเร็จ โปรดลองอีกครั้ง";
-"testflight_sign_to_install" = "IPA จาก TestFlight ต้องลงนามก่อนติดตั้ง โปรดเลือกใบรับรองและโปรไฟล์";
-"testflight_sign_required_title" = "ต้องลงนาม";
 "sign_now" = "ไปที่ลงนาม";
 
 "tf_err_http_rejected" = "เซสชันถูกปฏิเสธ (ส่วนหัวลายเซ็นหรือรหัสเซสชันไม่ตรงกับที่ Apple คาดหวัง)";
@@ -1262,15 +1023,6 @@
 "island_app_phase" = "ทำงานอยู่ในพื้นหลัง";
 "island_app_tap_to_open" = "แตะ Dynamic Island เพื่อกลับแอป";
 
-"island_status_downloading" = "กำลังดาวน์โหลด";
-"island_status_paused" = "หยุดชั่วคราว";
-"island_status_waiting" = "กำลังรอ";
-
-"widget_quick_launch_name" = "เปิดด่วน";
-"widget_quick_launch_desc" = "เข้าสู่ดาวน์โหลด ลงนาม ถอดรหัส และค้นหาได้ทันที";
-"widget_storage_desc" = "พื้นที่ว่างและการใช้งานของอุปกรณ์นี้";
-"widget_storage_available" = "ว่าง";
-"widget_storage_used" = "ใช้ไป %d%%";
 "widget_entries_unit" = "รายการ";
 
 "source_browser" = "ซอร์สโค้ด";
@@ -1288,16 +1040,9 @@
 "source_browser_rate_limited" = "ถึงขีดจำกัด GitHub API — โปรดลองอีกครั้งภายหลัง";
 "source_browser_not_found" = "ไม่พบเส้นทาง (อาจถูกลบแล้ว)";
 
-"zip_err_zip32_overflow" = "IPA เกินขีดจำกัด 4GB ของ ZIP32";
-
-"sign_pane_unsigned" = "รอลงนาม";
 "sign_pane_plugins" = "ปลั๊กอิน";
-"sign_pane_actions" = "ลงนาม";
-"sign_pane_history" = "ประวัติ";
-
 "sign_customize_section" = "ปรับแต่งแอป";
 "sign_customize_icon" = "ไอคอนกำหนดเอง";
-"sign_customize_icon_hint" = "แทนที่ไอคอนหน้าจอโฮม รองรับ PNG/JPG สร้างทุกขนาดอัตโนมัติ";
 "sign_customize_icon_photos" = "รูปภาพ";
 "sign_customize_icon_files" = "ไฟล์";
 "sign_customize_icon_clear" = "ลบ";
@@ -1323,20 +1068,7 @@
 
 "sign_device_invalid" = "รูปแบบ UDID ไม่ถูกต้อง ใช้เลขฐานสิบหก 8 + 16 หลัก เช่น 00008110-001A2B3C4D5E6F70";
 
-"sign_step_configure" = "ตั้งค่า";
-"sign_step_history" = "ประวัติ";
-"sign_step_prepare" = "เตรียม";
 "sign_step_sign" = "ลงนาม";
-
-"sign_preset_applied" = "ใช้พรีเซ็ตแล้ว: %@";
-"sign_preset_button" = "พรีเซ็ต";
-"sign_preset_current" = "การตั้งค่าปัจจุบัน";
-"sign_preset_empty" = "ยังไม่มีพรีเซ็ต";
-"sign_preset_name" = "ชื่อพรีเซ็ต";
-"sign_preset_save" = "บันทึกเป็นพรีเซ็ต";
-"sign_preset_saved" = "พรีเซ็ตที่บันทึกไว้";
-"sign_preset_saved_toast" = "บันทึกพรีเซ็ตแล้ว";
-"sign_preset_title" = "พรีเซ็ตการลงนาม";
 
 "sign_cert_detail_cert_match" = "ความตรงกันของใบรับรอง";
 "sign_cert_detail_country" = "ประเทศหรือภูมิภาค";
@@ -1387,13 +1119,6 @@
 "update_asset_unavailable" = "ไม่สามารถรับ URL ดาวน์โหลดได้ ตรวจสอบเครือข่ายหรือ VPN แล้วลองอีกครั้ง";
 
 "theme_glass_frosted" = "กระจกด้าน";
-"theme_glass_classic" = "กระจกคลาสสิก";
-"theme_glass_glossy" = "กระจกเงา";
-"theme_glass_water" = "กระจกน้ำ";
-"theme_glass_clear" = "กระจกใส";
-"theme_glass_none" = "ไม่มีกระจก";
-"theme_glass_shiny" = "แวววาว";
-
 "theme_preset_macchiato" = "มาเกียโต";
 "theme_preset_mocha" = "โมคา";
 "theme_preset_nord" = "นอร์ด";
@@ -1434,20 +1159,6 @@
 "theme_preset_color_fusion" = "หลอมรวมสี";
 "theme_preset_forest_environment" = "บรรยากาศป่า";
 "theme_preset_lavender_blossom" = "ดอกลาเวนเดอร์";
-"theme_preset_onemonokai_80s" = "OneMonokai 80s";
-
-"theme_group_glass" = "พื้นผิวกระจก";
-"theme_preset" = "ชุดธีม";
-"theme_group_classic" = "จานสีคลาสสิก";
-"theme_group_colorful" = "ธีมสีสัน";
-"theme_expand_more" = "แสดงอีก %d รายการ";
-"theme_collapse_all" = "แสดงน้อยลง";
-"theme_preset_glass_frosted_sub" = "ด้านแบบฟรอสต์ · นุ่มนวล";
-"theme_preset_glass_glossy_sub" = "เงาวาวระยิบ · ขอบสว่าง";
-"theme_preset_glass_water_sub" = "กระจกใสสีน้ำ · ขอบนุ่ม";
-"theme_preset_glass_clear_sub" = "ใสสะอาด · ไม่มีสีพื้น";
-"theme_preset_glass_none_sub" = "พื้นผิวทึบ · ไม่มีกระจก";
-"theme_preset_glass_shiny_sub" = "ไฮไลต์สุด · มันเงากระจก";
 "theme_preset_catppuccin_macchiato_sub" = "อบอุ่นนุ่มนวล · คอนทราสต์ต่ำ";
 "theme_preset_catppuccin_mocha_sub" = "กาแฟเข้มข้น · สงบ";
 "theme_preset_nord_sub" = "น้ำเงินเทาเย็น · นอร์ดิก";
@@ -1488,39 +1199,15 @@
 "theme_preset_color_fusion_sub" = "สีหลอมนุ่มนวล · สงบ";
 "theme_preset_forest_environment_sub" = "พลบค่ำในป่า · เงียบสงบ";
 "theme_preset_lavender_blossom_sub" = "ทุ่งลาเวนเดอร์ · นุ่มนวล";
-"theme_preset_onemonokai_80s_sub" = "ดาร์กย้อยยุค · โฟกัส";
-
-"sound_settings" = "ตัวเลือกเสียง";
-
-"sound_tab_switch" = "เสียงสลับแท็บ";
-
 "font" = "ฟอนต์";
-"font_settings" = "ฟอนต์";
-"font_global_title" = "ฟอนต์ส่วนกลาง";
-"font_sample_short" = "กขค งจ 0123";
-"font_sample_long" = "ตัวอักษร จังหวะ และความชัดเจน";
-"font_sample_secondary" = "การเรียนรู้คือแสงสว่างนำทางชีวิต สู่เป้าหมายอันยิ่งใหญ่ 0123";
-"font_hint" = "ฟอนต์ส่วนกลางจะใช้กับข้อความทั่วทั้งแอป ไอคอนและโค้ดจะไม่เปลี่ยนแปลง ฟอนต์บางแบบถูกรวมไว้ในแอป หากไม่มีฟอนต์ระบบ ระบบจะใช้ฟอนต์ที่ใกล้เคียงที่รวมไว้แทน";
 "font_system" = "ค่าเริ่มต้นของระบบ";
 "font_yahei" = "Microsoft YaHei";
 "font_kaiti" = "Kaiti";
 "font_youyuan" = "YouYuan";
-"font_fallback" = "ฟอนต์สำรอง";
-
-"settings_tagline" = "ปรับแต่งแอปของคุณ";
 "section_tabbar" = "แถบแท็บ";
 "section_sound" = "เสียง";
 "about" = "เกี่ยวกับ";
-"sound_preview" = "ฟังตัวอย่าง";
-"theme_preset_numbered" = "%02d";
-
 "font_songti" = "Songti";
-"font_weibei" = "Weibei";
-"font_wawati" = "Wawati";
-"font_libian" = "Libian";
-
-"theme_group_palette" = "จานสี";
-
 "sound_mode" = "โหมดเสียง";
 
 "sound_mode_crisp" = "ชัดเจน";
@@ -1532,8 +1219,6 @@
 "sound_mode_crisp_sub" = "สัมผัสสว่างและคมชัดขึ้น";
 "sound_mode_soft_sub" = "โจมตีนุ่มขึ้น เสียงก้องนานขึ้น";
 "sound_mode_mechanical_sub" = "เสียงคลิกแข็งแบบกลไก";
-"sound_preview_title" = "ตัวอย่างเสียง";
-"sound_preview_hint" = "แตะเพื่อฟังเสียงแต่ละแบบด้วยโหมดและระดับเสียงปัจจุบัน";
 "sound_sample_tap" = "แตะ";
 "sound_sample_tick" = "ติ๊ก";
 "sound_sample_pop" = "ป๊อป";
@@ -1546,8 +1231,6 @@
 
 "hdr_color" = "สี HDR";
 "glass_mode" = "เอฟเฟกต์กระจก";
-"glass_mode_off" = "ไม่มีกระจก 120Hz";
-"glass_mode_full" = "กระจกเข้ม";
 "glass_appearance_glossy" = "มันเงา";
 "glass_appearance_shiny" = "แวววาว";
 "glass_appearance_clear" = "กระจกใส";
@@ -1558,55 +1241,16 @@
 
 "system_font" = "แบบอักษรของระบบ";
 
-"perf_diagnostics_title" = "การวินิจฉัยประสิทธิภาพ";
-"perf_diagnostics_hint" = "อาการค้าง ข้อยกเว้นของ CPU และข้อยกเว้นการเขียนดิสก์ที่ MetricKit รายงานบนอุปกรณ์นี้ พร้อมกับ call stack ที่บันทึกไว้ในขณะนั้น";
-"perf_diagnostics_empty" = "ยังไม่มีบันทึกการวินิจฉัย";
-"perf_diagnostics_export" = "ส่งออก";
-"perf_diagnostics_clear" = "ล้าง";
-"perf_diagnostics_duration" = "ระยะเวลา";
-"perf_diagnostics_cpu" = "เวลา CPU";
-"perf_diagnostics_sampled" = "เวลาที่สุ่มตัวอย่าง";
-
-"tf_section_testing" = "Testing";
-"tf_section_previously" = "Previously Tested";
-"tf_section_incompatible" = "Incompatible";
-"tf_builds_count_fmt" = "%lld Builds";
 "tf_expires_days_fmt" = "เหลืออีก %lld วัน";
 "tf_expires_today" = "หมดอายุวันนี้";
-"tf_description" = "Description";
-"tf_whats_new" = "What's New";
-"tf_app_info" = "App Info";
-"tf_support_email" = "Support Email";
-"tf_privacy_policy" = "Privacy Policy";
-"tf_terms" = "Terms of Service";
-"tf_share" = "Share Link";
-"tf_compatibility" = "Compatibility";
-"tf_supported_devices" = "Supported Devices";
-"tf_incompatible_hint" = "This app has no builds compatible with iOS under this account.";
-"tf_previously_hint" = "No active builds. Past builds stay visible only while their test period is open.";
-"tf_detail_unavailable" = "Couldn't load app details. Pull down to retry.";
-
-"tf_search_prompt" = "Search TestFlight apps";
-"tf_search_empty" = "No matching apps";
 "tf_downloaded" = "ดาวน์โหลดแล้ว";
-"tf_copy_bundle" = "Copy Bundle ID";
-"tf_copy_appid" = "Copy App ID";
-
 "dl_err_http_status" = "ข้อผิดพลาดของเครือข่าย: เซิร์ฟเวอร์ตอบกลับ HTTP %ld หากยังเกิดขึ้นอยู่ ให้ออกจากระบบแล้วเข้าสู่ระบบ Apple ID อีกครั้ง";
 
-"island_collected" = "Collected in Dynamic Island";
 "widget_activity_stale" = "กำลังรอการอัปเดต";
 "widget_open" = "เปิด";
 "widget_cancel" = "ยกเลิก";
 
-"widget_pause" = "หยุดชั่วคราว";
-"widget_resume" = "ดำเนินต่อ";
-"widget_retry" = "ลองใหม่";
-"sign_wizard_certificate" = "เปลี่ยนใบรับรอง";
 "sign_cert_in_advanced" = "เลือกใบรับรองในการตั้งค่าขั้นสูง";
-"color_preset" = "พรีเซ็ตสี";
-"theme_preset_browse" = "ดูทั้งหมด";
-"theme_preset_hint" = "พื้นหลัง · การ์ด · เส้นขอบ · ความโปร่งใส";
 "theme_preset_spring-flowers" = "春日花开";
 "theme_preset_cherry-blossom" = "樱花";
 "theme_preset_black-white" = "黑白";
