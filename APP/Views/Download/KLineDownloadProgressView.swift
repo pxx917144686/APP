@@ -280,7 +280,7 @@ private struct HeartbeatTracePanel: View {
                     .allowsHitTesting(false)
                 }
 
-                TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: !isLive || isStale || isFastScrolling)) { timeline in
+                TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !isLive || isStale || isFastScrolling)) { timeline in
                     Canvas { context, _ in
                         let hasData = points.count >= 2
 

@@ -32,99 +32,6 @@ struct LiquidGlassBackdrop: View {
     }
 }
 
-struct GlassBackdropLayer: View {
-    @Environment(ThemeManager.self) private var themeManager
-    @Environment(\.colorScheme) private var colorScheme
-
-    let style: GlassStyle
-
-    var body: some View {
-        GeometryReader { proxy in
-            let size = proxy.size
-            let dark = colorScheme == .dark
-            let strength = style.backdropOpacity(dark: dark)
-
-            ZStack {
-                depthWithLight(dark: dark)
-
-                cloud(themeManager.accentColor, diameter: size.width * 1.05, opacity: strength)
-                    .offset(x: -size.width * 0.34, y: -size.height * 0.20)
-
-                cloud(Color.cyan, diameter: size.width * 0.86, opacity: strength * 0.55)
-                    .offset(x: size.width * 0.40, y: size.height * 0.02)
-
-                cloud(dark ? Color(hex: "#1E5E86") : Color(hex: "#A8CBE2"),
-                      diameter: size.width * 0.78,
-                      opacity: strength * 0.48)
-                    .offset(x: size.width * 0.02, y: size.height * 0.55)
-
-                bottomShade(dark: dark)
-            }
-            .frame(width: size.width, height: size.height)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
-    private func depthWithLight(dark: Bool) -> some View {
-        let baseAlpha = dark ? 0.05 : 0.22
-        let sheen = style.backdropSheen(dark: dark)
-        let topAlpha = 1 - (1 - baseAlpha) * (1 - sheen)
-        let midAlpha = sheen * (1 - 0.38 / 0.42)
-        return LinearGradient(
-            stops: [
-                .init(color: Color.white.opacity(topAlpha), location: 0),
-                .init(color: Color.white.opacity(midAlpha), location: 0.38),
-                .init(color: Color.clear, location: 0.42),
-                .init(color: (dark ? Color.black : Color(hex: "#7E9AAB")).opacity(dark ? 0.34 : 0.30), location: 1)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-    }
-
-    private func bottomShade(dark: Bool) -> some View {
-        Rectangle()
-            .fill(
-                LinearGradient(
-                    colors: [
-                        Color.clear,
-                        (dark ? Color.black : Color(hex: "#5F7A8A")).opacity(dark ? 0.42 : 0.14)
-                    ],
-                    startPoint: UnitPoint(x: 0.5, y: 0.58),
-                    endPoint: .bottom
-                )
-            )
-    }
-
-    private var hdrCloudColor: (Color) -> Color {
-        { base in
-            guard themeManager.hdrColorEnabled else { return base }
-            return HDRColor.boosted(base, headroom: 1.5)
-        }
-    }
-
-    private func cloud(_ color: Color, diameter: CGFloat, opacity: Double) -> some View {
-        let tint = hdrCloudColor(color)
-        return Circle()
-            .fill(
-                RadialGradient(
-                    stops: [
-                        .init(color: tint.opacity(opacity), location: 0),
-                        .init(color: tint.opacity(opacity * 0.82), location: 0.36),
-                        .init(color: tint.opacity(opacity * 0.42), location: 0.66),
-                        .init(color: tint.opacity(opacity * 0.12), location: 0.88),
-                        .init(color: tint.opacity(0), location: 1)
-                    ],
-                    center: .center,
-                    startRadius: 0,
-                    endRadius: diameter / 2
-                )
-            )
-            .frame(width: diameter, height: diameter)
-    }
-}
-
 struct LiquidGlassSurfaceModifier: ViewModifier {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
@@ -295,16 +202,16 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                 content
                     .background(themeManager.surfacePrimary, in: shape)
                     .overlay(themedBorder)
-            } else if isFastScrolling {
-                content
-                    .background(themeManager.surfacePrimary, in: shape)
-                    .overlay(themedBorder)
             } else if reduceTransparency {
                 content
                     .background(themeManager.surfacePrimary, in: shape)
                     .overlay(themedBorder)
             } else if solid {
                 solidGradientSurface(content)
+            } else if isFastScrolling {
+                content
+                    .background(themeManager.surfacePrimary, in: shape)
+                    .overlay(themedBorder)
             } else if #available(iOS 26.0, *), glassStyle?.usesSystemGlass != false {
                 content
                     .glassEffect(resolvedGlass(), in: shape)

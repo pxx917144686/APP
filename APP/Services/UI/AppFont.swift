@@ -93,6 +93,7 @@ enum AppFontResolver {
     private static var nativeCache: [AppFontFamily: Bool] = [:]
     private static var fontCache: [FontKey: Font] = [:]
     private static var registeredBundledFonts = false
+    private static let allFamilyNames: Set<String> = Set(UIFont.familyNames)
 
     private struct FontKey: Hashable {
         let family: AppFontFamily
@@ -121,11 +122,11 @@ enum AppFontResolver {
 
     static func hasNativeFont(_ family: AppFontFamily) -> Bool {
         if let custom = activeCustomFamily {
-            return UIFont.familyNames.contains(custom) || UIFont(name: custom, size: 12) != nil
+            return allFamilyNames.contains(custom) || UIFont(name: custom, size: 12) != nil
         }
         if let cached = nativeCache[family] { return cached }
         let available = family.nativeCandidates.contains { candidate in
-            UIFont.familyNames.contains(candidate) || UIFont(name: candidate, size: 12) != nil
+            allFamilyNames.contains(candidate) || UIFont(name: candidate, size: 12) != nil
         }
         nativeCache[family] = available
         return available
@@ -134,9 +135,9 @@ enum AppFontResolver {
     @MainActor
     static func prewarm(family: AppFontFamily) {
         guard family.hasNativeFont else { return }
-        let sample = "设置账户外观主题字体下载签名搜索正在加载ABC0123456789"
-        let sizes: [CGFloat] = [11, 12, 13, 14, 15, 16, 17, 19, 20, 22, 24, 28, 32]
-        let weights: [UIFont.Weight] = [.regular, .medium, .semibold, .bold]
+        let sample = "设置账户外观ABC0123456789"
+        let sizes: [CGFloat] = [13, 15, 17, 22, 34]
+        let weights: [UIFont.Weight] = [.regular, .semibold]
         for size in sizes {
             for weight in weights {
                 let font = uiFont(for: family, size: size, weight: weight)
@@ -217,7 +218,7 @@ enum AppFontResolver {
         if let cached = familyCache[family] { return cached }
         var resolved: String?
         for candidate in family.candidates {
-            if UIFont.familyNames.contains(candidate) {
+            if allFamilyNames.contains(candidate) {
                 resolved = candidate
                 break
             }

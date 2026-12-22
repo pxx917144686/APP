@@ -1494,7 +1494,7 @@ struct SearchView: SwiftUI.View {
 
     private static func extractTrackId(_ term: String) -> Int? {
         let lower = term.lowercased()
-        if let regex = try? NSRegularExpression(pattern: "id[=:/]?(\\d{5,})") {
+        if let regex = try? NSRegularExpression(pattern: "(?:^|[^a-z0-9])id[=:/]?(\\d{4,})(?:[^a-z0-9]|$)") {
             let range = NSRange(lower.startIndex..., in: lower)
             if let match = regex.firstMatch(in: lower, range: range),
                let digitsRange = Range(match.range(at: 1), in: lower),
@@ -1502,7 +1502,7 @@ struct SearchView: SwiftUI.View {
                 return value
             }
         }
-        if lower.allSatisfy(\.isNumber), lower.count >= 5, let value = Int(lower), value > 0 {
+        if lower.allSatisfy(\.isNumber), let value = Int(lower), value > 0 {
             return value
         }
         return nil
@@ -2638,6 +2638,7 @@ struct SearchView: SwiftUI.View {
                 }
             }
             await MainActor.run {
+                guard query == appIDQuery.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
                 appIDResults = hits
                 appIDLookupError = hits.isEmpty ? "app_id_lookup_empty".localized : nil
                 isLookingUpAppID = false

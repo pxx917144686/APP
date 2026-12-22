@@ -118,13 +118,6 @@ struct GlassMenu: View {
                         .padding(.horizontal, 10)
                 }
                 mainRow(action)
-                    .opacity(itemsAppeared ? 1 : 0)
-                    .offset(y: itemsAppeared ? 0 : 9)
-                    .blur(radius: itemsAppeared ? 0 : 2.5)
-                    .animation(
-                        reduceMotion ? nil : .easeOut(duration: 0.2).delay(Double(index) * 0.045),
-                        value: itemsAppeared
-                    )
             }
         }
     }

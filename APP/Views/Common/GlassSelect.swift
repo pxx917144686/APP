@@ -94,15 +94,6 @@ struct GlassSelect: View {
         VStack(spacing: 2) {
             ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
                 row(option)
-                    .opacity(itemsAppeared ? 1 : 0)
-                    .offset(y: itemsAppeared ? 0 : 9)
-                    .blur(radius: itemsAppeared ? 0 : 2.5)
-                    .animation(
-                        reduceMotion
-                            ? nil
-                            : .easeOut(duration: 0.2).delay(Double(index) * 0.045),
-                        value: itemsAppeared
-                    )
             }
         }
         .padding(.vertical, 4)

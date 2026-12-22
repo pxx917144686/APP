@@ -96,12 +96,6 @@ struct AppSearchResultCardView: View {
                 .frame(width: 64, height: 64)
             }
         }
-        .liquidGlassSurface(
-            cornerRadius: AppCorner.r(16),
-            clear: true,
-            live: true,
-            interactive: false
-        )
     }
 
     private var appInfoView: some View {

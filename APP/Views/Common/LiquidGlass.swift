@@ -205,12 +205,7 @@ struct LiquidGlassBadge: View {
         }
         .frame(width: width, height: 22)
         .clipShape(Capsule())
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.linear(duration: 3.2).repeatForever(autoreverses: false)) {
-                flowing = true
-            }
-        }
+        .onAppear {}
         .accessibilityLabel(text)
     }
 }
@@ -352,33 +347,17 @@ struct LiquidGlassSlideToConfirm: View {
             startIdleNudgeIfNeeded()
         }
     }
-    private func startIdleNudgeIfNeeded() {
-        guard !touched, !reduceMotion else { return }
-        withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) {
-            nudging = true
-        }
-    }
+    private func startIdleNudgeIfNeeded() {}
 }
 struct StaggeredLabel: View {
     let text: String
     var font: Font = .app(size: 15, weight: .semibold)
-    @State private var shown = false
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(text.enumerated()), id: \.offset) { index, char in
-                Text(String(char))
-                    .font(font)
-                    .opacity(shown ? 1 : 0)
-                    .offset(y: shown ? 0 : 7)
-                    .blur(radius: shown ? 0 : 2.5)
-                    .animation(.easeOut(duration: 0.15).delay(Double(index) * 0.024), value: shown)
-            }
-        }
-        .fixedSize()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(text)
-        .id(text)
-        .onAppear { shown = true }
+        Text(text)
+            .font(font)
+            .fixedSize()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(text)
     }
 }
 struct LiquidGlassToggle: View {

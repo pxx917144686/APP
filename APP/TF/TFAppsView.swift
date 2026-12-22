@@ -42,7 +42,8 @@ class WebCacheManager: ObservableObject, @unchecked Sendable {
     var networkIsolationKey = NetworkIsolationKey(url: WebCacheManager.appsURL)
 
     private init() {
-        let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
         cacheDirectory = documentsPath.appendingPathComponent("WebCache")
         try? FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
         prepareCacheDirectory()

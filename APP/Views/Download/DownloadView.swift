@@ -1937,7 +1937,6 @@ struct DownloadCardView: SwiftUI.View {
                     .frame(width: 52, height: 52)
             }
         }
-        .liquidGlassSurface(cornerRadius: 16, clear: true, live: true, interactive: false)
     }
 
     private var appInfoView: some SwiftUI.View {

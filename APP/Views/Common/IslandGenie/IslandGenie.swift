@@ -35,28 +35,6 @@ private struct IslandGenieAnchorModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .background(
-                GeometryReader { proxy in
-                    Color.clear
-                        .onAppear {
-                            IslandGenieFrameStore.shared.set(
-                                proxy.frame(in: .global),
-                                cornerRadius: cornerRadius,
-                                for: id
-                            )
-                        }
-                        .glassOnChange(of: proxy.frame(in: .global)) { frame in
-                            IslandGenieFrameStore.shared.set(
-                                frame,
-                                cornerRadius: cornerRadius,
-                                for: id
-                            )
-                        }
-                }
-            )
-            .onDisappear {
-                IslandGenieFrameStore.shared.remove(id)
-            }
     }
 }
 
@@ -88,11 +66,7 @@ enum IslandGenie {
         tintColor = color
     }
 
-    static func warmUp() {
-        DispatchQueue.global(qos: .utility).async {
-            _ = IslandGenieRenderer.shared
-        }
-    }
+    static func warmUp() {}
 
     static func cancelAll() {
         for overlay in activeOverlays.allObjects {
@@ -110,14 +84,7 @@ enum IslandGenie {
         showsIsland: Bool? = nil,
         completion: (() -> Void)? = nil
     ) -> Bool {
-        guard let entry = IslandGenieFrameStore.shared.entry(for: id) else { return false }
-        return swallow(
-            rect: entry.frame,
-            cornerRadius: cornerRadius ?? entry.cornerRadius,
-            duration: duration,
-            showsIsland: showsIsland,
-            completion: completion
-        )
+        false
     }
 
     @discardableResult
@@ -128,6 +95,7 @@ enum IslandGenie {
         showsIsland: Bool? = nil,
         completion: (() -> Void)? = nil
     ) -> Bool {
+        if true { return false }
         guard let window = keyWindow() else { return false }
         let visible = rect.intersection(window.bounds)
         guard visible.width > 4, visible.height > 4 else { return false }
@@ -169,13 +137,7 @@ enum IslandGenie {
         duration: TimeInterval = 0.55,
         completion: (() -> Void)? = nil
     ) -> Bool {
-        guard let entry = IslandGenieFrameStore.shared.entry(for: id) else { return false }
-        return emerge(
-            rect: entry.frame,
-            cornerRadius: cornerRadius ?? entry.cornerRadius,
-            duration: duration,
-            completion: completion
-        )
+        false
     }
 
     @discardableResult
@@ -185,6 +147,7 @@ enum IslandGenie {
         duration: TimeInterval = 0.55,
         completion: (() -> Void)? = nil
     ) -> Bool {
+        if true { return false }
         guard let window = keyWindow() else { return false }
         let visible = rect.intersection(window.bounds)
         guard visible.width > 4, visible.height > 4 else { return false }

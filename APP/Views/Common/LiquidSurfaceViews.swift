@@ -8,23 +8,21 @@ enum HDRSupport {
         return false
     }
 
-    static var isDisplayCapable: Bool {
+    static let isDisplayCapable: Bool = {
         let screen = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .compactMap(\.screen)
             .first
         return (screen?.potentialEDRHeadroom ?? 1) > 1.05
-    }
+    }()
 
     static var isAvailable: Bool { isAPIAvailable && isDisplayCapable }
 }
 
+@MainActor
 enum HDRColor {
     static var strength: Double {
-        let value = UserDefaults.standard.object(forKey: "APP.hdrStrength") == nil
-            ? 0.8
-            : UserDefaults.standard.double(forKey: "APP.hdrStrength")
-        return min(max(value, 0), 1.6)
+        min(max(ThemeManager.shared.hdrStrength, 0), 1.6)
     }
 
     static var glowHeadroom: Double { 1 + strength }
@@ -33,24 +31,21 @@ enum HDRColor {
 
     static var accentFillHeadroom: Double { 1 + strength * 0.45 }
 
-    static var isEnabled: Bool {
-        UserDefaults.standard.object(forKey: "APP.hdrColorEnabled") == nil
-            ? true
-            : UserDefaults.standard.bool(forKey: "APP.hdrColorEnabled")
-    }
+    static var isEnabled: Bool { ThemeManager.shared.hdrColorEnabled }
 
-    static func boosted(_ color: Color, headroom: Double = glowHeadroom) -> Color {
+    static func boosted(_ color: Color, headroom: Double? = nil) -> Color {
+        let value = headroom ?? glowHeadroom
         guard isEnabled, HDRSupport.isAPIAvailable else { return color }
         if #available(iOS 26.0, *) {
-            return color.headroom(headroom)
+            return color.headroom(value)
         }
         return color
     }
 }
 
 extension Color {
-    var hdrGlow: Color { HDRColor.boosted(self, headroom: HDRColor.accentGlowHeadroom) }
-    var hdrAccent: Color { HDRColor.boosted(self, headroom: HDRColor.accentFillHeadroom) }
+    @MainActor var hdrGlow: Color { HDRColor.boosted(self, headroom: HDRColor.accentGlowHeadroom) }
+    @MainActor var hdrAccent: Color { HDRColor.boosted(self, headroom: HDRColor.accentFillHeadroom) }
 }
 
 struct HDRImageHighlight: ViewModifier {

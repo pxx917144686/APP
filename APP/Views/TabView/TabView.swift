@@ -243,7 +243,6 @@ struct TabbarView: View {
     @ViewBuilder
     private func tabContent(for tab: TabEnum) -> some SwiftUI.View {
         TabEnum.view(for: tab, themeManager: themeManager, tabBarStyleManager: tabBarStyleManager)
-            .modifier(TabContentEntrance(tab: tab, selection: selectedTab))
             .toolbar(
                 usesFloatingTabBar ? .hidden : .visible,
                 for: .tabBar
@@ -437,47 +436,3 @@ struct TabbarView: View {
     }
 }
 
-/// 模式 g：切换标签时，新内容自所选标签同侧轻微位移进入；.sign/.search 维持瞬时，减弱动态时跳过。
-private struct TabContentEntrance: ViewModifier {
-    let tab: TabEnum
-    let selection: TabEnum
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var offsetX: CGFloat = 0
-    @State private var entranceOpacity: Double = 1
-
-    private static let travelDistance: CGFloat = 14
-
-    private func orderIndex(_ tab: TabEnum) -> Int {
-        TabEnum.allCases.firstIndex(of: tab) ?? 0
-    }
-
-    func body(content: Content) -> some View {
-        content
-            .offset(x: offsetX)
-            .opacity(entranceOpacity)
-            .onChange(of: selection) { oldTab, newTab in
-                guard newTab == tab else {
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) {
-                        offsetX = 0
-                        entranceOpacity = 1
-                    }
-                    return
-                }
-                guard newTab != .sign, newTab != .search, !reduceMotion else { return }
-                let direction: CGFloat = orderIndex(newTab) >= orderIndex(oldTab) ? 1 : -1
-                var transaction = Transaction()
-                transaction.disablesAnimations = true
-                withTransaction(transaction) {
-                    offsetX = Self.travelDistance * direction
-                    entranceOpacity = 0
-                }
-                withAnimation(AppMotion.internalShift) {
-                    offsetX = 0
-                    entranceOpacity = 1
-                }
-            }
-    }
-}

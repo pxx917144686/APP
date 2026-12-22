@@ -435,7 +435,7 @@ extension SettingsView {
 
         return Button {
             guard !isSelected else { return }
-            themeManager.customFontFamily = nil
+            if themeManager.customFontFamily != nil { themeManager.customFontFamily = nil }
             themeManager.fontFamily = family
             SoundEffects.play(.tick)
         } label: {
@@ -776,9 +776,7 @@ extension SettingsView {
                         Spacer()
                         Button {
                             SoundEffects.play(.tick)
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) {
-                                presetDeckExpanded = false
-                            }
+                            presetDeckExpanded = false
                         } label: {
                             Image(systemName: "chevron.up")
                                 .font(.system(size: 12, weight: .semibold))
@@ -795,13 +793,10 @@ extension SettingsView {
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 10)
                 }
-                .transition(.opacity.combined(with: .scale(scale: 0.96)))
             } else {
                 Button {
                     SoundEffects.play(.rise)
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) {
-                        presetDeckExpanded = true
-                    }
+                    presetDeckExpanded = true
                 } label: {
                     HStack(spacing: 12) {
                         SettingsIconBadge(systemName: "square.stack.3d.up.fill", tint: themeManager.accentForeground)

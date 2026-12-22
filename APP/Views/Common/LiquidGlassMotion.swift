@@ -1,10 +1,5 @@
 import SwiftUI
 import UIKit
-enum SweepPhase: Equatable {
-    case idle
-    case gather
-    case sweep
-}
 extension View {
     @ViewBuilder
     func glassOnChange<V: Equatable>(of value: V, perform: @escaping (V) -> Void) -> some View {
@@ -22,227 +17,18 @@ final class SweepCenter: ObservableObject {
         case left, right, top, bottom, center
         case point(CGPoint)
     }
-    struct Request: Identifiable {
-        let id = UUID()
-        var origin: Origin
-        var colors: [Color]
-        var change: () -> Void
-    }
-    @Published var active: Request?
-    @Published var phase: SweepPhase = .idle
-    private var running = false
     func sweep(
         from origin: Origin = .right,
-        colors: [Color] = SweepPalette.default,
+        colors: [Color] = [],
         work: @escaping () async -> Void,
         change: @escaping () -> Void
     ) {
-        guard !running else {
-            change()
-            Task { await work() }
-            return
-        }
-        running = true
-        let request = Request(origin: origin, colors: colors, change: change)
-        Task { @MainActor in
-            self.active = request
-            self.phase = .gather
-            try? await Task.sleep(nanoseconds: 40_000_000)
-            await work()
-            self.phase = .sweep
-        }
-    }
-    fileprivate func finished() {
-        running = false
-        active = nil
-        phase = .idle
-    }
-}
-enum SweepPalette {
-    static let `default`: [Color] = [
-        Color(hex: "#2f6bff"),
-        Color(hex: "#18c8ff"),
-        Color(hex: "#5b3dff"),
-        Color(hex: "#19e0c4")
-    ]
-}
-struct LiquidGlassSweepHost: ViewModifier {
-    @ObservedObject private var center = SweepCenter.shared
-    @State private var lean: CGFloat = 0
-    @State private var progress: CGFloat = 0
-    @State private var bandVisible = false
-    @State private var sweepBlur: CGFloat = 0
-    private let gatherDuration: Double = 0.22
-    private let gatherShare: CGFloat = 0.32
-    private let snapDuration: Double = 0.18
-    private let releaseDuration: Double = 0.12
-    private let bandDuration: Double = 1.2
-    func body(content: Content) -> some View {
-        GeometryReader { proxy in
-            let leanVector = leanVector(in: proxy.size)
-            content
-                .offset(x: leanVector.width * lean, y: leanVector.height * lean)
-                .scaleEffect(1 - 0.06 * lean)
-                .blur(radius: sweepBlur)
-                .overlay {
-                    if bandVisible, let request = center.active {
-                        GeometryReader { geo in
-                            band(
-                                colors: request.colors,
-                                origin: request.origin,
-                                travel: progress,
-                                length: bandLength(in: proxy.size)
-                            )
-                            .frame(width: geo.size.width, height: geo.size.height)
-                            .offset(x: bandOffset(travel: progress, screen: geo.size, origin: request.origin).x,
-                                    y: bandOffset(travel: progress, screen: geo.size, origin: request.origin).y)
-                        }
-                        .allowsHitTesting(false)
-                    }
-                }
-        }
-        .glassOnChange(of: center.phase) { phase in
-            switch phase {
-            case .gather:
-                playGather()
-            case .sweep:
-                playSweep()
-            case .idle:
-                break
-            }
-        }
-    }
-    private func playGather() {
-        withAnimation(.easeOut(duration: gatherDuration)) {
-            lean = gatherShare
-        }
-    }
-    private func playSweep() {
-        withAnimation(.easeInOut(duration: snapDuration)) {
-            lean = 1
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + snapDuration * 0.9) { [weak center] in
-            center?.active?.change()
-            bandVisible = true
-            progress = 0
-            withAnimation(.easeOut(duration: releaseDuration)) {
-                lean = 0
-                sweepBlur = 1.5
-            }
-            driveBand()
-        }
-    }
-    private func driveBand() {
-        let start = ContinuousClock.now
-        let clock = ContinuousClock()
-        func step() {
-            let elapsed = clock.now - start
-            let comps = elapsed.components
-            let secs = Double(comps.seconds) + Double(comps.attoseconds) / 1e18
-            let k = min(1, CGFloat(secs / bandDuration))
-            progress = 1 - pow(1 - k, 2.4)
-            sweepBlur = max(0, 1.5 * pow(1 - k, 1.2))
-            if k >= 1 {
-                bandVisible = false
-                sweepBlur = 0
-                center.finished()
-            } else {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.016, execute: step)
-            }
-        }
-        step()
-    }
-    private func leanVector(in size: CGSize) -> CGSize {
-        guard let request = center.active else { return .zero }
-        let distance = min(size.width, size.height) * 0.16
-        switch request.origin {
-        case .left: return CGSize(width: distance, height: 0)
-        case .right: return CGSize(width: -distance, height: 0)
-        case .top: return CGSize(width: 0, height: distance)
-        case .bottom: return CGSize(width: 0, height: -distance)
-        case .center: return .zero
-        case .point(let p):
-            let cx = size.width / 2, cy = size.height / 2
-            let dx = p.x - cx, dy = p.y - cy
-            let len = max(hypot(dx, dy), 1)
-            return CGSize(width: -distance * dx / len, height: -distance * dy / len)
-        }
-    }
-    private func bandLength(in size: CGSize) -> CGFloat {
-        max(size.width, size.height) * 0.55
-    }
-    private func isRadial(_ origin: SweepCenter.Origin) -> Bool {
-        switch origin {
-        case .center, .point: return true
-        default: return false
-        }
-    }
-    private func bandOffset(travel: CGFloat, screen: CGSize, origin: SweepCenter.Origin) -> CGPoint {
-        let length = bandLength(in: screen)
-        let total = max(screen.width, screen.height) + length
-        let d = -length + travel * total
-        switch origin {
-        case .left: return CGPoint(x: d, y: 0)
-        case .right: return CGPoint(x: screen.width - d - length, y: 0)
-        case .top: return CGPoint(x: 0, y: d)
-        case .bottom: return CGPoint(x: 0, y: screen.height - d - length)
-        case .center: return CGPoint(x: screen.width / 2, y: screen.height / 2)
-        case .point(let p): return p
-        }
-    }
-    private func band(colors: [Color], origin: SweepCenter.Origin, travel: CGFloat, length: CGFloat) -> some View {
-        if isRadial(origin) {
-            let radius = length * 2.2 * travel
-            return AnyView(
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: colors.map { $0.opacity(0.55) },
-                            center: .center,
-                            startRadius: radius * 0.6,
-                            endRadius: max(radius, 1)
-                        )
-                    )
-                    .frame(width: radius * 2, height: radius * 2)
-                    .overlay(
-                        Circle()
-                            .strokeBorder(Color.white.opacity(0.8), lineWidth: 2)
-                            .frame(width: radius * 2, height: radius * 2)
-                    )
-                    .opacity(Double(pow(1 - travel, 0.7)))
-            )
-        }
-        if case .point = origin { return AnyView(EmptyView()) }
-        let horizontal = origin == .left || origin == .right
-        var stops: [Gradient.Stop] = []
-        let n = 14
-        for i in 0...n {
-            let t = CGFloat(i) / CGFloat(n)
-            let d = abs(t - 0.82) / 0.82
-            let crest = exp(-pow(d, 2) * 28)
-            let color = colors[min(colors.count - 1, Int(t * CGFloat(colors.count)))]
-            stops.append(.init(color: color.opacity(Double(crest)), location: t))
-        }
-        stops.append(.init(color: Color.white.opacity(0.85), location: 0.86))
-        stops.append(.init(color: Color.clear, location: 0.94))
-        return AnyView(
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        stops: stops,
-                        startPoint: horizontal ? UnitPoint(x: 0, y: 0.5) : UnitPoint(x: 0.5, y: 0),
-                        endPoint: horizontal ? UnitPoint(x: 1, y: 0.5) : UnitPoint(x: 0.5, y: 1)
-                    )
-                )
-                .frame(width: horizontal ? length : nil, height: horizontal ? nil : length)
-                .opacity(Double(pow(1 - travel, 1.2)))
-        )
+        change()
+        Task { await work() }
     }
 }
 extension View {
-    public func liquidGlassSweepHost() -> some View {
-        modifier(LiquidGlassSweepHost())
-    }
+    public func liquidGlassSweepHost() -> some View { self }
 }
 @MainActor
 final class ToastCenter: ObservableObject {

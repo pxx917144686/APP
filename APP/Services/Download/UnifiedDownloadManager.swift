@@ -59,7 +59,8 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     private var authRetryCandidates: Set<UUID> = []
 
     private var documentsDirectory: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
     }
 
     private var downloadsDirectory: URL {
@@ -789,7 +790,8 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         request.runtime.transition(to: .waiting)
         completedRequests.remove(request.id)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            self?.startDownload(for: request)
+            guard let self, request.runtime.status == .waiting else { return }
+            self.startDownload(for: request)
         }
         return true
     }
@@ -841,6 +843,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         request.runtime.error = nil
         request.runtime.isAuthFailure = false
         authRetryCandidates.remove(request.id)
+        identityRetries.remove(request.id)
         reportIslandFail(request, cancelled: true)
         saveDownloadTasks()
         syncBackgroundKeepAlive()

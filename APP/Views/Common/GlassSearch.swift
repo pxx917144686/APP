@@ -155,15 +155,6 @@ struct GlassSearch: View {
                 VStack(spacing: 0) {
                     ForEach(Array(results.enumerated()), id: \.element.id) { index, item in
                         resultRow(item)
-                            .opacity(itemsAppeared ? 1 : 0)
-                            .offset(y: itemsAppeared ? 0 : 8)
-                            .blur(radius: itemsAppeared ? 0 : 2)
-                            .animation(
-                                reduceMotion
-                                    ? nil
-                                    : .easeOut(duration: 0.2).delay(Double(index) * 0.04),
-                                value: itemsAppeared
-                            )
                         if item.id != results.last?.id {
                             Rectangle()
                                 .fill(Color.primary.opacity(0.06))

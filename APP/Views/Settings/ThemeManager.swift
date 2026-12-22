@@ -969,6 +969,17 @@ class ThemeManager: @unchecked Sendable {
         }
     }
 
+    private var fontApplyTask: Task<Void, Never>?
+
+    private func scheduleFontApply() {
+        fontApplyTask?.cancel()
+        fontApplyTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 40_000_000)
+            guard !Task.isCancelled else { return }
+            AppFontResolver.applyUIKitFonts()
+        }
+    }
+
     var fontFamily: AppFontFamily = {
         guard let raw = UserDefaults.standard.string(forKey: "APP.fontFamily"),
               let family = AppFontFamily(rawValue: raw) else { return .yahei }
@@ -979,9 +990,7 @@ class ThemeManager: @unchecked Sendable {
             AppFontResolver.activeFamily = fontFamily
             UserDefaults.standard.set(fontFamily.rawValue, forKey: "APP.fontFamily")
             themeChangeSubject.send()
-            DispatchQueue.main.async {
-                AppFontResolver.applyUIKitFonts()
-            }
+            scheduleFontApply()
         }
     }
 
@@ -999,9 +1008,7 @@ class ThemeManager: @unchecked Sendable {
                 UserDefaults.standard.removeObject(forKey: "APP.customFontFamily")
             }
             themeChangeSubject.send()
-            DispatchQueue.main.async {
-                AppFontResolver.applyUIKitFonts()
-            }
+            scheduleFontApply()
         }
     }
 

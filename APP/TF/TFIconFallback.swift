@@ -19,7 +19,8 @@ final class TFIconFallback: NSObject, WKScriptMessageHandler {
     private let negativeTTL: TimeInterval = 6 * 60 * 60
 
     private override init() {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
         cacheFile = documents.appendingPathComponent("tf-icon-fallback.json")
         super.init()
         if let data = try? Data(contentsOf: cacheFile),
