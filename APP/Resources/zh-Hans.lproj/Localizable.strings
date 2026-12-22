@@ -1299,3 +1299,8 @@
 "dc_go_decrypt" = "去解密工具";
 
 /* Glass kit · 安装提醒 */
+"app_id_lookup" = "App ID 查询";
+"app_id_lookup_placeholder" = "输入 App 名称、Bundle ID 或链接";
+"app_id_lookup_hint" = "输入 App 名称、Bundle ID 或 App Store 链接，查询对应 App 的 ID";
+"app_id_lookup_empty" = "没有找到匹配的 App";
+"app_id_lookup_searching" = "查询中…";

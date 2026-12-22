@@ -1295,3 +1295,8 @@
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
 "sign_start_over" = "重新開始";
+"app_id_lookup" = "App ID 查詢";
+"app_id_lookup_placeholder" = "輸入 App 名稱、Bundle ID 或連結";
+"app_id_lookup_hint" = "輸入 App 名稱、Bundle ID 或 App Store 連結，查詢對應 App 的 ID";
+"app_id_lookup_empty" = "沒有找到符合的 App";
+"app_id_lookup_searching" = "查詢中…";

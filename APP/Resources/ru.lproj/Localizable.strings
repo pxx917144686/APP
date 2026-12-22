@@ -1294,3 +1294,8 @@
 "theme_preset_rabbit" = "兔";
 "theme_preset_dragon" = "龙";
 "sign_start_over" = "Начать заново";
+"app_id_lookup" = "App ID Lookup";
+"app_id_lookup_placeholder" = "App name, Bundle ID or link";
+"app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
+"app_id_lookup_empty" = "No matching app found";
+"app_id_lookup_searching" = "Looking up…";

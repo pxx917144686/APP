@@ -315,6 +315,11 @@ struct SearchView: SwiftUI.View {
     @State private var showPurchasedSheet = false
     @State var showDirectSheet = false
     @State var directInput = ""
+    @State private var showAppIDSheet = false
+    @State private var appIDQuery = ""
+    @State private var appIDResults: [iTunesSearchResult] = []
+    @State private var isLookingUpAppID = false
+    @State private var appIDLookupError: String?
 
     @State var isDownloading = false
 
@@ -410,6 +415,11 @@ struct SearchView: SwiftUI.View {
             }
             .sheet(isPresented: $showDirectSheet) {
                 directEntrySheet
+                    .environmentObject(appStore)
+                    .environment(themeManager)
+            }
+            .sheet(isPresented: $showAppIDSheet) {
+                appIDLookupSheet
                     .environmentObject(appStore)
                     .environment(themeManager)
             }
@@ -608,6 +618,29 @@ struct SearchView: SwiftUI.View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("tab_purchased".localized)
+
+                Button(action: {
+                    SoundEffects.play(.swish)
+                    appIDResults = []
+                    appIDLookupError = nil
+                    appIDQuery = ""
+                    showAppIDSheet = true
+                }) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "number")
+                            .font(.system(size: 12, weight: .semibold))
+                        Text("app_id_lookup".localized)
+                            .font(.app(size: 13, weight: .medium))
+                    }
+                    .foregroundColor(themeManager.accentForeground)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 8)
+                    .liquidGlassCapsule()
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("app_id_lookup".localized)
 
             }
             .padding(.horizontal, 16)
@@ -1354,6 +1387,12 @@ struct SearchView: SwiftUI.View {
         }
         addToSearchHistory(term)
 
+        let termKind = Self.classifySearchTerm(term)
+        if case .keyword = termKind {} else {
+            await performEntitySearch(kind: termKind, region: regionToUse)
+            return
+        }
+
         let curatedTask = Task { await fetchCuratedApps(term: term, country: regionToUse) }
 
         let cacheKey = "\(term)_\(searchType.rawValue)_\(regionToUse)"
@@ -1439,6 +1478,96 @@ struct SearchView: SwiftUI.View {
             }
         }
     }
+
+    enum SearchTermKind {
+        case trackId(Int)
+        case bundleId(String)
+        case keyword(String)
+    }
+
+    static func classifySearchTerm(_ raw: String) -> SearchTermKind {
+        let term = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let id = extractTrackId(term) { return .trackId(id) }
+        if isBundleId(term) { return .bundleId(term) }
+        return .keyword(term)
+    }
+
+    private static func extractTrackId(_ term: String) -> Int? {
+        let lower = term.lowercased()
+        if let regex = try? NSRegularExpression(pattern: "id[=:/]?(\\d{5,})") {
+            let range = NSRange(lower.startIndex..., in: lower)
+            if let match = regex.firstMatch(in: lower, range: range),
+               let digitsRange = Range(match.range(at: 1), in: lower),
+               let value = Int(lower[digitsRange]) {
+                return value
+            }
+        }
+        if lower.allSatisfy(\.isNumber), lower.count >= 5, let value = Int(lower), value > 0 {
+            return value
+        }
+        return nil
+    }
+
+    private static func isBundleId(_ term: String) -> Bool {
+        guard term.contains("."), !term.contains(" "),
+              !term.hasPrefix("."), !term.hasSuffix(".") else { return false }
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-")
+        return term.unicodeScalars.allSatisfy { allowed.contains($0) }
+    }
+
+    @MainActor
+    private func performEntitySearch(kind: SearchTermKind, region: String) async {
+        let cacheKey: String
+        switch kind {
+        case .trackId(let id):
+            cacheKey = "id_\(id)_\(region.lowercased())"
+        case .bundleId(let bid):
+            cacheKey = "bid_\(bid.lowercased())_\(region.lowercased())"
+        case .keyword:
+            return
+        }
+        if let cached = SearchResultCache.shared.get(cacheKey), let hit = cached.first {
+            withAnimation(AppMotion.standard) {
+                searchResult = [hit]
+                searching = false
+            }
+            prefetchArtwork(for: [hit])
+            return
+        }
+        var hit: iTunesSearchResult?
+        switch kind {
+        case .trackId(let id):
+            hit = await Self.lookupAcrossRegions(trackId: id, accountRegion: region)
+            if hit == nil {
+                let enriched = await Self.resolveDelistedApp(Self.placeholderResult(trackId: id))
+                if !enriched.trackName.isEmpty { hit = enriched }
+            }
+        case .bundleId(let bid):
+            hit = await Self.lookupAcrossRegions(bundleId: bid, accountRegion: region)
+            if hit == nil,
+               let entry = AppDirectory.shared.entry(forBundleId: bid),
+               let legacy = Self.legacyResult(from: entry) {
+                hit = legacy
+            }
+        case .keyword:
+            return
+        }
+        if let hit {
+            SearchResultCache.shared.set([hit], for: cacheKey)
+            AppDirectory.shared.record(apps: [hit])
+        }
+        withAnimation(AppMotion.standard) {
+            if let hit {
+                searchResult = [hit]
+                searchError = nil
+            } else {
+                searchError = "api_err_app_not_found".localized
+            }
+            searching = false
+        }
+        if let hit { prefetchArtwork(for: [hit]) }
+    }
+
     func updateSearchSuggestions(from results: [iTunesSearchResult]) {
         let suggestions = results.compactMap { result -> String? in
             let name = result.trackName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -2333,6 +2462,189 @@ struct SearchView: SwiftUI.View {
         .navigationViewStyle(.stack)
     }
 
+    var appIDLookupSheet: some View {
+        NavigationView {
+            VStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(themeManager.textSecondary)
+                    TextField("app_id_lookup_placeholder".localized, text: $appIDQuery)
+                        .font(.app(.body))
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .onSubmit { runAppIDLookup() }
+                    if !appIDQuery.isEmpty {
+                        Button {
+                            appIDQuery = ""
+                            appIDResults = []
+                            appIDLookupError = nil
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundColor(themeManager.textSecondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Button {
+                        runAppIDLookup()
+                    } label: {
+                        Image(systemName: "arrow.forward.circle.fill")
+                            .font(.system(size: 18))
+                            .foregroundColor(themeManager.accentForeground)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(appIDQuery.trimmingCharacters(in: .whitespaces).isEmpty || isLookingUpAppID)
+                }
+                .padding(12)
+                .themedGlassCard(cornerRadius: 12)
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+
+                if isLookingUpAppID {
+                    VStack(spacing: 10) {
+                        ProgressView()
+                        Text("app_id_lookup_searching".localized)
+                            .font(.app(.caption))
+                            .foregroundColor(themeManager.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if appIDResults.isEmpty {
+                    VStack(spacing: 10) {
+                        Image(systemName: "number.circle")
+                            .font(.system(size: 34, weight: .light))
+                            .foregroundColor(themeManager.textSecondary)
+                        Text(appIDLookupError ?? "app_id_lookup_hint".localized)
+                            .font(.app(.subheadline))
+                            .foregroundColor(themeManager.textSecondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 28)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List {
+                        ForEach(appIDResults, id: \.trackId) { app in
+                            appIDResultRow(app)
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                        }
+                    }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                }
+            }
+            .glassListBackground()
+            .navigationTitle("app_id_lookup".localized)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("back".localized) { showAppIDSheet = false }
+                        .foregroundColor(themeManager.accentForeground)
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
+    }
+
+    private func appIDResultRow(_ app: iTunesSearchResult) -> some View {
+        HStack(spacing: 12) {
+            ArtworkView(
+                url: app.artworkUrl100.flatMap { URL(string: $0) },
+                pointSize: CGSize(width: 46, height: 46),
+                placeholderColor: themeManager.accentColor.opacity(0.12),
+                contentMode: .fill,
+                cornerRadius: AppCorner.r(10),
+                showsBorder: false,
+                loadingAnimation: false
+            )
+            .frame(width: 46, height: 46)
+            .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(10), style: .continuous))
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(app.trackName)
+                    .font(.app(size: 15, weight: .semibold))
+                    .foregroundColor(themeManager.textPrimary)
+                    .lineLimit(1)
+                if !app.bundleId.isEmpty {
+                    Text(app.bundleId)
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(themeManager.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                Text("App ID \(app.trackId)")
+                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    .foregroundColor(themeManager.accentForeground)
+            }
+            Spacer(minLength: 6)
+            Button {
+                copyAppID(app.trackId)
+            } label: {
+                Image(systemName: "doc.on.doc")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(themeManager.accentForeground)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(themeManager.accentColor.opacity(0.14)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("App ID \(app.trackId)")
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .onTapGesture { copyAppID(app.trackId) }
+    }
+
+    private func copyAppID(_ trackId: Int) {
+        UIPasteboard.general.string = "\(trackId)"
+        SoundEffects.play(.copy)
+        ToastCenter.shared.success("source_browser_copied".localized)
+    }
+
+    private func runAppIDLookup() {
+        let query = appIDQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty, !isLookingUpAppID else { return }
+        SoundEffects.play(.scan)
+        appIDLookupError = nil
+        isLookingUpAppID = true
+        let region = appStore.selectedAccount?.countryCode ?? "US"
+        let family = searchType
+        Task {
+            var hits: [iTunesSearchResult] = []
+            switch Self.classifySearchTerm(query) {
+            case .trackId(let id):
+                if let hit = await Self.lookupAcrossRegions(trackId: id, accountRegion: region) {
+                    hits = [hit]
+                } else {
+                    let enriched = await Self.resolveDelistedApp(Self.placeholderResult(trackId: id))
+                    if !enriched.trackName.isEmpty { hits = [enriched] }
+                }
+            case .bundleId(let bid):
+                if let hit = await Self.lookupAcrossRegions(bundleId: bid, accountRegion: region) {
+                    hits = [hit]
+                } else if let entry = AppDirectory.shared.entry(forBundleId: bid),
+                          let legacy = Self.legacyResult(from: entry) {
+                    hits = [legacy]
+                }
+            case .keyword(let term):
+                if let list = try? await iTunesClient.shared.search(term: term, limit: 30, countryCode: region, deviceFamily: family) {
+                    hits = list
+                }
+                var seen = Set(hits.map(\.trackId))
+                let curated = await fetchCuratedApps(term: term, country: region)
+                for item in curated where seen.insert(item.trackId).inserted {
+                    hits.insert(item, at: 0)
+                }
+                let legacy = await fetchLegacyApps(term: term, exclude: Set(hits.map(\.bundleId)))
+                for item in legacy where seen.insert(item.trackId).inserted {
+                    hits.append(item)
+                }
+            }
+            await MainActor.run {
+                appIDResults = hits
+                appIDLookupError = hits.isEmpty ? "app_id_lookup_empty".localized : nil
+                isLookingUpAppID = false
+            }
+        }
+    }
+
     private func resolveDirect() {
         let input = directInput.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else { return }
@@ -2341,7 +2653,7 @@ struct SearchView: SwiftUI.View {
             ?? Locale.current.region?.identifier
             ?? "US"
 
-        if let trackId = Int(input), trackId > 0 {
+        if case .trackId(let trackId) = Self.classifySearchTerm(input) {
             openTrackId(trackId)
             return
         }
