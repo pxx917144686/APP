@@ -449,7 +449,7 @@ extension SettingsView {
                         Capsule().fill(themeManager.accentColor)
                     } else {
                         Color.clear
-                            .liquidGlassSurface(cornerRadius: 999, clear: true, live: false, interactive: false, solid: true)
+                            .liquidGlassSurface(cornerRadius: 999, clear: true, live: false, interactive: false, solid: true, floating: false)
                     }
                 }
                 .overlay {
@@ -1787,21 +1787,22 @@ struct SettingsRowPressStyle: ButtonStyle {
     var scales: Bool = false
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let pressed = configuration.isPressed
+        return configuration.label
             .background {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(configuration.isPressed ? highlight : Color.clear)
+                    .fill(pressed ? highlight : Color.clear)
                     .padding(.horizontal, scales ? 0 : 4)
                     .padding(.vertical, scales ? 0 : 2)
             }
-            .scaleEffect(scales && configuration.isPressed && !reduceMotion ? 0.97 : 1)
-            .opacity(configuration.isPressed ? 0.94 : 1)
+            .scaleEffect(scales && pressed && !reduceMotion ? 0.97 : 1)
+            .opacity(pressed ? 0.94 : 1)
             .animation(
-                reduceMotion ? nil : .spring(response: 0.09, dampingFraction: 0.8),
-                value: configuration.isPressed
+                reduceMotion ? nil : (pressed ? AppMotion.Mass.small.press : AppMotion.Mass.small.release),
+                value: pressed
             )
-            .onChange(of: configuration.isPressed) { _, pressed in
-                guard pressed else { return }
+            .onChange(of: configuration.isPressed) { _, isPressed in
+                guard isPressed else { return }
                 Haptics.light()
                 if let sound {
                     SoundEffects.play(sound)
@@ -2156,37 +2157,74 @@ private struct ThrottledSlider<Value: BinaryFloatingPoint>: View {
     var commitInterval: TimeInterval = 0.09
     var tint: Color = .accentColor
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var draft: Value?
     @State private var isScrubbing = false
     @State private var throttle = SliderCommitThrottle()
 
+    private let thumbSize: CGFloat = 22
+    private let trackHeight: CGFloat = 6
+    private let hitHeight: CGFloat = 30
+
+    private var current: Value { draft ?? value }
+
+    private var progress: CGFloat {
+        let span = range.upperBound - range.lowerBound
+        guard span > 0 else { return 0 }
+        let p = (current - range.lowerBound) / span
+        return CGFloat(min(max(p, 0), 1))
+    }
+
+    private func snap(_ raw: Value) -> Value {
+        guard step > 0 else { return raw }
+        let offset = raw - range.lowerBound
+        let steps = (offset / step).rounded()
+        return min(max(range.lowerBound + steps * step, range.lowerBound), range.upperBound)
+    }
+
     var body: some View {
-        Slider(
-            value: Binding(
-                get: { Double(draft ?? value) },
-                set: { newValue in
-                    let local = Value(newValue)
-                    draft = local
-                    guard isScrubbing else { return }
-                    throttle.schedule(commit: { value = local }, interval: commitInterval)
-                }
-            ),
-            in: Double(range.lowerBound)...Double(range.upperBound),
-            step: Double(step),
-            onEditingChanged: { editing in
-                if editing {
-                    isScrubbing = true
-                } else {
-                    throttle.cancelPending()
-                    if let draft {
-                        value = draft
-                    }
-                    isScrubbing = false
-                    self.draft = nil
-                }
+        GeometryReader { geo in
+            let width = max(geo.size.width, 1)
+            let travel = max(width - thumbSize, 1)
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(Color.white.opacity(0.12))
+                    .frame(height: trackHeight)
+                Capsule()
+                    .fill(tint)
+                    .frame(width: max(trackHeight, trackHeight + travel * progress), height: trackHeight)
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: thumbSize, height: thumbSize)
+                    .scaleEffect(isScrubbing ? 1.14 : 1)
+                    .animation(
+                        reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.72),
+                        value: isScrubbing
+                    )
+                    .shadow(color: Color.black.opacity(0.22), radius: 4, x: 0, y: 2)
+                    .offset(x: travel * progress)
             }
-        )
-        .tint(tint)
+            .frame(height: hitHeight)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { gesture in
+                        if !isScrubbing { isScrubbing = true }
+                        let p = min(max((gesture.location.x - thumbSize / 2) / travel, 0), 1)
+                        let raw = range.lowerBound + Value(p) * (range.upperBound - range.lowerBound)
+                        let snapped = snap(raw)
+                        draft = snapped
+                        throttle.schedule(commit: { value = snapped }, interval: commitInterval)
+                    }
+                    .onEnded { _ in
+                        throttle.cancelPending()
+                        if let draft { value = draft }
+                        isScrubbing = false
+                        self.draft = nil
+                    }
+            )
+        }
+        .frame(height: hitHeight)
     }
 }
 

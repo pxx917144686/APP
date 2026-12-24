@@ -47,7 +47,7 @@ struct SigningActionCard: SwiftUI.View {
         .environment(themeManager)
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .liquidGlassSurface(cornerRadius: AppCorner.r(12), clear: true, live: true)
+        .liquidGlassSurface(cornerRadius: AppCorner.r(12), clear: true, live: true, floating: false)
     }
 }
 

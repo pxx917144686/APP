@@ -52,7 +52,7 @@ struct GlassSelect: View {
                 }
                 .padding(.horizontal, 14)
                 .frame(height: 44)
-                .liquidGlassSurface(cornerRadius: 12, clear: true, live: true, interactive: true)
+                .liquidGlassSurface(cornerRadius: 12, clear: true, live: true, interactive: true, floating: false)
             }
             .buttonStyle(.plain)
             .accessibilityElement()

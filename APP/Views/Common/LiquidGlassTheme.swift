@@ -45,6 +45,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
     var solid: Bool = false
     var showsRim: Bool = true
     var flat: Bool = false
+    var floating: Bool = true
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -242,12 +243,40 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                 solidSurface(content)
             }
         }
+        .background {
+            if floating, themeManager.liquidGlassEnabled, !reduceTransparency, !flat {
+                let intensity = themeManager.glassIntensity
+                let light = colorScheme != .dark
+                let ambientBlur = (light ? 44 : skin.shadowRadius * 1.8) * intensity
+                let ambientOpacity = (light ? 0.16 : skin.shadowOpacity * 0.85) * intensity
+                let dropBlur = (light ? 30 : skin.shadowRadius * 1.3) * intensity
+                let dropX = (light ? 3 : skin.shadowY * 0.35) * intensity
+                let dropY = (light ? 15 : skin.shadowY * 1.7) * intensity
+                let dropOpacity = (light ? 0.24 : skin.shadowOpacity * 1.3) * intensity
+                CachedShadowBackground(
+                    cornerRadius: cornerRadius,
+                    blur: ambientBlur,
+                    offsetX: 0,
+                    offsetY: 0,
+                    color: shadowColor,
+                    opacity: min(1, ambientOpacity)
+                )
+                CachedShadowBackground(
+                    cornerRadius: cornerRadius,
+                    blur: dropBlur,
+                    offsetX: dropX,
+                    offsetY: dropY,
+                    color: shadowColor,
+                    opacity: min(1, dropOpacity)
+                )
+            }
+        }
     }
 }
 
 extension View {
-    func liquidGlassSurface(cornerRadius: CGFloat = 16, clear: Bool = false, live: Bool = false, interactive: Bool = false, solid: Bool = false, showsRim: Bool = true, flat: Bool = false) -> some View {
-        modifier(LiquidGlassSurfaceModifier(cornerRadius: cornerRadius, clear: clear, live: live, interactive: interactive, solid: solid, showsRim: showsRim, flat: flat))
+    func liquidGlassSurface(cornerRadius: CGFloat = 16, clear: Bool = false, live: Bool = false, interactive: Bool = false, solid: Bool = false, showsRim: Bool = true, flat: Bool = false, floating: Bool = true) -> some View {
+        modifier(LiquidGlassSurfaceModifier(cornerRadius: cornerRadius, clear: clear, live: live, interactive: interactive, solid: solid, showsRim: showsRim, flat: flat, floating: floating))
     }
 
     func liquidGlassCircle(clear: Bool = false, live: Bool = false, interactive: Bool = false, showsRim: Bool = true) -> some View {
@@ -368,7 +397,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
             if reduceTransparency || !themeManager.liquidGlassEnabled {
                 content
                     .background(themeManager.surfacePrimary, in: Circle())
-                    .shadow(color: shadowColor.opacity(skin.shadowOpacity * 0.6 * themeManager.glassIntensity), radius: skin.shadowRadius, x: 0, y: skin.shadowY)
+                    .shadow(color: shadowColor.opacity(skin.shadowOpacity * 0.6 * themeManager.glassIntensity), radius: skin.shadowRadius, x: skin.shadowY * 0.45, y: skin.shadowY)
             } else if #available(iOS 26.0, *), glassStyle?.usesSystemGlass != false {
                 content
                     .glassEffect(resolvedGlass(), in: Circle())
@@ -378,7 +407,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity * themeManager.glassIntensity),
                         radius: skin.shadowRadius,
-                        x: 0,
+                        x: skin.shadowY * 0.45,
                         y: skin.shadowY
                     )
             } else if live || glassStyle != nil {
@@ -398,7 +427,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity * themeManager.glassIntensity),
                         radius: skin.shadowRadius,
-                        x: 0,
+                        x: skin.shadowY * 0.45,
                         y: skin.shadowY
                     )
             } else {
@@ -410,7 +439,7 @@ struct LiquidGlassCircleModifier: ViewModifier {
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity * 0.8 * themeManager.glassIntensity),
                         radius: skin.shadowRadius,
-                        x: 0,
+                        x: skin.shadowY * 0.45,
                         y: skin.shadowY
                     )
             }
@@ -532,23 +561,23 @@ final class ShadowImageCache {
     private var cache: [String: UIImage] = [:]
     private let lock = NSLock()
 
-    func image(cornerRadius: CGFloat, blur: CGFloat, offsetY: CGFloat, color: UIColor, opacity: Double) -> UIImage {
-        let key = "\(Int(cornerRadius.rounded()))-\(Int(blur.rounded()))-\(Int(offsetY.rounded()))-\(Int((opacity * 100).rounded()))-\(color.hashValue)"
+    func image(cornerRadius: CGFloat, blur: CGFloat, offsetX: CGFloat, offsetY: CGFloat, color: UIColor, opacity: Double) -> UIImage {
+        let key = "\(Int(cornerRadius.rounded()))-\(Int(blur.rounded()))-\(Int(offsetX.rounded()))-\(Int(offsetY.rounded()))-\(Int((opacity * 100).rounded()))-\(color.hashValue)"
         lock.lock()
         if let cached = cache[key] { lock.unlock(); return cached }
         lock.unlock()
 
-        let made = render(cornerRadius: cornerRadius, blur: blur, offsetY: offsetY, color: color, opacity: opacity)
+        let made = render(cornerRadius: cornerRadius, blur: blur, offsetX: offsetX, offsetY: offsetY, color: color, opacity: opacity)
         lock.lock()
         cache[key] = made
         lock.unlock()
         return made
     }
 
-    private func render(cornerRadius: CGFloat, blur: CGFloat, offsetY: CGFloat, color: UIColor, opacity: Double) -> UIImage {
+    private func render(cornerRadius: CGFloat, blur: CGFloat, offsetX: CGFloat, offsetY: CGFloat, color: UIColor, opacity: Double) -> UIImage {
         let r = max(cornerRadius, 0)
         let b = max(blur, 0)
-        let pad = b + abs(offsetY) + 1
+        let pad = b + max(abs(offsetX), abs(offsetY)) + 1
         let core = r * 2 + 1
         let side = core + pad * 2
         let size = CGSize(width: side, height: side)
@@ -557,7 +586,7 @@ final class ShadowImageCache {
             let cg = ctx.cgContext
             let rect = CGRect(x: pad, y: pad, width: core, height: core)
             let path = UIBezierPath(roundedRect: rect, cornerRadius: r)
-            cg.setShadow(offset: CGSize(width: 0, height: offsetY), blur: b, color: color.withAlphaComponent(opacity).cgColor)
+            cg.setShadow(offset: CGSize(width: offsetX, height: offsetY), blur: b, color: color.withAlphaComponent(opacity).cgColor)
             cg.addPath(path.cgPath)
             cg.setFillColor(UIColor.black.cgColor)
             cg.fillPath()
@@ -572,6 +601,7 @@ final class ShadowImageCache {
 struct CachedShadowBackground: View {
     let cornerRadius: CGFloat
     let blur: CGFloat
+    var offsetX: CGFloat = 0
     let offsetY: CGFloat
     let color: Color
     let opacity: Double
@@ -579,8 +609,8 @@ struct CachedShadowBackground: View {
     var body: some View {
         if opacity > 0.001, blur > 0.5 {
             let resolved = UIColor(color).resolvedColor(with: UITraitCollection.current)
-            let img = ShadowImageCache.shared.image(cornerRadius: cornerRadius, blur: blur, offsetY: offsetY, color: resolved, opacity: opacity)
-            let pad = blur + abs(offsetY) + 1
+            let img = ShadowImageCache.shared.image(cornerRadius: cornerRadius, blur: blur, offsetX: offsetX, offsetY: offsetY, color: resolved, opacity: opacity)
+            let pad = blur + max(abs(offsetX), abs(offsetY)) + 1
             let cap = cornerRadius + pad
             Image(uiImage: img)
                 .resizable(capInsets: EdgeInsets(top: cap, leading: cap, bottom: cap, trailing: cap), resizingMode: .stretch)

@@ -49,7 +49,7 @@ struct GlassButtonGroup: View {
                 Capsule().fill(paneTint.opacity(0.92))
             }
         }
-        .liquidGlassSurface(cornerRadius: 20, clear: material == .clear, live: true, interactive: true, showsRim: true)
+        .liquidGlassSurface(cornerRadius: 20, clear: material == .clear, live: true, interactive: true, showsRim: true, floating: false)
         .clipShape(Capsule())
         .animation(.spring(response: 0.26, dampingFraction: 0.8), value: revealedID)
         .background {

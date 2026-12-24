@@ -107,7 +107,7 @@ private struct CheckboxGlassModifier: ViewModifier {
                 .liquidGlassCircle(live: true, interactive: true, showsRim: !checked || !themeManager.isDarkMode)
         } else {
             content
-                .liquidGlassSurface(cornerRadius: 8, clear: true, live: true, interactive: true, showsRim: !checked || !themeManager.isDarkMode)
+                .liquidGlassSurface(cornerRadius: 8, clear: true, live: true, interactive: true, showsRim: !checked || !themeManager.isDarkMode, floating: false)
         }
     }
 }

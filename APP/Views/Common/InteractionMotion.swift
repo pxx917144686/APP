@@ -79,17 +79,19 @@ struct PressScaleButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var scale: CGFloat = 0.95
     var haptic: Bool = true
+    var mass: AppMotion.Mass = .small
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed && !reduceMotion ? scale : 1)
-            .opacity(configuration.isPressed ? 0.92 : 1)
+        let pressed = configuration.isPressed
+        return configuration.label
+            .scaleEffect(pressed && !reduceMotion ? scale : 1)
+            .opacity(pressed ? 0.92 : 1)
             .animation(
-                reduceMotion ? nil : .spring(response: 0.09, dampingFraction: 0.82),
-                value: configuration.isPressed
+                reduceMotion ? nil : (pressed ? mass.press : mass.release),
+                value: pressed
             )
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed, haptic { Haptics.light() }
+            .onChange(of: configuration.isPressed) { _, isPressed in
+                if isPressed, haptic { Haptics.light() }
             }
     }
 }

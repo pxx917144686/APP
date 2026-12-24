@@ -13,22 +13,155 @@ extension View {
 @MainActor
 final class SweepCenter: ObservableObject {
     static let shared = SweepCenter()
+
     enum Origin: Equatable {
         case left, right, top, bottom, center
         case point(CGPoint)
     }
+
+    struct Request: Identifiable {
+        let id = UUID()
+        let origin: Origin
+        let colors: [Color]
+    }
+
+    // 波的四色，由后到前：深、艳、浅、淡
+    static let defaultColors: [Color] = [
+        Color(hex: "#0B3FB8"), Color(hex: "#0A6CFF"),
+        Color(hex: "#5AA9FF"), Color(hex: "#D6E9FF")
+    ]
+
+    @Published var active: Request?
+
+    private var pendingChange: (() -> Void)?
+    private var changeDone = false
+
+    /// 彩色波扫：波从 origin 展开，盖满全屏时执行 change（换页在波后面发生），随后波退去。
+    /// work 在波播放期间并行执行；减少动效或上一轮未结束时退化为直接切换。
     func sweep(
         from origin: Origin = .right,
         colors: [Color] = [],
         work: @escaping () async -> Void,
         change: @escaping () -> Void
     ) {
-        change()
+        let palette = colors.isEmpty ? Self.defaultColors : colors
+        guard active == nil else {
+            change()
+            Task { await work() }
+            return
+        }
+        changeDone = false
+        pendingChange = change
+        active = Request(origin: origin, colors: palette)
         Task { await work() }
     }
+
+    /// 波盖满全屏的时刻（宿主调用）：执行挂起的换页
+    fileprivate func coverPoint() {
+        guard !changeDone else { return }
+        changeDone = true
+        pendingChange?()
+        pendingChange = nil
+    }
+
+    /// 波完全退去（宿主调用）：清理；万一没走到 coverPoint 也兜底切页
+    fileprivate func finish(id: UUID) {
+        guard active?.id == id else { return }
+        active = nil
+        if !changeDone {
+            changeDone = true
+            pendingChange?()
+            pendingChange = nil
+        }
+    }
 }
+
+struct LiquidGlassSweepHost: ViewModifier {
+    @ObservedObject private var center = SweepCenter.shared
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if let request = center.active {
+                SweepWaveView(request: request)
+                    .ignoresSafeArea()
+            }
+        }
+    }
+}
+
+/// 全屏彩色波：四个同心圆由后到前（深→淡）从原点扩张，盖满后切页再淡出。
+struct SweepWaveView: View {
+    let request: SweepCenter.Request
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var progress: CGFloat = 0
+    @State private var faded = false
+
+    private let bandGap: CGFloat = 26
+
+    var body: some View {
+        GeometryReader { geo in
+            let origin = resolvedOrigin(in: geo.size)
+            let paleBase = max(maxCornerDistance(origin: origin, size: geo.size) - bandGap * CGFloat(request.colors.count - 1), 40)
+            ZStack {
+                ForEach(Array(request.colors.enumerated()), id: \.offset) { index, color in
+                    let radius = paleBase + bandGap * CGFloat(request.colors.count - 1 - index)
+                    Circle()
+                        .fill(color)
+                        .frame(width: radius * 2 * progress, height: radius * 2 * progress)
+                        .position(origin)
+                }
+            }
+        }
+        .opacity(faded ? 0 : 1)
+        .allowsHitTesting(false)
+        .onAppear {
+            if reduceMotion {
+                Task { @MainActor in
+                    SweepCenter.shared.coverPoint()
+                    SweepCenter.shared.finish(id: request.id)
+                }
+                return
+            }
+            withAnimation(.easeOut(duration: 0.55)) {
+                progress = 1
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+                Task { @MainActor in SweepCenter.shared.coverPoint() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
+                    withAnimation(.easeInOut(duration: 0.45)) {
+                        faded = true
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.46) {
+                        Task { @MainActor in SweepCenter.shared.finish(id: request.id) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func resolvedOrigin(in size: CGSize) -> CGPoint {
+        switch request.origin {
+        case .left: return CGPoint(x: 0, y: size.height / 2)
+        case .right: return CGPoint(x: size.width, y: size.height / 2)
+        case .top: return CGPoint(x: size.width / 2, y: 0)
+        case .bottom: return CGPoint(x: size.width / 2, y: size.height)
+        case .center: return CGPoint(x: size.width / 2, y: size.height / 2)
+        case .point(let point): return point
+        }
+    }
+
+    private func maxCornerDistance(origin: CGPoint, size: CGSize) -> CGFloat {
+        max(
+            hypot(origin.x, origin.y),
+            hypot(size.width - origin.x, origin.y),
+            hypot(origin.x, size.height - origin.y),
+            hypot(size.width - origin.x, size.height - origin.y)
+        )
+    }
+}
+
 extension View {
-    public func liquidGlassSweepHost() -> some View { self }
+    public func liquidGlassSweepHost() -> some View { modifier(LiquidGlassSweepHost()) }
 }
 @MainActor
 final class ToastCenter: ObservableObject {

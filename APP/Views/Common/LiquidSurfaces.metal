@@ -73,3 +73,4 @@ using namespace metal;
     float t = 1.0 - smoothstep(0.0, band, -sd);
     return position + n * (t * strength);
 }
+

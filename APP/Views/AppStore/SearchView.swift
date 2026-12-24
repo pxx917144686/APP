@@ -2279,7 +2279,7 @@ struct SearchView: SwiftUI.View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
-        .liquidGlassSurface(cornerRadius: 8, clear: true, live: true)
+        .liquidGlassSurface(cornerRadius: 8, clear: true, live: true, floating: false)
         .padding(.horizontal, 16)
     }
 
@@ -2764,3 +2764,4 @@ private struct LegacyStoreAppIcon: View {
         }
     }
 }
+

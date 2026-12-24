@@ -33,16 +33,18 @@ struct LiquidGlassButton: View {
 struct LiquidGlassPressStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var swell: CGFloat = 1.04
+    var mass: AppMotion.Mass = .small
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed && !reduceMotion ? swell : 1)
-            .opacity(configuration.isPressed ? 0.92 : 1)
+        let pressed = configuration.isPressed
+        return configuration.label
+            .scaleEffect(pressed && !reduceMotion ? swell : 1)
+            .opacity(pressed ? 0.92 : 1)
             .animation(
-                reduceMotion ? nil : .spring(response: 0.09, dampingFraction: 0.7),
-                value: configuration.isPressed
+                reduceMotion ? nil : (pressed ? mass.press : mass.release),
+                value: pressed
             )
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed { Haptics.soft() }
+            .onChange(of: configuration.isPressed) { _, isPressed in
+                if isPressed { Haptics.soft() }
             }
     }
 }

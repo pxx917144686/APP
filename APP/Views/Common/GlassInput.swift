@@ -101,7 +101,7 @@ struct GlassInput: View {
         }
         .padding(.horizontal, 14)
         .frame(height: height)
-        .liquidGlassSurface(cornerRadius: height / 2, clear: true, live: true, interactive: true, showsRim: true)
+        .liquidGlassSurface(cornerRadius: height / 2, clear: true, live: true, interactive: true, showsRim: true, floating: false)
         .animation(.spring(response: 0.24, dampingFraction: 0.8), value: text.isEmpty)
         .accessibilityElement()
         .accessibilityLabel(label ?? placeholder)
