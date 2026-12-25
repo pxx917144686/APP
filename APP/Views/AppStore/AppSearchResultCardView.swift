@@ -246,7 +246,7 @@ struct AppSearchResultCardView: View {
                     .font(.app(size: 13, weight: .semibold))
                     .foregroundStyle(themeManager.textPrimary)
                     .lineLimit(1)
-                Text("TestFlight Beta · 暂无商店预览")
+                Text("tf_beta_no_store_preview".localized)
                     .font(.app(size: 10))
                     .foregroundStyle(themeManager.textSecondary)
             }

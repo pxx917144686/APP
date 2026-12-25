@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Koneksi terputus. Silakan coba lagi nanti";
 "tf_err_invariant" = "Invarian %1$@: diharapkan %2$@, didapat %3$@";
 
-"testflight_history_limit" = "TestFlight hanya menampilkan build yang aktif saat ini kepada penguji; build kedaluwarsa tidak dapat diambil. Daftar ini = build aktif tiap platform + build yang diunduh di perangkat ini, dan bertambah saat Anda mengunduh lebih banyak.";
+"testflight_history_limit" = "Di sini tercantum build lama yang masih dapat kamu instal di akunmu, termasuk versi yang lebih lama. Build yang kedaluwarsa atau dikeluarkan dari grup pengujianmu tidak dapat dipulihkan; daftar ini juga mencakup build yang diunduh di perangkat ini.";
 "testflight_region" = "Wilayah";
 "testflight_region_auto" = "Wilayah Akun";
 "testflight_region_hint" = "Akun TestFlight wilayah Tiongkok tidak dapat menginstal aplikasi yang tidak ada di App Store Tiongkok (mis. Surge). Pilih wilayah toko aplikasi di sini untuk menginstalnya.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Ketuk untuk menampilkan atau menyembunyikan catatan pembaruan";
+"tf_info_title" = "Info Aplikasi";
+"tf_info_developer" = "Pengembang";
+"tf_info_release_date" = "Tanggal Rilis";
+"tf_info_version" = "Versi";
+"tf_info_size" = "Ukuran";
+"tf_info_expiration" = "Kedaluwarsa";
+"tf_info_compatibility" = "Kompatibilitas";
+"tf_info_email" = "Email";
+
+"a11y_collapsed" = "Diciutkan";
+"a11y_expanded" = "Diperluas";
+"a11y_has_submenu" = "Berisi submenu";
+"a11y_more" = "Lainnya";
+"a11y_off" = "Nonaktif";
+"a11y_on" = "Aktif";
+"dc_stat_elapsed" = "Berlalu";
+"device_serial_row_subtitle" = "Otorisasi UUID universal iOS 26+ membutuhkannya untuk mendapatkan otorisasi yang dipersonalisasi";
+"device_serial_row_title" = "Serial perangkat · Dekripsi";
+"notifications" = "Notifikasi";
+"search_return_to_complete" = "Enter untuk melengkapi";
+"sign_elapsed" = "Berlalu";
+"sign_target_app_groups" = "Grup aplikasi";
+"tf_beta_no_store_preview" = "TestFlight Beta · Tanpa pratinjau toko";
+"toasts_collapse" = "Ciutkan";
+"delisted_count_summary" = "%d terkonfirmasi dihapus";
+"delisted_empty" = "Belum ada aplikasi terkonfirmasi dihapus";
+"delisted_filter_placeholder" = "Filter berdasarkan nama / ID / Bundle ID";
+"delisted_rescan" = "Pindai ulang";
+"delisted_scanning_remaining" = "Memindai yang dibeli · %d tersisa";
+"delisted_verified" = "Dihapus dari toko";
+"delisted_verifying" = "Memverifikasi %d…";
+"legacy_apps_directory" = "Direktori aplikasi";
+"purchase_ok_terms_accepted" = "Ketentuan App Store diterima. Pembelian selesai.";

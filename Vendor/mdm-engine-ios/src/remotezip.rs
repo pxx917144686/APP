@@ -1,21 +1,3 @@
-//! Files out of a ZIP on a server (#1775). A ZIP keeps its table of contents (the central
-//! directory) at its end, so on a server that sends parts of a file (`Range`) MDM lists what is
-//! inside with a few small requests ([`look`] as a download is about to start, [`list`]), and
-//! takes the files picked out by fetching only their own bytes: each one's local header and data
-//! ([`Fetch`]). Stored and Deflate files are unpacked here,
-//! their bytes counted and checked against the CRC-32 the table gives, and handed to the caller,
-//! which writes them (the app: `mdm_extract::put_file`, the extraction's own writer). Anything
-//! else is refused with its reason ([`Problem`]): another compression method, an encrypted file,
-//! an archive split over several disks, a server that sends no parts.
-//!
-//! Everything the server sends is read defensively. The table is at most [`MAX_DIRECTORY`] bytes
-//! and [`MAX_ENTRIES`] entries, each name at most [`MAX_NAME`] bytes, each extra field read
-//! within its own record. Sizes and offsets are read and checked, never trusted: an entry's data
-//! lies before the table and apart from every other entry's (two that overlap are a ZIP bomb's
-//! trick, and refuse the archive), a file's header must say what the table says, its unpacked
-//! bytes are exactly as many as the table says and its CRC-32 the table's. A name that isn't a
-//! plain relative path (`..`, an absolute path, a drive letter or a stream name, a control
-//! character) is left out of the listing: it is never offered.
 
 use std::io::{self, Read};
 use std::path::PathBuf;
@@ -33,14 +15,9 @@ use crate::download::{
 };
 use crate::limiter::Limiter;
 
-/// The largest table of contents read from a server.
 pub const MAX_DIRECTORY: u64 = 32 << 20;
-/// The most entries a table may hold (the extraction's own limit, `mdm_extract::Limits`).
 pub const MAX_ENTRIES: u64 = 100_000;
-/// The longest name an entry may have, in bytes.
 pub const MAX_NAME: usize = 4096;
-/// The end-of-directory record (22 bytes), its longest comment and the ZIP64 locator before it:
-/// what the first request asks for, from the end.
 pub const TAIL: u64 = 22 + 0xFFFF + 20;
 
 const END: &[u8; 4] = b"PK\x05\x06";
@@ -48,44 +25,27 @@ const LOCATOR: &[u8; 4] = b"PK\x06\x07";
 const END64: &[u8; 4] = b"PK\x06\x06";
 const CENTRAL: &[u8; 4] = b"PK\x01\x02";
 const LOCAL: &[u8; 4] = b"PK\x03\x04";
-/// The fixed parts of the records.
 const END_FIXED: usize = 22;
 const END64_FIXED: usize = 56;
 const LOCATOR_FIXED: usize = 20;
 const CENTRAL_FIXED: usize = 46;
-/// A local header's fixed part.
 pub const LOCAL_FIXED: usize = 30;
 
-/// Why files can't be taken out of a ZIP on its server: the whole archive can still be
-/// downloaded.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Problem {
-    /// The server sends no parts of the file (it answers a range with the whole file).
     NoRanges,
-    /// No end-of-directory record at its end: not a ZIP (or one with something after it).
     NotZip,
-    /// Split over several disks or volumes.
     Spanned,
-    /// Its table is larger than [`MAX_DIRECTORY`] or holds more than [`MAX_ENTRIES`] entries.
     TooBig,
-    /// Its table doesn't add up (cut short, entries outside the data or over each other); what,
-    /// in English, for the log.
     Damaged(&'static str),
-    /// A file's bytes aren't what the table says: its header, its size or its CRC-32.
     Mismatch(&'static str),
-    /// The file is encrypted.
     Encrypted,
-    /// The file is compressed with this method, which MDM doesn't unpack here (only stored, 0,
-    /// and Deflate, 8).
     Method(u16),
-    /// The file is no longer in the archive (or never was).
     Missing,
-    /// The archive changed on the server since its table was read.
     Changed,
 }
 
 impl std::fmt::Display for Problem {
-    /// English, for the command line and the log (the app words it in its language).
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Problem::NoRanges => write!(f, "the server sends no parts of the ZIP"),
@@ -110,7 +70,6 @@ impl From<Problem> for Error {
     }
 }
 
-/// The name of a compression method, for a refusal's sentence.
 pub fn method_name(method: u16) -> String {
     match method {
         1 => "Shrink".into(),
@@ -126,40 +85,27 @@ pub fn method_name(method: u16) -> String {
     }
 }
 
-/// One entry of the table.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
-    /// Its path in the archive, `/`-separated (a `\` some tools write made a `/`), a plain
-    /// relative path: every part a plain name.
     pub name: String,
-    /// A folder (its name ends in `/`).
     pub dir: bool,
-    /// A symbolic link (a Unix archiver's): never taken out.
     pub link: bool,
     pub method: u16,
     pub encrypted: bool,
     pub crc32: u32,
     pub compressed: u64,
     pub size: u64,
-    /// Where its local header begins.
     pub offset: u64,
-    /// Where the next entry (or the table) begins: its header and data end by then.
     pub limit: u64,
-    /// When it was last changed, as the table says it (MS-DOS's date and time, local time, to
-    /// two seconds): [Entry::modified] reads it.
     pub dos_time: (u16, u16),
-    /// Its name as the table has it, which its local header must repeat.
     raw_name: Vec<u8>,
 }
 
 impl Entry {
-    /// A file MDM can offer: not a folder, not a link.
     pub fn is_file(&self) -> bool {
         !self.dir && !self.link
     }
 
-    /// Why it can't be taken out here, if it can't: encrypted, or a method other than stored
-    /// and Deflate.
     pub fn refused(&self) -> Option<Problem> {
         if self.encrypted {
             Some(Problem::Encrypted)
@@ -170,13 +116,10 @@ impl Entry {
         }
     }
 
-    /// Its folders and its name, each a plain name.
     pub fn parts(&self) -> Vec<&str> {
         self.name.split('/').filter(|p| !p.is_empty()).collect()
     }
 
-    /// When it was last changed: year, month, day, hour, minute, second, as the archiver's
-    /// clock said it; None for a date that isn't one (0, a month 13).
     pub fn modified(&self) -> Option<(u16, u8, u8, u8, u8, u8)> {
         let (date, time) = self.dos_time;
         let (month, day) = (((date >> 5) & 0x0F) as u8, (date & 0x1F) as u8);
@@ -193,7 +136,6 @@ impl Entry {
             .then_some((1980 + (date >> 9), month, day, hour, minute, second))
     }
 
-    /// Its own name, without its folders.
     pub fn file_name(&self) -> &str {
         self.name
             .trim_end_matches('/')
@@ -203,21 +145,16 @@ impl Entry {
     }
 }
 
-/// Where the table is, as the end of the archive says.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct End {
-    /// The table's offset and size.
     pub directory: u64,
     pub directory_size: u64,
     pub entries: u64,
 }
 
-/// What the archive's last bytes say.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tail {
     End(End),
-    /// A ZIP64 archive: its ZIP64 end record is at this offset ([`zip64_end`] reads it); the
-    /// classic record ends at the second value (what the ZIP64 record must come before).
     Zip64 {
         at: u64,
         before: u64,
@@ -236,15 +173,10 @@ fn u64_at(b: &[u8], at: usize) -> Option<u64> {
     Some(u64::from_le_bytes(b.get(at..at + 8)?.try_into().ok()?))
 }
 
-/// The end of an archive of `size` bytes, from its last bytes `tail` (beginning at `tail_at`):
-/// the end-of-directory record whose comment runs to the archive's very end, and the ZIP64
-/// locator before it when there is one.
 pub fn tail(tail: &[u8], tail_at: u64, size: u64) -> Result<Tail, Problem> {
     if tail.len() < END_FIXED || tail_at.checked_add(tail.len() as u64) != Some(size) {
         return Err(Problem::NotZip);
     }
-    // Backwards, the record nearest the end first: its comment's length must bring it to the
-    // end (a signature inside a comment doesn't).
     let pos = (0..=tail.len() - END_FIXED)
         .rev()
         .find(|&p| {
@@ -291,7 +223,6 @@ pub fn tail(tail: &[u8], tail_at: u64, size: u64) -> Result<Tail, Problem> {
     .map(Tail::End)
 }
 
-/// `end`'s table lies before `before` (the record that gives it), within the limits.
 fn check_end(end: End, before: u64) -> Result<End, Problem> {
     if end.directory_size > MAX_DIRECTORY || end.entries > MAX_ENTRIES {
         return Err(Problem::TooBig);
@@ -303,14 +234,12 @@ fn check_end(end: End, before: u64) -> Result<End, Problem> {
     {
         return Err(Problem::Damaged("the table lies outside the archive"));
     }
-    // Every entry takes at least a record's fixed part.
     if end.entries.saturating_mul(CENTRAL_FIXED as u64) > end.directory_size {
         return Err(Problem::Damaged("the table is too small for its entries"));
     }
     Ok(end)
 }
 
-/// The ZIP64 end record `rec` (its first bytes at least), which must end by `before`.
 pub fn zip64_end(rec: &[u8], before: u64, at: u64) -> Result<End, Problem> {
     if rec.len() < END64_FIXED || &rec[..4] != END64 {
         return Err(Problem::Damaged("no ZIP64 record where its locator says"));
@@ -339,10 +268,8 @@ pub fn zip64_end(rec: &[u8], before: u64, at: u64) -> Result<End, Problem> {
     )
 }
 
-/// CP 437's characters from 0x80 on: the names of a ZIP whose entries don't say UTF-8.
 const CP437: &str = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u{a0}";
 
-/// An entry's name: UTF-8 when its flags say so (bit 11), else CP 437, as archivers write it.
 fn decode_name(raw: &[u8], utf8: bool) -> String {
     if utf8 || raw.is_ascii() {
         return String::from_utf8_lossy(raw).into_owned();
@@ -358,8 +285,6 @@ fn decode_name(raw: &[u8], utf8: bool) -> String {
         .collect()
 }
 
-/// A relative path whose every part is a plain name: no absolute path, no `..`, no drive letter
-/// or stream name (`:`), no control character, no empty part. A folder's trailing `/` aside.
 fn plain_path(name: &str) -> bool {
     let inner = name.strip_suffix('/').unwrap_or(name);
     !inner.is_empty()
@@ -369,9 +294,6 @@ fn plain_path(name: &str) -> bool {
             .all(|p| !p.contains(':') && crate::folder::plain_name(p))
 }
 
-/// The table `dir` (exactly `end.directory_size` bytes) read: its entries whose names are plain
-/// paths, and how many were left out for theirs. Every entry is checked, those left out too:
-/// each one's data must lie before the table and apart from every other's.
 pub fn directory(dir: &[u8], end: &End) -> Result<(Vec<Entry>, usize), Problem> {
     if dir.len() as u64 != end.directory_size {
         return Err(Problem::Damaged(
@@ -382,8 +304,6 @@ pub fn directory(dir: &[u8], end: &End) -> Result<(Vec<Entry>, usize), Problem> 
         return Err(Problem::TooBig);
     }
     let cut = || Problem::Damaged("the table is cut short");
-    // Every entry's header offset and where its data ends at the least (its local header's
-    // fixed part and name, its data), and its place in `kept` when it is offered.
     let mut spans: Vec<(u64, u64, Option<usize>)> = Vec::with_capacity(end.entries as usize);
     let mut kept: Vec<Entry> = Vec::new();
     let mut left_out = 0;
@@ -418,8 +338,6 @@ pub fn directory(dir: &[u8], end: &End) -> Result<(Vec<Entry>, usize), Problem> 
         }
         let raw = &dir[name_at..extra_at];
         let extra = &dir[extra_at..extra_at + extra_len];
-        // ZIP64's sizes and offset, each present only when its field above says 0xFFFFFFFF, in
-        // this order (APPNOTE 4.5.3), read within the extra field's own length.
         let wants = [
             size == 0xFFFF_FFFF,
             compressed == 0xFFFF_FFFF,
@@ -450,7 +368,6 @@ pub fn directory(dir: &[u8], end: &End) -> Result<(Vec<Entry>, usize), Problem> 
         if disk != 0 {
             return Err(Problem::Spanned);
         }
-        // Its header and data lie before the table.
         let data_end = offset
             .checked_add((LOCAL_FIXED + name_len) as u64)
             .and_then(|e| e.checked_add(compressed))
@@ -460,11 +377,8 @@ pub fn directory(dir: &[u8], end: &End) -> Result<(Vec<Entry>, usize), Problem> 
         let place = if plain_path(&name) {
             kept.push(Entry {
                 dir: name.ends_with('/'),
-                // A Unix archiver's link: its host (the high byte of "made by") is Unix and its
-                // mode (the high half of the external attributes) a link's.
                 link: made_by >> 8 == 3 && (external >> 16) & 0o170_000 == 0o120_000,
                 method,
-                // Bit 0: encrypted; bit 6: strong encryption.
                 encrypted: flags & 0x41 != 0,
                 crc32,
                 compressed,
@@ -483,8 +397,6 @@ pub fn directory(dir: &[u8], end: &End) -> Result<(Vec<Entry>, usize), Problem> 
         spans.push((offset, data_end, place));
         at = next;
     }
-    // In the order they lie in: each ends before the next begins. Two over each other (one
-    // compressed block that many entries point to) are a ZIP bomb's trick, or damage.
     spans.sort_unstable_by_key(|s| s.0);
     for i in 0..spans.len() {
         let next = spans.get(i + 1).map_or(end.directory, |s| s.0);
@@ -498,7 +410,6 @@ pub fn directory(dir: &[u8], end: &End) -> Result<(Vec<Entry>, usize), Problem> 
     Ok((kept, left_out))
 }
 
-/// The data of the extra field `id` in `extra` (an entry's extra fields), read within it.
 fn extra_field(extra: &[u8], id: u16) -> Option<&[u8]> {
     let mut at = 0;
     while at + 4 <= extra.len() {
@@ -513,9 +424,6 @@ fn extra_field(extra: &[u8], id: u16) -> Option<&[u8]> {
     None
 }
 
-/// An entry's local header, its fixed part `head`: how many bytes of name and extra field follow
-/// it. It must be where the table says, of the same method, and leave room for the data before
-/// the next entry.
 pub fn local_header(head: &[u8], e: &Entry) -> Result<(usize, usize), Problem> {
     if head.len() < LOCAL_FIXED || &head[..4] != LOCAL {
         return Err(Problem::Mismatch("no header where the table says"));
@@ -538,28 +446,18 @@ pub fn local_header(head: &[u8], e: &Entry) -> Result<(usize, usize), Problem> {
     Ok((name, extra))
 }
 
-/// Whether `name`, the name in an entry's local header, is the table's.
 pub fn same_name(name: &[u8], e: &Entry) -> bool {
     name == e.raw_name
 }
 
-/// A ZIP on a server, its table read.
 #[derive(Clone, Debug)]
 pub struct Listing {
-    /// The archive's size.
     pub size: u64,
-    /// Its entries whose names are plain paths, folders and links among them.
     pub entries: Vec<Entry>,
-    /// Entries left out for their names (not plain paths).
     pub left_out: usize,
-    /// What tells this copy of the archive (its strong ETag, else its date): every later request
-    /// asks with it (`If-Range`), so a changed archive is noticed.
     validator: Option<HeaderValue>,
 }
 
-/// The table of the ZIP at `url` (`size` bytes long when that is known: a look-up said it), read
-/// with a few range requests: its end (its last [`TAIL`] bytes), then its ZIP64 record and its
-/// table where they aren't in those.
 pub async fn list(
     url: &Url,
     headers: &HeaderMap,
@@ -573,11 +471,6 @@ pub async fn list(
         .map(|l| l.expect("a whole listing"))
 }
 
-/// One look at the ZIP at `url`, as a download of it is about to start: a single request for its
-/// end ([`TAIL`] bytes; `size`, when known, saves asking for it). Whether files can be taken out
-/// of it here: `Ok(Some)` with its table when the table came with its end, `Ok(None)` when the
-/// server sends parts and the table lies further back (read when it is asked for, [`list`]),
-/// else why not ([`Problem::NoRanges`] above all).
 pub async fn look(
     url: &Url,
     headers: &HeaderMap,
@@ -587,7 +480,6 @@ pub async fn look(
     Server::new(url, headers, opts)?.list(size, true).await
 }
 
-/// The archive's server, asked as a download of it is.
 struct Server<'a> {
     client: Client,
     url: &'a Url,
@@ -607,7 +499,6 @@ impl<'a> Server<'a> {
         })
     }
 
-    /// Send a request for the archive with `extra` headers besides the download's.
     async fn send(&self, extra: HeaderMap) -> Result<Response, Error> {
         let mut asked = self.headers.clone();
         asked.extend(extra);
@@ -618,7 +509,6 @@ impl<'a> Server<'a> {
                 None,
                 &asked,
                 self.opts.site_agent(),
-                // `http_client`'s: no download's cookie jar, the headers' own cookies.
                 None,
             )
             .send()
@@ -627,9 +517,6 @@ impl<'a> Server<'a> {
         .await
     }
 
-    /// The archive's table, its end asked for as `size` allows (an explicit range when it is
-    /// known, else a suffix range, whose answer says the size); with `tail_only`, None rather
-    /// than a second request when the table isn't in the end.
     async fn list(&self, size: Option<u64>, tail_only: bool) -> Result<Option<Listing>, Error> {
         let mut resp = match size.filter(|s| *s > 0) {
             Some(size) => {
@@ -646,9 +533,6 @@ impl<'a> Server<'a> {
             }
         };
         if size.is_none() && resp.status() == StatusCode::OK && !is_web_page(resp.headers()) {
-            // Some servers answer a suffix longer than the file (a ZIP under `TAIL` bytes) with
-            // the whole file: its size from its first byte, then its end asked for plainly. Its
-            // body isn't read.
             drop(resp);
             let first = self.send(range_of(0, 0)).await?;
             if first.status() == StatusCode::OK {
@@ -668,7 +552,6 @@ impl<'a> Server<'a> {
         }
         let status = resp.status();
         if status == StatusCode::OK {
-            // The whole archive where a part was asked: no ranges here. Its body isn't read.
             return Err(if is_web_page(resp.headers()) {
                 Error::GotWebPage
             } else {
@@ -729,8 +612,6 @@ impl<'a> Server<'a> {
         Ok(Some(listing))
     }
 
-    /// Bytes `[from, from + len)`: from `have` (the archive's bytes from `have_at`) when they
-    /// are in it, else asked for.
     async fn part(
         &self,
         listing: &Listing,
@@ -751,8 +632,6 @@ impl<'a> Server<'a> {
         read_exact(resp, len, &self.cancel).await
     }
 
-    /// Ask for bytes `[from, from + len)` of the archive `listing` read: exactly that part of
-    /// the same archive, else why not.
     async fn ask(&self, listing: &Listing, from: u64, len: u64) -> Result<Response, Error> {
         let to = from
             .checked_add(len)
@@ -768,8 +647,6 @@ impl<'a> Server<'a> {
         }
         let resp = self.send(extra).await?;
         if resp.status() == StatusCode::OK {
-            // With `If-Range`, a whole answer is a changed file; without one, a server that took
-            // a range a moment ago and not now.
             return Err(if listing.validator.is_some() {
                 Problem::Changed
             } else {
@@ -792,7 +669,6 @@ impl<'a> Server<'a> {
     }
 }
 
-/// `Range: bytes=<first>-<last>`.
 fn range_of(first: u64, last: u64) -> HeaderMap {
     let mut h = HeaderMap::new();
     h.insert(
@@ -802,7 +678,6 @@ fn range_of(first: u64, last: u64) -> HeaderMap {
     h
 }
 
-/// An answer that isn't a part: the server's refusal, as the engine words it.
 fn answered(status: StatusCode, headers: &HeaderMap) -> Result<(), Error> {
     match status {
         StatusCode::PARTIAL_CONTENT => Ok(()),
@@ -813,7 +688,6 @@ fn answered(status: StatusCode, headers: &HeaderMap) -> Result<(), Error> {
     }
 }
 
-/// The validator a later request asks with (`If-Range`): a strong ETag, else the date.
 fn validator(h: &HeaderMap) -> Option<HeaderValue> {
     h.get(header::ETAG)
         .filter(|v| !v.as_bytes().starts_with(b"W/"))
@@ -821,8 +695,6 @@ fn validator(h: &HeaderMap) -> Option<HeaderValue> {
         .cloned()
 }
 
-/// Exactly `len` bytes of `resp`'s body: a body cut short or longer than its range is an error,
-/// and no more than `len` is ever kept.
 async fn read_exact(
     mut resp: Response,
     len: u64,
@@ -843,30 +715,16 @@ async fn read_exact(
     Ok(out)
 }
 
-/// Writes a file taken out of a ZIP: given its entry and its unpacked bytes, which fail
-/// (`InvalidData`) when they aren't what the table says, it writes them and says where the file
-/// went. Called once per file, on a thread that may wait for the disk.
 pub type Sink = Box<dyn FnMut(&Entry, &mut dyn Read) -> io::Result<PathBuf> + Send>;
 
-/// What to take out of a ZIP on its server ([`Fetch::start`]).
 #[derive(Clone, Debug, Default)]
 pub struct Pick {
-    /// The files picked, by their paths in the archive ([`Entry::name`]).
     pub files: Vec<String>,
-    /// Those of them already taken out by an earlier run: not fetched again, their bytes
-    /// counted as downloaded.
     pub done: Vec<String>,
-    /// The archive's size, when known: its end is asked for with one plain range.
     pub size: Option<u64>,
-    /// The folder they go into, below which each keeps its path (the view's file).
     pub folder: PathBuf,
 }
 
-/// Files taken out of a ZIP on its server, running: its table read again, then each picked
-/// file's own bytes fetched (one request each), unpacked, checked and handed to the [`Sink`]. A
-/// view as a download's ([`Snapshot`]): its size and bytes are the picked files' unpacked ones
-/// together, its file the folder. A stop and a start go on with the files not taken out yet
-/// ([`Fetch::done`]); one stopped part-way is fetched again whole.
 pub struct Fetch {
     view: Arc<Mutex<Snapshot>>,
     cancel: CancellationToken,
@@ -875,8 +733,6 @@ pub struct Fetch {
 }
 
 impl Fetch {
-    /// Take `pick`'s files out of the ZIP at `url`, the server asked as a download of it is
-    /// (`headers`, `opts`). Must be called inside a Tokio runtime.
     pub fn start(url: Url, headers: HeaderMap, opts: Options, pick: Pick, sink: Sink) -> Fetch {
         let view = Arc::new(Mutex::new(Snapshot {
             state: State::Probing,
@@ -946,7 +802,6 @@ impl Fetch {
         self.view.lock().unwrap().clone()
     }
 
-    /// The files taken out by this run so far: each one's path in the archive and where it went.
     pub fn done(&self) -> Vec<(String, PathBuf)> {
         self.done.lock().unwrap().clone()
     }
@@ -955,7 +810,6 @@ impl Fetch {
         self.cancel.cancel();
     }
 
-    /// Change its speed limit (bytes/s, None = unlimited) while it runs.
     pub fn set_speed_limit(&self, rate: Option<u64>) {
         self.limiter.set(rate);
     }
@@ -965,7 +819,6 @@ impl Fetch {
     }
 }
 
-/// [`Fetch`]'s work.
 struct Run {
     url: Url,
     headers: HeaderMap,
@@ -981,7 +834,6 @@ impl Run {
     async fn go(self, mut sink: Sink) -> Result<(), Error> {
         let mut server = Server::new(&self.url, &self.headers, &self.opts)?;
         server.cancel = self.cancel.clone();
-        // The table again, as it is now: each file is found by its name, where it is now.
         let listing = server
             .list(self.pick.size, false)
             .await?
@@ -1019,8 +871,6 @@ impl Run {
             }];
         }
         for (entry, _) in files.into_iter().filter(|f| !f.1) {
-            // Its header (the fixed part, its name and an extra field as long as one can be)
-            // and its data, in one request, never past the next entry.
             let len = (LOCAL_FIXED + entry.raw_name.len() + 0xFFFF) as u64 + entry.compressed;
             let len = len.min(entry.limit - entry.offset);
             let resp = server.ask(&listing, entry.offset, len).await?;
@@ -1054,8 +904,6 @@ impl Run {
                     };
                     match sink(&entry, &mut checked) {
                         Ok(path) => {
-                            // As a download's part file is marked when it is made (the Mark of
-                            // the Web, macOS's quarantine).
                             if let Some(h) = hook {
                                 (h.0)(&path);
                             }
@@ -1082,8 +930,6 @@ impl Run {
     }
 }
 
-/// The answer's body as bytes to read, on a thread that may wait: at most `left` bytes, each
-/// paid for under the download's limit and the global one, a cancel heard at every wait.
 struct Body {
     rt: tokio::runtime::Handle,
     resp: Response,
@@ -1092,7 +938,6 @@ struct Body {
     cancel: CancellationToken,
     limiter: Arc<Limiter>,
     global: Option<Arc<Limiter>>,
-    /// Why a read failed, as the engine says it (a read's `io::Error` can't carry it whole).
     failure: Arc<Mutex<Option<Error>>>,
 }
 
@@ -1140,7 +985,6 @@ impl Read for Body {
     }
 }
 
-/// An entry's data unpacked: its header read and checked first.
 enum Unpack {
     Stored(Box<io::Take<Body>>),
     Deflate(Box<flate2::read::DeflateDecoder<io::Take<Body>>>),
@@ -1182,13 +1026,9 @@ impl Read for Unpack {
     }
 }
 
-/// The unpacked bytes counted and checked: never more than the table's size, and at their end
-/// exactly that many with the table's CRC-32, else an `InvalidData` error (and the reason kept).
-/// Each read moves the download's view on.
 struct Checked<'a> {
     inner: Unpack,
     hasher: crc32fast::Hasher,
-    /// The bytes of the files taken out before this one (the view counts them all).
     base: u64,
     count: u64,
     entry: &'a Entry,
@@ -1208,8 +1048,6 @@ impl Read for Checked<'_> {
         let n = match self.inner.read(buf) {
             Ok(n) => n,
             Err(e) => {
-                // The decoder's own complaint (a damaged Deflate stream), unless the network's
-                // came first.
                 let mut f = self.failure.lock().unwrap();
                 if f.is_none() && e.kind() == io::ErrorKind::InvalidData {
                     *f = Some(Problem::Mismatch("its data doesn't unpack").into());
@@ -1247,8 +1085,6 @@ impl Read for Checked<'_> {
 mod tests {
     use super::*;
 
-    /// A ZIP made by hand: `(name, method, data as stored, crc, size)` per entry, its central
-    /// records with `extra` each; ZIP64 records when `zip64`.
     pub(crate) fn zip_of(files: &[(&str, u16, &[u8], u32, u64)], zip64: bool) -> Vec<u8> {
         let mut out = Vec::new();
         let mut central = Vec::new();
@@ -1287,7 +1123,6 @@ mod tests {
             central.extend_from_slice(&usize_.to_le_bytes());
             central.extend_from_slice(&(name.len() as u16).to_le_bytes());
             central.extend_from_slice(&(extra.len() as u16).to_le_bytes());
-            // Comment length, disk, internal attributes.
             central.extend_from_slice(&[0; 6]);
             central.extend_from_slice(&((0o100_644u32) << 16).to_le_bytes());
             central.extend_from_slice(&off.to_le_bytes());
@@ -1333,7 +1168,6 @@ mod tests {
         h.finalize()
     }
 
-    /// Everything [`list`] reads, from the bytes alone.
     fn read_all(zip: &[u8]) -> Result<(Vec<Entry>, usize), Problem> {
         let size = zip.len() as u64;
         let from = size.saturating_sub(TAIL);
@@ -1366,16 +1200,13 @@ mod tests {
             assert_eq!(entries[2].size, 3);
             assert_eq!(entries[2].parts(), ["docs", "b.bin"]);
             assert_eq!(entries[2].file_name(), "b.bin");
-            // The hand-made archive says no date (0): none, not 1980.
             assert_eq!(entries[2].modified(), None);
-            // Each one ends before the next begins.
             assert_eq!(entries[0].limit, entries[1].offset);
             let (n, x) = local_header(&zip[entries[0].offset as usize..], &entries[0]).unwrap();
             assert_eq!((n, x), (5, 0));
         }
     }
 
-    /// Names that would leave the folder aren't offered; the others are.
     #[test]
     fn hostile_names_are_left_out() {
         let names = [
@@ -1411,7 +1242,6 @@ mod tests {
             ],
             false,
         );
-        // The second entry's offset made the first's (one block, two names: a bomb's trick).
         let end = zip.len() - END_FIXED;
         let dir = u32_at(&zip, end + 16).unwrap() as usize;
         let second = dir + CENTRAL_FIXED + "a.bin".len();
@@ -1423,28 +1253,22 @@ mod tests {
     fn limits_and_lies_are_refused() {
         let zip = zip_of(&[("a.bin", 0, b"aaaa", crc(b"aaaa"), 4)], false);
         let end = zip.len() - END_FIXED;
-        // A table larger than MDM reads.
         let mut big = zip.clone();
         big[end + 12..end + 16].copy_from_slice(&(MAX_DIRECTORY as u32 + 1).to_le_bytes());
         assert_eq!(read_all(&big), Err(Problem::TooBig));
-        // More entries than the table could hold.
         let mut many = zip.clone();
         many[end + 8..end + 12].copy_from_slice(&[9, 0, 9, 0]);
         assert!(matches!(read_all(&many), Err(Problem::Damaged(_))));
-        // A table past the archive's end.
         let mut past = zip.clone();
         past[end + 16..end + 20].copy_from_slice(&u32::MAX.to_le_bytes());
         assert!(matches!(read_all(&past), Err(Problem::Damaged(_))));
-        // An entry's data said to run past the table.
         let mut long = zip.clone();
         let dir = u32_at(&zip, end + 16).unwrap() as usize;
         long[dir + 20..dir + 24].copy_from_slice(&1_000_000u32.to_le_bytes());
         assert!(matches!(read_all(&long), Err(Problem::Damaged(_))));
-        // Split over disks.
         let mut spanned = zip.clone();
         spanned[end + 4..end + 6].copy_from_slice(&1u16.to_le_bytes());
         assert_eq!(read_all(&spanned), Err(Problem::Spanned));
-        // Not a ZIP at all, and one with bytes after its end.
         assert_eq!(
             read_all(b"just some bytes, no zip here"),
             Err(Problem::NotZip)
@@ -1493,8 +1317,6 @@ mod tests {
         assert!(local_header(b"PK\x01\x02", e).is_err());
     }
 
-    /// Archives another implementation wrote (Python's zipfile: the fuzz seeds), a ZIP64 one
-    /// and one with data descriptors among them, list as it does.
     #[test]
     fn another_archivers_zips_list_alike() {
         for (name, zip) in [

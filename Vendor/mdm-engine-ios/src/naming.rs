@@ -1,4 +1,3 @@
-//! Choosing the local file name for a download.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -9,8 +8,6 @@ use percent_encoding::percent_decode_str;
 use unicode_segmentation::UnicodeSegmentation;
 use url::Url;
 
-/// File name from `Content-Disposition`, else the address's ([`address_name`]), else
-/// `download`. Always safe to use as a single path component on Windows and Unix.
 pub fn file_name(content_disposition: Option<&str>, url: &Url) -> String {
     answer_name(
         url,
@@ -21,10 +18,6 @@ pub fn file_name(content_disposition: Option<&str>, url: &Url) -> String {
     )
 }
 
-/// What is known of a file besides its address, for its name: the server's answer
-/// (`Content-Disposition`, `Content-Type`), the type its first bytes show (`sniffed`, an
-/// extension from [`sniff`]), and the title of the page it was played on, when the browser sent
-/// one with a page's media (#695, #800).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Answer<'a> {
     pub disposition: Option<&'a str>,
@@ -33,28 +26,10 @@ pub struct Answer<'a> {
     pub title: Option<&'a str>,
 }
 
-/// The file's name from all that is known of it (#695, #800), safe as one path component:
-///
-/// 1. the server's `Content-Disposition` name, as it gives it: it wins over everything;
-/// 2. else the address's name ([`address_name`]: the name a site's link carries elsewhere in
-///    its path, MediaFire's `/file/<key>/<name>/file`, made a plain file name (#2029); else a
-///    script's `file=` value, else its last part);
-/// 3. a name whose extension doesn't say its type (a script's, `stream.php`; a page's; none, a
-///    bare id) takes the type's: the server's `Content-Type`, else its bytes' (`sniffed`). Only
-///    the media, picture, document and archive types of [`TYPES`], never one that runs;
-/// 4. a name that means nothing ([`means_nothing`]: a script's, a bare id, `videoplayback`, a
-///    long hash) gives way to the page's `title` when there is one, with that extension.
-///
-/// A real file name (`clip.mp4`, `setup.zip`, a script's `file=` value) is never changed by the
-/// type or the title.
 pub fn answer_name(url: &Url, a: &Answer) -> String {
     if let Some(name) = a.disposition.and_then(disposition_name) {
-        // A header may carry a path; keep only its last component.
         return sanitize(last_component(&name));
     }
-    // A site's link whose last part isn't the file's name (MediaFire's `/file/<key>/<name>/file`,
-    // #2029): the name its address carries, made a plain file name as a server's is. Rows are
-    // named here (Link grabber, Download File Info), before any look-up and when one fails.
     if let Some(name) = crate::sites::name_in_address(url).and_then(|n| single_file_name(&n)) {
         return name;
     }
@@ -86,7 +61,6 @@ pub fn answer_name(url: &Url, a: &Answer) -> String {
     sanitize(&name)
 }
 
-/// The address's last path part, percent-decoded (empty for a folder's address).
 fn last_segment(url: &Url) -> String {
     url.path_segments()
         .and_then(|mut s| s.next_back())
@@ -94,13 +68,10 @@ fn last_segment(url: &Url) -> String {
         .unwrap_or_default()
 }
 
-/// A path's last component (`a/b\c.zip` → `c.zip`).
 fn last_component(name: &str) -> &str {
     name.rsplit(['/', '\\']).next().unwrap_or_default()
 }
 
-/// Strip a leading Windows drive prefix (`C:file.zip` → `file.zip`), leaving colons later
-/// in a file name untouched so [`sanitize`] replaces them.
 fn strip_drive_prefix(name: &str) -> &str {
     let b = name.as_bytes();
     if b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':' {
@@ -110,9 +81,6 @@ fn strip_drive_prefix(name: &str) -> &str {
     }
 }
 
-/// Clean an explicit single file name (such as an `.ef2` `filename:` entry, #1963): drop any
-/// folder parts (`/`, `\`, a drive letter) and sanitize invalid file-name characters while
-/// keeping the extension; returns `None` when nothing usable remains.
 pub fn single_file_name(raw: &str) -> Option<String> {
     let tail = strip_drive_prefix(last_component(raw.trim())).trim();
     let usable = tail
@@ -121,11 +89,7 @@ pub fn single_file_name(raw: &str) -> Option<String> {
     usable.then(|| sanitize(tail))
 }
 
-/// The address's own name for its file, not sanitized: a script's `file=` or `filename=` value
-/// when it names a file of a known type (`stream.php?file=FL262-1E01-4.mp4` →
-/// `FL262-1E01-4.mp4`, #695), else its last path part.
 pub fn address_name(url: &Url) -> String {
-    // A site's link whose last part isn't the file's name (MediaFire's `/file/<key>/<name>/file`).
     if let Some(name) = crate::sites::name_in_address(url) {
         return name;
     }
@@ -135,8 +99,6 @@ pub fn address_name(url: &Url) -> String {
         .unwrap_or(last)
 }
 
-/// The address's `file=` / `filename=` value (its last component) when its extension is a known
-/// type's ([`TYPES`]): a value naming a program, or anything else, is never taken.
 fn query_file_name(url: &Url) -> Option<String> {
     url.query_pairs()
         .filter(|(k, _)| k.eq_ignore_ascii_case("file") || k.eq_ignore_ascii_case("filename"))
@@ -149,8 +111,6 @@ fn query_file_name(url: &Url) -> Option<String> {
         })
 }
 
-/// `name`'s stem and extension (`clip.mp4` → `clip`, `mp4`). `.profile`, `clip` and `Mr. Smith`
-/// have none.
 fn split_extension(name: &str) -> (&str, Option<&str>) {
     match name.rsplit_once('.') {
         Some((stem, ext))
@@ -162,24 +122,19 @@ fn split_extension(name: &str) -> (&str, Option<&str>) {
     }
 }
 
-/// The extensions of programs that answer on a web server: an address ending in one names the
-/// program, not the file it sends (`stream.php`, `remote_control.php`, `download.aspx`).
 pub const SCRIPT_EXTENSIONS: &[&str] = &[
     "php", "php3", "php4", "php5", "phtml", "asp", "aspx", "ashx", "axd", "jsp", "jspx", "do",
     "action", "cgi", "pl", "cfm", "py", "rb",
 ];
 
-/// A web page's extensions: a file of another type served at such an address takes its type's.
 pub const PAGE_EXTENSIONS: &[&str] = &["htm", "html", "xhtml", "shtml", "dhtml"];
 
-/// Whether `name`'s extension is a web server's program's ([`SCRIPT_EXTENSIONS`]).
 pub fn is_script_name(name: &str) -> bool {
     split_extension(name)
         .1
         .is_some_and(|e| SCRIPT_EXTENSIONS.contains(&e.to_ascii_lowercase().as_str()))
 }
 
-/// A name whose extension doesn't say what the file is: a script's, a page's, or none.
 fn untyped(name: &str) -> bool {
     match split_extension(name).1 {
         None => true,
@@ -190,27 +145,15 @@ fn untyped(name: &str) -> bool {
     }
 }
 
-/// An address's last part that names no file, so its `file=` value does: a script's, or one
-/// without an extension.
 fn names_nothing(last: &str) -> bool {
     split_extension(last).1.is_none() || is_script_name(last)
 }
 
-/// A name that says nothing of what the file is, for a page's title to replace (#345, #800): a
-/// script's (`remote_control.php`), none, one without an extension (a bare id, `videoplayback`),
-/// or a long hash (`a3f9…e1.mp4`, [`looks_hashed`]). The browser extension's `meansNothing` is
-/// the same test.
 pub fn means_nothing(name: &str) -> bool {
     let (stem, ext) = split_extension(name);
     ext.is_none() || is_script_name(name) || looks_hashed(stem)
 }
 
-/// A stem that is a hash or a random token, not words (#345, #2730): 24 characters or more of
-/// letters, digits and `=`, with at most two `-` or `_`; and either hex digits only
-/// (`5664c3610ae92f1b9c0a3dc88d94ece2`), or letters of which fewer than one in four is a vowel
-/// (a base64 token, `SFp1NUcrZFRk…`). Words carry vowels (about two letters in five), so a long
-/// name run together (`MicrosoftEdgeEnterpriseX64`, `WINDOWS10PROX64ENGLISHISO`) stays a name.
-/// The browser extension's `looksHashed` is the same test.
 fn looks_hashed(stem: &str) -> bool {
     let shaped = stem.chars().count() >= 24
         && stem
@@ -231,8 +174,6 @@ fn looks_hashed(stem: &str) -> bool {
     vowels * 4 < letters
 }
 
-/// A page's title as a file's stem: what a file name can't hold becomes a space, spaces are
-/// collapsed, at most 150 characters, no trailing dot (the browser extension's `cleanTitle`).
 pub fn clean_title(title: &str) -> String {
     let spaced: String = title
         .chars()
@@ -250,10 +191,6 @@ pub fn clean_title(title: &str) -> String {
     cut.trim_end_matches(['.', ' ']).to_owned()
 }
 
-/// The types a file's extension is taken from, with that extension (the browser extension's
-/// `TYPE_EXTENSIONS` holds the same, which `tools/extension/test.mjs` checks). Media, pictures,
-/// documents and archives only: a type that runs (a program, a script, a page) never names a
-/// file's extension.
 pub const TYPES: &[(&str, &str)] = &[
     ("video/mp4", "mp4"),
     ("video/x-m4v", "m4v"),
@@ -301,8 +238,6 @@ pub const TYPES: &[(&str, &str)] = &[
     ("application/x-gzip", "gz"),
 ];
 
-/// The extension a `Content-Type` value names (`video/mp4; codecs=…` → `mp4`), if [`TYPES`] has
-/// it.
 pub fn type_extension(content_type: &str) -> Option<&'static str> {
     let mime = content_type.split(';').next()?.trim();
     TYPES
@@ -311,17 +246,12 @@ pub fn type_extension(content_type: &str) -> Option<&'static str> {
         .map(|(_, e)| *e)
 }
 
-/// Whether `ext` is one of [`TYPES`]' extensions (every one [`sniff`] gives is), in any case.
 pub fn is_typed_extension(ext: &str) -> bool {
     TYPES.iter().any(|(_, e)| e.eq_ignore_ascii_case(ext))
 }
 
-/// How many first bytes [`sniff`] reads.
 pub const SNIFF_BYTES: usize = 64;
 
-/// The media type a file's first bytes show, as its extension: the MP4 family's (`ftyp`),
-/// Matroska or WebM (EBML), Ogg, FLAC, MP3 (an ID3 tag or a Layer III frame), AAC (ADTS), WAVE,
-/// AVI, FLV. None for anything else: a file is never named a program by its bytes.
 pub fn sniff(head: &[u8]) -> Option<&'static str> {
     let at = |i: usize, sig: &[u8]| head.get(i..i + sig.len()) == Some(sig);
     if at(4, b"ftyp") {
@@ -355,12 +285,9 @@ pub fn sniff(head: &[u8]) -> Option<&'static str> {
         return Some("flv");
     }
     if let [0xFF, b, c, ..] = *head {
-        // ADTS: a 12-bit sync and layer 00.
         if b & 0xF6 == 0xF0 {
             return Some("aac");
         }
-        // An MPEG audio frame: an 11-bit sync, a version that isn't reserved, Layer III, and a
-        // bitrate and sample rate that aren't either (a UTF-16 text's FF FE isn't one).
         let (version, layer) = ((b >> 3) & 3, (b >> 1) & 3);
         if b & 0xE0 == 0xE0 && version != 1 && layer == 1 && c >> 4 != 0xF && (c >> 2) & 3 != 3 {
             return Some("mp3");
@@ -369,19 +296,12 @@ pub fn sniff(head: &[u8]) -> Option<&'static str> {
     None
 }
 
-/// Whether the file's bytes must be looked at for its name ([`sniff`]): it is named by its
-/// address, whose name doesn't say its type, and the server's `Content-Type` doesn't either.
 pub fn needs_sniff(url: &Url, disposition: Option<&str>, content_type: Option<&str>) -> bool {
     disposition.and_then(disposition_name).is_none()
         && untyped(&address_name(url))
         && content_type.and_then(type_extension).is_none()
 }
 
-/// The file name a `Content-Disposition` value suggests (RFC 6266), read as browsers do:
-/// `filename*` (RFC 8187: `charset'language'percent-encoded`, UTF-8 or ISO-8859-1) wins over
-/// `filename`, which is only the fallback for clients that can't decode it. A plain
-/// `filename` is unquoted (with `\` escapes) and decoded as Chrome and Firefox decode it
-/// ([`decode_plain`], #1427). Not sanitized.
 pub fn disposition_name(value: &str) -> Option<String> {
     let params = disposition_params(value);
     let param = |key: &str| {
@@ -390,16 +310,12 @@ pub fn disposition_name(value: &str) -> Option<String> {
             .find(|(k, _)| k.eq_ignore_ascii_case(key))
             .map(|(_, v)| v.as_str())
     };
-    // An empty `filename*` doesn't hide the plain name.
     let given = |n: &String| !n.trim().is_empty();
     let extended = param("filename*").and_then(decode_extended).filter(given);
     let plain = || param("filename").map(decode_plain).filter(given);
     extended.or_else(plain)
 }
 
-/// The `name=value` parameters after the disposition type, values unquoted. A quoted value may
-/// hold `;` and `\"`. Parameters without a type before them (`filename=x`, seen in the wild)
-/// count too.
 fn disposition_params(value: &str) -> Vec<(String, String)> {
     let rest = match value.split_once(';') {
         Some((kind, _)) if kind.contains('=') => value,
@@ -414,7 +330,7 @@ fn disposition_params(value: &str) -> Vec<(String, String)> {
         for c in it.by_ref() {
             match c {
                 '=' => break,
-                ';' => name.clear(), // a parameter without a value
+                ';' => name.clear(),
                 c => name.push(c),
             }
         }
@@ -428,7 +344,6 @@ fn disposition_params(value: &str) -> Vec<(String, String)> {
                     c => value.push(c),
                 }
             }
-            // Anything after the closing quote, up to the next parameter, is not part of it.
             for c in it.by_ref() {
                 if c == ';' {
                     break;
@@ -451,9 +366,6 @@ fn disposition_params(value: &str) -> Vec<(String, String)> {
     out
 }
 
-/// `UTF-8''na%C3%AFve.txt` → `naïve.txt` (RFC 8187). Charsets other than UTF-8 and
-/// ISO-8859-1 (and its subset US-ASCII) are refused, like bytes that aren't valid UTF-8: the
-/// plain `filename` is used instead.
 fn decode_extended(v: &str) -> Option<String> {
     let mut parts = v.splitn(3, '\'');
     let (charset, _language, encoded) = (parts.next()?, parts.next()?, parts.next()?);
@@ -467,12 +379,6 @@ fn decode_extended(v: &str) -> Option<String> {
     }
 }
 
-/// A plain `filename` as Chrome and Firefox read it (#1427; both checked against a lab
-/// server): its RFC 2047 encoded words decoded ([`encoded_words`]: `=?UTF-8?B?…?=`), else its
-/// percent-encoding whenever that decodes to UTF-8, ASCII too (`My%20Report.pdf` →
-/// `My Report.pdf`, `100%25.txt` → `100%.txt`; an escape that isn't one, `50%off`, stays),
-/// else as given (bytes that aren't UTF-8 once decoded). The browser extension's
-/// `decodedPlain` is the same.
 fn decode_plain(v: &str) -> String {
     if let Some(decoded) = encoded_words(v) {
         return decoded;
@@ -485,9 +391,6 @@ fn decode_plain(v: &str) -> String {
     v.to_owned()
 }
 
-/// A name's percent-encoded `/` and `\` (`a%2Fb.pdf`) as `_`, as Chrome and Firefox save them
-/// (#1427): a character of the name, never a folder; a separator written as such still is one
-/// (the name's last component is taken).
 fn escaped_separators(v: &str) -> std::borrow::Cow<'_, str> {
     if !v.contains('%') {
         return v.into();
@@ -509,22 +412,17 @@ fn escaped_separators(v: &str) -> std::borrow::Cow<'_, str> {
     out.into()
 }
 
-/// `v` with its RFC 2047 encoded words (`=?charset?B|Q?text?=`) decoded, the space between two
-/// of them dropped (RFC 2047 §6.2); None when it has none, or one it can't read (a charset other
-/// than UTF-8 or ISO-8859-1 and its subset US-ASCII, or bytes that aren't its charset's).
 fn encoded_words(v: &str) -> Option<String> {
     let mut out = String::new();
     let mut rest = v;
     let mut any = false;
     while let Some(start) = rest.find("=?") {
         let Some((word, len)) = encoded_word(&rest[start..]) else {
-            // Not a word: as it is, and on after its `=?`.
             out.push_str(&rest[..start + 2]);
             rest = &rest[start + 2..];
             continue;
         };
         let between = &rest[..start];
-        // Only space between two encoded words isn't the name's.
         if !(any && between.chars().all(char::is_whitespace)) {
             out.push_str(between);
         }
@@ -535,8 +433,6 @@ fn encoded_words(v: &str) -> Option<String> {
     any.then(|| out + rest)
 }
 
-/// The encoded word `s` starts with: its text (None if it can't be read) and its length; None
-/// when `s` doesn't start with one.
 fn encoded_word(s: &str) -> Option<(Option<String>, usize)> {
     let body = s.strip_prefix("=?")?;
     let mut parts = body.splitn(3, '?');
@@ -553,14 +449,12 @@ fn encoded_word(s: &str) -> Option<(Option<String>, usize)> {
     let len = 2 + charset.len() + 1 + kind.len() + 1 + end + 2;
     let bytes = if kind.eq_ignore_ascii_case("b") {
         use base64::Engine;
-        // With its padding or without, as browsers take it.
         base64::engine::general_purpose::STANDARD_NO_PAD
             .decode(text.trim_end_matches('='))
             .ok()
     } else {
         q_bytes(text)
     };
-    // RFC 2231's language after a `*` (`UTF-8*en`) isn't the charset's.
     let charset = charset.split('*').next().unwrap_or_default();
     let decoded = bytes.and_then(|b| match charset.to_ascii_lowercase().as_str() {
         "utf-8" | "utf8" => String::from_utf8(b).ok(),
@@ -572,7 +466,6 @@ fn encoded_word(s: &str) -> Option<(Option<String>, usize)> {
     Some((decoded, len))
 }
 
-/// An RFC 2047 "Q" text's bytes: `=XX` escapes, `_` for a space, other ASCII as it is.
 fn q_bytes(text: &str) -> Option<Vec<u8>> {
     let mut out = Vec::with_capacity(text.len());
     let mut b = text.bytes();
@@ -593,9 +486,6 @@ fn q_bytes(text: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// Make `name` a valid single file name on Windows (the strictest target). Invisible format
-/// characters are dropped: a right-to-left override shows `invoice\u{202E}fdp.exe` as
-/// "invoiceexe.pdf".
 pub fn sanitize(name: &str) -> String {
     let cleaned: String = name
         .chars()
@@ -611,9 +501,6 @@ pub fn sanitize(name: &str) -> String {
     clamp(cleaned.trim())
 }
 
-/// Whether `name` (with or without an extension) names one of Windows' reserved DOS devices
-/// (`CON`, `PRN`, `AUX`, `NUL`, `CONIN$`, `CONOUT$`, `COM0`–`COM9`, `LPT0`–`LPT9`, and the
-/// superscripted `COM¹`–`COM³` / `LPT¹`–`LPT³`).
 pub fn is_windows_reserved(name: &str) -> bool {
     let stem = name
         .split('.')
@@ -632,9 +519,6 @@ pub fn is_windows_reserved(name: &str) -> bool {
             .is_some_and(|c| c.is_ascii_digit() || matches!(c, '¹' | '²' | '³')))
 }
 
-/// Unicode's format characters (general category Cf): bidirectional marks, embeddings,
-/// overrides and isolates, zero-width spaces and joiners, the byte order mark, the soft
-/// hyphen, invisible operators, tags.
 pub fn is_format_char(c: char) -> bool {
     matches!(c,
         '\u{AD}'
@@ -661,8 +545,6 @@ pub fn is_format_char(c: char) -> bool {
     )
 }
 
-/// Strip C0/C1 control characters and Unicode format/bidi characters, and cap the
-/// length at `max_chars`, appending an ellipsis (`…`) if shortened.
 pub fn clean_display_text(text: &str, max_chars: usize) -> String {
     let mut out = String::new();
     let mut count = 0;
@@ -685,61 +567,31 @@ pub fn clean_display_text(text: &str, max_chars: usize) -> String {
     out
 }
 
-/// Longest file name [`sanitize`] makes, in the system's units ([`Limits`]): a name may have
-/// 255, the part file adds ".mdm.part" (9) and a duplicate may add " (NNN)" (6). The extension
-/// is kept.
 const MAX_NAME: usize = 230;
-/// What our files add to a destination: ".mdm.part" / ".mdm.json".
 const SIDECAR: usize = 9;
-/// What a duplicate's number adds: " (NNN)".
 const DUPLICATE: usize = 6;
-/// Shortest name worth making when a deep folder leaves little room.
 const MIN_NAME: usize = 20;
-/// The most a video's files add to its stem (#1102), MDM's engine's and yt-dlp's alike: a
-/// stream's pieces, `<stem>.f<id>.<ext>.mdm.pieces/000123.mdm.part` (2 + a format id of up to
-/// 32 + 1 + an extension of up to 5 + 11 + 1 + 15), longer than yt-dlp's own
-/// `<stem>.f<id>.<ext>.part`, `.ytdl` and `.part-Frag<N>.part`, its merge's `<stem>.temp.<ext>`,
-/// the subtitles' `<stem>.<lang>.srt` and the engine's `<stem>.f<id>.<ext>.mdm.part`. A longer
-/// format id (rare) ends in yt-dlp's error, which then names the path that was too long
-/// (`mdm_tools::video::too_long`).
 pub const HELPER_FILES: usize = 67;
-/// A path's most on Windows with long paths on: the `\\?\` form's 32,767 UTF-16 units, with
-/// room for its prefix.
 const LONG_PATH: usize = 32_000;
 
-/// Whether Windows lets programs use paths past `MAX_PATH` (`LongPathsEnabled`), as yt-dlp and
-/// ffmpeg do then. MDM's own file calls get past it either way (Rust's standard library makes a
-/// long path a `\\?\` one), but keep within it while it is off so that every program the files
-/// are opened with can. The app reads it as it starts (win32.rs); off until then, and on every
-/// other system, where it means nothing.
 static LONG_PATHS: AtomicBool = AtomicBool::new(false);
 
-/// Say whether Windows' long paths are on ([`LONG_PATHS`]).
 pub fn set_long_paths(on: bool) {
     LONG_PATHS.store(on, Ordering::Relaxed);
 }
 
-/// Whether Windows' long paths are on ([`LONG_PATHS`]).
 pub fn long_paths() -> bool {
     LONG_PATHS.load(Ordering::Relaxed)
 }
 
-/// How long a path and each name in it may be, and in what units.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Limits {
-    /// A whole path's most.
     pub path: usize,
-    /// One name's (a file's or a folder's) most.
     pub name: usize,
-    /// Counted in UTF-8 bytes (ext4, APFS and the other Linux and macOS file systems), else in
-    /// UTF-16 units (NTFS, exFAT and Windows' paths).
     pub bytes: bool,
 }
 
 impl Limits {
-    /// This system's. Windows: a path of 259 UTF-16 units (`MAX_PATH` without its NUL) while long
-    /// paths are off, Python's (yt-dlp's) and Explorer's limit, and names of 255. Linux: 4095
-    /// bytes a path (`PATH_MAX` without its NUL) and 255 a name; macOS: 1023 and 255.
     pub fn here() -> Limits {
         if cfg!(windows) {
             Limits {
@@ -762,7 +614,6 @@ impl Limits {
         }
     }
 
-    /// `s`'s length in these units.
     pub fn len(&self, s: &str) -> usize {
         if self.bytes {
             s.len()
@@ -775,7 +626,6 @@ impl Limits {
         self.len(&p.to_string_lossy())
     }
 
-    /// Whether `dest`, and the files that add `extra` to its name beside it, are within these.
     fn fit(&self, dest: &Path, extra: usize) -> bool {
         let name = dest
             .file_name()
@@ -783,7 +633,6 @@ impl Limits {
         self.of(dest) + extra <= self.path && name + extra <= self.name
     }
 
-    /// The room for a name in `dir` whose files add `extra` to it. None when there is none.
     fn room(&self, dir: &Path, extra: usize) -> Option<usize> {
         let by_path = self.path.checked_sub(self.of(dir) + 1 + extra)?;
         let by_name = self.name.checked_sub(extra)?;
@@ -791,7 +640,6 @@ impl Limits {
     }
 }
 
-/// Whether `path` is within the path limits: as a whole, and each name in it.
 pub fn fits(path: &Path) -> bool {
     let limits = Limits::here();
     limits.of(path) <= limits.path
@@ -800,26 +648,18 @@ pub fn fits(path: &Path) -> bool {
             .all(|name| limits.len(&name.to_string_lossy()) <= limits.name)
 }
 
-/// Whether `dest` and the part and state files beside it stay within the path limits.
 pub fn path_fits(dest: &Path) -> bool {
     Limits::here().fit(dest, SIDECAR)
 }
 
-/// Whether every file of a video saved in `dir` as `<stem>.<ext>` (#1102): its streams, their
-/// pieces, yt-dlp's own unfinished files, all `<stem>.*` beside it ([`HELPER_FILES`]), stays
-/// within the path limits.
 pub fn stem_fits(dir: &Path, stem: &str) -> bool {
     Limits::here().fit(&dir.join(stem), HELPER_FILES)
 }
 
-/// The longest stem [`stem_fits`] lets a video have in `dir` ([`Limits`]' units). None when
-/// `dir` alone leaves no room.
 pub fn stem_room(dir: &Path) -> Option<usize> {
     Limits::here().room(dir, HELPER_FILES)
 }
 
-/// `name`, shortened (keeping the extension) so that `dir/name`, its part and state files and a
-/// duplicate's number stay within the path limits. None when `dir` alone leaves too little room.
 pub fn fit_name(dir: &Path, name: &str) -> Option<String> {
     fit_name_in(dir, name, Limits::here())
 }
@@ -829,9 +669,6 @@ fn fit_name_in(dir: &Path, name: &str, limits: Limits) -> Option<String> {
     (room >= MIN_NAME).then(|| clamp_to(name, room.min(MAX_NAME), limits))
 }
 
-/// A video's `name` (`<stem>.<ext>`), its stem shortened so that every file MDM's engine and
-/// yt-dlp write for it ([`HELPER_FILES`]) and a duplicate's number stay within the path limits
-/// (#1102), extension kept. None when `dir` alone leaves too little room.
 pub fn fit_stem(dir: &Path, name: &str) -> Option<String> {
     fit_stem_in(dir, name, Limits::here())
 }
@@ -856,8 +693,6 @@ fn fit_stem_in(dir: &Path, name: &str, limits: Limits) -> Option<String> {
     Some(format!("{stem}{ext}"))
 }
 
-/// `name`'s stem and its extension with the dot (`Talk.mp4` → `Talk`, `.mp4`), as yt-dlp's
-/// output name `<stem>.%(ext)s` has them.
 fn stem_and_ext(name: &str) -> (&str, &str) {
     match name.rfind('.') {
         Some(i) if i > 0 => (&name[..i], &name[i..]),
@@ -865,50 +700,27 @@ fn stem_and_ext(name: &str) -> (&str, &str) {
     }
 }
 
-/// Where a new download named `name` goes in `dir`: the name shortened to fit the path limit
-/// (`fit_name`, keeping the extension), then numbered if taken (`unique_path`). A folder too
-/// deep for any name keeps it whole, and the download says the path is too long. A name from a
-/// long address (a token hundreds of characters long, #28) no longer fails the download.
 pub fn destination(dir: &Path, name: &str) -> PathBuf {
     unique_path(dir, &fitted(dir, name))
 }
 
-/// `destination` before the folder is looked at: the name fitted to the path limit, not yet
-/// numbered. What a window shows while the disk is asked (a sleeping drive or a network folder
-/// can take seconds to answer, #743); a download started there is numbered on if the name is
-/// taken by then ([`crate::Destination::Free`]). Never touches the disk.
 pub fn guess(dir: &Path, name: &str) -> PathBuf {
     dir.join(fitted(dir, name))
 }
 
-/// `name` fitted to `dir` (`fit_name`), kept whole when `dir` leaves too little room.
 fn fitted(dir: &Path, name: &str) -> String {
     fit_name(dir, name).unwrap_or_else(|| name.to_owned())
 }
 
-/// `destination` for a download whose helper picks the extension and takes any `<stem>.*` it
-/// finds as its own (a video: yt-dlp reuses a file of the stem already there, and after an
-/// MP3's conversion deletes it, #32). The stem is first shortened so that the helper's files fit
-/// the path limits ([`fit_stem`], #1102), then numbered on until no file in `dir` starts with it
-/// and a dot, letter case aside, no name held in this process ([`reserve`]) does either, and
-/// `in_use` (the other downloads' stems in `dir`) says no.
 pub fn stem_destination(dir: &Path, name: &str, in_use: impl Fn(&str) -> bool) -> PathBuf {
     let name = fit_stem(dir, name).unwrap_or_else(|| name.to_owned());
     stem_place(dir, &name, in_use)
 }
 
-/// [`stem_destination`] for a name the user typed (#1102): kept as typed, only numbered on when
-/// its stem is taken. One too long for its folder says so when its download starts
-/// ([`stem_fits`]).
 pub fn typed_stem_destination(dir: &Path, name: &str, in_use: impl Fn(&str) -> bool) -> PathBuf {
     stem_place(dir, name, in_use)
 }
 
-/// [`stem_destination`] (`typed`: [`typed_stem_destination`]) before the folder is looked at:
-/// the stem fitted to the path limits, not yet numbered, as [`guess`] is for a file. What a new
-/// video's row shows while its folder is asked beside the window (a sleeping drive or a network
-/// folder can take seconds to answer); it is numbered on then, or as it starts. Never touches the
-/// disk.
 pub fn stem_guess(dir: &Path, name: &str, typed: bool) -> PathBuf {
     if typed {
         return dir.join(name);
@@ -942,19 +754,12 @@ fn stem_place(dir: &Path, name: &str, in_use: impl Fn(&str) -> bool) -> PathBuf 
         .expect("unbounded search finds a free name")
 }
 
-/// [`stem_destination`] for many downloads into one folder (a playlist's videos, #69): the
-/// folder is read once, not once a name, and each stem handed out counts as taken for the next.
-/// The same rule: no file there starts with the stem and a dot (or is it), letter case aside,
-/// and no other download there has it.
 pub struct Stems {
     dir: PathBuf,
-    /// Lowercase: every file name there, each of its prefixes before a dot, and the other
-    /// downloads' stems.
     taken: HashSet<String>,
 }
 
 impl Stems {
-    /// `in_use`: the stems of the other downloads into `dir`.
     pub fn new(dir: &Path, in_use: impl IntoIterator<Item = String>) -> Stems {
         let mut stems = Stems::listed(dir, in_use);
         if let Ok(rd) = std::fs::read_dir(dir) {
@@ -969,10 +774,6 @@ impl Stems {
         stems
     }
 
-    /// [`Stems::new`] without reading the folder (never touches the disk): the stems differ from
-    /// one another and from `in_use`, and each is numbered on past the folder's files later, as
-    /// its download starts ([`stem_destination`], beside a window that mustn't wait for a
-    /// sleeping drive or a network folder).
     pub fn listed(dir: &Path, in_use: impl IntoIterator<Item = String>) -> Stems {
         Stems {
             dir: dir.to_owned(),
@@ -980,8 +781,6 @@ impl Stems {
         }
     }
 
-    /// Where `name` goes: its stem, fitted to the path limits ([`fit_stem`]), else numbered on
-    /// (` (1)`, ` (2)`…).
     pub fn pick(&mut self, name: &str) -> PathBuf {
         let name = fit_stem(&self.dir, name).unwrap_or_else(|| name.to_owned());
         let (stem, ext) = stem_and_ext(&name);
@@ -1002,8 +801,6 @@ fn clamp(name: &str) -> String {
     clamp_to(name, MAX_NAME, Limits::here())
 }
 
-/// `name` within `max` ([`Limits`]' units), its extension kept, without a trailing dot or space,
-/// never empty and never a Windows reserved device name.
 fn clamp_to(name: &str, max: usize, limits: Limits) -> String {
     let out = clamp_raw(name, max, limits);
     if out.is_empty() {
@@ -1048,12 +845,6 @@ fn clamp_raw(name: &str, max: usize, limits: Limits) -> String {
         .to_owned()
 }
 
-/// `s` cut to at most `max` ([`Limits`]' units), unchanged when it fits. Cut between two
-/// characters as they show (a letter and its accents, an emoji and its modifiers or a flag's two
-/// letters stay together), so never inside a UTF-8 sequence or a UTF-16 surrogate pair; at the
-/// end of a word when one ends in the last quarter of what is kept (a title in Chinese or Japanese
-/// has no spaces, and is cut at a character); without a trailing dot or space (Windows drops
-/// them).
 fn cut(s: &str, max: usize, limits: Limits) -> String {
     if limits.len(s) <= max {
         return s.to_owned();
@@ -1079,18 +870,13 @@ fn cut(s: &str, max: usize, limits: Limits) -> String {
         .to_owned()
 }
 
-/// The part file a download is written to before it is complete.
 pub fn part_path(dest: &Path) -> PathBuf {
     let mut s = dest.as_os_str().to_owned();
     s.push(".mdm.part");
     PathBuf::from(s)
 }
 
-/// `dir/name`, or `dir/stem (N).ext` with the lowest N that is free — IDM's default for a
-/// duplicate link is "add the duplicate with a numbered file name" (notes/ENGINE.md §6).
 pub fn unique_path(dir: &Path, name: &str) -> PathBuf {
-    // A resume state beside the name is data too: another row's unfinished download, or one a
-    // plain Delete kept. Starting there would resume that link instead of this one (#597).
     let taken = |p: &Path| {
         p.exists()
             || part_path(p).exists()
@@ -1111,10 +897,6 @@ pub fn unique_path(dir: &Path, name: &str) -> PathBuf {
         .expect("unbounded search finds a free name")
 }
 
-/// `dir/name` for a download that replaces the file there as it completes (the user chose to,
-/// `Options::replace_existing`): a file at that name doesn't count as taken. Another download's
-/// does (its part file, or that name reserved in this process), and a folder there: then the next
-/// free numbered name, as [`unique_path`] gives it.
 pub fn replacing_path(dir: &Path, name: &str) -> PathBuf {
     let first = dir.join(name);
     if first.is_dir()
@@ -1128,7 +910,6 @@ pub fn replacing_path(dir: &Path, name: &str) -> PathBuf {
     }
 }
 
-/// Destinations of downloads running in this process: one destination, one download.
 fn active() -> &'static Mutex<HashSet<PathBuf>> {
     static ACTIVE: OnceLock<Mutex<HashSet<PathBuf>>> = OnceLock::new();
     ACTIVE.get_or_init(Default::default)
@@ -1138,9 +919,6 @@ fn is_reserved(p: &Path) -> bool {
     active().lock().unwrap().contains(p)
 }
 
-/// Whether a name held in this process ([`reserve`]) in `dir` is `stem` or starts with it and a
-/// dot, letter case aside: a stem a video must leave alone, as it leaves one a file there has
-/// (a file whose deletion is under way holds its name until it is gone, #1170).
 fn stem_reserved(dir: &Path, stem: &str) -> bool {
     let stem = stem.to_lowercase();
     let prefix = format!("{stem}.");
@@ -1153,7 +931,6 @@ fn stem_reserved(dir: &Path, stem: &str) -> bool {
     })
 }
 
-/// Holds a destination for one download; released when dropped.
 #[derive(Debug)]
 pub struct Reservation(PathBuf);
 
@@ -1163,7 +940,6 @@ impl Drop for Reservation {
     }
 }
 
-/// Reserve `dest` for one download. None when another download in this process has it.
 pub fn reserve(dest: &Path) -> Option<Reservation> {
     active()
         .lock()
@@ -1172,17 +948,12 @@ pub fn reserve(dest: &Path) -> Option<Reservation> {
         .then(|| Reservation(dest.to_owned()))
 }
 
-/// Folders where a place's old files are being deleted so that a download starts there afresh
-/// (the app's Redownload, a duplicate overwritten, a restart under the same name): how many
-/// such deletes each has under way, by [`clearing_key`].
 fn clearings() -> &'static (Mutex<std::collections::HashMap<String, usize>>, Condvar) {
     static CLEARING: OnceLock<(Mutex<std::collections::HashMap<String, usize>>, Condvar)> =
         OnceLock::new();
     CLEARING.get_or_init(Default::default)
 }
 
-/// A folder as [`clearings`] knows it: letter case aside (Windows' and macOS' folders; on Linux
-/// two folders that differ only in case wait for each other, which costs only a wait).
 fn clearing_key(dir: &Path) -> String {
     dir.components()
         .collect::<PathBuf>()
@@ -1190,9 +961,6 @@ fn clearing_key(dir: &Path) -> String {
         .to_lowercase()
 }
 
-/// A place whose old files are being deleted ([`clear`]): until it is dropped, a download that
-/// starts in its folder waits ([`wait_cleared`]) before it looks at the disk, so it finds none
-/// of them, and takes the name they leave.
 #[derive(Debug)]
 pub struct Clearing(String);
 
@@ -1210,11 +978,6 @@ impl Drop for Clearing {
     }
 }
 
-/// `place`'s old files are about to be deleted beside the caller, and a download is to start
-/// there afresh: the downloads that start in its folder meanwhile (the engine's, and the looks
-/// that number a new name there) wait until the returned guard is dropped, after the delete.
-/// Unlike [`reserve`], the name stays free for the download that comes after: nothing is
-/// numbered past it.
 pub fn clear(place: &Path) -> Clearing {
     let key = clearing_key(place.parent().unwrap_or(Path::new("")));
     *clearings()
@@ -1226,7 +989,6 @@ pub fn clear(place: &Path) -> Clearing {
     Clearing(key)
 }
 
-/// Whether old files are being deleted in `dir` ([`clear`]). Never waits.
 pub fn being_cleared(dir: &Path) -> bool {
     clearings()
         .0
@@ -1235,8 +997,6 @@ pub fn being_cleared(dir: &Path) -> bool {
         .contains_key(&clearing_key(dir))
 }
 
-/// Wait until no old files are being deleted in `dir` ([`clear`]): before looking at a name
-/// there. On a thread that may wait (never a window's): a delete can take as long as its disk.
 pub fn wait_cleared(dir: &Path) {
     let key = clearing_key(dir);
     let (map, done) = clearings();
@@ -1244,19 +1004,12 @@ pub fn wait_cleared(dir: &Path) {
     let _unused = done.wait_while(map, |m| m.contains_key(&key)).unwrap();
 }
 
-/// Places whose download was stopped and is still writing what its connections received and
-/// its resume state (#1328): how many runs settle at each.
 fn settlings() -> &'static (Mutex<std::collections::HashMap<PathBuf, usize>>, Condvar) {
     static SETTLING: OnceLock<(Mutex<std::collections::HashMap<PathBuf, usize>>, Condvar)> =
         OnceLock::new();
     SETTLING.get_or_init(Default::default)
 }
 
-/// A stopped download still putting its last bytes and its resume state on the disk (#1328):
-/// its connections are closed and it says it is stopped at once, but a disk slower than the
-/// network takes as long as it takes. Until this guard is dropped (after the download has let go
-/// of its place and its part file), whatever comes next at that place waits ([`wait_settled`]):
-/// a resume reads the state saved last, a delete or a rewrite of the state comes after it.
 #[derive(Debug)]
 pub struct Settling(PathBuf);
 
@@ -1274,7 +1027,6 @@ impl Drop for Settling {
     }
 }
 
-/// `dest`'s download has stopped and is settling: see [`Settling`].
 pub fn settling(dest: &Path) -> Settling {
     *settlings()
         .0
@@ -1285,21 +1037,16 @@ pub fn settling(dest: &Path) -> Settling {
     Settling(dest.to_owned())
 }
 
-/// Whether a stopped download is still settling at `dest` ([`settling`]). Never waits.
 pub fn is_settling(dest: &Path) -> bool {
     settlings().0.lock().unwrap().contains_key(dest)
 }
 
-/// Wait until no stopped download is settling at `dest`. On a thread that may wait: it takes as
-/// long as the disk.
 pub fn wait_settled(dest: &Path) {
     let (map, done) = settlings();
     let map = map.lock().unwrap();
     let _unused = done.wait_while(map, |m| m.contains_key(dest)).unwrap();
 }
 
-/// Wait until every stopped download has settled, or `until`: how many still settle then (an
-/// exit waits for them, so each resumes from where it stopped).
 pub fn wait_all_settled(until: std::time::Instant) -> usize {
     let (map, done) = settlings();
     let mut map = map.lock().unwrap();
@@ -1317,8 +1064,6 @@ pub fn wait_all_settled(until: std::time::Instant) -> usize {
 mod tests {
     use super::*;
 
-    /// #32: a video's stem is free for every extension, on disk (any letter case) and among
-    /// the other downloads.
     #[test]
     fn a_stem_is_free_for_every_extension() {
         let dir = tempfile::tempdir().unwrap();
@@ -1335,12 +1080,10 @@ mod tests {
             stem_destination(d, "Song.mp3", none),
             d.join("Song (2).mp3")
         );
-        // Another download in the list already has "Song (2)".
         assert_eq!(
             stem_destination(d, "Song.mp3", |s| s == "Song (2)"),
             d.join("Song (3).mp3")
         );
-        // "Song extra.mp3" or "Songs.mp3" don't take "Song".
         let other = tempfile::tempdir().unwrap();
         std::fs::write(other.path().join("Song extra.mp3"), b"").unwrap();
         std::fs::write(other.path().join("Songs.m4a"), b"").unwrap();
@@ -1350,8 +1093,6 @@ mod tests {
         );
     }
 
-    /// A video's name before its folder is looked at: what `stem_destination` gives in an empty
-    /// folder (fitted, not numbered), a typed one as typed; the folder isn't read (it isn't there).
     #[test]
     fn a_stem_guess_is_the_name_before_the_folder_answers() {
         let dir = tempfile::tempdir().unwrap();
@@ -1367,8 +1108,6 @@ mod tests {
         assert_eq!(stem_guess(&d, "Talk.mp4", false), d.join("Talk.mp4"));
     }
 
-    /// A place being cleared holds up the looks in its folder (letter case aside) until every
-    /// delete there is done, and only there; its name stays free (nothing is numbered past it).
     #[test]
     fn a_folder_being_cleared_is_waited_for() {
         let dir = tempfile::tempdir().unwrap();
@@ -1395,8 +1134,6 @@ mod tests {
         wait_cleared(&d);
     }
 
-    /// #1170: a name held in this process (a deleted download's, until its files are gone)
-    /// takes its stem for every extension, as a file there would; only in its own folder.
     #[test]
     fn a_held_name_takes_its_stem() {
         let dir = tempfile::tempdir().unwrap();
@@ -1418,8 +1155,6 @@ mod tests {
         assert_eq!(stem_destination(d, "Talk.webm", none), d.join("Talk.webm"));
     }
 
-    /// #69: a playlist's names, the folder read once: the same rule as `stem_destination`, each
-    /// name handed out taken for the next, and thousands quickly.
     #[test]
     fn many_stems_into_one_folder() {
         let dir = tempfile::tempdir().unwrap();
@@ -1432,7 +1167,6 @@ mod tests {
         assert_eq!(stems.pick("Song.mp4"), d.join("Song (4).mp4"));
         assert_eq!(stems.pick("Songs.mp3"), d.join("Songs (1).mp3"));
         assert_eq!(stems.pick("Song extra.mp4"), d.join("Song extra.mp4"));
-        // Many names, each twice: each looked up, not compared with every other one.
         fn pick_all((mut stems, n): (Stems, usize)) -> Stems {
             for i in 0..n {
                 stems.pick(&format!("Video {}.mp4", i % (n / 2)));
@@ -1441,8 +1175,6 @@ mod tests {
         }
         stems = pick_all((stems, 5000));
         assert_eq!(stems.pick("Video 7.mp4"), d.join("Video 7 (2).mp4"));
-        // 16 times the names in one folder cost about as much as in 16 folders (a square: 16
-        // times as much), on any machine.
         mdm_labserver::growth::assert_linear(500, |n| (Stems::new(d, []), n), pick_all);
     }
 
@@ -1453,7 +1185,6 @@ mod tests {
         assert!(name.ends_with(".zip"), "{name}");
         let dest = deep.join(&name);
         assert!(path_fits(&dest));
-        // Room for the duplicate's number too.
         let limits = Limits::here();
         assert!(limits.len(&dest.to_string_lossy()) + SIDECAR + DUPLICATE <= limits.path);
         assert_eq!(
@@ -1462,8 +1193,6 @@ mod tests {
         );
     }
 
-    /// #28: a file host's address ends in a token of hundreds of characters; the download's
-    /// path still fits Windows' limit, extension kept.
     #[test]
     fn a_token_named_download_fits_its_folder() {
         let dir = PathBuf::from(r"C:\Users\someone\Downloads");
@@ -1535,7 +1264,6 @@ mod tests {
             assert_eq!(dir.join(&fitted).parent(), Some(dir), "{fitted:?}");
         }
 
-        // Direct dot/space-only inputs and a tight MIN_NAME budget also stay non-empty and fit.
         for raw in ["...", ". . .", "   "] {
             let fitted = fit_name_in(dir, raw, WINDOWS).unwrap();
             assert!(!fitted.is_empty() && fitted != "." && fitted != "..");
@@ -1578,7 +1306,6 @@ mod tests {
         for device in [
             "CON", "PRN", "AUX", "NUL", "COM1", "LPT1", "CONIN$", "CONOUT$", "COM¹", "LPT³",
         ] {
-            // Passes `sanitize`, then `fit_name_in` trims the spaces after truncation.
             let raw = format!("{device}{}x.txt", " ".repeat(name_room - 2));
             let sanitized = sanitize(&raw);
             assert!(!is_windows_reserved(&sanitized), "{sanitized:?}");
@@ -1592,7 +1319,6 @@ mod tests {
                 "{fitted:?}"
             );
 
-            // Same through `fit_stem_in` on both Windows and Linux.
             let raw_vid = format!("{device}{}x.mp4", " ".repeat(linux_stem_room + 3));
             let sanitized_vid = sanitize(&raw_vid);
             assert!(!is_windows_reserved(&sanitized_vid), "{sanitized_vid:?}");
@@ -1606,7 +1332,6 @@ mod tests {
             }
         }
 
-        // Prefixing `_` at a tight MIN_NAME budget must not exceed the path limit.
         let tight = PathBuf::from(format!(
             r"C:\{}",
             "d".repeat(WINDOWS.path - 3 - 1 - SIDECAR - DUPLICATE - MIN_NAME)
@@ -1619,7 +1344,6 @@ mod tests {
             "{tight_fitted:?}"
         );
 
-        // Word-boundary truncation can also land on a reserved device name.
         let word_dir = PathBuf::from(format!(
             r"C:\{}",
             "d".repeat(WINDOWS.path - 3 - 1 - SIDECAR - DUPLICATE - 22)
@@ -1633,7 +1357,6 @@ mod tests {
             "{word_fitted:?}"
         );
 
-        // `fit_stem_in` with a reserved prefix at full stem room stays within every helper limit.
         let full_stem = format!("CON.{}.mp4", "a".repeat(200));
         let fitted_full = fit_stem_in(win_dir, &full_stem, WINDOWS).unwrap();
         assert!(!is_windows_reserved(&fitted_full), "{fitted_full:?}");
@@ -1642,7 +1365,6 @@ mod tests {
             "{fitted_full:?}"
         );
 
-        // `sanitize` itself stays within `MAX_NAME` when prefixing `_` to a reserved name.
         let at_max = format!("CON.{}", "a".repeat(MAX_NAME - 4));
         let sanitized_max = sanitize(&at_max);
         assert!(!is_windows_reserved(&sanitized_max), "{sanitized_max:?}");
@@ -1743,7 +1465,6 @@ mod tests {
         let encoded: String =
             percent_encoding::utf8_percent_encode(name, percent_encoding::NON_ALPHANUMERIC)
                 .to_string();
-        // Either order, any case, quoted or not, with a language tag.
         for cd in [
             format!("attachment; filename=\"report.zip\"; filename*=UTF-8''{encoded}"),
             format!("attachment; filename*=utf-8''{encoded}; filename=report.zip"),
@@ -1760,7 +1481,6 @@ mod tests {
             ),
             "café crème.txt"
         );
-        // An encoding it can't read, or bytes that aren't UTF-8: the plain name.
         for cd in [
             "attachment; filename=\"plain.txt\"; filename*=KOI8-R''%C1%C2.txt",
             "attachment; filename=\"plain.txt\"; filename*=UTF-8''%FF%FE.txt",
@@ -1781,21 +1501,15 @@ mod tests {
         );
         assert_eq!(n("attachment; filename=  spaced.txt  ; x=1"), "spaced.txt");
         assert_eq!(n("filename=no-type.pdf"), "no-type.pdf");
-        // Percent-encoded UTF-8 in the plain name, decoded as Chrome and Firefox do (#1427).
         assert_eq!(
             n("attachment; filename=\"%E6%97%A5%E6%9C%AC.txt\""),
             "日本.txt"
         );
-        // Raw UTF-8 in the header (the download reads its bytes as UTF-8).
         assert_eq!(n("attachment; filename=\"été.mp3\""), "été.mp3");
-        // Nothing usable: the URL's name.
         assert_eq!(n("attachment; filename=\"\""), "a.bin");
         assert_eq!(n("attachment"), "a.bin");
     }
 
-    /// #1427: a plain `filename` is read as Chrome and Firefox read it (both checked on a lab
-    /// server): percent-encoding decoded whenever it decodes to UTF-8, ASCII too (`%20`); RFC
-    /// 2047's encoded words decoded; anything else as sent. `filename*` is decoded once only.
     #[test]
     fn plain_names_are_decoded_as_browsers_do() {
         let u = url("http://x/download");
@@ -1811,18 +1525,15 @@ mod tests {
                 "报告 v4.pdf",
             ),
             ("attachment; filename=\"100%25 sure.txt\"", "100% sure.txt"),
-            // Not percent-encoding: as sent.
             (
                 "attachment; filename=\"50%off sale.txt\"",
                 "50%off sale.txt",
             ),
             ("attachment; filename=\"a+b report.pdf\"", "a+b report.pdf"),
-            // Bytes that aren't UTF-8 once decoded: as sent.
             (
                 "attachment; filename=\"caf%E9 menu.txt\"",
                 "caf%E9 menu.txt",
             ),
-            // RFC 2047, B and Q, a whole name or a word of it.
             (
                 "attachment; filename=\"=?UTF-8?B?5oql5ZGKIHY1LnBkZg==?=\"",
                 "报告 v5.pdf",
@@ -1835,7 +1546,6 @@ mod tests {
                 "attachment; filename=\"Report =?UTF-8?B?5oql5ZGK?= v7.pdf\"",
                 "Report 报告 v7.pdf",
             ),
-            // Adjacent encoded words: the space between them isn't the name's.
             (
                 "attachment; filename=\"=?UTF-8?Q?My_?= =?UTF-8?Q?Report.pdf?=\"",
                 "My Report.pdf",
@@ -1844,7 +1554,6 @@ mod tests {
                 "attachment; filename=\"=?ISO-8859-1?Q?caf=E9.txt?=\"",
                 "café.txt",
             ),
-            // A charset it can't read, or a word that isn't one: as sent.
             (
                 "attachment; filename=\"=?KOI8-R?Q?=C1.txt?=\"",
                 "=_KOI8-R_Q_=C1.txt_=",
@@ -1853,13 +1562,10 @@ mod tests {
                 "attachment; filename=\"=?UTF-8?B?not base64?=\"",
                 "=_UTF-8_B_not base64_=",
             ),
-            // filename* is decoded once (Chrome): `%25` in it stays a percent sign's code.
             (
                 "attachment; filename*=UTF-8''100%2525%20double.txt",
                 "100%25 double.txt",
             ),
-            // An encoded separator is a character of the name, as browsers save it; one written
-            // as such is still one (the last component).
             (
                 "attachment; filename=\"a%2Fb report.pdf\"",
                 "a_b report.pdf",
@@ -1878,7 +1584,6 @@ mod tests {
 
     #[test]
     fn format_characters_are_removed() {
-        // A right-to-left override would show this as "invoiceexe.pdf".
         assert_eq!(sanitize("invoice\u{202E}fdp.exe"), "invoicefdp.exe");
         for c in [
             '\u{200E}',
@@ -1906,9 +1611,7 @@ mod tests {
                 c as u32
             );
         }
-        // Only invisible characters: nothing is left.
         assert_eq!(sanitize("\u{202E}\u{200B}"), "download");
-        // From a header too.
         assert_eq!(
             file_name(
                 Some("attachment; filename*=UTF-8''photo%E2%80%AEgnp.scr"),
@@ -1916,7 +1619,6 @@ mod tests {
             ),
             "photognp.scr"
         );
-        // Visible text in any script is kept.
         assert_eq!(sanitize("تقرير-été-日本.zip"), "تقرير-été-日本.zip");
     }
 
@@ -1931,7 +1633,6 @@ mod tests {
         }
     }
 
-    /// #695, #800: a video a script sends is named by its type, not the script's extension.
     #[test]
     fn a_scripts_answer_takes_its_types_extension() {
         let mp4 = typed("video/mp4");
@@ -1946,14 +1647,12 @@ mod tests {
         assert_eq!(named("http://x/get.aspx", typed("audio/mpeg")), "get.mp3");
         assert_eq!(named("http://x/dl.cgi", typed("application/pdf")), "dl.pdf");
         assert_eq!(named("http://x/watch.html", mp4), "watch.mp4");
-        // A bare id and Google's `videoplayback` have no extension: the type gives one.
         assert_eq!(named("http://x/media/123456", mp4), "123456.mp4");
         assert_eq!(
             named("http://x/videoplayback?itag=18", mp4),
             "videoplayback.mp4"
         );
         assert_eq!(named("http://x/", mp4), "download.mp4");
-        // A type that isn't a file's (a page, nothing said) leaves the name as it is.
         assert_eq!(
             named("http://x/stream.php", typed("text/html")),
             "stream.php"
@@ -1968,7 +1667,6 @@ mod tests {
         );
     }
 
-    /// #695: the script's `file=` (or `filename=`) value names it, before and after the answer.
     #[test]
     fn a_scripts_file_value_names_it() {
         let u = "http://x/baigiang/stream.php?file=FL262-1E01-4.mp4&token=abc";
@@ -1978,17 +1676,14 @@ mod tests {
             file_name(None, &url("http://x/get.php?filename=a%2Fb%2Fclip.webm")),
             "clip.webm"
         );
-        // No type known from the value: the script's name stays.
         assert_eq!(
             file_name(None, &url("http://x/get.php?file=notes")),
             "get.php"
         );
-        // A real name in the path is the file's: the query doesn't change it.
         assert_eq!(
             file_name(None, &url("http://x/files/movie.mkv?file=other.mp4")),
             "movie.mkv"
         );
-        // The page's title doesn't replace a real name.
         let titled = Answer {
             title: Some("Lecture one"),
             ..typed("video/mp4")
@@ -1996,7 +1691,6 @@ mod tests {
         assert_eq!(named(u, titled), "FL262-1E01-4.mp4");
     }
 
-    /// Content-Disposition still wins over the type, the `file=` value and the title.
     #[test]
     fn the_servers_name_wins_over_type_and_title() {
         let a = Answer {
@@ -2011,7 +1705,6 @@ mod tests {
         );
     }
 
-    /// A real file name is never changed by the type, the bytes or a title.
     #[test]
     fn real_names_are_left_alone() {
         let a = Answer {
@@ -2025,9 +1718,6 @@ mod tests {
         assert_eq!(named("http://x/my%20file.iso", a), "my file.iso");
     }
 
-    /// The type's extension is only ever a media, picture, document or archive one: a script
-    /// serving a program, a script or a page keeps its own name, and a `file=` naming a program
-    /// is not taken.
     #[test]
     fn a_dangerous_extension_is_never_introduced() {
         for t in [
@@ -2075,7 +1765,6 @@ mod tests {
         );
     }
 
-    /// #800: a page's media with a name that means nothing takes the page's title.
     #[test]
     fn a_meaningless_name_takes_the_pages_title() {
         let t = |title| Answer {
@@ -2091,9 +1780,7 @@ mod tests {
             named("http://x/v/aGVsbG8gd29ybGQgdGhpcyBpcyBh.mp4", t("Talk")),
             "Talk.mp4"
         );
-        // A real name keeps its own; a blank title is none.
         assert_eq!(named("http://x/clip.mp4", t("Talk")), "clip.mp4");
-        // A hash in hex digits is one; words run together are a name (#2730).
         assert_eq!(
             named("http://x/5664c3610ae92f1b9c0a3dc88d94ece2.mp4", t("Talk")),
             "Talk.mp4"
@@ -2113,14 +1800,12 @@ mod tests {
             assert!(!means_nothing(name), "{name}");
         }
         assert_eq!(named("http://x/stream.php", t("  ")), "stream.mp4");
-        // Its type unknown: the title, and the script's extension (nothing says it is another).
         let untyped = Answer {
             title: Some("Talk"),
             ..Answer::default()
         };
         assert_eq!(named("http://x/stream.php", untyped), "Talk.php");
         assert_eq!(named("http://x/12345", untyped), "Talk");
-        // Its bytes said: that type.
         let sniffed = Answer {
             sniffed: Some("webm"),
             ..untyped
@@ -2128,8 +1813,6 @@ mod tests {
         assert_eq!(named("http://x/stream.php", sniffed), "Talk.webm");
     }
 
-    /// The names the browser extension gives a page's media (background.js' `mediaName`) are
-    /// the engine's: both check the same cases (`tools/extension/test.mjs`).
     #[test]
     fn the_extension_names_media_as_the_engine_does() {
         let cases: serde_json::Value =
@@ -2175,12 +1858,10 @@ mod tests {
         assert_eq!(sniff(b"RIFF\0\0\0\0WAVEfmt "), Some("wav"));
         assert_eq!(sniff(b"RIFF\0\0\0\0AVI LIST"), Some("avi"));
         assert_eq!(sniff(b"FLV\x01\x05"), Some("flv"));
-        // Not media: a page, a program, UTF-16 text, nothing.
         assert_eq!(sniff(b"<!doctype html>"), None);
         assert_eq!(sniff(b"MZ\x90\0\x03\0"), None);
         assert_eq!(sniff(&[0xFF, 0xFE, 0x3C, 0x00]), None);
         assert_eq!(sniff(b""), None);
-        // Every type the bytes give is one a name may take.
         for e in [
             "mp4", "m4a", "mov", "3gp", "webm", "mkv", "ogg", "flac", "mp3", "aac", "wav",
         ] {
@@ -2226,8 +1907,6 @@ mod tests {
         assert_eq!(sanitize("..."), "download");
     }
 
-    /// #743: the guess a window shows before the disk answers is `destination`'s name, fitted
-    /// the same way, never numbered (and never looked up).
     #[test]
     fn the_guess_is_the_destination_before_numbering() {
         let d = tempfile::tempdir().unwrap();
@@ -2240,7 +1919,6 @@ mod tests {
             guess(d.path(), &long),
             d.path().join(fit_name(d.path(), &long).unwrap())
         );
-        // A folder that isn't there: nothing to look up, the same name.
         let gone = d.path().join("gone");
         assert_eq!(guess(&gone, "a.zip"), gone.join("a.zip"));
     }
@@ -2257,8 +1935,6 @@ mod tests {
         assert_eq!(unique_path(d.path(), "README"), d.path().join("README (1)"));
     }
 
-    /// #1088: a file the user chose to replace keeps its name for the download; another
-    /// download's part file, a name reserved by one running, or a folder doesn't.
     #[test]
     fn a_file_chosen_to_be_replaced_keeps_its_name() {
         let d = tempfile::tempdir().unwrap();
@@ -2266,16 +1942,13 @@ mod tests {
         assert_eq!(replacing_path(d.path(), "taken.7z"), file);
         std::fs::write(&file, b"old").unwrap();
         assert_eq!(replacing_path(d.path(), "taken.7z"), file);
-        // Never the file itself: it stays until the download completes.
         assert_eq!(std::fs::read(&file).unwrap(), b"old");
-        // Another download's part file.
         std::fs::write(part_path(&file), b"").unwrap();
         assert_eq!(
             replacing_path(d.path(), "taken.7z"),
             d.path().join("taken (1).7z")
         );
         std::fs::remove_file(part_path(&file)).unwrap();
-        // A download running in this process.
         let held = reserve(&file).unwrap();
         assert_eq!(
             replacing_path(d.path(), "taken.7z"),
@@ -2283,20 +1956,16 @@ mod tests {
         );
         drop(held);
         assert_eq!(replacing_path(d.path(), "taken.7z"), file);
-        // Another download's resume state, with no part file left (#597).
         std::fs::write(crate::state::state_path(&file), b"{}").unwrap();
         assert_eq!(
             replacing_path(d.path(), "taken.7z"),
             d.path().join("taken (1).7z")
         );
         std::fs::remove_file(crate::state::state_path(&file)).unwrap();
-        // A folder of that name.
         std::fs::create_dir(d.path().join("box")).unwrap();
         assert_eq!(replacing_path(d.path(), "box"), d.path().join("box (1)"));
     }
 
-    /// #597: a resume state beside the name is data even with no file and no part left, so a
-    /// new download takes the next free name instead of resuming that state's own link.
     #[test]
     fn a_resume_state_makes_the_name_taken() {
         let d = tempfile::tempdir().unwrap();
@@ -2308,25 +1977,19 @@ mod tests {
         );
     }
 
-    /// Windows with long paths off, as #1102's report: 259 UTF-16 units a path, 255 a name.
     const WINDOWS: Limits = Limits {
         path: 259,
         name: 255,
         bytes: false,
     };
-    /// Linux: names of 255 UTF-8 bytes (ext4).
     const LINUX: Limits = Limits {
         path: 4095,
         name: 255,
         bytes: true,
     };
 
-    /// #1102's post, as MDM named its video: 221 characters, a 250-character temporary file and
-    /// a 269-character path in `D:\Downloads\Video`.
     const POST: &str = "Kira on X_ _This is f_cking insane. Nvidia CEO Jensen Huang on what he expects from an engineer he pays $500,000 a year_ _If that $500,000 engineer did not consume at least $250,000 worth of tokens_ He'd be deeply alarmed";
 
-    /// Every file MDM's engine and yt-dlp write for a video stem, after the stem (a format id of
-    /// 32 characters, as long as [`HELPER_FILES`] allows; X's sound, #1102's; YouTube's).
     fn helper_suffixes() -> Vec<String> {
         let id32 = "x".repeat(32);
         let mut all = Vec::new();
@@ -2354,8 +2017,6 @@ mod tests {
         all
     }
 
-    /// Whether every file of a video saved as `dir/name` (`<stem>.<ext>`), numbered up to
-    /// ` (999)`, is within `limits`: each path, and each name in it.
     fn every_file_fits(dir: &Path, name: &str, limits: Limits) -> bool {
         let (stem, _) = stem_and_ext(name);
         helper_suffixes().iter().all(|suffix| {
@@ -2366,9 +2027,6 @@ mod tests {
         })
     }
 
-    /// #1102: the report's title in the report's folder: shortened at a word's end so that
-    /// every file of the video, yt-dlp's `.faudio-128000-Audio.mp4.ytdl` among them, stays within
-    /// Windows' 259; the extension kept.
     #[test]
     fn a_long_video_title_fits_with_the_helpers_files() {
         let dir = Path::new(r"D:\Downloads\Video");
@@ -2385,28 +2043,23 @@ mod tests {
         assert!(every_file_fits(dir, &fitted, WINDOWS), "{fitted}");
         let (stem, _) = stem_and_ext(&fitted);
         assert!(POST.starts_with(stem), "{stem}");
-        // At a word's end, not in the middle of one.
         assert_eq!(POST[stem.len()..].chars().next(), Some(' '), "{stem}");
         let room = WINDOWS.path - (dir.as_os_str().len() + 1) - DUPLICATE - HELPER_FILES;
         assert!(
             stem.len() <= room && stem.len() * 4 >= room * 3,
             "{stem}: within the room, less a word's few letters"
         );
-        // The same title through the playlist's way.
         let nowhere = Path::new("/nonexistent/mdm-1102");
         assert_eq!(
             Stems::new(nowhere, []).pick(&name),
             nowhere.join(fit_stem(nowhere, &name).unwrap())
         );
-        // On Linux (no path limit to speak of): names of 255 bytes.
         let home = Path::new("/home/someone/Videos");
         let linux = fit_stem_in(home, &name, LINUX).unwrap();
         assert!(every_file_fits(home, &linux, LINUX), "{linux}");
         assert!(linux.len() - 4 <= 255 - DUPLICATE - HELPER_FILES, "{linux}");
     }
 
-    /// #1102: each of the helpers' suffixes at the 259 limit: a stem whose longest file ends
-    /// exactly at 259 is kept whole, one character more is shortened by one.
     #[test]
     fn the_limit_is_259_with_the_longest_suffix() {
         let dir = PathBuf::from(format!(r"C:\{}", "d".repeat(97)));
@@ -2420,19 +2073,16 @@ mod tests {
             fit_stem_in(&dir, &format!("{exact}b.mp4"), WINDOWS).as_deref(),
             Some(format!("{exact}.mp4").as_str())
         );
-        // The longest file, numbered ` (999)`, ends at 259 exactly.
         let longest = format!(
             "{}\\{exact} (999).f{}.mhtml.mdm.pieces\\000123.mdm.part",
             dir.display(),
             "x".repeat(32)
         );
         assert_eq!(WINDOWS.len(&longest), 259);
-        // A saved video's stem fits with every suffix, and not one unit more.
         assert!(WINDOWS.fit(&dir.join(format!("{exact} (999)")), HELPER_FILES));
         assert!(!WINDOWS.fit(&dir.join(format!("{exact} (9999)")), HELPER_FILES));
         assert!(every_file_fits(&dir, &format!("{exact}.mp4"), WINDOWS));
         assert!(!every_file_fits(&dir, &format!("{exact}b.mp4"), WINDOWS));
-        // A file's own download: its part file and a duplicate's number, at 259 too.
         let room = 259 - 101 - SIDECAR - DUPLICATE;
         let file = format!("{}.zip", "z".repeat(room - 4));
         assert_eq!(
@@ -2446,9 +2096,6 @@ mod tests {
         );
     }
 
-    /// #1102: titles in Chinese, with emoji and accents: cut between characters as they show,
-    /// never inside a UTF-8 sequence or a surrogate pair, counted in UTF-16 units on Windows and
-    /// in bytes on Linux.
     #[test]
     fn titles_in_any_script_are_cut_between_characters() {
         let dir = Path::new(r"C:\Users\someone\Videos");
@@ -2458,15 +2105,12 @@ mod tests {
         let home = Path::new("/home/someone/Videos");
         let linux = fit_stem_in(home, &cjk, LINUX).unwrap();
         assert!(every_file_fits(home, &linux, LINUX), "{linux}");
-        // Three bytes each on Linux: a third of a name's room in characters.
         let (w, l) = (stem_and_ext(&windows).0, stem_and_ext(&linux).0);
         assert_eq!(l.chars().count(), (255 - DUPLICATE - HELPER_FILES) / 3);
         assert_eq!(
             w.chars().count(),
             259 - (dir.as_os_str().len() + 1) - DUPLICATE - HELPER_FILES
         );
-        // A thumb with its skin tone (4 UTF-16 units, 8 bytes), a flag (two letters), a letter
-        // and its accent, a woman and a computer joined: kept whole or not at all.
         for unit in ["👍🏽", "🇹🇳", "e\u{301}", "👩\u{200D}💻"] {
             let title = format!("{}.mp4", unit.repeat(200));
             for (d, limits) in [(Path::new(r"C:\v"), WINDOWS), (Path::new("/v"), LINUX)] {
@@ -2480,7 +2124,6 @@ mod tests {
                 assert!(every_file_fits(d, &fitted, limits));
             }
         }
-        // Sanitize's own most is in the same units: 230 bytes on Linux.
         let clamped = clamp_to(&format!("{}.mp4", "é".repeat(300)), MAX_NAME, LINUX);
         assert!(
             clamped.len() <= MAX_NAME && clamped.ends_with(".mp4"),
@@ -2492,8 +2135,6 @@ mod tests {
         );
     }
 
-    /// #1102: a folder so deep that no name fits with the helpers' files: none is made up (the
-    /// download says the path is too long); a short folder keeps a short name as it is.
     #[test]
     fn a_folder_too_deep_for_a_video_is_said() {
         let deep = PathBuf::from(format!(r"C:\{}", "d".repeat(190)));
@@ -2503,7 +2144,6 @@ mod tests {
             fit_stem_in(Path::new(r"C:\v"), "Talk.mp4", WINDOWS).as_deref(),
             Some("Talk.mp4")
         );
-        // With Windows' long paths on, only a name's own 255 counts.
         let long = Limits {
             path: LONG_PATH,
             ..WINDOWS
@@ -2513,8 +2153,6 @@ mod tests {
         assert!(stem_and_ext(&fitted).0.len() > 170, "{fitted}");
     }
 
-    /// #1102: a name the user typed is kept as typed (numbered only when taken), however long;
-    /// one MDM gave is fitted.
     #[test]
     fn a_typed_video_name_is_kept() {
         let d = tempfile::tempdir().unwrap();
@@ -2568,9 +2206,6 @@ mod tests {
         assert_eq!(clean_display_text("short.com", 100), "short.com");
     }
 
-    /// #2029: a MediaFire link's row is named after the file its address names
-    /// (`/file/<key>/<name>/file`), not `file`, as Link grabber and Download File Info name it
-    /// (`file_name`), made a plain file name; a server's own name still wins.
     #[test]
     fn a_mediafire_page_names_its_file() {
         let url = |s: &str| Url::parse(s).unwrap();
@@ -2581,8 +2216,6 @@ mod tests {
             file_name(Some("attachment; filename=\"other.zip\""), &page),
             "other.zip"
         );
-        // Not a file's name as it is: made one, never a device name or a character a folder
-        // can't hold.
         for (address, not) in [
             (
                 "https://www.mediafire.com/file/k4makp2pk726bmb/a%3Ab.zip/file",
@@ -2602,7 +2235,6 @@ mod tests {
             assert!(!got.is_empty() && got != "file", "{address}: {got}");
             assert!(!got.contains([':', '\u{202e}']), "{address}: {got}");
         }
-        // Another site's `/file/…/file` address keeps its own last part.
         assert_eq!(
             file_name(None, &url("https://example.com/file/k/a.zip/file")),
             "file"

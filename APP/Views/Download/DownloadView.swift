@@ -1279,7 +1279,6 @@ struct DownloadView: SwiftUI.View {
         vm.syncDownloadStatus()
     }
 
-    /// 把完成的 IPA 经 SigningHandoff 桥送进签名页（解密页 onSign 同款链路）。
     private func sendToSigning(_ url: URL) {
         SoundEffects.play(.pop)
         SigningHandoff.shared.send(url)
@@ -1316,7 +1315,6 @@ struct DownloadView: SwiftUI.View {
                         .id(request.id)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                        // 加速：完成的包左滑直达签名页（复用 SigningHandoff 桥）
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
                             if request.runtime.status == .completed,
                                let localFilePath = request.localFilePath,

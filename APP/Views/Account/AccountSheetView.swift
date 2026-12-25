@@ -53,7 +53,6 @@ struct AccountSheetView: View {
                     .environment(themeManager)
                     .glassPresentationBackground()
             }
-            // 交互修复：账户详情改为栈内 push，不再 sheet 叠 sheet
             .navigationDestination(isPresented: $showAccountDetail) {
                 if let account = selectedAccountForDetail {
                     AccountDetailView(account: account)
@@ -100,7 +99,6 @@ struct AccountSheetView: View {
 
     private func profileCard(account: Account) -> some View {
         VStack(spacing: 14) {
-            // 交互修复：大头像点击打开账户详情（换头像入口在详情页的頭像上）
             Button {
                 selectedAccountForDetail = account
                 showAccountDetail = true

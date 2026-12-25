@@ -468,10 +468,6 @@ struct ColorPreset: Identifiable {
                     name: "Shaded Purple", titleKey: "theme_preset_shaded_purple", subtitleKey: "theme_preset_shaded_purple_sub", number: 8,
                     light: Palette(background: "#E4DEEB", surface: "#F3F0F6", fill: "#EBE1EF", accent: "#765686"),
                     dark: Palette(background: "#574B66", surface: "#6C5674", fill: "#5F4D6B", accent: "#B18EC1")),
-        ColorPreset(id: "amoled-black",
-                    name: "Black Hole", titleKey: "theme_preset_black_hole", subtitleKey: "theme_preset_amoled_sub", number: 9,
-                    light: Palette(background: "#F0F0F0", surface: "#FFFFFF", fill: "#DADADA", accent: "#E07B00"),
-                    dark: Palette(background: "#000000", surface: "#141414", fill: "#242424", accent: "#FFB020")),
         ColorPreset(id: "chrome",
                     name: "Chrome", titleKey: "theme_preset_chrome", subtitleKey: "theme_preset_chrome_sub", number: 10,
                     light: Palette(background: "#E8F0FE", surface: "#FFFFFF", fill: "#CFE0FA", accent: "#1060C9"),
@@ -1340,9 +1336,13 @@ class ThemeManager: @unchecked Sendable {
             defaults.removeObject(forKey: "APP.glassIntensity")
             defaults.removeObject(forKey: "APP.glassStyle")
             defaults.set(true, forKey: "APP.glassDefaultV2")
+            liquidGlassEnabled = false
+            glassIntensity = 0
+            glassStyle = nil
         }
         if defaults.string(forKey: "APP.glassStyle") == GlassStyle.frosted.rawValue {
             defaults.set(GlassStyle.clear.rawValue, forKey: "APP.glassStyle")
+            glassStyle = .clear
         }
         if defaults.string(forKey: "APP.glassStyle") == GlassStyle.clear.rawValue,
            let stored = defaults.object(forKey: "APP.glassIntensity") as? Double,

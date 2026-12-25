@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Forbindelsen blev afbrudt. Prøv igen senere";
 "tf_err_invariant" = "Invariant %1$@: forventet %2$@, fik %3$@";
 
-"testflight_history_limit" = "TestFlight viser kun den aktuelt aktive build til testere; udløbne builds kan ikke hentes. Denne liste = aktive builds pr. platform + builds downloadet på denne enhed, og vokser, jo mere du downloader.";
+"testflight_history_limit" = "Her vises de historiske builds, du stadig kan installere på din konto, inklusive ældre versioner. Udløbne builds eller builds, der er fjernet fra din testgruppe, kan ikke gendannes; listen indeholder også builds, der er downloadet på denne enhed.";
 "testflight_region" = "Region";
 "testflight_region_auto" = "Kontoregion";
 "testflight_region_hint" = "En TestFlight-konto i Kina-regionen kan ikke installere apps, der ikke findes i den kinesiske App Store (f.eks. Surge). Vælg appens butiksregion her for at installere den.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Tryk for at vise eller skjule opdateringsnoter";
+"tf_info_title" = "App-info";
+"tf_info_developer" = "Udvikler";
+"tf_info_release_date" = "Udgivelsesdato";
+"tf_info_version" = "Version";
+"tf_info_size" = "Størrelse";
+"tf_info_expiration" = "Udløb";
+"tf_info_compatibility" = "Kompatibilitet";
+"tf_info_email" = "E-mail";
+
+"a11y_collapsed" = "Sammenklappet";
+"a11y_expanded" = "Udvidet";
+"a11y_has_submenu" = "Indeholder undermenu";
+"a11y_more" = "Mere";
+"a11y_off" = "Fra";
+"a11y_on" = "Til";
+"dc_stat_elapsed" = "Forløbet";
+"device_serial_row_subtitle" = "iOS 26+ UUID-universalgodkendelse kræver den for at få en personlig godkendelse";
+"device_serial_row_title" = "Enhedens serienummer · Dekrypter";
+"notifications" = "Notifikationer";
+"search_return_to_complete" = "Retur for at udfylde";
+"sign_elapsed" = "Forløbet";
+"sign_target_app_groups" = "Appgrupper";
+"tf_beta_no_store_preview" = "TestFlight Beta · Ingen forhåndsvisning fra butikken";
+"toasts_collapse" = "Sammenfold";
+"delisted_count_summary" = "%d bekræftet fjernet";
+"delisted_empty" = "Ingen bekræftet fjernede apps endnu";
+"delisted_filter_placeholder" = "Filtrér efter navn / ID / Bundle ID";
+"delisted_rescan" = "Skan igen";
+"delisted_scanning_remaining" = "Scanner køb · %d tilbage";
+"delisted_verified" = "Fjernet fra butikken";
+"delisted_verifying" = "Verificerer %d…";
+"legacy_apps_directory" = "App-bibliotek";
+"purchase_ok_terms_accepted" = "App Store-vilkår accepteret. Købet er fuldført.";

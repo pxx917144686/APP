@@ -194,7 +194,7 @@ final class FileActivityPresenter: NSObject, UIDocumentPickerDelegate {
     private func showPreparingBanner() {
         dismissPreparingBanner()
         let banner = TopBanner(
-            message: "loading".localized,
+            message: "preparing".localized,
             systemImage: "folder.badge.plus",
             tint: .blue
         )

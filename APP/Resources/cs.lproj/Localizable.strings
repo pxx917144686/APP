@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Připojení přerušeno. Zkuste to prosím později";
 "tf_err_invariant" = "Invariant %1$@: očekáváno %2$@, skutečnost %3$@";
 
-"testflight_history_limit" = "TestFlight ukazuje testerům pouze aktuálně aktivní sestavení; vypršelá sestavení nelze získat. Tento seznam = aktivní sestavení pro každou platformu + sestavení stažená na tomto zařízení, a roste s každým dalším stažením.";
+"testflight_history_limit" = "Zde jsou uvedeny historické buildy, které můžete na svém účtu stále nainstalovat, včetně starších verzí. Buildy s vypršenou platností nebo odebrané z vaší testovací skupiny nelze obnovit; seznam zahrnuje i buildy stažené v tomto zařízení.";
 "testflight_region" = "Region";
 "testflight_region_auto" = "Region účtu";
 "testflight_region_hint" = "Účet TestFlight z čínského regionu nemůže instalovat aplikace, které nejsou v čínském App Storu (např. Surge). Zde zvolte region obchodu aplikace a lze ji nainstalovat.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Klepnutím zobrazíte nebo skryjete poznámky k aktualizaci";
+"tf_info_title" = "Informace o aplikaci";
+"tf_info_developer" = "Vývojář";
+"tf_info_release_date" = "Datum vydání";
+"tf_info_version" = "Verze";
+"tf_info_size" = "Velikost";
+"tf_info_expiration" = "Vypršení";
+"tf_info_compatibility" = "Kompatibilita";
+"tf_info_email" = "E-mail";
+
+"a11y_collapsed" = "Sbaleno";
+"a11y_expanded" = "Rozbaleno";
+"a11y_has_submenu" = "Obsahuje podnabídku";
+"a11y_more" = "Více";
+"a11y_off" = "Vypnuto";
+"a11y_on" = "Zapnuto";
+"dc_stat_elapsed" = "Uplynulo";
+"device_serial_row_subtitle" = "Univerzální UUID autorizace v iOS 26+ ho potřebuje k získání personalizované autorizace";
+"device_serial_row_title" = "Sériové číslo zařízení · Dešifrování";
+"notifications" = "Oznámení";
+"search_return_to_complete" = "Enter doplní";
+"sign_elapsed" = "Uplynulo";
+"sign_target_app_groups" = "Skupiny aplikací";
+"tf_beta_no_store_preview" = "TestFlight Beta · Bez náhledu z obchodu";
+"toasts_collapse" = "Sbalit";
+"delisted_count_summary" = "Potvrzeno odebráno: %d";
+"delisted_empty" = "Zatím žádné potvrzeně odebrané aplikace";
+"delisted_filter_placeholder" = "Filtrovat podle názvu / ID / Bundle ID";
+"delisted_rescan" = "Skenovat znovu";
+"delisted_scanning_remaining" = "Kontrola zakoupených · zbývá %d";
+"delisted_verified" = "Odebráno z obchodu";
+"delisted_verifying" = "Ověřování %d…";
+"legacy_apps_directory" = "Adresář aplikací";
+"purchase_ok_terms_accepted" = "Podmínky App Store byly přijaty. Nákup dokončen.";

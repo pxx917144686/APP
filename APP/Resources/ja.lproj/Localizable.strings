@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "接続が中断されました。しばらくしてからもう一度お試しください";
 "tf_err_invariant" = "不変条件 %1$@: 期待値 %2$@、実際 %3$@";
 
-"testflight_history_limit" = "TestFlight はテスターに現在アクティブな build のみを公開するため、期限切れの build は取得できません。この一覧 = 各プラットフォームの現在の build + この端末でダウンロードした build で、ダウンロードするほど長くなります。";
+"testflight_history_limit" = "ここには、アカウントでまだインストールできる過去のbuildを、旧バージョンも含めて表示します。期限切れのbuildやテストグループから外れたbuildは復元できません。この一覧には、この端末でダウンロードしたbuildも含まれます。";
 "testflight_region" = "地域";
 "testflight_region_auto" = "アカウントに合わせる";
 "testflight_region_hint" = "中国地域の TestFlight アカウントは、中国 App Store に未掲載のアプリ（Surge など）をインストールできません。ここでそのアプリのストア地域を選択すればインストールできます。";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "タップして更新内容を表示または非表示にします";
+"tf_info_title" = "App情報";
+"tf_info_developer" = "開発者";
+"tf_info_release_date" = "リリース日";
+"tf_info_version" = "バージョン";
+"tf_info_size" = "サイズ";
+"tf_info_expiration" = "有効期限";
+"tf_info_compatibility" = "互換性";
+"tf_info_email" = "メール";
+
+"a11y_collapsed" = "閉じた";
+"a11y_expanded" = "展開中";
+"a11y_has_submenu" = "サブメニューあり";
+"a11y_more" = "その他";
+"a11y_off" = "オフ";
+"a11y_on" = "オン";
+"dc_stat_elapsed" = "経過";
+"device_serial_row_subtitle" = "iOS 26以降のUUIDユニバーサル認可は、これを使って個別化された認可を取得します";
+"device_serial_row_title" = "デバイスのシリアル番号 · 復号";
+"notifications" = "通知";
+"search_return_to_complete" = "Returnで補完";
+"sign_elapsed" = "経過";
+"sign_target_app_groups" = "Appグループ";
+"tf_beta_no_store_preview" = "TestFlight Beta · ストアのプレビューはありません";
+"toasts_collapse" = "閉じる";
+"delisted_count_summary" = "%d件の販売終了を確認済み";
+"delisted_empty" = "確認済みの販売終了アプリはまだありません";
+"delisted_filter_placeholder" = "名前 / ID / Bundle ID で絞り込み";
+"delisted_rescan" = "再スキャン";
+"delisted_scanning_remaining" = "購入済みを確認中 · 残り %d";
+"delisted_verified" = "販売終了";
+"delisted_verifying" = "%d件を確認中…";
+"legacy_apps_directory" = "Appディレクトリ";
+"purchase_ok_terms_accepted" = "App Storeの利用規約に同意しました。購入が完了しました。";

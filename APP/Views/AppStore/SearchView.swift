@@ -315,6 +315,10 @@ struct SearchView: SwiftUI.View {
     @State private var showPurchasedSheet = false
     @State var showDirectSheet = false
     @State var directInput = ""
+    @State var dbEntries: [DelistedAppDatabase.Entry] = []
+    @State var delistedFilter = ""
+    @State var delistedRemaining = 0
+    @State var isRescanningDelisted = false
     @State private var showAppIDSheet = false
     @State private var appIDQuery = ""
     @State private var appIDResults: [iTunesSearchResult] = []
@@ -603,18 +607,14 @@ struct SearchView: SwiftUI.View {
                     SoundEffects.play(.swish)
                     showPurchasedSheet = true
                 }) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "bag.fill")
-                            .font(.system(size: 12, weight: .semibold))
-                        Text("tab_purchased".localized)
-                            .font(.app(size: 13, weight: .medium))
-                    }
-                    .foregroundColor(themeManager.accentForeground)
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 8)
-                    .liquidGlassCapsule()
+                    Text("tab_purchased".localized)
+                        .font(.app(size: 13, weight: .medium))
+                        .foregroundColor(themeManager.accentForeground)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .liquidGlassCapsule()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("tab_purchased".localized)
@@ -626,18 +626,14 @@ struct SearchView: SwiftUI.View {
                     appIDQuery = ""
                     showAppIDSheet = true
                 }) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "number")
-                            .font(.system(size: 12, weight: .semibold))
-                        Text("app_id_lookup".localized)
-                            .font(.app(size: 13, weight: .medium))
-                    }
-                    .foregroundColor(themeManager.accentForeground)
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 8)
-                    .liquidGlassCapsule()
+                    Text("app_id_lookup".localized)
+                        .font(.app(size: 13, weight: .medium))
+                        .foregroundColor(themeManager.accentForeground)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .liquidGlassCapsule()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("app_id_lookup".localized)
@@ -778,29 +774,48 @@ struct SearchView: SwiftUI.View {
                 for hit in hits where !seen.contains(hit.trackId) {
                     seen.insert(hit.trackId)
                     results.append(hit)
+
+                    DelistedAppDatabase.upsert(.init(
+                        bundleId: hit.bundleId.isEmpty ? "agzy:\(hit.trackId)" : hit.bundleId,
+                        trackId: hit.trackId,
+                        name: hit.trackName,
+                        aliases: [],
+                        artistName: hit.artistName,
+                        version: hit.version,
+                        iconURL: hit.artworkUrl512 ?? hit.artworkUrl100,
+                        ownedEmail: nil, source: "agzy",
+                        discoveredAt: Date(), lastCheckedAt: Date(), live: false))
                 }
             }
         }
 
-        for entry in NameDirectory.matches(term) {
-            guard let candidateId = Int(entry.id), candidateId > 0, !seen.contains(candidateId) else { continue }
-            var req = URLRequest(url: URL(string: "https://itunes.apple.com/lookup?id=\(candidateId)&country=\(region)")!)
+        for entry in DelistedAppDatabase.search(term: term) {
+            guard entry.trackId > 0, !seen.contains(entry.trackId),
+                  !exclude.contains(entry.bundleId) else { continue }
+            var candidate = entry
+            var req = URLRequest(url: URL(string: "https://itunes.apple.com/lookup?id=\(candidate.trackId)&country=\(region)")!)
             req.timeoutInterval = 12
-            guard let (ldata, _) = try? await URLSession.shared.data(for: req),
-                  let lobj = try? JSONSerialization.jsonObject(with: ldata) as? [String: Any],
-                  let larr = lobj["results"] as? [[String: Any]], let first = larr.first else {
-                results.append(Self.delistedResult(fromDirectory: entry))
+            if let (ldata, _) = try? await URLSession.shared.data(for: req),
+               let lobj = try? JSONSerialization.jsonObject(with: ldata) as? [String: Any],
+               let larr = lobj["results"] as? [[String: Any]], let first = larr.first,
+               let decoded = try? JSONDecoder().decode(iTunesSearchResult.self, from: JSONSerialization.data(withJSONObject: first)) {
+
+                if seen.insert(decoded.trackId).inserted { results.append(decoded) }
+                candidate.live = true
+                candidate.lastCheckedAt = Date()
+                DelistedAppDatabase.upsert(candidate)
                 continue
             }
-            if let decoded = try? JSONDecoder().decode(iTunesSearchResult.self, from: JSONSerialization.data(withJSONObject: first)) {
-                if seen.insert(decoded.trackId).inserted { results.append(decoded) }
-            } else {
-                results.append(Self.delistedResult(fromDirectory: entry))
+
+            candidate.live = false
+            candidate.lastCheckedAt = Date()
+            DelistedAppDatabase.upsert(candidate)
+            if seen.insert(candidate.trackId).inserted {
+                results.append(Self.delistedResult(fromDB: candidate))
             }
         }
         return results
     }
-
     private struct AgzyCandidate: Sendable {
         let appId: Int
         let name: String
@@ -809,7 +824,6 @@ struct SearchView: SwiftUI.View {
         let version: String
         let price: String?
         let summary: String?
-
         func toSearchResult() -> iTunesSearchResult {
             iTunesSearchResult(
                 trackId: appId,
@@ -830,7 +844,6 @@ struct SearchView: SwiftUI.View {
                 supportedDevices: nil, languageCodesISO2A: nil, advisories: nil, features: nil)
         }
     }
-
     private static func agzyCandidate(from item: [String: Any]) -> AgzyCandidate? {
         guard let appId = intValue(item["appId"]), appId > 0 else { return nil }
         let name = (item["name"] as? String) ?? ""
@@ -845,14 +858,12 @@ struct SearchView: SwiftUI.View {
             summary: (item["description"] as? String)?.replacingOccurrences(of: "<br>", with: "\n")
         )
     }
-
-    private static func intValue(_ value: Any?) -> Int? {
+    nonisolated private static func intValue(_ value: Any?) -> Int? {
         if let value = value as? Int { return value }
         if let value = value as? NSNumber { return value.intValue }
         if let value = value as? String { return Int(value) }
         return nil
     }
-
     private static func isAppAvailable(id: Int, region: String) async -> Bool {
         guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(id)&country=\(region.lowercased())") else { return true }
         var request = URLRequest(url: url)
@@ -863,25 +874,24 @@ struct SearchView: SwiftUI.View {
         }
         return ((obj["resultCount"] as? Int) ?? 0) > 0
     }
-
-    private static func delistedResult(fromDirectory entry: NameDirectoryEntry) -> iTunesSearchResult {
-        let trackId = Int(entry.id) ?? 0
+    private static func delistedResult(fromDB entry: DelistedAppDatabase.Entry) -> iTunesSearchResult {
+        let icon = entry.iconURL
+        let bundleId = entry.bundleId.hasPrefix("bundled:") ? "" : entry.bundleId
         return iTunesSearchResult(
-            trackId: trackId,
+            trackId: entry.trackId,
             trackName: entry.name,
-            artistName: nil,
-            bundleId: "",
-            version: "",
+            artistName: entry.artistName,
+            bundleId: bundleId,
+            version: entry.version ?? "",
             formattedPrice: nil, price: 0.0, currency: nil,
-            trackViewUrl: "https://apps.apple.com/app/id\(trackId)",
-            artworkUrl60: nil, artworkUrl100: nil, artworkUrl512: nil,
+            trackViewUrl: entry.trackId > 0 ? "https://apps.apple.com/app/id\(entry.trackId)" : "",
+            artworkUrl60: icon, artworkUrl100: icon, artworkUrl512: icon,
             screenshotUrls: nil, ipadScreenshotUrls: nil, description: nil, releaseNotes: nil,
             sellerName: nil, genres: nil, primaryGenreName: nil, contentAdvisoryRating: nil,
             averageUserRating: nil, userRatingCount: nil, fileSizeBytes: nil, minimumOsVersion: nil,
             currentVersionReleaseDate: nil, releaseDate: nil, isGameCenterEnabled: nil,
             supportedDevices: nil, languageCodesISO2A: nil, advisories: nil, features: nil)
     }
-
     private static func directoryEntry(fromAppdbMetadata metadata: [String: Any]?, bundleId: String) -> DirectoryEntry? {
         guard let metadata else { return nil }
         let name = (metadata["name"] as? String)
@@ -901,7 +911,6 @@ struct SearchView: SwiftUI.View {
         return DirectoryEntry(bundleId: bundleId, name: name, trackId: trackId,
                               version: version, iconURL: icon, updatedAt: Date())
     }
-
     private static func legacyResult(from entry: DirectoryEntry) -> iTunesSearchResult? {
         guard !entry.name.isEmpty else { return nil }
         return iTunesSearchResult(
@@ -919,7 +928,6 @@ struct SearchView: SwiftUI.View {
             currentVersionReleaseDate: nil, releaseDate: nil, isGameCenterEnabled: nil,
             supportedDevices: nil, languageCodesISO2A: nil, advisories: nil, features: nil)
     }
-
     static func resolveDelistedApp(_ app: iTunesSearchResult) async -> iTunesSearchResult {
         guard app.bundleId.isEmpty, app.trackId > 0,
               let url = URL(string: "https://app.agzy.cn/searchVersion?appid=\(app.trackId)") else { return app }
@@ -929,13 +937,11 @@ struct SearchView: SwiftUI.View {
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return app }
-
         let bundleId = (obj["bundleId"] as? String) ?? ""
         guard !bundleId.isEmpty else { return app }
         let latestVersion = (obj["version"] as? String) ?? ""
         let resolvedName = (obj["name"] as? String) ?? ""
         let icon = app.artworkUrl512 ?? app.artworkUrl100 ?? app.artworkUrl60
-
         return iTunesSearchResult(
             trackId: app.trackId,
             trackName: app.trackName.isEmpty ? resolvedName : app.trackName,
@@ -970,7 +976,6 @@ struct SearchView: SwiftUI.View {
             features: app.features
         )
     }
-
     static func placeholderResult(trackId: Int) -> iTunesSearchResult {
         iTunesSearchResult(
             trackId: trackId, trackName: "", artistName: nil, bundleId: "", version: "",
@@ -983,14 +988,12 @@ struct SearchView: SwiftUI.View {
             currentVersionReleaseDate: nil, releaseDate: nil, isGameCenterEnabled: nil,
             supportedDevices: nil, languageCodesISO2A: nil, advisories: nil, features: nil)
     }
-
     private static func storeRegions(_ accountRegion: String) -> [String] {
         var seen = Set<String>()
         return ([accountRegion, "US", "CN", "HK", "TW", "JP", "GB"])
             .map { $0.uppercased() }
             .filter { seen.insert($0).inserted }
     }
-
     static func lookupAcrossRegions(bundleId: String, accountRegion: String) async -> iTunesSearchResult? {
         let regions = storeRegions(accountRegion)
         let hits = await withTaskGroup(of: (String, iTunesSearchResult?).self) { group -> [String: iTunesSearchResult] in
@@ -1011,7 +1014,6 @@ struct SearchView: SwiftUI.View {
         }
         return nil
     }
-
     static func lookupAcrossRegions(trackId: Int, accountRegion: String) async -> iTunesSearchResult? {
         let regions = storeRegions(accountRegion)
         let hits = await withTaskGroup(of: (String, iTunesSearchResult?).self) { group -> [String: iTunesSearchResult] in
@@ -1032,7 +1034,6 @@ struct SearchView: SwiftUI.View {
         }
         return nil
     }
-
     var searchingIndicator: some SwiftUI.View {
         VStack(spacing: 24) {
             ZStack {
@@ -1068,7 +1069,6 @@ struct SearchView: SwiftUI.View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 32)
     }
-
     var emptyStateView: some SwiftUI.View {
         VStack(spacing: 24) {
             Image("AppLogo")
@@ -1083,23 +1083,19 @@ struct SearchView: SwiftUI.View {
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
             }
-
             if !searchHistory.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 8) {
                         Text("search_history".localized)
                             .font(.app(.subheadline))
                             .foregroundColor(themeManager.textSecondary)
-
                         Text("\(searchHistory.count)")
                             .font(.caption2.bold())
                             .foregroundColor(themeManager.textSecondary)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
                             .liquidGlassCapsule()
-
                         Spacer()
-
                         Button {
                             withAnimation(AppMotion.quick) {
                                 clearSearchHistory()
@@ -1116,7 +1112,6 @@ struct SearchView: SwiftUI.View {
                         .buttonStyle(.plain)
                     }
                     .padding(.horizontal, 24)
-
                     FlowLayout(spacing: 10) {
                         ForEach(searchHistory, id: \.self) { history in
                             HStack(spacing: 6) {
@@ -1139,7 +1134,6 @@ struct SearchView: SwiftUI.View {
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(PressScaleButtonStyle(scale: 0.95))
-
                                 Button {
                                     IslandGenie.swallow(id: "search-history-\(history)", cornerRadius: 16)
                                     withAnimation(AppMotion.quick) {
@@ -1161,7 +1155,6 @@ struct SearchView: SwiftUI.View {
                     .padding(.horizontal, 24)
                 }
             }
-
             if showSearchSuggestions && !searchSuggestions.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
@@ -1211,7 +1204,6 @@ struct SearchView: SwiftUI.View {
         .padding(.vertical, 32)
         .padding(.horizontal, 24)
     }
-
     func searchErrorView(error: String) -> some SwiftUI.View {
         VStack(spacing: 24) {
             ZStack {
@@ -1238,7 +1230,6 @@ struct SearchView: SwiftUI.View {
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
             }
-
             Button {
                 searchError = nil
                 Task {
@@ -1271,7 +1262,6 @@ struct SearchView: SwiftUI.View {
         .padding(.vertical, 32)
         .padding(.horizontal, 24)
     }
-
     var searchResultsGrid: some SwiftUI.View {
         Group {
             LazyVStack(spacing: 16) {
@@ -1283,7 +1273,6 @@ struct SearchView: SwiftUI.View {
             .padding(.horizontal, 16)
         }
     }
-
     func resultCardView(item: iTunesSearchResult) -> some SwiftUI.View {
         AppSearchResultCardView(app: item, onTap: {
             InteractionTiming.perform { handleDownloadApp(item) }
@@ -1298,7 +1287,6 @@ struct SearchView: SwiftUI.View {
         })
         .environment(themeManager)
     }
-
     func flag(country: String) -> String {
         let base: UInt32 = 127397
         var s = ""
@@ -1313,7 +1301,6 @@ struct SearchView: SwiftUI.View {
     static let curatedApps: [(keywords: [String], bundleId: String)] = [
         (["forward", "fwrd"], "com.forward.iphone")
     ]
-
     func fetchCuratedApps(term: String, country: String) async -> [iTunesSearchResult] {
         let normalized = term.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         guard !normalized.isEmpty else { return [] }
@@ -1324,7 +1311,6 @@ struct SearchView: SwiftUI.View {
         guard !bids.isEmpty else { return [] }
         var regions = [country.lowercased()]
         if !regions.contains("us") { regions.append("us") }
-
         let hits: [(Int, iTunesSearchResult)] = await withTaskGroup(of: (Int, iTunesSearchResult?).self) { group in
             for (index, bid) in bids.enumerated() {
                 group.addTask {
@@ -1342,11 +1328,9 @@ struct SearchView: SwiftUI.View {
             }
             return collected
         }
-
         var seen = Set<Int>()
         return hits.sorted { $0.0 < $1.0 }.map(\.1).filter { seen.insert($0.trackId).inserted }
     }
-
     private func prefetchArtwork(for results: [iTunesSearchResult]) {
         var requests: [ImageRequest] = []
         for app in results.prefix(10) {
@@ -1367,18 +1351,14 @@ struct SearchView: SwiftUI.View {
         }
         AppImagePipeline.prefetch(requests)
     }
-
     @MainActor
     func performSearch(announce: Bool = true) async {
         let term = searchKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return }
         scrollTracker.reset()
         if announce { SoundEffects.play(.scan) }
-
         AnalyticsManager.shared.track("search", properties: ["keyword": term])
-
         let regionToUse = appStore.selectedAccount?.countryCode ?? "US"
-
         withAnimation(AppMotion.quick) {
             searching = true
             searchResult = []
@@ -1386,15 +1366,12 @@ struct SearchView: SwiftUI.View {
             searchError = nil
         }
         addToSearchHistory(term)
-
         let termKind = Self.classifySearchTerm(term)
         if case .keyword = termKind {} else {
             await performEntitySearch(kind: termKind, region: regionToUse)
             return
         }
-
         let curatedTask = Task { await fetchCuratedApps(term: term, country: regionToUse) }
-
         let cacheKey = "\(term)_\(searchType.rawValue)_\(regionToUse)"
         if let cachedResult = SearchResultCache.shared.get(cacheKey) {
             let curatedHits = await curatedTask.value
@@ -1419,7 +1396,6 @@ struct SearchView: SwiftUI.View {
             }
             return
         }
-
         do {
             let response = try await iTunesClient.shared.search(
                 term: term,
@@ -1478,20 +1454,17 @@ struct SearchView: SwiftUI.View {
             }
         }
     }
-
     enum SearchTermKind {
         case trackId(Int)
         case bundleId(String)
         case keyword(String)
     }
-
     static func classifySearchTerm(_ raw: String) -> SearchTermKind {
         let term = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if let id = extractTrackId(term) { return .trackId(id) }
         if isBundleId(term) { return .bundleId(term) }
         return .keyword(term)
     }
-
     private static func extractTrackId(_ term: String) -> Int? {
         let lower = term.lowercased()
         if let regex = try? NSRegularExpression(pattern: "(?:^|[^a-z0-9])id[=:/]?(\\d{4,})(?:[^a-z0-9]|$)") {
@@ -1507,14 +1480,12 @@ struct SearchView: SwiftUI.View {
         }
         return nil
     }
-
     private static func isBundleId(_ term: String) -> Bool {
         guard term.contains("."), !term.contains(" "),
               !term.hasPrefix("."), !term.hasSuffix(".") else { return false }
         let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-")
         return term.unicodeScalars.allSatisfy { allowed.contains($0) }
     }
-
     @MainActor
     private func performEntitySearch(kind: SearchTermKind, region: String) async {
         let cacheKey: String
@@ -1567,7 +1538,6 @@ struct SearchView: SwiftUI.View {
         }
         if let hit { prefetchArtwork(for: [hit]) }
     }
-
     func updateSearchSuggestions(from results: [iTunesSearchResult]) {
         let suggestions = results.compactMap { result -> String? in
             let name = result.trackName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1595,11 +1565,8 @@ struct SearchView: SwiftUI.View {
     func addToSearchHistory(_ query: String) {
         let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedQuery.isEmpty else { return }
-
         searchHistory.removeAll { $0 == trimmedQuery }
-
         searchHistory.insert(trimmedQuery, at: 0)
-
         if searchHistory.count > 50 {
             searchHistory = Array(searchHistory.prefix(50))
         }
@@ -1618,13 +1585,11 @@ struct SearchView: SwiftUI.View {
         if isFetchingSuggestions { return }
         isFetchingSuggestions = true
         defer { isFetchingSuggestions = false }
-
         if let cached = searchSuggestionsCache.value(forKey: query) {
             let combined = Array(Set((searchSuggestions + cached))).sorted()
             await MainActor.run { self.searchSuggestions = combined }
             return
         }
-
         let res = await SearchManager.shared.suggest(term: query)
         switch res {
         case .success(let terms):
@@ -1643,7 +1608,6 @@ struct SearchView: SwiftUI.View {
         let dynamicSuggestions = searchSuggestions.filter { $0.lowercased().contains(lowercaseQuery) }
         return Array(Set(historySuggestions + dynamicSuggestions)).prefix(5).map { $0 }
     }
-
     private func openAppStorePage(for item: iTunesSearchResult) {
         let urlStr = item.trackViewUrl
         guard let url = URL(string: urlStr) else { return }
@@ -1653,7 +1617,6 @@ struct SearchView: SwiftUI.View {
         UIApplication.shared.open(url)
         #endif
     }
-
     @MainActor
     func loadVersionsForApp(_ app: iTunesSearchResult, allowRetry: Bool = true) {
         let isRetry = !allowRetry
@@ -1664,18 +1627,15 @@ struct SearchView: SwiftUI.View {
             isLoadingVersions = true
             showVersionPicker = true
         }
-
         if !isRetry, app.trackId > 0, var cached = VersionListCache.shared.get(app.trackId) {
             cached.normalizeVersionOrder()
             availableVersions = cached
             isLoadingVersions = false
         }
-
         Task {
             let accountCountry = self.appStore.selectedAccount?.countryCode
                 ?? Locale.current.region?.identifier
                 ?? "US"
-
             var targetApp = app
             if targetApp.trackId <= 0, !targetApp.bundleId.isEmpty {
                 if let hit = await Self.lookupAcrossRegions(bundleId: targetApp.bundleId, accountRegion: accountCountry) {
@@ -1687,14 +1647,12 @@ struct SearchView: SwiftUI.View {
                     }
                 }
             }
-
             let trackId = targetApp.trackId
             do {
                 guard trackId > 0 else {
                     throw NSError(domain: "SearchView", code: -2, userInfo: [NSLocalizedDescriptionKey: "api_err_app_not_found".localized])
                 }
                 let accountCopy = appStore.selectedAccount
-
                 let proTask = Task { (try? await withTimeout(seconds: 20, operation: {
                     await fetchProIDHistory(trackId: trackId)
                 })) ?? [] }
@@ -1717,7 +1675,6 @@ struct SearchView: SwiftUI.View {
                     }
                     return []
                 }
-
                 let proVersions = await proTask.value
                 if !proVersions.isEmpty {
                     var quick = proVersions.map { pv in
@@ -1734,26 +1691,21 @@ struct SearchView: SwiftUI.View {
                         }
                     }
                 }
-
                 var storeVersionsResult: Result<[StoreAppVersion], StoreError>? = nil
                 if let storeTask { storeVersionsResult = await storeTask.value }
                 let hist = await histTask.value
-
                 if let result = storeVersionsResult, case .success(let versions) = result, !versions.isEmpty {
                     await MainActor.run {
                         guard self.selectedApp?.trackId == trackId else { return }
                         var mergedVersions = versions
-
                         var versionInfoMap: [String: (releaseDate: Date?, releaseNotes: String?)] = [:]
                         for h in hist {
                             versionInfoMap[h.version] = (h.releaseDate, h.releaseNotes)
                         }
-
                         var histCursor = 0
                         for i in 0..<mergedVersions.count {
                             let v = mergedVersions[i]
                             let verStr = v.versionString
-
                             if v.versionString.isEmpty {
                                 if histCursor < hist.count {
                                     mergedVersions[i].versionString = hist[histCursor].version
@@ -1772,7 +1724,6 @@ struct SearchView: SwiftUI.View {
                                 }
                             }
                         }
-
                         let incomingNames = Set(proVersions.map { $0.version })
                         var merged = mergedVersions.filter { !incomingNames.contains($0.versionString) }
                         for pv in proVersions {
@@ -1784,9 +1735,7 @@ struct SearchView: SwiftUI.View {
                                 releaseNotes: nil
                             ))
                         }
-
                         merged.normalizeVersionOrder()
-
                         let known = Set(merged.map { $0.versionString })
                         for info in hist where !known.contains(info.version) {
                             merged.append(StoreAppVersion(
@@ -1798,7 +1747,6 @@ struct SearchView: SwiftUI.View {
                             ))
                         }
                         merged.normalizeVersionOrder()
-
                         self.availableVersions = merged
                         self.versionHistory = hist.sorted { $0.releaseDate > $1.releaseDate }
                         self.versionError = nil
@@ -1829,7 +1777,6 @@ struct SearchView: SwiftUI.View {
                     if resolvedApp.version.isEmpty, resolvedApp.bundleId.isEmpty {
                         resolvedApp = await Self.resolveDelistedApp(resolvedApp)
                     }
-
                     var fallbackVersions: [StoreAppVersion] = []
                     for pv in proVersions {
                         fallbackVersions.append(StoreAppVersion(
@@ -1840,7 +1787,6 @@ struct SearchView: SwiftUI.View {
                             releaseNotes: nil
                         ))
                     }
-
                     let fromPro = !fallbackVersions.isEmpty
                     if fallbackVersions.isEmpty, !resolvedApp.version.isEmpty {
                         fallbackVersions = [StoreAppVersion(
@@ -1849,11 +1795,9 @@ struct SearchView: SwiftUI.View {
                             isCurrent: true
                         )]
                     }
-
                     guard !fallbackVersions.isEmpty else {
                         throw NSError(domain: "SearchView", code: -1, userInfo: [NSLocalizedDescriptionKey: "versions_unavailable".localized])
                     }
-
                     fallbackVersions.normalizeVersionOrder()
                     let resolved = fallbackVersions
                     let keepLoading = resolved.count <= 1 && allowRetry
@@ -1867,7 +1811,6 @@ struct SearchView: SwiftUI.View {
                             VersionListCache.shared.set(resolved, for: trackId)
                         }
                     }
-
                     if allowRetry && !fromPro {
                         scheduleVersionRetry(for: app)
                     }
@@ -1898,7 +1841,6 @@ struct SearchView: SwiftUI.View {
             }
         }
     }
-
     @MainActor
     private func scheduleVersionRetry(for app: iTunesSearchResult) {
         Task {
@@ -1908,17 +1850,14 @@ struct SearchView: SwiftUI.View {
             self.loadVersionsForApp(app, allowRetry: false)
         }
     }
-
     var versionPickerSheet: some SwiftUI.View {
         ZStack {
             LiquidGlassBackdrop()
                 .environment(themeManager)
                 .ignoresSafeArea()
-
             VStack(spacing: 0) {
                 HStack {
                     Spacer()
-
                     Button("back".localized) {
                         showVersionPicker = false
                     }
@@ -1928,11 +1867,9 @@ struct SearchView: SwiftUI.View {
                 .padding(.horizontal, 24)
                 .padding(.top, 24)
                 .padding(.bottom, 10)
-
                 VStack(spacing: 0) {
                     versionPickerAccountIndicator
                         .padding(.top, 10)
-
                     if isLoadingVersions {
                         loadingVersionsView
                     } else if let error = versionError {
@@ -1952,7 +1889,6 @@ struct SearchView: SwiftUI.View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
     }
-
     var loadingVersionsView: some SwiftUI.View {
         VStack(spacing: 24) {
             ProgressView()
@@ -1996,13 +1932,11 @@ struct SearchView: SwiftUI.View {
                     )
                     .frame(width: 100, height: 100)
                     .liquidGlassSurface(cornerRadius: AppCorner.r(20), clear: true, live: true, interactive: false)
-
                     VStack(spacing: 8) {
                         Text(selectedApp?.trackName ?? "APP")
                             .font(.app(size: 28, weight: .bold))
                             .foregroundColor(themeManager.textPrimary)
                             .multilineTextAlignment(.center)
-
                         Text(selectedApp?.artistName ?? "Unknown Developer")
                             .font(.app(.body))
                             .foregroundColor(themeManager.textSecondary)
@@ -2011,14 +1945,11 @@ struct SearchView: SwiftUI.View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 24)
-
                 HStack {
                     Text("version_history".localized)
                         .font(.app(size: 22, weight: .bold))
                         .foregroundColor(themeManager.textPrimary)
-
                     Spacer()
-
                     Text(String(format: "x_versions".localized, String(availableVersions.count)))
                         .font(.app(.caption2))
                         .foregroundColor(themeManager.textSecondary)
@@ -2032,7 +1963,6 @@ struct SearchView: SwiftUI.View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 16)
-
                 ForEach(availableVersions, id: \.id) {
                     createModernVersionRow(version: $0)
                 }
@@ -2053,7 +1983,6 @@ struct SearchView: SwiftUI.View {
                             Capsule()
                                 .fill(themeManager.accentColor.opacity(0.1))
                         )
-
                     if let date = getVersionDate(version: version) {
                         Text(date)
                             .font(.app(size: 17, weight: .bold))
@@ -2066,20 +1995,16 @@ struct SearchView: SwiftUI.View {
                             )
                     }
                 }
-
                 HStack(spacing: 8) {
                     Image(systemName: "number.circle.fill")
                         .font(.app(.caption2))
                         .foregroundColor(themeManager.textSecondary)
-
                     Text("ID: \(version.versionId)")
                         .font(.app(.caption))
                         .foregroundColor(themeManager.textSecondary)
                 }
             }
-
             Spacer()
-
             Button(action: {
                 Task {
                     if let app = selectedApp {
@@ -2116,26 +2041,20 @@ struct SearchView: SwiftUI.View {
         )
         .padding(.horizontal, 24)
     }
-
     private func getVersionNumber(version: StoreAppVersion) -> String {
         return String(format: "version_x".localized, version.versionString)
     }
-
     private func getVersionDate(version: StoreAppVersion) -> String? {
         let versionStr = version.versionString
-
         if let date = version.formattedReleaseDate {
             return date
         }
-
         if let h = versionHistory.first(where: { $0.version == versionStr }) {
             return h.formattedDate
         }
-
         if let h = versionHistory.first(where: { versionStr.hasPrefix($0.version) || $0.version.hasPrefix(versionStr) }) {
             return h.formattedDate
         }
-
         let versionComponents = versionStr.split(separator: ".").map(String.init)
         for h in versionHistory {
             let hComponents = h.version.split(separator: ".").map(String.init)
@@ -2152,14 +2071,11 @@ struct SearchView: SwiftUI.View {
                 return h.formattedDate
             }
         }
-
         if let latestVersion = versionHistory.first {
             return latestVersion.formattedDate
         }
-
         return nil
     }
-
     @MainActor
     func downloadVersion(app: iTunesSearchResult, version: StoreAppVersion) async {
         showVersionPicker = false
@@ -2168,7 +2084,6 @@ struct SearchView: SwiftUI.View {
             showPurchaseAlert = true
             return
         }
-
         var resolvedApp = app
         if resolvedApp.bundleId.isEmpty, resolvedApp.trackId > 0 {
             resolvedApp = await Self.resolveDelistedApp(resolvedApp)
@@ -2180,7 +2095,6 @@ struct SearchView: SwiftUI.View {
             showPurchaseAlert = true
             return
         }
-
         let downloadId = UnifiedDownloadManager.shared.addDownload(
             bundleIdentifier: resolvedApp.bundleId,
             name: resolvedApp.trackName,
@@ -2191,7 +2105,6 @@ struct SearchView: SwiftUI.View {
             price: resolvedApp.price,
             currency: resolvedApp.currency
         )
-
         if let request = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == downloadId }) {
             SoundEffects.play(.charge)
             UnifiedDownloadManager.shared.startDownload(for: request)
@@ -2199,7 +2112,6 @@ struct SearchView: SwiftUI.View {
         } else {
         }
     }
-
     private var currentAccountIndicator: some SwiftUI.View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
@@ -2207,15 +2119,12 @@ struct SearchView: SwiftUI.View {
                     Text("current_account".localized)
                         .font(.app(.caption2))
                         .foregroundColor(themeManager.textSecondary)
-
                     HStack(spacing: 8) {
                         Text(account.email)
                             .font(.app(size: 12, weight: .medium))
                             .foregroundColor(themeManager.textPrimary)
-
                         Text(flag(country: account.countryCode))
                             .font(.app(.caption))
-
                         Text(RegionNames.localizedName(for: account.countryCode))
                             .font(.app(.caption2))
                             .foregroundColor(themeManager.textSecondary)
@@ -2226,9 +2135,7 @@ struct SearchView: SwiftUI.View {
                         .foregroundColor(themeManager.textSecondary)
                 }
             }
-
             Spacer()
-
             if appStore.hasMultipleAccounts {
                 Button("switch_account".localized) {
                     showAccountSheet = true
@@ -2246,7 +2153,6 @@ struct SearchView: SwiftUI.View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
     }
-
     private var versionPickerAccountIndicator: some SwiftUI.View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
@@ -2254,16 +2160,13 @@ struct SearchView: SwiftUI.View {
                     Text("use_account".localized)
                         .font(.app(.caption2))
                         .foregroundColor(themeManager.textSecondary)
-
                     HStack(spacing: 6) {
                         Text(account.email)
                             .font(.app(size: 12, weight: .medium))
                             .foregroundColor(themeManager.textPrimary)
                             .lineLimit(1)
-
                         Text(flag(country: account.countryCode))
                             .font(.app(.caption2))
-
                         Text(RegionNames.localizedName(for: account.countryCode))
                             .font(.app(.caption2))
                             .foregroundColor(themeManager.textSecondary)
@@ -2274,7 +2177,6 @@ struct SearchView: SwiftUI.View {
                         .foregroundColor(themeManager.textSecondary)
                 }
             }
-
             Spacer()
         }
         .padding(.horizontal, 16)
@@ -2282,18 +2184,14 @@ struct SearchView: SwiftUI.View {
         .liquidGlassSurface(cornerRadius: 8, clear: true, live: true, floating: false)
         .padding(.horizontal, 16)
     }
-
     @MainActor
     private func purchaseForButton(_ app: iTunesSearchResult) async -> Bool {
         loadVersionsForApp(app)
-
         guard let account = appStore.selectedAccount else { return false }
         if purchasedTrackIds.contains(app.trackId) { return true }
         guard purchasingTrackId == nil else { return false }
-
         purchasingTrackId = app.trackId
         defer { purchasingTrackId = nil }
-
         do {
             if (app.price ?? 0) == 0 {
                 _ = try await withTimeout(seconds: 50, operation: { @Sendable in
@@ -2327,18 +2225,14 @@ struct SearchView: SwiftUI.View {
             return false
         }
     }
-
     @MainActor
     private func handleDownloadApp(_ app: iTunesSearchResult) {
         loadVersionsForApp(app)
-
         guard let account = appStore.selectedAccount else { return }
         if purchasedTrackIds.contains(app.trackId) { return }
         guard purchasingTrackId == nil else { return }
-
         Task {
             await MainActor.run { purchasingTrackId = app.trackId }
-
             if (app.price ?? 0) == 0 {
                 do {
                     _ = try await withTimeout(seconds: 50, operation: { @Sendable in
@@ -2369,14 +2263,23 @@ struct SearchView: SwiftUI.View {
                     await MainActor.run { _ = purchasedTrackIds.insert(app.trackId) }
                 }
             }
-
             await MainActor.run { purchasingTrackId = nil }
+        }
+    }
+    private var filteredDelistedEntries: [DelistedAppDatabase.Entry] {
+        let needle = delistedFilter.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !needle.isEmpty else { return dbEntries }
+        return dbEntries.filter { entry in
+            if entry.name.lowercased().contains(needle) { return true }
+            if entry.bundleId.lowercased().contains(needle) { return true }
+            if entry.trackId > 0 && String(entry.trackId).contains(needle) { return true }
+            return entry.aliases.contains { $0.lowercased().contains(needle) }
         }
     }
 
     var directEntrySheet: some SwiftUI.View {
         NavigationView {
-            VStack(spacing: 0) {
+            VStack(spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "link")
                         .foregroundColor(themeManager.textSecondary)
@@ -2398,51 +2301,141 @@ struct SearchView: SwiftUI.View {
                 .padding(12)
                 .themedGlassCard(cornerRadius: 12)
                 .padding(.horizontal, 16)
-                .padding(.top, 12)
+                .padding(.top, 10)
+
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 13))
+                        .foregroundColor(themeManager.textSecondary)
+                    TextField("delisted_filter_placeholder".localized, text: $delistedFilter)
+                        .font(.app(.subheadline))
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    if !delistedFilter.isEmpty {
+                        Button {
+                            delistedFilter = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 14))
+                                .foregroundColor(themeManager.textSecondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .themedGlassCard(cornerRadius: 10)
+                .padding(.horizontal, 16)
+
+                HStack(spacing: 8) {
+                    Text(String(format: "delisted_count_summary".localized, filteredDelistedEntries.count))
+                        .font(.app(.caption))
+                        .foregroundColor(themeManager.textSecondary)
+                    Spacer()
+                    if delistedRemaining > 0 {
+                        ProgressView()
+                            .controlSize(.mini)
+                        Text(String(format: "delisted_scanning_remaining".localized, delistedRemaining))
+                            .font(.app(.caption))
+                            .foregroundColor(themeManager.textSecondary)
+                    }
+                }
+                .padding(.horizontal, 20)
 
                 List {
-                    if !NameDirectory.all.isEmpty {
-                        Section(header: Text("legacy_apps_delisted".localized).foregroundStyle(themeManager.textSecondary)) {
-                            ForEach(NameDirectory.all, id: \.id) { entry in
-                                Button {
-                                    openTrackId(Int(entry.id) ?? 0)
-                                } label: {
-                                    HStack(spacing: 10) {
-                                        LegacyStoreAppIcon(trackID: Int(entry.id), bundleID: nil)
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(entry.name).foregroundColor(themeManager.textPrimary).lineLimit(1)
-                                            Text("ID \(entry.id)").font(.app(.caption)).foregroundColor(themeManager.textSecondary).lineLimit(1)
-                                        }
-                                        Spacer()
-                                        Image(systemName: "chevron.right").font(.app(.caption)).foregroundColor(themeManager.textSecondary)
-                                    }
+                    if filteredDelistedEntries.isEmpty {
+                        HStack {
+                            Spacer()
+                            VStack(spacing: 10) {
+                                if delistedRemaining > 0 {
+                                    ProgressView()
+                                    Text(String(format: "delisted_scanning_remaining".localized, delistedRemaining))
+                                        .font(.app(.subheadline))
+                                        .foregroundColor(themeManager.textSecondary)
+                                } else {
+                                    Image(systemName: "tray")
+                                        .font(.system(size: 32, weight: .light))
+                                        .foregroundColor(themeManager.textSecondary)
+                                    Text("delisted_empty".localized)
+                                        .font(.app(.subheadline))
+                                        .foregroundColor(themeManager.textSecondary)
                                 }
-                                .buttonStyle(.plain)
-                                .listRowBackground(Color.clear)
                             }
+                            .padding(.vertical, 48)
+                            Spacer()
                         }
-                    }
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    } else {
+                        ForEach(filteredDelistedEntries) { entry in
+                            Button {
+                                guard entry.trackId > 0 else { return }
+                                openTrackId(entry)
+                            } label: {
+                                HStack(spacing: 12) {
+                                    let iconString = entry.iconURL
+                                        ?? PurchasedIconCache.shared.icon(for: String(entry.trackId))?.absoluteString
+                                        ?? ""
+                                    if let iconURL = URL(string: iconString), !iconString.isEmpty {
+                                        ArtworkView(
+                                            url: iconURL,
+                                            pointSize: CGSize(width: 40, height: 40),
+                                            placeholderColor: themeManager.fillTertiary,
+                                            contentMode: .fill,
+                                            cornerRadius: AppCorner.r(10),
+                                            showsBorder: false,
+                                            loadingAnimation: false
+                                        )
+                                        .frame(width: 40, height: 40)
+                                        .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(10), style: .continuous))
+                                    } else {
+                                        RoundedRectangle(cornerRadius: AppCorner.r(10), style: .continuous)
+                                            .fill(themeManager.fillTertiary)
+                                            .overlay(
+                                                Image(systemName: "app.fill")
+                                                    .font(.system(size: 16, weight: .medium))
+                                                    .foregroundColor(themeManager.textSecondary.opacity(0.6))
+                                            )
+                                            .frame(width: 40, height: 40)
+                                    }
 
-                    if !AppDirectory.shared.allEntries().isEmpty {
-                        Section(header: Text("search_history".localized).foregroundStyle(themeManager.textSecondary)) {
-                            ForEach(AppDirectory.shared.allEntries()) { entry in
-                                Button {
-                                    directInput = entry.bundleId
-                                    resolveDirect()
-                                } label: {
-                                    HStack(spacing: 10) {
-                                        LegacyStoreAppIcon(trackID: nil, bundleID: entry.bundleId)
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(entry.name).foregroundColor(themeManager.textPrimary).lineLimit(1)
-                                            Text(entry.bundleId).font(.app(.caption)).foregroundColor(themeManager.textSecondary).lineLimit(1)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        HStack(spacing: 6) {
+                                            Text(entry.name)
+                                                .font(.app(size: 15, weight: .medium))
+                                                .foregroundColor(themeManager.textPrimary)
+                                                .lineLimit(1)
+                                            Text("delisted_verified".localized)
+                                                .font(.app(size: 10, weight: .semibold))
+                                                .foregroundColor(themeManager.statusDanger)
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 2)
+                                                .background(
+                                                    Capsule()
+                                                        .fill(themeManager.statusDanger.opacity(0.14))
+                                                )
                                         }
-                                        Spacer()
-                                        Image(systemName: "chevron.right").font(.app(.caption)).foregroundColor(themeManager.textSecondary)
+                                        Text(entry.trackId > 0 ? "ID \(entry.trackId)" : entry.bundleId)
+                                            .font(.app(.caption))
+                                            .foregroundColor(themeManager.textSecondary)
+                                            .lineLimit(1)
+                                    }
+                                    Spacer()
+                                    if entry.trackId > 0 {
+                                        Image(systemName: "chevron.right")
+                                            .font(.app(.caption))
+                                            .foregroundColor(themeManager.textSecondary)
+                                    } else {
+                                        Image(systemName: "questionmark.circle")
+                                            .font(.app(.caption))
+                                            .foregroundColor(themeManager.textSecondary)
                                     }
                                 }
-                                .buttonStyle(.plain)
-                                .listRowBackground(Color.clear)
+                                .padding(.vertical, 2)
                             }
+                            .buttonStyle(.plain)
+                            .disabled(entry.trackId <= 0)
+                            .listRowBackground(Color.clear)
                         }
                     }
                 }
@@ -2453,6 +2446,15 @@ struct SearchView: SwiftUI.View {
             .navigationTitle("legacy_apps_delisted".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button {
+                        Task { await rescanDelistedApps() }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .foregroundColor(themeManager.accentForeground)
+                    }
+                    .disabled(isRescanningDelisted || appStore.selectedAccount == nil)
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("back".localized) { showDirectSheet = false }
                         .foregroundColor(themeManager.accentForeground)
@@ -2460,8 +2462,319 @@ struct SearchView: SwiftUI.View {
             }
         }
         .navigationViewStyle(.stack)
+        .task { await loadDelistedData() }
     }
 
+    func loadDelistedData() async {
+        let account = appStore.selectedAccount
+        let email = account?.email
+        let ownedCount = await Task.detached { DelistedAppDatabase.ownedCandidateCount(email: email) }.value
+        if ownedCount == 0, let account {
+            if let cached = PurchasedListCache.shared.list(for: account.dsPersonId), !cached.isEmpty {
+                await Task.detached { DelistedAppDatabase.seedFromOwned(cached, accountEmail: account.email) }.value
+            } else if let list = try? await PurchaseHistoryService.ownedApps(account: account), !list.isEmpty {
+                await Task.detached { DelistedAppDatabase.seedFromOwned(list, accountEmail: account.email) }.value
+                PurchasedListCache.shared.store(list, for: account.dsPersonId)
+            }
+        }
+        await reloadDelistedEntries()
+        async let scanTask: Void = verifyDelistedBatch()
+        async let iconTask: Void = backfillDelistedIcons()
+        _ = await (scanTask, iconTask)
+        await reloadDelistedEntries()
+    }
+
+    func rescanDelistedApps() async {
+        let email = appStore.selectedAccount?.email
+        await Task.detached { DelistedAppDatabase.resetVerificationForRescan(email: email) }.value
+        await reloadDelistedEntries()
+        async let scanTask: Void = verifyDelistedBatch()
+        async let iconTask: Void = backfillDelistedIcons()
+        _ = await (scanTask, iconTask)
+        await reloadDelistedEntries()
+    }
+
+    private nonisolated static let iconFetchSession: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.httpMaximumConnectionsPerHost = 24
+        config.httpShouldUsePipelining = true
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.urlCache = nil
+        config.timeoutIntervalForRequest = 6
+        config.timeoutIntervalForResource = 8
+        config.httpAdditionalHeaders = [
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        ]
+        return URLSession(configuration: config)
+    }()
+
+    func backfillDelistedIcons() async {
+        let email = appStore.selectedAccount?.email
+        let allMissing = await Task.detached {
+            DelistedAppDatabase.delistedMissingIcons(email: email, limit: 1000)
+        }.value
+        guard !allMissing.isEmpty, !Task.isCancelled else { return }
+
+        let agzyCandidates = allMissing.filter { $0.trackId >= 640000000 }
+
+        var pendingIcons: [Int: String] = [:]
+        var lastFlush = Date()
+
+        await withTaskGroup(of: (Int, String?, Bool).self) { group in
+            var amIndex = 0
+            var agzyIndex = 0
+            var activeAM = 0
+            var activeAgzy = 0
+            let maxAM = 20
+            let maxAgzy = 8
+
+            while amIndex < allMissing.count && activeAM < maxAM {
+                let tid = allMissing[amIndex].trackId
+                amIndex += 1
+                activeAM += 1
+                group.addTask { (tid, await Self.fetchAppMagicIcon(trackId: tid), false) }
+            }
+            while agzyIndex < agzyCandidates.count && activeAgzy < maxAgzy {
+                let item = agzyCandidates[agzyIndex]
+                agzyIndex += 1
+                activeAgzy += 1
+                group.addTask { (item.trackId, await Self.fetchAgzyIcon(trackId: item.trackId, name: item.name), true) }
+            }
+
+            while let (trackId, icon, wasAgzy) = await group.next() {
+                if wasAgzy {
+                    activeAgzy -= 1
+                } else {
+                    activeAM -= 1
+                }
+                if let icon, !icon.isEmpty {
+                    pendingIcons[trackId] = icon
+                }
+                if pendingIcons.count >= 12 || Date().timeIntervalSince(lastFlush) >= 2.0 {
+                    let snapshot = pendingIcons
+                    pendingIcons.removeAll(keepingCapacity: true)
+                    lastFlush = Date()
+                    await Task.detached {
+                        DelistedAppDatabase.updateIcons(snapshot)
+                    }.value
+                    await self.reloadDelistedEntries()
+                }
+                if !Task.isCancelled {
+                    if wasAgzy {
+                        if agzyIndex < agzyCandidates.count {
+                            let nextAgzy = agzyCandidates[agzyIndex]
+                            agzyIndex += 1
+                            activeAgzy += 1
+                            group.addTask { (nextAgzy.trackId, await Self.fetchAgzyIcon(trackId: nextAgzy.trackId, name: nextAgzy.name), true) }
+                        }
+                    } else if amIndex < allMissing.count {
+                        let nextAM = allMissing[amIndex].trackId
+                        amIndex += 1
+                        activeAM += 1
+                        group.addTask { (nextAM, await Self.fetchAppMagicIcon(trackId: nextAM), false) }
+                    }
+                }
+            }
+        }
+
+        if !pendingIcons.isEmpty {
+            let snapshot = pendingIcons
+            await Task.detached {
+                DelistedAppDatabase.updateIcons(snapshot)
+            }.value
+            await self.reloadDelistedEntries()
+        }
+        guard !Task.isCancelled else { return }
+
+        let remaining = await Task.detached {
+            DelistedAppDatabase.delistedMissingIcons(email: email, limit: 500)
+        }.value
+        guard !remaining.isEmpty, !Task.isCancelled else { return }
+
+        let firstProbe = Array(remaining.prefix(50).map(\.trackId))
+        let probeIcons = await Self.fetchSensorTowerIcons(trackIds: firstProbe)
+        guard !probeIcons.isEmpty, !Task.isCancelled else { return }
+
+        await Task.detached { DelistedAppDatabase.updateIcons(probeIcons) }.value
+        await reloadDelistedEntries()
+
+        let restIds = Array(remaining.dropFirst(50).map(\.trackId))
+        for chunk in stride(from: 0, to: restIds.count, by: 50) {
+            if Task.isCancelled { break }
+            let slice = Array(restIds[chunk..<min(chunk + 50, restIds.count)])
+            let icons = await Self.fetchSensorTowerIcons(trackIds: slice)
+            if !icons.isEmpty {
+                await Task.detached { DelistedAppDatabase.updateIcons(icons) }.value
+                await reloadDelistedEntries()
+            }
+        }
+    }
+
+    nonisolated static func fetchAppMagicIcon(trackId: Int) async -> String? {
+        guard trackId > 0,
+              let url = URL(string: "https://appmagic.rocks/iphone/app/\(trackId)") else { return nil }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 6
+        guard !Task.isCancelled,
+              let (data, response) = try? await iconFetchSession.data(for: request),
+              let http = response as? HTTPURLResponse, http.statusCode == 200,
+              let html = String(data: data, encoding: .utf8),
+              let regex = try? NSRegularExpression(pattern: #"https://is\d+-ssl\.mzstatic\.com/image/thumb/[^"'\\<>\s]+"#) else {
+            return nil
+        }
+        let ns = html as NSString
+        let matches = regex.matches(in: html, range: NSRange(location: 0, length: ns.length))
+        for match in matches {
+            let candidate = ns.substring(with: match.range)
+            if !candidate.contains("Placeholder.mill") {
+                return candidate
+            }
+        }
+        return nil
+    }
+
+    nonisolated static func fetchAgzyIcon(trackId: Int, name: String) async -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trackId > 0, !trimmed.isEmpty,
+              let encoded = trimmed.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else {
+            return nil
+        }
+        for cc in ["us", "cn"] {
+            if Task.isCancelled { return nil }
+            guard let url = URL(string: "https://app.agzy.cn/searchApp?country=\(cc)&name=\(encoded)&limit=10") else {
+                continue
+            }
+            var request = URLRequest(url: url)
+            request.timeoutInterval = 6
+            if let (data, response) = try? await iconFetchSession.data(for: request),
+               let http = response as? HTTPURLResponse, http.statusCode == 200,
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let list = obj["data"] as? [[String: Any]] {
+                for item in list {
+                    if intValue(item["appId"]) == trackId,
+                       let pic = item["pic"] as? String, !pic.isEmpty {
+                        return pic.replacingOccurrences(of: "60x60bb", with: "150x150bb")
+                    }
+                }
+            }
+        }
+        return nil
+    }
+
+    nonisolated static func fetchSensorTowerIcons(trackIds: [Int]) async -> [Int: String] {
+        guard !trackIds.isEmpty else { return [:] }
+        let joined = trackIds.map(String.init).joined(separator: ",")
+        guard let url = URL(string: "https://app.sensortower.com/api/ios/apps?app_ids=\(joined)") else {
+            return [:]
+        }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 4
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        guard !Task.isCancelled,
+              let (data, response) = try? await iconFetchSession.data(for: request),
+              let http = response as? HTTPURLResponse, http.statusCode == 200,
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let apps = obj["apps"] as? [[String: Any]] else {
+            return [:]
+        }
+        var icons: [Int: String] = [:]
+        for item in apps {
+            guard let appId = intValue(item["app_id"]), appId > 0 else { continue }
+            let raw = (item["icon_url"] as? String)
+                ?? (item["icon_url_60"] as? String)
+                ?? ""
+            if !raw.isEmpty {
+                icons[appId] = raw
+            }
+        }
+        return icons
+    }
+
+    @MainActor
+    func reloadDelistedEntries() async {
+        let email = appStore.selectedAccount?.email
+        let entries = await Task.detached { DelistedAppDatabase.confirmedEntries(email: email) }.value
+        let remaining = await Task.detached { DelistedAppDatabase.unverifiedOwnedCount(email: email) }.value
+        dbEntries = entries
+        delistedRemaining = remaining
+    }
+
+    func verifyDelistedBatch() async {
+        guard !isRescanningDelisted else { return }
+        isRescanningDelisted = true
+        defer { isRescanningDelisted = false }
+        let email = appStore.selectedAccount?.email
+        var regionSet: [String] = []
+        for raw in [appStore.selectedAccount?.countryCode ?? "US", "US", "CN"] {
+            let lowered = raw.lowercased()
+            if !lowered.isEmpty, !regionSet.contains(lowered) {
+                regionSet.append(lowered)
+            }
+        }
+        while !Task.isCancelled {
+            let batch = await Task.detached { DelistedAppDatabase.unverifiedOwned(email: email, limit: 150) }.value
+            if batch.isEmpty { break }
+            let batchIds = batch.map(\.trackId).filter { $0 > 0 }
+            if batchIds.isEmpty { break }
+            delistedRemaining = await Task.detached { DelistedAppDatabase.unverifiedOwnedCount(email: email) }.value
+
+            var liveIds = Set<Int>()
+            var failedRegion = false
+            await withTaskGroup(of: Set<Int>?.self) { group in
+                for cc in regionSet {
+                    group.addTask {
+                        await Self.lookupExistingTrackIds(ids: batchIds, country: cc)
+                    }
+                }
+                for await found in group {
+                    guard let found else {
+                        failedRegion = true
+                        continue
+                    }
+                    liveIds.formUnion(found)
+                }
+            }
+            if failedRegion { break }
+
+            let verifiedLive = liveIds
+            let verifiedChecked = Set(batchIds)
+            await Task.detached {
+                DelistedAppDatabase.markVerifiedBatch(liveIds: verifiedLive, checkedIds: verifiedChecked)
+            }.value
+            await reloadDelistedEntries()
+        }
+        await reloadDelistedEntries()
+    }
+
+    nonisolated static func lookupExistingTrackIds(ids: [Int], country: String) async -> Set<Int>? {
+        guard !ids.isEmpty else { return [] }
+        let joined = ids.map(String.init).joined(separator: ",")
+        guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(joined)&country=\(country)") else {
+            return nil
+        }
+        for attempt in 0..<2 {
+            if Task.isCancelled { return nil }
+            var request = URLRequest(url: url)
+            request.timeoutInterval = 15
+            request.setValue("iTunes/12.0", forHTTPHeaderField: "User-Agent")
+            if let (data, response) = try? await URLSession.shared.data(for: request),
+               let http = response as? HTTPURLResponse, http.statusCode == 200,
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let results = obj["results"] as? [[String: Any]] {
+                var existing = Set<Int>()
+                for item in results {
+                    if let trackId = intValue(item["trackId"]), trackId > 0 {
+                        existing.insert(trackId)
+                    }
+                }
+                return existing
+            }
+            if attempt == 0 {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+            }
+        }
+        return nil
+    }
     var appIDLookupSheet: some View {
         NavigationView {
             VStack(spacing: 0) {
@@ -2498,7 +2811,6 @@ struct SearchView: SwiftUI.View {
                 .themedGlassCard(cornerRadius: 12)
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
-
                 if isLookingUpAppID {
                     VStack(spacing: 10) {
                         ProgressView()
@@ -2543,7 +2855,6 @@ struct SearchView: SwiftUI.View {
         }
         .navigationViewStyle(.stack)
     }
-
     private func appIDResultRow(_ app: iTunesSearchResult) -> some View {
         HStack(spacing: 12) {
             ArtworkView(
@@ -2557,7 +2868,6 @@ struct SearchView: SwiftUI.View {
             )
             .frame(width: 46, height: 46)
             .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(10), style: .continuous))
-
             VStack(alignment: .leading, spacing: 3) {
                 Text(app.trackName)
                     .font(.app(size: 15, weight: .semibold))
@@ -2591,13 +2901,11 @@ struct SearchView: SwiftUI.View {
         .contentShape(Rectangle())
         .onTapGesture { copyAppID(app.trackId) }
     }
-
     private func copyAppID(_ trackId: Int) {
         UIPasteboard.general.string = "\(trackId)"
         SoundEffects.play(.copy)
         ToastCenter.shared.success("source_browser_copied".localized)
     }
-
     private func runAppIDLookup() {
         let query = appIDQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty, !isLookingUpAppID else { return }
@@ -2645,7 +2953,6 @@ struct SearchView: SwiftUI.View {
             }
         }
     }
-
     private func resolveDirect() {
         let input = directInput.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else { return }
@@ -2653,12 +2960,10 @@ struct SearchView: SwiftUI.View {
         let region = appStore.selectedAccount?.countryCode
             ?? Locale.current.region?.identifier
             ?? "US"
-
         if case .trackId(let trackId) = Self.classifySearchTerm(input) {
             openTrackId(trackId)
             return
         }
-
         let bundleId = input
         Task {
             let hit = await Self.lookupAcrossRegions(bundleId: bundleId, accountRegion: region)
@@ -2677,7 +2982,26 @@ struct SearchView: SwiftUI.View {
             }
         }
     }
-
+    private func openTrackId(_ entry: DelistedAppDatabase.Entry) {
+        guard entry.trackId > 0 else { return }
+        let regions = appStore.selectedAccount?.countryCode
+            ?? Locale.current.region?.identifier
+            ?? "US"
+        Task {
+            var result = await Self.lookupAcrossRegions(trackId: entry.trackId, accountRegion: regions)
+            if result == nil {
+                let enriched = await Self.resolveDelistedApp(Self.placeholderResult(trackId: entry.trackId))
+                result = enriched.trackName.isEmpty ? Self.delistedResult(fromDB: entry) : enriched
+            }
+            await MainActor.run {
+                if let result {
+                    searchResult.insert(result, at: 0)
+                }
+                showDirectSheet = false
+                directInput = ""
+            }
+        }
+    }
     private func openTrackId(_ trackId: Int) {
         guard trackId > 0 else { return }
         let regions = appStore.selectedAccount?.countryCode
@@ -2701,7 +3025,6 @@ struct SearchView: SwiftUI.View {
             }
         }
     }
-
     private func quickOwnershipCheck(_ app: iTunesSearchResult, account: Account) async -> Bool {
         let result = try? await withTimeout(seconds: 30, operation: { @Sendable in
             await PurchaseManager.shared.checkAppOwnership(
@@ -2714,54 +3037,3 @@ struct SearchView: SwiftUI.View {
         return owned
     }
 }
-
-private struct LegacyStoreAppIcon: View {
-    let trackID: Int?
-    let bundleID: String?
-    @State private var iconURL: URL?
-    @Environment(ThemeManager.self) private var themeManager
-
-    private var key: String {
-        trackID.map(String.init) ?? bundleID ?? ""
-    }
-
-    var body: some View {
-        Group {
-            if let iconURL {
-                AsyncImage(url: iconURL) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(themeManager.fillTertiary)
-                }
-            } else {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(themeManager.fillTertiary)
-                    .overlay(
-                        Image(systemName: "app.fill")
-                            .font(.system(size: 15, weight: .medium))
-                            .foregroundColor(themeManager.textSecondary)
-                    )
-            }
-        }
-        .frame(width: 38, height: 38)
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .task(id: key) {
-            guard iconURL == nil,
-                  let url = URL(string: "https://itunes.apple.com/lookup?"
-                                + (trackID.map { "id=\($0)" } ?? "bundleId=\(bundleID ?? "")")
-                                + "&country=us") else { return }
-            var request = URLRequest(url: url)
-            request.timeoutInterval = 10
-            guard let (data, response) = try? await URLSession.shared.data(for: request),
-                  let http = response as? HTTPURLResponse, http.statusCode == 200,
-                  let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let results = root["results"] as? [[String: Any]],
-                  let first = results.first,
-                  let raw = (first["artworkUrl100"] as? String) ?? (first["artworkUrl60"] as? String),
-                  let finalURL = URL(string: raw) else { return }
-            await MainActor.run { iconURL = finalURL }
-        }
-    }
-}
-

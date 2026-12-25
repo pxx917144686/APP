@@ -111,6 +111,7 @@ enum IslandGenie {
         showsIsland: Bool? = nil,
         completion: (() -> Void)? = nil
     ) -> Bool {
+        guard !UIAccessibility.isReduceMotionEnabled else { return false }
         guard let window = keyWindow() else { return false }
         let visible = rect.intersection(window.bounds)
         guard visible.width > 4, visible.height > 4 else { return false }
@@ -168,6 +169,7 @@ enum IslandGenie {
         duration: TimeInterval = 0.55,
         completion: (() -> Void)? = nil
     ) -> Bool {
+        guard !UIAccessibility.isReduceMotionEnabled else { return false }
         guard let window = keyWindow() else { return false }
         let visible = rect.intersection(window.bounds)
         guard visible.width > 4, visible.height > 4 else { return false }
@@ -211,6 +213,7 @@ enum IslandGenie {
 
     @discardableResult
     static func pulse(duration: TimeInterval = 0.75) -> Bool {
+        guard !UIAccessibility.isReduceMotionEnabled else { return false }
         guard !hasLiveActivity else { return false }
         guard let window = keyWindow(), let renderer = IslandGenieRenderer.shared else { return false }
         guard IslandGenieGeometry.hasPhysicalIsland(in: window) else { return false }

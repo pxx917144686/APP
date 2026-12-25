@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "कनेक्शन बाधित हुआ। कृपया बाद में पुनः प्रयास करें";
 "tf_err_invariant" = "इनवेरिएंट %1$@: अपेक्षित %2$@, प्राप्त %3$@";
 
-"testflight_history_limit" = "TestFlight परीक्षकों को केवल वर्तमान सक्रिय बिल्ड दिखाता है; समाप्त बिल्ड वापस नहीं लाए जा सकते। यह सूची = हर प्लेटफ़ॉर्म की सक्रिय बिल्ड + इस डिवाइस पर डाउनलोड की गई बिल्ड, और जितना अधिक डाउनलोड करेंगे उतनी बढ़ेगी।";
+"testflight_history_limit" = "यहाँ आपके खाते पर अभी भी इंस्टॉल हो सकने वाले पुराने बिल्ड दिखते हैं, जिनमें पुराने वर्ज़न भी शामिल हैं। जो बिल्ड समाप्त हो चुके हैं या आपके टेस्ट ग्रुप से हटा दिए गए हैं, उन्हें वापस नहीं लाया जा सकता; इस सूची में इस डिवाइस पर डाउनलोड किए गए बिल्ड भी शामिल हैं।";
 "testflight_region" = "क्षेत्र";
 "testflight_region_auto" = "अकाउंट क्षेत्र";
 "testflight_region_hint" = "चीन क्षेत्र का TestFlight अकाउंट चीनी App Store पर न उपलब्ध ऐप (जैसे Surge) इंस्टॉल नहीं कर सकता। इंस्टॉल करने के लिए यहाँ ऐप का स्टोर क्षेत्र चुनें।";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "अपडेट नोट्स देखने या छिपाने के लिए टैप करें";
+"tf_info_title" = "ऐप जानकारी";
+"tf_info_developer" = "डेवलपर";
+"tf_info_release_date" = "रिलीज़ तिथि";
+"tf_info_version" = "संस्करण";
+"tf_info_size" = "आकार";
+"tf_info_expiration" = "समाप्ति";
+"tf_info_compatibility" = "संगतता";
+"tf_info_email" = "ईमेल";
+
+"a11y_collapsed" = "संकुचित";
+"a11y_expanded" = "विस्तारित";
+"a11y_has_submenu" = "इसमें सबमेनू है";
+"a11y_more" = "और";
+"a11y_off" = "बंद";
+"a11y_on" = "चालू";
+"dc_stat_elapsed" = "बीता";
+"device_serial_row_subtitle" = "iOS 26+ का UUID सार्वभौमिक प्राधिकरण इसका उपयोग करके व्यक्तिगत प्राधिकरण पाता है";
+"device_serial_row_title" = "डिवाइस सीरियल · डिक्रिप्ट";
+"notifications" = "सूचनाएँ";
+"search_return_to_complete" = "पूरा करने के लिए Return दबाएँ";
+"sign_elapsed" = "बीता";
+"sign_target_app_groups" = "ऐप ग्रुप";
+"tf_beta_no_store_preview" = "TestFlight Beta · स्टोर पूर्वावलोकन नहीं";
+"toasts_collapse" = "छोटा करें";
+"delisted_count_summary" = "%d पुष्टि हटाए गए";
+"delisted_empty" = "अभी कोई पुष्टि हटाया गया ऐप नहीं";
+"delisted_filter_placeholder" = "नाम / ID / Bundle ID से फ़िल्टर करें";
+"delisted_rescan" = "फिर से स्कैन करें";
+"delisted_scanning_remaining" = "खरीदे गए स्कैन हो रहे हैं · %d शेष";
+"delisted_verified" = "स्टोर से हटा दिया गया";
+"delisted_verifying" = "%d सत्यापित हो रहा है…";
+"legacy_apps_directory" = "ऐप निर्देशिका";
+"purchase_ok_terms_accepted" = "App Store की शर्तें स्वीकार कर ली गईं। खरीद पूरी हुई।";

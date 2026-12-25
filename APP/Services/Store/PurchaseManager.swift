@@ -240,6 +240,29 @@ class PurchaseManager: @unchecked Sendable {
             return .success(result)
         } catch let storeError as StoreError {
             switch storeError {
+            case .termsOfServiceUpdateRequired:
+
+                do {
+                    try await StoreRequest.shared.acceptPurchaseTerms(account: account)
+                    let _ = try await StoreRequest.shared.purchase(
+                        appIdentifier: String(appIdentifier),
+                        account: account
+                    )
+                    let result = PurchaseResult(
+                        trackId: appIdentifier,
+                        success: true,
+                        message: "purchase_ok_terms_accepted".localized,
+                        licenseInfo: nil
+                    )
+                    return .success(result)
+                } catch let retryError as StoreError {
+                    if case .termsOfServiceUpdateRequired = retryError {
+                        return .failure(.licenseCheckFailed("purchase_err_terms".localized))
+                    }
+                    return await handlePurchaseError(retryError, appIdentifier: appIdentifier, account: account)
+                } catch {
+                    return .failure(.networkError(error))
+                }
             case .authenticationFailed, .invalidCredentials:
                 if let refreshed = await attemptRefreshToken(account: account) {
                     do {
@@ -271,13 +294,11 @@ class PurchaseManager: @unchecked Sendable {
             return .failure(.networkError(error))
         }
     }
-
     private func attemptRefreshToken(account: Account) async -> Account? {
         let refreshed = AuthenticationManager.shared.refreshCookies(for: account)
         let isValid = await AuthenticationManager.shared.validateAccount(refreshed)
         return isValid ? refreshed : nil
     }
-
     private func handlePurchaseError(
         _ error: StoreError,
         appIdentifier: String,
@@ -326,9 +347,7 @@ class PurchaseManager: @unchecked Sendable {
             return .failure(.unknownError(error.localizedDescription))
         }
     }
-
 }
-
 struct PurchaseResult {
     let trackId: String
     let success: Bool
@@ -336,14 +355,12 @@ struct PurchaseResult {
     let licenseInfo: LicenseInfo?
     var downloadSongList: [[String: Any]]? = nil
 }
-
 struct LicenseInfo {
     let licenseId: String
     let purchaseDate: Date
     let expirationDate: Date?
     let isValid: Bool
 }
-
 enum PurchaseError: LocalizedError {
     case invalidIdentifier(String)
     case appNotFound(String)

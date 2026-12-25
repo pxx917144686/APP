@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "החיבור נותק. אנא נסה שוב מאוחר יותר";
 "tf_err_invariant" = "אינווריאנט %1$@: צפוי %2$@, התקבל %3$@";
 
-"testflight_history_limit" = "TestFlight מציג לבודקים רק את הבנייה הפעילה כרגע; לא ניתן לשחזר בניות שפג תוקפן. הרשימה הזו = בניות פעילות לכל פלטפורמה + בניות שהורדו במכשיר הזה, והיא גדלה ככל שמורידים יותר.";
+"testflight_history_limit" = "כאן מופיעות גרסאות build היסטוריות שעדיין אפשר להתקין בחשבון שלך, לרבות גרסאות ישנות. build שפג תוקפו או שהוסר מקבוצת הבדיקה שלך לא ניתן לשחזור; הרשימה כוללת גם builds שהורדו במכשיר זה.";
 "testflight_region" = "אזור";
 "testflight_region_auto" = "אזור החשבון";
 "testflight_region_hint" = "חשבון TestFlight מאזור סין אינו יכול להתקין אפליקציות שאינן זמינות ב-App Store הסיני (למשל Surge). בחרו כאן את אזור החנות של האפליקציה כדי להתקין אותה.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "הקש כדי להציג או להסתיר את הערות העדכון";
+"tf_info_title" = "מידע על האפליקציה";
+"tf_info_developer" = "מפתח";
+"tf_info_release_date" = "תאריך יציאה";
+"tf_info_version" = "גרסה";
+"tf_info_size" = "גודל";
+"tf_info_expiration" = "תפוגה";
+"tf_info_compatibility" = "תאימות";
+"tf_info_email" = "אימייל";
+
+"a11y_collapsed" = "מכווץ";
+"a11y_expanded" = "מורחב";
+"a11y_has_submenu" = "מכיל תת-תפריט";
+"a11y_more" = "עוד";
+"a11y_off" = "כבוי";
+"a11y_on" = "פועל";
+"dc_stat_elapsed" = "שעבר";
+"device_serial_row_subtitle" = "הרשאת ה-UUID האוניברסלית של iOS 26+ זקוקה לו כדי לקבל הרשאה מותאמת אישית";
+"device_serial_row_title" = "מספר סידורי של המכשיר · פענוח";
+"notifications" = "התראות";
+"search_return_to_complete" = "Return להשלמה";
+"sign_elapsed" = "שעבר";
+"sign_target_app_groups" = "קבוצות אפליקציות";
+"tf_beta_no_store_preview" = "TestFlight Beta · אין תצוגה מקדימה מהחנות";
+"toasts_collapse" = "צמצום";
+"delisted_count_summary" = "%d אפליקציות אושרו כמוסרות";
+"delisted_empty" = "עדיין אין אפליקציות שאושרו כמוסרות";
+"delisted_filter_placeholder" = "סינון לפי שם / מזהה / Bundle ID";
+"delisted_rescan" = "סריקה מחדש";
+"delisted_scanning_remaining" = "סורק רכישות · נותרו %d";
+"delisted_verified" = "הוסרה מהחנות";
+"delisted_verifying" = "מאמת %d…";
+"legacy_apps_directory" = "ספריית אפליקציות";
+"purchase_ok_terms_accepted" = "תנאי ה-App Store אושרו. הרכישה הושלמה.";

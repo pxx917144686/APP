@@ -49,7 +49,7 @@ struct DoubleHelixIndicator: View {
                     )
             }
             .frame(width: viewSize.width, height: viewSize.height)
-            .accessibilityLabel("loading")
+            .accessibilityLabel("loading".localized)
         } else {
             legacyBody
         }
@@ -80,6 +80,6 @@ struct DoubleHelixIndicator: View {
             }
         }
         .onAppear { animating = true }
-        .accessibilityLabel("loading")
+        .accessibilityLabel("loading".localized)
     }
 }

@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Verbinding onderbroken. Probeer het later opnieuw";
 "tf_err_invariant" = "Invariant %1$@: verwacht %2$@, gekregen %3$@";
 
-"testflight_history_limit" = "TestFlight toont testers alleen de momenteel actieve build; verlopen builds zijn niet op te halen. Deze lijst = actieve builds per platform + builds die op dit apparaat zijn gedownload, en groeit naarmate je meer downloadt.";
+"testflight_history_limit" = "Hier staan de eerdere builds die je nog op je account kunt installeren, ook oudere versies. Verlopen builds of builds die uit je testgroep zijn verwijderd, kunnen niet worden hersteld; de lijst bevat ook builds die op dit apparaat zijn gedownload.";
 "testflight_region" = "Regio";
 "testflight_region_auto" = "Accountregio";
 "testflight_region_hint" = "Een TestFlight-account in de regio China kan geen apps installeren die niet in de Chinese App Store staan (bijv. Surge). Kies hier de store-regio van de app om deze te installeren.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Tik om de update-notities weer te geven of te verbergen";
+"tf_info_title" = "App-info";
+"tf_info_developer" = "Ontwikkelaar";
+"tf_info_release_date" = "Releasedatum";
+"tf_info_version" = "Versie";
+"tf_info_size" = "Grootte";
+"tf_info_expiration" = "Vervalt";
+"tf_info_compatibility" = "Compatibiliteit";
+"tf_info_email" = "E-mail";
+
+"a11y_collapsed" = "Ingeklapt";
+"a11y_expanded" = "Uitgeklapt";
+"a11y_has_submenu" = "Bevat submenu";
+"a11y_more" = "Meer";
+"a11y_off" = "Uit";
+"a11y_on" = "Aan";
+"dc_stat_elapsed" = "Verstreken";
+"device_serial_row_subtitle" = "De universele UUID-autorisatie van iOS 26+ heeft hem nodig om een gepersonaliseerde autorisatie te krijgen";
+"device_serial_row_title" = "Serienummer van het apparaat · Ontcijferen";
+"notifications" = "Meldingen";
+"search_return_to_complete" = "Enter om aan te vullen";
+"sign_elapsed" = "Verstreken";
+"sign_target_app_groups" = "App-groepen";
+"tf_beta_no_store_preview" = "TestFlight Beta · Geen voorvertoning uit de store";
+"toasts_collapse" = "Inklappen";
+"delisted_count_summary" = "%d bevestigd verwijderd";
+"delisted_empty" = "Nog geen bevestigd verwijderde apps";
+"delisted_filter_placeholder" = "Filteren op naam / ID / Bundle ID";
+"delisted_rescan" = "Opnieuw controleren";
+"delisted_scanning_remaining" = "Aankopen controleren · %d over";
+"delisted_verified" = "Verwijderd uit de store";
+"delisted_verifying" = "%d verifiëren…";
+"legacy_apps_directory" = "App-overzicht";
+"purchase_ok_terms_accepted" = "Voorwaarden van de App Store geaccepteerd. Aankoop voltooid.";

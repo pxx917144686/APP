@@ -48,15 +48,12 @@ struct GlassInput: View {
                 )
             }
         }
-        .onChange(of: errorMessage) { _, newValue in
-            if newValue != nil {
-                messageVisible = true
-                onMessageShownChange?(true)
-            }
-        }
-        .task(id: errorMessage) {
-            guard errorMessage != nil, messageVisible else { return }
+        .task(id: "\(errorMessage ?? "")|\(shakeTrigger)") {
+            guard let errorMessage else { return }
+            messageVisible = true
+            onMessageShownChange?(true)
             try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.25)) {
                 messageVisible = false
             }

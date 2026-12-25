@@ -1,41 +1,12 @@
-//! WeTransfer (#2706). A transfer's link is a web page (`wetransfer.com/downloads/<transfer>/
-//! <security hash>`, or `…/<transfer>/<recipient>/<security hash>` in a transfer sent by email;
-//! `we.tl/t-…` redirects to one, and the page now and then to its preview, `/previews/…` with
-//! the same parts), and its Download button gives no address of the file to the
-//! browser: the page hands its service worker an address of WeTransfer's own,
-//! `wetransfer.com/download/local-bartender?id=<the transfer's details, base64 JSON>`, and the
-//! worker, inside the browser, asks WeTransfer's API for the file and streams it as that
-//! address's answer. Outside the browser that address is nothing: WeTransfer's server answers it
-//! 404 Not Found, which is all MDM got when the add-on handed it over.
-//!
-//! Both kinds of link carry what WeTransfer's API wants: the transfer, its security hash, the
-//! recipient, the files picked. MDM asks the API on the link's own site for the file's address
-//! (`POST /api/v4/transfers/<transfer>/download`, answered `{"direct_link": …}`) and downloads
-//! that with its own engine. That address is signed and expires: the link is the download's
-//! origin (`download::origin_of`, the given address) and gives a fresh one.
-//!
-//! The service worker itself asks `…/waybill` instead, which answers the file as segments (a
-//! ZIP's headers inline, its files' bytes by address) that the worker joins as it streams them;
-//! `…/download` gives the same file, a transfer of several files as the one ZIP, at one address
-//! that takes ranges, which is what MDM's connections need.
-//!
-//! Learned from WeTransfer's public web app (its pages, its service worker's script and the
-//! answers its API gave for test transfers, recorded in the tests below with their tokens
-//! taken out). Pure functions over addresses and answers, asked by `download` through `sites`.
 
 use base64::Engine as _;
 use url::Url;
 
 use super::Refusal;
 
-/// The site's name, as the interface says it.
 pub(crate) const SITE: &str = "WeTransfer";
-/// The address its Download button hands its service worker (`?id=`, or `/<key>` for the
-/// worker's own key, which means nothing outside the browser's memory).
 const WORKER_PATH: &str = "/download/local-bartender";
 
-/// WeTransfer's own hosts: `wetransfer.com` and its subdomains (a company's own address,
-/// `<name>.wetransfer.com`), never a look-alike, over http(s).
 pub(crate) fn is_site(url: &Url) -> bool {
     matches!(url.scheme(), "http" | "https")
         && url.host_str().is_some_and(|h| {
@@ -44,28 +15,19 @@ pub(crate) fn is_site(url: &Url) -> bool {
         })
 }
 
-/// A transfer's id, a recipient's, or a security hash: letters and digits (WeTransfer's are
-/// hexadecimal with a date: 46 for a transfer, 6 for a hash).
 fn is_id(s: &str, min: usize) -> bool {
     (min..=128).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric())
 }
 
-/// What WeTransfer's API needs to give a transfer's file, read from one of its links. Its
-/// password and tokens come only from the address the browser's Download button made (they
-/// are the browser's own, for this transfer): they go to the link's own site, nowhere else.
 #[derive(Clone, PartialEq, Eq)]
 pub(crate) struct Transfer {
     pub(crate) id: String,
     security_hash: String,
     recipient_id: Option<String>,
-    /// `entire_transfer` (the whole transfer: its one file, or a ZIP of its files) or
-    /// `single_file` (`file_ids`' one file).
     intent: String,
     file_ids: Vec<String>,
     domain_user_id: Option<String>,
     password: Option<String>,
-    /// The browser's tokens for this transfer (`x-order-auth`, a signed-in account's bearer),
-    /// its storage id and a signed-in account's team, which the worker sends as headers.
     order_auth: Option<String>,
     access_token: Option<String>,
     local_storage_id: Option<String>,
@@ -73,7 +35,6 @@ pub(crate) struct Transfer {
 }
 
 impl std::fmt::Debug for Transfer {
-    /// Without its password and tokens.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Transfer")
             .field("id", &self.id)
@@ -84,9 +45,6 @@ impl std::fmt::Debug for Transfer {
     }
 }
 
-/// The transfer a WeTransfer link names: its page (`/downloads/<transfer>/[<recipient>/]<hash>`,
-/// or its preview, `/previews/…`) or the address its Download button made (`/download/local-bartender?id=…`). None for any
-/// other address (a short `we.tl` link is followed to its page first).
 pub(crate) fn transfer(url: &Url) -> Option<Transfer> {
     if !is_site(url) {
         return None;
@@ -118,16 +76,11 @@ pub(crate) fn transfer(url: &Url) -> Option<Transfer> {
     })
 }
 
-/// The transfer in the Download button's address: `id` is its details as base64 JSON (the
-/// transfer, its hash as `secret`, the `intent`, the files picked as `fileIds`, comma
-/// separated…). The API's address in it (`apiBase`) isn't followed: the link's own site is
-/// asked.
 fn worker_transfer(url: &Url) -> Option<Transfer> {
     let id = url
         .query_pairs()
         .find(|(k, _)| k == "id")
         .map(|(_, v)| v.into_owned())?;
-    // As the page writes it (`btoa`), padded or not.
     let json = base64::engine::general_purpose::STANDARD
         .decode(id.trim().trim_end_matches('='))
         .or_else(|_| {
@@ -156,7 +109,6 @@ fn worker_transfer(url: &Url) -> Option<Transfer> {
                 .collect()
         })
         .unwrap_or_default();
-    // The API's own words; anything else is the whole transfer.
     let intent = text("intent")
         .filter(|i| i.bytes().all(|b| b.is_ascii_lowercase() || b == b'_'))
         .unwrap_or_else(|| "entire_transfer".to_owned());
@@ -175,9 +127,6 @@ fn worker_transfer(url: &Url) -> Option<Transfer> {
     })
 }
 
-/// The address the service worker serves from its own memory (`/download/local-bartender/
-/// <key>`: an end-to-end encrypted transfer's, whose key never leaves the browser): only the
-/// browser can download it.
 pub(crate) fn not_a_file(url: &Url) -> Option<Refusal> {
     let rest = url.path().strip_prefix(WORKER_PATH)?.strip_prefix('/')?;
     (is_site(url) && !rest.is_empty()).then(|| Refusal::NeedsBrowser {
@@ -185,24 +134,16 @@ pub(crate) fn not_a_file(url: &Url) -> Option<Refusal> {
     })
 }
 
-/// Headers by name, as a request adds them.
 pub(crate) type Headers = Vec<(&'static str, String)>;
 
-/// The API request that gives `t`'s file: where to post it (on `link`'s own site, always https
-/// there; only the lab, on a port of its own, answers plain http), its JSON body, and the
-/// headers it carries besides the download's (the browser's tokens for this transfer, as its
-/// service worker sends them).
 pub(crate) fn request(link: &Url, t: &Transfer) -> Option<(Url, String, Headers)> {
     api_request(link, t, "download", true)
 }
 
-/// The API request that says what became of `t` (`prepare-download`, which the transfer's page
-/// asks first), asked when [`request`] was refused (`Answer::NoAccess`): see [`read_prepared`].
 pub(crate) fn prepare_request(link: &Url, t: &Transfer) -> Option<(Url, String, Headers)> {
     api_request(link, t, "prepare-download", false)
 }
 
-/// The API's `what` for `t`, on `link`'s own site; `files`: with the files asked for.
 fn api_request(
     link: &Url,
     t: &Transfer,
@@ -249,26 +190,15 @@ fn api_request(
     Some((api, serde_json::Value::Object(body).to_string(), headers))
 }
 
-/// What the API's answer (`status`, `body`) says.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Answer {
-    /// The file's address.
     File(Url),
-    /// WeTransfer's refusal: no retry helps.
     Refused(Refusal),
-    /// No access to the transfer (403): a wrong security hash, a password or an account it
-    /// needs, or a transfer its sender deleted; [`prepare_request`] tells which.
     NoAccess,
-    /// Too many requests, or the service busy: try again later.
     Busy,
-    /// Any other status: it stands as the error.
     Other,
 }
 
-/// The API's answer to [`request`]: `{"direct_link": "https://…"}` (an answer without one is
-/// refused as needing the browser, which still understands it); 404 for a transfer that
-/// was never there; 403 for no access to it (a transfer its sender deleted answers so too, seen
-/// 2026-12-06); 401 for one that needs a signed-in account.
 pub(crate) fn read_answer(status: u16, body: &[u8]) -> Answer {
     match status {
         200..=299 => {
@@ -277,7 +207,6 @@ pub(crate) fn read_answer(status: u16, body: &[u8]) -> Answer {
                 .and_then(|v| v.get("direct_link")?.as_str().map(str::to_owned))
                 .and_then(|l| Url::parse(&l).ok())
                 .filter(|u| matches!(u.scheme(), "http" | "https"));
-            // An answer MDM doesn't understand (the API changed): the browser still can.
             link.map_or_else(
                 || {
                     Answer::Refused(Refusal::NeedsBrowser {
@@ -299,10 +228,6 @@ pub(crate) fn read_answer(status: u16, body: &[u8]) -> Answer {
     }
 }
 
-/// Why the API gave no access, from its answer to [`prepare_request`] (`status`, `body`): a
-/// transfer it no longer has (404, deleted; or one whose state says it expired or was deleted)
-/// is gone; anything else (a wrong hash, a password, an account) is for the browser, whose page
-/// asks for what is missing.
 pub(crate) fn read_prepared(status: u16, body: &[u8]) -> Refusal {
     let site = SITE.to_owned();
     let gone = match status {
@@ -333,8 +258,6 @@ mod tests {
     const ID: &str = "4c7e2b0f9d1a3e5b6c8d0f2a4b6c8e0a20261206081500";
     const RECIPIENT: &str = "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d20261206081501";
 
-    /// The Download button's address for these details, as the page writes it (`btoa` of the
-    /// JSON, then `encodeURIComponent`).
     fn button(details: &str) -> Url {
         let id = base64::engine::general_purpose::STANDARD.encode(details);
         let mut u = url("https://wetransfer.com/download/local-bartender");
@@ -352,15 +275,12 @@ mod tests {
         assert_eq!(t.security_hash, "1a2b3c");
         assert_eq!(t.recipient_id, None);
         assert_eq!(t.intent, "entire_transfer");
-        // Sent by email: the recipient between them.
         let t = transfer(&url(&format!(
             "https://WWW.wetransfer.com/downloads/{ID}/{RECIPIENT}/1a2b3c"
         )))
         .unwrap();
         assert_eq!(t.recipient_id.as_deref(), Some(RECIPIENT));
         assert_eq!(t.security_hash, "1a2b3c");
-        // Its preview, where the page sends a visitor now and then (seen 2026-12-06: a 307 to
-        // `/previews/<transfer>/<hash>?auto_preview=true`).
         let t = transfer(&url(&format!(
             "https://wetransfer.com/previews/{ID}/1a2b3c?auto_preview=true"
         )))
@@ -371,7 +291,6 @@ mod tests {
         )))
         .unwrap();
         assert_eq!(t.recipient_id.as_deref(), Some(RECIPIENT));
-        // A company's own address.
         assert!(
             transfer(&url(&format!(
                 "https://studio.wetransfer.com/downloads/{ID}/1a2b3c"
@@ -401,7 +320,6 @@ mod tests {
         }
     }
 
-    /// #2706: the address the reporter's browser handed over (its details made up here).
     #[test]
     fn the_download_buttons_address_names_its_transfer() {
         let details = format!(
@@ -413,7 +331,6 @@ mod tests {
         assert_eq!(t.intent, "entire_transfer");
         assert!(t.file_ids.is_empty() && t.password.is_none() && t.access_token.is_none());
 
-        // One file of several, by email, with a password and the browser's tokens.
         let details = format!(
             r#"{{"apiBase":"https://evil.example/api/v4","transferId":"{ID}","secret":"1a2b3c","intent":"single_file","fileIds":"f1e2d3c4b5a6,a6b5c4d3e2f1","recipientId":"{RECIPIENT}","password":"pw","orderAccessToken":"oat","accessToken":"tok","domainUserId":"dui"}}"#
         );
@@ -421,13 +338,11 @@ mod tests {
         assert_eq!(t.intent, "single_file");
         assert_eq!(t.file_ids, ["f1e2d3c4b5a6", "a6b5c4d3e2f1"]);
         assert_eq!(t.recipient_id.as_deref(), Some(RECIPIENT));
-        // Its tokens never show in a log.
         let shown = format!("{t:?}");
         assert!(
             !shown.contains("pw") && !shown.contains("tok") && !shown.contains("oat"),
             "{shown}"
         );
-        // The API asked is the link's own site's, never the address in it.
         let (api, body, headers) = request(&button(&details), &t).unwrap();
         assert_eq!(
             api.as_str(),
@@ -475,7 +390,6 @@ mod tests {
             )),
             None
         );
-        // An unknown intent is the whole transfer.
         let t = transfer(&button(&format!(
             r#"{{"transferId":"{ID}","secret":"1a2b3c","intent":"Drop Table"}}"#
         )))
@@ -483,7 +397,6 @@ mod tests {
         assert_eq!(t.intent, "entire_transfer");
     }
 
-    /// The worker's own key (an end-to-end encrypted transfer's): only the browser has it.
     #[test]
     fn the_workers_own_address_needs_the_browser() {
         let needs = Some(Refusal::NeedsBrowser {
@@ -521,7 +434,6 @@ mod tests {
             serde_json::json!({"security_hash": "1a2b3c", "intent": "entire_transfer", "recipient_id": RECIPIENT})
         );
         assert!(headers.is_empty());
-        // The lab, on a port of its own, over plain http.
         let lab = url(&format!("http://wetransfer.com:8123/downloads/{ID}/1a2b3c"));
         let (api, ..) = request(&lab, &transfer(&lab).unwrap()).unwrap();
         assert_eq!(
@@ -530,9 +442,6 @@ mod tests {
         );
     }
 
-    /// The Download button's details a signed-in browser wrote for a test transfer of two files
-    /// (recorded 2026-12-06, the account's values replaced): its storage id and team go along as
-    /// the worker's headers, to the link's own site.
     #[test]
     fn a_recorded_button_address_asks_as_the_worker_does() {
         let details = r#"{"apiBase":"/api/v4","ddProxyBase":"https://local-bartender-dd-proxy.wetransfer.net/api","transferId":"1d06a056a212700cd6e069cfe8454d3d20261206094447","secret":"7c753c","intent":"entire_transfer","downloadId":"03aba2c2-522b-477a-a9a5-70444ec2b5f2","accessToken":"access-token","localStorageId":"storage-id","currentTeamId":"team-id"}"#;
@@ -563,12 +472,9 @@ mod tests {
         );
     }
 
-    /// WeTransfer's own answers, recorded 2026-12-06 for test transfers (the signed address's
-    /// token replaced).
     #[test]
     fn the_apis_recorded_answers() {
         let site = || SITE.to_owned();
-        // A transfer of one file: the file; of several: WeTransfer's ZIP of them.
         for name in [
             "mdm-test-300mb.bin",
             "wetransfer_mdm-test-files_2026-12-06_0944.zip",
@@ -582,12 +488,10 @@ mod tests {
                 Answer::File(url(&link))
             );
         }
-        // A wrong security hash, and a transfer its sender deleted, alike: why is asked next.
         assert_eq!(
             read_answer(403, br#"{"message":"No download access to this Transfer"}"#),
             Answer::NoAccess
         );
-        // A transfer never there, a request without its hash.
         assert_eq!(
             read_answer(
                 404,
@@ -608,8 +512,6 @@ mod tests {
         );
     }
 
-    /// Why there was no access: `prepare-download`'s answers, recorded 2026-12-06 (a deleted test
-    /// transfer, a wrong hash, one that is there, its fields cut down).
     #[test]
     fn why_no_access() {
         let site = || SITE.to_owned();
@@ -633,7 +535,6 @@ mod tests {
             assert_eq!(read_prepared(200, gone_now), gone());
         }
         assert_eq!(read_prepared(500, b""), browser());
-        // Asked like the file, without the file's intent.
         let page = url(&format!(
             "https://wetransfer.com/downloads/{ID}/{RECIPIENT}/1a2b3c"
         ));
@@ -652,7 +553,6 @@ mod tests {
     fn the_apis_answers() {
         let site = || SITE.to_owned();
         let browser = || Answer::Refused(Refusal::NeedsBrowser { site: site() });
-        // An answer MDM doesn't understand (the API changed) leaves it to the browser.
         assert_eq!(read_answer(200, b"{}"), browser());
         assert_eq!(
             read_answer(200, br#"{"direct_link":"javascript:alert(1)"}"#),

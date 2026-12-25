@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "A kapcsolat megszakadt. Próbálja újra később";
 "tf_err_invariant" = "Invariáns %1$@: várt %2$@, kapott %3$@";
 
-"testflight_history_limit" = "A TestFlight csak az éppen aktív buildet mutatja a tesztelőknek; a lejárt buildek nem kérhetők le. Ez a lista = az egyes platformok aktív buildjei + az ezen az eszközön letöltött buildek, és minden letöltéssel bővül.";
+"testflight_history_limit" = "Itt láthatók a fiókodban még telepíthető korábbi buildek, a régebbi verziókkal együtt. A lejárt vagy a tesztcsoporodból eltávolított buildeket nem lehet visszaállítani; a lista az ezen az eszközön letöltött buildeket is tartalmazza.";
 "testflight_region" = "Régió";
 "testflight_region_auto" = "Fiók régiója";
 "testflight_region_hint" = "A kínai régiójú TestFlight-fiók nem telepíthet olyan alkalmazásokat, amelyek nem szerepelnek a kínai App Store-ban (pl. Surge). Itt válassza ki az alkalmazás áruházi régióját a telepítéshez.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Koppintson a frissítési megjegyzések megjelenítéséhez vagy elrejtéséhez";
+"tf_info_title" = "Alkalmazásinformáció";
+"tf_info_developer" = "Fejlesztő";
+"tf_info_release_date" = "Megjelenés dátuma";
+"tf_info_version" = "Verzió";
+"tf_info_size" = "Méret";
+"tf_info_expiration" = "Lejárat";
+"tf_info_compatibility" = "Kompatibilitás";
+"tf_info_email" = "E-mail";
+
+"a11y_collapsed" = "Összecsukva";
+"a11y_expanded" = "Kibontva";
+"a11y_has_submenu" = "Almenüt tartalmaz";
+"a11y_more" = "Továbbiak";
+"a11y_off" = "Ki";
+"a11y_on" = "Be";
+"dc_stat_elapsed" = "Eltelt";
+"device_serial_row_subtitle" = "Az iOS 26+ univerzális UUID-engedélyezése ezt igényli a személyre szabott engedélyhez";
+"device_serial_row_title" = "Eszköz sorozatszáma · Visszafejtés";
+"notifications" = "Értesítések";
+"search_return_to_complete" = "Enter a kiegészítéshez";
+"sign_elapsed" = "Eltelt";
+"sign_target_app_groups" = "Appcsoportok";
+"tf_beta_no_store_preview" = "TestFlight Beta · Nincs bolti előnézet";
+"toasts_collapse" = "Összecsuk";
+"delisted_count_summary" = "%d visszaigazoltan eltávolítva";
+"delisted_empty" = "Még nincs visszaigazoltan eltávolított alkalmazás";
+"delisted_filter_placeholder" = "Szűrés név / ID / Bundle ID alapján";
+"delisted_rescan" = "Újraellenőrzés";
+"delisted_scanning_remaining" = "Vásárlások ellenőrzése · %d maradt";
+"delisted_verified" = "Eltávolítva a boltból";
+"delisted_verifying" = "%d ellenőrzése…";
+"legacy_apps_directory" = "Alkalmazáskönyvtár";
+"purchase_ok_terms_accepted" = "Az App Store feltételei elfogadva. A vásárlás befejeződött.";

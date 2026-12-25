@@ -1,25 +1,3 @@
-//! FTP and FTPS: `ftp://`, `ftpes://` (explicit TLS: `AUTH TLS` on port 21) and `ftps://`
-//! (implicit TLS, port 990), downloaded like HTTP (`download.rs`): the first connection asks
-//! `SIZE` and `MDTM` and starts `RETR` at byte 0 while further connections fetch parts with
-//! `REST` + `RETR`. Each connection is a control session with its data connection, passive by
-//! default (`EPSV` when the server offers it, else `PASV`), active (`PORT`/`EPRT`) when
-//! `Options::ftp_passive` is off.
-//!
-//! A part ends where the next one begins, usually before the end of the file: its data
-//! connection is dropped and the session goes back to the download's pool, where the next
-//! command first reads the server's answer to the dropped transfer. Reusing sessions saves a
-//! connect, a TLS handshake and a login per part.
-//!
-//! The login comes from the address (`ftp://user:pass@host/…`), else from an
-//! `Authorization: Basic` header (the app's "Use authorization" and Sites Logins), else
-//! anonymous. The path is relative to the login folder (RFC 1738; `%2F` makes it absolute).
-//! TLS uses the system's certificate store, like HTTPS.
-//!
-//! FTP doesn't go through an HTTP proxy. A SOCKS proxy (Options → Proxy / Socks, or a proxy
-//! script's `SOCKS` answer, #1558) carries it: the control connection and, passive always (the
-//! proxy can't take the server's connections back), each data connection, to the address the
-//! control connection reached. With socks5h / socks4a the proxy looks the server's name up.
-//! Implicit TLS (`ftps://`) can't go through one yet (suppaftp opens that connection itself).
 
 use std::net::{IpAddr, SocketAddr};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -42,19 +20,13 @@ use crate::download::{Error, NetKind, Options};
 
 type Session = AsyncRustlsFtpStream;
 
-/// An idle pooled session older than this is closed rather than reused: servers drop idle
-/// sessions (often after 60 s), and a dead one costs a failed try.
 const IDLE: Duration = Duration::from_secs(30);
-/// Bytes read from a data connection at a time.
 const READ: usize = 64 * 1024;
 
-/// Whether MDM downloads `url` over FTP.
 pub fn is_ftp(url: &Url) -> bool {
     matches!(url.scheme(), "ftp" | "ftps" | "ftpes")
 }
 
-/// `url` without its password, as it may be written to disk (the resume state): whoever
-/// resumes gives the login again.
 pub fn without_password(url: &Url) -> Url {
     let mut u = url.clone();
     let _ = u.set_password(None);
@@ -64,26 +36,20 @@ pub fn without_password(url: &Url) -> Url {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Security {
     Plain,
-    /// `AUTH TLS` after connecting.
     Explicit,
-    /// TLS from the first byte.
     Implicit,
 }
 
-/// What the server tells about the file before sending it.
 #[derive(Clone, Debug)]
 pub(crate) struct Facts {
     pub size: Option<u64>,
     pub modified: Option<SystemTime>,
-    /// `FEAT` lists `REST STREAM`: parts can be fetched. Unlisted, the first part tells.
     pub rest: bool,
 }
 
-/// One server and file: how to reach and log in, and the sessions not in use.
 pub(crate) struct Site {
     host: String,
     port: u16,
-    /// Sent as it is to `SIZE`, `MDTM` and `RETR`.
     path: String,
     user: String,
     pass: String,
@@ -91,18 +57,12 @@ pub(crate) struct Site {
     passive: bool,
     connect_timeout: Duration,
     read_timeout: Duration,
-    /// `Options::hosts`: fixed addresses for names.
     hosts: Vec<(String, Vec<IpAddr>)>,
-    /// `Options::dns` and the certificates it may trust besides the system's.
     dns: crate::dns::DnsChoice,
     extra_roots: Vec<Vec<u8>>,
-    /// The network adapter its connections go through (#35).
     route: crate::net::Route,
-    /// The SOCKS proxy its connections go through (#1558).
     socks: Option<Socks>,
     tls: Option<tokio_rustls::TlsConnector>,
-    /// The server offers `EPSV` (learned from `FEAT`): no address in the answer to get wrong
-    /// behind NAT.
     epsv: AtomicBool,
     pool: Mutex<Vec<(Session, Instant)>>,
     max_pool: usize,
@@ -142,7 +102,6 @@ impl Site {
             } else {
                 21
             }),
-            // `;type=i` is a transfer type (always binary here).
             path: server_path(url),
             user,
             pass,
@@ -162,7 +121,6 @@ impl Site {
         })
     }
 
-    /// A new session: connected, secured, logged in, binary.
     async fn connect(&self) -> Result<Session, Error> {
         if let Some(socks) = &self.socks {
             return tokio::time::timeout(self.connect_timeout, self.open_through(socks))
@@ -171,7 +129,6 @@ impl Site {
         }
         let mut last = net(NetKind::Connect, "the server's name has no address");
         let mut addrs = self.addresses().await?;
-        // Only those the chosen adapter can reach (#35); else say why none.
         if let Some(first) = addrs.first() {
             let refused = self.route.check(first.ip()).err();
             addrs.retain(|a| self.route.check(a.ip()).is_ok());
@@ -188,7 +145,6 @@ impl Site {
         for addr in addrs {
             match tokio::time::timeout(self.connect_timeout, self.open(addr)).await {
                 Ok(Ok(s)) => return Ok(s),
-                // Another address may answer; a refusal from the server itself won't change.
                 Ok(Err(e @ Error::Net { .. })) => last = e,
                 Ok(Err(e)) => return Err(e),
                 Err(_) => last = net(NetKind::Timeout, ""),
@@ -230,8 +186,6 @@ impl Site {
             .collect())
     }
 
-    /// A new session through the SOCKS proxy (#1558): the server's name for the proxy to look
-    /// up (socks5h, socks4a), else its address looked up here, as without a proxy.
     async fn open_through(&self, socks: &Socks) -> Result<Session, Error> {
         if self.security == Security::Implicit {
             return Err(net(
@@ -257,8 +211,6 @@ impl Site {
             .await
             .map_err(|e| failure(e, NetKind::Connect))?;
         let s = self.secure_and_login(s).await?;
-        // Passive always: the data connections go through the proxy too, to the address the
-        // control connection reached (the port the server answered).
         let mut s = s;
         if self.epsv.load(Ordering::Relaxed) {
             s.set_mode(Mode::ExtendedPassive);
@@ -275,8 +227,6 @@ impl Site {
             let (socks, route, dns, roots) =
                 (socks.clone(), route.clone(), dns.clone(), roots.clone());
             let data = target.with_port(addr.port());
-            // On a task of its own: suppaftp wants a future it can share between threads,
-            // which the proxy's handshake isn't; its handle is.
             let connecting =
                 tokio::spawn(async move { socks.connect(&route, &dns, &roots, &data).await });
             Box::pin(async move {
@@ -298,8 +248,6 @@ impl Site {
                     .await
                     .map_err(connect)?
             }
-            // suppaftp opens implicit TLS's connection itself (no way to give it a bound one):
-            // refused rather than sent around the adapter.
             (Security::Implicit, route) => {
                 return Err(crate::net::NetError::NotSupported {
                     label: route.label().unwrap_or_default().to_owned(),
@@ -321,15 +269,12 @@ impl Site {
         Ok(self.data_mode(s))
     }
 
-    /// TLS as the address asks, the login, binary transfers.
     async fn secure_and_login(&self, mut s: Session) -> Result<Session, Error> {
         let connect = |e| failure(e, NetKind::Connect);
         let tls =
             || AsyncRustlsConnector::from(self.tls.clone().expect("TLS site has a connector"));
         match self.security {
             Security::Explicit => s = s.into_secure(tls(), &self.host).await.map_err(connect)?,
-            // Implicit TLS protects the data connections too; say so, as clients do (some
-            // servers otherwise expect them in the clear).
             Security::Implicit => {
                 s.custom_command("PBSZ 0", &[Status::CommandOk])
                     .await
@@ -353,12 +298,8 @@ impl Site {
             s.set_mode(Mode::ExtendedPassive);
         } else {
             s.set_mode(Mode::Passive);
-            // A server behind NAT often answers PASV with its private address: connect to
-            // the address the session already reached instead.
             s.set_passive_nat_workaround(true);
         }
-        // Data connections through the chosen adapter too (#35). (Active mode listens on the
-        // control connection's own address, which already is the adapter's.)
         if !self.route.is_any() {
             let route = Arc::new(self.route.clone());
             s = s.passive_stream_builder(move |addr| {
@@ -373,10 +314,8 @@ impl Site {
         s
     }
 
-    /// What the server says about the file, on `s`.
     async fn facts(&self, s: &mut Session) -> Result<Facts, Error> {
         let lost = |e| failure(e, NetKind::Lost);
-        // Not every server has FEAT; without it, nothing is assumed.
         let features = s.feat().await.unwrap_or_default();
         let has = |name: &str, value: Option<&str>| {
             features.iter().any(|(k, v)| {
@@ -395,7 +334,6 @@ impl Site {
         let rest = has("REST", Some("STREAM"));
         let size = match s.size(&self.path).await {
             Ok(n) => Some(n as u64),
-            // A missing file is said now, not after a RETR.
             Err(FtpError::UnexpectedResponse(r)) if r.status.code() == 550 => {
                 return Err(reply(&r));
             }
@@ -416,7 +354,6 @@ impl Site {
         })
     }
 
-    /// The first connection: the facts, and the file from byte 0 on the same session.
     pub async fn start(self: &Arc<Self>) -> Result<(Facts, Transfer), Error> {
         let mut s = self.connect().await?;
         let facts = within(self.read_timeout, self.facts(&mut s)).await?;
@@ -432,7 +369,6 @@ impl Site {
         ))
     }
 
-    /// The facts on a session of their own (kept for the transfers).
     pub async fn check(&self) -> Result<Facts, Error> {
         let mut s = self.connect().await?;
         let facts = within(self.read_timeout, self.facts(&mut s)).await?;
@@ -440,7 +376,6 @@ impl Site {
         Ok(facts)
     }
 
-    /// The file from byte `from` (of `size`, if known), on a pooled session if one is idle.
     pub async fn open_at(
         self: &Arc<Self>,
         from: u64,
@@ -455,9 +390,7 @@ impl Site {
         if let Some(mut s) = self.take() {
             match within(self.read_timeout, retr(&mut s, &self.path, from)).await {
                 Ok(stream) => return Ok(transfer(s, stream)),
-                // The server's own refusal: a new session would hear the same.
                 Err(e @ Error::FtpReply { code: 500.., .. }) => return Err(e),
-                // A session the server closed meanwhile: a fresh one.
                 Err(_) => {}
             }
         }
@@ -480,12 +413,9 @@ impl Site {
     }
 }
 
-/// An FTP server's folders listed one after the other (#1774, `folder.rs`) on one session,
-/// logged in as for a download from the address given.
 pub(crate) struct Lister {
     site: Site,
     session: Option<Session>,
-    /// `MLSD` isn't known here: `LIST` instead.
     no_mlsd: bool,
 }
 
@@ -500,13 +430,8 @@ impl Lister {
         })
     }
 
-    /// The entries of the folder `url` (an address on the same server, ending in `/`): `MLSD`'s
-    /// (exact types and sizes), else `LIST`'s, read up to `folder::LISTING_MAX` bytes. A list
-    /// past that is cut there (its last line dropped) and the session closed: what the server
-    /// still sends is left unread.
     pub async fn list(&mut self, url: &Url) -> Result<Vec<crate::folder::Entry>, Error> {
         let path = server_path(url);
-        // Sent as one command line: a line break in it would be another command.
         if path.contains(['\r', '\n']) {
             return Err(net(
                 NetKind::Connect,
@@ -528,7 +453,6 @@ impl Lister {
             if !self.no_mlsd {
                 match s.custom_data_command(command("MLSD"), &open).await {
                     Ok((_, stream)) => return Ok((stream, true)),
-                    // Not a command this server knows: its LIST.
                     Err(FtpError::UnexpectedResponse(r))
                         if matches!(r.status.code(), 500 | 501 | 502 | 504) =>
                     {
@@ -569,7 +493,6 @@ impl Lister {
                 self.session = Some(s);
             }
         } else {
-            // Cut: the line it stopped in isn't whole.
             let end = body.iter().rposition(|b| *b == b'\n').unwrap_or(0);
             body.truncate(end);
             drop(stream);
@@ -583,7 +506,6 @@ impl Lister {
             .collect())
     }
 
-    /// Done: the session says goodbye.
     pub async fn close(mut self) {
         if let Some(mut s) = self.session.take() {
             let _ = tokio::time::timeout(Duration::from_secs(2), s.quit()).await;
@@ -591,23 +513,18 @@ impl Lister {
     }
 }
 
-/// The path of `url` as the server is asked for it: relative to the login folder (RFC 1738; the
-/// leading slash only separates it from the server), decoded, without a `;type=` transfer type.
 fn server_path(url: &Url) -> String {
     let raw = url.path().strip_prefix('/').unwrap_or(url.path());
     let raw = raw.rsplit_once(";type=").map_or(raw, |(p, _)| p);
     percent_decode_str(raw).decode_utf8_lossy().into_owned()
 }
 
-/// `REST from` (when not 0) and `RETR path`.
 async fn retr(
     s: &mut Session,
     path: &str,
     from: u64,
 ) -> Result<TransferStream<AsyncRustlsStream>, Error> {
     let lost = |e| failure(e, NetKind::Lost);
-    // suppaftp's REST takes a usize: on a 32-bit build a file of 4 GB or more has no offset
-    // it can ask for, and truncating one would resume at the wrong place in the file.
     let offset = usize::try_from(from).map_err(|_| {
         Error::BadState("the file is over 4 GB, which this 32-bit build can't resume".into())
     })?;
@@ -615,7 +532,6 @@ async fn retr(
     s.retr_as_stream(path).await.map_err(lost)
 }
 
-/// A file (or the rest of it from an offset) coming in.
 pub(crate) struct Transfer {
     site: Arc<Site>,
     session: Option<Session>,
@@ -624,12 +540,10 @@ pub(crate) struct Transfer {
 }
 
 impl Transfer {
-    /// The bytes still to come, if the size is known.
     pub fn expected(&self) -> Option<u64> {
         self.expected
     }
 
-    /// The next bytes; None at the end of the file.
     pub async fn chunk(&mut self) -> Result<Option<Bytes>, Error> {
         let Some(stream) = self.stream.as_mut() else {
             return Ok(None);
@@ -643,8 +557,6 @@ impl Transfer {
         }
     }
 
-    /// Done with this transfer: at its end (`at_end`, the server's "complete" is read), or
-    /// before (the data connection is dropped). The session goes back to the pool.
     pub async fn done(mut self, at_end: bool) {
         let Some(stream) = self.stream.take() else {
             return;
@@ -664,18 +576,11 @@ impl Transfer {
     }
 }
 
-/// The client configuration for FTPS: the system's verifier (as reqwest uses for HTTPS), with
-/// `extra` certificates also trusted.
 fn connector(extra: &[Vec<u8>]) -> Result<tokio_rustls::TlsConnector, Error> {
     let config = client_config(extra).map_err(|e| net(NetKind::Tls, &e.to_string()))?;
     Ok(tokio_rustls::TlsConnector::from(Arc::new(config)))
 }
 
-/// MDM's own TLS client configuration (FTPS, DNS over TLS and HTTPS): the system's verifier, as
-/// reqwest uses for HTTPS, with Mozilla's roots besides (`tls::mozilla_roots`, #1546) and
-/// `extra` certificates also trusted (the tests' own CA). On a system without certificates, one
-/// that refuses every server, saying why (#264): the DNS setting that holds it may still use
-/// plain DNS, and FTP stays plain FTP.
 pub(crate) fn client_config(extra: &[Vec<u8>]) -> Result<rustls::ClientConfig, rustls::Error> {
     if extra.is_empty() && !crate::tls::system_has_roots() {
         return Ok(crate::tls::no_roots_config());
@@ -689,8 +594,6 @@ pub(crate) fn client_config(extra: &[Vec<u8>]) -> Result<rustls::ClientConfig, r
         .with_no_client_auth())
 }
 
-/// The system's verifier, with Mozilla's roots and `extra` also trusted (`tls::system_verifier`:
-/// on Linux, its CA bundle as read once, #2640).
 #[cfg(not(target_os = "android"))]
 pub(crate) fn verifier(
     extra: &[Vec<u8>],
@@ -699,9 +602,6 @@ pub(crate) fn verifier(
     crate::tls::system_verifier(extra, provider)
 }
 
-/// Android's platform verifier asks the system's trust store through Java and takes no extra
-/// roots: with `extra` (only the tests give any), Mozilla's roots and them are checked by
-/// rustls' own verifier instead.
 #[cfg(target_os = "android")]
 pub(crate) fn verifier(
     extra: &[Vec<u8>],
@@ -723,7 +623,6 @@ pub(crate) fn verifier(
         .map_err(|e| rustls::Error::General(e.to_string()))
 }
 
-/// The login an `Authorization: Basic` header carries.
 fn header_login(headers: &HeaderMap) -> Option<(String, String)> {
     let v = headers.get(AUTHORIZATION)?.to_str().ok()?;
     let token = v
@@ -743,8 +642,6 @@ async fn within<T>(limit: Duration, f: impl Future<Output = Result<T, Error>>) -
         .unwrap_or_else(|_| Err(net(NetKind::Timeout, "")))
 }
 
-/// Where a connection through the SOCKS proxy goes: the server's name (the proxy looks it up)
-/// or its address.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Target {
     Name(String, u16),
@@ -752,7 +649,6 @@ enum Target {
 }
 
 impl Target {
-    /// The same server on another port (a data connection's).
     fn with_port(&self, port: u16) -> Target {
         match self {
             Target::Name(host, _) => Target::Name(host.clone(), port),
@@ -761,22 +657,16 @@ impl Target {
     }
 }
 
-/// A SOCKS proxy for FTP (#1558).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Socks {
     host: String,
     port: u16,
-    /// 5, or 4.
     version: u8,
-    /// socks5h / socks4a: the proxy looks the server's name up.
     remote_dns: bool,
     login: Option<(String, String)>,
 }
 
 impl Socks {
-    /// The SOCKS proxy `proxy` gives the FTP address `url`: Manual's when it is a SOCKS one, a
-    /// proxy script's first answer when it is `SOCKS…`. An HTTP proxy (and the system's
-    /// settings, which name HTTP proxies) carries no FTP: None, straight to the server.
     pub(crate) fn for_url(proxy: &crate::download::Proxy, url: &Url) -> Option<Socks> {
         use crate::download::Proxy;
         match proxy {
@@ -793,7 +683,6 @@ impl Socks {
         }
     }
 
-    /// `socks5h://user:pass@host:port` and the like; None for another scheme.
     pub(crate) fn parse(address: &str, login: Option<(String, String)>) -> Option<Socks> {
         let u = Url::parse(address.trim()).ok()?;
         let (version, remote_dns) = match u.scheme() {
@@ -817,8 +706,6 @@ impl Socks {
         })
     }
 
-    /// A connection to `target` through the proxy: to the proxy through `route` (a proxy on this
-    /// computer isn't bound), then the proxy's handshake.
     async fn connect(
         &self,
         route: &crate::net::Route,
@@ -894,7 +781,6 @@ fn net(kind: NetKind, cause: &str) -> Error {
     }
 }
 
-/// The server's answer, without its code.
 fn reply(r: &suppaftp::types::Response) -> Error {
     let text = String::from_utf8_lossy(&r.body);
     let text = text.trim();
@@ -908,7 +794,6 @@ fn reply(r: &suppaftp::types::Response) -> Error {
     }
 }
 
-/// An FTP failure as an engine error; `kind` says what was being done when the network failed.
 fn failure(e: FtpError, kind: NetKind) -> Error {
     match e {
         FtpError::UnexpectedResponse(r) => reply(&r),
@@ -956,7 +841,6 @@ mod tests {
         h.insert(AUTHORIZATION, format!("Basic {token}").parse().unwrap());
         let s = site("ftp://bob@host/x", &h);
         assert_eq!((s.user.as_str(), s.pass.as_str()), ("bob", "secret"));
-        // The address's own password wins.
         let s = site("ftp://ann:pw@host/x", &h);
         assert_eq!((s.user.as_str(), s.pass.as_str()), ("ann", "pw"));
         let u: Url = "ftp://ann:pw@host/x".parse().unwrap();

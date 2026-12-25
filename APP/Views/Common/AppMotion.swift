@@ -2,11 +2,9 @@ import SwiftUI
 
 enum AppMotion {
 
-    /// 体量分级：小控件轻快、大面板沉稳
     enum Mass {
         case small, medium, large
 
-        /// 松开回弹：响应随体量变慢，阻尼保持轻微回弹不过度
         var release: Animation {
             switch self {
             case .small: return .spring(response: 0.24, dampingFraction: 0.62)
@@ -15,7 +13,6 @@ enum AppMotion {
             }
         }
 
-        /// 按下蓄力：快而紧，不弹
         var press: Animation {
             switch self {
             case .small: return .easeOut(duration: 0.07)
@@ -59,7 +56,6 @@ enum AppMotion {
 }
 
 extension View {
-    /// 命名空间可选时的共享元素包装：nil 时原样返回。
     @ViewBuilder
     func morph(id: String, in namespace: Namespace.ID?) -> some View {
         if let namespace {

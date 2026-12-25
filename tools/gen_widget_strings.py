@@ -13,21 +13,11 @@ KEYS = [
     "tab_sign",
     "tab_decrypt",
     "tab_search",
-    "tab_testflight",
     "tab_settings",
-    "storage",
-    "widget_quick_launch_name",
-    "widget_quick_launch_desc",
-    "widget_storage_desc",
-    "widget_storage_available",
-    "widget_storage_used",
     "widget_entries_unit",
     "widget_activity_stale",
     "widget_open",
     "widget_cancel",
-    "widget_pause",
-    "widget_resume",
-    "widget_retry",
 ]
 
 

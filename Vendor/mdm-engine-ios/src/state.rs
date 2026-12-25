@@ -1,7 +1,3 @@
-//! Resume state: `<file>.mdm.json` beside the part file (notes/ENGINE.md §3).
-//!
-//! Request headers (cookies, authorization) are deliberately not stored: whoever resumes the
-//! download supplies them again, so no credentials sit in the download folder.
 
 use std::fs::File;
 use std::io;
@@ -17,58 +13,31 @@ const VERSION: u32 = 1;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ResumeState {
     pub version: u32,
-    /// The URL the user asked for.
     pub url: Url,
-    /// The URL after redirects; segments are fetched from here.
     pub final_url: Url,
-    /// The finished file's path (the part file is `naming::part_path(dest)`).
     pub dest: PathBuf,
     pub size: u64,
-    /// What identifies the version of the file the data so far was fetched under.
     #[serde(default)]
     pub validators: Validators,
-    /// Before `validators`: the one `If-Range` value used (read once, then migrated).
     #[serde(default, rename = "validator", skip_serializing)]
     legacy_validator: Option<String>,
-    /// Bytes `[start, cursor)` of each segment are on disk.
     pub segments: Vec<SavedSegment>,
-    /// The `Content-Type` the file was first served with (an HTML answer to a file that wasn't
-    /// HTML is a sign-in wall, not data).
     #[serde(default)]
     pub content_type: Option<String>,
-    /// The `Content-Encoding` it was first served with (#2643): its coded bytes are fetched, and
-    /// the coding undone once every byte is in (`coding::plan`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content_encoding: Option<String>,
-    /// The hash the finished file is checked against (the user's, a published one, or the
-    /// server's, which only warns: `Hash::origin`), if known. One saved without its origin is
-    /// the server's (`verify::state_hash`).
     #[serde(default, deserialize_with = "crate::verify::state_hash::deserialize")]
     pub checksum: Option<crate::verify::Hash>,
-    /// The first run got past a refusal by asking with `Options::agent_fallback` instead of the
-    /// browser's User-Agent (#372): a resume asks the same way.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub asked_as_mdm: bool,
-    /// Only MDM's own name (`Options::own_agent`) got past the site's bot check (#1422): a
-    /// resume asks under it too.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub asked_as_own: bool,
-    /// A POST download (`Options::post`, its body not stored) whose redirects turned it into
-    /// a GET (301, 302, 303): `final_url` is asked with GET.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub final_get: bool,
-    /// Only the browser-like connection got past the site's bot check (#668): a resume goes on
-    /// through it, on one connection.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub browser_like: bool,
-    /// The file's host is asked over one IP family only, IPv4 (true) or IPv6: it refused the
-    /// link with 403 over the other one (#1660, a link signed for one family's address). A
-    /// resume in another session asks over it too.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ipv4: Option<bool>,
-    /// The file is asked for in pieces of at most this many bytes (`Options::request_cap`):
-    /// its server refused anything else (#2996), so a resume, which may come in another
-    /// session, asks so too.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub request_cap: Option<u64>,
 }
@@ -115,8 +84,6 @@ impl ResumeState {
         Ok(s)
     }
 
-    /// Persist with `segments`. `part` is flushed first, so the saved positions never claim
-    /// bytes that are not on disk yet — even across a power loss.
     pub fn save(
         &mut self,
         path: &Path,
@@ -128,10 +95,8 @@ impl ResumeState {
         self.write(path)
     }
 
-    /// Write as is (its segments must already be on disk).
     pub fn write(&self, path: &Path) -> io::Result<()> {
         let json = serde_json::to_vec_pretty(self).map_err(io::Error::other)?;
-        // The states' own folder (Android's), made again if something removed it since.
         if let Some(dir) = states_dir()
             && path.parent() == Some(dir)
             && !dir.is_dir()
@@ -141,10 +106,7 @@ impl ResumeState {
         craft_atomic::atomic_write(path, &json)
     }
 
-    /// Bytes already on disk.
     pub fn downloaded(&self) -> u64 {
-        // A damaged state may hold a cursor before its segment's start (the planner refuses
-        // it): nothing of that segment is on disk, and the count must not wrap or panic first.
         self.segments
             .iter()
             .map(|s| s.cursor.saturating_sub(s.start))
@@ -152,37 +114,21 @@ impl ResumeState {
     }
 }
 
-/// What identifies a version of the file, for `If-Range` (RFC 9110 §13.1.5).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Validators {
-    /// A strong ETag, and the host that issued it (CDN nodes may each have their own).
     pub etag: Option<String>,
     pub etag_host: Option<String>,
-    /// Last-Modified, kept only when it is a strong validator (`Date` at least 1 s later).
     pub last_modified: Option<String>,
-    /// The whole file's digests the server sends with every answer, whatever its range
-    /// (`x-oss-hash-crc64ecma: …`, as `name=value`, `download::digests_of`): the same on every
-    /// copy of the file, another for another file.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub digests: Vec<String>,
-    /// The copies behind the address differ in ETag and date but not in their digests (one file
-    /// on several origins behind one CDN, #1577): ranges are asked without `If-Range`, which
-    /// another copy answers with the whole file, and each answer must carry the same digest.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub by_digest: bool,
-    /// The dates of the other copies behind the address whose bytes were compared with the
-    /// download's own copy's and found the same (#2730: a CDN whose origins each keep their own
-    /// copy of an upload, made seconds apart, and no ETag). Ranges are then asked without
-    /// `If-Range`, and an answer is taken only under one of these dates or `last_modified`.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub same_dates: Vec<String>,
 }
 
 impl Validators {
-    /// The validators a response offers. A weak or malformed ETag means none at all: the
-    /// server says its bytes may differ between equivalent versions, and a date may then not
-    /// stand in for the ETag.
     pub fn from_response(
         etag: Option<&str>,
         last_modified: Option<&str>,
@@ -205,9 +151,6 @@ impl Validators {
         }
     }
 
-    /// Whether an answer carrying `theirs` (its digests, `name=value`) is this file: Some(true)
-    /// when they share a digest and none of the same name differs, Some(false) when one
-    /// differs, None when there is nothing to compare.
     pub fn same_digest(&self, theirs: &[String]) -> Option<bool> {
         let name = |d: &str| d.split_once('=').map_or("", |(n, _)| n).to_owned();
         let mut same = None;
@@ -222,9 +165,6 @@ impl Validators {
         same
     }
 
-    /// The `If-Range` value for a request to `host`: the ETag only to the host that issued it,
-    /// else the date; none once copies under other dates are known to be the same file
-    /// (`same_dates`), which an `If-Range` by one date would have answered in full.
     pub fn if_range(&self, host: Option<&str>) -> Option<&str> {
         if !self.same_dates.is_empty() {
             return None;
@@ -235,8 +175,6 @@ impl Validators {
             .or(self.last_modified.as_deref())
     }
 
-    /// Whether `date` (a Last-Modified) is the download's own copy's or one of the copies found
-    /// the same (`same_dates`): compared as times, whatever way each is written.
     pub fn knows_date(&self, date: &str) -> bool {
         let at = |d: &str| httpdate::parse_http_date(d.trim()).ok();
         let theirs = at(date);
@@ -246,7 +184,6 @@ impl Validators {
             .any(|d| d.trim() == date.trim() || (theirs.is_some() && at(d) == theirs))
     }
 
-    /// From the single value older versions stored.
     fn migrate(v: &str, host: Option<&str>) -> Self {
         if is_strong_etag(v) {
             Validators {
@@ -263,13 +200,10 @@ impl Validators {
     }
 }
 
-/// `"…"` without inner quotes (a weak `W/"…"` or an unquoted value is not).
 fn is_strong_etag(e: &str) -> bool {
     e.len() >= 2 && e.starts_with('"') && e.ends_with('"') && !e[1..e.len() - 1].contains('"')
 }
 
-/// A Last-Modified is strong only if the response's `Date` is at least a second later (RFC
-/// 9110 §8.8.2.2): a file modified within the second it was served may change again unseen.
 fn is_strong_date(last_modified: &str, date: Option<&str>) -> bool {
     let (Ok(lm), Some(Ok(date))) = (
         httpdate::parse_http_date(last_modified),
@@ -280,23 +214,12 @@ fn is_strong_date(last_modified: &str, date: Option<&str>) -> bool {
     date >= lm + std::time::Duration::from_secs(1)
 }
 
-/// Where a download's resume state is: `<dest>.mdm.json` beside it, or in the folder
-/// [`keep_states_in`] named (Android's), as [`state_path_in`] says.
 pub fn state_path(dest: &Path) -> PathBuf {
     state_path_in(states_dir(), dest)
 }
 
-/// The folder resume states are kept in instead of beside their downloads, once set.
 static STATES: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
-/// Keep every resume state in `dir` (the app's own storage) instead of beside its download,
-/// from now on in this process: set once, at the start, before any download. Android's (the
-/// app's `android.rs`): its downloads are in the phone's shared storage (`Download/`), where
-/// MediaProvider's file system (FUSE, Android 11 and later) keeps a database row for every file
-/// and can fail a rename over a file that is there (`UNIQUE constraint failed: files._data`),
-/// which is how [`ResumeState::write`] replaces a state, crash-safe; the app's own storage is a
-/// plain file system, where that rename is atomic, and no other app sees the states there. The
-/// folder is made here; an error if it can't be, or another folder was set already.
 pub fn keep_states_in(dir: PathBuf) -> io::Result<()> {
     std::fs::create_dir_all(&dir)?;
     if STATES.get_or_init(|| dir.clone()) != &dir {
@@ -305,20 +228,12 @@ pub fn keep_states_in(dir: PathBuf) -> io::Result<()> {
     Ok(())
 }
 
-/// The folder [`keep_states_in`] set, if any.
 pub fn states_dir() -> Option<&'static Path> {
     STATES.get().map(PathBuf::as_path)
 }
 
-/// How much of the download's name a state's own name keeps ([`state_path_in`]), in bytes: with
-/// the hash and `.mdm.json` (26 bytes) it stays under file systems' 255 bytes for a name, whatever
-/// its script (a Chinese or Japanese character takes 3 bytes in UTF-8, an emoji 4).
 const NAME_BYTES: usize = 200;
 
-/// `dest`'s resume state: `<dest>.mdm.json` beside it, or with `dir`, in that folder as
-/// `<name>.<hash>.mdm.json`: the name (its first [`NAME_BYTES`] bytes, cut between two
-/// characters) for a person looking, and 16 hex digits of the SHA-256 of `dest`'s whole path
-/// ([`path_key`]), so two downloads of one name in two folders never share a state.
 pub fn state_path_in(dir: Option<&Path>, dest: &Path) -> PathBuf {
     let Some(dir) = dir else {
         let mut s = dest.as_os_str().to_owned();
@@ -345,10 +260,6 @@ pub fn state_path_in(dir: Option<&Path>, dest: &Path) -> PathBuf {
     ))
 }
 
-/// `dest` as one text for every way Android names the same place: the shared storage's other
-/// names (`/sdcard`, `/storage/self/primary`) as `/storage/emulated/0`, and `.` and repeated `/`
-/// left out. Text only: [`state_path`] is asked by the window's thread too, which makes no file
-/// calls (#1292), so links aren't followed.
 fn path_key(dest: &Path) -> String {
     let whole = dest.to_string_lossy();
     let parts: Vec<&str> = whole
@@ -370,15 +281,10 @@ fn path_key(dest: &Path) -> String {
     text
 }
 
-/// A state an earlier build kept beside the download (`<dest>.mdm.json`, in the phone's shared
-/// storage) moved into the states' folder ([`keep_states_in`]), so the download goes on from
-/// where it was: only a state that reads as one, of this download, and only when the folder
-/// has none for it yet. True when one was moved.
 pub fn adopt_beside(dest: &Path) -> bool {
     states_dir().is_some_and(|dir| adopt_beside_in(dir, dest))
 }
 
-/// [`adopt_beside`] into `dir`.
 fn adopt_beside_in(dir: &Path, dest: &Path) -> bool {
     let (beside, kept) = (state_path_in(None, dest), state_path_in(Some(dir), dest));
     if kept.exists() || !beside.is_file() {
@@ -400,9 +306,6 @@ fn adopt_beside_in(dir: &Path, dest: &Path) -> bool {
     true
 }
 
-/// Downloads started under the app's former codename keep `<dest>.idmnext.json` and
-/// `<dest>.idmnext.part`: rename them to today's names (only if those don't exist yet), so
-/// they resume. Returns true when something was renamed.
 pub fn migrate_legacy(dest: &Path) -> bool {
     let legacy = |suffix: &str| {
         let mut s = dest.as_os_str().to_owned();
@@ -414,7 +317,6 @@ pub fn migrate_legacy(dest: &Path) -> bool {
     if !old_state.exists() || new_state.exists() || new_part.exists() {
         return false;
     }
-    // Part first: a state file without its part would be rejected on resume anyway.
     if old_part.exists() && std::fs::rename(&old_part, &new_part).is_err() {
         return false;
     }
@@ -425,8 +327,6 @@ pub fn migrate_legacy(dest: &Path) -> bool {
 mod place_tests {
     use super::*;
 
-    /// Beside the download by default; in the states' folder (Android's) by name and path, two
-    /// downloads of one name in two folders apart, and a long name kept under 255 bytes.
     #[test]
     fn a_state_is_beside_its_download_or_in_the_states_folder() {
         let dest = Path::new("dl").join("Compressed").join("a.zip");
@@ -455,8 +355,6 @@ mod place_tests {
         assert!(long.file_name().unwrap().len() <= 255);
     }
 
-    /// A long name in any script keeps the state's name under 255 bytes, cut between two
-    /// characters: Chinese (3 bytes each), emoji (4), a mix, at the limit and over it.
     #[test]
     fn a_long_name_in_any_script_fits() {
         let dir = Path::new("data").join("states");
@@ -468,11 +366,11 @@ mod place_tests {
             name
         };
         for name in [
-            "\u{4e2d}".repeat(66) + ".zip",        // 202 bytes: just over
-            "\u{4e2d}".repeat(84) + ".mp4",        // 256 bytes: the most a file name has
-            "\u{1f600}".repeat(63) + ".bin",       // 256 bytes
-            "\u{1f600}".repeat(50),                // 200 bytes: at the limit
-            "a\u{4e2d}\u{1f600}\u{e9}".repeat(25), // 250 bytes, every width
+            "\u{4e2d}".repeat(66) + ".zip",
+            "\u{4e2d}".repeat(84) + ".mp4",
+            "\u{1f600}".repeat(63) + ".bin",
+            "\u{1f600}".repeat(50),
+            "a\u{4e2d}\u{1f600}\u{e9}".repeat(25),
         ] {
             let kept = bytes(&name);
             let prefix = kept.rsplitn(4, '.').last().unwrap().to_owned();
@@ -482,14 +380,10 @@ mod place_tests {
                 "cut between characters: {prefix}"
             );
         }
-        // 200 bytes fit whole.
         let at = "\u{1f600}".repeat(50);
         assert!(bytes(&at).starts_with(&at));
     }
 
-    /// A state an earlier build left beside its download moves into the states' folder once,
-    /// whole; not one of another download, not over one already there, nor a file that isn't a
-    /// state.
     #[test]
     fn a_state_beside_its_download_moves_in_once() {
         let dir = tempfile::tempdir().unwrap();
@@ -504,12 +398,10 @@ mod place_tests {
         assert_eq!(ResumeState::load(&kept).unwrap(), s);
         assert!(!state_path_in(None, &dest).exists(), "moved, not copied");
         assert!(!adopt_beside_in(&states, &dest), "once");
-        // One already in the folder stays as it is.
         s.size = 99;
         s.write(&state_path_in(None, &dest)).unwrap();
         assert!(!adopt_beside_in(&states, &dest));
         assert_eq!(ResumeState::load(&kept).unwrap().size, 10);
-        // Another download's state, or a file that isn't one, stays where it is.
         let other = dir.path().join("b.bin");
         s.dest = dir.path().join("c.bin");
         s.write(&state_path_in(None, &other)).unwrap();
@@ -520,7 +412,6 @@ mod place_tests {
         assert!(state_path_in(None, &junk).exists());
     }
 
-    /// The shared storage's other names are the same place: the same state.
     #[test]
     fn the_shared_storage_by_any_name_is_one_place() {
         let dir = Path::new("data").join("states");
@@ -538,8 +429,6 @@ mod place_tests {
         assert_ne!(at("/sdcardx/Download/MisterDownloadManager/a.zip"), real);
     }
 
-    /// A state written in the states' folder is read back from there, and replaced in place
-    /// by the next save (the atomic rename over it), no staging file left.
     #[test]
     fn a_state_in_the_states_folder_is_saved_and_replaced() {
         let dir = tempfile::tempdir().unwrap();
@@ -582,8 +471,6 @@ mod migrate_tests {
 mod tests {
     use super::*;
 
-    /// #1577: an answer is this file by its digests when they share one and none of the same
-    /// name differs; another value of the same digest is another file.
     #[test]
     fn same_digest_needs_one_in_common_and_none_different() {
         let v = Validators {
@@ -605,8 +492,6 @@ mod tests {
         );
     }
 
-    /// A state saved before digests (or without one) reads as before, and one saved with them
-    /// keeps them.
     #[test]
     fn digests_are_kept_in_the_state() {
         let old: Validators = serde_json::from_str(r#"{"etag":"\"a\"","etag_host":"h"}"#).unwrap();
@@ -668,8 +553,6 @@ mod tests {
         assert_eq!(no_date.if_range(Some("h")), None);
     }
 
-    /// #2730: copies under other dates found the same are known by their time however it is
-    /// written; once there are any, ranges go without `If-Range`, and they are kept.
     #[test]
     fn dates_of_copies_found_the_same() {
         let mut v = Validators::from_response(None, Some(LM), Some(LATER), Some("h"));
@@ -717,8 +600,6 @@ mod tests {
         assert!(ResumeState::load(&p).is_err());
     }
 
-    /// A damaged state whose segment ends before it starts (the planner refuses it) is counted
-    /// as no bytes: the count is made before that check, and must neither panic nor wrap.
     #[test]
     fn a_segment_that_goes_backwards_holds_no_bytes() {
         let dir = tempfile::tempdir().unwrap();

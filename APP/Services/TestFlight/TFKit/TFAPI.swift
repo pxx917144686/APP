@@ -1111,7 +1111,7 @@ public enum TFAPI {
                 releaseDateISO: firstString(in: dict, keys: ["releaseDate", "lastModified", "uploadDate", "date"]),
                 fileSizeBytes: (dict["fileSize"] as? NSNumber)?.int64Value
                     ?? (dict["appSizeInBytes"] as? NSNumber)?.int64Value,
-                whatsNew: nil,
+                whatsNew: localizedValue(from: dict["whatsNew"]),
                 expired: expired
             ))
         }

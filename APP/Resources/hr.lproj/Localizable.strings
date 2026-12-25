@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Veza je prekinuta. Pokušajte ponovno kasnije";
 "tf_err_invariant" = "Invariant %1$@: očekivano %2$@, stvarno %3$@";
 
-"testflight_history_limit" = "TestFlight prikazuje testerima samo trenutačno aktivnu verziju; istekle se verzije ne mogu dohvatiti. Ovaj popis = aktivne verzije za svaku platformu + verzije preuzete na ovom uređaju i raste sa svakim novim preuzimanjem.";
+"testflight_history_limit" = "Ovdje su navedene starije verzije koje i dalje možete instalirati na svom računu, uključujući starije inačice. Verzije kojima je istekao rok ili su uklonjene iz vaše testne grupe nije moguće vratiti; popis uključuje i verzije preuzete na ovom uređaju.";
 "testflight_region" = "Regija";
 "testflight_region_auto" = "Regija računa";
 "testflight_region_hint" = "TestFlight račun iz Kine ne može instalirati aplikacije koje nisu u kineskom App Storeu (npr. Surge). Ovdje odaberite trgovinsku regiju aplikacije da biste je instalirali.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Dodirnite za prikaz ili skrivanje napomena o ažuriranju";
+"tf_info_title" = "Informacije o aplikaciji";
+"tf_info_developer" = "Razvojni programer";
+"tf_info_release_date" = "Datum izdavanja";
+"tf_info_version" = "Verzija";
+"tf_info_size" = "Veličina";
+"tf_info_expiration" = "Istječe";
+"tf_info_compatibility" = "Kompatibilnost";
+"tf_info_email" = "E-pošta";
+
+"a11y_collapsed" = "Skupljeno";
+"a11y_expanded" = "Prošireno";
+"a11y_has_submenu" = "Sadrži podizbornik";
+"a11y_more" = "Više";
+"a11y_off" = "Isključeno";
+"a11y_on" = "Uključeno";
+"dc_stat_elapsed" = "Proteklo";
+"device_serial_row_subtitle" = "Univerzalna UUID autorizacija u iOS 26+ treba ga za dobivanje personalizirane autorizacije";
+"device_serial_row_title" = "Serijski broj uređaja · Dešifriranje";
+"notifications" = "Obavijesti";
+"search_return_to_complete" = "Enter za dopunjavanje";
+"sign_elapsed" = "Proteklo";
+"sign_target_app_groups" = "Skupine aplikacija";
+"tf_beta_no_store_preview" = "TestFlight Beta · Nema pretpregleda iz trgovine";
+"toasts_collapse" = "Sažmi";
+"delisted_count_summary" = "Potvrđeno uklonjeno: %d";
+"delisted_empty" = "Još nema potvrđeno uklonjenih aplikacija";
+"delisted_filter_placeholder" = "Filtriraj po nazivu / ID-u / Bundle ID-u";
+"delisted_rescan" = "Skeniraj ponovno";
+"delisted_scanning_remaining" = "Provjera kupljenih · preostalo %d";
+"delisted_verified" = "Uklonjeno iz trgovine";
+"delisted_verifying" = "Provjera %d…";
+"legacy_apps_directory" = "Direktorij aplikacija";
+"purchase_ok_terms_accepted" = "Uvjeti App Storea prihvaćeni. Kupnja dovršena.";

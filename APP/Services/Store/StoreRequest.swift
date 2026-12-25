@@ -293,6 +293,81 @@ class StoreRequest {
                 idmsToken: "", kbsync: nil)
     }
 
+    func acceptPurchaseTerms(account: Account) async throws {
+        let country = storefrontCountry(for: account)
+        var components = URLComponents(string: "https://amp-account.itunes.apple.com/account/terms/info")!
+        components.queryItems = [
+            URLQueryItem(name: "cc", value: country),
+            URLQueryItem(name: "termsType", value: "MZStore.NewTermsAndConditionsStatement")
+        ]
+        let (infoData, infoResponse) = try await termsRequest(account: account,
+                                                              url: components.url!,
+                                                              method: "GET", body: nil)
+        if infoResponse.statusCode == 401 { throw StoreError.authenticationFailed }
+        guard let info = try? JSONSerialization.jsonObject(with: infoData) as? [String: Any] else {
+            throw StoreError.unknown("terms info: invalid json")
+        }
+        if let status = (info["status"] as? NSNumber)?.intValue, status != 0 {
+            throw StoreError.unknown("terms info: status \(status)")
+        }
+        guard let versionValue = info["latestTermsVersionId"] ?? info["termsVersionId"] else {
+            throw StoreError.unknown("terms info: missing version")
+        }
+        guard let version = termsVersionString(versionValue), Int(version) ?? 0 > 0 else {
+            throw StoreError.unknown("terms info: invalid version")
+        }
+        var checkURLString = "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/termsCheckSrv"
+        if !account.pod.isEmpty, Int(account.pod) != nil {
+            checkURLString = "https://p\(account.pod)-buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/termsCheckSrv"
+        }
+        let body = try JSONSerialization.data(
+            withJSONObject: ["id": account.dsPersonId, "accepted": versionValue],
+            options: [.fragmentsAllowed])
+        let (checkData, checkResponse) = try await termsRequest(account: account,
+                                                                url: URL(string: checkURLString)!,
+                                                                method: "POST", body: body)
+        if checkResponse.statusCode == 401 { throw StoreError.authenticationFailed }
+        guard let result = try? JSONSerialization.jsonObject(with: checkData) as? [String: Any] else {
+            throw StoreError.unknown("terms check: invalid json")
+        }
+        if let key = result["errorMessageKey"] as? String, key == "MZFinance.TermsCheckLoginRequired" {
+            throw StoreError.authenticationFailed
+        }
+        guard (result["isCurrent"] as? Bool) == true else {
+            throw StoreError.unknown("terms check: apple did not confirm acceptance")
+        }
+    }
+    private func termsRequest(account: Account, url: URL, method: String,
+                              body: Data?) async throws -> (Data, HTTPURLResponse) {
+        var headers = authHeaders(account)
+        headers["Accept"] = "application/json"
+        if body != nil { headers["Content-Type"] = "application/json" }
+        return try await HTTPClient.shared.request(url, method: method, body: body, headers: headers)
+    }
+    private func termsVersionString(_ value: Any) -> String? {
+        if let number = value as? NSNumber { return number.stringValue }
+        if let text = value as? String, Int(text) ?? 0 > 0 { return text }
+        return nil
+    }
+
+    private func storefrontCountry(for account: Account) -> String {
+        let storeFront = account.storeResponse.storeFront
+        let identifier = storeFront.split(separator: "-").first.map(String.init) ?? ""
+        if !identifier.isEmpty, let country = Apple.storeFrontCountryMap[identifier] {
+            return country
+        }
+        return account.countryCode.uppercased()
+    }
+
+    static func isDelistedFailure(_ failureType: String) -> Bool {
+        switch failureType {
+        case "9610", "notOwned", "notOwnedLicense", "noLicense",
+             "invalidItem", "appNotAvailableInStorefront", "notAvailableInStorefront":
+            return true
+        default:
+            return false
+        }
+    }
     private func parseDownloadResponse(plist: [String: Any]) throws -> StoreDownloadResponse {
         let failureType = plist["failureType"] as? String ?? ""
         if !failureType.isEmpty {
@@ -314,7 +389,6 @@ class StoreRequest {
             pings: pings
         )
     }
-
     private func parseStoreItem(from dict: [String: Any]) -> StoreItem? {
         guard let url = dict["URL"] as? String,
               let md5 = dict["md5"] as? String else {
@@ -370,7 +444,6 @@ class StoreRequest {
             metadata: metadata
         )
     }
-
     private func parsePurchaseResponse(plist: [String: Any]) throws -> StorePurchaseResponse {
         let failureType = plist["failureType"] as? String ?? ""
         let customerMessage = plist["customerMessage"] as? String ?? ""
@@ -390,9 +463,7 @@ class StoreRequest {
             pings: plist["pings"] as? [String]
         )
     }
-
 }
-
 public enum StoreError: Error, LocalizedError, Equatable {
     case networkError(Error)
     case invalidResponse
@@ -422,7 +493,6 @@ public enum StoreError: Error, LocalizedError, Equatable {
     case tooManyRequests
     case appNotAvailableInStorefront
     case notOwned
-
     public var errorDescription: String? {
         switch self {
         case .networkError(let error):
@@ -484,7 +554,6 @@ public enum StoreError: Error, LocalizedError, Equatable {
             return "store_err_unknown_generic".localized
         }
     }
-
     public static func fromFailureType(_ failureType: String) -> StoreError {
         switch failureType {
         case "authenticationFailed", "2042":
@@ -527,7 +596,6 @@ public enum StoreError: Error, LocalizedError, Equatable {
             return .unknownError
         }
     }
-
     public static func == (lhs: StoreError, rhs: StoreError) -> Bool {
         switch (lhs, rhs) {
         case (.invalidResponse, .invalidResponse),
@@ -571,7 +639,6 @@ public enum StoreError: Error, LocalizedError, Equatable {
         }
     }
 }
-
 struct StoreAuthResponse: Codable {
     let accountInfo: AccountInfo
     let passwordToken: String
@@ -582,20 +649,17 @@ struct StoreAuthResponse: Codable {
     let idmsToken: String
     var pod: String = ""
     var kbsync: String? = nil
-
     struct AccountInfo: Codable {
         let appleId: String
         let address: Address
         let dsPersonId: String
         let countryCode: String?
         let storeFront: String?
-
         struct Address: Codable {
             let firstName: String
             let lastName: String
         }
     }
-
     init(accountInfo: AccountInfo, passwordToken: String, dsPersonId: String, pings: [String]?, hsc: Int = 0, adsid: String = "", idmsToken: String = "", pod: String = "", kbsync: String? = nil) {
         self.accountInfo = accountInfo
         self.passwordToken = passwordToken
@@ -608,7 +672,6 @@ struct StoreAuthResponse: Codable {
         self.kbsync = kbsync
     }
 }
-
 struct StoreDownloadResponse: Codable {
     let songList: [StoreItem]
     let dsPersonId: String
@@ -616,28 +679,24 @@ struct StoreDownloadResponse: Codable {
     let jingleAction: String?
     let pings: [String]?
 }
-
 struct StorePurchaseResponse: Codable {
     let dsPersonId: String
     let jingleDocType: String?
     let jingleAction: String?
     let pings: [String]?
 }
-
 struct StoreItem: Codable {
     let url: String
     let md5: String
     let sinfs: [SinfInfo]
     let metadata: AppMetadata
 }
-
 struct AppMetadata: Codable {
     let bundleId: String
     let bundleDisplayName: String
     let bundleShortVersionString: String
     let softwareVersionExternalIdentifier: String
     let softwareVersionExternalIdentifiers: [Int]?
-
     enum CodingKeys: String, CodingKey {
         case bundleId = "softwareVersionBundleId"
         case bundleDisplayName
@@ -646,7 +705,6 @@ struct AppMetadata: Codable {
         case softwareVersionExternalIdentifiers
     }
 }
-
 struct SinfInfo: Codable {
     let id: Int
     let sinf: String

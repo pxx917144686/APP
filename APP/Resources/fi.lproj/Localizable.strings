@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Yhteys katkesi. Yritä myöhemmin uudelleen";
 "tf_err_invariant" = "Invariantti %1$@: odotettiin %2$@, saatiin %3$@";
 
-"testflight_history_limit" = "TestFlight näyttää testaajille vain tällä hetkellä aktiivisen buildin; vanhentuneita buildeja ei voi hakea. Tämä luettelo = kunkin alustan aktiiviset buildit + tälle laitteelle ladatut buildit, ja se kasvaa sitä mukaa kun lataat lisää.";
+"testflight_history_limit" = "Tässä luettelossa ovat aiemmat buildit, jotka voit vielä asentaa tililläsi, mukaan lukien vanhemmat versiot. Vanhentuneita tai testiryhmästäsi poistettuja buildeja ei voi palauttaa; luettelo sisältää myös tällä laitteella ladatut buildit.";
 "testflight_region" = "Alue";
 "testflight_region_auto" = "Tilin alue";
 "testflight_region_hint" = "Kiinan alueen TestFlight-tili ei voi asentaa sovelluksia, joita ei ole Kiinan App Storessa (esim. Surge). Valitse sovelluksen kauppa-alue tästä asentaaksesi sen.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Näytä tai piilota päivitystiedot napauttamalla";
+"tf_info_title" = "Sovelluksen tiedot";
+"tf_info_developer" = "Kehittäjä";
+"tf_info_release_date" = "Julkaisupäivä";
+"tf_info_version" = "Versio";
+"tf_info_size" = "Koko";
+"tf_info_expiration" = "Vanhenee";
+"tf_info_compatibility" = "Yhteensopivuus";
+"tf_info_email" = "Sähköposti";
+
+"a11y_collapsed" = "Tiivistetty";
+"a11y_expanded" = "Laajennettu";
+"a11y_has_submenu" = "Sisältää alavalikon";
+"a11y_more" = "Lisää";
+"a11y_off" = "Pois";
+"a11y_on" = "Päällä";
+"dc_stat_elapsed" = "Kulunut";
+"device_serial_row_subtitle" = "iOS 26+:n UUID-yleisvaltuutus tarvitsee sen saadakseen personoidun valtuutuksen";
+"device_serial_row_title" = "Laitteen sarjanumero · Salauksen purku";
+"notifications" = "Ilmoitukset";
+"search_return_to_complete" = "Enter täydentää";
+"sign_elapsed" = "Kulunut";
+"sign_target_app_groups" = "Appiryhmät";
+"tf_beta_no_store_preview" = "TestFlight Beta · Ei kaupan esikatselua";
+"toasts_collapse" = "Tiivistä";
+"delisted_count_summary" = "%d vahvistettua poistoa";
+"delisted_empty" = "Ei vielä vahvistettuja poistettuja sovelluksia";
+"delisted_filter_placeholder" = "Suodata nimen / tunnuksen / Bundle ID:n mukaan";
+"delisted_rescan" = "Skannaa uudelleen";
+"delisted_scanning_remaining" = "Tarkistetaan ostot · %d jäljellä";
+"delisted_verified" = "Poistettu kaupasta";
+"delisted_verifying" = "Vahvistetaan %d…";
+"legacy_apps_directory" = "Sovellushakemisto";
+"purchase_ok_terms_accepted" = "App Storen ehdot hyväksytty. Osto valmis.";

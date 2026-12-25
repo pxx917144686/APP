@@ -361,6 +361,7 @@
 "purchase_ok_zero_price" = "已完成获取（零元购买）";
 "purchase_ok_token_refreshed" = "自动刷新令牌后完成获取";
 "purchase_ok_redownload" = "已通过重新下载获取";
+"purchase_ok_terms_accepted" = "已接受 App Store 条款，购买完成";
 "purchase_err_no_license" = "无法获取应用许可证";
 "purchase_err_itunes_session_expired" = "iTunes 会话已失效，请重新登录 Apple ID 刷新密码令牌 (%@)";
 "purchase_err_identity_verification" = "需要在 App Store 完成一次身份验证";
@@ -491,11 +492,19 @@
 "tab_order_hint_buttons" = "使用右侧箭头调整顺序。";
 "tab_order_reset" = "恢复默认顺序";
 "tab_order_search_hint" = "悬浮样式下固定在右侧";
-"delisted_apps_short" = "下架";
+"delisted_apps_short" = "下架记录";
 "legacy_apps_delisted" = "下架应用";
+"legacy_apps_directory" = "应用目录";
+"delisted_verifying" = "验证中 %d…";
+"delisted_verified" = "已确认下架";
+"delisted_filter_placeholder" = "筛选名称 / ID / Bundle ID";
+"delisted_count_summary" = "已收录 %d 款下架应用";
+"delisted_scanning_remaining" = "扫描已购中 · 剩余 %d";
+"delisted_empty" = "暂无已确认下架的应用";
+"delisted_rescan" = "重新扫描";
 "install_failed_title" = "安装失败";
 "install_bg_expired" = "应用进入后台时间过长，安装被中断。";
-"install_handed_off" = "已交给系统安装，请查看桌面";
+"install_handed_off" = "已交给系统安装，请查看主屏幕";
 "install_open_rejected" = "系统拒绝打开安装链接";
 "install_open_failed" = "系统未能打开安装链接";
 "dc_console_title" = "脱壳控制台";
@@ -603,7 +612,7 @@
 "sign_cert_detail_not_before" = "生效时间";
 "sign_cert_detail_not_after" = "到期时间";
 "sign_cert_detail_issuer" = "签发者";
-"sign_cert_detail_subject" = "主题";
+"sign_cert_detail_subject" = "主体";
 "sign_cert_detail_fingerprint" = "SHA-256 指纹";
 "sign_cert_detail_entitlements" = "描述文件权限";
 "sign_cert_detail_no_profile" = "选择描述文件后可查看或选择权限。";
@@ -953,7 +962,7 @@
 "dc_reason_ticket" = "本应用有解密权限，但该安装包的 FairPlay 票据对不上当前设备：通常是用别的 Apple ID 下载的。请用设备已登录的账号重新下载后再脱壳";
 "dc_err_tf_no_sinf" = "该 TestFlight 包缺少 SC_Info/sinf 票据，无法脱壳。请在 TestFlight 页登录后用同一 Apple ID 重新下载";
 "dc_reason_enomem" = "内核拒绝建立解密映射（ENOMEM）：fairplayd 读不到该位置的 FairPlay 票据，或票据与当前设备不匹配。请确认本 App 签名包含有效的 App Group，且 IPA 由本机已登录的 Apple ID 从 App Store 下载";
-"dc_err_no_entitlement" = "当前签名的 App 没有 dynamic-codesigning 权限，系统内核不会执行 FairPlay 解密。 请用带该权限的开发者证书重新签名本应用（免费证书、部分签名工具签出来的包不具备此权限）。";
+"dc_err_no_entitlement" = "当前签名的 App 没有 dynamic-codesigning 权限，系统内核不会执行 FairPlay 解密。请用带该权限的开发者证书重新签名本应用（免费证书、部分签名工具签出来的包不具备此权限）。";
 
 "sign_extension_ids" = "扩展 Bundle ID";
 
@@ -1281,7 +1290,6 @@
 "theme_preset_dragon" = "龙";
 "sign_start_over" = "重新开始";
 
-/* Glass kit · 解密文件列表 */
 "dc_search" = "搜索";
 "dc_search_ph" = "搜索文件…";
 "dc_sort_title" = "排序";
@@ -1298,9 +1306,33 @@
 "dc_rename_exists" = "同名文件已存在";
 "dc_go_decrypt" = "去解密工具";
 
-/* Glass kit · 安装提醒 */
 "app_id_lookup" = "ID查询";
 "app_id_lookup_placeholder" = "输入 App 名称、Bundle ID 或链接";
 "app_id_lookup_hint" = "输入 App 名称、Bundle ID 或 App Store 链接，查询对应 App 的 ID";
 "app_id_lookup_empty" = "没有找到匹配的 App";
 "app_id_lookup_searching" = "查询中…";
+"testflight_notes_toggle" = "点按展开或收起更新内容";
+"tf_info_title" = "App 信息";
+"tf_info_developer" = "开发者";
+"tf_info_release_date" = "发布日期";
+"tf_info_version" = "版本";
+"tf_info_size" = "大小";
+"tf_info_expiration" = "过期时间";
+"tf_info_compatibility" = "兼容性";
+"tf_info_email" = "电子邮件";
+
+"a11y_collapsed" = "已收起";
+"a11y_expanded" = "已展开";
+"a11y_has_submenu" = "含子菜单";
+"a11y_more" = "更多";
+"a11y_off" = "关";
+"a11y_on" = "开";
+"dc_stat_elapsed" = "耗时";
+"device_serial_row_subtitle" = "iOS 26+ 的 UUID 通用授权，靠它换个性化授权";
+"device_serial_row_title" = "设备序列号 · 脱壳";
+"notifications" = "通知";
+"search_return_to_complete" = "回车补全";
+"sign_elapsed" = "耗时";
+"sign_target_app_groups" = "App Group";
+"tf_beta_no_store_preview" = "TestFlight Beta · 暂无商店预览";
+"toasts_collapse" = "收起";

@@ -72,9 +72,9 @@ struct GlassMenu: View {
             }
         }
         .clipShape(Capsule())
-        .accessibilityLabel("更多")
+        .accessibilityLabel("a11y_more".localized)
         .accessibilityAddTraits(.isButton)
-        .accessibilityValue(expanded ? "已展开" : "已收起")
+        .accessibilityValue(expanded ? "a11y_expanded".localized : "a11y_collapsed".localized)
         .accessibilityAction { expanded ? collapse() : expand() }
     }
 
@@ -158,7 +158,7 @@ struct GlassMenu: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(action.label)
-        .accessibilityHint(hasChildren ? "含子菜单" : "")
+        .accessibilityHint(hasChildren ? "a11y_has_submenu".localized : "")
     }
 
     private var subPage: some View {

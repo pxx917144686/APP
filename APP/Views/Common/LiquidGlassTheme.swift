@@ -875,9 +875,18 @@ final class GlassHighlightCache {
 
 extension View {
     func cachedGlassHighlight(cornerRadius: CGFloat) -> some View {
-        background {
+        modifier(CachedGlassHighlight(cornerRadius: cornerRadius))
+    }
+}
+
+private struct CachedGlassHighlight: ViewModifier {
+    let cornerRadius: CGFloat
+    @Environment(ThemeManager.self) private var themeManager
+
+    func body(content: Content) -> some View {
+        content.background {
             GeometryReader { _ in
-                Image(uiImage: GlassHighlightCache.shared.image(dark: false))
+                Image(uiImage: GlassHighlightCache.shared.image(dark: themeManager.isDarkMode))
                     .resizable(resizingMode: .stretch)
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))

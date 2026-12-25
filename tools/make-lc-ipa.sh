@@ -1,13 +1,4 @@
 #!/bin/zsh
-# 生成 LiveContainer 专用 IPA
-#
-# LC 里跑不了 App 扩展（Widget appex），而且它带不进签名链：
-# 未签名的 appex 会让 LC 设备端签名和正常侧载安装直接失败。
-# 本脚本把 PlugIns/ 从 IPA 里剥掉，其余原样保留。
-#
-# 用法:
-#   tools/make-lc-ipa.sh [输入IPA] [输出IPA]
-# 默认: APP.ipa -> APP-LC.ipa
 set -e
 
 BASEDIR="$(cd "$(dirname "$0")/.." && pwd)"

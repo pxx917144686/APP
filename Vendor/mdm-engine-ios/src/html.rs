@@ -1,18 +1,10 @@
-//! The little of HTML the engine reads: a waiting page's `<meta http-equiv="refresh">`
-//! (`download::meta_refresh`), a site's own download page (`sites`), a page's links for Link
-//! grabber (`links`, #705) and the video a page declares its own (`declared_videos`, #1076).
-//! Tags, their attributes and an element's text, as browsers read well-formed pages; not a
-//! parser.
 
 use std::collections::HashSet;
 
 use serde_json::Value;
 use url::Url;
 
-/// Each `<name …>` tag in `page` (the name in any case, as a whole word), from `<` to its `>`
-/// (or the end), with its byte offset.
 pub(crate) fn tags<'a>(page: &'a str, name: &'a str) -> impl Iterator<Item = (usize, &'a str)> {
-    // ASCII lowercasing keeps every byte offset.
     let lower = page.to_ascii_lowercase();
     let open = format!("<{}", name.to_ascii_lowercase());
     let mut at = 0;
@@ -21,7 +13,6 @@ pub(crate) fn tags<'a>(page: &'a str, name: &'a str) -> impl Iterator<Item = (us
             let start = at + i;
             let after = start + open.len();
             at = after;
-            // `<meta` but not `<metadata`.
             if lower[after..]
                 .chars()
                 .next()
@@ -39,12 +30,8 @@ pub(crate) fn tags<'a>(page: &'a str, name: &'a str) -> impl Iterator<Item = (us
     })
 }
 
-/// The value of attribute `name` (any case) in the tag `tag` (`<input type=hidden name="id">`),
-/// quoted or not, as written: entities are left for `decode`. Attributes are read in order, so a
-/// name inside another's value or a longer name (`data-id`) doesn't count.
 pub(crate) fn attribute(tag: &str, name: &str) -> Option<String> {
     let body = tag.strip_prefix('<').unwrap_or(tag);
-    // Past the tag's own name.
     let mut rest = body.trim_start_matches(|c: char| !(c.is_whitespace() || c == '>' || c == '/'));
     loop {
         rest = rest.trim_start_matches(|c: char| c.is_whitespace() || c == '/');
@@ -55,7 +42,6 @@ pub(crate) fn attribute(tag: &str, name: &str) -> Option<String> {
             .find(|c: char| c.is_whitespace() || c == '=' || c == '>' || c == '/')
             .unwrap_or(rest.len());
         if end == 0 {
-            // A stray `=`: step over it.
             rest = &rest[1..];
             continue;
         }
@@ -88,8 +74,6 @@ pub(crate) fn attribute(tag: &str, name: &str) -> Option<String> {
     }
 }
 
-/// `s` with its character references decoded: `&amp; &lt; &gt; &quot; &apos; &nbsp;`, `&#NN;`
-/// and `&#xNN;`. Anything else stays as written.
 pub(crate) fn decode(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut rest = s;
@@ -130,10 +114,6 @@ pub(crate) fn decode(s: &str) -> String {
     out
 }
 
-/// The text of the first element whose `class` list holds `class`: tags stripped, references
-/// decoded, white space collapsed. Up to the first closing tag of its own name (no nesting of
-/// the same element, which the pages read here don't have). None when there is none, or it's
-/// empty.
 pub(crate) fn text_of_class(page: &str, class: &str) -> Option<String> {
     let lower = page.to_ascii_lowercase();
     let mut at = 0;
@@ -154,8 +134,6 @@ pub(crate) fn text_of_class(page: &str, class: &str) -> Option<String> {
             .take_while(|c| c.is_ascii_alphanumeric())
             .collect();
         let close = format!("</{name}");
-        // The element's own closing tag, not a longer one that starts with it (`</picture`
-        // begins with `</p`): the name ends at `>`, whitespace or `/`.
         let inner_end = lower[end..]
             .match_indices(close.as_str())
             .find(|(i, _)| {
@@ -172,13 +150,6 @@ pub(crate) fn text_of_class(page: &str, class: &str) -> Option<String> {
     None
 }
 
-/// Every link on the web page `page` (#705), as a browser lists a page's links and media for
-/// "Download all links": each `<a href>` and `<area href>`, and each `<video src>`, `<audio src>`
-/// and `<source src>`, in the page's order. Each is read as the browser reads it: references
-/// decoded, against the page's `<base href>` or else `at` (the address the page came from),
-/// without its `#fragment`, and once. Only what can be downloaded: http(s), ftp(s) and magnet
-/// links (not `mailto:`, `javascript:`, `data:`). Comments, scripts and styles aren't markup:
-/// an address in them isn't a link.
 pub fn links(page: &str, at: &Url) -> Vec<Url> {
     let page = markup(page);
     let base = tags(&page, "base")
@@ -201,7 +172,6 @@ pub fn links(page: &str, at: &Url) -> Vec<Url> {
         .into_iter()
         .filter_map(|(_, value)| {
             let mut url = base.join(decode(&value).trim()).ok()?;
-            // A download names its server: `ftps:x`, a scheme browsers don't know, names none.
             let served = crate::supported(&url) && url.host_str().is_some_and(|h| !h.is_empty());
             if !(served || url.scheme() == "magnet") {
                 return None;
@@ -212,25 +182,13 @@ pub fn links(page: &str, at: &Url) -> Vec<Url> {
         .collect()
 }
 
-/// One video a web page declares (#1076): its address and the page's name for it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DeclaredVideo {
-    /// The video's own address: a JSON-LD `VideoObject`'s `contentUrl` (the file) or else its
-    /// `embedUrl` (its player), `og:video`'s, `twitter:player`'s. http(s) only, without its
-    /// `#fragment`.
     pub address: Url,
-    /// The page's name for it (a `VideoObject`'s `name`, else `og:title` or `twitter:title`),
-    /// references decoded and white space collapsed, as written: the site's name may be in it.
     pub name: Option<String>,
-    /// The page says this one is the one it is about: the `mainEntity` of its JSON-LD, or a
-    /// `VideoObject` whose `url` or `mainEntityOfPage` is the page's own address.
     pub main: bool,
 }
 
-/// What a web page says its videos are (#1076), each source in the page's order, each address
-/// once: its JSON-LD `VideoObject`s (also inside an `@graph`, a list of them, or another item
-/// such as an article's `video`), its Open Graph videos (`og:video`, `og:video:url`,
-/// `og:video:secure_url`; a Flash one left out), its `twitter:player`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DeclaredVideos {
     pub json_ld: Vec<DeclaredVideo>,
@@ -239,9 +197,6 @@ pub struct DeclaredVideos {
 }
 
 impl DeclaredVideos {
-    /// The video the page is about, when it says so clearly: from the first source that names
-    /// any (JSON-LD, then Open Graph, then Twitter's card), the only one there, else the only
-    /// one of them marked `main`. None when it declares none, or several with none main.
     pub fn main(&self) -> Option<&DeclaredVideo> {
         let list = [&self.json_ld, &self.open_graph, &self.twitter]
             .into_iter()
@@ -257,9 +212,6 @@ impl DeclaredVideos {
     }
 }
 
-/// The videos the web page `page`, which came from `at`, declares (#1076): see
-/// [`DeclaredVideos`]. Addresses are read against `at`; a JSON-LD block that isn't JSON is
-/// skipped, and comments, templates and other scripts hold no `<meta>`.
 pub fn declared_videos(page: &str, at: &Url) -> DeclaredVideos {
     let address = |s: &str| {
         let mut url = at.join(decode(s).trim()).ok()?;
@@ -286,7 +238,6 @@ pub fn declared_videos(page: &str, at: &Url) -> DeclaredVideos {
             push(&mut out.json_ld, url, name, main);
         }
     }
-    // Meta tags in the markup only: not in a script's template or a comment.
     let markup = markup(page);
     let metas: Vec<(String, String)> = tags(&markup, "meta")
         .filter_map(|(_, t)| {
@@ -301,8 +252,6 @@ pub fn declared_videos(page: &str, at: &Url) -> DeclaredVideos {
             .find(|(key, _)| key == k)
             .and_then(|(_, v)| text(v))
     };
-    // Open Graph: each `og:video` (or `og:video:url`) starts a video, unless the one before has
-    // no address yet; `og:video:secure_url` and `og:video:type` are the current one's.
     #[derive(Default)]
     struct Og {
         url: Option<String>,
@@ -358,7 +307,6 @@ pub fn declared_videos(page: &str, at: &Url) -> DeclaredVideos {
     out
 }
 
-/// `address` added to `list` unless it is there already (then marked main if this one is).
 fn push(list: &mut Vec<DeclaredVideo>, address: Url, name: Option<String>, main: bool) {
     match list.iter_mut().find(|v| v.address == address) {
         Some(v) => v.main |= main,
@@ -370,7 +318,6 @@ fn push(list: &mut Vec<DeclaredVideo>, address: Url, name: Option<String>, main:
     }
 }
 
-/// `a` is the page `b`: the same address, but for a fragment and a final `/`.
 fn same_page(a: &Url, b: &Url) -> bool {
     let plain = |u: &Url| {
         let mut u = u.clone();
@@ -380,15 +327,12 @@ fn same_page(a: &Url, b: &Url) -> bool {
     plain(a) == plain(b)
 }
 
-/// A text value as a name: references decoded (some sites write them in JSON-LD too), white
-/// space collapsed; None when empty.
 fn text(s: &str) -> Option<String> {
     let s = decode(s);
     let s = s.split_whitespace().collect::<Vec<_>>().join(" ");
     (!s.is_empty()).then_some(s)
 }
 
-/// A JSON-LD link: a string, the first string of a list, or a node's `@id` or `url`.
 fn link_of(v: &Value) -> Option<String> {
     match v {
         Value::String(s) => Some(s.clone()),
@@ -398,8 +342,6 @@ fn link_of(v: &Value) -> Option<String> {
     }
 }
 
-/// Whether node `o`'s `@type` is (or lists) `VideoObject`, in any of the ways it's written
-/// (`schema:VideoObject`, `https://schema.org/VideoObject`).
 fn is_video_object(o: &Node) -> bool {
     let video = |t: &Value| {
         t.as_str().is_some_and(|t| {
@@ -413,11 +355,8 @@ fn is_video_object(o: &Node) -> bool {
     }
 }
 
-/// A JSON-LD node.
 type Node = serde_json::Map<String, Value>;
 
-/// Every `VideoObject` node in `v`, in order, each with whether it is a `mainEntity` (`main`).
-/// A video's own parts (its `hasPart` clips) are inside it, not more videos of the page.
 fn video_objects<'a>(v: &'a Value, main: bool, out: &mut Vec<(&'a Node, bool)>) {
     match v {
         Value::Array(a) => a.iter().for_each(|v| video_objects(v, main, out)),
@@ -431,17 +370,12 @@ fn video_objects<'a>(v: &'a Value, main: bool, out: &mut Vec<(&'a Node, bool)>) 
     }
 }
 
-/// The insides of `page`'s `<script type="application/ld+json">` elements, outside comments.
-/// A script's body is skipped as it is read: a `<script` inside one (a template, a JS string)
-/// is text, not an element, and holds no declaration of the page's.
 fn json_ld_blocks(page: &str) -> Vec<&str> {
-    // ASCII lowercasing keeps every byte offset.
     let lower = page.to_ascii_lowercase();
     let comments = comment_spans(&lower);
     let mut out = Vec::new();
     let mut after = 0;
     for (start, tag) in tags(page, "script") {
-        // A tag inside the script read last, or in a comment, is not an element.
         if start < after || comments.iter().any(|&(a, b)| a <= start && start < b) {
             continue;
         }
@@ -463,7 +397,6 @@ fn json_ld_blocks(page: &str) -> Vec<&str> {
     out
 }
 
-/// Where `lower`'s comments are (`<!--` to past `-->`).
 fn comment_spans(lower: &str) -> Vec<(usize, usize)> {
     let mut out = Vec::new();
     let mut at = 0;
@@ -478,15 +411,12 @@ fn comment_spans(lower: &str) -> Vec<(usize, usize)> {
     out
 }
 
-/// `page` without what isn't markup: its comments, and the insides of its `<script>` and
-/// `<style>` elements (their tags too: a script's `src` isn't a link).
 fn markup(page: &str) -> String {
     const SKIPPED: [(&str, &str); 3] = [
         ("<!--", "-->"),
         ("<script", "</script"),
         ("<style", "</style"),
     ];
-    // ASCII lowercasing keeps every byte offset.
     let lower = page.to_ascii_lowercase();
     let mut out = String::with_capacity(page.len());
     let mut at = 0;
@@ -501,7 +431,6 @@ fn markup(page: &str) -> String {
         out.push_str(&page[at..start]);
         let inside = start + open.len();
         at = match lower[inside..].find(close) {
-            // A comment ends at its `-->`; an element past its closing tag's `>`.
             Some(e) if close == "-->" => inside + e + close.len(),
             Some(e) => {
                 let end = inside + e + close.len();
@@ -514,7 +443,6 @@ fn markup(page: &str) -> String {
     out
 }
 
-/// Where `open` (`<!--`, or a tag's `<name` as a whole name) is next in `lower` from `at`.
 fn opening(lower: &str, at: usize, open: &str) -> Option<usize> {
     let mut from = at;
     while let Some(i) = lower[from..].find(open) {
@@ -533,8 +461,6 @@ fn opening(lower: &str, at: usize, open: &str) -> Option<usize> {
     None
 }
 
-/// The text of the first `<name>` element of `page` (`title`, `h1`): tags stripped, references
-/// decoded, white space collapsed, up to its closing tag. None when there is none.
 pub(crate) fn element_text(page: &str, name: &str) -> Option<String> {
     let page = markup(page);
     let (start, tag) = tags(&page, name).next()?;
@@ -548,7 +474,6 @@ pub(crate) fn element_text(page: &str, name: &str) -> Option<String> {
     Some(text.split_whitespace().collect::<Vec<_>>().join(" "))
 }
 
-/// `html` without its tags (`<a href=…>name</a>` → `name`).
 fn strip_tags(html: &str) -> String {
     let mut out = String::with_capacity(html.len());
     let mut in_tag = false;
@@ -583,7 +508,6 @@ mod tests {
             Some("x")
         );
         assert_eq!(attribute("<br/>", "x"), None);
-        // Entities stay for `decode`.
         assert_eq!(
             attribute(r#"<a href="/uc?a=1&amp;b=2">"#, "href").as_deref(),
             Some("/uc?a=1&amp;b=2")
@@ -620,7 +544,6 @@ mod tests {
         );
         assert_eq!(text_of_class(page, "uc-error"), None);
         assert_eq!(text_of_class("<p class=e>  </p>", "e"), None);
-        // `</picture` starts with `</p`: it doesn't end the paragraph.
         let nested = r#"<p class="e">a <picture>x</picture> b</p>"#;
         assert_eq!(text_of_class(nested, "e").as_deref(), Some("a x b"));
     }
@@ -667,7 +590,6 @@ mod tests {
 
     #[test]
     fn links_without_a_server_are_none() {
-        // `ftps:` and `ftpes:` aren't schemes a browser knows: written so, they name no server.
         let page = r#"<a href="ftpes:player">a</a><a href="ftps:/x.bin">b</a>
             <a href="ftps://ftp.example.org/f.bin">c</a><a href="ftpes://ftp.example.org/g.bin">d</a>"#;
         assert_eq!(
@@ -698,12 +620,9 @@ mod tests {
             found(page, "https://example.com/"),
             ["https://example.com/kept.zip"]
         );
-        // Never closed: nothing after it is read.
         assert!(found("<!-- <a href=a.zip>", "https://example.com/").is_empty());
     }
 
-    /// #705: EPA's EPANET page (saved 2026-11-12) lists its installers and archives as plain
-    /// links among the site's own pages; Link grabber showed only the page itself.
     #[test]
     fn the_epanet_page_lists_its_downloads() {
         let page = include_str!("../tests/data/epanet.html");
@@ -719,7 +638,6 @@ mod tests {
         ] {
             assert!(all.iter().any(|u| u == download), "{download} not found");
         }
-        // The site's own pages, relative there, come whole; each link once.
         assert!(
             all.iter()
                 .any(|u| u == "https://www.epa.gov/environmental-topics")
@@ -732,8 +650,6 @@ mod tests {
         declared_videos(page, &Url::parse(at).unwrap())
     }
 
-    /// A script that builds or holds a JSON-LD block in its text (a template, a JS string) is
-    /// not the page declaring that video.
     #[test]
     fn a_script_that_builds_the_block_holds_no_declaration() {
         let page = r#"<script>var t = '<script type="application/ld+json">{"@type":"VideoObject","contentUrl":"https://cdn.test/t.mp4"}</script>';</script>"#;
@@ -741,7 +657,6 @@ mod tests {
             declared(page, "https://site.test/v/1"),
             DeclaredVideos::default()
         );
-        // The real block after it is read as before.
         let page = format!(
             r#"{page}<script type="application/ld+json">{{"@type":"VideoObject","contentUrl":"https://cdn.test/real.mp4"}}</script>"#
         );
@@ -751,14 +666,12 @@ mod tests {
         );
     }
 
-    /// The addresses of `list`, as text.
     fn addresses(list: &[DeclaredVideo]) -> Vec<&str> {
         list.iter().map(|v| v.address.as_str()).collect()
     }
 
     #[test]
     fn the_film_page_declares_its_film_not_the_welcome_video() {
-        // #1076: the only player in its HTML is the hidden welcome video's (689791758).
         let page = include_str!("../tests/data/declared-video.html");
         let at = "https://www.shortverse.com/films/before-the-short-film";
         let d = declared(page, at);
@@ -769,15 +682,12 @@ mod tests {
         assert!(d.open_graph.is_empty() && d.twitter.is_empty());
         let main = d.main().unwrap();
         assert_eq!(main.name.as_deref(), Some("Before The - Short Film"));
-        // Its `url` is the page's own.
         assert!(main.main);
     }
 
     #[test]
     fn json_ld_in_its_forms() {
         let at = "https://site.test/watch/1";
-        // A list of nodes, and an `@graph` with the video in an article; the file before its
-        // player; a relative address; a type written in full.
         let page = r#"<script type="application/ld+json">[{"@type":"WebSite","name":"Site"},
             {"@type":"https://schema.org/VideoObject","name":"First &amp; only",
              "embedUrl":"https://player.test/e/1","contentUrl":"/media/1.mp4"}]</script>"#;
@@ -791,7 +701,6 @@ mod tests {
         let d = declared(page, at);
         assert_eq!(addresses(&d.json_ld), ["https://player.test/e/2"]);
         assert_eq!(d.main().unwrap().name.as_deref(), Some("The clip"));
-        // Several: none is the page's, unless one is its main entity, or its `url` is the page.
         let several = r#"<script type="application/ld+json">{"@type":"ItemList","itemListElement":[
             {"@type":"VideoObject","name":"A","contentUrl":"https://cdn.test/a.mp4"},
             {"@type":"VideoObject","name":"B","contentUrl":"https://cdn.test/b.mp4"}]}</script>"#;
@@ -814,8 +723,6 @@ mod tests {
             declared(own, at).main().unwrap().name.as_deref(),
             Some("Own")
         );
-        // The same video twice is one; a block that isn't JSON, one in a comment, one without an
-        // address, one that isn't on the web and another type are none.
         let page = r#"<script type="application/ld+json">{"@type":"VideoObject","contentUrl":"https://cdn.test/a.mp4"}</script>
             <script type="application/ld+json">{"@type":"VideoObject","contentUrl":"https://cdn.test/a.mp4#t=5"}</script>
             <script type="application/ld+json">{"@type": "VideoObject", broken</script>
@@ -844,7 +751,6 @@ mod tests {
         let main = d.main().unwrap();
         assert_eq!(main.address.as_str(), "https://cdn.test/v/1.mp4");
         assert_eq!(main.name.as_deref(), Some("A clip & more | Site"));
-        // A Flash video isn't one; two others are several.
         let page = r#"<meta property="og:video" content="https://site.test/player.swf">
             <meta property="og:video:type" content="application/x-shockwave-flash">
             <meta property="og:video" content="https://cdn.test/a.mp4">
@@ -855,7 +761,6 @@ mod tests {
             ["https://cdn.test/a.mp4", "https://cdn.test/b.mp4"]
         );
         assert_eq!(d.main(), None);
-        // Twitter's card alone, named by its own title; JSON-LD comes first.
         let page = r#"<meta name="twitter:title" content="Card"><meta name="twitter:player" content="/embed/2">"#;
         let d = declared(page, at);
         let main = d.main().unwrap();
@@ -868,7 +773,6 @@ mod tests {
             declared(&both, at).main().unwrap().address.as_str(),
             "https://cdn.test/ld.mp4"
         );
-        // Meta tags in a template or a comment aren't the page's.
         let page = r#"<script type="text/x-template"><meta property="og:video" content="https://cdn.test/t.mp4"></script>
             <!-- <meta property="og:video" content="https://cdn.test/c.mp4"> -->"#;
         assert_eq!(declared(page, at), DeclaredVideos::default());

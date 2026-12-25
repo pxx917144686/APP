@@ -1557,9 +1557,22 @@ final class TestFlightDownloadManager: ObservableObject {
             if build.fileSizeBytes != nil { value += 2 }
             if build.expirationISO != nil { value += 2 }
             if build.releaseDateISO != nil { value += 1 }
+            if build.whatsNew != nil { value += 1 }
             return value
         }
-        return score(b) >= score(a) ? b : a
+        let primary = score(b) >= score(a) ? b : a
+        let secondary = score(b) >= score(a) ? a : b
+        return TFBuild(
+            id: primary.id,
+            shortVersion: primary.shortVersion.isEmpty ? secondary.shortVersion : primary.shortVersion,
+            buildVersion: primary.buildVersion.isEmpty ? secondary.buildVersion : primary.buildVersion,
+            platform: primary.platform,
+            expirationISO: primary.expirationISO ?? secondary.expirationISO,
+            releaseDateISO: primary.releaseDateISO ?? secondary.releaseDateISO,
+            fileSizeBytes: primary.fileSizeBytes ?? secondary.fileSizeBytes,
+            whatsNew: primary.whatsNew ?? secondary.whatsNew,
+            expired: primary.expired && secondary.expired
+        )
     }
 
     private func isSparseBuild(_ build: TFBuild) -> Bool {

@@ -799,7 +799,6 @@ struct SignView: SwiftUI.View {
                         Button("back".localized) { showAdvancedSettings = false }
                     }
                 }
-                // 交互修复：三级页改为栈内 push 链，不再 sheet 串联 + 0.1s sleep
                 .navigationDestination(isPresented: $showCertificateDetail) {
                     if let certificate {
                         CertificateDetailSheet(
@@ -1342,6 +1341,7 @@ struct SignView: SwiftUI.View {
             accent: accent,
             autoInstall: $autoInstallAfterSign,
             onTap: {
+                if session.isRunning { return }
                 if canSign {
                     startSigning()
                 } else {
@@ -1356,7 +1356,6 @@ struct SignView: SwiftUI.View {
         SigningHistoryCard(
             records: historyStore.records,
             accent: accent,
-            // 加速：点行即把该产物装载回签名表单，改配置即可重签
             onSelect: { record in
                 guard historyStore.fileExists(for: record) else {
                     presentError(message: "sign_history_file_missing".localized)
@@ -1828,7 +1827,6 @@ struct SignView: SwiftUI.View {
         guard let url = handoff.pendingIPA else { return }
         handoff.pendingIPA = nil
         applyIPA(url)
-        // 加速链路反馈：交接到达有明确确认（文件名横幅 + 触觉）
         Haptics.soft()
         TopBannerPresenter.shared.show(TopBanner(
             message: url.lastPathComponent,

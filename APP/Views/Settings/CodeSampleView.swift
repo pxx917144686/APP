@@ -1826,6 +1826,7 @@ struct CodeSampleView: View {
 
     @State private var index = CodeSamples.all.firstIndex(where: { $0.name == "FPBridge.c" }) ?? 0
     @State private var copied = false
+    @State private var copiedGeneration = 0
 
     private var sample: CodeSample { CodeSamples.all[index] }
 
@@ -1867,7 +1868,7 @@ struct CodeSampleView: View {
 
                 Spacer(minLength: 0)
 
-                Text("\(lines.count) 行")
+                Text("source_browser_line_count".localized(lines.count))
                 Text("·")
                 Text(sample.code.utf8.count.formatted(.byteCount(style: .file)))
                 Text("·")
@@ -1877,9 +1878,12 @@ struct CodeSampleView: View {
 
                 Button {
                     UIPasteboard.general.string = sample.code
+                    copiedGeneration += 1
+                    let generation = copiedGeneration
                     withAnimation(.spring(response: 0.19, dampingFraction: 0.7)) { copied = true }
                     Task {
                         try? await Task.sleep(nanoseconds: 1_200_000_000)
+                        guard generation == copiedGeneration else { return }
                         await MainActor.run {
                             withAnimation(.easeOut(duration: 0.15)) { copied = false }
                         }

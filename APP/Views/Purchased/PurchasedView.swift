@@ -12,18 +12,29 @@ struct PurchasedView: View {
     @State private var query = ""
 
     private var appLayers: [GlassSearchLayer] {
-        [
+        let snapshot = apps
+        return [
             GlassSearchLayer(
                 value: "apps",
                 label: "purchased_title".localized,
                 icon: "bag.fill",
-                items: apps.map { app in
-                    GlassSearchItem(
-                        value: app.bundleID,
-                        label: app.name,
-                        description: app.bundleID,
-                        keywords: [app.name]
-                    )
+                search: { term in
+                    let needle = term.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !needle.isEmpty else { return [] }
+                    return snapshot
+                        .filter {
+                            $0.name.localizedCaseInsensitiveContains(needle)
+                                || $0.bundleID.localizedCaseInsensitiveContains(needle)
+                        }
+                        .prefix(12)
+                        .map { app in
+                            GlassSearchItem(
+                                value: app.bundleID,
+                                label: app.name,
+                                description: app.bundleID,
+                                keywords: [app.name]
+                            )
+                        }
                 }
             )
         ]
@@ -92,6 +103,9 @@ struct PurchasedView: View {
         } else {
             VStack(spacing: 0) {
                 searchField
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 8)
 
                 if filtered.isEmpty {
                     hint("no_results".localized, systemImage: "magnifyingglass")
@@ -116,27 +130,25 @@ struct PurchasedView: View {
         let key = account.dsPersonId
 
         if !force, let cached = PurchasedListCache.shared.list(for: key), !cached.isEmpty {
-            apps = cached
+            apps = Self.hydrateIcons(cached)
             isLoading = false
+            if apps.contains(where: { $0.iconURL == nil }) {
+                let country = account.countryCode.isEmpty ? "cn" : account.countryCode.lowercased()
+                await resolveMissingIconsStreaming(country: country, cacheKey: key)
+            }
             return
         }
 
         do {
             var list = try await PurchaseHistoryService.ownedApps(account: account)
             AppDirectory.shared.record(owned: list)
-            for index in list.indices {
-                if let url = PurchasedIconCache.shared.icon(for: list[index].id) {
-                    list[index].iconURL = url
-                }
-            }
+
+            DelistedAppDatabase.seedFromOwned(list, accountEmail: account.email)
+            list = Self.hydrateIcons(list)
             apps = list
             PurchasedListCache.shared.store(list, for: key)
-
             let country = account.countryCode.isEmpty ? "cn" : account.countryCode.lowercased()
-            let resolved = await resolveIcons(list, country: country)
-            apps = resolved
-            PurchasedListCache.shared.store(resolved, for: key)
-            PurchasedIconCache.shared.flush()
+            await resolveMissingIconsStreaming(country: country, cacheKey: key)
             isLoading = false
         } catch {
             if apps.isEmpty { errorText = error.localizedDescription }
@@ -144,49 +156,75 @@ struct PurchasedView: View {
         }
     }
 
-    private func resolveIcons(_ list: [OwnedApp], country: String) async -> [OwnedApp] {
+    private static func hydrateIcons(_ list: [OwnedApp]) -> [OwnedApp] {
         var result = list
-        var missing = result.indices.filter { result[$0].iconURL == nil }
-        guard !missing.isEmpty else { return result }
-
-        let passes = country.lowercased() == "us" ? ["us"] : [country.lowercased(), "us"]
-        for pass in passes {
-            let ids = missing.compactMap { Int(result[$0].id) }
-            guard !ids.isEmpty else { break }
-            let found = await Self.lookupIcons(ids: ids, country: pass)
-            guard !found.isEmpty else { continue }
-            for index in missing {
-                guard let url = found[result[index].id] else { continue }
-                result[index].iconURL = url
-                PurchasedIconCache.shared.store(url, for: result[index].id)
+        let dbIcons = DelistedAppDatabase.iconsByBundleId()
+        for index in result.indices where result[index].iconURL == nil {
+            if let cached = PurchasedIconCache.shared.icon(for: result[index].id) {
+                result[index].iconURL = cached
+            } else if let raw = dbIcons[result[index].bundleID], let parsed = URL(string: raw) {
+                result[index].iconURL = parsed
+                PurchasedIconCache.shared.store(parsed, for: result[index].id)
             }
-            missing = result.indices.filter { result[$0].iconURL == nil }
-            if missing.isEmpty { break }
         }
         return result
     }
 
-    private static func lookupIcons(ids: [Int], country: String) async -> [String: URL] {
-        guard !ids.isEmpty else { return [:] }
-        let chunks = stride(from: 0, to: ids.count, by: 100).map {
-            Array(ids[$0..<min($0 + 100, ids.count)])
-        }
-        return await withTaskGroup(of: [String: URL].self) { group in
-            for chunk in chunks {
-                group.addTask { await fetchIconChunk(chunk, country: country) }
+    private func resolveMissingIconsStreaming(country: String, cacheKey: String) async {
+        var working = apps
+        var missingIndices = working.indices.filter { working[$0].iconURL == nil }
+        guard !missingIndices.isEmpty else { return }
+
+        let normalizedCountry = country.lowercased()
+        let passes = normalizedCountry == "us" ? ["us"] : [normalizedCountry, "us"]
+        for pass in passes {
+            if Task.isCancelled { break }
+            let ids = missingIndices.compactMap { Int(working[$0].id) }
+            guard !ids.isEmpty else { break }
+            let chunks = stride(from: 0, to: ids.count, by: 100).map {
+                Array(ids[$0..<min($0 + 100, ids.count)])
             }
-            var merged: [String: URL] = [:]
-            for await part in group {
-                merged.merge(part) { _, new in new }
+            var passChanged = false
+            for batchStart in stride(from: 0, to: chunks.count, by: 6) {
+                if Task.isCancelled { break }
+                let slice = Array(chunks[batchStart..<min(batchStart + 6, chunks.count)])
+                let found = await withTaskGroup(of: [String: URL].self) { group in
+                    for chunk in slice {
+                        group.addTask { await Self.fetchIconChunk(chunk, country: pass) }
+                    }
+                    var merged: [String: URL] = [:]
+                    for await part in group {
+                        merged.merge(part) { _, new in new }
+                    }
+                    return merged
+                }
+                if !found.isEmpty {
+                    for idx in missingIndices {
+                        if let url = found[working[idx].id] {
+                            working[idx].iconURL = url
+                            PurchasedIconCache.shared.store(url, for: working[idx].id)
+                            passChanged = true
+                        }
+                    }
+                    apps = working
+                }
             }
-            return merged
+            missingIndices = working.indices.filter { working[$0].iconURL == nil }
+            if passChanged {
+                PurchasedListCache.shared.store(working, for: cacheKey)
+                PurchasedIconCache.shared.flush()
+            }
+            if missingIndices.isEmpty { break }
         }
     }
 
     private static func fetchIconChunk(_ ids: [Int], country: String) async -> [String: URL] {
         let joined = ids.map(String.init).joined(separator: ",")
-        guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(joined)&country=\(country)&entity=software"),
-              let (data, _) = try? await URLSession.shared.data(from: url),
+        guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(joined)&country=\(country)&entity=software") else { return [:] }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 15
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              let http = response as? HTTPURLResponse, http.statusCode == 200,
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let results = json["results"] as? [[String: Any]] else { return [:] }
         var map: [String: URL] = [:]
@@ -200,7 +238,6 @@ struct PurchasedView: View {
         }
         return map
     }
-
     private func download(_ app: OwnedApp) {
         guard let idInt = Int(app.id) else { return }
         let downloadId = UnifiedDownloadManager.shared.addDownload(
@@ -216,7 +253,6 @@ struct PurchasedView: View {
             UnifiedDownloadManager.shared.startDownload(for: request)
         }
     }
-
     private func hint(_ text: String, systemImage: String) -> some View {
         VStack(spacing: 16) {
             Image(systemName: systemImage).font(.system(size: 48)).foregroundColor(themeManager.textSecondary)
@@ -225,15 +261,12 @@ struct PurchasedView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
-
 final class PurchasedListCache: @unchecked Sendable {
     static let shared = PurchasedListCache()
     private let lock = NSLock()
     private var lists: [String: [OwnedApp]] = [:]
     private let maxAge: TimeInterval = 24 * 60 * 60
-
     private func diskKey(_ key: String) -> String { "purchased_\(key)" }
-
     func list(for key: String) -> [OwnedApp]? {
         lock.lock()
         if let hit = lists[key] {
@@ -241,28 +274,23 @@ final class PurchasedListCache: @unchecked Sendable {
             return hit
         }
         lock.unlock()
-
         guard let persisted = DiskCache.shared.read([OwnedApp].self, key: diskKey(key), maxAge: maxAge),
               !persisted.isEmpty else { return nil }
         lock.lock(); lists[key] = persisted; lock.unlock()
         return persisted
     }
-
     func store(_ apps: [OwnedApp], for key: String) {
         guard !apps.isEmpty else { return }
         lock.lock(); lists[key] = apps; lock.unlock()
         DiskCache.shared.write(apps, key: diskKey(key))
     }
-
 }
-
 final class PurchasedIconCache: @unchecked Sendable {
     static let shared = PurchasedIconCache()
     private let lock = NSLock()
     private var icons: [String: String] = [:]
     private var dirty = false
     private let fileURL: URL
-
     private init() {
         let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
@@ -272,12 +300,10 @@ final class PurchasedIconCache: @unchecked Sendable {
             icons = stored
         }
     }
-
     func icon(for id: String) -> URL? {
         lock.lock(); defer { lock.unlock() }
         return icons[id].flatMap(URL.init(string:))
     }
-
     func store(_ url: URL, for id: String) {
         let value = url.absoluteString
         lock.lock()
@@ -287,7 +313,6 @@ final class PurchasedIconCache: @unchecked Sendable {
         }
         lock.unlock()
     }
-
     func flush() {
         lock.lock()
         guard dirty else { lock.unlock(); return }

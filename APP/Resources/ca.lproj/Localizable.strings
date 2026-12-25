@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Connexió interrompuda. Torna-ho a provar més tard";
 "tf_err_invariant" = "Invariant %1$@: s'esperava %2$@, s'ha obtingut %3$@";
 
-"testflight_history_limit" = "TestFlight només mostra als provadors la compilació activa; les compilacions caducades no es poden recuperar. Aquesta llista = compilacions actives de cada plataforma + compilacions baixades en aquest dispositiu, i creix com més en baixis.";
+"testflight_history_limit" = "Aquí es llisten les compilacions històriques que encara es poden instal·lar al teu compte, incloses les versions anteriors. Les compilacions caducades o eliminades del teu grup de prova no es poden recuperar; la llista també inclou les compilacions baixades en aquest dispositiu.";
 "testflight_region" = "Regió";
 "testflight_region_auto" = "Regió del compte";
 "testflight_region_hint" = "Un compte de TestFlight de la regió de la Xina no pot instal·lar apps que no són a l'App Store de la Xina (p. ex. Surge). Tria aquí la regió de la botiga de l'app per instal·lar-la.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Toca per mostrar o amagar les notes de la versió";
+"tf_info_title" = "Informació de l'app";
+"tf_info_developer" = "Desenvolupador";
+"tf_info_release_date" = "Data de llançament";
+"tf_info_version" = "Versió";
+"tf_info_size" = "Mida";
+"tf_info_expiration" = "Caducitat";
+"tf_info_compatibility" = "Compatibilitat";
+"tf_info_email" = "Correu electrònic";
+
+"a11y_collapsed" = "Recolzat";
+"a11y_expanded" = "Expandit";
+"a11y_has_submenu" = "Conté un submenú";
+"a11y_more" = "Més";
+"a11y_off" = "Desactivat";
+"a11y_on" = "Activat";
+"dc_stat_elapsed" = "Transcorregut";
+"device_serial_row_subtitle" = "L’autorització UUID universal d’iOS 26+ el necessita per obtenir-ne una de personalitzada";
+"device_serial_row_title" = "Número de sèrie del dispositiu · Desxifrar";
+"notifications" = "Notificacions";
+"search_return_to_complete" = "Retorn per completar";
+"sign_elapsed" = "Transcorregut";
+"sign_target_app_groups" = "Grups d’apps";
+"tf_beta_no_store_preview" = "TestFlight Beta · Sense previsualització de la botiga";
+"toasts_collapse" = "Recol·leir";
+"delisted_count_summary" = "%d apps confirmadament eliminades";
+"delisted_empty" = "Encara no hi ha apps confirmadament eliminades";
+"delisted_filter_placeholder" = "Filtra per nom / ID / Bundle ID";
+"delisted_rescan" = "Torna a escanejar";
+"delisted_scanning_remaining" = "S’estan escanejant les compres · queden %d";
+"delisted_verified" = "Eliminada de la botiga";
+"delisted_verifying" = "S’està verificant %d…";
+"legacy_apps_directory" = "Directori d’apps";
+"purchase_ok_terms_accepted" = "S’han acceptat els termes de l’App Store. Compra completada.";

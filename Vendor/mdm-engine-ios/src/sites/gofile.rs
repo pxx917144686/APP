@@ -1,12 +1,8 @@
-//! gofile.io (#346). Its share links (`gofile.io/d/<id>`) are a web page that lists the files
-//! with JavaScript, so asking one gets that page: MDM saved it in place of the file. Only its
-//! file hosts' direct links are files, and those come from the browser.
 
 use url::Url;
 
 use super::Refusal;
 
-/// A link to gofile's page rather than to a file (`Refusal::NeedsBrowser`).
 pub(crate) fn not_a_file(url: &Url) -> Option<Refusal> {
     let host = url.host_str()?;
     if !matches!(url.scheme(), "http" | "https")
@@ -47,7 +43,6 @@ mod tests {
         }
     }
 
-    /// A file host's direct link, the site's other pages, and look-alike names go on as usual.
     #[test]
     fn its_files_and_other_addresses_are_left_alone() {
         for link in [

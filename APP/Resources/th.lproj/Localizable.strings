@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "การเชื่อมต่อขาดหาย กรุณาลองอีกครั้งภายหลัง";
 "tf_err_invariant" = "ค่าคงที่ %1$@: คาดหวัง %2$@ ได้รับ %3$@";
 
-"testflight_history_limit" = "TestFlight แสดงเฉพาะ build ที่ใช้งานอยู่ให้ผู้ทดสอบเท่านั้น build ที่หมดอายุจะเรียกคืนไม่ได้ รายการนี้ = build ที่ใช้งานอยู่ของแต่ละแพลตฟอร์ม + build ที่ดาวน์โหลดบนอุปกรณ์นี้ และจะยาวขึ้นเมื่อดาวน์โหลดมากขึ้น";
+"testflight_history_limit" = "ที่นี่ระบุ build เก่าที่คุณยังติดตั้งได้ในบัญชีของคุณ รวมถึงเวอร์ชันก่อนหน้า build ที่หมดอายุหรือถูกนำออกจากกลุ่มทดสอบของคุณจะกู้คืนไม่ได้ รายการนี้ยังรวม build ที่ดาวน์โหลดบนอุปกรณ์เครื่องนี้ด้วย";
 "testflight_region" = "ภูมิภาค";
 "testflight_region_auto" = "ภูมิภาคของบัญชี";
 "testflight_region_hint" = "บัญชี TestFlight ภูมิภาคจีนไม่สามารถติดตั้งแอปที่ไม่มีใน App Store จีน (เช่น Surge) เลือกภูมิภาคร้านค้าของแอปที่นี่เพื่อติดตั้ง";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "แตะเพื่อแสดงหรือซ่อนบันทึกการอัปเดต";
+"tf_info_title" = "ข้อมูลแอป";
+"tf_info_developer" = "นักพัฒนา";
+"tf_info_release_date" = "วันที่เผยแพร่";
+"tf_info_version" = "เวอร์ชัน";
+"tf_info_size" = "ขนาด";
+"tf_info_expiration" = "หมดอายุ";
+"tf_info_compatibility" = "ความเข้ากันได้";
+"tf_info_email" = "อีเมล";
+
+"a11y_collapsed" = "ยุบแล้ว";
+"a11y_expanded" = "ขยายแล้ว";
+"a11y_has_submenu" = "มีเมนูย่อย";
+"a11y_more" = "เพิ่มเติม";
+"a11y_off" = "ปิด";
+"a11y_on" = "เปิด";
+"dc_stat_elapsed" = "เวลาที่ผ่าน";
+"device_serial_row_subtitle" = "การอนุญาต UUID แบบสากลของ iOS 26+ ต้องใช้สิ่งนี้เพื่อรับการอนุญาตแบบส่วนตัว";
+"device_serial_row_title" = "หมายเลขซีเรียลของอุปกรณ์ · ถอดรหัส";
+"notifications" = "การแจ้งเตือน";
+"search_return_to_complete" = "กด Return เพื่อเติมให้สมบูรณ์";
+"sign_elapsed" = "เวลาที่ผ่าน";
+"sign_target_app_groups" = "กลุ่มแอป";
+"tf_beta_no_store_preview" = "TestFlight Beta · ไม่มีภาพตัวอย่างจาก Store";
+"toasts_collapse" = "ย่อ";
+"delisted_count_summary" = "ยืนยันการถอดออก %d รายการ";
+"delisted_empty" = "ยังไม่มีแอปที่ยืนยันการถอดออก";
+"delisted_filter_placeholder" = "กรองตามชื่อ / ID / Bundle ID";
+"delisted_rescan" = "สแกนอีกครั้ง";
+"delisted_scanning_remaining" = "กำลังสแกนรายการที่ซื้อ · เหลือ %d";
+"delisted_verified" = "ถูกถอดออกจาก Store";
+"delisted_verifying" = "กำลังตรวจสอบ %d…";
+"legacy_apps_directory" = "ไดเรกทอรีแอป";
+"purchase_ok_terms_accepted" = "ยอมรับข้อกำหนดของ App Store แล้ว การซื้อเสร็จสิ้น";

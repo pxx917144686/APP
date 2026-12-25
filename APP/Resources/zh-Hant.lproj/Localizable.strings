@@ -50,7 +50,7 @@
 "app_icon" = "應用圖示";
 "language_select" = "選擇語言";
 "language_switch" = "切換語言";
-"language_switch_message" = "切換語言後，應用界面語言將立即更新。部分系統元件可能需要重啓應用才能完全生效。";
+"language_switch_message" = "切換語言後，應用界面語言將立即更新。部分系統元件可能需要重新啟動應用才能完全生效。";
 "confirm_switch" = "確定切換";
 "icon_default" = "預設";
 "icon_author" = "圖示";
@@ -218,7 +218,7 @@
 "install_failed_with_reason" = "安裝失敗: %@";
 "install_timeout" = "安裝超時";
 "version_x" = "版本 %@";
-"install_start_failed" = "安裝啓動失敗";
+"install_start_failed" = "安裝啟動失敗";
 "view_source_code" = "👉看看源代碼";
 "file_size_x" = "檔案大小: %@";
 "preparing" = "準備中...";
@@ -226,7 +226,7 @@
 "ipa_not_found" = "IPA檔案不存在，請重新下載";
 "preparing_install" = "準備安裝...";
 "verifying_package" = "驗證安裝包...";
-"starting_install_service" = "啓動安裝服務...";
+"starting_install_service" = "啟動安裝服務...";
 "opening_install_page" = "正在開啟安裝頁面...";
 
 "basic_info" = "基本資訊";
@@ -322,7 +322,7 @@
 "auth_err_unrecognized_data" = "Apple 返回的資料格式無法識別，請稍後重試。";
 "auth_err_incomplete_credentials" = "Apple 返回的登入憑據不完整，請重新登入";
 "account_default_name" = "Apple ID 用戶";
-"auth_err_server_response" = "伺服器響應例外，請稍後重試";
+"auth_err_server_response" = "伺服器回應異常，請稍後重試";
 "auth_err_invalid_link" = "連結無效";
 "auth_err_expired" = "Apple 登入已過期，請重新登入。";
 "auth_err_invalid_signin_url_retry" = "Apple 返回的登入地址無效，請稍後重試";
@@ -340,7 +340,7 @@
 "loop_err_service_not_ready" = "安裝服務未就緒，請重試";
 "loop_err_certificate" = "無法載入安裝服務憑證";
 "loop_err_install_interrupted" = "安裝已中斷，請重試";
-"loop_err_upstream_status" = "上游狀態例外";
+"loop_err_upstream_status" = "上游狀態異常";
 "loop_err_sign_upstream" = "簽名上游請求失敗";
 "dmap_err_sync_failed" = "暫時無法同步購買記錄，請稍後重試";
 "dmap_err_integer_length" = "DMAP 整數長度錯誤";
@@ -390,7 +390,7 @@
 "sap_stage_loading_runtime" = "載入驗證元件";
 "sap_stage_generate_auth" = "生成下載授權資料";
 "sap_stage_finish_device_verify" = "完成設備安全驗證";
-"sap_stage_generate_signature" = "生成請求籤名";
+"sap_stage_generate_signature" = "生成請求簽名";
 "sap_err_interrupted" = "驗證意外中斷，請重試";
 "price_free" = "免費";
 "session_reconnecting" = "正在重新連接... (%@/%@)";
@@ -466,7 +466,7 @@
 "detail_section_libraries" = "連結的動態函式庫";
 "detail_kind_main" = "主程式";
 "detail_kind_appex" = "擴充功能";
-"detail_kind_framework" = "架構";
+"detail_kind_framework" = "Framework";
 "detail_kind_watch" = "手錶 App";
 "detail_kind_bundle" = "資源包";
 "detail_main_bundle" = "主套件";
@@ -480,7 +480,7 @@
 "purchased" = "已購";
 "dc_group_wildcard" = "App ID 是通配符（TEAMID.*），通配符 App ID 不支援 App Group";
 "dc_group_none" = "簽名里沒有 App Group 聲明";
-"dc_group_notgranted" = "聲明瞭 App Group，但系統沒有分配容器";
+"dc_group_notgranted" = "聲明了 App Group，但系統沒有分配容器";
 "dc_group_ok" = "App Group 可用";
 "delete_all" = "刪除全部";
 "delete_decrypted_hint" = "會同時刪除原始 IPA 和脫殼後的檔案";
@@ -492,7 +492,7 @@
 "tab_order_hint_buttons" = "使用右側箭頭調整順序。";
 "tab_order_reset" = "恢復預設順序";
 "tab_order_search_hint" = "懸浮樣式下固定在右側";
-"delisted_apps_short" = "下架";
+"delisted_apps_short" = "下架記錄";
 "legacy_apps_delisted" = "下架應用";
 "install_failed_title" = "安裝失敗";
 "install_bg_expired" = "App 進入背景時間過長，安裝被中斷。";
@@ -604,7 +604,7 @@
 "sign_cert_detail_not_before" = "生效時間";
 "sign_cert_detail_not_after" = "到期時間";
 "sign_cert_detail_issuer" = "簽發者";
-"sign_cert_detail_subject" = "主旨";
+"sign_cert_detail_subject" = "主體";
 "sign_cert_detail_fingerprint" = "SHA-256 指紋";
 "sign_cert_detail_entitlements" = "描述檔權限";
 "sign_cert_detail_no_profile" = "選擇描述檔後可查看或選擇權限。";
@@ -954,7 +954,7 @@
 "dc_reason_ticket" = "本應用有解密權限，但該安裝包的 FairPlay 票據對不上目前裝置：通常是用別的 Apple ID 下載的。請用裝置已登入的帳號重新下載後再脫殼";
 "dc_err_tf_no_sinf" = "該 TestFlight 包缺少 SC_Info/sinf 票據，無法脫殼。請在 TestFlight 頁登入後用同一 Apple ID 重新下載";
 "dc_reason_enomem" = "核心拒絕建立解密映射（ENOMEM）：fairplayd 讀不到該位置的 FairPlay 票據，或票據與目前裝置不符。請確認本 App 簽名包含有效的 App Group，且 IPA 是由本機已登入的 Apple ID 從 App Store 下載";
-"dc_err_no_entitlement" = "目前簽名的 App 沒有 dynamic-codesigning 權限，系統核心不會執行 FairPlay 解密。 請用帶該權限的開發者憑證重新簽名本應用（免費憑證、部分簽名工具簽出來的包不具備此權限）。";
+"dc_err_no_entitlement" = "目前簽名的 App 沒有 dynamic-codesigning 權限，系統核心不會執行 FairPlay 解密。請用帶該權限的開發者憑證重新簽名本應用（免費憑證、部分簽名工具簽出來的包不具備此權限）。";
 "dc_search" = "搜尋";
 "dc_search_ph" = "搜尋檔案…";
 "dc_sort_title" = "排序";
@@ -1009,7 +1009,7 @@
 "testflight_history_builds" = "歷史 Build";
 "testflight_history_loading" = "正在載入 Build…";
 "testflight_no_builds" = "沒有歷史 Build。";
-"testflight_history_limit" = "TestFlight 只向測試者提供目前活躍的 build，過期版本無法回溯。這裡的列表 = 目前各平台 build + 本機下載過的 build，下載越多列表越長。";
+"testflight_history_limit" = "這裡列出你帳號下仍可安裝的歷史 build（含舊版本）。已過期或移出測試組的 build 無法恢復；列表也包含本機下載過的 build。";
 "testflight_expired" = "已過期";
 "testflight_bundle_missing" = "無法解析這個 App 的 Bundle ID。";
 "testflight_region" = "地區";
@@ -1017,7 +1017,7 @@
 "testflight_region_hint" = "國區 TestFlight 帳號無法安裝未上架國區 App Store 的 App（如 Surge）。在這裡選擇該 App 所在的商店地區即可安裝。";
 "sign_install_failed_message" = "簽名已完成，但安裝沒有完成。請檢查憑證和描述檔後重試。";
 "sign_install_handed_off" = "已交給 iOS，請查看主畫面。";
-"tf_build_count_fmt" = "%d 个 Build";
+"tf_build_count_fmt" = "%d 個 Build";
 "tab_testflight_short" = "TF";
 "testflight_login_failed" = "TestFlight 登入失敗，請重試。";
 "sign_now" = "去簽名";
@@ -1300,3 +1300,37 @@
 "app_id_lookup_hint" = "輸入 App 名稱、Bundle ID 或 App Store 連結，查詢對應 App 的 ID";
 "app_id_lookup_empty" = "沒有找到符合的 App";
 "app_id_lookup_searching" = "查詢中…";
+"testflight_notes_toggle" = "點按展開或收起更新內容";
+"tf_info_title" = "App 資訊";
+"tf_info_developer" = "開發者";
+"tf_info_release_date" = "發布日期";
+"tf_info_version" = "版本";
+"tf_info_size" = "大小";
+"tf_info_expiration" = "過期時間";
+"tf_info_compatibility" = "相容性";
+"tf_info_email" = "電子郵件";
+
+"a11y_collapsed" = "已收合";
+"a11y_expanded" = "已展開";
+"a11y_has_submenu" = "含子選單";
+"a11y_more" = "更多";
+"a11y_off" = "關";
+"a11y_on" = "開";
+"dc_stat_elapsed" = "耗時";
+"device_serial_row_subtitle" = "iOS 26+ 的 UUID 通用授權，靠它換個性化授權";
+"device_serial_row_title" = "設備序號 · 脫殼";
+"notifications" = "通知";
+"search_return_to_complete" = "按 Enter 補全";
+"sign_elapsed" = "耗時";
+"sign_target_app_groups" = "App Group";
+"tf_beta_no_store_preview" = "TestFlight Beta · 暫無商店預覽";
+"toasts_collapse" = "收合";
+"delisted_count_summary" = "已收錄 %d 款下架應用";
+"delisted_empty" = "尚無已確認下架的應用";
+"delisted_filter_placeholder" = "篩選名稱 / ID / Bundle ID";
+"delisted_rescan" = "重新掃描";
+"delisted_scanning_remaining" = "掃描已購中 · 剩餘 %d";
+"delisted_verified" = "已確認下架";
+"delisted_verifying" = "驗證中 %d…";
+"legacy_apps_directory" = "應用程式目錄";
+"purchase_ok_terms_accepted" = "已接受 App Store 條款，購買完成";

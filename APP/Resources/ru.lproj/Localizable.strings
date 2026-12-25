@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Соединение прервано. Попробуйте позже";
 "tf_err_invariant" = "Инвариант %1$@: ожидалось %2$@, получено %3$@";
 
-"testflight_history_limit" = "TestFlight показывает тестировщикам только активную сборку; просроченные сборки восстановить нельзя. Этот список = активные сборки для каждой платформы + сборки, загруженные на этом устройстве, и растёт с каждой загрузкой.";
+"testflight_history_limit" = "Здесь перечислены старые сборки, которые ещё можно установить на вашем аккаунте, включая предыдущие версии. Сборки с истёкшим сроком или удалённые из вашей тестовой группы восстановить нельзя; список также включает сборки, скачанные на этом устройстве.";
 "testflight_region" = "Регион";
 "testflight_region_auto" = "Регион аккаунта";
 "testflight_region_hint" = "Аккаунт TestFlight из Китая не может устанавливать приложения, которых нет в китайском App Store (например, Surge). Выберите здесь регион магазина этого приложения, чтобы установить его.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Нажмите, чтобы показать или скрыть примечания к обновлению";
+"tf_info_title" = "Об приложении";
+"tf_info_developer" = "Разработчик";
+"tf_info_release_date" = "Дата выпуска";
+"tf_info_version" = "Версия";
+"tf_info_size" = "Размер";
+"tf_info_expiration" = "Истекает";
+"tf_info_compatibility" = "Совместимость";
+"tf_info_email" = "Эл. почта";
+
+"a11y_collapsed" = "Свёрнуто";
+"a11y_expanded" = "Развёрнуто";
+"a11y_has_submenu" = "Содержит подменю";
+"a11y_more" = "Ещё";
+"a11y_off" = "Выкл.";
+"a11y_on" = "Вкл.";
+"dc_stat_elapsed" = "Прошло";
+"device_serial_row_subtitle" = "На iOS 26+ универсальная авторизация UUID меняется на персональную с её помощью";
+"device_serial_row_title" = "Серийный номер устройства · Расшифровка";
+"notifications" = "Уведомления";
+"search_return_to_complete" = "Enter, чтобы дополнить";
+"sign_elapsed" = "Прошло";
+"sign_target_app_groups" = "Группы приложений";
+"tf_beta_no_store_preview" = "TestFlight Beta · Нет предпросмотра из магазина";
+"toasts_collapse" = "Свернуть";
+"delisted_count_summary" = "Подтверждено удалённых: %d";
+"delisted_empty" = "Подтверждённо удалённых приложений пока нет";
+"delisted_filter_placeholder" = "Фильтр по названию / ID / Bundle ID";
+"delisted_rescan" = "Сканировать снова";
+"delisted_scanning_remaining" = "Проверка покупок · осталось %d";
+"delisted_verified" = "Удалено из магазина";
+"delisted_verifying" = "Проверка %d…";
+"legacy_apps_directory" = "Каталог приложений";
+"purchase_ok_terms_accepted" = "Условия App Store приняты. Покупка завершена.";

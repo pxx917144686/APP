@@ -1,12 +1,3 @@
-//! Whole-file checksums (beyond IDM, D-015): verify a finished download when its hash is known —
-//! given by the user, published by the file's site, or announced by the server (`Digest`,
-//! `Repr-Digest`, `Content-MD5`, `x-goog-hash`). The overlap check catches a *changed* file; this
-//! catches a *corrupt* one.
-//!
-//! Where a hash came from decides what a file that doesn't match it is ([`Origin`], #2064): the
-//! user's or a published one must match, or the download fails; the server's own announcement
-//! is only a warning, the file kept. Servers announce hashes of what they store, which is not
-//! always what they send (an object stored encoded and decoded on the way out).
 
 use std::io::Read;
 use std::path::Path;
@@ -38,40 +29,25 @@ impl Algo {
     }
 }
 
-/// Where an expected hash came from (#2064): it decides what a finished file that doesn't match
-/// it is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Origin {
-    /// Typed or pasted by the user (Verify checksum..., the command line's `--checksum`, an
-    /// add's checksum): a file that doesn't match fails. A hash saved before origins were kept
-    /// is one of these, except in a resume state ([`state_hash`]).
     #[default]
     User,
-    /// Published by the file's site and fetched by MDM itself (Hugging Face's or GitHub's digest,
-    /// a helper's checksum list): as binding as the user's.
     Published,
-    /// Announced by the server in the download's own answer (`Content-MD5`, `Digest`,
-    /// `Repr-Digest`, `x-goog-hash`): a file that doesn't match is kept, with a warning. It can
-    /// describe the object as the server stores it rather than the bytes it sent.
     Server,
 }
 
-/// An expected hash.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Hash {
     pub algo: Algo,
     #[serde(with = "hex_bytes")]
     pub value: Vec<u8>,
-    /// Who said the file has it.
     #[serde(default)]
     pub origin: Origin,
 }
 
 impl Hash {
-    /// A hash typed or pasted by the user: hex, optionally `algo:` / `algo=` first
-    /// (`sha256:…`, `md5=…`); without a name the length decides (8 CRC32, 32 MD5, 40 SHA-1,
-    /// 64 SHA-256, 128 SHA-512). Spaces and a trailing file name (`… *file.iso`) are ignored.
     pub fn parse(text: &str) -> Option<Hash> {
         let text = text.trim();
         let (name, rest) = match text.split_once([':', '=']) {
@@ -110,7 +86,6 @@ impl Hash {
         })
     }
 
-    /// The same hash, published by the file's site (a hub's digest, a release's checksum list).
     pub fn published(self) -> Hash {
         Hash {
             origin: Origin::Published,
@@ -118,18 +93,10 @@ impl Hash {
         }
     }
 
-    /// A file that doesn't match it fails (the user's, a published one); else it is kept with a
-    /// warning (the server's).
     pub fn binding(&self) -> bool {
         self.origin != Origin::Server
     }
 
-    /// The strongest hash a full (200) response announces for its content, if any: the server's
-    /// ([`Origin::Server`]). `Content-MD5` and RFC 3230's `Digest` describe the body as sent, so
-    /// they are left out when the answer says its body was transformed ([`transformed`]): a
-    /// content coding, or an object stored encoded and decoded as it is served (Alibaba Cloud
-    /// OSS's `x-oss-meta-encode`, #2064). RFC 9530's `Repr-Digest` describes the representation,
-    /// and `x-goog-hash` the stored object, unless it was decompressed on the way out.
     pub fn from_headers(h: &HeaderMap) -> Option<Hash> {
         let b64 = |s: &str| {
             base64::engine::general_purpose::STANDARD
@@ -143,7 +110,6 @@ impl Hash {
         };
         let as_sent = !transformed(h);
         let mut found: Vec<Hash> = Vec::new();
-        // RFC 9530 `Repr-Digest: sha-256=:…:`, RFC 3230 `Digest: SHA-256=…`.
         let names: &[&str] = if as_sent {
             &["repr-digest", "digest"]
         } else {
@@ -177,8 +143,6 @@ impl Hash {
         {
             found.push(server(Algo::Md5, value));
         }
-        // Google Cloud Storage: `x-goog-hash: crc32c=…, md5=…` (crc32c is not CRC32), the stored
-        // object's: not the bytes sent when it is stored compressed and served decompressed.
         let coded = |v: &str| !v.eq_ignore_ascii_case("identity");
         let decompressed = header_says(h, "x-goog-stored-content-encoding", coded)
             && !header_says(h, "content-encoding", coded);
@@ -199,7 +163,6 @@ impl Hash {
         found.into_iter().max_by_key(|h| strength(h.algo))
     }
 
-    /// The hash as text (`sha256:…`).
     pub fn display(&self) -> String {
         format!(
             "{}:{}",
@@ -209,11 +172,6 @@ impl Hash {
     }
 }
 
-/// Whether an answer says its body is not the object as the server stores and hashes it: a
-/// content coding other than `identity` (a hash of the coded bytes, or of the bytes before a
-/// proxy coded them), Alibaba Cloud OSS's `x-oss-meta-encode` (an object stored encoded and
-/// decoded as it is served: PikPak's, #2064), or a cache's `Warning: 214` (Transformation
-/// Applied). Then `Content-MD5` and `Digest` are no promise about the bytes that arrive.
 pub fn transformed(h: &HeaderMap) -> bool {
     header_says(h, "content-encoding", |v| {
         v.split(',')
@@ -224,7 +182,6 @@ pub fn transformed(h: &HeaderMap) -> bool {
     }) || header_says(h, "warning", |v| v.starts_with("214"))
 }
 
-/// Whether any `name` header's value, trimmed, passes `test`.
 fn header_says(h: &HeaderMap, name: &str, test: impl Fn(&str) -> bool) -> bool {
     h.get_all(name)
         .iter()
@@ -252,12 +209,10 @@ fn strength(a: Algo) -> u8 {
     }
 }
 
-/// The file's hash with `algo` (reads the whole file; call off the async threads).
 pub fn digest(path: &Path, algo: Algo) -> std::io::Result<Vec<u8>> {
     digest_counted(path, algo, &AtomicU64::new(0))
 }
 
-/// [`digest`], adding each part read to `read` as it goes (#736: how far a check has come).
 pub fn digest_counted(path: &Path, algo: Algo, read: &AtomicU64) -> std::io::Result<Vec<u8>> {
     let mut f = std::fs::File::open(path)?;
     let mut buf = vec![0u8; 1 << 20];
@@ -295,20 +250,14 @@ pub fn digest_counted(path: &Path, algo: Algo, read: &AtomicU64) -> std::io::Res
     })
 }
 
-/// Whether the file matches `hash`.
 pub fn matches(path: &Path, hash: &Hash) -> std::io::Result<bool> {
     matches_counted(path, hash, &AtomicU64::new(0))
 }
 
-/// [`matches`], counting the bytes checked into `read` as it goes.
 pub fn matches_counted(path: &Path, hash: &Hash, read: &AtomicU64) -> std::io::Result<bool> {
     Ok(digest_counted(path, hash.algo, read)? == hash.value)
 }
 
-/// A resume state's hash (`ResumeState::checksum`). One saved before hashes said where they
-/// came from is taken as the server's: the app and the command line give the user's again as
-/// they resume (`Options::checksum`, which comes first), so a saved hash on its own was the
-/// server's, and a download that failed its server's check before #2064 now finishes.
 pub(crate) mod state_hash {
     use super::{Algo, Hash, Origin};
     use serde::{Deserialize, Deserializer};
@@ -380,7 +329,6 @@ mod tests {
         assert_eq!(Hash::from_headers(&h).unwrap().algo, Algo::Md5);
     }
 
-    /// #2064: the user's and a site's published hash bind; the server's own doesn't.
     #[test]
     fn where_a_hash_came_from() {
         let typed = Hash::parse("9e107d9d372bb6826bd81d3542a419d6").unwrap();
@@ -396,8 +344,6 @@ mod tests {
         assert_eq!(announced.origin, Origin::Server);
         assert!(!announced.binding());
         assert_eq!(announced.value, typed.value);
-        // Saved with the list: its origin goes with it, and a hash saved before origins were
-        // kept is the user's (the list only ever held the user's or a published one).
         let json = serde_json::to_string(&published).unwrap();
         assert!(json.contains("\"origin\":\"published\""), "{json}");
         assert_eq!(serde_json::from_str::<Hash>(&json).unwrap(), published);
@@ -405,8 +351,6 @@ mod tests {
         assert_eq!(serde_json::from_str::<Hash>(old).unwrap(), typed);
     }
 
-    /// A resume state's hash saved before origins were kept is taken as the server's: the
-    /// user's is given again as the download resumes.
     #[test]
     fn a_resume_states_old_hash_is_the_servers() {
         #[derive(serde::Deserialize)]
@@ -439,8 +383,6 @@ mod tests {
     const MD5: (&str, &str) = ("Content-MD5", "nhB9nTcrtoJr2B01QqQZ1g==");
     const SHA256: &str = "16j7swfXgJRpypq8sAguT41WUeRtPNt2LQLQvzfJ5ZI=";
 
-    /// #2064: PikPak's storage (Alibaba Cloud OSS) sends the MD5 of the object as stored,
-    /// encoded, beside `X-Oss-Meta-Encode: 1`; the body is decoded. No check at all.
     #[test]
     fn an_object_stored_encoded_is_not_checked_by_its_content_md5() {
         let pikpak = headers(&[
@@ -451,7 +393,6 @@ mod tests {
         ]);
         assert!(transformed(&pikpak));
         assert_eq!(Hash::from_headers(&pikpak), None);
-        // Any case, any value but an explicit no.
         assert!(transformed(&headers(&[("x-OSS-meta-ENCODE", "True")])));
         for no in ["0", "false", "FALSE", ""] {
             assert!(
@@ -459,15 +400,12 @@ mod tests {
                 "{no:?}"
             );
         }
-        // Without it, the same Content-MD5 is checked.
         assert_eq!(
             Hash::from_headers(&headers(&[MD5])).map(|h| h.algo),
             Some(Algo::Md5)
         );
     }
 
-    /// A content coding: `Content-MD5` and RFC 3230's `Digest` are of the coded instance, not
-    /// what is saved; RFC 9530's `Repr-Digest` describes the representation and stays.
     #[test]
     fn a_coded_body_is_not_checked_by_its_content_md5_or_digest() {
         let digest = format!("SHA-256={SHA256}");
@@ -480,19 +418,15 @@ mod tests {
         let h = headers(&[MD5, ("Content-Encoding", "gzip"), ("Repr-Digest", &repr)]);
         let kept = Hash::from_headers(&h).unwrap();
         assert_eq!((kept.algo, kept.origin), (Algo::Sha256, Origin::Server));
-        // `identity` is no coding at all.
         let plain = headers(&[MD5, ("Digest", &digest), ("Content-Encoding", "identity")]);
         assert!(!transformed(&plain));
         assert_eq!(Hash::from_headers(&plain).unwrap().algo, Algo::Sha256);
-        // A cache that says it changed the body (Warning: 214 Transformation Applied).
         let cached = headers(&[MD5, ("Warning", "214 proxy \"Transformation Applied\"")]);
         assert_eq!(Hash::from_headers(&cached), None);
         let stale = headers(&[MD5, ("Warning", "110 proxy \"Response is Stale\"")]);
         assert!(Hash::from_headers(&stale).is_some());
     }
 
-    /// Google Cloud Storage's hashes are the stored object's: kept, unless it is stored
-    /// compressed and served decompressed (decompressive transcoding).
     #[test]
     fn google_storage_hashes_unless_decompressed_on_the_way() {
         let goog = (
@@ -505,7 +439,6 @@ mod tests {
         );
         let stored_gzip = ("x-goog-stored-content-encoding", "gzip");
         assert_eq!(Hash::from_headers(&headers(&[goog, stored_gzip])), None);
-        // Sent as stored, still gzip: the hash is of those bytes.
         let sent_gzip = headers(&[goog, stored_gzip, ("Content-Encoding", "gzip")]);
         assert!(Hash::from_headers(&sent_gzip).is_some());
         let stored_plain = ("x-goog-stored-content-encoding", "identity");
@@ -526,7 +459,6 @@ mod tests {
         assert!(matches(&p, &crc).unwrap());
         let wrong = Hash::parse("00000000000000000000000000000000").unwrap();
         assert!(!matches(&p, &wrong).unwrap());
-        // #736: every byte checked is counted.
         let read = AtomicU64::new(0);
         assert!(matches_counted(&p, &sha, &read).unwrap());
         assert_eq!(read.load(Ordering::Relaxed), 43);

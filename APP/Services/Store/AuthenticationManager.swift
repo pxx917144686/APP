@@ -11,20 +11,22 @@ class AuthenticationManager: @unchecked Sendable {
 
     func authenticate(email: String, password: String, mfa: String? = nil) async throws -> Account {
         let response = try await requestStoreAuth(email: email, password: password, code: mfa ?? "")
+
+        await AppleStorefrontDiscovery.refreshIfNeeded(for: detectCountryCode(from: response, email: email))
         return buildAccount(email: email, response: response)
     }
-
     func authenticateWith2FA(email: String, password: String, code: String,
                              isSMS: Bool = false, phoneId: String? = nil) async throws -> Account {
         let response = try await requestStoreAuth(email: email, password: password, code: code)
+        await AppleStorefrontDiscovery.refreshIfNeeded(for: detectCountryCode(from: response, email: email))
         let account = buildAccount(email: email, response: response)
         NotificationCenter.default.post(name: .accountStoreTokensRefreshed,
                                         object: nil, userInfo: ["email": account.email])
         return account
     }
-
     func reauthenticate(email: String, password: String) async throws -> Account {
         let resp = try await requestStoreAuth(email: email, password: password, code: "")
+        await AppleStorefrontDiscovery.refreshIfNeeded(for: detectCountryCode(from: resp, email: email))
         let fresh = buildAccount(email: email, response: resp)
         var accounts = loadAllSavedAccounts()
         if let idx = accounts.firstIndex(where: { $0.email == email }) {
@@ -35,7 +37,6 @@ class AuthenticationManager: @unchecked Sendable {
         try? saveAllAccounts(accounts)
         return fresh
     }
-
     private func requestStoreAuth(email: String, password: String, code: String) async throws -> StoreAuthResponse {
         let guid = GUIDCache.shared.get()
         let signer = SAPSigner.shared
@@ -44,13 +45,11 @@ class AuthenticationManager: @unchecked Sendable {
                 guid: guid,
                 send: { try await HTTPClient.shared.request($0, headers: ["Accept": "application/xml"]) },
                 report: { _ in })
-
             let body = try AppleLogin.body(email: email, password: password, code: code, guid: guid)
             let signature = try await signer.sign(body, guid: guid, useCache: true, cacheSignature: false)
             var headers = ["Content-Type": "application/x-apple-plist",
                            "X-Apple-ActionSignature": signature]
             if let sf = AppleLogin.phoneNumberStorefront(email) { headers["X-Apple-Store-Front"] = sf }
-
             let (raw, response) = try await AppleAuthentication.withStoreProof(
                 endpoint: endpoint,
                 baseHeaders: headers,
@@ -71,14 +70,11 @@ class AuthenticationManager: @unchecked Sendable {
                         },
                         report: { _ in })
                 })
-
             if let failure = AppleLogin.failure(raw, submittedCode: !code.isEmpty) { throw failure }
-
             var cookieHeaders: [String: String] = [:]
             for (k, v) in response.allHeaderFields { cookieHeaders[String(describing: k)] = String(describing: v) }
             let cookies = response.url.map { HTTPCookie.cookies(withResponseHeaderFields: cookieHeaders, for: $0) } ?? []
             for c in cookies { HTTPCookieStorage.shared.setCookie(c) }
-
             var dsid = plistString(raw["dsPersonId"])
             if dsid.isEmpty,
                let h = response.value(forHTTPHeaderField: "X-Dsid")?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -97,13 +93,11 @@ class AuthenticationManager: @unchecked Sendable {
             if !podHeader.isEmpty {
                 AccountPodCache.shared.set(dsid: dsid, pod: podHeader)
             }
-
             let info = raw["accountInfo"] as? [String: Any] ?? [:]
             let appleId = plistString(info["appleId"])
             let address = info["address"] as? [String: Any] ?? [:]
             let fullStore = response.value(forHTTPHeaderField: "X-Set-Apple-Store-Front")
                 ?? response.value(forHTTPHeaderField: "X-Apple-Request-Store-Front") ?? ""
-
             return StoreAuthResponse(
                 accountInfo: StoreAuthResponse.AccountInfo(
                     appleId: appleId.isEmpty ? email : appleId,
@@ -125,7 +119,6 @@ class AuthenticationManager: @unchecked Sendable {
                 (error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
         }
     }
-
     private func buildAccount(email: String, response: StoreAuthResponse) -> Account {
         let appleId = response.accountInfo.appleId.isEmpty ? email : response.accountInfo.appleId
         let firstName = response.accountInfo.address.firstName
@@ -157,13 +150,11 @@ class AuthenticationManager: @unchecked Sendable {
             kbsync: response.kbsync
         )
     }
-
     func resetAuthSession() {
         for cookie in HTTPCookieStorage.shared.cookies ?? [] {
             if cookie.domain.contains("apple.com") { HTTPCookieStorage.shared.deleteCookie(cookie) }
         }
     }
-
     func loadAllSavedAccounts() -> [Account] {
         let fileAccounts = SessionFileStore.load()
         if !fileAccounts.isEmpty {
@@ -190,12 +181,10 @@ class AuthenticationManager: @unchecked Sendable {
         }
         return []
     }
-
     func saveAllAccounts(_ accounts: [Account]) throws {
         SessionFileStore.save(accounts)
         try saveAllAccountsToKeychain(accounts)
     }
-
     func validateAccount(_ account: Account) async -> Bool {
         setCookies(account.cookies)
         guard let cookies = HTTPCookieStorage.shared.cookies else { return false }
@@ -205,7 +194,6 @@ class AuthenticationManager: @unchecked Sendable {
         }
         return false
     }
-
     func refreshCookies(for account: Account) -> Account {
         let updated = Account(
             name: account.name, email: account.email,
@@ -227,7 +215,6 @@ class AuthenticationManager: @unchecked Sendable {
         try? saveAllAccountsToKeychain(accounts)
         return updated
     }
-
     private func getCurrentCookies() -> [String] {
         guard let cookies = HTTPCookieStorage.shared.cookies else { return [] }
         return cookies.compactMap {
@@ -236,7 +223,6 @@ class AuthenticationManager: @unchecked Sendable {
                 : nil
         }
     }
-
     func setCookies(_ cookies: [String]) {
         for cookieString in cookies {
             var cookieDict: [HTTPCookiePropertyKey: Any] = [:]
@@ -261,7 +247,6 @@ class AuthenticationManager: @unchecked Sendable {
             }
         }
     }
-
     func ensureDownloadCookies(for account: Account) {
         if !account.cookies.isEmpty {
             setCookies(account.cookies)
@@ -274,7 +259,6 @@ class AuthenticationManager: @unchecked Sendable {
         guard let cached, !cached.isEmpty else { return }
         setCookies([cached])
     }
-
     private func detectCountryCode(from response: StoreAuthResponse, email: String) -> String {
         if let cc = response.accountInfo.countryCode, !cc.isEmpty { return cc }
         if let sf = response.accountInfo.storeFront, !sf.isEmpty {
@@ -284,12 +268,10 @@ class AuthenticationManager: @unchecked Sendable {
         let fromCookies = detectCountryCodeFromCookies()
         return fromCookies.isEmpty ? "US" : fromCookies
     }
-
     private func inferCountryCodeFromStoreFront(_ storeFront: String) -> String {
         let code = storeFront.components(separatedBy: "-").first ?? storeFront
         return Apple.storeFrontCountryMap[code] ?? ""
     }
-
     private func detectCountryCodeFromCookies() -> String {
         guard let cookies = HTTPCookieStorage.shared.cookies else { return "" }
         for cookie in cookies where cookie.domain.contains("apple.com") {
@@ -302,12 +284,13 @@ class AuthenticationManager: @unchecked Sendable {
         }
         return ""
     }
-
     private func detectStoreFront(from response: StoreAuthResponse, countryCode: String) -> String {
         if let sf = response.accountInfo.storeFront, !sf.isEmpty { return sf }
-        return "\(Apple.storeFrontCodeMap[countryCode] ?? "143441")-1,34"
-    }
 
+        let code = AppleStorefrontDiscovery.code(for: countryCode)
+            ?? Apple.storeFrontCodeMap[countryCode]
+        return "\(code ?? "143441")-1,34"
+    }
     private func loadAllAccountsFromKeychain() -> [Account] {
         guard let data = readGenericPassword(service: keychainService, account: keychainAccount) else { return [] }
         let decoder = JSONDecoder()
@@ -315,22 +298,18 @@ class AuthenticationManager: @unchecked Sendable {
         if let account = try? decoder.decode(Account.self, from: data) { return [account] }
         return []
     }
-
     private func saveAccountToKeychain(_ account: Account) throws {
         try writeGenericPassword(service: keychainService, account: keychainAccount,
                                  data: JSONEncoder().encode(account))
     }
-
     private func loadAccountFromKeychain() -> Account? {
         guard let data = readGenericPassword(service: keychainService, account: keychainAccount) else { return nil }
         return try? JSONDecoder().decode(Account.self, from: data)
     }
-
     private func saveAllAccountsToKeychain(_ accounts: [Account]) throws {
         try writeGenericPassword(service: keychainService, account: keychainAccount,
                                  data: JSONEncoder().encode(accounts))
     }
-
     private nonisolated func writeGenericPassword(service: String, account: String, data: Data) throws {
         do {
             try KeychainStore(service: service).set(data, for: account)
@@ -342,11 +321,9 @@ class AuthenticationManager: @unchecked Sendable {
             throw StoreError.keychainError(status, "service=\(service) account=\(account)")
         }
     }
-
     private nonisolated func readGenericPassword(service: String, account: String) -> Data? {
         KeychainStore(service: service).data(for: account)
     }
-
     func replaceSavedAccount(oldEmail: String, newAccount: Account) throws {
         var accounts = loadAllSavedAccounts()
         if let idx = accounts.firstIndex(where: { $0.email == oldEmail }) {

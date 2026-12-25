@@ -160,15 +160,11 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
     var body: some View {
         ZStack {
             if !rimOnly {
-                // 底色匹配：与背景同色系的深灰渐变底，让玻璃面与背景统一
                 bodyTint
                 veil
                 surfaceSheen
-                // 分层光影 1：左上角聚光高光（实体玻璃的点光源反射）
                 cornerHighlight
-                // 分层光影 2：右下角暗投影（玻璃厚度与实体压深感）
                 bottomRightShade
-                // 分层光影 3：底部反光——玻璃下缘把环境光折回来，托起实体感
                 bottomBounce
                 if style == .glossy || style == nil || style == .clear || style == .shiny || style == .frosted {
                     specular
@@ -176,7 +172,6 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
                 if style == .water || style == .clear {
                     innerGlow
                 }
-                // 磨砂纹理：极淡的颗粒平铺，让玻璃有实体磨砂质感
                 grain
             }
             if showsRim {
@@ -189,7 +184,6 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
         .accessibilityHidden(true)
     }
 
-    // 底色匹配：取当前主题表面色，左上略亮、右下略暗，和背景保持同一深灰色系
     private var bodyTint: some View {
         let dark = colorScheme == .dark
         let top = dark ? Color.white.opacity(0.045 * intensity) : Color.white.opacity(0.16 * intensity)
@@ -207,7 +201,6 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
         )
     }
 
-    // 分层光影：右下角投影——贴着右下缘的暗色渐变，压出实体玻璃厚度
     private var bottomRightShade: some View {
         let dark = colorScheme == .dark
         let shade = dark ? Color.black.opacity(0.30 * intensity) : Color(hex: "#24404F").opacity(0.20 * intensity)
@@ -236,7 +229,6 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
         .opacity(GlassGrainCache.opacity(dark: dark) * intensity)
     }
 
-    // 左上角聚光高光：以左上角为圆心的径向光斑，只在角部亮，往中心迅速衰减
     private var cornerHighlight: some View {
         let spec = colorScheme == .dark ? skin.specular : max(skin.specular, 0.16)
         return shape.fill(
@@ -254,7 +246,6 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
         .blendMode(.plusLighter)
     }
 
-    // 底部反光：贴着下缘的一条柔光，把玻璃从背景里"托"出来
     private var bottomBounce: some View {
         shape.fill(
             LinearGradient(
@@ -370,8 +361,6 @@ struct GlassGlossOverlay<Shape: InsettableShape>: View {
     }
 }
 
-/// 磨砂颗粒：一张可平铺的单色噪点图，全局只生成一次。
-/// 系统模糊本身是光滑的，铺一层极淡的颗粒才有实体磨砂玻璃的质感。
 final class GlassGrainCache {
     static let shared = GlassGrainCache()
 
@@ -379,7 +368,6 @@ final class GlassGrainCache {
     private var cachedDark: UIImage?
     private var cachedLight: UIImage?
 
-    /// 玻璃面上的颗粒不透明度（深色略强，浅色更克制）
     static func opacity(dark: Bool) -> Double { dark ? 0.085 : 0.055 }
 
     func image(dark: Bool) -> UIImage {
@@ -398,7 +386,6 @@ final class GlassGrainCache {
     private func render(dark: Bool) -> UIImage {
         let side = 96
         var pixels = [UInt8](repeating: 0, count: side * side * 4)
-        // 固定种子的 xorshift，保证每次启动颗粒一致、不会闪变
         var state: UInt32 = dark ? 0x9E37_79B9 : 0x85EB_CA6B
         func next() -> UInt32 {
             state ^= state << 13
@@ -408,10 +395,8 @@ final class GlassGrainCache {
         }
         let next8 = { UInt8(truncatingIfNeeded: next()) }
         for i in 0..<(side * side) {
-            // 三次采样取平均，得到中间调为主的细颗粒，避免过亮/过暗的脏点
             let a = next8(), b = next8(), c = next8()
             let mean = (Int(a) + Int(b) + Int(c)) / 3
-            // 偏离中点越远越透明——只留下细微的起伏
             let alpha = UInt8(max(0, min(255, 255 - abs(mean - 128) * 3)))
             pixels[i * 4] = 255
             pixels[i * 4 + 1] = 255
@@ -582,7 +567,6 @@ struct ThemedGlassCardModifier: ViewModifier {
                 }
                 .background {
                     if shadow {
-                        // 悬浮阴影：环绕环境光晕 + 底部落影，让卡片浮在背景之上
                         let intensity = themeManager.glassIntensity
                         let light = colorScheme != .dark
                         CachedShadowBackground(

@@ -97,10 +97,11 @@ struct GlassSearch: View {
     }
 
     private var completionRemainder: String? {
+        let q = query.trimmedLowercased
         guard let match = bestMatch,
-              match.label.lowercased().hasPrefix(query.trimmedLowercased),
-              match.label.count > query.count else { return nil }
-        return String(match.label.dropFirst(query.count))
+              match.label.lowercased().hasPrefix(q),
+              match.label.count > q.count else { return nil }
+        return String(match.label.dropFirst(q.count))
     }
 
     var body: some View {
@@ -187,6 +188,7 @@ struct GlassSearch: View {
                 TextField(placeholder, text: $query)
                     .font(.app(size: 15))
                     .foregroundStyle(themeManager.textPrimary)
+                    .lineLimit(1)
                     .focused($fieldFocused)
                     .submitLabel(.done)
                     .onSubmit { adoptCompletion() }
@@ -195,14 +197,17 @@ struct GlassSearch: View {
                     HStack(spacing: 0) {
                         Text(query)
                             .font(.app(size: 15))
+                            .lineLimit(1)
                             .opacity(0)
                         Text(remainder)
                             .font(.app(size: 15))
+                            .lineLimit(1)
                             .foregroundStyle(themeManager.textSecondary.opacity(0.55))
                     }
                     .allowsHitTesting(false)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             if let layer = selectedLayer {
                 HStack(spacing: 4) {
@@ -249,7 +254,7 @@ struct GlassSearch: View {
         HStack(spacing: 8) {
             ProgressView()
                 .controlSize(.mini)
-            Text("正在搜索…")
+            Text("searching".localized)
                 .font(.app(size: 12))
                 .foregroundStyle(themeManager.textSecondary.opacity(0.7))
             Spacer(minLength: 0)
@@ -268,7 +273,7 @@ struct GlassSearch: View {
             SoundEffects.play(.tap)
             onAction?(item)
             withAnimation(.spring(response: 0.24, dampingFraction: 0.8)) {
-                query = ""
+                query = onAction == nil ? "" : item.label
                 itemsAppeared = false
             }
         } label: {
@@ -291,7 +296,7 @@ struct GlassSearch: View {
                 }
                 Spacer(minLength: 8)
                 if item.id == bestMatch?.id {
-                    Text("回车补全")
+                    Text("search_return_to_complete".localized)
                         .font(.app(size: 10, weight: .semibold))
                         .foregroundStyle(themeManager.accentColor.opacity(0.8))
                 }

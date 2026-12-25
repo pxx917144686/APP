@@ -38,7 +38,6 @@ fn sequential_takes_the_next_chunk_from_the_front() {
         Some((8 * MB, 64 * MB))
     );
     check_invariants(&p);
-    // Every connection gets work until the file is done, as without the order.
     let mut w = 3;
     while p.assign(w, None).is_some() {
         check_invariants(&p);
@@ -47,19 +46,15 @@ fn sequential_takes_the_next_chunk_from_the_front() {
     assert!(w > 10);
 }
 
-/// #1682: in sequential order every connection keeps working until the last chunks, and a new
-/// request is needed about once per chunk: Preview costs little speed.
 #[test]
 fn sequential_keeps_every_connection_busy() {
     let size = 256 * MB;
     let n = 8u32;
     let mut p = Planner::new(size, 16 * 1024);
     p.set_sequential(true);
-    // Where each connection is (None: no work).
     let mut at: Vec<Option<u64>> = (0..n).map(|w| p.assign(w, None).map(|a| a.from)).collect();
     assert!(at.iter().all(Option::is_some), "every connection starts");
     let mut requests = u64::from(n);
-    // Each round, every connection with work brings 1 MB.
     while !p.is_complete() {
         let left = size - p.downloaded();
         let busy = at.iter().filter(|a| a.is_some()).count();
@@ -77,8 +72,6 @@ fn sequential_keeps_every_connection_busy() {
                 continue;
             };
             let Claim::Granted(k) = p.claim(w, pos, MB) else {
-                // Near the end the usual rules take a slow start's place: it asks again, as the
-                // engine's connections do.
                 assert!(
                     left <= u64::from(n) * 8 * MB,
                     "{w} lost its place with {} MB left",
@@ -89,7 +82,6 @@ fn sequential_keeps_every_connection_busy() {
             };
             at[w as usize] = if p.commit(w, pos + k).is_some() {
                 let next = p.assign(w, Some(pos + k)).map(|a| a.from);
-                // The requests while the order chooses (the end goes as without it).
                 if left > u64::from(n) * 8 * MB {
                     requests += u64::from(next.is_some());
                 }
@@ -100,7 +92,6 @@ fn sequential_keeps_every_connection_busy() {
             check_invariants(&p);
         }
     }
-    // One request per 4 MB chunk, give or take the connections' first ones.
     let ordered = size - u64::from(n) * 8 * MB;
     assert!(
         requests <= ordered / (4 * MB) + 2 * u64::from(n),
@@ -108,8 +99,6 @@ fn sequential_keeps_every_connection_busy() {
     );
 }
 
-/// #1682: a fast connection fetches a longer chunk (4 s of its speed, up to 64 MB), so it asks
-/// the server again every few seconds rather than every 4 MB.
 #[test]
 fn sequential_chunks_grow_with_the_connections_speed() {
     let mut p = Planner::new(512 * MB, 16 * 1024);
@@ -117,21 +106,16 @@ fn sequential_chunks_grow_with_the_connections_speed() {
     p.assign(0, None).unwrap();
     assert_eq!(p.claim(0, 0, 40 * MB), Claim::Granted(40 * MB));
     p.commit(0, 40 * MB);
-    // Its 40 MB came in 2 s: 20 MB/s, of which 4 s is 80 MB, held to 64 MB.
     let Some(two_s_ago) = std::time::Instant::now().checked_sub(std::time::Duration::from_secs(2))
     else {
         return;
     };
     p.segs[0].given_at = Some(two_s_ago);
     assert_eq!(p.assign(1, None).map(|a| a.from), Some(104 * MB));
-    // Connection 1 just started (its speed unknown): the next one takes over 4 MB later.
     assert_eq!(p.assign(2, None).map(|a| a.from), Some(108 * MB));
     check_invariants(&p);
 }
 
-/// #1682: Preview asked once 8 connections each own an eighth of the file and are halfway
-/// through it. The ones past the front stop at their next block, and every free connection
-/// then works at the start, before any byte past it.
 #[test]
 fn sequential_mid_download_moves_connections_to_the_front() {
     let mut p = Planner::new(128 * MB, 16 * 1024);
@@ -150,15 +134,12 @@ fn sequential_mid_download_moves_connections_to_the_front() {
     }
     p.set_sequential(true);
     check_invariants(&p);
-    // The front window: 8 connections' 4 MB chunks past the first missing byte (8 MB).
     let window = 8 * MB + 8 * 4 * MB;
     for s in p.segments() {
         if s.worker.is_some() && s.reserved > window {
             assert!(s.end - s.reserved <= 4096, "{s:?} keeps going");
         }
     }
-    // Each cut connection, done with its block, takes the earliest work left: first chunks
-    // split off at the front, then the earliest unassigned rest.
     let cut: Vec<_> = p
         .segments()
         .iter()
@@ -168,7 +149,6 @@ fn sequential_mid_download_moves_connections_to_the_front() {
     assert!(cut.len() >= 4);
     let mut froms = Vec::new();
     for (w, at, end) in cut {
-        // Its last block arrives, and it ends there.
         assert_eq!(p.claim(w, at, MB), Claim::Granted(end - at));
         assert_eq!(p.commit(w, end), Some(end));
         let a = p.assign(w, Some(end)).unwrap();
@@ -183,7 +163,6 @@ fn sequential_mid_download_moves_connections_to_the_front() {
         froms.push(a.from);
         check_invariants(&p);
     }
-    // Not where it was (past 48 MB): the first ones work inside the front.
     assert!(froms[0] < window && froms[1] < window, "{froms:?}");
 }
 
@@ -218,7 +197,7 @@ fn reassigned_segment_reports_the_bytes_already_written() {
     p.assign(0, None).unwrap();
     assert_eq!(p.claim(0, 0, 3 * MB), Claim::Granted(3 * MB));
     assert_eq!(p.commit(0, 3 * MB), None);
-    p.release(0); // the connection failed
+    p.release(0);
     let a = p.assign(0, None).unwrap();
     assert_eq!(
         (a.from, a.written),
@@ -236,15 +215,14 @@ fn ramp_up_always_halves_the_largest() {
         check_invariants(&p);
     }
     let starts: Vec<u64> = p.segments().iter().map(|s| s.start / MB).collect();
-    // Largest first, lowest position on ties: 0|32 → 0|16|32|48 → 0|8|16|24|32|40|48|56.
     assert_eq!(starts, vec![0, 8, 16, 24, 32, 40, 48, 56]);
 }
 
 #[test]
 fn finished_worker_takes_over_next_segment_not_yet_receiving() {
     let mut p = Planner::new(10 * MB, MB);
-    p.assign(0, None).unwrap(); // [0, 10)
-    let a1 = p.assign(1, None).unwrap(); // [5, 10), worker 1 still connecting
+    p.assign(0, None).unwrap();
+    let a1 = p.assign(1, None).unwrap();
     assert_eq!(p.claim(0, 0, 5 * MB), Claim::Granted(5 * MB));
     assert_eq!(
         p.commit(0, 5 * MB),
@@ -272,14 +250,12 @@ fn finished_worker_takes_over_next_segment_not_yet_receiving() {
 
 #[test]
 fn a_request_still_on_its_way_is_not_taken_over() {
-    // With a grace, the pending connection keeps its segment until it has waited that long;
-    // the free one splits instead.
     let grace = std::time::Duration::from_millis(60);
     let setup = || {
         let mut p = Planner::new(10 * MB, MB);
         p.set_preempt_after(grace);
-        p.assign(0, None).unwrap(); // [0, 10)
-        p.assign(1, None).unwrap(); // [5, 10), worker 1 still connecting
+        p.assign(0, None).unwrap();
+        p.assign(1, None).unwrap();
         assert_eq!(p.claim(0, 0, 5 * MB), Claim::Granted(5 * MB));
         assert_eq!(p.commit(0, 5 * MB), Some(5 * MB));
         p
@@ -288,7 +264,6 @@ fn a_request_still_on_its_way_is_not_taken_over() {
     let a = p.assign(0, Some(5 * MB)).unwrap();
     assert_eq!(a.preempted, None, "worker 1 only just got its segment");
     check_invariants(&p);
-    // Once it has waited past the grace, IDM's rule applies.
     let mut p = setup();
     std::thread::sleep(grace + std::time::Duration::from_millis(10));
     let a = p.assign(0, Some(5 * MB)).unwrap();
@@ -300,8 +275,8 @@ fn a_request_still_on_its_way_is_not_taken_over() {
 fn finished_worker_splits_largest_when_next_already_receiving() {
     let mut p = Planner::new(10 * MB, MB);
     p.assign(0, None).unwrap();
-    p.assign(1, None).unwrap(); // [5, 10)
-    assert_eq!(p.claim(1, 5 * MB, 1024), Claim::Granted(1024)); // worker 1 is receiving
+    p.assign(1, None).unwrap();
+    assert_eq!(p.claim(1, 5 * MB, 1024), Claim::Granted(1024));
     p.claim(0, 0, 5 * MB);
     p.commit(0, 5 * MB);
 
@@ -325,11 +300,10 @@ fn no_split_below_min_split() {
 fn split_shortens_the_owner_who_then_finishes_early() {
     let mut p = Planner::new(8 * MB, MB);
     p.assign(0, None).unwrap();
-    assert_eq!(p.claim(0, 0, MB), Claim::Granted(MB)); // reserved = 1 MB, not committed yet
+    assert_eq!(p.claim(0, 0, MB), Claim::Granted(MB));
     let a = p.assign(1, None).unwrap();
-    assert_eq!(a.from, MB + 7 * MB / 2 - (MB + 7 * MB / 2) % ALIGN); // half of the unclaimed part
+    assert_eq!(a.from, MB + 7 * MB / 2 - (MB + 7 * MB / 2) % ALIGN);
     p.commit(0, MB);
-    // Worker 0 asks for more than is left before the new boundary.
     assert_eq!(p.claim(0, MB, 100 * MB), Claim::Granted(a.from - MB));
     assert_eq!(p.commit(0, a.from), Some(a.from));
     check_invariants(&p);
@@ -385,7 +359,7 @@ fn resume_rejects_bad_state() {
 fn make_single_returns_the_file_to_the_first_connection() {
     let mut p = Planner::new(8 * MB, MB);
     p.assign(0, None).unwrap();
-    p.assign(1, None).unwrap(); // [4, 8) — its range request will come back 200
+    p.assign(1, None).unwrap();
     p.claim(0, 0, MB);
     assert!(p.make_single(0));
     assert_eq!(p.segments().len(), 1);
@@ -409,13 +383,10 @@ fn make_single_refuses_when_others_have_data() {
 
 #[test]
 fn the_probe_takes_over_the_split_off_segments_nothing_arrived_for() {
-    // The probe's plain GET runs to the end of the file while connections 1 and 2 split
-    // its segment; their range requests got a 200 and they stopped (CI saw the probe then end
-    // at its shortened boundary and the whole file fetched again).
     let mut p = Planner::new(8 * MB, MB);
-    p.assign(0, None).unwrap(); // [0, 8)
-    p.assign(1, None).unwrap(); // [4, 8)
-    p.assign(2, None).unwrap(); // [2, 4) or [6, 8)
+    p.assign(0, None).unwrap();
+    p.assign(1, None).unwrap();
+    p.assign(2, None).unwrap();
     p.release(1);
     p.release(2);
     assert!(p.holds(0) && !p.holds(1));
@@ -436,7 +407,7 @@ fn the_probe_takes_over_the_split_off_segments_nothing_arrived_for() {
 fn a_segment_with_data_is_not_taken_over() {
     let mut p = Planner::new(8 * MB, MB);
     p.assign(0, None).unwrap();
-    p.assign(1, None).unwrap(); // [4, 8)
+    p.assign(1, None).unwrap();
     assert_eq!(p.claim(1, 4 * MB, 10), Claim::Granted(10));
     assert!(!p.absorb_next(0), "connection 1 is receiving it");
     assert_eq!(p.claim(1, 4 * MB + 10, 10), Claim::Granted(10));
@@ -462,8 +433,6 @@ fn empty_file_is_complete() {
     assert!(p.is_complete());
     assert_eq!(p.assign(0, None), None);
 }
-
-// ---- randomized simulation -------------------------------------------------------------------
 
 #[derive(Clone, Debug)]
 enum Op {
@@ -535,7 +504,6 @@ impl World {
             }
             Op::Commit(w) => self.commit(w),
             Op::Release(w) => {
-                // A failed write: the claimed bytes never reached disk.
                 if let Some((pos, n)) = self.w[w as usize].pending.take() {
                     for b in pos..pos + n {
                         self.written[b as usize] = false;
@@ -575,7 +543,6 @@ proptest! {
         min_split in 1..3000u64,
         ops in prop::collection::vec(op(), 0..300),
         resume_at in prop::option::of(0..300usize),
-        // Resumed on another number of connections: the saved parts are shared among them.
         resume_on in 1..40u32,
     ) {
         let mut world = World {
@@ -585,7 +552,6 @@ proptest! {
         };
         for (i, op) in ops.iter().enumerate() {
             if resume_at == Some(i) {
-                // Simulated restart: uncommitted claims are lost.
                 for w in 0..8 {
                     if let Some((pos, n)) = world.w[w].pending.take() {
                         for b in pos..pos + n {
@@ -606,7 +572,6 @@ proptest! {
     }
 }
 
-/// Planner with `n` workers on equal segments of `n` MiB, all receiving, stall time `after`.
 fn receiving(n: u32, after: std::time::Duration) -> Planner {
     let mut p = Planner::new(u64::from(n) * MB, 1024);
     p.set_stall_after(after);
@@ -633,8 +598,6 @@ fn a_silent_connection_is_stalled_only_while_others_receive() {
     assert!(p.stalled(0), "silent while another receives");
     assert!(!p.stalled(1));
     assert!(!p.stalled(9), "no such worker");
-    // Worker 2 is as silent as worker 0 was, but connections reconnect one at a time (many
-    // go quiet together when the line slows down).
     assert!(!p.stalled(2), "worker 0 has just reconnected");
     std::thread::sleep(quiet / 2);
     assert_eq!(p.claim(1, MB + 2048, 1024), Claim::Granted(1024));
@@ -643,12 +606,10 @@ fn a_silent_connection_is_stalled_only_while_others_receive() {
 
 #[test]
 fn a_stalled_connection_is_judged_by_its_own_pauses() {
-    // A connection that always pauses long between bytes (a slow path) isn't stalled for one
-    // more such pause.
     let quiet = std::time::Duration::from_millis(20);
     let mut p = receiving(2, quiet);
     std::thread::sleep(std::time::Duration::from_millis(60));
-    assert_eq!(p.claim(0, 1024, 1024), Claim::Granted(1024)); // a 60 ms pause
+    assert_eq!(p.claim(0, 1024, 1024), Claim::Granted(1024));
     std::thread::sleep(std::time::Duration::from_millis(70));
     assert_eq!(p.claim(1, MB + 1024, 1024), Claim::Granted(1024));
     assert!(!p.stalled(0), "70 ms is not 4x its 60 ms pause");
@@ -656,10 +617,6 @@ fn a_stalled_connection_is_judged_by_its_own_pauses() {
 
 #[test]
 fn a_wait_for_the_disk_is_not_silence() {
-    // A busy disk held worker 0's writes while worker 1 kept receiving into memory: back from
-    // the disk, worker 0 is not stalled (it was, at its first look, and reconnected: its 5 s
-    // wait for the disk taken for its path's silence), and while it waits nobody takes its
-    // part over.
     let quiet = std::time::Duration::from_millis(30);
     let mut p = receiving(2, quiet);
     p.disk_wait(0, true);
@@ -675,7 +632,6 @@ fn a_wait_for_the_disk_is_not_silence() {
     );
     p.disk_wait(0, false);
     assert!(!p.stalled(0), "just back from the disk");
-    // Its next bytes come at once: the wait isn't one of its pauses either.
     assert_eq!(p.claim(0, 1024, 1024), Claim::Granted(1024));
     let gap = p
         .segments()
@@ -687,7 +643,6 @@ fn a_wait_for_the_disk_is_not_silence() {
         gap < quiet,
         "{gap:?}: the wait for the disk counted as a pause"
     );
-    // Silent once it listens again, it is stalled as any other.
     std::thread::sleep(quiet + std::time::Duration::from_millis(10));
     assert_eq!(p.claim(1, MB + 2048, 1024), Claim::Granted(1024));
     assert!(p.stalled(0), "silent while another receives");
@@ -697,7 +652,6 @@ fn a_wait_for_the_disk_is_not_silence() {
 fn a_free_connection_takes_over_what_a_stalled_one_has_not_received() {
     let quiet = std::time::Duration::from_millis(30);
     let mut p = receiving(3, quiet);
-    // Workers 1 and 2 finish; worker 0 has 1 KiB of its 1 MiB and goes quiet.
     for w in 1..3 {
         let from = u64::from(w) * MB;
         assert_eq!(p.claim(w, from + 1024, MB), Claim::Granted(MB - 1024));
@@ -708,7 +662,6 @@ fn a_free_connection_takes_over_what_a_stalled_one_has_not_received() {
         MB / 2,
         "splits while it can"
     );
-    // The split-off half is taken by worker 1, which receives; worker 0 stays silent.
     assert_eq!(p.claim(1, MB / 2, 1024), Claim::Granted(1024));
     assert_eq!(p.take_stalled(2), None, "worker 0 isn't silent long enough");
     std::thread::sleep(quiet + std::time::Duration::from_millis(10));
@@ -720,7 +673,6 @@ fn a_free_connection_takes_over_what_a_stalled_one_has_not_received() {
     let a = p.take_stalled(2).expect("worker 0 stalled");
     assert_eq!((a.from, a.to, a.preempted), (1024, MB / 2, None));
     check_invariants(&p);
-    // Worker 0 keeps the bytes it claimed: once written, its segment is done.
     assert_eq!(p.commit(0, 1024), Some(1024));
     assert_eq!(p.claim(0, 1024, 1), Claim::Lost);
     check_invariants(&p);
@@ -733,14 +685,12 @@ fn a_late_answer_is_taken_over_whole() {
     p.set_stall_after(quiet);
     p.assign(0, None).unwrap();
     p.spread(2);
-    p.assign(1, None).unwrap(); // [1, 2) MiB: nothing arrives for it
+    p.assign(1, None).unwrap();
     assert_eq!(p.claim(0, 0, MB), Claim::Granted(MB));
     assert_eq!(p.commit(0, MB), Some(MB));
     assert_eq!(p.take_stalled(0), None, "not late yet");
     let mut off = p.clone();
     std::thread::sleep(quiet + std::time::Duration::from_millis(10));
-    // At the end nobody else receives: a free connection takes it over all the same (worker 1
-    // itself doesn't reconnect, as when the whole line is what went quiet).
     assert!(!p.stalled(1));
     let a = p.take_stalled(0).expect("worker 1 never answered");
     assert_eq!((a.from, a.to, a.preempted), (MB, 2 * MB, Some(1)));
@@ -752,8 +702,6 @@ fn a_late_answer_is_taken_over_whole() {
 
 #[test]
 fn a_piece_its_connection_is_about_to_finish_is_not_split() {
-    // Worker 0 shows ~3 MiB/s; a first byte takes ~25 ms here, so a split must leave it at
-    // least 100 ms of work to save anything.
     let shown = |rest: u64| {
         let mut p = Planner::new(MB + rest, 1024);
         p.set_preempt_after(std::time::Duration::from_millis(50));
@@ -772,9 +720,6 @@ fn a_piece_its_connection_is_about_to_finish_is_not_split() {
         .expect("8 MiB left: worth a second connection");
     assert_eq!((a.from, a.to), (MB + 4 * MB, MB + 8 * MB));
     check_invariants(&p);
-    // A piece that hasn't shown its own speed is judged by the pace the finished ones kept
-    // (worker 0: 5 MiB in ~0.3 s). Pieces split off a moment ago used to be split again and
-    // again, down to `min_split`.
     assert_eq!(p.claim(0, MB, 4 * MB), Claim::Granted(4 * MB));
     assert_eq!(p.commit(0, 5 * MB), Some(5 * MB));
     let a = p
@@ -796,13 +741,12 @@ fn a_piece_its_connection_is_about_to_finish_is_not_split() {
 #[test]
 fn spread_gives_each_first_connection_its_own_share() {
     let mut p = Planner::new(32 * MB, 12 * 1024);
-    p.assign(0, None).unwrap(); // the probe
+    p.assign(0, None).unwrap();
     p.spread(32);
     check_invariants(&p);
     assert_eq!(p.segments().len(), 32);
     assert!(p.segments().iter().all(|s| s.end - s.start == MB));
     assert_eq!(p.segments()[0].worker, Some(0), "the probe keeps byte 0");
-    // The others take the open segments as they are: nothing left to split off.
     for w in 1..32 {
         let a = p.assign(w, None).unwrap();
         assert_eq!((a.to - a.from, a.written), (MB, 0));
@@ -813,9 +757,6 @@ fn spread_gives_each_first_connection_its_own_share() {
 
 #[test]
 fn spread_shares_what_the_probe_has_not_received() {
-    // The probe's connection may claim its first bytes before the others are spread (they run
-    // on other threads): it keeps them, and the rest is shared equally all the same, instead of
-    // halving the file as each connection comes (2.5x the file asked for).
     let mut p = Planner::new(64 * MB + 4096, 12 * 1024);
     p.assign(0, None).unwrap();
     assert_eq!(p.claim(0, 0, 4096), Claim::Granted(4096));
@@ -829,17 +770,12 @@ fn spread_shares_what_the_probe_has_not_received() {
         4096,
         "what it claimed stays its own"
     );
-    // Once in segments, it stays as it is.
     p.spread(4);
     assert_eq!(p.segments().len(), 8);
 }
 
 #[test]
 fn spread_shares_a_resumed_download_among_more_connections() {
-    // Stopped on 3 connections (one part done), resumed on 8: what is left (8, 2 and 6 MiB) is
-    // cut into 8 pieces of 2 MiB before anyone asks, instead of each old part being asked for
-    // whole and then halved by the newcomers (1.44x what was left asked for going from 8 to
-    // 16 connections, 2x from 8 to 32).
     let saved = [
         SavedSegment {
             start: 0,
@@ -878,7 +814,6 @@ fn spread_shares_a_resumed_download_among_more_connections() {
 
 #[test]
 fn spread_leaves_a_resumed_download_alone_on_fewer_connections() {
-    // Resumed on fewer connections than it has parts: each takes a part as it is.
     let saved: Vec<SavedSegment> = (0..16)
         .map(|i| SavedSegment {
             start: i * MB,

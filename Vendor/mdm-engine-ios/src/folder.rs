@@ -1,15 +1,3 @@
-//! Folders for Link grabber (#1774): the files of an `ftp://` folder, or of the listing page a
-//! web server makes of a folder ("Index of /…": Apache, nginx, lighttpd and the like, IIS's
-//! "host - /path/", Python's "Directory listing for /…"), and of their subfolders, each file with
-//! the subfolders it is in.
-//!
-//! A listing is the server's word, so it is read defensively. An entry is a name *in* the
-//! folder, matched by name: a link to another site, to the folder above (`../`), to the folder
-//! itself, with a query (a listing's sort order), or whose name isn't a plain name (`a/b`, `..`,
-//! control characters) is no entry, and an FTP folder's links (symbolic links) aren't followed.
-//! Subfolders are listed down to the depth asked, at most `MAX_DEPTH`, at most `MAX_FOLDERS` of
-//! them and `MAX_FILES` files in all, each listing read up to `LISTING_MAX` bytes. A subfolder
-//! whose listing comes from another address (a redirect elsewhere) is left out.
 
 use std::collections::{HashSet, VecDeque};
 
@@ -20,17 +8,11 @@ use url::Url;
 use crate::download::{Error, Options, PAGE_LINKS_MAX, web_page};
 use crate::html;
 
-/// The deepest subfolders listed, below the folder given.
 pub const MAX_DEPTH: u8 = 10;
-/// The most files a folder lists, its subfolders' included.
 pub const MAX_FILES: usize = 10_000;
-/// The most folders listed for one folder given (it, and its subfolders).
 pub const MAX_FOLDERS: usize = 500;
-/// The most of one listing read (a page, an FTP folder's list).
 pub(crate) const LISTING_MAX: usize = PAGE_LINKS_MAX;
 
-/// One name a listing gives: a file (with its size when the listing says it) or a folder, and
-/// its address.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
     pub name: String,
@@ -39,54 +21,37 @@ pub struct Entry {
     pub url: Url,
 }
 
-/// One file of a folder.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FolderFile {
     pub url: Url,
-    /// The listing it is in (its folder's address).
     pub listing: Url,
-    /// The subfolders it is in, below the folder given, each a plain name.
     pub folders: Vec<String>,
-    /// As the listing says it (FTP's), else None.
     pub size: Option<u64>,
 }
 
-/// A folder's files, its subfolders' included.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Folder {
-    /// Its own name (the address's last folder, else the server's name), a plain name.
     pub name: String,
     pub files: Vec<FolderFile>,
-    /// More files or folders than were listed (`MAX_FILES`, `MAX_FOLDERS`).
     pub capped: bool,
 }
 
-/// What an address given to Link grabber turned out to be.
 #[derive(Debug)]
 pub enum Read {
-    /// A web page, with its links (#705) and the address it came from.
     Page(Url, Vec<Url>),
     Folder(Folder),
 }
 
-/// Is `name` a plain name, one a folder can hold: no `/` or `\`, no control characters, and not
-/// `.`, `..` or nothing, also as Windows reads a name, without its trailing dots and spaces
-/// (`...`, `.. `)?
 pub fn plain_name(name: &str) -> bool {
     !name.trim_end_matches(['.', ' ']).is_empty()
         && !name.contains(['/', '\\'])
         && !name.chars().any(char::is_control)
 }
 
-/// Is `url` an FTP folder's address (its path empty or ending in `/`)?
 pub fn is_ftp_folder(url: &Url) -> bool {
     crate::ftp::is_ftp(url) && url.path().ends_with('/')
 }
 
-/// The address given read for Link grabber: an FTP folder (`is_ftp_folder`) or a web server's
-/// listing page is a [`Folder`] with its subfolders down to `depth` (at most `MAX_DEPTH`) and
-/// the files whose names `keep` takes; any other web page its links (`html::links`), as
-/// `download::page_links` reads them. An answer that isn't a web page has no links.
 pub async fn read(
     url: Url,
     headers: HeaderMap,
@@ -120,7 +85,6 @@ pub async fn read(
     }
 }
 
-/// Where the next listings come from.
 enum Lister<'a> {
     Http {
         headers: HeaderMap,
@@ -130,8 +94,6 @@ enum Lister<'a> {
 }
 
 impl Lister<'_> {
-    /// The subfolder `url`'s entries; None when it can't be listed, isn't a listing, or its
-    /// listing came from another address.
     async fn list(&mut self, url: &Url) -> Option<Vec<Entry>> {
         match self {
             Lister::Ftp(l) => l.list(url).await.ok(),
@@ -148,8 +110,6 @@ impl Lister<'_> {
     }
 }
 
-/// The files of the folder at `start` (its entries `first`), and of its subfolders down to
-/// `depth`, breadth first: the folder's own files come first.
 async fn walk(
     list: &mut Lister<'_>,
     start: Url,
@@ -201,8 +161,6 @@ async fn walk(
     out
 }
 
-/// A folder's own name: its address's last folder, decoded, else the server's name; a plain
-/// name either way.
 fn folder_name(url: &Url) -> String {
     let last = url
         .path_segments()
@@ -214,9 +172,6 @@ fn folder_name(url: &Url) -> String {
         .unwrap_or_else(|| "folder".to_owned())
 }
 
-/// The entries of the listing page `page` that came from `at` (a folder's address, ending in
-/// `/`): None when it isn't a web server's listing of a folder. Each link that names something
-/// in the folder (`child`), once.
 pub fn index_entries(page: &str, at: &Url) -> Option<Vec<Entry>> {
     if !at.path().ends_with('/') || !is_listing(page, at) {
         return None;
@@ -231,9 +186,6 @@ pub fn index_entries(page: &str, at: &Url) -> Option<Vec<Entry>> {
     )
 }
 
-/// Does `page` say it lists the folder `at`, as servers title their listings: "Index of /pub/"
-/// (Apache, nginx, lighttpd, LiteSpeed, Caddy's "Index of"), "Directory listing for /pub/"
-/// (Python), "host - /pub/" (IIS)?
 fn is_listing(page: &str, at: &Url) -> bool {
     let path = percent_decode_str(at.path()).decode_utf8_lossy();
     ["title", "h1"].iter().any(|name| {
@@ -249,10 +201,6 @@ fn is_listing(page: &str, at: &Url) -> bool {
     })
 }
 
-/// What the link `u` on the listing of folder `dir` (ending in `/`) names in it: a file
-/// (`dir/name`) or a folder (`dir/name/`) on the same server, without a query, whose name is a
-/// plain name once decoded. None for anything else: another site, the folder above or itself,
-/// a deeper path, a sort order.
 fn child(dir: &Url, u: &Url) -> Option<Entry> {
     let same = u.scheme() == dir.scheme()
         && u.host_str() == dir.host_str()
@@ -266,8 +214,6 @@ fn child(dir: &Url, u: &Url) -> Option<Entry> {
         Some(r) => (r, true),
         None => (rest, false),
     };
-    // A name in another encoding than UTF-8 (an old server's) keeps its address; only its
-    // shown name has the replacement character.
     let name = percent_decode_str(raw).decode_utf8_lossy().into_owned();
     plain_name(&name).then(|| Entry {
         name,
@@ -277,7 +223,6 @@ fn child(dir: &Url, u: &Url) -> Option<Entry> {
     })
 }
 
-/// The address of `name` in the folder `dir` (ending in `/`), a folder's ending in `/` too.
 pub(crate) fn child_url(dir: &Url, name: &str, is_dir: bool) -> Option<Url> {
     let mut u = dir.clone();
     {
@@ -290,14 +235,8 @@ pub(crate) fn child_url(dir: &Url, name: &str, is_dir: bool) -> Option<Url> {
     Some(u)
 }
 
-/// One line of an FTP folder's list: `MLSD`'s (`type=file;size=12; name`) when `mlsd`, else
-/// `LIST`'s (Unix `ls -l` or DOS lines), as an entry of the folder `dir`. None for anything else:
-/// a symbolic link, the folder itself or its parent (`type=cdir`, `pdir`), a summary line
-/// (`total 12`), a name that isn't plain.
 pub(crate) fn ftp_entry(line: &str, mlsd: bool, dir: &Url) -> Option<Entry> {
     let (name, is_dir, size) = if mlsd {
-        // RFC 3659 §7.2: facts, each ending in `;`, then a space and the name, which may hold
-        // spaces and `;` itself.
         let (facts, name) = line.split_once("; ")?;
         let fact = |key: &str| {
             facts.split(';').find_map(|f| {
@@ -361,8 +300,6 @@ mod tests {
         }
     }
 
-    /// Apache's listing (its "fancy" table): the sort links, the parent and the icons aren't
-    /// entries; files and folders are.
     #[test]
     fn apache_lists_its_folder() {
         let page = r#"<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
@@ -398,8 +335,6 @@ mod tests {
         assert_eq!(names(&e), ["docs/", "a.bin"]);
     }
 
-    /// The hostile listing: what leaves the folder, goes to another site or isn't a plain name
-    /// is no entry, whatever the page says.
     #[test]
     fn a_hostile_listing_stays_in_its_folder() {
         let page = r#"<title>Index of /files/</title><base href="http://h/files/">
@@ -416,8 +351,6 @@ mod tests {
         assert_eq!(names(&e), ["ok.bin", "sub/"]);
     }
 
-    /// A page that isn't a listing (a site's own page with "Index" in its text) is read for its
-    /// links as before, and a listing's address without its `/` lists nothing it could misplace.
     #[test]
     fn other_pages_are_no_listings() {
         let page = "<title>Downloads</title><h2>Index of our files</h2><a href=\"a.bin\">a</a>";

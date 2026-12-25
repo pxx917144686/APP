@@ -177,7 +177,6 @@ final class PurchasedListController: UIViewController {
 }
 
 extension PurchasedListController: UICollectionViewDelegate {
-    // 交互修复：行主体可点，行为与行内下载按钮一致（下载中不响应）
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
         guard let id = dataSource.itemIdentifier(for: indexPath),

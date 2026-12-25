@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Bağlantı kesildi. Lütfen daha sonra tekrar deneyin";
 "tf_err_invariant" = "Değişmez %1$@: beklenen %2$@, alınan %3$@";
 
-"testflight_history_limit" = "TestFlight test kullanıcılarına yalnızca etkin derlemeyi gösterir; süresi dolmuş derlemeler geri alınamaz. Bu liste = her platformun etkin derlemeleri + bu cihazda indirilen derlemeler olup daha fazla indirdikçe uzar.";
+"testflight_history_limit" = "Burada, hesabınıza hâlâ yükleyebileceğiniz eski derlemeler, önceki sürümler dahil, listelenir. Süresi dolmuş veya test grubunuzdan kaldırılmış derlemeler geri alınamaz; liste ayrıca bu cihaza indirilen derlemeleri de içerir.";
 "testflight_region" = "Bölge";
 "testflight_region_auto" = "Hesap bölgesi";
 "testflight_region_hint" = "Çin bölgesi bir TestFlight hesabı, Çin App Store'da olmayan uygulamaları yükleyemez (ör. Surge). Yüklemek için buradan uygulamanın mağaza bölgesini seçin.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Güncelleme notlarını göstermek veya gizlemek için dokunun";
+"tf_info_title" = "App Bilgisi";
+"tf_info_developer" = "Geliştirici";
+"tf_info_release_date" = "Yayın Tarihi";
+"tf_info_version" = "Sürüm";
+"tf_info_size" = "Boyut";
+"tf_info_expiration" = "Bitiş";
+"tf_info_compatibility" = "Uyumluluk";
+"tf_info_email" = "E-posta";
+
+"a11y_collapsed" = "Daraltıldı";
+"a11y_expanded" = "Genişletildi";
+"a11y_has_submenu" = "Alt menü içerir";
+"a11y_more" = "Daha fazla";
+"a11y_off" = "Kapalı";
+"a11y_on" = "Açık";
+"dc_stat_elapsed" = "Geçen";
+"device_serial_row_subtitle" = "iOS 26+ UUID evrensel yetkilendirmesi, kişiselleştirilmiş bir yetkilendirme almak için bunu gerektirir";
+"device_serial_row_title" = "Cihaz seri numarası · Şifre çözme";
+"notifications" = "Bildirimler";
+"search_return_to_complete" = "Tamamlamak için Return";
+"sign_elapsed" = "Geçen";
+"sign_target_app_groups" = "Uygulama grupları";
+"tf_beta_no_store_preview" = "TestFlight Beta · Mağaza önizlemesi yok";
+"toasts_collapse" = "Daralt";
+"delisted_count_summary" = "%d kaldırıldı olarak doğrulandı";
+"delisted_empty" = "Henüz kaldırıldığı doğrulanmış uygulama yok";
+"delisted_filter_placeholder" = "Ad / ID / Bundle ID ile filtrele";
+"delisted_rescan" = "Yeniden tara";
+"delisted_scanning_remaining" = "Satın alınanlar taranıyor · %d kaldı";
+"delisted_verified" = "Mağazadan kaldırıldı";
+"delisted_verifying" = "%d doğrulanıyor…";
+"legacy_apps_directory" = "Uygulama dizini";
+"purchase_ok_terms_accepted" = "App Store koşulları kabul edildi. Satın alma tamamlandı.";

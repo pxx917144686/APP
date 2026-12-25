@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Conexión interrumpida. Inténtalo de nuevo más tarde";
 "tf_err_invariant" = "Invariante %1$@: esperado %2$@, obtenido %3$@";
 
-"testflight_history_limit" = "TestFlight solo muestra a los testers la compilación activa; las compilaciones caducadas no se pueden recuperar. Esta lista = compilaciones activas de cada plataforma + compilaciones descargadas en este dispositivo, y crece cuantas más descargues.";
+"testflight_history_limit" = "Aquí se muestran las compilaciones anteriores que aún puedes instalar en tu cuenta, incluidas versiones antiguas. Las compilaciones caducadas o eliminadas de tu grupo de prueba no se pueden recuperar; la lista también incluye compilaciones descargadas en este dispositivo.";
 "testflight_region" = "Región";
 "testflight_region_auto" = "Región de la cuenta";
 "testflight_region_hint" = "Una cuenta de TestFlight de la región de China no puede instalar apps que no estén en el App Store de China (p. ej., Surge). Elige aquí la región de la tienda de la app para instalarla.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Toca para mostrar u ocultar las notas de la actualización";
+"tf_info_title" = "Información de la app";
+"tf_info_developer" = "Desarrollador";
+"tf_info_release_date" = "Fecha de lanzamiento";
+"tf_info_version" = "Versión";
+"tf_info_size" = "Tamaño";
+"tf_info_expiration" = "Caduca";
+"tf_info_compatibility" = "Compatibilidad";
+"tf_info_email" = "Correo electrónico";
+
+"a11y_collapsed" = "Contraído";
+"a11y_expanded" = "Expandido";
+"a11y_has_submenu" = "Contiene un submenú";
+"a11y_more" = "Más";
+"a11y_off" = "Desactivado";
+"a11y_on" = "Activado";
+"dc_stat_elapsed" = "Transcurrido";
+"device_serial_row_subtitle" = "La autorización UUID universal de iOS 26+ lo necesita para obtener una autorización personalizada";
+"device_serial_row_title" = "Número de serie del dispositivo · Descifrar";
+"notifications" = "Notificaciones";
+"search_return_to_complete" = "Intro para completar";
+"sign_elapsed" = "Transcurrido";
+"sign_target_app_groups" = "Grupos de apps";
+"tf_beta_no_store_preview" = "TestFlight Beta · Sin vista previa de la tienda";
+"toasts_collapse" = "Contraer";
+"delisted_count_summary" = "%d confirmadas como eliminadas";
+"delisted_empty" = "Aún no hay apps confirmadas como eliminadas";
+"delisted_filter_placeholder" = "Filtrar por nombre / ID / Bundle ID";
+"delisted_rescan" = "Volver a analizar";
+"delisted_scanning_remaining" = "Analizando compras · quedan %d";
+"delisted_verified" = "Eliminada de la tienda";
+"delisted_verifying" = "Verificando %d…";
+"legacy_apps_directory" = "Directorio de apps";
+"purchase_ok_terms_accepted" = "Términos del App Store aceptados. Compra completada.";

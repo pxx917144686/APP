@@ -71,7 +71,6 @@ extension Font {
 enum MD3Motion {
     static let shortDuration: TimeInterval = 0.15
     static let mediumDuration: TimeInterval = 0.25
-    /// 与 AppMotion 词表对齐，避免两套参数漂移。
     static let standard = AppMotion.standard
     static let emphasized = AppMotion.gentle
 

@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "연결이 중단되었습니다. 잠시 후 다시 시도하세요";
 "tf_err_invariant" = "불변식 %1$@: 기대값 %2$@, 실제값 %3$@";
 
-"testflight_history_limit" = "TestFlight는 테스터에게 현재 활성 빌드만 제공하므로 만료된 빌드는 가져올 수 없습니다. 이 목록 = 각 플랫폼의 활성 빌드 + 이 기기에서 다운로드한 빌드이며, 다운로드할수록 길어집니다.";
+"testflight_history_limit" = "여기에는 계정에서 아직 설치할 수 있는 이전 빌드가 이전 버전을 포함하여 표시됩니다. 만료되었거나 테스트 그룹에서 제거된 빌드는 복구할 수 없습니다. 목록에는 이 기기에서 다운로드한 빌드도 포함됩니다.";
 "testflight_region" = "지역";
 "testflight_region_auto" = "계정 지역 따르기";
 "testflight_region_hint" = "중국 지역 TestFlight 계정은 중국 App Store에 없는 앱(예: Surge)을 설치할 수 없습니다. 여기서 해당 앱의 스토어 지역을 선택하면 설치할 수 있습니다.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "탭하여 업데이트 노트를 표시하거나 숨깁니다";
+"tf_info_title" = "앱 정보";
+"tf_info_developer" = "개발자";
+"tf_info_release_date" = "출시일";
+"tf_info_version" = "버전";
+"tf_info_size" = "크기";
+"tf_info_expiration" = "만료";
+"tf_info_compatibility" = "호환성";
+"tf_info_email" = "이메일";
+
+"a11y_collapsed" = "접힘";
+"a11y_expanded" = "펼쳐짐";
+"a11y_has_submenu" = "하위 메뉴 포함";
+"a11y_more" = "더 보기";
+"a11y_off" = "꺼짐";
+"a11y_on" = "켜짐";
+"dc_stat_elapsed" = "경과";
+"device_serial_row_subtitle" = "iOS 26 이상의 UUID 범용 인증은 이를 통해 맞춤형 인증을 받습니다";
+"device_serial_row_title" = "기기 일련번호 · 복호화";
+"notifications" = "알림";
+"search_return_to_complete" = "Return으로 완성";
+"sign_elapsed" = "경과";
+"sign_target_app_groups" = "앱 그룹";
+"tf_beta_no_store_preview" = "TestFlight Beta · 스토어 미리보기 없음";
+"toasts_collapse" = "접기";
+"delisted_count_summary" = "%d개 제거 확인됨";
+"delisted_empty" = "아직 제거가 확인된 앱이 없습니다";
+"delisted_filter_placeholder" = "이름 / ID / Bundle ID로 필터";
+"delisted_rescan" = "다시 스캔";
+"delisted_scanning_remaining" = "구매 항목 스캔 중 · %d개 남음";
+"delisted_verified" = "스토어에서 제거됨";
+"delisted_verifying" = "%d개 확인 중…";
+"legacy_apps_directory" = "앱 디렉터리";
+"purchase_ok_terms_accepted" = "App Store 이용 약관에 동의했습니다. 구매가 완료되었습니다.";

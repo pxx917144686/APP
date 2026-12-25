@@ -44,7 +44,6 @@ struct CenteredChoicePopup<Content: SwiftUI.View>: SwiftUI.View {
                 VStack(spacing: 8) {
                     content
                 }
-                // 模式 f：面板展开大半后，内部条目再淡入（减弱动态时直接显示）
                 .opacity(contentAppeared ? 1 : 0)
                 .offset(y: contentAppeared ? 0 : 6)
                 .animation(AppMotion.quick, value: contentAppeared)

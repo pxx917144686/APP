@@ -262,7 +262,6 @@ struct TabbarView: View {
         }
     }
 
-    /// 切换选中标签：.sign/.search 维持既有的瞬时切换，其余带动画。
     private func activateTab(_ tab: TabEnum) {
         guard tab != .sign, tab != .search, !reduceMotion else {
             selectedTab = tab

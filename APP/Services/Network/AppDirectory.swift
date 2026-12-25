@@ -151,19 +151,4 @@ enum NameDirectory {
             .unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }
             .map(String.init).joined()
     }
-
-    static var all: [NameDirectoryEntry] { entries }
-
-    static func matches(_ term: String) -> [NameDirectoryEntry] {
-        let needle = normalized(term)
-        guard !needle.isEmpty else { return [] }
-        return entries.filter { entry in
-            let names = [entry.name] + (entry.aliases ?? [])
-            return names.contains { candidate in
-                let normalizedCandidate = normalized(candidate)
-                guard !normalizedCandidate.isEmpty else { return false }
-                return normalizedCandidate.contains(needle) || needle.contains(normalizedCandidate)
-            }
-        }
-    }
 }

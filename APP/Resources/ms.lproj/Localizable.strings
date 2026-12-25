@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Sambungan terputus. Sila cuba lagi nanti";
 "tf_err_invariant" = "Invarian %1$@: dijangka %2$@, diperoleh %3$@";
 
-"testflight_history_limit" = "TestFlight hanya memaparkan binaan yang aktif sekarang kepada penguji; binaan tamat tempoh tidak boleh diambil semula. Senarai ini = binaan aktif setiap platform + binaan yang dimuat turun pada peranti ini, dan bertambah apabila anda memuat turun lebih banyak.";
+"testflight_history_limit" = "Di sini disenaraikan build lama yang masih boleh anda pasang pada akaun anda, termasuk versi yang lebih lama. Build yang telah tamat tempoh atau dikeluarkan daripada kumpulan ujian anda tidak boleh dipulihkan; senarai ini turut menyertakan build yang dimuat turun pada peranti ini.";
 "testflight_region" = "Wilayah";
 "testflight_region_auto" = "Wilayah Akaun";
 "testflight_region_hint" = "Akaun TestFlight wilayah China tidak dapat memasang aplikasi yang tidak tersenarai di App Store China (cth. Surge). Pilih wilayah kedai aplikasi di sini untuk memasangnya.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Ketuk untuk papar atau sorok nota kemas kini";
+"tf_info_title" = "Maklumat App";
+"tf_info_developer" = "Pembangun";
+"tf_info_release_date" = "Tarikh Keluaran";
+"tf_info_version" = "Versi";
+"tf_info_size" = "Saiz";
+"tf_info_expiration" = "Tamat Tempoh";
+"tf_info_compatibility" = "Keserasian";
+"tf_info_email" = "E-mel";
+
+"a11y_collapsed" = "Diciutkan";
+"a11y_expanded" = "Dikembangkan";
+"a11y_has_submenu" = "Mengandungi submenu";
+"a11y_more" = "Lagi";
+"a11y_off" = "Dimatikan";
+"a11y_on" = "Dihidupkan";
+"dc_stat_elapsed" = "Berlalu";
+"device_serial_row_subtitle" = "Pemberian kuasa universal UUID iOS 26+ memerlukannya untuk mendapatkan pemberian kuasa yang diperibadikan";
+"device_serial_row_title" = "Serial peranti · Nyahsulit";
+"notifications" = "Pemberitahuan";
+"search_return_to_complete" = "Enter untuk melengkapkan";
+"sign_elapsed" = "Berlalu";
+"sign_target_app_groups" = "Kumpulan aplikasi";
+"tf_beta_no_store_preview" = "TestFlight Beta · Tiada pratonton stor";
+"toasts_collapse" = "Ciutkan";
+"delisted_count_summary" = "%d disahkan dikeluarkan";
+"delisted_empty" = "Belum ada aplikasi disahkan dikeluarkan";
+"delisted_filter_placeholder" = "Tapis mengikut nama / ID / Bundle ID";
+"delisted_rescan" = "Imbas semula";
+"delisted_scanning_remaining" = "Mengimbas yang dibeli · %d lagi";
+"delisted_verified" = "Dikeluarkan dari stor";
+"delisted_verifying" = "Mengesahkan %d…";
+"legacy_apps_directory" = "Direktori aplikasi";
+"purchase_ok_terms_accepted" = "Terma App Store diterima. Pembelian selesai.";

@@ -1,17 +1,3 @@
-//! Packages for Link grabber (#1772): a Hugging Face model or dataset (the whole repository, or
-//! one folder of it, at a branch, tag or commit) and a GitHub release (or a tag without one),
-//! listed through the sites' public APIs, each file with its size, the folders it is in and the
-//! digest the site publishes for it (Hugging Face's SHA-256 of a large file, GitHub's of a
-//! release file), which the finished download is checked against. A shared Google Drive folder
-//! (#2032), with its subfolders, listed from the folders' own pages (`sites::gdrive`), each file
-//! with its size and folders (Drive's pages publish no digest).
-//!
-//! What an API sends is the site's word, read defensively: a file's path must be a relative path
-//! of plain names (no `..`, `.`, empty names, `\`, drive letters or device names such as `CON`),
-//! matched by its names against the folder asked, so nothing lands outside the folder chosen; a
-//! file's address is built here from the repository and its names, never taken from the answer;
-//! the next page of a listing must be the same API's; answers are read up to `ANSWER_MAX`, at
-//! most `MAX_PAGES` pages and `MAX_FILES` files.
 
 use std::time::Duration;
 
@@ -24,17 +10,12 @@ use crate::download::{Error, Options, http_client};
 use crate::sites::gdrive;
 use crate::verify::{Algo, Hash};
 
-/// The most files a package lists.
 pub const MAX_FILES: usize = crate::folder::MAX_FILES;
-/// The most pages of one listing asked for (Hugging Face sends 1,000 entries a page).
 const MAX_PAGES: usize = 50;
-/// The most of one API answer read.
 const ANSWER_MAX: usize = 16 << 20;
-/// The deepest path a file may have, and its longest.
 const MAX_COMPONENTS: usize = 64;
 const MAX_PATH: usize = 4096;
 
-/// The site a package comes from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Site {
     HuggingFace,
@@ -43,7 +24,6 @@ pub enum Site {
 }
 
 impl Site {
-    /// Its name, as the site writes it (not translated).
     pub fn name(self) -> &'static str {
         match self {
             Site::HuggingFace => "Hugging Face",
@@ -53,18 +33,14 @@ impl Site {
     }
 }
 
-/// A Hugging Face repository's kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Model,
     Dataset,
 }
 
-/// What an address names, as Link grabber reads it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Source {
-    /// A Hugging Face repository, or the folder `path` in it, at `revision` (a branch, tag or
-    /// commit; None: the repository's default branch).
     HuggingFace {
         kind: Kind,
         owner: String,
@@ -72,15 +48,11 @@ pub enum Source {
         revision: Option<String>,
         path: Vec<String>,
     },
-    /// A GitHub release by its tag (None: the latest release).
     GitHub {
         owner: String,
         repo: String,
         tag: Option<String>,
     },
-    /// A shared Google Drive folder (#2032): its ID, the resource key and the account its link
-    /// carried, and its page's address (`sites::gdrive::folder_address`, on the link's scheme
-    /// and port).
     GoogleDrive {
         id: String,
         resource_key: Option<String>,
@@ -89,7 +61,6 @@ pub enum Source {
     },
 }
 
-/// The first part of a Hugging Face address that is the site's own page, not a model's owner.
 const HF_PAGES: &[&str] = &[
     "api",
     "avatars",
@@ -120,12 +91,6 @@ const HF_PAGES: &[&str] = &[
 ];
 
 impl Source {
-    /// What `url` names: a Hugging Face model's or dataset's page (`huggingface.co/<owner>/
-    /// <name>`, `…/datasets/<owner>/<name>`), or a folder's (`…/tree/<revision>/<path>`), a
-    /// GitHub release's or tag's page (`github.com/<owner>/<repo>/releases/tag/<tag>`,
-    /// `…/releases/latest`), a Google Drive folder's link (`drive.google.com/drive/folders/
-    /// <id>`, `…/folderview?id=`, as `sites::gdrive` reads them); None for anything else (a
-    /// file's own address among them: it is downloaded as any file).
     pub fn of(url: &Url) -> Option<Source> {
         if let Some(link) = gdrive::parse(url).filter(|l| l.kind == gdrive::Kind::Folder) {
             if !url.username().is_empty() || url.password().is_some() {
@@ -175,7 +140,6 @@ impl Source {
     }
 }
 
-/// `parts`, a Hugging Face address's path: a repository's page, or a folder's.
 fn hugging_face(parts: &[String]) -> Option<Source> {
     let (kind, rest) = match parts.first().map(String::as_str) {
         Some("datasets") => (Kind::Dataset, &parts[1..]),
@@ -210,7 +174,6 @@ fn hugging_face(parts: &[String]) -> Option<Source> {
     })
 }
 
-/// `parts`, a GitHub address's path: a release's page.
 fn github(parts: &[String]) -> Option<Source> {
     let [owner, repo, releases, rest @ ..] = parts else {
         return None;
@@ -236,8 +199,6 @@ fn github(parts: &[String]) -> Option<Source> {
     })
 }
 
-/// An owner's or a repository's name as both sites write them: letters, digits, `-`, `_` and
-/// `.`, and not `.` or `..`.
 fn repo_name(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 100
@@ -246,8 +207,6 @@ fn repo_name(s: &str) -> bool {
         && !s.trim_matches('.').is_empty()
 }
 
-/// A branch, tag or commit as a site's address carries it: no control characters, no `..`
-/// as one of its parts (git refuses those), at most 255 bytes.
 fn revision_name(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 255
@@ -256,10 +215,6 @@ fn revision_name(s: &str) -> bool {
         && s.split('/').all(|p| !p.is_empty() && p != "." && p != "..")
 }
 
-/// One name of a path a site sent, safe to be a file's or a folder's name on every system: not
-/// empty, `.` or `..` (also as Windows reads a name, without its trailing dots and spaces), no
-/// `/`, `\`, `:` (a drive letter, a stream), no control characters, and not a device's name
-/// (`CON`, `nul.txt`, `COM1`).
 pub fn plain_component(name: &str) -> bool {
     crate::folder::plain_name(name)
         && name.trim_end_matches(['.', ' ']) == name
@@ -267,9 +222,6 @@ pub fn plain_component(name: &str) -> bool {
         && !crate::naming::is_windows_reserved(name)
 }
 
-/// A file's path as a site sent it (`onnx/model.onnx`), as its plain names; None when it isn't a
-/// relative path of plain names ([`plain_component`]): an absolute path (`/etc/passwd`), a drive
-/// (`C:/x`), `..`, a backslash, an empty name (`a//b`), a device's name.
 pub fn relative_path(path: &str) -> Option<Vec<String>> {
     if path.is_empty() || path.len() > MAX_PATH {
         return None;
@@ -278,14 +230,10 @@ pub fn relative_path(path: &str) -> Option<Vec<String>> {
     (parts.len() <= MAX_COMPONENTS && parts.iter().all(|p| plain_component(p))).then_some(parts)
 }
 
-/// Where the APIs and the files are (the sites' own; a test's lab server).
 #[derive(Clone, Debug)]
 pub struct Apis {
-    /// Hugging Face: its API is `<hf>api/…`, its files `<hf><owner>/<name>/resolve/…`.
     pub hf: Url,
-    /// GitHub's API (`<gh_api>repos/…`).
     pub gh_api: Url,
-    /// GitHub's site, where a release's files are (`<gh>owner/repo/releases/download/…`).
     pub gh: Url,
 }
 
@@ -299,69 +247,44 @@ impl Default for Apis {
     }
 }
 
-/// One file of a package.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct File {
     pub url: Url,
-    /// The folders it is in, from the repository's root (a folder asked keeps its place in the
-    /// repository), each a plain name ([`plain_component`]).
     pub folders: Vec<String>,
-    /// Its name, plain.
     pub name: String,
     pub size: Option<u64>,
-    /// The digest the site publishes for it: the finished file must have it.
     pub digest: Option<Hash>,
 }
 
-/// A package's files.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Package {
     pub site: Site,
-    /// Its name: `owner/name`, `owner/repo tag`.
     pub name: String,
-    /// The page its files are on (the repository's, the release's): their referer.
     pub page: Url,
-    /// Where its files go under the download folder, each a plain name: the address's path
-    /// from the site's root, as a site's tree is kept (`owner/name`, `datasets/owner/name`,
-    /// `owner/repo/tag`).
     pub folder: Vec<String>,
     pub files: Vec<File>,
-    /// More files than were listed (`MAX_FILES`, `MAX_PAGES`).
     pub capped: bool,
-    /// Entries left out: a path that isn't a relative path of plain names, or outside the
-    /// folder asked.
     pub refused: usize,
-    /// A Hugging Face repository whose files need its terms accepted, and an access token.
     pub gated: bool,
-    /// Google Drive items left out that aren't files to download: Forms, shortcuts, Sites.
     pub not_files: usize,
 }
 
-/// Why a package couldn't be listed.
 #[derive(Clone, Debug, thiserror::Error)]
 pub enum HubError {
-    /// The site's limit of requests without an account is reached: try again in `wait` (when
-    /// the site says).
     #[error("{} limits requests without an account", .site.name())]
     Limited { site: Site, wait: Option<Duration> },
-    /// No such repository, folder, release or tag, or a private one.
     #[error("not found on {}", .0.name())]
     NotFound(Site),
-    /// Another refusal (its HTTP status).
     #[error("{} answered {}", .0.name(), .1)]
     Status(Site, u16),
-    /// An answer that isn't what the API sends.
     #[error("{}'s answer couldn't be read", .0.name())]
     Unreadable(Site),
-    /// The site sent its sign-in page: a Google Drive folder that isn't shared with everyone,
-    /// asked without the browser's sign-in.
     #[error("{} wants a sign-in", .0.name())]
     SignIn(Site),
     #[error(transparent)]
     Net(#[from] Error),
 }
 
-/// `source`'s files from the sites' own APIs ([`list_from`]).
 pub async fn list(
     source: &Source,
     headers: HeaderMap,
@@ -370,9 +293,6 @@ pub async fn list(
     list_from(source, &Apis::default(), headers, opts).await
 }
 
-/// `source`'s files from `apis`. `headers` are a download's from the page's site (Sites Logins'
-/// Hugging Face token, #1772): only Hugging Face's `Authorization` goes on, to Hugging Face's
-/// API; GitHub's is asked without any.
 pub async fn list_from(
     source: &Source,
     apis: &Apis,
@@ -417,8 +337,6 @@ pub async fn list_from(
             authuser,
             page,
         } => {
-            // The browser's Google sign-in (a folder shared with the account only), to Drive's
-            // own host only (a redirect elsewhere drops it).
             let mut h = HeaderMap::new();
             if let Some(cookie) = headers.get(header::COOKIE) {
                 h.insert(header::COOKIE, cookie.clone());
@@ -434,15 +352,12 @@ pub async fn list_from(
     }
 }
 
-/// An API's answer: its status, headers and body.
 struct Answer {
     status: u16,
     headers: HeaderMap,
     body: Vec<u8>,
 }
 
-/// `url` asked as a download's look asks (the user's proxy, adapter, DNS and agent), its answer
-/// read up to `ANSWER_MAX`. An answer from another server (a redirect elsewhere) is no answer.
 async fn ask(
     site: Site,
     url: &Url,
@@ -481,8 +396,6 @@ fn same_origin(a: &Url, b: &Url) -> bool {
         && a.port_or_known_default() == b.port_or_known_default()
 }
 
-/// A refusal as the error it is: the site's limit of requests (429, GitHub's 403 with no
-/// requests left), a missing or private repository (404, Hugging Face's 401), another status.
 fn refusal(site: Site, a: &Answer) -> HubError {
     let text = |name: &str| a.headers.get(name).and_then(|v| v.to_str().ok());
     let none_left = text("x-ratelimit-remaining").is_some_and(|v| v.trim() == "0");
@@ -494,15 +407,11 @@ fn refusal(site: Site, a: &Answer) -> HubError {
     }
     match a.status {
         404 => HubError::NotFound(site),
-        // Hugging Face's answer for a repository that isn't there, or is private.
         401 if site == Site::HuggingFace => HubError::NotFound(site),
         s => HubError::Status(site, s),
     }
 }
 
-/// How long a site asks to wait before its limit lets requests through again: `Retry-After`,
-/// GitHub's `x-ratelimit-reset` (when, in seconds since 1970), Hugging Face's `RateLimit`
-/// (`"api";r=0;t=140`: `t` seconds).
 fn wait_of(h: &HeaderMap, now: std::time::SystemTime) -> Option<Duration> {
     if let Some(after) = crate::download::retry_after(h) {
         return Some(after);
@@ -519,7 +428,6 @@ fn wait_of(h: &HeaderMap, now: std::time::SystemTime) -> Option<Duration> {
         .map(Duration::from_secs)
 }
 
-/// A path segment as an address writes it (unreserved characters as they are).
 const SEGMENT: &AsciiSet = &NON_ALPHANUMERIC
     .remove(b'-')
     .remove(b'.')
@@ -530,7 +438,6 @@ fn segment(s: &str) -> String {
     utf8_percent_encode(s, SEGMENT).to_string()
 }
 
-/// `names` as an address's path (each one encoded, joined by `/`).
 fn segments<S: AsRef<str>>(names: &[S]) -> String {
     names
         .iter()
@@ -539,12 +446,10 @@ fn segments<S: AsRef<str>>(names: &[S]) -> String {
         .join("/")
 }
 
-/// `base` joined with a path written here; a path that doesn't join is unreadable.
 fn at(site: Site, base: &Url, path: &str) -> Result<Url, HubError> {
     base.join(path).map_err(|_| HubError::Unreadable(site))
 }
 
-/// The next page of a listing (`Link: <…>; rel="next"`), when it is the same API's.
 fn next_page(h: &HeaderMap, api: &Url) -> Option<Url> {
     let link = h.get(header::LINK)?.to_str().ok()?;
     link.split(',').find_map(|part| {
@@ -558,7 +463,6 @@ fn next_page(h: &HeaderMap, api: &Url) -> Option<Url> {
     })
 }
 
-/// A Hugging Face repository.
 struct Repo<'a> {
     kind: Kind,
     owner: &'a str,
@@ -566,7 +470,6 @@ struct Repo<'a> {
 }
 
 impl Repo<'_> {
-    /// Its part of an address: `owner/name`, `datasets/owner/name`.
     fn path(&self) -> String {
         let repo = format!("{}/{}", segment(self.owner), segment(self.name));
         match self.kind {
@@ -575,7 +478,6 @@ impl Repo<'_> {
         }
     }
 
-    /// Its API's address: `api/models/owner/name`, `api/datasets/owner/name`.
     fn api(&self) -> String {
         let repo = format!("{}/{}", segment(self.owner), segment(self.name));
         match self.kind {
@@ -584,7 +486,6 @@ impl Repo<'_> {
         }
     }
 
-    /// Where its files go under the download folder: its address's path.
     fn folder(&self) -> Vec<String> {
         let mut f = Vec::new();
         if self.kind == Kind::Dataset {
@@ -596,8 +497,6 @@ impl Repo<'_> {
     }
 }
 
-/// A repository's information (`api/models/<repo>`, `…/revision/<rev>`): the commit its
-/// revision is at, and whether it is gated.
 #[derive(Deserialize)]
 struct HfInfo {
     sha: Option<String>,
@@ -605,7 +504,6 @@ struct HfInfo {
     gated: serde_json::Value,
 }
 
-/// One entry of a repository's tree (`api/models/<repo>/tree/<rev>/<path>?recursive=true`).
 #[derive(Deserialize)]
 struct HfEntry {
     #[serde(rename = "type")]
@@ -620,21 +518,16 @@ struct HfLfs {
     oid: String,
 }
 
-/// A file of a tree page: its plain names from the repository's root, its size, its SHA-256.
 type TreeFile = (Vec<String>, Option<u64>, Option<Hash>);
-/// A release's file: its name, size and SHA-256.
 type Asset = (String, Option<u64>, Option<Hash>);
 
-/// A commit's name: 40 hex digits.
 fn commit(s: &str) -> bool {
     s.len() == 40 && s.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
-/// The commit and gating of a repository's revision, from its information.
 fn hf_info(body: &[u8]) -> Option<(String, bool)> {
     let info: HfInfo = serde_json::from_slice(body).ok()?;
     let sha = info.sha.filter(|s| commit(s))?.to_ascii_lowercase();
-    // `false`, or how access is given ("auto", "manual").
     let gated = !matches!(
         info.gated,
         serde_json::Value::Bool(false) | serde_json::Value::Null
@@ -642,8 +535,6 @@ fn hf_info(body: &[u8]) -> Option<(String, bool)> {
     Some((sha, gated))
 }
 
-/// A tree page's files under `within` (the folder asked), each with its plain names from the
-/// repository's root, its size and its LFS SHA-256, and how many entries were left out.
 fn hf_files(body: &[u8], within: &[String]) -> Option<(Vec<TreeFile>, usize)> {
     let entries: Vec<HfEntry> = serde_json::from_slice(body).ok()?;
     let mut files = Vec::new();
@@ -663,7 +554,6 @@ fn hf_files(body: &[u8], within: &[String]) -> Option<(Vec<TreeFile>, usize)> {
     Some((files, refused))
 }
 
-/// A SHA-256 written in hex, the site's published digest: a file that doesn't match it fails.
 fn sha256(hex: &str) -> Option<Hash> {
     Hash::parse(&format!("sha256:{}", hex.trim()))
         .filter(|h| h.algo == Algo::Sha256)
@@ -679,8 +569,6 @@ async fn list_hf(
     opts: &Options,
 ) -> Result<Package, HubError> {
     let site = Site::HuggingFace;
-    // The revision's commit: every file is then asked at it, so a branch that moves on while
-    // they download never mixes two versions of the repository.
     let info = match revision {
         Some(rev) => format!("{}/revision/{}", repo.api(), segment(rev)),
         None => repo.api(),
@@ -755,7 +643,6 @@ async fn list_hf(
     })
 }
 
-/// A release (`repos/<owner>/<repo>/releases/tags/<tag>`, `…/latest`).
 #[derive(Deserialize)]
 struct GhRelease {
     tag_name: String,
@@ -771,8 +658,6 @@ struct GhAsset {
     digest: Option<String>,
 }
 
-/// A release's files: its uploaded assets whose names are plain, each with its size and its
-/// SHA-256 when GitHub gives one; and how many were left out.
 fn gh_assets(release: &GhRelease) -> (Vec<Asset>, usize) {
     let mut out = Vec::new();
     let mut refused = 0;
@@ -794,7 +679,6 @@ fn gh_assets(release: &GhRelease) -> (Vec<Asset>, usize) {
     (out, refused)
 }
 
-/// A tag as one folder's name: its `/` made `_`; `release` when it can't be one.
 fn tag_folder(tag: &str) -> String {
     let name = tag.replace(['/', '\\'], "_");
     if plain_component(&name) {
@@ -829,7 +713,6 @@ async fn list_gh(
             let (assets, refused) = gh_assets(&release);
             (release.tag_name, assets, refused)
         }
-        // A tag without a release: its source code only, as its page shows.
         (404, Some(t)) => {
             let ref_url = at(
                 site,
@@ -860,8 +743,6 @@ async fn list_gh(
             digest,
         });
     }
-    // Its source code, as GitHub's page lists it last: made by GitHub when asked, so neither a
-    // size nor a digest is known before.
     for ext in ["zip", "tar.gz"] {
         files.push(File {
             url: at(
@@ -888,11 +769,8 @@ async fn list_gh(
     })
 }
 
-/// The most folders of one Google Drive folder read (itself and its subfolders, each a request
-/// to Drive, one after the other).
 const DRIVE_FOLDERS: usize = 200;
 
-/// A Google Drive folder to list (`Source::GoogleDrive`).
 struct DriveFolder<'a> {
     id: &'a str,
     resource_key: Option<&'a str>,
@@ -900,9 +778,6 @@ struct DriveFolder<'a> {
     page: &'a Url,
 }
 
-/// A Drive item's name as a file's or a folder's name: Drive allows any (`a/b`, `x:y`, `CON`),
-/// so it is made a plain one as any download's name is (`naming::sanitize`: `a_b`, `x_y`,
-/// `_CON`), a name that is only dots or spaces (`..`) left out (None).
 fn drive_name(name: &str) -> Option<String> {
     if name
         .trim_matches(|c: char| c == '.' || c.is_whitespace())
@@ -914,7 +789,6 @@ fn drive_name(name: &str) -> Option<String> {
     plain_component(&clean).then_some(clean)
 }
 
-/// A Google Doc's name with the extension of the file it is exported as (`Notes` → `Notes.docx`).
 fn exported_name(name: String, doc: gdrive::DocKind) -> String {
     let ext = doc.format();
     let lower = name.to_ascii_lowercase();
@@ -928,9 +802,6 @@ fn exported_name(name: String, doc: gdrive::DocKind) -> String {
     }
 }
 
-/// A folder's page asked as a download's look asks (the user's proxy, adapter, DNS; Drive's
-/// browser agent unless the browser's own or one the user set), read up to `ANSWER_MAX`. Drive's
-/// sign-in page is [`HubError::SignIn`]; an answer from anywhere but Drive is no answer.
 async fn ask_drive(url: &Url, headers: &HeaderMap, opts: &Options) -> Result<Answer, HubError> {
     let site = Site::GoogleDrive;
     let client = http_client(opts, url)?;
@@ -961,14 +832,6 @@ async fn ask_drive(url: &Url, headers: &HeaderMap, opts: &Options) -> Result<Ans
     })
 }
 
-/// A Google Drive folder's files, its subfolders' too (#2032), from the folders' pages, one
-/// after the other: each file with its folders under the folder (their names made plain,
-/// `drive_name`), its size, and its link built from its ID (`gdrive::item_address`); a Google
-/// Doc as its Office file. A subfolder seen before (Drive lets one folder be in two) is read
-/// once. At most `DRIVE_FOLDERS` folders, `MAX_COMPONENTS` deep and `MAX_FILES` files; a folder
-/// whose page lists `gdrive::FOLDER_PAGE` items may hold more, which the page doesn't show:
-/// `capped`. A refusal anywhere (a sign-in, Drive's limit) is the listing's: a folder listed
-/// without one of its subfolders would look whole.
 async fn list_drive(
     folder: &DriveFolder<'_>,
     headers: &HeaderMap,
@@ -988,7 +851,6 @@ async fn list_drive(
             break;
         }
         reads += 1;
-        // The resource key is the link's, for its own folder.
         let key = (id == folder.id).then_some(folder.resource_key).flatten();
         let url = gdrive::folder_address(folder.page, &id, key, folder.authuser)
             .ok_or(HubError::Unreadable(site))?;
@@ -1060,8 +922,6 @@ async fn list_drive(
     })
 }
 
-/// Does `url` take a Hugging Face access token, `Authorization: Bearer` (Sites Logins' password
-/// for the site, #1772), rather than a user name and password? Hugging Face's own hosts only.
 pub fn takes_token(url: &Url) -> bool {
     url.scheme() == "https"
         && url
@@ -1110,7 +970,6 @@ mod tests {
                 &["onnx"]
             ))
         );
-        // A revision with a `/` comes encoded; a commit; a dataset.
         assert_eq!(
             of("https://huggingface.co/datasets/org/set/tree/refs%2Fpr%2F3/data/train"),
             Some(hf(
@@ -1131,8 +990,6 @@ mod tests {
                 &[]
             ))
         );
-        // Not packages: a file's own address, the site's pages, a space, a discussion, a
-        // folder that leads out of the repository, another port.
         for s in [
             "https://huggingface.co/org/m/resolve/main/model.onnx",
             "https://huggingface.co/org/m/blob/main/README.md",
@@ -1221,8 +1078,6 @@ mod tests {
         assert_eq!(relative_path(&deep), None);
     }
 
-    /// A model's information and whole tree, as Hugging Face answered for a tiny model: every
-    /// file from the repository's root, the large ones with their SHA-256, folders left out.
     #[test]
     fn a_hugging_face_repository() {
         let (sha, gated) = hf_info(include_bytes!("../tests/data/hub/hf-model-info.json")).unwrap();
@@ -1243,7 +1098,6 @@ mod tests {
             onnx.2.as_ref().map(Hash::display).as_deref(),
             Some("sha256:083459756ab4f6e37a2ebbd0c9ab4cebbda7638d2015958dd2a7ac9047588f93")
         );
-        // A small file kept in git has no SHA-256 (its `oid` is git's own, not the file's).
         let config = files
             .iter()
             .find(|(p, _, _)| p.join("/") == "config.json")
@@ -1251,8 +1105,6 @@ mod tests {
         assert_eq!((config.1, &config.2), (Some(548), &None));
     }
 
-    /// A folder asked: only the files inside it, matched by their names, keep their place from
-    /// the repository's root; an entry outside it or a hostile path is left out and counted.
     #[test]
     fn a_hugging_face_folder() {
         let body = br#"[
@@ -1272,7 +1124,6 @@ mod tests {
         assert_eq!(refused, 6);
     }
 
-    /// A revision's information: its commit, and gating as Hugging Face writes it.
     #[test]
     fn a_revision_and_gating() {
         let rev =
@@ -1281,14 +1132,11 @@ mod tests {
             hf_info(rev),
             Some(("0123456789abcdef0123456789abcdef01234567".to_owned(), true))
         );
-        // A commit that isn't one is no answer.
         assert_eq!(hf_info(br#"{"sha":"../../x"}"#), None);
         assert_eq!(hf_info(br#"{"sha":null}"#), None);
         assert_eq!(hf_info(b"not json"), None);
     }
 
-    /// Hugging Face's next page, as its answer for a large dataset gave it, followed only when it
-    /// is the same API's.
     #[test]
     fn pagination() {
         let api = url("https://huggingface.co/api/");
@@ -1319,7 +1167,6 @@ mod tests {
         }
     }
 
-    /// A release as GitHub's API answered: its assets with their sizes and SHA-256.
     #[test]
     fn a_github_release() {
         let release: GhRelease =
@@ -1333,7 +1180,6 @@ mod tests {
             sums.2.as_ref().map(Hash::display).as_deref(),
             Some("sha256:c3ef09de1e2a635694b2ca9774dea53569de8189518e5c653e87fffc9138d948")
         );
-        // Hostile or unfinished assets are left out.
         let hostile: GhRelease = serde_json::from_str(
             r#"{"tag_name":"v1","assets":[
                 {"name":"ok.zip","size":1,"state":"uploaded","digest":"sha1:abc"},
@@ -1348,7 +1194,6 @@ mod tests {
         assert_eq!(refused, 2);
     }
 
-    /// A tag's folder name, and a tag that can't be one.
     #[test]
     fn a_tag() {
         assert_eq!(tag_folder("v0.5.2"), "v0.5.2");
@@ -1380,7 +1225,6 @@ mod tests {
         let mut hf = HeaderMap::new();
         hf.insert("ratelimit", HeaderValue::from_static("\"api\";r=0;t=140"));
         assert_eq!(wait_of(&hf, now), Some(Duration::from_secs(140)));
-        // A 403 with requests left is a refusal, not the limit.
         let mut left = HeaderMap::new();
         left.insert("x-ratelimit-remaining", HeaderValue::from_static("12"));
         let a = Answer {
@@ -1426,7 +1270,6 @@ mod tests {
             page("https://drive.google.com/folderview?id=ID").as_deref(),
             Some("https://drive.google.com/drive/folders/ID")
         );
-        // The lab's: its scheme and port kept.
         assert_eq!(
             page("http://drive.google.com:8080/drive/folders/ID").as_deref(),
             Some("http://drive.google.com:8080/drive/folders/ID")
@@ -1435,8 +1278,6 @@ mod tests {
             of("https://drive.google.com/drive/folders/ID").map(|s| s.site()),
             Some(Site::GoogleDrive)
         );
-        // A file's link is downloaded as a file; another host, or a login in the address, is
-        // no folder of Drive's.
         for s in [
             "https://drive.google.com/file/d/ID/view",
             "https://drive.google.com.evil.example/drive/folders/ID",
@@ -1447,7 +1288,6 @@ mod tests {
         }
     }
 
-    /// Drive's names are anyone's: made plain names, never a way out of the folder.
     #[test]
     fn drive_names_stay_inside() {
         assert_eq!(drive_name("photo 1.jpg").as_deref(), Some("photo 1.jpg"));

@@ -2052,10 +2052,10 @@ extension SettingsView {
             HStack(spacing: 12) {
                 SettingsIconBadge(systemName: "simcard.fill", tint: themeManager.accentForeground)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("设备序列号 · 脱壳")
+                    Text("device_serial_row_title".localized)
                         .font(.app(size: 16))
                         .foregroundStyle(themeManager.textPrimary)
-                    Text("iOS 26+ 的 UUID 通用授权，靠它换个性化授权")
+                    Text("device_serial_row_subtitle".localized)
                         .font(.app(size: 11))
                         .foregroundStyle(themeManager.textSecondary)
                 }

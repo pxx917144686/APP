@@ -1,4 +1,3 @@
-//! Mister Download Manager download engine. See notes/ENGINE.md.
 
 pub mod agent;
 pub mod browserlike;
@@ -12,7 +11,6 @@ pub mod folder;
 pub mod ftp;
 pub mod hosts;
 pub mod hub;
-// Public for the fuzz targets (fuzz/): `links` and `declared_videos` without a network.
 pub mod html;
 pub mod limiter;
 pub mod mirrors;

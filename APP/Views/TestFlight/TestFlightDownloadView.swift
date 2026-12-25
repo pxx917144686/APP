@@ -323,7 +323,6 @@ struct TestFlightDownloadView: View {
 
             ScrollView(.vertical, showsIndicators: false) {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    tfSearchBar
                     catalogHeader
 
                     if manager.apps.isEmpty {
@@ -378,10 +377,13 @@ struct TestFlightDownloadView: View {
                 Task { await prefetchMetadata() }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
-                if !showsNavigationStack {
-                    GlassNavigationHeader(title: "")
-                        .glassTopBackground()
+                VStack(spacing: 0) {
+                    if !showsNavigationStack {
+                        GlassNavigationHeader(title: "")
+                    }
+                    tfSearchBar
                 }
+                .glassTopBackground()
             }
         }
         .modifier(FastScrollEnvironment(tracker: scrollTracker))
@@ -398,7 +400,6 @@ struct TestFlightDownloadView: View {
         .sheet(item: $buildsApp) { app in
             TestFlightBuildsSheet(app: app, manager: manager, onDownloadStarted: {
                 buildsApp = nil
-                // 下载触发后默认跳转下载页（进度只在下载页展示）
                 dismiss()
                 TabRouter.shared.select(.downloads)
             })
@@ -759,6 +760,7 @@ private struct TestFlightBuildsSheet: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         appHeader
+                        appInfoCard
                         historyHint
                         content
                     }
@@ -829,6 +831,100 @@ private struct TestFlightBuildsSheet: View {
             RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                 .strokeBorder(themeManager.subtleFill(0.05), lineWidth: 0.5)
         )
+    }
+
+    private var appInfoCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("tf_info_title".localized)
+                .font(.app(size: 12, weight: .medium))
+                .foregroundStyle(themeManager.textSecondary)
+                .padding(.leading, 4)
+
+            let entries = appInfoEntries
+            VStack(spacing: 0) {
+                ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
+                    HStack(alignment: .firstTextBaseline, spacing: 16) {
+                        Text(entry.0)
+                            .font(.app(size: 14))
+                            .foregroundStyle(themeManager.textPrimary)
+                        Spacer(minLength: 16)
+                        Text(entry.1)
+                            .font(.app(size: 14))
+                            .foregroundStyle(themeManager.textSecondary)
+                            .multilineTextAlignment(.trailing)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 11)
+
+                    if index < entries.count - 1 {
+                        Rectangle()
+                            .fill(themeManager.subtleFill(0.05))
+                            .frame(height: 0.5)
+                            .padding(.horizontal, 14)
+                    }
+                }
+            }
+            .background(
+                RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                    .fill(themeManager.surfacePrimary.opacity(0.6))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                    .strokeBorder(themeManager.subtleFill(0.05), lineWidth: 0.5)
+            )
+        }
+    }
+
+    private var appInfoEntries: [(String, String)] {
+        var rows: [(String, String)] = []
+        func add(_ key: String, _ value: String?) {
+            guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return }
+            rows.append((key.localized, value))
+        }
+
+        let detail = app.detail
+        let latest = manager.builds.first
+
+        add("tf_info_developer", detail?.developerName ?? app.developerName)
+        if let latest {
+            add("tf_info_version", latest.versionSummary)
+            if let size = latest.fileSizeBytes ?? detail?.fileSizeBytes {
+                add("tf_info_size", ByteCountFormatter.string(fromByteCount: size, countStyle: .file))
+            }
+            if let date = parseISO(latest.releaseDateISO) ?? parseISO(detail?.releaseDateISO) {
+                add("tf_info_release_date", date.formatted(date: .long, time: .omitted))
+            }
+            if let date = parseISO(latest.expirationISO) ?? parseISO(detail?.expirationISO) {
+                add("tf_info_expiration", date.formatted(date: .long, time: .shortened))
+            }
+        } else if let detail {
+            add("tf_info_version", detail.versionSummary)
+            if let size = detail.fileSizeBytes {
+                add("tf_info_size", ByteCountFormatter.string(fromByteCount: size, countStyle: .file))
+            }
+            if let date = parseISO(detail.releaseDateISO) {
+                add("tf_info_release_date", date.formatted(date: .long, time: .omitted))
+            }
+            if let date = parseISO(detail.expirationISO) {
+                add("tf_info_expiration", date.formatted(date: .long, time: .shortened))
+            }
+        }
+        if let devices = detail?.supportedDevices, !devices.isEmpty {
+            add("tf_info_compatibility", devices.joined(separator: "、"))
+        }
+        add("tf_info_email", detail?.supportEmail)
+
+        return rows
+    }
+
+    private func parseISO(_ value: String?) -> Date? {
+        guard let value, !value.isEmpty else { return nil }
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = formatter.date(from: value) { return date }
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter.date(from: value)
     }
 
     private var historyHint: some View {
@@ -1138,6 +1234,13 @@ private struct TFVersionGroupCard: View {
             .font(.system(size: 11, design: .monospaced))
             .foregroundStyle(themeManager.textTertiary)
             .lineLimit(1)
+
+            if let notes = build.whatsNew?.trimmingCharacters(in: .whitespacesAndNewlines), !notes.isEmpty {
+                Text(notes)
+                    .font(.app(size: 12))
+                    .foregroundStyle(themeManager.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(12)
         .background(

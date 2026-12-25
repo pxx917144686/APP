@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Η σύνδεση διακόπηκε. Δοκιμάστε ξανά αργότερα";
 "tf_err_invariant" = "Αμετάβλητο %1$@: αναμενόταν %2$@, ελήφθη %3$@";
 
-"testflight_history_limit" = "Το TestFlight εμφανίζει στους δοκιμαστές μόνο την ενεργή έκδοση· οι ληγμένες εκδόσεις δεν ανακτώνται. Αυτή η λίστα = ενεργές εκδόσεις κάθε πλατφόρμας + εκδόσεις που λήφθηκαν σε αυτή τη συσκευή, και μεγαλώνει όσο περισσότερα κατεβάζετε.";
+"testflight_history_limit" = "Εδώ εμφανίζονται οι προηγούμενες εκδόσεις που μπορείς ακόμη να εγκαταστήσεις στον λογαριασμό σου, συμπεριλαμβανομένων των παλαιότερων. Ληγμένες εκδόσεις ή εκδόσεις που αφαιρέθηκαν από την ομάδα δοκιμών σου δεν μπορούν να ανακτηθούν· η λίστα περιλαμβάνει και εκδόσεις που έγιναν λήψη σε αυτή τη συσκευή.";
 "testflight_region" = "Περιοχή";
 "testflight_region_auto" = "Περιοχή λογαριασμού";
 "testflight_region_hint" = "Λογαριασμός TestFlight από την περιοχή της Κίνας δεν μπορεί να εγκαταστήσει εφαρμογές που δεν υπάρχουν στο κινεζικό App Store (π.χ. Surge). Επιλέξτε εδώ την περιοχή καταστήματος της εφαρμογής για να την εγκαταστήσετε.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Πατήστε για εμφάνιση ή απόκρυψη σημειώσεων ενημέρωσης";
+"tf_info_title" = "Πληροφορίες εφαρμογής";
+"tf_info_developer" = "Προγραμματιστής";
+"tf_info_release_date" = "Ημερομηνία κυκλοφορίας";
+"tf_info_version" = "Έκδοση";
+"tf_info_size" = "Μέγεθος";
+"tf_info_expiration" = "Λήξη";
+"tf_info_compatibility" = "Συμβατότητα";
+"tf_info_email" = "Email";
+
+"a11y_collapsed" = "Συμπτυγμένο";
+"a11y_expanded" = "Αναπτυγμένο";
+"a11y_has_submenu" = "Περιέχει υπομενού";
+"a11y_more" = "Περισσότερα";
+"a11y_off" = "Ανενεργό";
+"a11y_on" = "Ενεργό";
+"dc_stat_elapsed" = "Χρόνος";
+"device_serial_row_subtitle" = "Η καθολική εξουσιοδότηση UUID του iOS 26+ το χρειάζεται για να ληφθεί εξατομικευμένη εξουσιοδότηση";
+"device_serial_row_title" = "Σειριακός αριθμός συσκευής · Αποκρυπτογράφηση";
+"notifications" = "Ειδοποιήσεις";
+"search_return_to_complete" = "Return για συμπλήρωση";
+"sign_elapsed" = "Χρόνος";
+"sign_target_app_groups" = "Ομάδες εφαρμογών";
+"tf_beta_no_store_preview" = "TestFlight Beta · Χωρίς προεπισκόπηση καταστήματος";
+"toasts_collapse" = "Σύμπτυξη";
+"delisted_count_summary" = "%d επιβεβαιωμένα καταργημένα";
+"delisted_empty" = "Δεν υπάρχουν ακόμη επιβεβαιωμένα καταργημένες εφαρμογές";
+"delisted_filter_placeholder" = "Φιλτράρισμα κατά όνομα / ID / Bundle ID";
+"delisted_rescan" = "Επανάληψη σάρωσης";
+"delisted_scanning_remaining" = "Σάρωση αγορών · απομένουν %d";
+"delisted_verified" = "Καταργήθηκε";
+"delisted_verifying" = "Επαλήθευση %d…";
+"legacy_apps_directory" = "Κατάλογος εφαρμογών";
+"purchase_ok_terms_accepted" = "Έγιναν αποδεκτοί οι όροι του App Store. Η αγορά ολοκληρώθηκε.";

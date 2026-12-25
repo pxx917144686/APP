@@ -14,6 +14,7 @@ struct GlassCheckbox: View {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sweeping = false
+    @State private var sweepProgress: CGFloat = 0
 
     var body: some View {
         Button {
@@ -37,7 +38,7 @@ struct GlassCheckbox: View {
         .buttonStyle(.plain)
         .accessibilityElement()
         .accessibilityLabel(label)
-        .accessibilityValue(checked ? "开" : "关")
+        .accessibilityValue(checked ? "a11y_on".localized : "a11y_off".localized)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction {
             withAnimation(.spring(response: 0.24, dampingFraction: 0.62)) {
@@ -65,7 +66,8 @@ struct GlassCheckbox: View {
                         endPoint: .trailing
                     )
                     .frame(width: geo.size.width * 0.6)
-                    .offset(x: sweeping ? geo.size.width : -geo.size.width * 0.6)
+                    .offset(x: -geo.size.width * 0.6 + sweepProgress * geo.size.width * 1.6)
+                    .animation(.easeOut(duration: 0.42), value: sweepProgress)
                 }
                 .clipShape(markerShape)
             }
@@ -85,11 +87,18 @@ struct GlassCheckbox: View {
 
     private func startSweep() {
         guard !reduceMotion else { return }
-        sweeping = false
-        withAnimation(.easeOut(duration: 0.42)) {
+        var reset = Transaction()
+        reset.disablesAnimations = true
+        withTransaction(reset) {
+            sweepProgress = 0
             sweeping = true
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+        DispatchQueue.main.async {
+            withAnimation(.easeOut(duration: 0.42)) {
+                sweepProgress = 1
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             sweeping = false
         }
     }

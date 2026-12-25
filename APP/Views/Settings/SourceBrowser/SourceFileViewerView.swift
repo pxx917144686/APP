@@ -9,6 +9,7 @@ struct SourceFileViewerView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var phase: SourceLoadPhase<SourceFile> = .loading
     @State private var copied = false
+    @State private var copiedGeneration = 0
     @State private var lineHeights: [CGFloat] = []
 
     private static let maxDisplayedLines = 4000
@@ -265,8 +266,11 @@ struct SourceFileViewerView: View {
     private func copyAll(_ file: SourceFile) {
         UIPasteboard.general.string = file.text
         SoundEffects.play(.copy)
+        copiedGeneration += 1
+        let generation = copiedGeneration
         copied = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            guard generation == copiedGeneration else { return }
             copied = false
         }
     }

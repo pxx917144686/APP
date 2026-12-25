@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "انقطع الاتصال. يرجى المحاولة مرة أخرى لاحقًا";
 "tf_err_invariant" = "ثابت %1$@: المتوقع %2$@، الفعلي %3$@";
 
-"testflight_history_limit" = "يعرض TestFlight للمختبِرين البناء النشط حاليًا فقط؛ لا يمكن استرجاع عمليات البناء منتهية الصلاحية. هذه القائمة = عمليات البناء النشطة لكل نظام أساسي + عمليات البناء المنزّلة على هذا الجهاز، وتزداد كلما نزّلت المزيد.";
+"testflight_history_limit" = "تسرد هنا الإصدارات القديمة التي لا يزال بإمكانك تثبيتها على حسابك، بما في ذلك الإصدارات الأقدم. لا يمكن استرداد الإصدارات منتهية الصلاحية أو التي أُزيلت من مجموعة الاختبار الخاصة بك؛ وتشمل القائمة أيضًا الإصدارات التي نزّلتها على هذا الجهاز.";
 "testflight_region" = "المنطقة";
 "testflight_region_auto" = "منطقة الحساب";
 "testflight_region_hint" = "لا يمكن لحساب TestFlight في منطقة الصين تثبيت التطبيقات غير المدرجة في متجر التطبيقات الصيني (مثل Surge). اختر هنا منطقة متجر التطبيق لتثبيته.";
@@ -1297,3 +1297,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "اضغط لعرض أو إخفاء ملاحظات التحديث";
+"tf_info_title" = "معلومات التطبيق";
+"tf_info_developer" = "المطوّر";
+"tf_info_release_date" = "تاريخ الإصدار";
+"tf_info_version" = "الإصدار";
+"tf_info_size" = "الحجم";
+"tf_info_expiration" = "تاريخ الانتهاء";
+"tf_info_compatibility" = "التوافق";
+"tf_info_email" = "البريد الإلكتروني";
+
+"a11y_collapsed" = "مطوي";
+"a11y_expanded" = "موسّع";
+"a11y_has_submenu" = "يحتوي على قائمة فرعية";
+"a11y_more" = "المزيد";
+"a11y_off" = "معطّل";
+"a11y_on" = "مفعّل";
+"dc_stat_elapsed" = "المنقضي";
+"device_serial_row_subtitle" = "تفويض iOS 26+ العام (UUID) يحتاجه للحصول على تفويض مخصص";
+"device_serial_row_title" = "الرقم التسلسلي للجهاز · فك التشفير";
+"notifications" = "الإشعارات";
+"search_return_to_complete" = "اضغط Return للإكمال";
+"sign_elapsed" = "المنقضي";
+"sign_target_app_groups" = "مجموعات التطبيقات";
+"tf_beta_no_store_preview" = "TestFlight Beta · لا توجد معاينة من المتجر";
+"toasts_collapse" = "طي";
+"delisted_count_summary" = "%d تطبيق مؤكد الإزالة";
+"delisted_empty" = "لا توجد تطبيقات مؤكد الإزالة بعد";
+"delisted_filter_placeholder" = "تصفية حسب الاسم / المعرّف / Bundle ID";
+"delisted_rescan" = "إعادة الفحص";
+"delisted_scanning_remaining" = "جارٍ فحص المشتريات · بقي %d";
+"delisted_verified" = "تم الإزالة من المتجر";
+"delisted_verifying" = "جارٍ التحقق %d…";
+"legacy_apps_directory" = "دليل التطبيقات";
+"purchase_ok_terms_accepted" = "تم قبول شروط App Store. اكتملت عملية الشراء.";

@@ -1,54 +1,23 @@
-//! Options → Proxy / Socks → Network adapter (#35): every connection MDM opens goes out through
-//! the chosen adapter (a VPN's, usually), or not at all.
-//!
-//! A socket bound to the adapter before it connects can't leave through another one: the
-//! operating system refuses to send its packets elsewhere. Binding therefore *is* the kill
-//! switch, and it fails closed: when the adapter is gone, has lost its address, or has no route
-//! to a server, the connection fails instead of taking the normal one.
-//!
-//! - **Windows** binds the adapter's own address (`local_address`). From Vista on, Windows uses
-//!   the strong host model: a packet with an adapter's source address only leaves through that
-//!   adapter. hyper (under reqwest) binds one address only, so a client bound to an IPv4 address
-//!   must never be handed an IPv6 one (it would bind `[::]` and take the normal route): the
-//!   resolver keeps only the bound family, and IP literals in addresses, proxies and redirects are
-//!   checked ([`Binding::allows`]).
-//! - **Linux** binds the device (`SO_BINDTODEVICE`, allowed without privileges since Linux 5.7).
-//!   An address alone would not be enough there: Linux routes by destination (weak host model), so
-//!   a packet with the VPN's address could still leave through the Ethernet adapter.
-//! - **macOS** binds the interface index (`IP_BOUND_IF` / `IPV6_BOUND_IF`).
-//!
-//! Connections to this computer itself (127.0.0.0/8, ::1) are never bound: they don't leave it,
-//! and binding them fails. A proxy on this computer therefore carries downloads unbound; where
-//! its traffic goes is up to it.
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-/// How MDM's connections leave this computer.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Route {
-    /// No adapter chosen: the system decides (the default).
     #[default]
     Any,
-    /// Through this adapter only.
     Bound(Arc<Binding>),
-    /// An adapter is chosen but it isn't there or has no address: nothing may connect.
     Down { label: String },
 }
 
-/// The chosen adapter as it is now.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Binding {
-    /// Its name as the system shows it ("Ethernet", "ProtonVPN", "wg0"), for messages.
     pub label: String,
-    /// The system's name for it: what Linux binds (`wg0`).
     pub name: String,
-    /// Its interface index: what macOS binds.
     pub index: u32,
     pub v4: Option<Ipv4Addr>,
     pub v6: Option<Ipv6Addr>,
-    /// Tests only: bind connections to this computer too (they are otherwise left unbound).
     #[doc(hidden)]
     pub loopback_too: bool,
 }
@@ -58,7 +27,6 @@ impl Route {
         matches!(self, Route::Any)
     }
 
-    /// The adapter's name, when one is chosen.
     pub fn label(&self) -> Option<&str> {
         match self {
             Route::Any => None,
@@ -67,7 +35,6 @@ impl Route {
         }
     }
 
-    /// Whether a connection to `ip` may be opened (bound, or to this computer); else why not.
     pub fn check(&self, ip: IpAddr) -> Result<(), NetError> {
         match self {
             Route::Any => Ok(()),
@@ -82,7 +49,6 @@ impl Route {
         }
     }
 
-    /// `ips` without the addresses this route can't reach (the other IP family).
     pub fn keep(&self, ips: Vec<IpAddr>) -> Vec<IpAddr> {
         match self {
             Route::Bound(b) => ips.into_iter().filter(|ip| b.allows(*ip)).collect(),
@@ -92,9 +58,6 @@ impl Route {
 }
 
 impl Binding {
-    /// Whether a connection to `dst` can go through this adapter: a connection to this computer
-    /// always can (it isn't bound); otherwise the adapter needs an address of `dst`'s family.
-    /// On Windows only the family that is bound counts (see the module's notes).
     pub fn allows(&self, dst: IpAddr) -> bool {
         if self.exempt(dst) {
             return true;
@@ -110,19 +73,15 @@ impl Binding {
         }
     }
 
-    /// A connection to this computer, left unbound.
     fn exempt(&self, dst: IpAddr) -> bool {
         dst.is_loopback() && !self.loopback_too
     }
 
-    /// The one address a Windows client binds: IPv4 when the adapter has one.
     pub(crate) fn windows_local(&self) -> Option<IpAddr> {
         self.v4.map(IpAddr::V4).or(self.v6.map(IpAddr::V6))
     }
 
-    /// Bind `socket` (not yet connected) so that it can only reach `dst` through this adapter.
     fn pin(&self, socket: &socket2::Socket, dst: SocketAddr) -> std::io::Result<()> {
-        // Windows: the strong host model makes the source address enough.
         #[cfg(windows)]
         {
             let local = match dst {
@@ -132,13 +91,11 @@ impl Binding {
             .ok_or_else(|| std::io::Error::other("no address of that family"))?;
             socket.bind(&SocketAddr::new(local, 0).into())
         }
-        // Linux: the device itself (an address alone would not hold, see the module's notes).
         #[cfg(any(target_os = "linux", target_os = "android"))]
         {
             let _ = dst;
             socket.bind_device(Some(self.name.as_bytes()))
         }
-        // macOS: the interface by index.
         #[cfg(target_os = "macos")]
         {
             let index = std::num::NonZeroU32::new(self.index)
@@ -148,7 +105,6 @@ impl Binding {
                 SocketAddr::V6(_) => socket.bind_device_by_index_v6(Some(index)),
             }
         }
-        // Elsewhere there is no way to hold a socket to an adapter that MDM knows of: refuse.
         #[cfg(not(any(
             windows,
             target_os = "linux",
@@ -164,25 +120,20 @@ impl Binding {
     }
 }
 
-/// Why a connection was not opened.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum NetError {
     #[error("the network adapter {label} is not connected")]
     Down { label: String },
     #[error("{ip} can't be reached through {label}: it has no address of that kind (IPv4 or IPv6)")]
     Family { label: String, ip: IpAddr },
-    /// A server on this computer redirected elsewhere: that connection would not be bound.
     #[error(
         "a server on this computer sent the download elsewhere, which would not go through {label}"
     )]
     Unbound { label: String },
-    /// `what` can't be held to an adapter yet: refused rather than sent around it.
     #[error("{what} can't go through a chosen network adapter ({label}) yet")]
     NotSupported { label: String, what: String },
 }
 
-/// Whether `url` may be fetched through `route`: an IP address in it must be of a family the
-/// adapter can reach (a host name is checked by the resolver).
 pub fn check_url(route: &Route, url: &url::Url) -> Result<(), NetError> {
     match url.host() {
         Some(url::Host::Ipv4(ip)) => route.check(IpAddr::V4(ip)),
@@ -196,13 +147,6 @@ pub fn check_url(route: &Route, url: &url::Url) -> Result<(), NetError> {
     }
 }
 
-/// The system's proxy for `url`; None: straight to the server.
-///
-/// On Windows, Windows' own settings only (Settings → Network → Proxy: the manual proxy and the
-/// addresses it skips), as browsers and other download managers read them. The `HTTP_PROXY`,
-/// `HTTPS_PROXY` and `ALL_PROXY` variables are left out there: one left behind by a proxy that
-/// no longer runs turned every download away while the browser downloaded the same files
-/// (#2228). On Linux and macOS, those variables and macOS' settings, as reqwest reads them.
 pub fn system_proxy(url: &url::Url) -> Option<String> {
     let uri: http::Uri = url.as_str().parse().ok()?;
     system_matcher()
@@ -231,8 +175,6 @@ fn system_matcher() -> hyper_util::client::proxy::matcher::Matcher {
     )
 }
 
-/// The matcher for Windows' manual proxy: `server` is its `ProxyServer` value (None: off) and
-/// `bypass` its `ProxyOverride`, read as hyper-util reads them, the environment left out.
 #[cfg(any(windows, test))]
 fn windows_matcher(
     server: Option<&str>,
@@ -249,8 +191,6 @@ fn windows_matcher(
         .build()
 }
 
-/// Windows' `ProxyOverride` (`a.example;*.b.example;10.*;<local>`) as a `NO_PROXY` list: `*.`
-/// dropped (a domain covers its names), `10.*` made `10.0.0.0/8`.
 #[cfg(any(windows, test))]
 fn windows_bypass(value: &str) -> String {
     let cidr = |entry: &str| -> Option<String> {
@@ -276,9 +216,6 @@ fn windows_bypass(value: &str) -> String {
         .replace("*.", "")
 }
 
-/// `builder` going through the system's proxy as [`system_proxy`] finds it, for every address
-/// the client asks (its redirects too). On Linux and macOS that is reqwest's default; on
-/// Windows reqwest's default would take the environment's variables too (#2228).
 pub fn with_system_proxy(builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
     #[cfg(windows)]
     {
@@ -292,10 +229,6 @@ pub fn with_system_proxy(builder: reqwest::ClientBuilder) -> reqwest::ClientBuil
     }
 }
 
-/// `builder` with its connections held to `route`: a reqwest client anywhere in MDM goes through
-/// this. `Route::Down` refuses to build one. `to_this_computer`: every connection the client
-/// makes goes to this computer (a local server, or a proxy on it), which isn't bound. On a
-/// system without certificates, its secure connections fail saying so (crate::tls, #264).
 pub fn bind_client(
     builder: reqwest::ClientBuilder,
     route: &Route,
@@ -305,7 +238,6 @@ pub fn bind_client(
     bind_route(builder, route, to_this_computer)
 }
 
-/// Bind `builder` to `route` without altering its TLS configuration.
 pub(crate) fn bind_route(
     builder: reqwest::ClientBuilder,
     route: &Route,
@@ -342,10 +274,6 @@ pub(crate) fn bind_route(
     }
 }
 
-/// A client builder for MDM's own requests to `url`'s server (release lists, the update check),
-/// with the chosen DNS and adapter as downloads have them, and the system's proxy
-/// ([`with_system_proxy`]). With an adapter chosen, that proxy is looked up now and checked; one on this
-/// computer carries the requests unbound.
 pub fn client_builder(
     dns: &crate::dns::DnsChoice,
     route: &Route,
@@ -382,7 +310,6 @@ pub fn client_builder(
     )
 }
 
-/// A TCP connection to `addr` through `route` (FTP, DNS, the address race).
 pub async fn tcp_connect(
     route: &Route,
     addr: SocketAddr,
@@ -404,7 +331,6 @@ pub async fn tcp_connect(
     socket.connect(addr).await
 }
 
-/// [`tcp_connect`] for code without a runtime (a reachability check), within `timeout`.
 pub fn tcp_connect_blocking(
     route: &Route,
     addr: SocketAddr,
@@ -426,22 +352,15 @@ pub fn tcp_connect_blocking(
     Ok(socket.into())
 }
 
-/// An adapter of this computer, as [`adapters`] lists it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Adapter {
-    /// Windows: the name shown in Network Connections ("Ethernet", "ProtonVPN"); Linux and
-    /// macOS: the interface's name ("wg0", "utun4").
     pub name: String,
     pub index: u32,
-    /// Its addresses that can reach other computers (no link-local 169.254.x.x or fe80::).
     pub v4: Vec<Ipv4Addr>,
     pub v6: Vec<Ipv6Addr>,
-    /// Link-local addresses (only a computer on the same cable answers them).
     pub local_only: Vec<IpAddr>,
 }
 
-/// The computer's network adapters (this computer's own loopback left out), in the system's
-/// order. Adapters without any address are listed too: a VPN that is off.
 pub fn adapters() -> Vec<Adapter> {
     use network_interface::{Addr, NetworkInterface, NetworkInterfaceConfig};
     let mut out: Vec<Adapter> = Vec::new();
@@ -449,7 +368,6 @@ pub fn adapters() -> Vec<Adapter> {
         if nic.internal {
             continue;
         }
-        // Linux lists an interface once per address: gather them.
         let at = match out.iter().position(|a| a.name == nic.name) {
             Some(i) => i,
             None => {
@@ -478,9 +396,6 @@ pub fn adapters() -> Vec<Adapter> {
     out
 }
 
-/// The route for the adapter chosen as `choice`: "" is any; else an adapter's name (any case),
-/// or one of its addresses (that address is bound, even a link-local one). A choice that isn't
-/// there, or has no address, is `Down`: it never becomes `Any`.
 pub fn route_for(choice: &str, adapters: &[Adapter]) -> Route {
     let choice = choice.trim();
     if choice.is_empty() {
@@ -526,7 +441,6 @@ pub fn route_for(choice: &str, adapters: &[Adapter]) -> Route {
         name: a.name.clone(),
         index: a.index,
         v4: a.v4.first().copied(),
-        // Prefer a global address to a unique-local one (fd00::/8, used inside VPNs too).
         v6: a
             .v6
             .iter()
@@ -537,31 +451,22 @@ pub fn route_for(choice: &str, adapters: &[Adapter]) -> Route {
     }))
 }
 
-/// Whether a host (from a URL or a proxy address) is this computer.
 pub fn is_this_computer(host: &str) -> bool {
     let host = host.trim_matches(['[', ']']);
     host.eq_ignore_ascii_case("localhost")
         || host.parse::<IpAddr>().is_ok_and(|ip| ip.is_loopback())
 }
 
-/// The system's answer to "which of my addresses would a connection to `dst` leave from",
-/// installed by the app (Windows: GetBestRoute2, in its win32.rs).
 static SOURCE: OnceLock<fn(IpAddr) -> Option<IpAddr>> = OnceLock::new();
 
-/// Install the system's source-address lookup (see [`source_address`]).
 pub fn set_source_lookup(f: fn(IpAddr) -> Option<IpAddr>) {
     let _ = SOURCE.set(f);
 }
 
-/// The address a connection to `dst` would leave from (PAC's `myIpAddress`). Nothing is sent, and
-/// on Windows no socket is opened: a UDP socket there is a listening socket to the firewall, which
-/// would ask the user about MDM.
 pub fn source_address(dst: IpAddr) -> Option<IpAddr> {
     if let Some(f) = SOURCE.get() {
         return f(dst);
     }
-    // Linux and macOS: a UDP socket "connected" to `dst` (no packet goes out; their firewalls
-    // don't ask about it) tells the system's choice.
     #[cfg(not(windows))]
     {
         let unspecified: SocketAddr = match dst {
@@ -576,22 +481,18 @@ pub fn source_address(dst: IpAddr) -> Option<IpAddr> {
             return Some(ip);
         }
     }
-    // Windows without the lookup installed (the engine alone): the first adapter's address.
     adapters().into_iter().find_map(|a| match dst {
         IpAddr::V4(_) => a.v4.first().copied().map(IpAddr::V4),
         IpAddr::V6(_) => a.v6.first().copied().map(IpAddr::V6),
     })
 }
 
-/// How long the race and DNS connections may take to connect.
 pub(crate) const CONNECT: Duration = Duration::from_secs(10);
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// #2228: Windows' manual proxy and the addresses it skips, as Windows writes them; nothing
-    /// when it is off.
     #[test]
     fn windows_proxy_settings_are_read_as_windows_writes_them() {
         let goes = |m: &hyper_util::client::proxy::matcher::Matcher, url: &str| {
@@ -650,7 +551,6 @@ mod tests {
         };
         assert_eq!(b.v4, Some("192.168.1.11".parse().unwrap()));
         assert_eq!(b.v6, None);
-        // An address picks its adapter, even a link-local one.
         let Route::Bound(b) = route_for("fe80::1", &list) else {
             panic!("fe80::1 is Ethernet's");
         };
@@ -691,7 +591,6 @@ mod tests {
 
     #[tokio::test]
     async fn a_bound_connection_leaves_from_the_adapter() {
-        // 127.0.0.2 answers on Windows and Linux; macOS only has 127.0.0.1 unless aliased.
         if cfg!(target_os = "macos") {
             return;
         }
@@ -712,7 +611,6 @@ mod tests {
             assert_eq!(peer.ip(), IpAddr::from([127, 0, 0, 2]));
         }
         assert_eq!(conn.peer_addr().unwrap(), addr);
-        // The adapter is gone: nothing connects.
         let down = Route::Down {
             label: "test".into(),
         };

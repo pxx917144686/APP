@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Kết nối bị gián đoạn. Vui lòng thử lại sau";
 "tf_err_invariant" = "Bất biến %1$@: mong đợi %2$@, thực tế %3$@";
 
-"testflight_history_limit" = "TestFlight chỉ hiển thị cho người thử bản dựng đang hoạt động; không thể lấy lại bản dựng đã hết hạn. Danh sách này = bản dựng đang hoạt động của từng nền tảng + bản dựng đã tải trên thiết bị này, và dài thêm khi bạn tải nhiều hơn.";
+"testflight_history_limit" = "Danh sách này gồm các bản dựng cũ mà bạn vẫn còn thể cài đặt trên tài khoản của mình, bao gồm cả các phiên bản cũ hơn. Bản dựng đã hết hạn hoặc bị gỡ khỏi nhóm thử nghiệm của bạn không thể khôi phục; danh sách còn bao gồm các bản dựng đã tải xuống trên thiết bị này.";
 "testflight_region" = "Vùng";
 "testflight_region_auto" = "Vùng của tài khoản";
 "testflight_region_hint" = "Tài khoản TestFlight vùng Trung Quốc không thể cài ứng dụng không có trên App Store Trung Quốc (ví dụ Surge). Chọn vùng cửa hàng của ứng dụng tại đây để cài.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Nhấn để hiển thị hoặc ẩn nội dung cập nhật";
+"tf_info_title" = "Thông tin ứng dụng";
+"tf_info_developer" = "Nhà phát triển";
+"tf_info_release_date" = "Ngày phát hành";
+"tf_info_version" = "Phiên bản";
+"tf_info_size" = "Kích thước";
+"tf_info_expiration" = "Hết hạn";
+"tf_info_compatibility" = "Khả năng tương thích";
+"tf_info_email" = "Email";
+
+"a11y_collapsed" = "Đã thu gọn";
+"a11y_expanded" = "Đã mở rộng";
+"a11y_has_submenu" = "Có menu con";
+"a11y_more" = "Thêm";
+"a11y_off" = "Tắt";
+"a11y_on" = "Bật";
+"dc_stat_elapsed" = "Đã qua";
+"device_serial_row_subtitle" = "Trạng thái ủy quyền UUID phổ quát của iOS 26+ cần nó để đổi sang ủy quyền cá nhân hóa";
+"device_serial_row_title" = "Số serial thiết bị · Giải mã";
+"notifications" = "Thông báo";
+"search_return_to_complete" = "Nhấn Return để hoàn tất";
+"sign_elapsed" = "Đã qua";
+"sign_target_app_groups" = "Nhóm ứng dụng";
+"tf_beta_no_store_preview" = "TestFlight Beta · Không có bản xem trước từ Store";
+"toasts_collapse" = "Thu gọn";
+"delisted_count_summary" = "Đã xác nhận %d ứng dụng bị gỡ";
+"delisted_empty" = "Chưa có ứng dụng nào được xác nhận là bị gỡ";
+"delisted_filter_placeholder" = "Lọc theo tên / ID / Bundle ID";
+"delisted_rescan" = "Quét lại";
+"delisted_scanning_remaining" = "Đang quét các mục đã mua · còn %d";
+"delisted_verified" = "Đã gỡ khỏi Store";
+"delisted_verifying" = "Đang xác minh %d…";
+"legacy_apps_directory" = "Danh mục ứng dụng";
+"purchase_ok_terms_accepted" = "Đã chấp nhận điều khoản App Store. Giao dịch mua hoàn tất.";

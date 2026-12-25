@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "З'єднання перервано. Спробуйте пізніше";
 "tf_err_invariant" = "Інваріант %1$@: очікувалося %2$@, отримано %3$@";
 
-"testflight_history_limit" = "TestFlight показує тестувальникам лише поточну активну збірку; прострочені збірки відновити неможливо. Цей список = активні збірки для кожної платформи + збірки, завантажені на цьому пристрої, і зростає з кожним завантаженням.";
+"testflight_history_limit" = "Тут перелічені старі збірки, які ще можна встановити на вашому обліковому записі, зокрема попередні версії. Збірки з простроченим терміном або вилучені з вашої тестової групи неможливо відновити; список також містить збірки, завантажені на цьому пристрої.";
 "testflight_region" = "Регіон";
 "testflight_region_auto" = "Регіон акаунта";
 "testflight_region_hint" = "Акаунт TestFlight з Китаю не може встановлювати застосунки, яких немає в китайському App Store (наприклад, Surge). Виберіть тут регіон магазину цього застосунку, щоб установити його.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Торкніться, щоб показати або приховати примітки до оновлення";
+"tf_info_title" = "Інформація про застосунок";
+"tf_info_developer" = "Розробник";
+"tf_info_release_date" = "Дата випуску";
+"tf_info_version" = "Версія";
+"tf_info_size" = "Розмір";
+"tf_info_expiration" = "Термін дії";
+"tf_info_compatibility" = "Сумісність";
+"tf_info_email" = "Електронна пошта";
+
+"a11y_collapsed" = "Згорнуто";
+"a11y_expanded" = "Розгорнуто";
+"a11y_has_submenu" = "Містить підменю";
+"a11y_more" = "Більше";
+"a11y_off" = "Вимк.";
+"a11y_on" = "Увімк.";
+"dc_stat_elapsed" = "Минуло";
+"device_serial_row_subtitle" = "Універсальна авторизація UUID в iOS 26+ потребує її, щоб отримати персональну авторизацію";
+"device_serial_row_title" = "Серійний номер пристрою · Розшифрування";
+"notifications" = "Сповіщення";
+"search_return_to_complete" = "Enter, щоб доповнити";
+"sign_elapsed" = "Минуло";
+"sign_target_app_groups" = "Групи програм";
+"tf_beta_no_store_preview" = "TestFlight Beta · Немає попереднього перегляду зі Store";
+"toasts_collapse" = "Згорнути";
+"delisted_count_summary" = "Підтверджено вилучених: %d";
+"delisted_empty" = "Підтверджено вилучених програм ще немає";
+"delisted_filter_placeholder" = "Фільтр за назвою / ID / Bundle ID";
+"delisted_rescan" = "Сканувати знову";
+"delisted_scanning_remaining" = "Перевірка покупок · залишилося %d";
+"delisted_verified" = "Вилучено зі Store";
+"delisted_verifying" = "Перевірка %d…";
+"legacy_apps_directory" = "Каталог програм";
+"purchase_ok_terms_accepted" = "Умови App Store прийнято. Покупку завершено.";

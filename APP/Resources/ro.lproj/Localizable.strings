@@ -1009,7 +1009,7 @@
 "tf_err_network_lost" = "Conexiune întreruptă. Vă rugăm să încercați din nou mai târziu";
 "tf_err_invariant" = "Invariant %1$@: așteptat %2$@, obținut %3$@";
 
-"testflight_history_limit" = "TestFlight le arată testerilor doar compilarea activă în acest moment; compilările expirate nu pot fi recuperate. Această listă = compilările active pentru fiecare platformă + compilările descărcate pe acest dispozitiv și crește pe măsură ce descarci mai multe.";
+"testflight_history_limit" = "Aici sunt listate build-urile mai vechi pe care le poți instala în continuare pe contul tău, inclusiv versiunile anterioare. Build-urile expirate sau eliminate din grupul tău de testare nu pot fi recuperate; lista include și build-urile descărcate pe acest dispozitiv.";
 "testflight_region" = "Regiune";
 "testflight_region_auto" = "Regiunea contului";
 "testflight_region_hint" = "Un cont TestFlight din regiunea China nu poate instala aplicații care nu figurează în App Store din China (ex. Surge). Alege aici regiunea de magazin a aplicației pentru a o instala.";
@@ -1299,3 +1299,37 @@
 "app_id_lookup_hint" = "Search an app by name, Bundle ID or App Store link to get its App ID";
 "app_id_lookup_empty" = "No matching app found";
 "app_id_lookup_searching" = "Looking up…";
+"testflight_notes_toggle" = "Atingeți pentru a afișa sau ascunde notele de actualizare";
+"tf_info_title" = "Informații despre aplicație";
+"tf_info_developer" = "Dezvoltator";
+"tf_info_release_date" = "Data lansării";
+"tf_info_version" = "Versiune";
+"tf_info_size" = "Dimensiune";
+"tf_info_expiration" = "Expiră";
+"tf_info_compatibility" = "Compatibilitate";
+"tf_info_email" = "E-mail";
+
+"a11y_collapsed" = "Restrâns";
+"a11y_expanded" = "Extins";
+"a11y_has_submenu" = "Conține un submeniu";
+"a11y_more" = "Mai multe";
+"a11y_off" = "Dezactivat";
+"a11y_on" = "Activat";
+"dc_stat_elapsed" = "Scurs";
+"device_serial_row_subtitle" = "Autorizarea UUID universală din iOS 26+ are nevoie de ea pentru a obține una personalizată";
+"device_serial_row_title" = "Seria dispozitivului · Decriptare";
+"notifications" = "Notificări";
+"search_return_to_complete" = "Enter pentru completare";
+"sign_elapsed" = "Scurs";
+"sign_target_app_groups" = "Grupuri de aplicații";
+"tf_beta_no_store_preview" = "TestFlight Beta · Fără previzualizare din magazin";
+"toasts_collapse" = "Restrânge";
+"delisted_count_summary" = "%d confirmate retrase";
+"delisted_empty" = "Nu există încă aplicații confirmate ca retrase";
+"delisted_filter_placeholder" = "Filtrează după nume / ID / Bundle ID";
+"delisted_rescan" = "Rescanează";
+"delisted_scanning_remaining" = "Se verifică achizițiile · %d rămase";
+"delisted_verified" = "Retrasă din magazin";
+"delisted_verifying" = "Se verifică %d…";
+"legacy_apps_directory" = "Director de aplicații";
+"purchase_ok_terms_accepted" = "Termenii App Store au fost acceptați. Achiziția este completă.";

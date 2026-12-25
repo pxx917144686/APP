@@ -25,7 +25,6 @@ final class SweepCenter: ObservableObject {
         let colors: [Color]
     }
 
-    // 波的四色，由后到前：深、艳、浅、淡
     static let defaultColors: [Color] = [
         Color(hex: "#0B3FB8"), Color(hex: "#0A6CFF"),
         Color(hex: "#5AA9FF"), Color(hex: "#D6E9FF")
@@ -36,8 +35,6 @@ final class SweepCenter: ObservableObject {
     private var pendingChange: (() -> Void)?
     private var changeDone = false
 
-    /// 彩色波扫：波从 origin 展开，盖满全屏时执行 change（换页在波后面发生），随后波退去。
-    /// work 在波播放期间并行执行；减少动效或上一轮未结束时退化为直接切换。
     func sweep(
         from origin: Origin = .right,
         colors: [Color] = [],
@@ -56,7 +53,6 @@ final class SweepCenter: ObservableObject {
         Task { await work() }
     }
 
-    /// 波盖满全屏的时刻（宿主调用）：执行挂起的换页
     fileprivate func coverPoint() {
         guard !changeDone else { return }
         changeDone = true
@@ -64,7 +60,6 @@ final class SweepCenter: ObservableObject {
         pendingChange = nil
     }
 
-    /// 波完全退去（宿主调用）：清理；万一没走到 coverPoint 也兜底切页
     fileprivate func finish(id: UUID) {
         guard active?.id == id else { return }
         active = nil
@@ -89,7 +84,6 @@ struct LiquidGlassSweepHost: ViewModifier {
     }
 }
 
-/// 全屏彩色波：四个同心圆由后到前（深→淡）从原点扩张，盖满后切页再淡出。
 struct SweepWaveView: View {
     let request: SweepCenter.Request
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -251,7 +245,7 @@ final class ToastCenter: ObservableObject {
 struct LiquidGlassToasterHost: ViewModifier {
     @ObservedObject private var center = ToastCenter.shared
     @Environment(ThemeManager.self) private var themeManager
-    var headerTitle: String = "Notifications"
+    var headerTitle: String? = nil
     @State private var pageLean: CGFloat = 0
     @State private var ripple: CGFloat = 0
     @State private var rippleOpacity: Double = 0
@@ -281,19 +275,19 @@ struct LiquidGlassToasterHost: ViewModifier {
         VStack(spacing: 8) {
             if center.expanded {
                 HStack {
-                    Text(headerTitle)
+                    Text(headerTitle ?? "notifications".localized)
                         .font(.app(size: 13, weight: .semibold))
                         .foregroundStyle(themeManager.textSecondary)
                     Spacer(minLength: 0)
                 }
                 .transition(.move(edge: .top).combined(with: .opacity))
                 HStack(spacing: 8) {
-                    LiquidGlassButton(title: "收起", systemImage: "chevron.up") {
+                    LiquidGlassButton(title: "toasts_collapse".localized, systemImage: "chevron.up") {
                         withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
                             center.expanded = false
                         }
                     }
-                    LiquidGlassButton(title: "清空", systemImage: "trash", tint: ThemeManager.shared.statusDanger) {
+                    LiquidGlassButton(title: "clear_all".localized, systemImage: "trash", tint: ThemeManager.shared.statusDanger) {
                         center.clear()
                     }
                 }
@@ -316,7 +310,9 @@ struct LiquidGlassToasterHost: ViewModifier {
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .onAppear(perform: greet)
-        .glassOnChange(of: center.items.count) { _ in greet() }
+        .onChange(of: center.items.count) { oldCount, newCount in
+            if newCount > oldCount { greet() }
+        }
     }
     private func greet() {
         guard pageLean == 0 else { return }
