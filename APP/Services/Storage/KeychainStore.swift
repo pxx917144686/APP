@@ -3,13 +3,15 @@ import KeychainAccess
 
 struct KeychainStore: Sendable {
     let service: String
+    private let accessibility: Accessibility
 
-    init(service: String) {
+    init(service: String, accessibility: Accessibility = .afterFirstUnlock) {
         self.service = service
+        self.accessibility = accessibility
     }
 
     private var backend: Keychain {
-        Keychain(service: service).accessibility(.afterFirstUnlock)
+        Keychain(service: service).accessibility(accessibility)
     }
 
     func string(for key: String) -> String? {
@@ -53,5 +55,7 @@ struct KeychainStore: Sendable {
 
 enum KeychainService {
     static let secureStore = KeychainStore(service: "app.securestore")
+    static let credentials = KeychainStore(service: "app.credentials",
+                                           accessibility: .whenUnlockedThisDeviceOnly)
     static let signing = KeychainStore(service: "com.pxx917144686.App.signing")
 }

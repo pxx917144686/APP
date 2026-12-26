@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "กำลังตรวจสอบ %d…";
 "legacy_apps_directory" = "ไดเรกทอรีแอป";
 "purchase_ok_terms_accepted" = "ยอมรับข้อกำหนดของ App Store แล้ว การซื้อเสร็จสิ้น";
+
+"login_sms_option" = "ลงชื่อเข้าใช้ด้วยการยืนยัน SMS";
+"login_sms_phone_select" = "เลือกหมายเลขโทรศัพท์ที่เชื่อถือได้";
+"login_sms_cancelled" = "การลงชื่อเข้าใช้ผ่าน SMS ถูกยกเลิก";

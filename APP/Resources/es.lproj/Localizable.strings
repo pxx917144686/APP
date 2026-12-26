@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "Verificando %d…";
 "legacy_apps_directory" = "Directorio de apps";
 "purchase_ok_terms_accepted" = "Términos del App Store aceptados. Compra completada.";
+
+"login_sms_option" = "Iniciar sesión con verificación por SMS";
+"login_sms_phone_select" = "Selecciona un número de teléfono de confianza";
+"login_sms_cancelled" = "El inicio de sesión por SMS se canceló";

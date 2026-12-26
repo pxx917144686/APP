@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "Overuje sa %d…";
 "legacy_apps_directory" = "Adresár aplikácií";
 "purchase_ok_terms_accepted" = "Podmienky App Store prijaté. Nákup dokončený.";
+
+"login_sms_option" = "Prihlásiť sa pomocou SMS overenia";
+"login_sms_phone_select" = "Vyberte dôveryhodné telefónne číslo";
+"login_sms_cancelled" = "Prihlásenie cez SMS bolo zrušené";

@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "Se verifică %d…";
 "legacy_apps_directory" = "Director de aplicații";
 "purchase_ok_terms_accepted" = "Termenii App Store au fost acceptați. Achiziția este completă.";
+
+"login_sms_option" = "Conectează-te cu verificare SMS";
+"login_sms_phone_select" = "Selectează un număr de telefon de încredere";
+"login_sms_cancelled" = "Autentificarea prin SMS a fost anulată";

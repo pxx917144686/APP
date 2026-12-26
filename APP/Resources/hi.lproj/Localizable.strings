@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "%d सत्यापित हो रहा है…";
 "legacy_apps_directory" = "ऐप निर्देशिका";
 "purchase_ok_terms_accepted" = "App Store की शर्तें स्वीकार कर ली गईं। खरीद पूरी हुई।";
+
+"login_sms_option" = "SMS सत्यापन से साइन इन करें";
+"login_sms_phone_select" = "एक विश्वसनीय फ़ोन नंबर चुनें";
+"login_sms_cancelled" = "SMS साइन-इन रद्द कर दिया गया";

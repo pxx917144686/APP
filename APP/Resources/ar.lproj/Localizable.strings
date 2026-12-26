@@ -1331,3 +1331,7 @@
 "delisted_verifying" = "جارٍ التحقق %d…";
 "legacy_apps_directory" = "دليل التطبيقات";
 "purchase_ok_terms_accepted" = "تم قبول شروط App Store. اكتملت عملية الشراء.";
+
+"login_sms_option" = "تسجيل الدخول عبر التحقق برسالة SMS";
+"login_sms_phone_select" = "اختر رقم هاتف موثوقًا به";
+"login_sms_cancelled" = "تم إلغاء تسجيل الدخول عبر SMS";

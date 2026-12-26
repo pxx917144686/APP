@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "S’està verificant %d…";
 "legacy_apps_directory" = "Directori d’apps";
 "purchase_ok_terms_accepted" = "S’han acceptat els termes de l’App Store. Compra completada.";
+
+"login_sms_option" = "Inicia la sessió amb verificació SMS";
+"login_sms_phone_select" = "Selecciona un número de telèfon de confiança";
+"login_sms_cancelled" = "L'inici de sessió per SMS s'ha cancel·lat";

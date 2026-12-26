@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "%d ellenőrzése…";
 "legacy_apps_directory" = "Alkalmazáskönyvtár";
 "purchase_ok_terms_accepted" = "Az App Store feltételei elfogadva. A vásárlás befejeződött.";
+
+"login_sms_option" = "Bejelentkezés SMS-hitelesítéssel";
+"login_sms_phone_select" = "Válasszon megbízható telefonszámot";
+"login_sms_cancelled" = "Az SMS-bejelentkezés megszakítva";

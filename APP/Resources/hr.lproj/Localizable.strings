@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "Provjera %d…";
 "legacy_apps_directory" = "Direktorij aplikacija";
 "purchase_ok_terms_accepted" = "Uvjeti App Storea prihvaćeni. Kupnja dovršena.";
+
+"login_sms_option" = "Prijava s SMS provjerom";
+"login_sms_phone_select" = "Odaberite pouzdani telefonski broj";
+"login_sms_cancelled" = "Prijava putem SMS-a otkazana je";

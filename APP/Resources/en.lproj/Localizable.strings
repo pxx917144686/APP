@@ -1334,3 +1334,7 @@
 "sign_target_app_groups" = "App Groups";
 "tf_beta_no_store_preview" = "TestFlight Beta · No store preview";
 "toasts_collapse" = "Collapse";
+
+"login_sms_option" = "Sign in with SMS verification";
+"login_sms_phone_select" = "Select a trusted phone number";
+"login_sms_cancelled" = "SMS sign-in was cancelled";

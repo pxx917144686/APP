@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "Перевірка %d…";
 "legacy_apps_directory" = "Каталог програм";
 "purchase_ok_terms_accepted" = "Умови App Store прийнято. Покупку завершено.";
+
+"login_sms_option" = "Увійти за допомогою SMS-верифікації";
+"login_sms_phone_select" = "Виберіть довірений номер телефону";
+"login_sms_cancelled" = "Вхід через SMS скасовано";

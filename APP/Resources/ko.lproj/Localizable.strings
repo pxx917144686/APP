@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "%d개 확인 중…";
 "legacy_apps_directory" = "앱 디렉터리";
 "purchase_ok_terms_accepted" = "App Store 이용 약관에 동의했습니다. 구매가 완료되었습니다.";
+
+"login_sms_option" = "SMS 인증으로 로그인";
+"login_sms_phone_select" = "신뢰할 수 있는 전화번호 선택";
+"login_sms_cancelled" = "SMS 로그인이 취소되었습니다";

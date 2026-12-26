@@ -11,14 +11,14 @@ enum DeviceSerial {
         }
         if let detected = autoDetect() {
             UserDefaults.standard.set(detected, forKey: autoKey)
-            DiagnosticsLog.log("serial auto-detected: \(detected)")
+            DiagnosticsLog.log("serial auto-detected: \(DiagnosticsLog.masked(detected))")
             return detected
         }
         if let embedded = Bundle.main.object(forInfoDictionaryKey: "DeviceSerialFallback") as? String,
            !embedded.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             let value = embedded.trimmingCharacters(in: .whitespacesAndNewlines)
             UserDefaults.standard.set(value, forKey: autoKey)
-            DiagnosticsLog.log("serial from embedded fallback: \(value)")
+            DiagnosticsLog.log("serial from embedded fallback: \(DiagnosticsLog.masked(value))")
             return value
         }
         DiagnosticsLog.log("serial auto-detect failed (no MobileGestalt/sysctl)")

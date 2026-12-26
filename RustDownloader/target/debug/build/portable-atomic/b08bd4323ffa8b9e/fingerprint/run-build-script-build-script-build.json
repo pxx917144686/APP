@@ -1,1 +1,0 @@
-{"rustc":13383937098559836816,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[13052588844339377351,"build_script_build",false,13750523466110945413]],"local":[{"RerunIfChanged":{"output":"debug/build/portable-atomic/b08bd4323ffa8b9e/run/stdout","paths":["build.rs","src/gen/build.rs","version.rs"]}}],"rustflags":[],"config":0,"compile_kind":0}

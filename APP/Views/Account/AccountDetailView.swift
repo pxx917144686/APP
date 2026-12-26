@@ -1,4 +1,5 @@
 import SwiftUI
+import LocalAuthentication
 
 struct AccountDetailView: View {
     let account: Account
@@ -68,7 +69,7 @@ struct AccountDetailView: View {
                             .frame(maxWidth: 180, alignment: .trailing)
 
                         Button(action: {
-                            isPasswordVisible.toggle()
+                            toggleTokenVisibility()
                         }) {
                             Image(systemName: isPasswordVisible ? "eye.slash.fill" : "eye.fill")
                                 .foregroundColor(themeManager.accentForeground)
@@ -197,6 +198,26 @@ struct AccountDetailView: View {
 
     private func countryName(_ code: String) -> String {
         RegionNames.localizedName(for: code)
+    }
+
+    private func toggleTokenVisibility() {
+        if isPasswordVisible {
+            isPasswordVisible = false
+            return
+        }
+        let context = LAContext()
+        var error: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            isPasswordVisible = true
+            return
+        }
+        context.evaluatePolicy(.deviceOwnerAuthentication,
+                               localizedReason: "auth_info".localized) { success, _ in
+            guard success else { return }
+            DispatchQueue.main.async {
+                isPasswordVisible = true
+            }
+        }
     }
 
     private func deleteAccount() {

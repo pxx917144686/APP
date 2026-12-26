@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "%d doğrulanıyor…";
 "legacy_apps_directory" = "Uygulama dizini";
 "purchase_ok_terms_accepted" = "App Store koşulları kabul edildi. Satın alma tamamlandı.";
+
+"login_sms_option" = "SMS doğrulamasıyla oturum aç";
+"login_sms_phone_select" = "Güvenilir bir telefon numarası seçin";
+"login_sms_cancelled" = "SMS girişi iptal edildi";

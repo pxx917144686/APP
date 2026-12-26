@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "Mengesahkan %d…";
 "legacy_apps_directory" = "Direktori aplikasi";
 "purchase_ok_terms_accepted" = "Terma App Store diterima. Pembelian selesai.";
+
+"login_sms_option" = "Log masuk dengan pengesahan SMS";
+"login_sms_phone_select" = "Pilih nombor telefon dipercayai";
+"login_sms_cancelled" = "Log masuk SMS dibatalkan";

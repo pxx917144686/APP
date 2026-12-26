@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "Đang xác minh %d…";
 "legacy_apps_directory" = "Danh mục ứng dụng";
 "purchase_ok_terms_accepted" = "Đã chấp nhận điều khoản App Store. Giao dịch mua hoàn tất.";
+
+"login_sms_option" = "Đăng nhập bằng xác minh SMS";
+"login_sms_phone_select" = "Chọn số điện thoại đáng tin cậy";
+"login_sms_cancelled" = "Đăng nhập SMS đã bị hủy";

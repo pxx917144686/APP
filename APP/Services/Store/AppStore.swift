@@ -98,7 +98,6 @@ class AppStore: ObservableObject {
                 savedAccounts[idx] = refreshed
             }
             try? AuthenticationManager.shared.saveAllAccounts(savedAccounts)
-            _ = SessionManager.shared
         } else if savedAccounts.count > 1 {
             logoutAccount()
         } else {
@@ -124,7 +123,17 @@ class AppStore: ObservableObject {
                 mfa: nil
             )
         }
+        insert(account: account, password: password)
+    }
 
+    func loginAccountViaGSA(email: String, password: String,
+                            phoneRelay: TFLogin.PhoneRelay, codeRelay: TFLogin.CodeRelay) async throws {
+        let account = try await StoreGSALogin.login(email: email, password: password,
+                                                    phoneRelay: phoneRelay, codeRelay: codeRelay)
+        insert(account: account, password: password)
+    }
+
+    private func insert(account: Account, password: String?) {
         if let existingIndex = savedAccounts.firstIndex(where: { $0.email == account.email }) {
             savedAccounts[existingIndex] = account
             selectedAccountIndex = existingIndex
@@ -134,7 +143,9 @@ class AppStore: ObservableObject {
         }
         selectedAccount = account
         persistSelectedIndex()
-        StoreRequest.shared.savePassword(password, for: account.email)
+        if let password {
+            StoreRequest.shared.savePassword(password, for: account.email)
+        }
         try? AuthenticationManager.shared.saveAllAccounts(savedAccounts)
     }
 

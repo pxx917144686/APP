@@ -1336,3 +1336,7 @@
 "sign_target_app_groups" = "App Group";
 "tf_beta_no_store_preview" = "TestFlight Beta · 暂无商店预览";
 "toasts_collapse" = "收起";
+
+"login_sms_option" = "通过受信任手机号短信验证登录";
+"login_sms_phone_select" = "选择受信任的手机号";
+"login_sms_cancelled" = "短信登录已取消";

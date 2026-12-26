@@ -456,6 +456,7 @@ public enum TFTransfer {
         func cleanupScratch() {
             try? FileManager.default.removeItem(at: scratchURL)
             try? FileManager.default.removeItem(at: URL(fileURLWithPath: scratchURL.path + ".segresume"))
+            MisterDownloader.shared.discardTFState(tempFileURL: scratchURL)
         }
 
         while failureCount < 3 {
@@ -470,7 +471,6 @@ public enum TFTransfer {
             let downloadId = UUID().uuidString
             let attemptIndex = failureCount + 1
             log("cdn: segmented attempt #\(String(attemptIndex)) conns=\(String(maxConnections))")
-            let engine = SegmentedIPADownloader.shared
 
             let gate = SegmentedIntentGate()
             let finishFlag = TFFinishFlag()
@@ -479,15 +479,15 @@ public enum TFTransfer {
                     handle.attachEngine(TFEngineControls(
                         pause: {
                             gate.paused = true
-                            engine.pause(downloadId: downloadId)
+                            MisterDownloader.shared.pauseTF(downloadId: downloadId)
                         },
                         resume: {
                             gate.paused = false
-                            engine.resume(downloadId: downloadId)
+                            MisterDownloader.shared.resumeTF(downloadId: downloadId)
                         },
                         cancel: {
                             gate.cancelled = true
-                            engine.cancel(downloadId: downloadId)
+                            MisterDownloader.shared.cancelTF(downloadId: downloadId)
                         }
                     ))
                     let finishOnce: @Sendable (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void = { outcome in
@@ -497,7 +497,7 @@ public enum TFTransfer {
                         continuation.resume(returning: outcome)
                     }
                     Task.detached {
-                        await engine.start(
+                        _ = MisterDownloader.shared.startTF(
                             downloadId: downloadId,
                             url: attemptURL,
                             tempFileURL: scratchURL,
@@ -510,15 +510,15 @@ public enum TFTransfer {
                             onFinish: finishOnce
                         )
                         if gate.cancelled {
-                            engine.cancel(downloadId: downloadId)
+                            MisterDownloader.shared.cancelTF(downloadId: downloadId)
                         } else if gate.paused {
-                            engine.pause(downloadId: downloadId)
+                            MisterDownloader.shared.pauseTF(downloadId: downloadId)
                         }
                     }
                 }
             } onCancel: {
                 gate.cancelled = true
-                engine.cancel(downloadId: downloadId)
+                MisterDownloader.shared.cancelTF(downloadId: downloadId)
             }
 
             switch result {

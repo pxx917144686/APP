@@ -11,14 +11,19 @@ enum ToolError: Error, LocalizedError {
 
 enum SecureKeyValueStore {
     private static let store = KeychainService.secureStore
+    private static let credentials = KeychainService.credentials
+
+    private static func backend(for key: String) -> KeychainStore {
+        key.hasPrefix("store_password_") ? credentials : store
+    }
 
     static func setValue(_ value: String?, forKey key: String) {
         guard let value, !value.isEmpty else {
-            store.remove(key)
+            backend(for: key).remove(key)
             UserDefaults.standard.removeObject(forKey: fallbackKey(key))
             return
         }
-        if store.set(value, for: key) {
+        if backend(for: key).set(value, for: key) {
             UserDefaults.standard.removeObject(forKey: fallbackKey(key))
         } else {
             UserDefaults.standard.set(value, forKey: fallbackKey(key))
@@ -26,8 +31,14 @@ enum SecureKeyValueStore {
     }
 
     static func value(forKey key: String) -> String? {
-        if let value = store.string(for: key), !value.isEmpty {
+        if let value = backend(for: key).string(for: key), !value.isEmpty {
             return value
+        }
+        if key.hasPrefix("store_password_"),
+           let legacy = store.string(for: key), !legacy.isEmpty {
+            _ = credentials.set(legacy, for: key)
+            store.remove(key)
+            return legacy
         }
         return UserDefaults.standard.string(forKey: fallbackKey(key))
     }

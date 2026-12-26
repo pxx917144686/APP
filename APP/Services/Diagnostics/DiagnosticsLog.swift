@@ -26,6 +26,11 @@ enum DiagnosticsLog {
         }
     }
 
+    static func masked(_ value: String) -> String {
+        guard value.count > 4 else { return "…" }
+        return "…" + String(value.suffix(4))
+    }
+
     static var text: String? {
         guard let value = try? String(contentsOf: fileURL, encoding: .utf8),
               !value.isEmpty else { return nil }

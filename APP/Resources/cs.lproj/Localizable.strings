@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "Ověřování %d…";
 "legacy_apps_directory" = "Adresář aplikací";
 "purchase_ok_terms_accepted" = "Podmínky App Store byly přijaty. Nákup dokončen.";
+
+"login_sms_option" = "Přihlásit se pomocí SMS ověření";
+"login_sms_phone_select" = "Vyberte důvěryhodné telefonní číslo";
+"login_sms_cancelled" = "Přihlášení přes SMS bylo zrušeno";

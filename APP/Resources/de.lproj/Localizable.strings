@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "%d wird geprüft…";
 "legacy_apps_directory" = "App-Verzeichnis";
 "purchase_ok_terms_accepted" = "App Store-Bedingungen akzeptiert. Kauf abgeschlossen.";
+
+"login_sms_option" = "Mit SMS-Verifizierung anmelden";
+"login_sms_phone_select" = "Vertrauenswürdige Telefonnummer wählen";
+"login_sms_cancelled" = "SMS-Anmeldung wurde abgebrochen";

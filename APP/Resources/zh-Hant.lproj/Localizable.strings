@@ -1334,3 +1334,7 @@
 "delisted_verifying" = "驗證中 %d…";
 "legacy_apps_directory" = "應用程式目錄";
 "purchase_ok_terms_accepted" = "已接受 App Store 條款，購買完成";
+
+"login_sms_option" = "透過受信任手機號簡訊驗證登入";
+"login_sms_phone_select" = "選擇受信任的手機號";
+"login_sms_cancelled" = "簡訊登入已取消";

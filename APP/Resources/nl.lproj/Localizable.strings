@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "%d verifiëren…";
 "legacy_apps_directory" = "App-overzicht";
 "purchase_ok_terms_accepted" = "Voorwaarden van de App Store geaccepteerd. Aankoop voltooid.";
+
+"login_sms_option" = "Inloggen met SMS-verificatie";
+"login_sms_phone_select" = "Selecteer een vertrouwd telefoonnummer";
+"login_sms_cancelled" = "Aanmelden via SMS is geannuleerd";

@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "Verificerer %d…";
 "legacy_apps_directory" = "App-bibliotek";
 "purchase_ok_terms_accepted" = "App Store-vilkår accepteret. Købet er fuldført.";
+
+"login_sms_option" = "Log ind med SMS-verifikation";
+"login_sms_phone_select" = "Vælg et troværdigt telefonnummer";
+"login_sms_cancelled" = "SMS-login blev annulleret";

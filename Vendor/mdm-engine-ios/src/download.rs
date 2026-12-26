@@ -1522,6 +1522,36 @@ impl Download {
         })
     }
 
+    pub fn resume_with_new_url_from_dest(
+        dest: &Path,
+        url: Url,
+        headers: HeaderMap,
+        opts: Options,
+    ) -> Result<Download, Error> {
+        let state_file = crate::state::state_path(dest);
+        match ResumeState::load(&state_file) {
+            Ok(mut saved) => {
+                saved.url = url;
+                let on_disk = saved.downloaded();
+                Ok(Download::spawn_showing(saved.url.clone(), on_disk, move |shared, cancel| {
+                    run_resume(saved, state_file, headers, opts, shared.clone(), cancel)
+                }))
+            }
+            Err(_) => Ok(Download::start(
+                Request {
+                    url,
+                    headers,
+                    dest: Destination::File(dest.to_owned()),
+                },
+                opts,
+            )),
+        }
+    }
+
+    pub fn discard_state_for_dest(dest: &Path) {
+        let _ = std::fs::remove_file(crate::state::state_path(dest));
+    }
+
     pub fn start_or_resume_own(
         state_file: PathBuf,
         req: Request,

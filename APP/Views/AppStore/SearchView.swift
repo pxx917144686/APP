@@ -307,7 +307,6 @@ struct SearchView: SwiftUI.View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @EnvironmentObject var appStore: AppStore
-    @StateObject private var sessionManager = SessionManager.shared
     @State var searching = false
 
     @State var showLoginSheet = false
@@ -436,7 +435,6 @@ struct SearchView: SwiftUI.View {
         .navigationViewStyle(.stack)
         .onAppear {
             loadSearchHistory()
-            sessionManager.startSessionMonitoring()
             if let autoTerm = UserDefaults.standard.string(forKey: "autoSearch"), !autoTerm.isEmpty {
                 UserDefaults.standard.removeObject(forKey: "autoSearch")
                 searchKey = autoTerm
@@ -445,7 +443,6 @@ struct SearchView: SwiftUI.View {
         }
         .onDisappear {
             scrollTracker.reset()
-            sessionManager.stopSessionMonitoring()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("ForceRefreshUI"))) { _ in
         }

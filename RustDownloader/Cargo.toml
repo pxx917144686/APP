@@ -11,3 +11,8 @@ crate-type = ["staticlib"]
 mdm-engine = { package = "mdm-engine-standalone", path = "../Vendor/mdm-engine-ios" }
 tokio = { version = "1.54", features = ["rt-multi-thread", "time", "sync"] }
 url = "2.5"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "debuginfo"

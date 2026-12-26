@@ -1333,3 +1333,7 @@
 "delisted_verifying" = "Проверка %d…";
 "legacy_apps_directory" = "Каталог приложений";
 "purchase_ok_terms_accepted" = "Условия App Store приняты. Покупка завершена.";
+
+"login_sms_option" = "Войти с помощью SMS-верификации";
+"login_sms_phone_select" = "Выберите доверенный номер телефона";
+"login_sms_cancelled" = "Вход через SMS отменён";

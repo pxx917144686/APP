@@ -277,7 +277,7 @@ class StoreRequest {
         if let udid = StoreIdentityOverride.deviceUDID {
             headers["X-Apple-Device-UDID"] = udid
         }
-        DiagnosticsLog.log("download identity: serial=\(StoreIdentityOverride.effectiveSerialForRequest) udid=\(headers["X-Apple-Device-UDID"] != nil ? "yes" : "no")")
+        DiagnosticsLog.log("download identity: serial=\(DiagnosticsLog.masked(StoreIdentityOverride.effectiveSerialForRequest)) udid=\(headers["X-Apple-Device-UDID"] != nil ? "yes" : "no")")
         return headers
     }
 

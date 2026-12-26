@@ -22,6 +22,11 @@ struct AddAccountView: View {
     @State private var focusTag: Int? = nil
 
     @State private var infoMessage: String = ""
+    @State private var smsMode: Bool = false
+    @State private var smsCodeRelay: TFLogin.CodeRelay?
+    @State private var smsPhoneRelay: TFLogin.PhoneRelay?
+    @State private var smsPhones: [TFLogin.TrustedPhone] = []
+    @State private var showPhoneSheet: Bool = false
 
     var body: some View {
         NavigationView {
@@ -151,6 +156,19 @@ struct AddAccountView: View {
                                     Text("check_trusted_device".localized)
                                         .font(.app(.caption))
                                         .foregroundColor(themeManager.textSecondary)
+                                    Button {
+                                        startSMSLogin()
+                                    } label: {
+                                        HStack(spacing: 6) {
+                                            Image(systemName: "message.badge.fill")
+                                                .font(.system(size: 13))
+                                            Text("login_sms_option".localized)
+                                                .font(.app(size: 13, weight: .medium))
+                                        }
+                                        .foregroundColor(themeManager.accentForeground)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .disabled(isLoading)
                                 }
                                 .padding(.horizontal, 24)
                                 .padding(.bottom, 32)
@@ -242,10 +260,45 @@ struct AddAccountView: View {
             }
         }
         .navigationViewStyle(.stack)
+        .sheet(isPresented: $showPhoneSheet) {
+            NavigationView {
+                List(smsPhones) { phone in
+                    Button {
+                        Task { await smsPhoneRelay?.select(phone.id) }
+                        showPhoneSheet = false
+                    } label: {
+                        HStack {
+                            Text(phone.displayNumber)
+                                .font(.app(size: 16))
+                                .foregroundColor(themeManager.textPrimary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 12))
+                                .foregroundColor(.secondary.opacity(0.6))
+                        }
+                    }
+                }
+                .listStyle(.insetGrouped)
+                .navigationTitle("login_sms_phone_select".localized)
+                .navigationBarTitleDisplayMode(.inline)
+            }
+            .navigationViewStyle(.stack)
+        }
     }
 
     private func authenticate() async {
         guard !isLoading else { return }
+        if smsMode {
+            guard let relay = smsCodeRelay else { return }
+            guard code.count == 6 else {
+                errorMessage = "enter_6digit_code_verify".localized
+                focusTag = 2
+                return
+            }
+            errorMessage = ""
+            Task { await relay.submit(code) }
+            return
+        }
         if email.isEmpty || password.isEmpty {
             errorMessage = "enter_full_credentials".localized
             return
@@ -296,6 +349,57 @@ struct AddAccountView: View {
                 }
             } else {
                 errorMessage = String(format: "auth_error".localized, error.localizedDescription)
+            }
+        }
+    }
+
+    private func startSMSLogin() {
+        guard !isLoading else { return }
+        if email.isEmpty || password.isEmpty {
+            errorMessage = "enter_full_credentials".localized
+            return
+        }
+        let phoneRelay = TFLogin.PhoneRelay(onRequest: { phones in
+            Task { @MainActor in
+                smsPhones = phones
+                showPhoneSheet = true
+            }
+        })
+        let codeRelay = TFLogin.CodeRelay(onRequest: {
+            Task { @MainActor in
+                showTwoFactorField = true
+                infoMessage = ""
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    focusTag = 2
+                }
+            }
+        })
+        smsPhoneRelay = phoneRelay
+        smsCodeRelay = codeRelay
+        smsMode = true
+        isLoading = true
+        errorMessage = ""
+        infoMessage = ""
+        Task {
+            do {
+                try await vm.loginAccountViaGSA(email: email, password: password,
+                                                phoneRelay: phoneRelay, codeRelay: codeRelay)
+                await MainActor.run {
+                    SoundEffects.play(.success)
+                    smsMode = false
+                    dismiss()
+                }
+            } catch {
+                await MainActor.run {
+                    SoundEffects.play(.error)
+                    isLoading = false
+                    smsMode = false
+                    Task { await codeRelay.cancel() }
+                    Task { await phoneRelay.cancel() }
+                    smsCodeRelay = nil
+                    smsPhoneRelay = nil
+                    errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                }
             }
         }
     }
