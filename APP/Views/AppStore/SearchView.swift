@@ -876,6 +876,7 @@ struct SearchView: SwiftUI.View {
     }
     private static func delistedResult(fromDB entry: DelistedAppDatabase.Entry) -> iTunesSearchResult {
         let icon = entry.iconURL
+            ?? PurchasedIconCache.shared.icon(for: String(entry.trackId))?.absoluteString
         let bundleId = entry.bundleId.hasPrefix("bundled:") ? "" : entry.bundleId
         return iTunesSearchResult(
             trackId: entry.trackId,
@@ -1275,13 +1276,13 @@ struct SearchView: SwiftUI.View {
     }
     func resultCardView(item: iTunesSearchResult) -> some SwiftUI.View {
         AppSearchResultCardView(app: item, onTap: {
-            InteractionTiming.perform { handleDownloadApp(item) }
+            InteractionTiming.perform { loadVersionsForApp(item) }
         }, onGetAction: {
             InteractionTiming.perform { handleDownloadApp(item) }
         }, onPurchase: {
             await purchaseForButton(item)
         }, isDownloading: purchasingTrackId == item.trackId,
-           wholeCardTappable: false,
+           wholeCardTappable: true,
            onHeaderTap: {
             InteractionTiming.perform { loadVersionsForApp(item) }
         })
@@ -1351,6 +1352,69 @@ struct SearchView: SwiftUI.View {
         }
         AppImagePipeline.prefetch(requests)
     }
+    private func backfillMissingArtwork() {
+        var seen = Set<Int>()
+        let targets = (searchResult + legacyResults).filter { result in
+            guard result.trackId > 0, seen.insert(result.trackId).inserted else { return false }
+            return (result.artworkUrl512 ?? "").isEmpty
+                && (result.artworkUrl100 ?? "").isEmpty
+                && (result.artworkUrl60 ?? "").isEmpty
+        }.prefix(24)
+        guard !targets.isEmpty else { return }
+        let region = appStore.selectedAccount?.countryCode ?? "US"
+        Task { @MainActor in
+            for target in targets {
+                let id = target.trackId
+                guard let hit = await Self.lookupAcrossRegions(trackId: id, accountRegion: region) else { continue }
+                let icon = hit.artworkUrl512 ?? hit.artworkUrl100 ?? hit.artworkUrl60
+                guard icon != nil, !hit.trackName.isEmpty else { continue }
+                let merged = iTunesSearchResult(
+                    trackId: id,
+                    trackName: hit.trackName.isEmpty ? target.trackName : hit.trackName,
+                    artistName: hit.artistName ?? target.artistName,
+                    bundleId: hit.bundleId.isEmpty ? target.bundleId : hit.bundleId,
+                    version: hit.version.isEmpty ? target.version : hit.version,
+                    formattedPrice: hit.formattedPrice ?? target.formattedPrice,
+                    price: hit.price ?? target.price,
+                    currency: hit.currency ?? target.currency,
+                    trackViewUrl: hit.trackViewUrl.isEmpty ? target.trackViewUrl : hit.trackViewUrl,
+                    artworkUrl60: hit.artworkUrl60 ?? icon,
+                    artworkUrl100: hit.artworkUrl100 ?? icon,
+                    artworkUrl512: icon,
+                    screenshotUrls: hit.screenshotUrls ?? target.screenshotUrls,
+                    ipadScreenshotUrls: hit.ipadScreenshotUrls ?? target.ipadScreenshotUrls,
+                    description: hit.description ?? target.description,
+                    releaseNotes: hit.releaseNotes ?? target.releaseNotes,
+                    sellerName: hit.sellerName ?? target.sellerName,
+                    genres: hit.genres ?? target.genres,
+                    primaryGenreName: hit.primaryGenreName ?? target.primaryGenreName,
+                    contentAdvisoryRating: hit.contentAdvisoryRating ?? target.contentAdvisoryRating,
+                    averageUserRating: hit.averageUserRating ?? target.averageUserRating,
+                    userRatingCount: hit.userRatingCount ?? target.userRatingCount,
+                    fileSizeBytes: hit.fileSizeBytes ?? target.fileSizeBytes,
+                    minimumOsVersion: hit.minimumOsVersion ?? target.minimumOsVersion,
+                    currentVersionReleaseDate: hit.currentVersionReleaseDate ?? target.currentVersionReleaseDate,
+                    releaseDate: hit.releaseDate ?? target.releaseDate,
+                    isGameCenterEnabled: hit.isGameCenterEnabled ?? target.isGameCenterEnabled,
+                    supportedDevices: hit.supportedDevices ?? target.supportedDevices,
+                    languageCodesISO2A: hit.languageCodesISO2A ?? target.languageCodesISO2A,
+                    advisories: hit.advisories ?? target.advisories,
+                    features: hit.features ?? target.features
+                )
+                if let idx = searchResult.firstIndex(where: { $0.trackId == id }) {
+                    searchResult[idx] = merged
+                }
+                if let idx = legacyResults.firstIndex(where: { $0.trackId == id }) {
+                    legacyResults[idx] = merged
+                }
+                if let icon {
+                    let snapshot = [id: icon]
+                    Task.detached { DelistedAppDatabase.updateIcons(snapshot) }
+                }
+                AppDirectory.shared.record(apps: [merged])
+            }
+        }
+    }
     @MainActor
     func performSearch(announce: Bool = true) async {
         let term = searchKey.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1384,6 +1448,7 @@ struct SearchView: SwiftUI.View {
                     searching = false
                 }
                 prefetchArtwork(for: merged)
+                backfillMissingArtwork()
             }
             let excludeIds = Set(cachedResult.map(\.bundleId))
             Task { @MainActor in
@@ -1392,6 +1457,7 @@ struct SearchView: SwiftUI.View {
                     withAnimation(AppMotion.standard) {
                         legacyResults = hits
                     }
+                    backfillMissingArtwork()
                 }
             }
             return
@@ -1417,6 +1483,7 @@ struct SearchView: SwiftUI.View {
                     AppDirectory.shared.record(apps: firstBatch)
                 }
                 prefetchArtwork(for: firstBatch)
+                backfillMissingArtwork()
             }
             Task { @MainActor in
                 let curatedHits = await curatedTask.value
@@ -1428,6 +1495,7 @@ struct SearchView: SwiftUI.View {
                     searchResult = merged
                     SearchResultCache.shared.set(merged, for: cacheKey)
                 }
+                backfillMissingArtwork()
             }
             let excludeIds = Set(finalResults.map(\.bundleId))
             Task { @MainActor in
@@ -1436,6 +1504,7 @@ struct SearchView: SwiftUI.View {
                     withAnimation(AppMotion.standard) {
                         legacyResults = hits
                     }
+                    backfillMissingArtwork()
                 }
             }
         } catch {
@@ -1450,6 +1519,9 @@ struct SearchView: SwiftUI.View {
                         searchError = nil
                         legacyResults = hits
                     }
+                }
+                if !hits.isEmpty {
+                    backfillMissingArtwork()
                 }
             }
         }
@@ -1503,6 +1575,9 @@ struct SearchView: SwiftUI.View {
                 searching = false
             }
             prefetchArtwork(for: [hit])
+            if (hit.artworkUrl512 ?? hit.artworkUrl100 ?? hit.artworkUrl60 ?? "").isEmpty, hit.trackId > 0 {
+                backfillMissingArtwork()
+            }
             return
         }
         var hit: iTunesSearchResult?
@@ -1524,8 +1599,11 @@ struct SearchView: SwiftUI.View {
             return
         }
         if let hit {
-            SearchResultCache.shared.set([hit], for: cacheKey)
-            AppDirectory.shared.record(apps: [hit])
+            let hasArtwork = !(hit.artworkUrl512 ?? hit.artworkUrl100 ?? hit.artworkUrl60 ?? "").isEmpty
+            if hasArtwork {
+                SearchResultCache.shared.set([hit], for: cacheKey)
+                AppDirectory.shared.record(apps: [hit])
+            }
         }
         withAnimation(AppMotion.standard) {
             if let hit {
@@ -2228,9 +2306,15 @@ struct SearchView: SwiftUI.View {
     @MainActor
     private func handleDownloadApp(_ app: iTunesSearchResult) {
         loadVersionsForApp(app)
-        guard let account = appStore.selectedAccount else { return }
+        guard let account = appStore.selectedAccount else {
+            ToastCenter.shared.warning("session_err_no_account".localized)
+            return
+        }
         if purchasedTrackIds.contains(app.trackId) { return }
-        guard purchasingTrackId == nil else { return }
+        guard purchasingTrackId == nil else {
+            ToastCenter.shared.warning("download_processing".localized)
+            return
+        }
         Task {
             await MainActor.run { purchasingTrackId = app.trackId }
             if (app.price ?? 0) == 0 {
@@ -2515,7 +2599,60 @@ struct SearchView: SwiftUI.View {
         }.value
         guard !allMissing.isEmpty, !Task.isCancelled else { return }
 
-        let agzyCandidates = allMissing.filter { $0.trackId >= 640000000 }
+        let region = appStore.selectedAccount?.countryCode
+            ?? Locale.current.region?.identifier
+            ?? "US"
+        let lookupCandidates = Array(allMissing)
+        var lookupIcons: [Int: String] = [:]
+        var lookupFlushAt = Date()
+        var processed = 0
+        await withTaskGroup(of: (Int, String?).self) { group in
+            var index = 0
+            var active = 0
+            func enqueue() {
+                while index < lookupCandidates.count && active < 3 {
+                    let item = lookupCandidates[index]
+                    index += 1
+                    active += 1
+                    group.addTask {
+                        var icon = await Self.lookupIconCheap(trackId: item.trackId, region: "us")
+                        if icon == nil, region.lowercased() != "us" {
+                            icon = await Self.lookupIconCheap(trackId: item.trackId, region: region)
+                        }
+                        if icon == nil {
+                            let hit = await Self.lookupAcrossRegions(trackId: item.trackId, accountRegion: region)
+                            icon = hit?.artworkUrl512 ?? hit?.artworkUrl100
+                        }
+                        return (item.trackId, icon)
+                    }
+                }
+            }
+            enqueue()
+            while let (trackId, icon) = await group.next() {
+                active -= 1
+                processed += 1
+                if let icon, !icon.isEmpty { lookupIcons[trackId] = icon }
+                if lookupIcons.count >= 40 || Date().timeIntervalSince(lookupFlushAt) >= 5.0 {
+                    let snapshot = lookupIcons
+                    lookupIcons.removeAll(keepingCapacity: true)
+                    lookupFlushAt = Date()
+                    await Task.detached { DelistedAppDatabase.updateIcons(snapshot) }.value
+                    await self.reloadDelistedEntries()
+                }
+                if processed % 30 == 0 {
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                }
+                enqueue()
+            }
+        }
+        if !lookupIcons.isEmpty {
+            let snapshot = lookupIcons
+            await Task.detached { DelistedAppDatabase.updateIcons(snapshot) }.value
+            await self.reloadDelistedEntries()
+        }
+
+        let fallbackMissing = Array(allMissing.prefix(300))
+        let agzyCandidates = fallbackMissing.filter { $0.trackId >= 640000000 }
 
         var pendingIcons: [Int: String] = [:]
         var lastFlush = Date()
@@ -2528,8 +2665,8 @@ struct SearchView: SwiftUI.View {
             let maxAM = 20
             let maxAgzy = 8
 
-            while amIndex < allMissing.count && activeAM < maxAM {
-                let tid = allMissing[amIndex].trackId
+            while amIndex < fallbackMissing.count && activeAM < maxAM {
+                let tid = fallbackMissing[amIndex].trackId
                 amIndex += 1
                 activeAM += 1
                 group.addTask { (tid, await Self.fetchAppMagicIcon(trackId: tid), false) }
@@ -2567,8 +2704,8 @@ struct SearchView: SwiftUI.View {
                             activeAgzy += 1
                             group.addTask { (nextAgzy.trackId, await Self.fetchAgzyIcon(trackId: nextAgzy.trackId, name: nextAgzy.name), true) }
                         }
-                    } else if amIndex < allMissing.count {
-                        let nextAM = allMissing[amIndex].trackId
+                    } else if amIndex < fallbackMissing.count {
+                        let nextAM = fallbackMissing[amIndex].trackId
                         amIndex += 1
                         activeAM += 1
                         group.addTask { (nextAM, await Self.fetchAppMagicIcon(trackId: nextAM), false) }
@@ -2608,6 +2745,12 @@ struct SearchView: SwiftUI.View {
                 await reloadDelistedEntries()
             }
         }
+    }
+
+    nonisolated static func lookupIconCheap(trackId: Int, region: String) async -> String? {
+        guard trackId > 0 else { return nil }
+        let hit = try? await iTunesClient.shared.lookup(trackId: trackId, countryCode: region)
+        return hit?.artworkUrl512 ?? hit?.artworkUrl100
     }
 
     nonisolated static func fetchAppMagicIcon(trackId: Int) async -> String? {
@@ -2983,23 +3126,35 @@ struct SearchView: SwiftUI.View {
         }
     }
     private func openTrackId(_ entry: DelistedAppDatabase.Entry) {
-        guard entry.trackId > 0 else { return }
         let regions = appStore.selectedAccount?.countryCode
             ?? Locale.current.region?.identifier
             ?? "US"
+        showDirectSheet = false
+        directInput = ""
         Task {
-            var result = await Self.lookupAcrossRegions(trackId: entry.trackId, accountRegion: regions)
-            if result == nil {
-                let enriched = await Self.resolveDelistedApp(Self.placeholderResult(trackId: entry.trackId))
-                result = enriched.trackName.isEmpty ? Self.delistedResult(fromDB: entry) : enriched
+            var app: iTunesSearchResult?
+            if entry.trackId > 0 {
+                app = await Self.lookupAcrossRegions(trackId: entry.trackId, accountRegion: regions)
             }
-            await MainActor.run {
-                if let result {
-                    searchResult.insert(result, at: 0)
+            if app == nil, entry.trackId > 0 {
+                app = Self.delistedResult(fromDB: entry)
+            }
+            if app == nil, entry.bundleId.lowercased().hasPrefix("bundled:") {
+                let bundleId = String(entry.bundleId.dropFirst("bundled:".count))
+                app = await Self.lookupAcrossRegions(bundleId: bundleId, accountRegion: regions)
+            }
+            guard let app, !app.trackName.isEmpty else {
+                await MainActor.run {
+                    purchaseAlertText = "api_err_app_not_found".localized
+                    showPurchaseAlert = true
                 }
-                showDirectSheet = false
-                directInput = ""
+                return
             }
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            await MainActor.run {
+                loadVersionsForApp(app)
+            }
+            AppDirectory.shared.record(apps: [app])
         }
     }
     private func openTrackId(_ trackId: Int) {

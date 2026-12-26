@@ -258,6 +258,13 @@ enum DelistedAppDatabase {
         }
     }
 
+    static func entry(forTrackId trackId: Int) -> Entry? {
+        guard let db = shared, trackId > 0 else { return nil }
+        return try? db.read { conn in
+            try Entry.fetchOne(conn, sql: "SELECT * FROM delisted_apps WHERE trackId = ? LIMIT 1", arguments: [trackId])
+        }
+    }
+
     static func delistedMissingIcons(email: String?, limit: Int) -> [Entry] {
         guard let db = shared, limit > 0 else { return [] }
         let key = (email ?? "").lowercased()
@@ -265,7 +272,6 @@ enum DelistedAppDatabase {
             try Entry.fetchAll(conn, sql: """
                 SELECT * FROM delisted_apps
                 WHERE trackId > 0
-                  AND (live = 0 OR (live IS NULL AND source IN ('bundled', 'agzy', 'search-miss')))
                   AND (iconURL IS NULL OR iconURL = '')
                   AND (? = '' OR ownedEmail IS NULL OR LOWER(ownedEmail) = ?)
                 ORDER BY

@@ -290,14 +290,26 @@ final class PurchasedIconCache: @unchecked Sendable {
     private let lock = NSLock()
     private var icons: [String: String] = [:]
     private var dirty = false
+    private var lastFlush = Date()
     private let fileURL: URL
+    private let legacyURL: URL
     private init() {
-        let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
-        fileURL = directory.appendingPathComponent("purchased_icons.json")
-        if let data = try? Data(contentsOf: fileURL),
-           let stored = try? JSONDecoder().decode([String: String].self, from: data) {
-            icons = stored
+        fileURL = support.appendingPathComponent("purchased_icons.json")
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSTemporaryDirectory())
+        legacyURL = caches.appendingPathComponent("purchased_icons.json")
+        for url in [fileURL, legacyURL] {
+            if let data = try? Data(contentsOf: url),
+               let stored = try? JSONDecoder().decode([String: String].self, from: data) {
+                icons = stored
+                if url == legacyURL {
+                    dirty = true
+                    flush()
+                }
+                break
+            }
         }
     }
     func icon(for id: String) -> URL? {
@@ -306,17 +318,23 @@ final class PurchasedIconCache: @unchecked Sendable {
     }
     func store(_ url: URL, for id: String) {
         let value = url.absoluteString
+        var due = false
         lock.lock()
         if icons[id] != value {
             icons[id] = value
             dirty = true
         }
+        if dirty, Date().timeIntervalSince(lastFlush) >= 2.0 {
+            due = true
+        }
         lock.unlock()
+        if due { flush() }
     }
     func flush() {
         lock.lock()
         guard dirty else { lock.unlock(); return }
         dirty = false
+        lastFlush = Date()
         let snapshot = icons
         lock.unlock()
         guard let data = try? JSONEncoder().encode(snapshot) else { return }

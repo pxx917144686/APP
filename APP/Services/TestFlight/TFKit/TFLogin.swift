@@ -214,11 +214,32 @@ public enum TFLogin {
         AccountScope.activate(dsid: accountDsid, log: log)
 
         log("sign-in: exchange PET for a store session (a throw here is tolerated)")
-        do {
-            let store = try await mac.loginStoreWithPET(email: email, account: account)
-            log("sign-in: store session ready, storefront " + store.storefront)
-        } catch {
-            log("sign-in: store exchange threw (" + shortDescription(error) + "), cookies are the source of truth")
+        var storeError: Error?
+        for attempt in 1...3 {
+            do {
+                let store = try await mac.loginStoreWithPET(email: email, account: account)
+                log("sign-in: store session ready, storefront " + store.storefront)
+                storeError = nil
+                break
+            } catch {
+                storeError = error
+                log("sign-in: store exchange attempt " + String(attempt) + "/3 threw (" + shortDescription(error) + ")")
+                guard attempt < 3, Self.isRetryableStoreError(error) else { break }
+                let wait = UInt64(attempt) * 15
+                log("sign-in: store exchange retry in " + String(wait) + "s")
+                try? await Task.sleep(nanoseconds: wait * 1_000_000_000)
+                try Task.checkCancellation()
+            }
+        }
+        if let storeError {
+            let targetDsid = dsid(from: account) ?? ""
+            let hasSignedCookie = targetDsid.isEmpty ? false : (TFCookieJar.storage.cookies ?? []).contains {
+                $0.name == "mz_at_ssl-" + targetDsid && !$0.value.isEmpty
+            }
+            if !hasSignedCookie {
+                throw TFError.malformed("商店会话建立失败：" + shortDescription(storeError))
+            }
+            log("sign-in: store exchange threw (" + shortDescription(storeError) + "), cookies are the source of truth")
         }
 
         let context = try StoreContextBuilder.contextFromCookies(dsid: accountDsid,
@@ -267,6 +288,16 @@ public enum TFLogin {
         if let number = fields["DsPrsId"] as? Int64 { return String(number) }
         if let number = fields["DsPrsId"] as? NSNumber { return number.stringValue }
         return nil
+    }
+
+    static func isRetryableStoreError(_ error: Error) -> Bool {
+        let text = shortDescription(error)
+        if let range = text.range(of: "HTTP ([0-9]{3})", options: .regularExpression) {
+            let status = Int(text[range].dropFirst(4)) ?? 0
+            return status == 429 || (500...599).contains(status)
+        }
+        let lower = text.lowercased()
+        return lower.contains("timed out") || lower.contains("timeout")
     }
 
     static func cookieBelongs(_ name: String, dsid: String) -> Bool {
