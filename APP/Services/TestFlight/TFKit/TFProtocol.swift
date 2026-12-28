@@ -9,10 +9,17 @@ public enum TFConstants {
     public static let clientInfo = "OS=27.0.1;model=iPhone16,1;hwp=t8130"
 
     public static let macModel = "MacBookPro18,3"
-    public static let macOSVersion = "15.6"
-    public static let macOSBuild = "24G84"
+    /// Apple's GrandSlam edge answers HTTP 503 to a client info that spells the platform
+    /// `<macOS;…>` (seen since 2026-11-19). It needs the `<Mac OS X;…>` spelling of Apple's
+    /// own frameworks, and rejects identities older than macOS 10.13 with -22410 / -23782.
+    public static let macOSVersion = "27.3"
+    public static let macOSBuild = "26C5035r"
+    /// Apple rejects most newly provisioned anisette identities that carry no serial number
+    /// (seen since 2026-12-20, error -29004). A new identity sends this serial with its
+    /// provisioning and GrandSlam headers. Existing saved identities keep whatever they had.
+    public static let deviceSerial = "C02000000000"
     public static let authClientInfo =
-        "<MacBookPro18,3> <macOS;15.6;24G84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+        "<MacBookPro18,3> <Mac OS X;27.3;26C5035r> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
     public static let storeUserAgent =
         "MacAppStore/3.0 TestFlight/4.4.0 (Macintosh; OS X 15.6; 24G84) AppleWebKit/8614.3.7.1.5 AMS/1 (dt:1)"
 

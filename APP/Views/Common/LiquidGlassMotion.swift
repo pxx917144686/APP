@@ -31,6 +31,10 @@ final class SweepCenter: ObservableObject {
     ]
 
     @Published var active: Request?
+    @Published private(set) var leanActive = false
+
+    private var leanOrigin: Origin = .center
+    private var leanOwner: UUID?
 
     private var pendingChange: (() -> Void)?
     private var changeDone = false
@@ -53,7 +57,32 @@ final class SweepCenter: ObservableObject {
         Task { await work() }
     }
 
+    func beginLean(id: UUID, origin: Origin) {
+        leanOwner = id
+        leanOrigin = origin
+        if !leanActive { leanActive = true }
+    }
+
+    func endLean(id: UUID? = nil) {
+        if let id, leanOwner != id { return }
+        leanOwner = nil
+        if leanActive { leanActive = false }
+    }
+
+    func leanPoint(in size: CGSize) -> CGPoint? {
+        guard leanActive, size.width > 0, size.height > 0 else { return nil }
+        switch leanOrigin {
+        case .left: return CGPoint(x: 0, y: size.height / 2)
+        case .right: return CGPoint(x: size.width, y: size.height / 2)
+        case .top: return CGPoint(x: size.width / 2, y: 0)
+        case .bottom: return CGPoint(x: size.width / 2, y: size.height)
+        case .center: return CGPoint(x: size.width / 2, y: size.height / 2)
+        case .point(let point): return point
+        }
+    }
+
     fileprivate func coverPoint() {
+        if leanActive { leanActive = false }
         guard !changeDone else { return }
         changeDone = true
         pendingChange?()
@@ -63,6 +92,7 @@ final class SweepCenter: ObservableObject {
     fileprivate func finish(id: UUID) {
         guard active?.id == id else { return }
         active = nil
+        if leanActive { leanActive = false }
         if !changeDone {
             changeDone = true
             pendingChange?()
@@ -73,14 +103,45 @@ final class SweepCenter: ObservableObject {
 
 struct LiquidGlassSweepHost: ViewModifier {
     @ObservedObject private var center = SweepCenter.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hostSize: CGSize = .zero
 
     func body(content: Content) -> some View {
-        content.overlay {
-            if let request = center.active {
-                SweepWaveView(request: request)
-                    .ignoresSafeArea()
+        content
+            .background {
+                GeometryReader { proxy in
+                    Color.clear
+                        .onAppear { hostSize = proxy.size }
+                        .onChange(of: proxy.size) { _, size in hostSize = size }
+                }
             }
-        }
+            .scaleEffect(
+                leanScale,
+                anchor: leanAnchor
+            )
+            .animation(
+                reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.86),
+                value: center.leanActive
+            )
+            .overlay {
+                if let request = center.active {
+                    SweepWaveView(request: request)
+                        .ignoresSafeArea()
+                }
+            }
+    }
+
+    private var leanScale: CGFloat {
+        guard center.leanActive, !reduceMotion else { return 1 }
+        return 0.986
+    }
+
+    private var leanAnchor: UnitPoint {
+        guard let point = center.leanPoint(in: hostSize) else { return .center }
+        return UnitPoint(
+            x: min(max(point.x / hostSize.width, 0), 1),
+            y: min(max(point.y / hostSize.height, 0), 1)
+        )
     }
 }
 
@@ -98,7 +159,7 @@ struct SweepWaveView: View {
             let paleBase = max(maxCornerDistance(origin: origin, size: geo.size) - bandGap * CGFloat(request.colors.count - 1), 40)
             ZStack {
                 ForEach(Array(request.colors.enumerated()), id: \.offset) { index, color in
-                    let radius = paleBase + bandGap * CGFloat(request.colors.count - 1 - index)
+                    let radius = paleBase + bandGap * CGFloat(index)
                     Circle()
                         .fill(color)
                         .frame(width: radius * 2 * progress, height: radius * 2 * progress)

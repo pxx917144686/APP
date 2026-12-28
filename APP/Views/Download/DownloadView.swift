@@ -1981,16 +1981,16 @@ struct DownloadCardView: SwiftUI.View {
 
     private func infoTextButton(icon: String, title: String, action: @escaping () -> Void) -> some SwiftUI.View {
         Button(action: action) {
-            HStack(alignment: .top, spacing: 3) {
+            HStack(spacing: 3) {
                 Image(systemName: icon)
                     .font(.system(size: 10))
                 Text(title)
                     .font(.app(size: 11))
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(width: 44, alignment: .leading)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
             }
             .foregroundColor(themeManager.accentColor)
+            .fixedSize(horizontal: true, vertical: false)
         }
         .buttonStyle(.plain)
     }

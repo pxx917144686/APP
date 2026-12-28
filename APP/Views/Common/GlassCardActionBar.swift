@@ -38,7 +38,8 @@ struct GlassCardActionBar: View {
                         successLabel: "purchased".localized,
                         action: onPurchase,
                         externalPhase: isDownloading || isOwned == true ? phase : nil,
-                        showsSuccess: false
+                        showsSuccess: false,
+                        sweep: .init(from: .center, colors: GlassActionButton.greenWave)
                     )
                     .environment(themeManager)
                 } else {
@@ -48,7 +49,8 @@ struct GlassCardActionBar: View {
                         successLabel: "purchased".localized,
                         action: nil,
                         externalPhase: phase,
-                        onTap: onGet
+                        onTap: onGet,
+                        sweep: .init(from: .center, colors: GlassActionButton.greenWave)
                     )
                     .environment(themeManager)
                 }

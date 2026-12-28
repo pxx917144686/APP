@@ -341,8 +341,6 @@ struct SearchView: SwiftUI.View {
     private let searchSuggestionsCache = LRUCache<String, [String]>(capacity: 50)
     @StateObject var vm = AppStore.this
     @State private var scrollTracker = ScrollVelocityTracker()
-    // Bumped on every new search and on clear, so late responses from a
-    // superseded or cleared search can be discarded before touching state.
     @State private var searchGeneration = 0
 
     @State var showVersionPicker = false
@@ -458,53 +456,77 @@ struct SearchView: SwiftUI.View {
 
     var modernSearchBar: some SwiftUI.View {
         VStack(spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundColor(themeManager.textSecondary)
-                UIKitTextField(
-                    text: $searchKey,
-                    placeholder: "search_placeholder".localized,
-                    onEditingChanged: { isFocused in
-                        searchKeyFocused = isFocused
-                        if isFocused, !searchKey.isEmpty {
-                            showSearchSuggestions = true
-                            searchSuggestions = getSearchSuggestions(for: searchKey)
-                            if let cached = searchSuggestionsCache.value(forKey: searchKey) {
-                                let combined = Array(Set((searchSuggestions + cached))).sorted()
-                                searchSuggestions = combined
+            HStack(spacing: 12) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 19, weight: .semibold))
+                        .foregroundColor(themeManager.textPrimary)
+                    UIKitTextField(
+                        text: $searchKey,
+                        placeholder: "search_placeholder".localized,
+                        onEditingChanged: { isFocused in
+                            searchKeyFocused = isFocused
+                            if isFocused, !searchKey.isEmpty {
+                                showSearchSuggestions = true
+                                searchSuggestions = getSearchSuggestions(for: searchKey)
+                                if let cached = searchSuggestionsCache.value(forKey: searchKey) {
+                                    let combined = Array(Set((searchSuggestions + cached))).sorted()
+                                    searchSuggestions = combined
+                                }
                             }
-                        }
-                    },
-                    onCommit: {
-                        showSearchSuggestions = false
-                        Task {
-                            await performSearch()
-                        }
-                    },
-                    onTextChange: { newValue in
-                        if !newValue.isEmpty {
-                            showSearchSuggestions = true
-
-                            searchSuggestions = getSearchSuggestions(for: newValue)
-
-                            if let cached = searchSuggestionsCache.value(forKey: newValue) {
-                                let combined = Array(Set((searchSuggestions + cached))).sorted()
-                                searchSuggestions = combined
-                            }
-
-                            suggestionsDebounce.execute {
-                                Task { await fetchRemoteSuggestions(for: newValue) }
-                            }
-                        } else {
-                            suggestionsDebounce.cancel()
+                        },
+                        onCommit: {
                             showSearchSuggestions = false
-                            searchSuggestions = []
+                            Task {
+                                await performSearch()
+                            }
+                        },
+                        onTextChange: { newValue in
+                            if !newValue.isEmpty {
+                                showSearchSuggestions = true
+
+                                searchSuggestions = getSearchSuggestions(for: newValue)
+
+                                if let cached = searchSuggestionsCache.value(forKey: newValue) {
+                                    let combined = Array(Set((searchSuggestions + cached))).sorted()
+                                    searchSuggestions = combined
+                                }
+
+                                suggestionsDebounce.execute {
+                                    Task { await fetchRemoteSuggestions(for: newValue) }
+                                }
+                            } else {
+                                suggestionsDebounce.cancel()
+                                showSearchSuggestions = false
+                                searchSuggestions = []
+                            }
                         }
+                    )
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 22)
+                }
+                .padding(.horizontal, 18)
+                .frame(height: 50)
+                .background {
+                    if themeManager.liquidGlassEnabled {
+                        Color.clear
+                            .liquidGlassSurface(
+                                cornerRadius: 25,
+                                live: true,
+                                interactive: false,
+                                showsRim: !themeManager.isDarkMode
+                            )
+                    } else {
+                        Capsule(style: .continuous)
+                            .fill(themeManager.surfacePrimary.opacity(0.32))
+                            .overlay(
+                                Capsule(style: .continuous)
+                                    .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.6)
+                            )
                     }
-                )
-                .frame(maxWidth: .infinity)
-                .frame(height: 22)
+                }
+                .contentShape(Capsule())
+
                 if !searchKey.isEmpty {
                     Button {
                         SoundEffects.play(.dismiss)
@@ -512,44 +534,36 @@ struct SearchView: SwiftUI.View {
                             clearSearch()
                         }
                     } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 16))
-                            .foregroundColor(themeManager.textSecondary)
+                        Image(systemName: "xmark")
+                            .font(.system(size: 19, weight: .medium))
+                            .foregroundColor(themeManager.textPrimary)
+                            .frame(width: 50, height: 50)
+                            .background {
+                                if themeManager.liquidGlassEnabled {
+                                    Color.clear
+                                        .liquidGlassSurface(
+                                            cornerRadius: 25,
+                                            live: true,
+                                            interactive: true,
+                                            showsRim: !themeManager.isDarkMode
+                                        )
+                                } else {
+                                    Circle()
+                                        .fill(themeManager.surfacePrimary.opacity(0.32))
+                                        .overlay(
+                                            Circle()
+                                                .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.6)
+                                        )
+                                }
+                            }
+                            .clipShape(Circle())
+                            .contentShape(Circle())
                     }
-                    .buttonStyle(PressScaleButtonStyle(scale: 0.86))
+                    .buttonStyle(PressScaleButtonStyle(scale: 0.9))
                     .transition(.scale.combined(with: .opacity))
                     .accessibilityLabel("clear".localized)
                 }
-
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background {
-                if themeManager.liquidGlassEnabled {
-                    Color.clear
-                        .liquidGlassSurface(
-                            cornerRadius: AppCorner.r(16),
-                            live: true,
-                            interactive: false,
-                            showsRim: !themeManager.isDarkMode
-                        )
-                } else {
-                    RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                        .fill(themeManager.surfacePrimary.opacity(0.32))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
-                                .strokeBorder(themeManager.hairline(0.14), lineWidth: 0.6)
-                        )
-                }
-            }
-            .overlay(
-                RoundedRectangle(cornerRadius: AppCorner.r(16))
-                    .stroke(
-                        searchKeyFocused ? themeManager.accentColor : Color.clear,
-                        lineWidth: 2
-                    )
-                    .animation(.easeOut(duration: 0.15), value: searchKeyFocused)
-            )
             .padding(.top, 8)
 
             ScrollView(.horizontal, showsIndicators: false) {

@@ -6,20 +6,28 @@ struct GlassButton: View {
 
     let title: String
     var size: GlassButtonSize = .md
-    var tint: Color? = nil
+    var tint: Double? = nil
     var paneTint: Color? = nil
     var icon: String? = nil
-    var iconPosition: GlassButtonIconPosition = .start
+    var iconPosition: GlassButtonIconPosition = .end
     var action: () -> Void = {}
 
     @Environment(ThemeManager.self) private var themeManager
 
     private var metrics: (height: CGFloat, hPadding: CGFloat, iconSize: CGFloat, fontSize: CGFloat) {
         switch size {
-        case .sm: return (32, 14, 12, 13)
-        case .md: return (40, 18, 14, 14)
-        case .lg: return (48, 22, 16, 15)
-        case .xl: return (56, 26, 18, 17)
+        case .sm: return (32, 16, 14, 13)
+        case .md: return (40, 20, 16, 14)
+        case .lg: return (48, 24, 18, 15)
+        case .xl: return (64, 32, 20, 18)
+        }
+    }
+
+    private var spacing: CGFloat {
+        switch size {
+        case .sm: return 6
+        case .md, .lg: return 8
+        case .xl: return 10
         }
     }
 
@@ -29,7 +37,7 @@ struct GlassButton: View {
             Haptics.soft()
             action()
         } label: {
-            HStack(spacing: 7) {
+            HStack(spacing: spacing) {
                 if let icon, iconPosition == .start {
                     Image(systemName: icon)
                         .font(.system(size: m.iconSize, weight: .semibold))
@@ -42,7 +50,7 @@ struct GlassButton: View {
                         .font(.system(size: m.iconSize, weight: .semibold))
                 }
             }
-            .foregroundStyle(paneTint != nil ? .white : (tint ?? themeManager.accentForeground))
+            .foregroundStyle(paneTint != nil ? Color.white : themeManager.textPrimary)
             .padding(.horizontal, m.hPadding)
             .frame(height: m.height)
             .contentShape(Capsule())
@@ -55,6 +63,11 @@ struct GlassButton: View {
                 }
                 GlassSurface(cornerRadius: m.height / 2, showsHighlight: true) {
                     Color.clear
+                }
+                if paneTint == nil, let tint {
+                    Capsule().fill(
+                        themeManager.surfacePrimary.opacity(min(max(tint, 0), 1))
+                    )
                 }
             }
         }
@@ -76,7 +89,7 @@ struct GlassButton: View {
                 GlassButton(
                     title: "Play",
                     size: .xl,
-                    tint: themeManager.accentColor,
+                    tint: 0,
                     icon: "play.fill",
                     iconPosition: .start,
                     action: {}

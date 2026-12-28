@@ -101,7 +101,6 @@ final class TestFlightDownloadManager: ObservableObject {
         let data: Data
         let fetchedAt: Date
     }
-    // install 元数据按账号、商店、app、build 缓存；包 URL 的 accessKey 会轮换，所以只短期复用。
     private static let installMetadataTTL: TimeInterval = 5 * 60
     private var installMetadataCache: [String: InstallMetadataEntry] = [:]
     private var installMetadataTasks: [String: Task<Data, Error>] = [:]
@@ -701,7 +700,6 @@ final class TestFlightDownloadManager: ObservableObject {
     func loadBuildsForGroup(_ group: TFTrainGroup, app: TestFlightApp) async {
         guard let appID = app.appID, let sessionSnapshot = tfSession else { return }
         let version = group.version
-        // 展开版本组时预取最新构建的 install 元数据，点到下载就不必再等这一次往返。
         prefetchInstallMetadataForLatestBuild(appID: appID, version: version)
         let platforms = ["ios"]
         let results = await withTaskGroup(of: (Bool, [TFBuild]).self) { tg in
@@ -1239,7 +1237,6 @@ final class TestFlightDownloadManager: ObservableObject {
             }
             UnifiedDownloadManager.shared.saveDownloadTasks()
             UnifiedDownloadManager.shared.beginTestFlightTask(taskID: unifiedTaskID)
-            // 图标只做装饰，不挡下载：缺图标时后台补，下载列表会在图标落盘后自行刷新。
             if resolvedIconURL == nil {
                 Task { await self.loadIcon(for: app) }
             }

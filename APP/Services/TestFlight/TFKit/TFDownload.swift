@@ -353,7 +353,6 @@ public enum TFDownload {
                          normalizedEncryptedImages: Int = 0,
                          expect: (members: Int, encrypted: Int)?,
                          metadata: Data,
-                         // 无 dpInfo 分支在 run 里已经扫过 base，SINF 不含 Mach-O，结果可以直接复用。
                          plainScan: (encrypted: Int, skipped: [String])? = nil,
                          log: @escaping @Sendable (String) -> Void) throws {
         if let declaredSize, declaredSize > 0, transportBytes != declaredSize {

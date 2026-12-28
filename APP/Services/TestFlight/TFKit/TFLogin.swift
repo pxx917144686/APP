@@ -165,14 +165,14 @@ public enum TFLogin {
         log("sign-in: cleared " + String(stale) + " stored cookies")
 
         let diagnostics = AuthDiagnosticBox()
-        let mac = try makeMacDevice(root: root, diagnostics: diagnostics, onChallenge: onChallenge, log: log)
+        var mac = try makeMacDevice(root: root, diagnostics: diagnostics, onChallenge: onChallenge, log: log)
         try await mac.provision()
-        let macHeaders = try await mac.headers()
+        var macHeaders = try await mac.headers()
         let userAgent = TFConstants.storeUserAgent
         let rinfo = macHeaders["X-Apple-I-MD-RINFO"] ?? "?"
         log("sign-in: mac identity ready, rinfo " + rinfo + ", user agent pinned to the Store line")
 
-        let iphone = try await makeIPhoneDevice(root: root, userAgent: userAgent,
+        var iphone = try await makeIPhoneDevice(root: root, userAgent: userAgent,
                                                 diagnostics: diagnostics, onChallenge: onChallenge, log: log)
         let selectPhoneCallback: (@Sendable ([TrustedPhoneNumber]) async throws -> Int64)? = phoneRelay.map { phoneRelay in
             { @Sendable phones in
@@ -193,17 +193,43 @@ public enum TFLogin {
         let verification = Verification(selectPhone: selectPhoneCallback,
                                         code: { try await relay.request() })
         log("sign-in: GSA login (two-factor may be required)")
-        let account: AccountSession
-        do {
-            account = try await iphone.login(email: email, password: password, verification: verification)
-        } catch {
-            if case TFError.cancelled = error { throw error }
-            if error is CancellationError || (error as NSError).code == NSURLErrorCancelled { throw error }
-            if let detail = diagnostics.snapshot(), !detail.isEmpty {
-                let base = shortDescription(error)
-                throw TFError.malformed("\(base) [\(detail)]")
+        // Apple refuses an anisette identity with -29004 before it even looks at the account.
+        // A refused identity never becomes usable, so a cached one would make every sign-in
+        // fail (simulators especially, since their state outlives the install). Throw the
+        // refused identity away and provision a fresh one, which carries a serial number.
+        var account: AccountSession?
+        var identityRotations = 0
+        let maxIdentityRotations = 40
+        while account == nil {
+            do {
+                account = try await iphone.device.login(email: email, password: password,
+                                                        verification: verification)
+            } catch {
+                if case TFError.cancelled = error { throw error }
+                if error is CancellationError || (error as NSError).code == NSURLErrorCancelled { throw error }
+                if Self.isAnisetteRejected(error), identityRotations < maxIdentityRotations {
+                    identityRotations += 1
+                    log("sign-in: iphone identity refused by Apple (-29004), rotating "
+                        + String(identityRotations) + "/" + String(maxIdentityRotations))
+                    try Task.checkCancellation()
+                    try? await iphone.device.close()
+                    try? FileManager.default.removeItem(at: iphone.directory)
+                    let fresh = try await provisionIPhoneDevice(
+                        in: iphone.directory, userAgent: userAgent,
+                        diagnostics: diagnostics, onChallenge: onChallenge, log: log
+                    )
+                    iphone = (device: fresh, directory: iphone.directory)
+                    continue
+                }
+                if let detail = diagnostics.snapshot(), !detail.isEmpty {
+                    let base = shortDescription(error)
+                    throw TFError.malformed("\(base) [\(detail)]")
+                }
+                throw error
             }
-            throw error
+        }
+        guard let account else {
+            throw TFError.malformed("GSA login returned no account session")
         }
         log("sign-in: account session established, id length " + String(account.accountID.count))
         guard let accountDsid = dsid(from: account) else {
@@ -215,7 +241,8 @@ public enum TFLogin {
 
         log("sign-in: exchange PET for a store session (a throw here is tolerated)")
         var storeError: Error?
-        for attempt in 1...3 {
+        let maxStoreAttempts = 5
+        for attempt in 1...maxStoreAttempts {
             do {
                 let store = try await mac.loginStoreWithPET(email: email, account: account)
                 log("sign-in: store session ready, storefront " + store.storefront)
@@ -223,20 +250,46 @@ public enum TFLogin {
                 break
             } catch {
                 storeError = error
-                log("sign-in: store exchange attempt " + String(attempt) + "/3 threw (" + shortDescription(error) + ")")
-                guard attempt < 3, Self.isRetryableStoreError(error) else { break }
-                let wait = UInt64(attempt) * 15
+                log("sign-in: store exchange attempt " + String(attempt) + "/"
+                    + String(maxStoreAttempts) + " threw (" + shortDescription(error) + ")")
+                guard attempt < maxStoreAttempts,
+                      let wait = Self.storeRetryDelay(error: error, attempt: attempt) else { break }
                 log("sign-in: store exchange retry in " + String(wait) + "s")
-                try? await Task.sleep(nanoseconds: wait * 1_000_000_000)
+                try? await Task.sleep(nanoseconds: UInt64(wait) * 1_000_000_000)
                 try Task.checkCancellation()
             }
         }
         if let storeError {
             let targetDsid = dsid(from: account) ?? ""
-            let hasSignedCookie = targetDsid.isEmpty ? false : (TFCookieJar.storage.cookies ?? []).contains {
+            var hasSignedCookie = targetDsid.isEmpty ? false : (TFCookieJar.storage.cookies ?? []).contains {
                 $0.name == "mz_at_ssl-" + targetDsid && !$0.value.isEmpty
             }
+            // A Mac identity saved before serial numbers were sent is the other half Apple
+            // can refuse with -29004. If the exchange failed and such an old identity is
+            // still in place, split it off and try once with a freshly provisioned one.
+            if !hasSignedCookie, mac.info.serialNumber == nil, !Self.isRateLimited(storeError) {
+                log("sign-in: store exchange failed with an identity that has no serial; rotating the Mac identity once")
+                try? await mac.close()
+                let macDirectory = root.appendingPathComponent("mac", isDirectory: true)
+                try? FileManager.default.removeItem(at: macDirectory)
+                do {
+                    let freshMac = try makeMacDevice(root: root, diagnostics: diagnostics,
+                                                     onChallenge: onChallenge, log: log)
+                    try await freshMac.provision()
+                    let freshHeaders = try await freshMac.headers()
+                    let store = try await freshMac.loginStoreWithPET(email: email, account: account)
+                    mac = freshMac
+                    macHeaders = freshHeaders
+                    hasSignedCookie = true
+                    log("sign-in: Mac identity rotated, store session ready, storefront " + store.storefront)
+                } catch {
+                    log("sign-in: Mac identity rotation did not complete (" + shortDescription(error) + ")")
+                }
+            }
             if !hasSignedCookie {
+                if Self.isRateLimited(storeError) {
+                    throw TFError.http(status: 429, path: "Mac Store exchange", body: "")
+                }
                 throw TFError.malformed("商店会话建立失败：" + shortDescription(storeError))
             }
             log("sign-in: store exchange threw (" + shortDescription(storeError) + "), cookies are the source of truth")
@@ -291,13 +344,39 @@ public enum TFLogin {
     }
 
     static func isRetryableStoreError(_ error: Error) -> Bool {
-        let text = shortDescription(error)
-        if let range = text.range(of: "HTTP ([0-9]{3})", options: .regularExpression) {
-            let status = Int(text[range].dropFirst(4)) ?? 0
+        if let status = storeHTTPStatus(error) {
             return status == 429 || (500...599).contains(status)
         }
+        let text = shortDescription(error)
         let lower = text.lowercased()
         return lower.contains("timed out") || lower.contains("timeout")
+    }
+
+    /// The HTTP status in an apple-auth error such as "Mac Store authentication HTTP 429".
+    private static func storeHTTPStatus(_ error: Error) -> Int? {
+        let text = shortDescription(error)
+        guard let range = text.range(of: "HTTP ([0-9]{3})", options: .regularExpression) else {
+            return nil
+        }
+        // The match is "HTTP 429": keep only the digits, or Int(" 429") fails and the
+        // retry never runs.
+        return Int(text[range].filter(\.isNumber))
+    }
+
+    private static func isRateLimited(_ error: Error) -> Bool {
+        storeHTTPStatus(error) == 429
+    }
+
+    /// Seconds to wait before the next store-exchange attempt.
+    private static func storeRetryDelay(error: Error, attempt: Int) -> Int? {
+        guard isRetryableStoreError(error) else { return nil }
+        let index = min(max(attempt - 1, 0), 3)
+        if isRateLimited(error) {
+            // HTTP 429 from the store account endpoint is an anti-abuse rate limit.
+            // Short retries only extend it, so back off for minutes.
+            return [30, 60, 120, 180][index]
+        }
+        return [10, 20, 40, 60][index]
     }
 
     static func cookieBelongs(_ name: String, dsid: String) -> Bool {
@@ -336,42 +415,68 @@ public enum TFLogin {
         return directory
     }
 
+    /// Whether Apple refused the anisette identity itself ("possible environment mismatch").
+    private static func isAnisetteRejected(_ error: Error) -> Bool {
+        let text = shortDescription(error)
+        return text.contains("-29004") && text.localizedCaseInsensitiveContains("GrandSlam")
+    }
+
+    /// Creates (or opens) the iphone identity in `directory` and provisions its anisette data.
+    /// A brand-new identity gets a serial number; one already on disk keeps its saved fields.
+    private static func provisionIPhoneDevice(in directory: URL,
+                                               userAgent: String?,
+                                               diagnostics: AuthDiagnosticBox,
+                                               onChallenge: (@Sendable (VerificationChannel) -> Void)?,
+                                               log: @escaping @Sendable (String) -> Void) async throws -> Device {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let hasIdentity = FileManager.default.fileExists(
+            atPath: directory.appendingPathComponent("identity.json").path
+        )
+        let device = try Device(directory: directory,
+                                platform: .iphone,
+                                serialNumber: hasIdentity ? nil : TFConstants.deviceSerial,
+                                transport: transport(diagnostics: diagnostics, onChallenge: onChallenge, log: log),
+                                userAgent: userAgent,
+                                clientInfo: TFConstants.authClientInfo,
+                                headers: ["X-Apple-Locale": "en_US",
+                                          "Accept-Language": "en-US",
+                                          "X-Apple-I-TimeZone": "UTC"])
+        try await device.provision()
+        return device
+    }
+
     private static func makeIPhoneDevice(root: URL, userAgent: String?,
                                          diagnostics: AuthDiagnosticBox,
                                          onChallenge: (@Sendable (VerificationChannel) -> Void)?,
-                                         log: @escaping @Sendable (String) -> Void) async throws -> Device {
+                                         log: @escaping @Sendable (String) -> Void) async throws -> (device: Device, directory: URL) {
         var lastError: Error?
-        var fallbackDevice: Device?
-        func createDevice(in directory: URL) throws -> Device {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            return try Device(directory: directory,
-                              platform: .iphone,
-                              transport: transport(diagnostics: diagnostics, onChallenge: onChallenge, log: log),
-                              userAgent: userAgent,
-                              clientInfo: TFConstants.authClientInfo,
-                              headers: ["X-Apple-Locale": "en_US",
-                                        "Accept-Language": "en-US",
-                                        "X-Apple-I-TimeZone": "UTC"])
-        }
+        var fallbackDevice: (device: Device, directory: URL)?
         for index in 1...4 {
             let directory = root.appendingPathComponent("iphone-" + String(index), isDirectory: true)
-            let hadCachedState = ((try? FileManager.default.contentsOfDirectory(atPath: directory.path))?.isEmpty == false)
+            let hadCachedState = FileManager.default.fileExists(
+                atPath: directory.appendingPathComponent("identity.json").path
+            )
             do {
-                var device = try createDevice(in: directory)
-                try await device.provision()
+                var device = try await provisionIPhoneDevice(
+                    in: directory, userAgent: userAgent,
+                    diagnostics: diagnostics, onChallenge: onChallenge, log: log
+                )
                 var headers = try await device.headers()
                 var rinfo = headers["X-Apple-I-MD-RINFO"] ?? "?"
                 log("sign-in: iphone identity attempt " + String(index) + ", rinfo " + rinfo)
                 if rinfo == "67437824", hadCachedState {
+                    try? await device.close()
                     try? FileManager.default.removeItem(at: directory)
-                    device = try createDevice(in: directory)
-                    try await device.provision()
+                    device = try await provisionIPhoneDevice(
+                        in: directory, userAgent: userAgent,
+                        diagnostics: diagnostics, onChallenge: onChallenge, log: log
+                    )
                     headers = try await device.headers()
                     rinfo = headers["X-Apple-I-MD-RINFO"] ?? "?"
                     log("sign-in: iphone identity attempt " + String(index) + " refreshed, rinfo " + rinfo)
                 }
-                if rinfo != "67437824" { return device }
-                fallbackDevice = device
+                if rinfo != "67437824" { return (device: device, directory: directory) }
+                fallbackDevice = (device: device, directory: directory)
             } catch {
                 lastError = error
                 log("sign-in: iphone identity " + String(index) + " unusable, " + shortDescription(error))
@@ -390,11 +495,15 @@ public enum TFLogin {
                                       log: @escaping @Sendable (String) -> Void) throws -> Device {
         let directory = root.appendingPathComponent("mac", isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let hasIdentity = FileManager.default.fileExists(
+            atPath: directory.appendingPathComponent("identity.json").path
+        )
         return try Device(directory: directory,
                           platform: .mac,
                           model: TFConstants.macModel,
                           macOSVersion: TFConstants.macOSVersion,
                           macOSBuild: TFConstants.macOSBuild,
+                          serialNumber: hasIdentity ? nil : TFConstants.deviceSerial,
                           transport: transport(diagnostics: diagnostics, onChallenge: onChallenge, log: log),
                           userAgent: TFConstants.storeUserAgent,
                           clientInfo: TFConstants.authClientInfo)
