@@ -204,6 +204,14 @@ final class TFBackgroundSessionHub: NSObject, URLSessionDownloadDelegate, @unche
 
     private lazy var session: URLSession = {
         let config = URLSessionConfiguration.background(withIdentifier: TFTransfer.backgroundSessionIdentifier)
+        config.connectionProxyDictionary = [
+            "HTTPEnable": 0,
+            "HTTPSEnable": 0,
+            "SOCKSEnable": 0,
+            "HTTPProxy": "",
+            "HTTPSProxy": "",
+            "SOCKSProxy": ""
+        ]
         config.isDiscretionary = false
         config.sessionSendsLaunchEvents = true
         config.httpMaximumConnectionsPerHost = 3
@@ -368,7 +376,7 @@ public enum TFTransfer {
                 if handle.isCancelled { throw TFError.cancelled }
                 onResume?()
             }
-            let useBackground = !TFBackgroundSessionHub.shared.shouldUseForeground && TFNet.mode != .direct
+            let useBackground = !TFBackgroundSessionHub.shared.shouldUseForeground
             if !useBackground {
                 onForegroundFallback?()
             }
@@ -443,7 +451,6 @@ public enum TFTransfer {
                                   scratchURL: URL,
                                   handle: TFTransferHandle,
                                   maxConnections: Int,
-                                  allowsSystemProxy: Bool,
                                   progress: @escaping @Sendable (Int64, Int64) -> Void,
                                   onActiveConnections: (@Sendable (Int) -> Void)? = nil,
                                   onResume: (@Sendable () -> Void)? = nil,
@@ -502,7 +509,6 @@ public enum TFTransfer {
                             url: attemptURL,
                             tempFileURL: scratchURL,
                             maxConnections: maxConnections,
-                            allowsSystemProxy: allowsSystemProxy,
                             onProgress: { bytes, total, connections in
                                 progress(bytes, total)
                                 onActiveConnections?(connections)

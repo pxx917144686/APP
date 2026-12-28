@@ -169,7 +169,6 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         url: URL,
         tempFileURL: URL,
         maxConnections: Int = DownloadConnectionSettings.defaultValue,
-        allowsSystemProxy: Bool = false,
         onProgress: @escaping ProgressHandler,
         onFinish: @escaping FinishHandler
     ) async {
@@ -221,8 +220,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
                 "Accept-Encoding": "identity",
                 "Accept": "*/*",
                 "Range": "bytes=0-0"
-            ],
-            allowsSystemProxy: allowsSystemProxy
+            ]
         )
 
         var totalSize: Int64 = 0
@@ -280,7 +278,7 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
             let limit = DownloadConnectionSettings.effectiveLimit(connectionLimit, totalBytes: totalSize)
             let partSize = Self.makePartSize(totalSize: totalSize, rangeSupported: rangeSupported, parallelParts: limit)
             let session = URLSession(
-                configuration: Self.makeSessionConfiguration(maxConnections: limit, allowsSystemProxy: allowsSystemProxy),
+                configuration: Self.makeSessionConfiguration(maxConnections: limit),
                 delegate: handler,
                 delegateQueue: nil
             )
@@ -926,18 +924,16 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
         return 512 * 1024
     }
 
-    private static func makeSessionConfiguration(maxConnections: Int, allowsSystemProxy: Bool) -> URLSessionConfiguration {
+    private static func makeSessionConfiguration(maxConnections: Int) -> URLSessionConfiguration {
         let config = URLSessionConfiguration.ephemeral
-        if !allowsSystemProxy {
-            config.connectionProxyDictionary = [
-                "HTTPEnable": 0,
-                "HTTPSEnable": 0,
-                "SOCKSEnable": 0,
-                "HTTPProxy": "",
-                "HTTPSProxy": "",
-                "SOCKSProxy": ""
-            ]
-        }
+        config.connectionProxyDictionary = [
+            "HTTPEnable": 0,
+            "HTTPSEnable": 0,
+            "SOCKSEnable": 0,
+            "HTTPProxy": "",
+            "HTTPSProxy": "",
+            "SOCKSProxy": ""
+        ]
         config.httpMaximumConnectionsPerHost = max(1, maxConnections)
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 7200
@@ -1127,18 +1123,19 @@ final class HeaderProbe: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private let lock = NSLock()
     private var continuation: CheckedContinuation<HTTPURLResponse?, Never>?
 
-    func probe(url: URL, headers: [String: String], allowsSystemProxy: Bool = false) async -> HTTPURLResponse? {
+    func probe(url: URL, headers: [String: String]) async -> HTTPURLResponse? {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 8
         config.timeoutIntervalForResource = 12
         config.waitsForConnectivity = false
-        if !allowsSystemProxy {
-            config.connectionProxyDictionary = [
-                "HTTPEnable": 0,
-                "HTTPSEnable": 0,
-                "SOCKSEnable": 0
-            ]
-        }
+        config.connectionProxyDictionary = [
+            "HTTPEnable": 0,
+            "HTTPSEnable": 0,
+            "SOCKSEnable": 0,
+            "HTTPProxy": "",
+            "HTTPSProxy": "",
+            "SOCKSProxy": ""
+        ]
         let session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
 

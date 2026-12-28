@@ -35,9 +35,7 @@ final class TestFlightHTTPTransport: NSObject, URLSessionDataDelegate, @unchecke
     private var pending: [ObjectIdentifier: Pending] = [:]
     private let maximumBytes = 16 * 1024 * 1024
     private let configuration = URLSessionConfiguration.ephemeral
-    private let directConfiguration = URLSessionConfiguration.ephemeral
     private lazy var session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
-    private lazy var directSession = URLSession(configuration: directConfiguration, delegate: self, delegateQueue: nil)
     private let logLock = NSLock()
 
     override init() {
@@ -49,17 +47,13 @@ final class TestFlightHTTPTransport: NSObject, URLSessionDataDelegate, @unchecke
         configuration.httpCookieStorage = TFCookieJar.storage
         configuration.httpShouldSetCookies = true
         configuration.httpCookieAcceptPolicy = .always
-        directConfiguration.urlCache = nil
-        directConfiguration.requestCachePolicy = .reloadIgnoringLocalCacheData
-        directConfiguration.timeoutIntervalForRequest = 90
-        directConfiguration.timeoutIntervalForResource = 90
-        directConfiguration.httpCookieStorage = TFCookieJar.storage
-        directConfiguration.httpShouldSetCookies = true
-        directConfiguration.httpCookieAcceptPolicy = .always
-        directConfiguration.connectionProxyDictionary = [
+        configuration.connectionProxyDictionary = [
             "HTTPEnable": 0,
             "HTTPSEnable": 0,
-            "SOCKSEnable": 0
+            "SOCKSEnable": 0,
+            "HTTPProxy": "",
+            "HTTPSProxy": "",
+            "SOCKSProxy": ""
         ]
     }
 
@@ -88,18 +82,17 @@ final class TestFlightHTTPTransport: NSObject, URLSessionDataDelegate, @unchecke
         var attempt = 0
         while true {
             attempt += 1
-            let activeSession = attempt == 1 ? session : directSession
             do {
-                let response = try await perform(request, session: activeSession)
+                let response = try await perform(request, session: session)
                 if response.status == 503 && attempt < 3 {
-                    append("!!! 503 retry \(attempt) -> direct session: \(request.url?.absoluteString ?? "")")
+                    append("!!! 503 retry \(attempt): \(request.url?.absoluteString ?? "")")
                     try await Task.sleep(nanoseconds: UInt64(attempt) * 500_000_000)
                     continue
                 }
                 return response
             } catch {
                 guard attempt < 3, Self.isTransient(error), !Task.isCancelled else { throw error }
-                append("!!! transient error retry \(attempt) -> direct session: \(error.localizedDescription)")
+                append("!!! transient error retry \(attempt): \(error.localizedDescription)")
                 try await Task.sleep(nanoseconds: UInt64(attempt) * 500_000_000)
             }
         }

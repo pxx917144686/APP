@@ -157,13 +157,11 @@ public enum TFDownload {
         let transportURL = work.appendingPathComponent(bundle + "-transport.bin")
         let scratchURL = root.appendingPathComponent(bundle + "-partial.bin")
         let connections = max(1, maxConnections ?? DownloadConnectionSettings.defaultValue)
-        let allowsSystemProxy = !(TFNet.mode == .direct || (TFNet.mode == .auto && TFNet.didBypassProxy))
         let currentURL = url
         let transfer = try await TFTransfer.downloadSegmented(url: currentURL, to: transportURL,
                                                               scratchURL: scratchURL,
                                                               handle: handle,
                                                               maxConnections: connections,
-                                                              allowsSystemProxy: allowsSystemProxy,
                                                               progress: progress,
                                                               onActiveConnections: onActiveConnections,
                                                               onResume: { stage?("downloading") },
@@ -190,6 +188,7 @@ public enum TFDownload {
         var baseMembers = 0
         var encryptedImages = 0
         var clearImages = 0
+        var plainScan: (encrypted: Int, skipped: [String])? = nil
         if let dpInfo, dpInfo.count == 88 {
             let appleZip = work.appendingPathComponent(bundle + "-applezip.ipa")
             _ = try StoreSupport.unwrapTestFlight(source: transportURL, destination: appleZip,
@@ -227,6 +226,7 @@ public enum TFDownload {
             if encryptedImages == 0 {
                 var skipped: [String] = []
                 encryptedImages = TFSINF.encryptedMachOCount(ipa: base, skipped: &skipped)
+                plainScan = (encryptedImages, skipped)
                 log("plain: encrypted Mach-O " + String(encryptedImages)
                     + " [" + skipped.joined(separator: ",") + "]")
             }
@@ -271,7 +271,8 @@ public enum TFDownload {
                          declaredSize: declaredSize, baseMembers: baseMembers,
                          addedSinfCount: addedSinfCount,
                          normalizedEncryptedImages: encryptedImages,
-                         expect: expect, metadata: metadataData, log: log)
+                         expect: expect, metadata: metadataData,
+                         plainScan: plainScan, log: log)
         } catch {
             try? FileManager.default.removeItem(at: output)
             log("validate: 产物已删除，原因：" + error.localizedDescription)
@@ -351,7 +352,10 @@ public enum TFDownload {
                          baseMembers: Int, addedSinfCount: Int,
                          normalizedEncryptedImages: Int = 0,
                          expect: (members: Int, encrypted: Int)?,
-                         metadata: Data, log: @escaping @Sendable (String) -> Void) throws {
+                         metadata: Data,
+                         // 无 dpInfo 分支在 run 里已经扫过 base，SINF 不含 Mach-O，结果可以直接复用。
+                         plainScan: (encrypted: Int, skipped: [String])? = nil,
+                         log: @escaping @Sendable (String) -> Void) throws {
         if let declaredSize, declaredSize > 0, transportBytes != declaredSize {
             log("validate: 下载 " + String(transportBytes) + " B != packageSizeBytes " + String(declaredSize))
             throw TFError.malformed("下载长度与 install 元数据不一致")
@@ -374,8 +378,16 @@ public enum TFDownload {
             log("validate: 成员数 " + String(members) + " != --tf-expect " + String(expect.members))
             throw TFError.malformed("产物成员数与 --tf-expect 不符")
         }
-        var skipped: [String] = []
-        let scannedEncrypted = TFSINF.encryptedMachOCount(ipa: output, skipped: &skipped)
+        let skipped: [String]
+        let scannedEncrypted: Int
+        if let plainScan {
+            scannedEncrypted = plainScan.encrypted
+            skipped = plainScan.skipped
+        } else {
+            var scanSkipped: [String] = []
+            scannedEncrypted = TFSINF.encryptedMachOCount(ipa: output, skipped: &scanSkipped)
+            skipped = scanSkipped
+        }
         let encryptedNames = skipped.filter { $0.hasPrefix("enc:") }.map { String($0.dropFirst(4)) }
         let oversizedSkipped = skipped.filter { !$0.hasPrefix("enc:") }
         let encrypted = (scannedEncrypted == 0 && !oversizedSkipped.isEmpty && normalizedEncryptedImages > 0)

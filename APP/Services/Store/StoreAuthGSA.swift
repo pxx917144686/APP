@@ -23,7 +23,7 @@ final class StoreGSACookies: @unchecked Sendable {
     private let session: URLSession
 
     init() {
-        jar = HTTPCookieStorage() ?? HTTPCookieStorage.shared
+        jar = HTTPCookieStorage()
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 60
         configuration.timeoutIntervalForResource = 90

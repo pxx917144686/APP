@@ -49,7 +49,7 @@ struct GlassInput: View {
             }
         }
         .task(id: "\(errorMessage ?? "")|\(shakeTrigger)") {
-            guard let errorMessage else { return }
+            guard errorMessage != nil else { return }
             messageVisible = true
             onMessageShownChange?(true)
             try? await Task.sleep(nanoseconds: 2_000_000_000)

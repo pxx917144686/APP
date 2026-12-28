@@ -341,6 +341,9 @@ struct SearchView: SwiftUI.View {
     private let searchSuggestionsCache = LRUCache<String, [String]>(capacity: 50)
     @StateObject var vm = AppStore.this
     @State private var scrollTracker = ScrollVelocityTracker()
+    // Bumped on every new search and on clear, so late responses from a
+    // superseded or cleared search can be discarded before touching state.
+    @State private var searchGeneration = 0
 
     @State var showVersionPicker = false
     @State var selectedApp: iTunesSearchResult?
@@ -506,8 +509,7 @@ struct SearchView: SwiftUI.View {
                     Button {
                         SoundEffects.play(.dismiss)
                         withAnimation(AppMotion.quick) {
-                            searchKey = ""
-                            searchResult = []
+                            clearSearch()
                         }
                     } label: {
                         Image(systemName: "xmark.circle.fill")
@@ -1412,10 +1414,23 @@ struct SearchView: SwiftUI.View {
             }
         }
     }
+    func clearSearch() {
+        searchGeneration += 1
+        suggestionsDebounce.cancel()
+        searchKey = ""
+        searchResult = []
+        legacyResults = []
+        searchError = nil
+        searching = false
+        searchSuggestions = []
+        showSearchSuggestions = false
+    }
     @MainActor
     func performSearch(announce: Bool = true) async {
         let term = searchKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return }
+        searchGeneration += 1
+        let generation = searchGeneration
         scrollTracker.reset()
         if announce { SoundEffects.play(.scan) }
         AnalyticsManager.shared.track("search", properties: ["keyword": term])
@@ -1429,7 +1444,7 @@ struct SearchView: SwiftUI.View {
         addToSearchHistory(term)
         let termKind = Self.classifySearchTerm(term)
         if case .keyword = termKind {} else {
-            await performEntitySearch(kind: termKind, region: regionToUse)
+            await performEntitySearch(kind: termKind, region: regionToUse, generation: generation)
             return
         }
         let curatedTask = Task { await fetchCuratedApps(term: term, country: regionToUse) }
@@ -1439,7 +1454,8 @@ struct SearchView: SwiftUI.View {
             let curatedIds = Set(curatedHits.map(\.trackId))
             let merged = curatedHits + cachedResult.filter { !curatedIds.contains($0.trackId) }
             await MainActor.run {
-                guard term == searchKey.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
+                guard generation == searchGeneration,
+                      term == searchKey.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
                 withAnimation(AppMotion.standard) {
                     searchResult = merged
                     searching = false
@@ -1447,10 +1463,12 @@ struct SearchView: SwiftUI.View {
                 prefetchArtwork(for: merged)
                 backfillMissingArtwork()
             }
+            guard generation == searchGeneration else { return }
             let excludeIds = Set(cachedResult.map(\.bundleId))
             Task { @MainActor in
                 let hits = await fetchLegacyApps(term: term, exclude: excludeIds)
-                if term == searchKey.trimmingCharacters(in: .whitespacesAndNewlines) {
+                if generation == searchGeneration,
+                   term == searchKey.trimmingCharacters(in: .whitespacesAndNewlines) {
                     withAnimation(AppMotion.standard) {
                         legacyResults = hits
                     }
@@ -1472,6 +1490,7 @@ struct SearchView: SwiftUI.View {
             }
             let firstBatch = finalResults
             await MainActor.run {
+                guard generation == searchGeneration else { return }
                 withAnimation(AppMotion.standard) {
                     searchResult = firstBatch
                     searching = false
@@ -1482,9 +1501,13 @@ struct SearchView: SwiftUI.View {
                 prefetchArtwork(for: firstBatch)
                 backfillMissingArtwork()
             }
+            guard generation == searchGeneration else {
+                curatedTask.cancel()
+                return
+            }
             Task { @MainActor in
                 let curatedHits = await curatedTask.value
-                guard !curatedHits.isEmpty,
+                guard generation == searchGeneration, !curatedHits.isEmpty,
                       term == searchKey.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
                 let curatedIds = Set(curatedHits.map(\.trackId))
                 let merged = curatedHits + searchResult.filter { !curatedIds.contains($0.trackId) }
@@ -1497,7 +1520,8 @@ struct SearchView: SwiftUI.View {
             let excludeIds = Set(finalResults.map(\.bundleId))
             Task { @MainActor in
                 let hits = await fetchLegacyApps(term: term, exclude: excludeIds)
-                if term == searchKey.trimmingCharacters(in: .whitespacesAndNewlines) {
+                if generation == searchGeneration,
+                   term == searchKey.trimmingCharacters(in: .whitespacesAndNewlines) {
                     withAnimation(AppMotion.standard) {
                         legacyResults = hits
                     }
@@ -1508,6 +1532,7 @@ struct SearchView: SwiftUI.View {
             curatedTask.cancel()
             let hits = await fetchLegacyApps(term: term, exclude: [])
             await MainActor.run {
+                guard generation == searchGeneration else { return }
                 withAnimation(AppMotion.quick) {
                     searching = false
                     if hits.isEmpty {
@@ -1556,7 +1581,7 @@ struct SearchView: SwiftUI.View {
         return term.unicodeScalars.allSatisfy { allowed.contains($0) }
     }
     @MainActor
-    private func performEntitySearch(kind: SearchTermKind, region: String) async {
+    private func performEntitySearch(kind: SearchTermKind, region: String, generation: Int) async {
         let cacheKey: String
         switch kind {
         case .trackId(let id):
@@ -1602,6 +1627,7 @@ struct SearchView: SwiftUI.View {
                 AppDirectory.shared.record(apps: [hit])
             }
         }
+        guard generation == searchGeneration else { return }
         withAnimation(AppMotion.standard) {
             if let hit {
                 searchResult = [hit]

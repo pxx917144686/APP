@@ -96,6 +96,15 @@ final class TestFlightDownloadManager: ObservableObject {
 
     private var lastBuildIDByBundle: [String: String] = [:]
     private var buildsGeneration = 0
+
+    private struct InstallMetadataEntry {
+        let data: Data
+        let fetchedAt: Date
+    }
+    // install 元数据按账号、商店、app、build 缓存；包 URL 的 accessKey 会轮换，所以只短期复用。
+    private static let installMetadataTTL: TimeInterval = 5 * 60
+    private var installMetadataCache: [String: InstallMetadataEntry] = [:]
+    private var installMetadataTasks: [String: Task<Data, Error>] = [:]
     @Published var showsErrorAlert = false
     @Published private(set) var isValidatingCatalog = false
     @Published private(set) var lastOutput: URL?
@@ -692,6 +701,8 @@ final class TestFlightDownloadManager: ObservableObject {
     func loadBuildsForGroup(_ group: TFTrainGroup, app: TestFlightApp) async {
         guard let appID = app.appID, let sessionSnapshot = tfSession else { return }
         let version = group.version
+        // 展开版本组时预取最新构建的 install 元数据，点到下载就不必再等这一次往返。
+        prefetchInstallMetadataForLatestBuild(appID: appID, version: version)
         let platforms = ["ios"]
         let results = await withTaskGroup(of: (Bool, [TFBuild]).self) { tg in
             for platform in platforms {
@@ -749,6 +760,7 @@ final class TestFlightDownloadManager: ObservableObject {
         await MainActor.run {
             self.builds = display
         }
+        prefetchInstallMetadataForLatestBuild(appID: appID, version: version)
     }
 
     func downloadedBuildIDs(bundle: String) -> Set<String> {
@@ -1007,9 +1019,6 @@ final class TestFlightDownloadManager: ObservableObject {
             transport.logStage("bundle resolve failed for app \(appID)")
             return
         }
-        if app.iconURL == nil {
-            await loadIcon(for: app)
-        }
         await download(bundle: bundle, buildID: buildID, versionLabel: versionLabel)
     }
 
@@ -1080,6 +1089,73 @@ final class TestFlightDownloadManager: ObservableObject {
         }
     }
 
+    private func installMetadataKey(appID: String, buildID: String) -> String? {
+        guard let context = tfContext, let session = tfSession else { return nil }
+        let account = session.account.isEmpty ? session.dsid : session.account
+        return account + "|" + context.storefront + "|" + appID + "|" + buildID
+    }
+
+    private func storeInstallMetadata(_ data: Data, forKey key: String) {
+        if installMetadataCache.count >= 32 { installMetadataCache.removeAll() }
+        installMetadataCache[key] = InstallMetadataEntry(data: data, fetchedAt: Date())
+    }
+
+    private func requestInstallMetadata(appID: String, buildID: String,
+                                        log: @escaping @Sendable (String) -> Void) async throws -> Data {
+        try await withSessionRetry {
+            guard let context = self.tfContext, let current = self.tfSession else { throw TFError.noAccount }
+            return try await TFAPI.installMetadata(
+                appID: appID, buildID: buildID, session: current,
+                headers: self.storeHeaders(for: context), dsid: context.dsid,
+                hardware20: context.hardware20, storefront: self.storeFront(for: context),
+                log: log
+            )
+        }
+    }
+
+    private func installMetadata(appID: String, buildID: String,
+                                 log: @escaping @Sendable (String) -> Void) async throws -> Data {
+        let key = installMetadataKey(appID: appID, buildID: buildID)
+        if let key, let entry = installMetadataCache[key],
+           Date().timeIntervalSince(entry.fetchedAt) < Self.installMetadataTTL {
+            transport.logStage("install: reuse prefetched metadata build \(buildID) \(entry.data.count) B")
+            return entry.data
+        }
+        if let key, let running = installMetadataTasks[key], let data = try? await running.value {
+            return data
+        }
+        let data = try await requestInstallMetadata(appID: appID, buildID: buildID, log: log)
+        if let key { storeInstallMetadata(data, forKey: key) }
+        return data
+    }
+
+    func prefetchInstallMetadata(appID: String, buildID: String) {
+        guard let key = installMetadataKey(appID: appID, buildID: buildID) else { return }
+        if let entry = installMetadataCache[key],
+           Date().timeIntervalSince(entry.fetchedAt) < Self.installMetadataTTL { return }
+        guard installMetadataTasks[key] == nil else { return }
+        let log: @Sendable (String) -> Void = { [weak self] line in
+            self?.transport.logStage(line)
+        }
+        installMetadataTasks[key] = Task { @MainActor [weak self] in
+            guard let self else { throw TFError.noAccount }
+            defer { self.installMetadataTasks[key] = nil }
+            let data = try await self.requestInstallMetadata(appID: appID, buildID: buildID, log: log)
+            self.storeInstallMetadata(data, forKey: key)
+            self.transport.logStage("install: prefetched metadata build \(buildID) \(data.count) B")
+            return data
+        }
+    }
+
+    private func prefetchInstallMetadataForLatestBuild(appID: String, version: String) {
+        let candidates = builds.filter {
+            !$0.isExpired && $0.shortVersion == version && $0.platform.lowercased().contains("ios")
+        }
+        guard let latest = candidates.max(by: { (Int($0.id) ?? 0) < (Int($1.id) ?? 0) }),
+              Int(latest.id) != nil else { return }
+        prefetchInstallMetadata(appID: appID, buildID: latest.id)
+    }
+
     func download(bundle rawBundle: String, buildID requestedBuildID: String? = nil, versionLabel: String? = nil, unifiedTaskID existingTaskID: UUID? = nil) async {
         let bundle = rawBundle.trimmingCharacters(in: .whitespacesAndNewlines)
         transport.logStage("download call bundle=\(bundle) build=\(requestedBuildID ?? "latest") tfContext=\(tfContext != nil) tfSession=\(tfSession != nil)")
@@ -1116,9 +1192,6 @@ final class TestFlightDownloadManager: ObservableObject {
             status = nil
             downloadProgress = 0
             showsErrorAlert = false
-            if app.iconURL == nil {
-                await loadIcon(for: app)
-            }
             let storedIconURL = apps.first(where: { $0.id == app.id })?.iconURL ?? app.iconURL
             let resolvedIconURL = TFIcon.resolvedURL(storedURL: storedIconURL, appID: appID)
             let iconURLString = resolvedIconURL?.absoluteString
@@ -1166,6 +1239,10 @@ final class TestFlightDownloadManager: ObservableObject {
             }
             UnifiedDownloadManager.shared.saveDownloadTasks()
             UnifiedDownloadManager.shared.beginTestFlightTask(taskID: unifiedTaskID)
+            // 图标只做装饰，不挡下载：缺图标时后台补，下载列表会在图标落盘后自行刷新。
+            if resolvedIconURL == nil {
+                Task { await self.loadIcon(for: app) }
+            }
             defer {
                 downloadingBundle = nil
                 downloadingBuildID = nil
@@ -1187,15 +1264,8 @@ final class TestFlightDownloadManager: ObservableObject {
                     downloadingBuildID = buildID
                 }
                 lastBuildIDByBundle[bundle] = buildID
-                let metadata = try await withSessionRetry {
-                    guard let current = self.tfSession else { throw TFError.noAccount }
-                    return try await TFAPI.installMetadata(
-                        appID: appID, buildID: buildID, session: current,
-                        headers: self.storeHeaders(for: context), dsid: context.dsid,
-                        hardware20: context.hardware20, storefront: self.storeFront(for: context),
-                        log: log
-                    )
-                }
+                let metadataKey = installMetadataKey(appID: appID, buildID: buildID)
+                let metadata = try await installMetadata(appID: appID, buildID: buildID, log: log)
                 let envelope = try TFDownload.envelope(
                     dsid: context.dsid, headers: storeHeaders(for: context),
                     storeCookies: context.storeCookies,
@@ -1242,6 +1312,15 @@ final class TestFlightDownloadManager: ObservableObject {
                                 task.runtime.speed = "download_processing".localized
                             }
                         }
+                    },
+                    refresh: { [weak self] in
+                        let renewed: Data? = try? await self?.requestInstallMetadata(
+                            appID: appID, buildID: buildID, log: log
+                        )
+                        if let renewed, let metadataKey {
+                            await self?.storeInstallMetadata(renewed, forKey: metadataKey)
+                        }
+                        return renewed
                     },
                     log: log
                 )

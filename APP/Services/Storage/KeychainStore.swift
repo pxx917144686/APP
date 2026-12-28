@@ -1,5 +1,5 @@
 import Foundation
-import KeychainAccess
+@preconcurrency import KeychainAccess
 
 struct KeychainStore: Sendable {
     let service: String

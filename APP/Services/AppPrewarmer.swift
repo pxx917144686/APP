@@ -12,6 +12,7 @@ enum AppPrewarmer {
         URL(string: "https://itunes.apple.com")!,
         URL(string: "https://buy.itunes.apple.com")!,
         URL(string: "https://apps.apple.com")!,
+        URL(string: "https://testflight.apple.com")!,
         WebCacheManager.appsURL
     ]
 

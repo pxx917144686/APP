@@ -35,21 +35,19 @@ final class MisterDownloader {
         let id: String
         let destination: URL
         let connections: Int
-        let allowsSystemProxy: Bool
         var url: URL
         var onProgress: (Int64, Int64, Int) -> Void
         var onFinish: (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void
         var paused = false
         var cancelled = false
 
-        init(id: String, destination: URL, connections: Int, url: URL, allowsSystemProxy: Bool,
+        init(id: String, destination: URL, connections: Int, url: URL,
              onProgress: @escaping (Int64, Int64, Int) -> Void,
              onFinish: @escaping (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void) {
             self.id = id
             self.destination = destination
             self.connections = connections
             self.url = url
-            self.allowsSystemProxy = allowsSystemProxy
             self.onProgress = onProgress
             self.onFinish = onFinish
         }
@@ -65,7 +63,6 @@ final class MisterDownloader {
 
     @discardableResult
     func startTF(downloadId: String, url: URL, tempFileURL: URL, maxConnections: Int,
-                 allowsSystemProxy: Bool,
                  onProgress: @escaping (Int64, Int64, Int) -> Void,
                  onFinish: @escaping (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void) -> Bool {
         lock.lock()
@@ -80,7 +77,7 @@ final class MisterDownloader {
             session = existing
         } else {
             session = TFSession(id: downloadId, destination: tempFileURL, connections: maxConnections,
-                                url: url, allowsSystemProxy: allowsSystemProxy,
+                                url: url,
                                 onProgress: onProgress, onFinish: onFinish)
             tfSessions[downloadId] = session
         }
@@ -102,7 +99,7 @@ final class MisterDownloader {
             }
         )
         let ctx = Unmanaged.passRetained(box).toOpaque()
-        DiagnosticsLog.log("mister start \(session.id) host=\(session.url.host ?? "-") conns=\(session.connections) tf proxy=\(session.allowsSystemProxy)")
+        DiagnosticsLog.log("mister start \(session.id) host=\(session.url.host ?? "-") conns=\(session.connections)")
 
         let progress: mdm_progress_cb = { raw, downloaded, total, active in
             guard let raw else { return }
@@ -136,7 +133,7 @@ final class MisterDownloader {
         let handle: UnsafeMutableRawPointer? = session.url.absoluteString.withCString { urlPtr in
             session.destination.path.withCString { destPtr in
                 mdm_start_resumable(urlPtr, destPtr, UInt32(max(1, min(32, session.connections))), 0,
-                                    session.allowsSystemProxy ? 1 : 0, progress, done, ctx)
+                                    0, progress, done, ctx)
             }
         }
         guard let handle else { return false }
@@ -170,7 +167,7 @@ final class MisterDownloader {
         let session = tfSessions[downloadId]
         session?.cancelled = true
         session?.paused = false
-        if let session { tfSessions.removeValue(forKey: downloadId) }
+        if session != nil { tfSessions.removeValue(forKey: downloadId) }
         let handle = engines[downloadId]
         if let handle { mdm_cancel(handle) }
         lock.unlock()
