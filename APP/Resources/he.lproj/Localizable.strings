@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "לא ניתן לקבל את כתובת ההורדה. בדוק את הרשת או ה-VPN ונסה שוב.";
 
-"theme_glass_frosted" = "זכוכית חלבית";
 "theme_preset_macchiato" = "מקיאטו";
 "theme_preset_mocha" = "מוקה";
 "theme_preset_nord" = "נורד";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "צבע HDR";
 "glass_mode" = "אפקט זכוכית";
-"glass_appearance_glossy" = "מבריק";
-"glass_appearance_shiny" = "נוצץ";
-"glass_appearance_clear" = "זכוכית שקופה";
-"glass_appearance_transparent" = "ללא זכוכית";
 "hdr_color_hint" = "מאפשר להילת הרקע ולהבהובים לעבור את הלבן הרגיל במסכי HDR; העוצמה ניתנת לכוונון.";
 "hdr_color_unavailable" = "המסך הזה אינו תומך ב-HDR";
 "hdr_color_requires_ios26" = "הבהוב HDR דורש iOS 26 ומעלה.";

@@ -48,37 +48,6 @@ struct GlassSkin {
     }
 }
 
-enum GlassAppearance: String, CaseIterable, Identifiable {
-    case transparent
-    case clear
-    case glossy
-    case shiny
-    case frosted
-
-    var id: String { rawValue }
-
-    var titleKey: String {
-        switch self {
-        case .transparent: return "glass_appearance_transparent"
-        case .clear: return "glass_appearance_clear"
-        case .glossy: return "glass_appearance_glossy"
-        case .shiny: return "glass_appearance_shiny"
-        case .frosted: return "theme_glass_frosted"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .transparent: return "square.dashed"
-        case .clear: return "circle.dashed"
-        case .glossy: return ""
-        case .shiny: return "sun.max.fill"
-        case .frosted: return "square.filled.on.square"
-        }
-    }
-
-}
-
 enum GlassStyle: String, CaseIterable, Identifiable {
     case frosted
     case glossy
@@ -1100,27 +1069,6 @@ class ThemeManager: @unchecked Sendable {
         ColorPreset.preset(id: activePresetID)
     }
 
-    static func style(for intensity: Double) -> GlassStyle? {
-        if intensity <= 0.01 { return nil }
-        if intensity < 0.34 { return .clear }
-        if intensity < 0.67 { return .glossy }
-        return .shiny
-    }
-
-    var glassAppearance: GlassAppearance {
-        if !liquidGlassEnabled || glassIntensity <= 0.01 { return .transparent }
-        switch glassStyle {
-        case .clear: return .clear
-        case .glossy, .water: return .glossy
-        case .shiny: return .shiny
-        case .frosted: return .frosted
-        case nil: break
-        }
-        if glassIntensity < 0.34 { return .clear }
-        if glassIntensity < 0.67 { return .glossy }
-        return .shiny
-    }
-
     var glassMaterial: Material {
         switch glassStyle {
         case .clear: return .ultraThinMaterial
@@ -1143,38 +1091,10 @@ class ThemeManager: @unchecked Sendable {
         }
     }
 
-    func syncGlassStyleToIntensity() {
-        let style = Self.style(for: glassIntensity)
-        if glassStyle != style { glassStyle = style }
+    func syncGlassEnabledToIntensity() {
         let enabled = glassIntensity > 0.01
+        if enabled, glassStyle == nil { glassStyle = .clear }
         if liquidGlassEnabled != enabled { liquidGlassEnabled = enabled }
-    }
-
-    func applyGlassAppearance(_ appearance: GlassAppearance) {
-        let targetStyle: GlassStyle?
-        let targetIntensity: Double
-        switch appearance {
-        case .transparent:
-            targetStyle = nil
-            targetIntensity = 0
-        case .clear:
-            targetStyle = .clear
-            targetIntensity = 0.32
-        case .glossy:
-            targetStyle = .glossy
-            targetIntensity = 0.5
-        case .frosted:
-            targetStyle = .frosted
-            targetIntensity = 0.5
-        case .shiny:
-            targetStyle = .shiny
-            targetIntensity = 1
-        }
-        if glassIntensity != targetIntensity { glassIntensity = targetIntensity }
-        if glassStyle != targetStyle { glassStyle = targetStyle }
-        let enabled = targetStyle != nil
-        if liquidGlassEnabled != enabled { liquidGlassEnabled = enabled }
-        Task { @MainActor in AppPrewarmer.scheduleVisualCachePrewarm() }
     }
 
     func applyPreset(_ preset: ColorPreset) {
@@ -1349,6 +1269,11 @@ class ThemeManager: @unchecked Sendable {
            stored == 0.2 {
             defaults.set(0.32, forKey: "APP.glassIntensity")
             glassIntensity = 0.32
+        }
+        for legacy in [GlassStyle.glossy, .shiny, .water]
+        where defaults.string(forKey: "APP.glassStyle") == legacy.rawValue {
+            defaults.set(GlassStyle.clear.rawValue, forKey: "APP.glassStyle")
+            glassStyle = .clear
         }
 
         if let theme = Self.storedTheme() {
@@ -1526,7 +1451,7 @@ class ThemeManager: @unchecked Sendable {
     }
 
     var defaultSurfaceTint: Color? {
-        guard glassStyle == nil, !useCustomSurface, !useCustomBackground else { return nil }
+        guard !liquidGlassEnabled, glassStyle == nil, !useCustomSurface, !useCustomBackground else { return nil }
         return isDarkMode
             ? AppPalette.darkCard.opacity(0.62)
             : AppPalette.lightCard.opacity(0.62)

@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "ダウンロード URL を取得できません。ネットワークまたは VPN を確認して再試行してください。";
 
-"theme_glass_frosted" = "フロストガラス";
 "theme_preset_macchiato" = "キャラメルマキアート";
 "theme_preset_mocha" = "モカ";
 "theme_preset_nord" = "ノルド";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "HDR カラー";
 "glass_mode" = "ガラス効果";
-"glass_appearance_glossy" = "光沢";
-"glass_appearance_shiny" = "シャイニー";
-"glass_appearance_clear" = "クリアガラス";
-"glass_appearance_transparent" = "ガラスなし";
 "hdr_color_hint" = "HDR ディスプレイで、背景のグローとハイライトを通常の白を超えて輝かせます。強度は調整できます。";
 "hdr_color_unavailable" = "このディスプレイは HDR に対応していません";
 "hdr_color_requires_ios26" = "HDR ハイライトには iOS 26 以降が必要です。";

@@ -1129,7 +1129,6 @@
 
 "update_asset_unavailable" = "Couldn't get the download URL. Check your network or VPN and try again.";
 
-"theme_glass_frosted" = "Frosted glass";
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1242,10 +1241,6 @@
 
 "hdr_color" = "HDR Color";
 "glass_mode" = "Glass Effect";
-"glass_appearance_glossy" = "Glossy";
-"glass_appearance_shiny" = "Shiny";
-"glass_appearance_clear" = "Clear Glass";
-"glass_appearance_transparent" = "No Glass";
 "hdr_color_hint" = "Lets backdrop glows and highlights exceed normal white on HDR displays; strength is adjustable.";
 "hdr_color_unavailable" = "This display doesn't support HDR";
 "hdr_color_requires_ios26" = "HDR highlight requires iOS 26 or later.";

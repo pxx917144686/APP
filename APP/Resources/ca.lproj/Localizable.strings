@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "No s'ha pogut obtenir l'URL de descàrrega. Comprova la xarxa o la VPN i torna-ho a provar.";
 
-"theme_glass_frosted" = "Vidre esmerilat";
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "Color HDR";
 "glass_mode" = "Efecte vidre";
-"glass_appearance_glossy" = "Brillant";
-"glass_appearance_shiny" = "Reluent";
-"glass_appearance_clear" = "Vidre clar";
-"glass_appearance_transparent" = "Sense vidre";
 "hdr_color_hint" = "Permet que la lluentor del fons i els destacats superin el blanc habitual a les pantalles HDR; la intensitat és ajustable.";
 "hdr_color_unavailable" = "Aquesta pantalla no admet HDR";
 "hdr_color_requires_ios26" = "El destacat HDR requereix iOS 26 o posterior.";

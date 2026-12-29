@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Impossible d'obtenir l'URL de téléchargement. Vérifiez le réseau ou le VPN, puis réessayez.";
 
-"theme_glass_frosted" = "Verre dépoli";
 "theme_preset_macchiato" = "Macchiato caramel";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "Couleurs HDR";
 "glass_mode" = "Effet verre";
-"glass_appearance_glossy" = "Brillant";
-"glass_appearance_shiny" = "Scintillant";
-"glass_appearance_clear" = "Verre clair";
-"glass_appearance_transparent" = "Sans verre";
 "hdr_color_hint" = "Laisse les halos d’arrière-plan et les hautes lumières dépasser le blanc habituel sur les écrans HDR ; l’intensité est réglable.";
 "hdr_color_unavailable" = "Cet écran ne prend pas en charge le HDR";
 "hdr_color_requires_ios26" = "La surbrillance HDR nécessite iOS 26 ou version ultérieure.";

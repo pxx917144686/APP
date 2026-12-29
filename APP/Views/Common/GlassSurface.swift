@@ -5,12 +5,14 @@ struct GlassSurface<Content: View>: View {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     var cornerRadius: CGFloat = 16
     var blur: CGFloat = 24
     var saturation: CGFloat = 1.8
     var tintOpacity: Double = 0.07
     var showsHighlight: Bool = true
+    var recipe: GlassRecipeMaterial? = nil
 
     let content: Content
 
@@ -20,6 +22,7 @@ struct GlassSurface<Content: View>: View {
         saturation: CGFloat = 1.8,
         tintOpacity: Double = 0.07,
         showsHighlight: Bool = true,
+        recipe: GlassRecipeMaterial? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.cornerRadius = cornerRadius
@@ -27,6 +30,7 @@ struct GlassSurface<Content: View>: View {
         self.saturation = saturation
         self.tintOpacity = tintOpacity
         self.showsHighlight = showsHighlight
+        self.recipe = recipe
         self.content = content()
     }
 
@@ -64,6 +68,22 @@ struct GlassSurface<Content: View>: View {
 
     private var glossIntensity: Double { themeManager.glassIntensity }
 
+    private var systemGlassActive: Bool {
+        if #available(iOS 26.0, *), style?.usesSystemGlass != false { return true }
+        return false
+    }
+
+    private var activeRecipe: GlassRecipeMaterial? {
+        guard themeManager.liquidGlassEnabled, !reduceTransparency, !isFastScrolling,
+              recipe != nil || showsHighlight else {
+            return nil
+        }
+        if systemGlassActive { return recipe }
+        if let recipe { return recipe }
+        let clearStyle = style?.isClear == true || (style == nil && themeManager.presetCardOpacity == nil)
+        return clearStyle ? .clear : .regular
+    }
+
     var body: some View {
         Group {
             if !themeManager.liquidGlassEnabled {
@@ -83,20 +103,12 @@ struct GlassSurface<Content: View>: View {
                             )
                         }
                     }
+            } else if isFastScrolling {
+                content
+                    .background(themeManager.surfacePrimary, in: shape)
             } else if #available(iOS 26.0, *), style?.usesSystemGlass != false {
                 content
                     .glassEffect(nativeGlass, in: shape)
-                    .overlay {
-                        if showsHighlight {
-                            GlassGlossOverlay(
-                                shape: shape,
-                                intensity: glossIntensity,
-                                showsRim: true,
-                                style: style,
-                                hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
-                            )
-                        }
-                    }
             } else {
                 content
 
@@ -118,7 +130,7 @@ struct GlassSurface<Content: View>: View {
                         .clipShape(shape)
                     }
                     .overlay {
-                        if showsHighlight {
+                        if showsHighlight, activeRecipe == nil {
                             GlassGlossOverlay(
                                 shape: shape,
                                 intensity: glossIntensity,
@@ -128,8 +140,13 @@ struct GlassSurface<Content: View>: View {
                             )
                         }
                     }
+                }
             }
-        }
+        .glassRecipeEffect(
+            activeRecipe,
+            cornerRadius: cornerRadius,
+            intensity: glossIntensity
+        )
     }
 }
 

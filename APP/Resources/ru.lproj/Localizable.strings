@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Не удалось получить ссылку для скачивания. Проверьте сеть или VPN и повторите попытку.";
 
-"theme_glass_frosted" = "Матовое стекло";
 "theme_preset_macchiato" = "Карамельный макиато";
 "theme_preset_mocha" = "Мока";
 "theme_preset_nord" = "Норд";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "Цвет HDR";
 "glass_mode" = "Эффект стекла";
-"glass_appearance_glossy" = "Глянцевый";
-"glass_appearance_shiny" = "Блестящий";
-"glass_appearance_clear" = "Прозрачное стекло";
-"glass_appearance_transparent" = "Без стекла";
 "hdr_color_hint" = "Позволяет свечению фона и ярким бликам на HDR-дисплеях выходить за пределы обычного белого; интенсивность настраивается.";
 "hdr_color_unavailable" = "Этот экран не поддерживает HDR";
 "hdr_color_requires_ios26" = "Для HDR-бликов требуется iOS 26 или новее.";

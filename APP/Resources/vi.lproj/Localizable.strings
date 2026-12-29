@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Không lấy được URL tải xuống. Kiểm tra mạng hoặc VPN rồi thử lại.";
 
-"theme_glass_frosted" = "Kính mờ";
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "Màu HDR";
 "glass_mode" = "Hiệu ứng kính";
-"glass_appearance_glossy" = "Bóng kính";
-"glass_appearance_shiny" = "Lấp lánh";
-"glass_appearance_clear" = "Kính trong";
-"glass_appearance_transparent" = "Không kính";
 "hdr_color_hint" = "Cho phép ánh nền và điểm nhấn sáng vượt quá mức trắng thông thường trên màn hình HDR; cường độ có thể điều chỉnh.";
 "hdr_color_unavailable" = "Màn hình này không hỗ trợ HDR";
 "hdr_color_requires_ios26" = "Điểm nhấn HDR yêu cầu iOS 26 trở lên.";

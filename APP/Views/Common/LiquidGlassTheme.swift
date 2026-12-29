@@ -46,6 +46,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
     var showsRim: Bool = true
     var flat: Bool = false
     var floating: Bool = true
+    var recipe: GlassRecipeMaterial? = nil
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -64,6 +65,20 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
     }
 
     private var useClearGlass: Bool { glassStyle?.isClear == true || glassStyle == nil || clear }
+
+    private var systemGlassActive: Bool {
+        if #available(iOS 26.0, *), glassStyle?.usesSystemGlass != false { return true }
+        return false
+    }
+
+    private var activeRecipe: GlassRecipeMaterial? {
+        guard themeManager.liquidGlassEnabled, !reduceTransparency, !flat, !solid, !isFastScrolling else {
+            return nil
+        }
+        if systemGlassActive { return recipe }
+        guard live || glassStyle != nil else { return nil }
+        return recipe ?? (useClearGlass ? .clear : .regular)
+    }
 
     private var surfaceTint: Color? {
 
@@ -216,11 +231,6 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
             } else if #available(iOS 26.0, *), glassStyle?.usesSystemGlass != false {
                 content
                     .glassEffect(resolvedGlass(), in: shape)
-                    .overlay {
-                        if !flat {
-                            GlassGlossOverlay(shape: shape, intensity: themeManager.glassIntensity, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
-                        }
-                    }
                     .overlay(themedBorder)
             } else if live || glassStyle != nil {
                 content
@@ -234,7 +244,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                         .clipShape(shape)
                     }
                     .overlay {
-                        if !flat {
+                        if !flat, activeRecipe == nil {
                             GlassGlossOverlay(shape: shape, intensity: themeManager.glassIntensity, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
                         }
                     }
@@ -271,20 +281,26 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
                 )
             }
         }
+        .glassRecipeEffect(
+            activeRecipe,
+            cornerRadius: cornerRadius,
+            intensity: themeManager.glassIntensity,
+            showsRim: showsRim
+        )
     }
 }
 
 extension View {
-    func liquidGlassSurface(cornerRadius: CGFloat = 16, clear: Bool = false, live: Bool = false, interactive: Bool = false, solid: Bool = false, showsRim: Bool = true, flat: Bool = false, floating: Bool = true) -> some View {
-        modifier(LiquidGlassSurfaceModifier(cornerRadius: cornerRadius, clear: clear, live: live, interactive: interactive, solid: solid, showsRim: showsRim, flat: flat, floating: floating))
+    func liquidGlassSurface(cornerRadius: CGFloat = 16, clear: Bool = false, live: Bool = false, interactive: Bool = false, solid: Bool = false, showsRim: Bool = true, flat: Bool = false, floating: Bool = true, recipe: GlassRecipeMaterial? = nil) -> some View {
+        modifier(LiquidGlassSurfaceModifier(cornerRadius: cornerRadius, clear: clear, live: live, interactive: interactive, solid: solid, showsRim: showsRim, flat: flat, floating: floating, recipe: recipe))
     }
 
-    func liquidGlassCircle(clear: Bool = false, live: Bool = false, interactive: Bool = false, showsRim: Bool = true) -> some View {
-        modifier(LiquidGlassCircleModifier(clear: clear, live: live, interactive: interactive, showsRim: showsRim))
+    func liquidGlassCircle(clear: Bool = false, live: Bool = false, interactive: Bool = false, showsRim: Bool = true, recipe: GlassRecipeMaterial? = nil) -> some View {
+        modifier(LiquidGlassCircleModifier(clear: clear, live: live, interactive: interactive, showsRim: showsRim, recipe: recipe))
     }
 
-    func liquidGlassActionCapsule(tint: Color? = nil, interactive: Bool = true, showsRim: Bool = true) -> some View {
-        modifier(LiquidGlassActionCapsuleModifier(tint: tint, interactive: interactive, showsRim: showsRim))
+    func liquidGlassActionCapsule(tint: Color? = nil, interactive: Bool = true, showsRim: Bool = true, recipe: GlassRecipeMaterial? = nil) -> some View {
+        modifier(LiquidGlassActionCapsuleModifier(tint: tint, interactive: interactive, showsRim: showsRim, recipe: recipe))
     }
 
     func glassListBackground() -> some View {
@@ -320,8 +336,8 @@ extension View {
         }
     }
 
-    func liquidGlassActionRounded(cornerRadius: CGFloat, tint: Color? = nil, interactive: Bool = true, showsRim: Bool = true) -> some View {
-        modifier(LiquidGlassActionRoundedModifier(cornerRadius: cornerRadius, tint: tint, interactive: interactive, showsRim: showsRim))
+    func liquidGlassActionRounded(cornerRadius: CGFloat, tint: Color? = nil, interactive: Bool = true, showsRim: Bool = true, recipe: GlassRecipeMaterial? = nil) -> some View {
+        modifier(LiquidGlassActionRoundedModifier(cornerRadius: cornerRadius, tint: tint, interactive: interactive, showsRim: showsRim, recipe: recipe))
     }
 
     func liquidGlassCapsule(clear: Bool = true, interactive: Bool = true, showsRim: Bool = true) -> some View {
@@ -342,11 +358,13 @@ struct LiquidGlassCircleModifier: ViewModifier {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     let clear: Bool
     var live: Bool = false
     var interactive: Bool = false
     var showsRim: Bool = true
+    var recipe: GlassRecipeMaterial? = nil
 
     private var glassStyle: GlassStyle? { reduceTransparency ? nil : themeManager.glassStyle }
 
@@ -355,6 +373,18 @@ struct LiquidGlassCircleModifier: ViewModifier {
     }
 
     private var useClearGlass: Bool { glassStyle?.isClear == true || glassStyle == nil || clear }
+
+    private var systemGlassActive: Bool {
+        if #available(iOS 26.0, *), glassStyle?.usesSystemGlass != false { return true }
+        return false
+    }
+
+    private var activeRecipe: GlassRecipeMaterial? {
+        guard themeManager.liquidGlassEnabled, !reduceTransparency, !isFastScrolling else { return nil }
+        if systemGlassActive { return recipe }
+        guard live || glassStyle != nil else { return nil }
+        return recipe ?? (useClearGlass ? .clear : .regular)
+    }
 
     private var hdrHeadroom: Double? {
         themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
@@ -394,16 +424,13 @@ struct LiquidGlassCircleModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         Group {
-            if reduceTransparency || !themeManager.liquidGlassEnabled {
+            if reduceTransparency || !themeManager.liquidGlassEnabled || isFastScrolling {
                 content
                     .background(themeManager.surfacePrimary, in: Circle())
                     .shadow(color: shadowColor.opacity(skin.shadowOpacity * 0.6 * themeManager.glassIntensity), radius: skin.shadowRadius, x: skin.shadowY * 0.45, y: skin.shadowY)
             } else if #available(iOS 26.0, *), glassStyle?.usesSystemGlass != false {
                 content
                     .glassEffect(resolvedGlass(), in: Circle())
-                    .overlay {
-                        GlassGlossOverlay(shape: Circle(), intensity: themeManager.glassIntensity, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
-                    }
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity * themeManager.glassIntensity),
                         radius: skin.shadowRadius,
@@ -422,7 +449,9 @@ struct LiquidGlassCircleModifier: ViewModifier {
                         .clipShape(Circle())
                     }
                     .overlay {
-                        GlassGlossOverlay(shape: Circle(), intensity: themeManager.glassIntensity, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
+                        if activeRecipe == nil {
+                            GlassGlossOverlay(shape: Circle(), intensity: themeManager.glassIntensity, showsRim: showsRim, style: glassStyle, hdrHeadroom: hdrHeadroom)
+                        }
                     }
                     .shadow(
                         color: shadowColor.opacity(skin.shadowOpacity * themeManager.glassIntensity),
@@ -444,20 +473,34 @@ struct LiquidGlassCircleModifier: ViewModifier {
                     )
             }
         }
+        .glassRecipeEffect(activeRecipe, cornerRadius: 0, intensity: themeManager.glassIntensity, capsule: true, showsRim: showsRim)
     }
 }
 
 struct LiquidGlassActionCapsuleModifier: ViewModifier {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     let tint: Color?
     var interactive: Bool = true
     var showsRim: Bool = true
+    var recipe: GlassRecipeMaterial? = nil
 
     private var shape: Capsule { Capsule(style: .continuous) }
 
     private var effectiveTint: Color? { tint ?? themeManager.presetCardTint }
+
+    private var systemGlassActive: Bool {
+        if #available(iOS 26.0, *), themeManager.glassStyle?.usesSystemGlass != false { return true }
+        return false
+    }
+
+    private var activeRecipe: GlassRecipeMaterial? {
+        guard themeManager.liquidGlassEnabled, !reduceTransparency, !isFastScrolling else { return nil }
+        if systemGlassActive { return recipe }
+        return recipe ?? (effectiveTint == nil ? .clear : .regular)
+    }
 
     @available(iOS 26.0, *)
     private var resolvedGlass: Glass {
@@ -475,39 +518,41 @@ struct LiquidGlassActionCapsuleModifier: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        if reduceTransparency || !themeManager.liquidGlassEnabled {
-            content
-                .background(shape.fill(tint ?? .clear))
-                .background(shape.fill(themeManager.surfaceSecondary))
-        } else if #available(iOS 26.0, *), themeManager.glassStyle?.usesSystemGlass != false {
-            content
-                .glassEffect(resolvedGlass, in: shape)
-                .overlay {
-                    GlassGlossOverlay(
-                        shape: shape,
-                        intensity: themeManager.glassIntensity,
-                        showsRim: showsRim,
-                        style: themeManager.glassStyle,
-                        hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
-                    )
-                }
-        } else {
-            content
-                .background(themeManager.glassMaterial, in: shape)
-                .background(shape.fill(effectiveTint ?? .clear))
-                .overlay(shape.strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
+        Group {
+            if reduceTransparency || !themeManager.liquidGlassEnabled || isFastScrolling {
+                content
+                    .background(shape.fill(tint ?? .clear))
+                    .background(shape.fill(themeManager.surfaceSecondary))
+            } else if #available(iOS 26.0, *), themeManager.glassStyle?.usesSystemGlass != false {
+                content
+                    .glassEffect(resolvedGlass, in: shape)
+            } else {
+                content
+                    .background(themeManager.glassMaterial, in: shape)
+                    .background(shape.fill(effectiveTint ?? .clear))
+                    .overlay(shape.strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
+            }
         }
+        .glassRecipeEffect(
+            activeRecipe,
+            cornerRadius: 0,
+            intensity: themeManager.glassIntensity,
+            capsule: true,
+            showsRim: showsRim
+        )
     }
 }
 
 struct LiquidGlassActionRoundedModifier: ViewModifier {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     let cornerRadius: CGFloat
     let tint: Color?
     var interactive: Bool = true
     var showsRim: Bool = true
+    var recipe: GlassRecipeMaterial? = nil
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -515,6 +560,17 @@ struct LiquidGlassActionRoundedModifier: ViewModifier {
 
     private var effectiveTint: Color? { tint ?? themeManager.presetCardTint }
 
+    private var systemGlassActive: Bool {
+        if #available(iOS 26.0, *), themeManager.glassStyle?.usesSystemGlass != false { return true }
+        return false
+    }
+
+    private var activeRecipe: GlassRecipeMaterial? {
+        guard themeManager.liquidGlassEnabled, !reduceTransparency, !isFastScrolling else { return nil }
+        if systemGlassActive { return recipe }
+        return recipe ?? (effectiveTint == nil ? .clear : .regular)
+    }
+
     @available(iOS 26.0, *)
     private var resolvedGlass: Glass {
         if themeManager.presetCardOpacity != nil {
@@ -531,28 +587,27 @@ struct LiquidGlassActionRoundedModifier: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        if reduceTransparency || !themeManager.liquidGlassEnabled {
-            content
-                .background(shape.fill(tint ?? .clear))
-                .background(shape.fill(themeManager.surfaceSecondary))
-        } else if #available(iOS 26.0, *), themeManager.glassStyle?.usesSystemGlass != false {
-            content
-                .glassEffect(resolvedGlass, in: shape)
-                .overlay {
-                    GlassGlossOverlay(
-                        shape: shape,
-                        intensity: themeManager.glassIntensity,
-                        showsRim: showsRim,
-                        style: themeManager.glassStyle,
-                        hdrHeadroom: themeManager.hdrColorEnabled ? HDRColor.glowHeadroom : nil
-                    )
-                }
-        } else {
-            content
-                .background(themeManager.glassMaterial, in: shape)
-                .background(shape.fill(effectiveTint ?? .clear))
-                .overlay(shape.strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
+        Group {
+            if reduceTransparency || !themeManager.liquidGlassEnabled || isFastScrolling {
+                content
+                    .background(shape.fill(tint ?? .clear))
+                    .background(shape.fill(themeManager.surfaceSecondary))
+            } else if #available(iOS 26.0, *), themeManager.glassStyle?.usesSystemGlass != false {
+                content
+                    .glassEffect(resolvedGlass, in: shape)
+            } else {
+                content
+                    .background(themeManager.glassMaterial, in: shape)
+                    .background(shape.fill(effectiveTint ?? .clear))
+                    .overlay(shape.strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
+            }
         }
+        .glassRecipeEffect(
+            activeRecipe,
+            cornerRadius: cornerRadius,
+            intensity: themeManager.glassIntensity,
+            showsRim: showsRim
+        )
     }
 }
 

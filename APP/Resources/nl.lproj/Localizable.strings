@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Kan de download-URL niet ophalen. Controleer het netwerk of de VPN en probeer opnieuw.";
 
-"theme_glass_frosted" = "Matglas";
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "HDR-kleur";
 "glass_mode" = "Glaseffect";
-"glass_appearance_glossy" = "Glanzend";
-"glass_appearance_shiny" = "Sprankelend";
-"glass_appearance_clear" = "Helder glas";
-"glass_appearance_transparent" = "Zonder glas";
 "hdr_color_hint" = "Laat gloed op de achtergrond en hooglichten op HDR-displays helderder worden dan gewoon wit; de sterkte is instelbaar.";
 "hdr_color_unavailable" = "Dit scherm ondersteunt geen HDR";
 "hdr_color_requires_ios26" = "HDR-hooglicht vereist iOS 26 of nieuwer.";

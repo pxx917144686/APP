@@ -1092,76 +1092,11 @@ extension SettingsView {
 
             ThrottledSlider(value: $tm.glassIntensity, range: 0...1, step: 0.01, tint: themeManager.accentColor)
                 .onChange(of: themeManager.glassIntensity) { _, _ in
-                    themeManager.syncGlassStyleToIntensity()
+                    themeManager.syncGlassEnabledToIntensity()
                 }
-
-            glassAppearanceBar
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-    }
-
-    private var glassAppearanceBar: some View {
-        HStack(spacing: 6) {
-            ForEach(GlassAppearance.allCases) { appearance in
-                glassAppearanceButton(appearance)
-            }
-        }
-    }
-
-    private func glassAppearanceButton(_ appearance: GlassAppearance) -> some View {
-        let selected = themeManager.glassAppearance == appearance
-        return Button {
-            guard !selected else { return }
-            SoundEffects.play(.tap)
-            InteractionTiming.perform {
-                withAnimation(.spring(response: 0.24, dampingFraction: 0.82)) {
-                    themeManager.applyGlassAppearance(appearance)
-                }
-            }
-        } label: {
-            HStack(spacing: 3) {
-                if !appearance.symbol.isEmpty {
-                    Image(systemName: appearance.symbol)
-                        .font(.system(size: 9, weight: .semibold))
-                }
-                Text(appearance.titleKey.localized)
-                    .font(.app(size: 11, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.55)
-            }
-            .foregroundStyle(selected ? themeManager.onAccent : themeManager.textSecondary)
-            .frame(maxWidth: .infinity)
-            .frame(height: 38)
-            .background {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(
-                        selected
-                            ? AnyShapeStyle(
-                                LinearGradient(
-                                    colors: [
-                                        themeManager.accentColor,
-                                        themeManager.accentColor.opacity(0.72)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            : AnyShapeStyle(themeManager.surfacePrimary.opacity(themeManager.isDarkMode ? 0.42 : 0.56))
-                    )
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(
-                        selected ? themeManager.accentColor.opacity(0.55) : themeManager.borderSecondary.opacity(0.5),
-                        lineWidth: selected ? 0.9 : 0.6
-                    )
-            }
-            .animation(.easeInOut(duration: 0.11), value: selected)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PressScaleButtonStyle(scale: 0.94))
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 
     private var hdrHintKey: String {
@@ -2196,6 +2131,7 @@ private struct ThrottledSlider<Value: BinaryFloatingPoint>: View {
                 Circle()
                     .fill(Color.white)
                     .frame(width: thumbSize, height: thumbSize)
+                    .glassRecipeEffect(.thumb, cornerRadius: thumbSize / 2)
                     .scaleEffect(isScrubbing ? 1.14 : 1)
                     .animation(
                         reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.72),

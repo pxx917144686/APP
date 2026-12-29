@@ -193,10 +193,6 @@ public enum TFLogin {
         let verification = Verification(selectPhone: selectPhoneCallback,
                                         code: { try await relay.request() })
         log("sign-in: GSA login (two-factor may be required)")
-        // Apple refuses an anisette identity with -29004 before it even looks at the account.
-        // A refused identity never becomes usable, so a cached one would make every sign-in
-        // fail (simulators especially, since their state outlives the install). Throw the
-        // refused identity away and provision a fresh one, which carries a serial number.
         var account: AccountSession?
         var identityRotations = 0
         let maxIdentityRotations = 40
@@ -264,9 +260,6 @@ public enum TFLogin {
             var hasSignedCookie = targetDsid.isEmpty ? false : (TFCookieJar.storage.cookies ?? []).contains {
                 $0.name == "mz_at_ssl-" + targetDsid && !$0.value.isEmpty
             }
-            // A Mac identity saved before serial numbers were sent is the other half Apple
-            // can refuse with -29004. If the exchange failed and such an old identity is
-            // still in place, split it off and try once with a freshly provisioned one.
             if !hasSignedCookie, mac.info.serialNumber == nil, !Self.isRateLimited(storeError) {
                 log("sign-in: store exchange failed with an identity that has no serial; rotating the Mac identity once")
                 try? await mac.close()
@@ -352,14 +345,11 @@ public enum TFLogin {
         return lower.contains("timed out") || lower.contains("timeout")
     }
 
-    /// The HTTP status in an apple-auth error such as "Mac Store authentication HTTP 429".
     private static func storeHTTPStatus(_ error: Error) -> Int? {
         let text = shortDescription(error)
         guard let range = text.range(of: "HTTP ([0-9]{3})", options: .regularExpression) else {
             return nil
         }
-        // The match is "HTTP 429": keep only the digits, or Int(" 429") fails and the
-        // retry never runs.
         return Int(text[range].filter(\.isNumber))
     }
 
@@ -367,13 +357,10 @@ public enum TFLogin {
         storeHTTPStatus(error) == 429
     }
 
-    /// Seconds to wait before the next store-exchange attempt.
     private static func storeRetryDelay(error: Error, attempt: Int) -> Int? {
         guard isRetryableStoreError(error) else { return nil }
         let index = min(max(attempt - 1, 0), 3)
         if isRateLimited(error) {
-            // HTTP 429 from the store account endpoint is an anti-abuse rate limit.
-            // Short retries only extend it, so back off for minutes.
             return [30, 60, 120, 180][index]
         }
         return [10, 20, 40, 60][index]
@@ -415,14 +402,11 @@ public enum TFLogin {
         return directory
     }
 
-    /// Whether Apple refused the anisette identity itself ("possible environment mismatch").
     private static func isAnisetteRejected(_ error: Error) -> Bool {
         let text = shortDescription(error)
         return text.contains("-29004") && text.localizedCaseInsensitiveContains("GrandSlam")
     }
 
-    /// Creates (or opens) the iphone identity in `directory` and provisions its anisette data.
-    /// A brand-new identity gets a serial number; one already on disk keeps its saved fields.
     private static func provisionIPhoneDevice(in directory: URL,
                                                userAgent: String?,
                                                diagnostics: AuthDiagnosticBox,

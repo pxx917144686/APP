@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Adresu na stiahnutie sa nepodarilo získať. Skontrolujte sieť alebo VPN a skúste to znova.";
 
-"theme_glass_frosted" = "Matové sklo";
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "Farba HDR";
 "glass_mode" = "Sklenený efekt";
-"glass_appearance_glossy" = "Lesklé";
-"glass_appearance_shiny" = "Trepavé";
-"glass_appearance_clear" = "Priehľadné sklo";
-"glass_appearance_transparent" = "Bez skla";
 "hdr_color_hint" = "Umožňuje, aby žiara pozadia a odlesky na HDR displejoch prekročili bežnú bielu; sila je nastaviteľná.";
 "hdr_color_unavailable" = "Tento displej nepodporuje HDR";
 "hdr_color_requires_ios26" = "Odlesk HDR vyžaduje iOS 26 alebo novší.";

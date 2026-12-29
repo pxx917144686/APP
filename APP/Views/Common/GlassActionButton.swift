@@ -234,7 +234,10 @@ struct GlassActionButton: View {
                     Circle()
                         .fill(Color.clear)
                         .frame(width: dropletSize, height: dropletSize)
-                        .liquidGlassActionCapsule(tint: tintColor, interactive: false)
+                        .liquidGlassActionCapsule(
+                            tint: tintColor,
+                            interactive: false
+                        )
                         .opacity(Double(1 - merged))
                         .scaleEffect(1 - 0.22 * merged)
                         .offset(x: dropletX)
@@ -646,7 +649,6 @@ private struct GlassCheckmarkShape: Shape {
     }
 }
 
-/// `onAction` returned `false`: the action failed without throwing.
 private struct GlassActionFailed: Error {}
 
 private struct GlassActionLabelWidthKey: PreferenceKey {

@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Δεν ήταν δυνατή η λήψη της διεύθυνσης λήψης. Ελέγξτε το δίκτυο ή το VPN και δοκιμάστε ξανά.";
 
-"theme_glass_frosted" = "Θαμπό γυαλί";
 "theme_preset_macchiato" = "Μακιάτο";
 "theme_preset_mocha" = "Μόκα";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "Χρώματα HDR";
 "glass_mode" = "Εφέ γυαλιού";
-"glass_appearance_glossy" = "Γυαλιστερό";
-"glass_appearance_shiny" = "Λαμπερό";
-"glass_appearance_clear" = "Καθαρό γυαλί";
-"glass_appearance_transparent" = "Χωρίς γυαλί";
 "hdr_color_hint" = "Επιτρέπει στη λάμψη του φόντου και στις τονισμένες περιοχές να ξεπερνούν το συνηθισμένο λευκό σε οθόνες HDR· η ένταση είναι ρυθμιζόμενη.";
 "hdr_color_unavailable" = "Αυτή η οθόνη δεν υποστηρίζει HDR";
 "hdr_color_requires_ios26" = "Η τονισμένη λάμψη HDR απαιτεί iOS 26 ή νεότερη έκδοση.";

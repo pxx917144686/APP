@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Latausosoitetta ei saatu. Tarkista verkko tai VPN ja yritä uudelleen.";
 
-"theme_glass_frosted" = "Huurtunut lasi";
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "HDR-väri";
 "glass_mode" = "Lasitehoste";
-"glass_appearance_glossy" = "Kiiltävä";
-"glass_appearance_shiny" = "Kimallus";
-"glass_appearance_clear" = "Kirkas lasi";
-"glass_appearance_transparent" = "Ei lasia";
 "hdr_color_hint" = "Antaa taustan hehkun ja korostusten ylittää tavallisen valkoisen HDR-näytöissä; voimakkuus on säädettävissä.";
 "hdr_color_unavailable" = "Tämä näyttö ei tue HDR:ää";
 "hdr_color_requires_ios26" = "HDR-korostus vaatii iOS 26:n tai uudemman.";

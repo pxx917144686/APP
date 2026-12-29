@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Kunde inte hämta nedladdningsadressen. Kontrollera nätverket eller VPN och försök igen.";
 
-"theme_glass_frosted" = "Frostglas";
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "HDR-färg";
 "glass_mode" = "Glaseffekt";
-"glass_appearance_glossy" = "Blank";
-"glass_appearance_shiny" = "Skinande";
-"glass_appearance_clear" = "Klart glas";
-"glass_appearance_transparent" = "Utan glas";
 "hdr_color_hint" = "Låter glöd i bakgrunden och höjdpunkter bli ljusare än vanligt vitt på HDR-skärmar; styrkan är justerbar.";
 "hdr_color_unavailable" = "Den här skärmen stöder inte HDR";
 "hdr_color_requires_ios26" = "HDR-höjdpunkter kräver iOS 26 eller senare.";

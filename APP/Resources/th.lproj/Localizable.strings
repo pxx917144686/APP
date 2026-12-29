@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "ไม่สามารถรับ URL ดาวน์โหลดได้ ตรวจสอบเครือข่ายหรือ VPN แล้วลองอีกครั้ง";
 
-"theme_glass_frosted" = "กระจกด้าน";
 "theme_preset_macchiato" = "มาเกียโต";
 "theme_preset_mocha" = "โมคา";
 "theme_preset_nord" = "นอร์ด";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "สี HDR";
 "glass_mode" = "เอฟเฟกต์กระจก";
-"glass_appearance_glossy" = "มันเงา";
-"glass_appearance_shiny" = "แวววาว";
-"glass_appearance_clear" = "กระจกใส";
-"glass_appearance_transparent" = "ไม่มีกระจก";
 "hdr_color_hint" = "ทำให้แสงเรืองด้านหลังและไฮไลต์สว่างเกินสีขาวปกติบนหน้าจอ HDR ได้ และปรับความแรงได้";
 "hdr_color_unavailable" = "หน้าจอนี้ไม่รองรับ HDR";
 "hdr_color_requires_ios26" = "ไฮไลต์ HDR ต้องใช้ iOS 26 ขึ้นไป";

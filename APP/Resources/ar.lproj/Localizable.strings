@@ -1116,7 +1116,6 @@
 "sign_step_sign" = "التوقيع";
 "update_asset_unavailable" = "تعذّر الحصول على رابط التنزيل. تحقق من الشبكة أو VPN وحاول مرة أخرى.";
 
-"theme_glass_frosted" = "زجاج مصنفر";
 "theme_preset_macchiato" = "ماكياتو";
 "theme_preset_mocha" = "موكا";
 "theme_preset_nord" = "نورد";
@@ -1229,10 +1228,6 @@
 
 "hdr_color" = "ألوان HDR";
 "glass_mode" = "تأثير الزجاج";
-"glass_appearance_glossy" = "لامع";
-"glass_appearance_shiny" = "برّاق";
-"glass_appearance_clear" = "زجاج صافٍ";
-"glass_appearance_transparent" = "بدون زجاج";
 "hdr_color_hint" = "يتيح لتوهج الخلفية والإضاءات الساطعة تجاوز اللون الأبيض العادي على شاشات HDR؛ ويمكن ضبط قوته.";
 "hdr_color_unavailable" = "هذه الشاشة لا تدعم HDR";
 "hdr_color_requires_ios26" = "تتطلب إضاءة HDR نظام iOS 26 أو أحدث.";

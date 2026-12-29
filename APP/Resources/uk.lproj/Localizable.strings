@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Не вдалося отримати адресу завантаження. Перевірте мережу або VPN і повторіть спробу.";
 
-"theme_glass_frosted" = "Матове скло";
 "theme_preset_macchiato" = "Макіато";
 "theme_preset_mocha" = "Мока";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "Колір HDR";
 "glass_mode" = "Ефект скла";
-"glass_appearance_glossy" = "Глянцевий";
-"glass_appearance_shiny" = "Блискучий";
-"glass_appearance_clear" = "Прозоре скло";
-"glass_appearance_transparent" = "Без скла";
 "hdr_color_hint" = "Дозволяє сяйву тла та відблискам на HDR-екранах бути яскравішими за звичайний білий; інтенсивність регулюється.";
 "hdr_color_unavailable" = "Цей екран не підтримує HDR";
 "hdr_color_requires_ios26" = "Для відблиску HDR потрібна iOS 26 або новіша.";

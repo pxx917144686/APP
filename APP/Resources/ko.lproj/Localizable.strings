@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "다운로드 주소를 가져오지 못했습니다. 네트워크 또는 VPN을 확인한 후 다시 시도하세요.";
 
-"theme_glass_frosted" = "서리 유리";
 "theme_preset_macchiato" = "카라멜 마키아토";
 "theme_preset_mocha" = "모카";
 "theme_preset_nord" = "노르드";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "HDR 색상";
 "glass_mode" = "글라스 효과";
-"glass_appearance_glossy" = "광택";
-"glass_appearance_shiny" = "샤이니";
-"glass_appearance_clear" = "클리어 글라스";
-"glass_appearance_transparent" = "글라스 없음";
 "hdr_color_hint" = "HDR 디스플레이에서 배경의 글로우와 하이라이트가 일반적인 흰색보다 밝게 빛나도록 합니다. 강도는 조절할 수 있습니다.";
 "hdr_color_unavailable" = "이 디스플레이는 HDR을 지원하지 않습니다";
 "hdr_color_requires_ios26" = "HDR 하이라이트에는 iOS 26 이상이 필요합니다.";

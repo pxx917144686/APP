@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "İndirme adresi alınamadı. Ağı veya VPN'i kontrol edip yeniden deneyin.";
 
-"theme_glass_frosted" = "Buzlu cam";
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "HDR Rengi";
 "glass_mode" = "Cam efekti";
-"glass_appearance_glossy" = "Parlak";
-"glass_appearance_shiny" = "Işıltılı";
-"glass_appearance_clear" = "Berrak cam";
-"glass_appearance_transparent" = "Cam yok";
 "hdr_color_hint" = "Arka plan parlamasının ve vurguların HDR ekranlarda normal beyazın ötesine geçmesine izin verir; yoğunluk ayarlanabilir.";
 "hdr_color_unavailable" = "Bu ekran HDR desteklemiyor";
 "hdr_color_requires_ios26" = "HDR vurgusu iOS 26 veya üstünü gerektirir.";

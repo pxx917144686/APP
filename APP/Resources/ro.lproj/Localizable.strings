@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Nu s-a putut obține URL-ul de descărcare. Verifică rețeaua sau VPN-ul și încearcă din nou.";
 
-"theme_glass_frosted" = "Sticlă mată";
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "Culoare HDR";
 "glass_mode" = "Efect de sticlă";
-"glass_appearance_glossy" = "Lucios";
-"glass_appearance_shiny" = "Strălucitor";
-"glass_appearance_clear" = "Sticlă clară";
-"glass_appearance_transparent" = "Fără sticlă";
 "hdr_color_hint" = "Permite strălucirilor fundalului și accentelor luminoase să depășească albul normal pe ecranele HDR; intensitatea este reglabilă.";
 "hdr_color_unavailable" = "Acest ecran nu acceptă HDR";
 "hdr_color_requires_ios26" = "Accentul luminos HDR necesită iOS 26 sau o versiune mai recentă.";

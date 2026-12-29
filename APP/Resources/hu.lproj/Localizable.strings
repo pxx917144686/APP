@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Nem sikerült lekérni a letöltési URL-t. Ellenőrizd a hálózatot vagy a VPN-t, és próbáld újra.";
 
-"theme_glass_frosted" = "Homályos üveg";
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "HDR szín";
 "glass_mode" = "Üveghatás";
-"glass_appearance_glossy" = "Fényes";
-"glass_appearance_shiny" = "Csillogó";
-"glass_appearance_clear" = "Átlátszó üveg";
-"glass_appearance_transparent" = "Üveg nélkül";
 "hdr_color_hint" = "A HDR-kijelzőkön a háttér ragyogása és a fényes kiemelések meghaladhatják a megszokott fehéret; az erősség állítható.";
 "hdr_color_unavailable" = "Ez a kijelző nem támogatja a HDR-t";
 "hdr_color_requires_ios26" = "A HDR-kiemelés iOS 26 vagy újabb verziót igényel.";

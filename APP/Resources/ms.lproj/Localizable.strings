@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Tidak dapat memperoleh URL muat turun. Semak rangkaian atau VPN dan cuba lagi.";
 
-"theme_glass_frosted" = "Kaca kabus";
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "Warna HDR";
 "glass_mode" = "Kesan kaca";
-"glass_appearance_glossy" = "Berkilat";
-"glass_appearance_shiny" = "Berkilau";
-"glass_appearance_clear" = "Kaca jernih";
-"glass_appearance_transparent" = "Tiada kaca";
 "hdr_color_hint" = "Membolehkan cahaya latar dan sorotan melebihi putih biasa pada skrin HDR; keamatannya boleh dilaras.";
 "hdr_color_unavailable" = "Skrin ini tidak menyokong HDR";
 "hdr_color_requires_ios26" = "Sorotan HDR memerlukan iOS 26 atau yang lebih baharu.";

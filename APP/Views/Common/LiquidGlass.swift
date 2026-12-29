@@ -115,6 +115,7 @@ struct LiquidGlassTabs<Option: Hashable>: View {
                         Capsule().strokeBorder(themeManager.accentColor.opacity(0.22), lineWidth: 0.8)
                     }
                     .frame(width: segmentWidth, height: m.font + m.vpad * 2 + 2)
+                    .glassRecipeEffect(.lens, cornerRadius: 0, intensity: themeManager.glassIntensity, capsule: true)
                     .offset(x: lensCenterX - totalWidth / 2)
             }
             HStack(spacing: m.spacing) {
@@ -312,6 +313,7 @@ struct LiquidGlassSlideToConfirm: View {
                 .foregroundColor(.white)
         }
         .frame(width: thumbSize, height: thumbSize)
+        .glassRecipeEffect(.thumb, cornerRadius: thumbSize / 2, intensity: themeManager.glassIntensity)
         .onAppear { startIdleNudgeIfNeeded() }
     }
     private var dragGesture: some Gesture {
@@ -397,6 +399,7 @@ struct LiquidGlassToggle: View {
                 )
                 .shadow(color: Color.black.opacity(0.25), radius: swelling ? 8 : 3, y: 1)
                 .frame(width: knobSize, height: knobSize)
+                .glassRecipeEffect(.knob, cornerRadius: knobSize / 2, intensity: themeManager.glassIntensity)
                 .scaleEffect(swelling ? 1.18 : 1)
                 .offset(x: isOn ? trackW / 2 - knobSize / 2 - 2 : -(trackW / 2 - knobSize / 2 - 2))
         }

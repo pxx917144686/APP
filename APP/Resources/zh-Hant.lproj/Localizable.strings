@@ -1120,7 +1120,6 @@
 
 "update_asset_unavailable" = "無法取得下載位址，請檢查網路或 VPN 後重試。";
 
-"theme_glass_frosted" = "毛玻璃";
 "theme_preset_macchiato" = "焦糖瑪奇朵";
 "theme_preset_mocha" = "摩卡";
 "theme_preset_nord" = "北歐藍";
@@ -1233,10 +1232,6 @@
 
 "hdr_color" = "HDR 色彩";
 "glass_mode" = "玻璃效果";
-"glass_appearance_glossy" = "亮面玻璃";
-"glass_appearance_shiny" = "亮面";
-"glass_appearance_clear" = "透明玻璃";
-"glass_appearance_transparent" = "無玻璃";
 "hdr_color_hint" = "在 HDR 螢幕上讓背景光暈與高光亮過一般白色，強度可調";
 "hdr_color_unavailable" = "目前螢幕不支援 HDR 顯示";
 "hdr_color_requires_ios26" = "需要 iOS 26 及以上系統才能顯示 HDR 提亮效果";

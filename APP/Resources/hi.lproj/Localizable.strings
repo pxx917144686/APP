@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "डाउनलोड URL प्राप्त नहीं हो सका। नेटवर्क या VPN जाँचें और फिर से प्रयास करें।";
 
-"theme_glass_frosted" = "फ्रॉस्टेड ग्लास";
 "theme_preset_macchiato" = "मकियातो";
 "theme_preset_mocha" = "मोका";
 "theme_preset_nord" = "नॉर्ड";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "HDR रंग";
 "glass_mode" = "ग्लास इफ़ेक्ट";
-"glass_appearance_glossy" = "चमकदार";
-"glass_appearance_shiny" = "चमकीला";
-"glass_appearance_clear" = "साफ़ कांच";
-"glass_appearance_transparent" = "बिना कांच";
 "hdr_color_hint" = "HDR डिस्प्ले पर बैकड्रॉप की चमक और हाइलाइट सामान्य सफ़ेद से आगे जा सकते हैं; तीव्रता समायोज्य है।";
 "hdr_color_unavailable" = "यह डिस्प्ले HDR को सपोर्ट नहीं करता";
 "hdr_color_requires_ios26" = "HDR हाइलाइट के लिए iOS 26 या बाद का संस्करण ज़रूरी है।";

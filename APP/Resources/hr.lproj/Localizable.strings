@@ -1118,7 +1118,6 @@
 
 "update_asset_unavailable" = "Nije moguće dohvatiti adresu za preuzimanje. Provjerite mrežu ili VPN i pokušajte ponovno.";
 
-"theme_glass_frosted" = "Matirano staklo";
 "theme_preset_macchiato" = "Macchiato";
 "theme_preset_mocha" = "Mocha";
 "theme_preset_nord" = "Nord";
@@ -1231,10 +1230,6 @@
 
 "hdr_color" = "HDR boja";
 "glass_mode" = "Efekt stakla";
-"glass_appearance_glossy" = "Sjajno";
-"glass_appearance_shiny" = "Blještavo";
-"glass_appearance_clear" = "Bistro staklo";
-"glass_appearance_transparent" = "Bez stakla";
 "hdr_color_hint" = "Omogućuje da svjetlucanje pozadine i svijetli naglasci premaše uobičajenu bijelu na HDR zaslonima; jačina je podesiva.";
 "hdr_color_unavailable" = "Ovaj zaslon ne podržava HDR";
 "hdr_color_requires_ios26" = "HDR naglasak zahtijeva iOS 26 ili noviji.";
