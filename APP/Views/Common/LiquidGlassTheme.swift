@@ -255,7 +255,7 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
         }
         .background {
             if floating, themeManager.liquidGlassEnabled, !reduceTransparency, !flat {
-                let intensity = themeManager.glassIntensity
+                let intensity = min(1, max(0, (themeManager.glassIntensity * 4).rounded() / 4))
                 let light = colorScheme != .dark
                 let ambientBlur = (light ? 44 : skin.shadowRadius * 1.8) * intensity
                 let ambientOpacity = (light ? 0.16 : skin.shadowOpacity * 0.85) * intensity
@@ -611,22 +611,38 @@ struct LiquidGlassActionRoundedModifier: ViewModifier {
     }
 }
 
+private func estimatedImageCost(_ image: UIImage) -> Int {
+    guard let cg = image.cgImage else { return 1 }
+    return max(1, cg.bytesPerRow * cg.height)
+}
+
 final class ShadowImageCache {
     static let shared = ShadowImageCache()
-    private var cache: [String: UIImage] = [:]
+    private let cache = NSCache<NSString, UIImage>()
     private let lock = NSLock()
 
+    init() {
+        cache.countLimit = 256
+        cache.totalCostLimit = 32 * 1024 * 1024
+    }
+
     func image(cornerRadius: CGFloat, blur: CGFloat, offsetX: CGFloat, offsetY: CGFloat, color: UIColor, opacity: Double) -> UIImage {
-        let key = "\(Int(cornerRadius.rounded()))-\(Int(blur.rounded()))-\(Int(offsetX.rounded()))-\(Int(offsetY.rounded()))-\(Int((opacity * 100).rounded()))-\(color.hashValue)"
+        let key = "\(Int(cornerRadius.rounded()))-\(Int(blur.rounded()))-\(Int(offsetX.rounded()))-\(Int(offsetY.rounded()))-\(Int((opacity * 100).rounded()))-\(Self.colorSignature(color))" as NSString
         lock.lock()
-        if let cached = cache[key] { lock.unlock(); return cached }
+        if let cached = cache.object(forKey: key) { lock.unlock(); return cached }
         lock.unlock()
 
         let made = render(cornerRadius: cornerRadius, blur: blur, offsetX: offsetX, offsetY: offsetY, color: color, opacity: opacity)
         lock.lock()
-        cache[key] = made
+        cache.setObject(made, forKey: key, cost: estimatedImageCost(made))
         lock.unlock()
         return made
+    }
+
+    private static func colorSignature(_ color: UIColor) -> String {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        color.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return String(format: "%.3f-%.3f-%.3f-%.3f", r, g, b, a)
     }
 
     private func render(cornerRadius: CGFloat, blur: CGFloat, offsetX: CGFloat, offsetY: CGFloat, color: UIColor, opacity: Double) -> UIImage {
@@ -676,8 +692,13 @@ struct CachedShadowBackground: View {
 
 final class GlossBackgroundCache {
     static let shared = GlossBackgroundCache()
-    private var cache: [String: UIImage] = [:]
+    private let cache = NSCache<NSString, UIImage>()
     private let lock = NSLock()
+
+    init() {
+        cache.countLimit = 64
+        cache.totalCostLimit = 16 * 1024 * 1024
+    }
 
     func warm(dark: Bool) {
         let base = UIColor(AppPalette.darkCard).resolvedColor(with: UITraitCollection.current)
@@ -689,14 +710,14 @@ final class GlossBackgroundCache {
     }
 
     func image(top: UIColor, bottom: UIColor, shade: UIColor, dark: Bool) -> UIImage {
-        let key = "\(dark)-\(hex(top))-\(hex(bottom))-\(hex(shade))"
+        let key = "\(dark)-\(hex(top))-\(hex(bottom))-\(hex(shade))" as NSString
         lock.lock()
-        if let cached = cache[key] { lock.unlock(); return cached }
+        if let cached = cache.object(forKey: key) { lock.unlock(); return cached }
         lock.unlock()
 
         let made = render(top: top, bottom: bottom, shade: shade, dark: dark)
         lock.lock()
-        cache[key] = made
+        cache.setObject(made, forKey: key, cost: estimatedImageCost(made))
         lock.unlock()
         return made
     }
@@ -748,8 +769,13 @@ final class GlossBackgroundCache {
 
 final class BackdropImageCache {
     static let shared = BackdropImageCache()
-    private var cache: [String: UIImage] = [:]
+    private let cache = NSCache<NSString, UIImage>()
     private let lock = NSLock()
+
+    init() {
+        cache.countLimit = 64
+        cache.totalCostLimit = 24 * 1024 * 1024
+    }
 
     func warm(dark: Bool, accent: UIColor) {
         let base = UIColor(dark ? AppPalette.darkBackground : AppPalette.lightBackground)
@@ -758,14 +784,14 @@ final class BackdropImageCache {
     }
 
     func image(base: UIColor, accent: UIColor, dark: Bool, style: GlassStyle? = nil, backdrop: ThemeBackdrop? = nil) -> UIImage {
-        let key = "\(dark)-\(hex(base))-\(hex(accent))-\(style?.rawValue ?? "none")-\(backdrop?.signature ?? "none")"
+        let key = "\(dark)-\(hex(base))-\(hex(accent))-\(style?.rawValue ?? "none")-\(backdrop?.signature ?? "none")" as NSString
         lock.lock()
-        if let cached = cache[key] { lock.unlock(); return cached }
+        if let cached = cache.object(forKey: key) { lock.unlock(); return cached }
         lock.unlock()
 
         let made = render(base: base, accent: accent, dark: dark, style: style, backdrop: backdrop)
         lock.lock()
-        cache[key] = made
+        cache.setObject(made, forKey: key, cost: estimatedImageCost(made))
         lock.unlock()
         return made
     }

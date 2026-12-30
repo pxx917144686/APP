@@ -37,13 +37,14 @@ struct ScrollOffsetReporter: ViewModifier {
 
 struct ScrollOffsetObserver: ViewModifier {
     let tracker: ScrollVelocityTracker
+    var threshold: CGFloat = 320
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
             content.onScrollGeometryChange(for: CGFloat.self) { geometry in
                 abs(geometry.contentOffset.y)
             } action: { _, newValue in
-                tracker.update(offset: newValue)
+                tracker.update(offset: newValue, threshold: threshold)
             }
         } else {
             content

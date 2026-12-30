@@ -55,7 +55,7 @@ struct AppSearchResultCardView: View {
     }
 
     private var topSection: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: 14) {
             if let onHeaderTap {
                 Button {
                     onHeaderTap()
@@ -79,21 +79,21 @@ struct AppSearchResultCardView: View {
             if let iconURL = iconURLOverride ?? app.artworkUrl100, let url = URL(string: iconURL) {
                 ResourceImage(
                     url: url,
-                    pointSize: CGSize(width: 64, height: 64),
+                    pointSize: CGSize(width: 80, height: 80),
                     contentMode: .fill,
-                    cornerRadius: AppCorner.r(16),
+                    cornerRadius: AppCorner.r(20),
                     showsBorder: true
                 )
-                .frame(width: 64, height: 64)
+                .frame(width: 80, height: 80)
             } else {
                 ZStack {
-                    RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                    RoundedRectangle(cornerRadius: AppCorner.r(20), style: .continuous)
                         .fill(themeManager.accentColor.opacity(0.16))
                     Text(String(app.name.prefix(1)))
-                        .font(.app(size: 26, weight: .semibold))
+                        .font(.app(size: 32, weight: .semibold))
                         .foregroundColor(themeManager.accentForeground)
                 }
-                .frame(width: 64, height: 64)
+                .frame(width: 80, height: 80)
             }
         }
     }
@@ -229,16 +229,16 @@ struct AppSearchResultCardView: View {
             if let url = URL(string: iconURL) {
                 ResourceImage(
                     url: url,
-                    pointSize: CGSize(width: 56, height: 56),
+                    pointSize: CGSize(width: 64, height: 64),
                     contentMode: .fill,
-                    cornerRadius: AppCorner.r(16),
+                    cornerRadius: AppCorner.r(18),
                     showsBorder: true
                 )
-                .frame(width: 56, height: 56)
+                .frame(width: 64, height: 64)
             } else {
-                RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
+                RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous)
                     .fill(themeManager.accentColor.opacity(0.16))
-                    .frame(width: 56, height: 56)
+                    .frame(width: 64, height: 64)
             }
 
             VStack(alignment: .leading, spacing: 3) {

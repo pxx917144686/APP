@@ -352,7 +352,7 @@ struct TestFlightDownloadView: View {
                             .environment(themeManager)
                             .overlay(alignment: .bottom) {
                                 Divider().overlay(themeManager.borderSecondary)
-                                    .padding(.leading, 92)
+                                    .padding(.leading, 108)
                                     .padding(.trailing, 16)
                             }
                             .onAppear {
@@ -369,6 +369,7 @@ struct TestFlightDownloadView: View {
                 .padding(.bottom, 28)
             }
             .modifier(ScrollOffsetObserver(tracker: scrollTracker))
+            .modifier(FastScrollEnvironment(tracker: scrollTracker))
             .refreshable {
                 await manager.refreshCatalog()
                 SoundEffects.play(.refresh)
@@ -386,7 +387,6 @@ struct TestFlightDownloadView: View {
                 .glassTopBackground()
             }
         }
-        .modifier(FastScrollEnvironment(tracker: scrollTracker))
         .navigationTitle("TestFlight")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(showsNavigationStack ? .visible : .hidden, for: .navigationBar)
@@ -758,7 +758,7 @@ private struct TestFlightBuildsSheet: View {
                     .environment(themeManager)
 
                 ScrollView {
-                    VStack(spacing: 16) {
+                    LazyVStack(spacing: 16) {
                         appHeader
                         appInfoCard
                         historyHint
@@ -792,15 +792,15 @@ private struct TestFlightBuildsSheet: View {
         HStack(spacing: 14) {
             ArtworkView(
                 url: app.iconURL,
-                pointSize: CGSize(width: 58, height: 58),
+                pointSize: CGSize(width: 72, height: 72),
                 placeholderColor: themeManager.accentColor.opacity(0.12),
                 contentMode: .fill,
-                cornerRadius: AppCorner.r(16),
+                cornerRadius: AppCorner.r(18),
                 showsBorder: false,
                 loadingAnimation: false
             )
-            .frame(width: 58, height: 58)
-            .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
+            .frame(width: 72, height: 72)
+            .clipShape(RoundedRectangle(cornerRadius: AppCorner.r(18), style: .continuous))
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(app.name)
@@ -972,7 +972,7 @@ private struct TestFlightBuildsSheet: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 44)
         } else {
-            VStack(spacing: 14) {
+            LazyVStack(spacing: 14) {
                 ForEach(manager.trainGroups) { group in
                     TFVersionGroupCard(
                         manager: manager,

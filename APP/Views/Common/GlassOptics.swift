@@ -288,7 +288,7 @@ extension View {
                            intensity: Double = 1,
                            capsule: Bool = false,
                            showsRim: Bool = true) -> some View {
-        if let material {
+        if let material, intensity > 0.01 {
             modifier(GlassRecipeEffectModifier(
                 material: material,
                 cornerRadius: cornerRadius,

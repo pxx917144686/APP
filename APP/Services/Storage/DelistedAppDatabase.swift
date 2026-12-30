@@ -52,6 +52,7 @@ enum DelistedAppDatabase {
             }
         }
         migrateBundledDirectoryIfNeeded(db)
+        importBundledIconCacheIfNeeded(db)
         return db
     }()
 
@@ -335,6 +336,33 @@ enum DelistedAppDatabase {
                 arguments: [key, key]
             )
         }
+    }
+
+    private static func importBundledIconCacheIfNeeded(_ db: DatabaseQueue) {
+        let key = "delisted_icon_cache_v1"
+        guard !UserDefaults.standard.bool(forKey: key),
+              let url = Bundle.main.url(forResource: "delisted-icon-cache", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let map = try? JSONDecoder().decode([String: String].self, from: data) else {
+            UserDefaults.standard.set(true, forKey: key)
+            return
+        }
+        var icons: [Int: String] = [:]
+        for (k, v) in map {
+            guard let tid = Int(k), tid > 0, !v.isEmpty else { continue }
+            icons[tid] = v
+        }
+        if !icons.isEmpty {
+            try? db.write { conn in
+                for (trackId, iconURL) in icons {
+                    try conn.execute(
+                        sql: "UPDATE delisted_apps SET iconURL = ? WHERE trackId = ? AND (iconURL IS NULL OR iconURL = '')",
+                        arguments: [iconURL, trackId]
+                    )
+                }
+            }
+        }
+        UserDefaults.standard.set(true, forKey: key)
     }
 
     private static func migrateBundledDirectoryIfNeeded(_ db: DatabaseQueue) {

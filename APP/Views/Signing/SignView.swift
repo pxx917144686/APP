@@ -666,6 +666,7 @@ struct SignView: SwiftUI.View {
                     .coordinateSpace(name: "signingScroll")
                     .glassScrollEdge()
                     .modifier(ScrollOffsetObserver(tracker: scrollTracker))
+                    .modifier(FastScrollEnvironment(tracker: scrollTracker))
                     .safeAreaInset(edge: .top, spacing: 0) {
                         GlassNavigationHeader(title: "")
                             .glassTopBackground()
@@ -673,7 +674,6 @@ struct SignView: SwiftUI.View {
                 }
             }
         }
-        .modifier(FastScrollEnvironment(tracker: scrollTracker))
         .navigationTitle("tab_sign".localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)

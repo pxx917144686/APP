@@ -38,7 +38,6 @@ struct SettingsView: View {
     @State private var cachedIcons: [AltIcon] = []
     @State private var scrollTracker = ScrollVelocityTracker()
     @State private var presetDeckExpanded = false
-    @Namespace private var soundModeNS
 
     private var allIcons: [AltIcon] {
         cachedIcons.isEmpty ? Self.builtinIcons : cachedIcons
@@ -46,11 +45,7 @@ struct SettingsView: View {
 
     private static let builtinIcons = AppIconView.getAllIconsFromFolder()
 
-    @AppStorage(SoundEffects.enabledKey) private var soundEffects = true
-    @AppStorage(SoundEffects.volumeKey) private var soundVolume = 1.0
-    @AppStorage(SoundEffects.modeKey) private var soundModeRaw = SoundMode.standard.rawValue
     @ObservedObject private var islandSettings = IslandSettings.shared
-    @AppStorage(DownloadConnectionSettings.key) private var downloadConnections = DownloadConnectionSettings.fallback
     @State private var showDeviceIdentitySheet = false
 
     var body: some View {
@@ -76,7 +71,8 @@ struct SettingsView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollBounceBehavior(.basedOnSize)
-                .modifier(ScrollOffsetObserver(tracker: scrollTracker))
+                .modifier(ScrollOffsetObserver(tracker: scrollTracker, threshold: 220))
+                .modifier(FastScrollEnvironment(tracker: scrollTracker))
                 .coordinateSpace(name: "settingsScroll")
                 .safeAreaInset(edge: .top, spacing: 0) {
                     GlassNavigationHeader(title: "")
@@ -85,7 +81,6 @@ struct SettingsView: View {
                 .modifier(HideTopScrollEdgeEffect())
                 .background(Color.clear)
             }
-            .modifier(FastScrollEnvironment(tracker: scrollTracker))
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarHidden(true)
             .onAppear {
@@ -461,188 +456,6 @@ extension SettingsView {
         .buttonStyle(SettingsRowPressStyle(cornerRadius: 20))
     }
 
-    private var currentSoundMode: SoundMode {
-        SoundMode(rawValue: soundModeRaw) ?? .standard
-    }
-
-    private var soundVolumeSymbol: String {
-        if soundVolume <= 0.001 { return "speaker.slash.fill" }
-        if soundVolume < 0.34 { return "speaker.wave.1.fill" }
-        if soundVolume < 0.67 { return "speaker.wave.2.fill" }
-        return "speaker.wave.3.fill"
-    }
-
-    private var soundCard: some View {
-        card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
-                    SettingsIconBadge(
-                        systemName: soundEffects ? "speaker.wave.2.fill" : "speaker.slash.fill",
-                        tint: themeManager.accentColor
-                    )
-
-                    Text("sound_effects".localized)
-                        .font(.app(size: 16))
-                        .foregroundStyle(themeManager.textPrimary)
-
-                    Spacer()
-
-                    Toggle("", isOn: $soundEffects)
-                        .labelsHidden()
-                        .toggleStyle(SoundingToggleStyle())
-                }
-
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 10) {
-                        Image(systemName: soundVolumeSymbol)
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(themeManager.accentColor)
-                            .frame(width: 18)
-
-                        Slider(value: $soundVolume, in: 0...1, onEditingChanged: { editing in
-                            if !editing { SoundEffects.play(.tap) }
-                        })
-                            .tint(themeManager.accentColor)
-                            .onChange(of: soundVolume) { _, newValue in
-                                SoundEffects.setVolume(newValue)
-                            }
-
-                        Text("\(Int((soundVolume * 100).rounded()))%")
-                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(themeManager.textSecondary)
-                            .frame(width: 38, alignment: .trailing)
-                    }
-
-                    HStack {
-                        Text("sound_mode".localized)
-                            .font(.app(size: 12, weight: .medium))
-                            .foregroundStyle(themeManager.textSecondary)
-
-                        Spacer()
-
-                        Text(currentSoundMode.titleKey.localized)
-                            .font(.app(size: 11, weight: .semibold))
-                            .foregroundStyle(themeManager.accentForeground)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(Capsule().fill(themeManager.accentColor.opacity(0.16)))
-                    }
-
-                    HStack(spacing: 8) {
-                        ForEach(SoundMode.allCases) { mode in
-                            modeChip(mode)
-                        }
-                    }
-
-                    Text(currentSoundMode.subtitleKey.localized)
-                        .font(.app(size: 11))
-                        .foregroundStyle(themeManager.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .animation(.easeInOut(duration: 0.15), value: soundModeRaw)
-
-                    LazyVGrid(
-                        columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4),
-                        spacing: 8
-                    ) {
-                        ForEach(SoundSample.allCases) { sample in
-                            SoundPreviewButton(sample: sample)
-                                .environment(themeManager)
-                        }
-                    }
-                }
-                .disabled(!soundEffects)
-                .opacity(soundEffects ? 1 : 0.45)
-                .animation(.easeInOut(duration: 0.15), value: soundEffects)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 13)
-        }
-    }
-
-    private func modeChip(_ mode: SoundMode) -> some View {
-        let isSelected = currentSoundMode == mode
-
-        return Button {
-            SoundEffects.setMode(mode)
-            SoundEffects.play(.tap)
-            InteractionTiming.perform {
-                withAnimation(.spring(response: 0.25, dampingFraction: 0.76)) {
-                    soundModeRaw = mode.rawValue
-                }
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Text(mode.titleKey.localized)
-                    .font(.system(size: 11, weight: .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 8, weight: .bold))
-                }
-            }
-            .foregroundStyle(isSelected ? themeManager.onAccent : themeManager.textPrimary)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background {
-                if isSelected {
-                    Capsule()
-                        .fill(
-                            LinearGradient(
-                                colors: [themeManager.accentColor, themeManager.accentColor.opacity(0.75)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .matchedGeometryEffect(id: "soundMode.selected", in: soundModeNS)
-                } else {
-                    Capsule().fill(Color.clear)
-                        .cachedGlassHighlight(cornerRadius: 20)
-                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5))
-                }
-            }
-            .overlay {
-                Capsule()
-                    .strokeBorder(themeManager.hairline(0.08), lineWidth: 0.6)
-            }
-            .scaleEffect(isSelected ? 1 : 0.97)
-            .animation(.spring(response: 0.2, dampingFraction: 0.74), value: isSelected)
-            .contentShape(Capsule())
-        }
-        .buttonStyle(SettingsRowPressStyle(cornerRadius: 16))
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private var connectionsRow: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                SettingsIconBadge(systemName: "bolt.horizontal.fill", tint: themeManager.accentForeground)
-
-                Text("download_connections".localized)
-                    .font(.app(size: 16))
-                    .foregroundStyle(themeManager.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Spacer()
-
-                Text("\(DownloadConnectionSettings.clamp(downloadConnections))")
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(themeManager.accentForeground)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
-            }
-
-            ConnectionLimitControl(
-                value: $downloadConnections,
-                accent: themeManager.accentColor
-            )
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-    }
-
     private var islandSettingsContent: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
@@ -756,15 +569,15 @@ extension SettingsView {
 
     private var appearanceEffectsCard: some View {
         card {
-            cornerSection
+            SettingsCornerScaleSection()
 
             rowDivider(inset: 16)
 
-            glassModeSection
+            SettingsGlassModeCard()
 
             rowDivider(inset: 16)
 
-            hdrColorRow
+            SettingsHDRColorCard()
         }
     }
 
@@ -1071,89 +884,6 @@ extension SettingsView {
         return 0.2126 * red + 0.7152 * green + 0.0722 * blue
     }
 
-    private var glassModeSection: some View {
-        @Bindable var tm = themeManager
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                SettingsSoftBadge(systemName: "sparkles", tint: themeManager.accentForeground)
-
-                Text("glass_mode".localized)
-                    .font(.app(size: 15))
-                    .foregroundStyle(themeManager.textPrimary)
-
-                Spacer()
-
-                Text("\(Int((themeManager.glassIntensity * 100).rounded()))%")
-                    .font(.app(size: 13, weight: .semibold))
-                    .foregroundStyle(themeManager.textSecondary)
-                    .monospacedDigit()
-                    .animation(.snappy, value: Int((themeManager.glassIntensity * 100).rounded()))
-            }
-
-            ThrottledSlider(value: $tm.glassIntensity, range: 0...1, step: 0.01, tint: themeManager.accentColor)
-                .onChange(of: themeManager.glassIntensity) { _, _ in
-                    themeManager.syncGlassEnabledToIntensity()
-                }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-    }
-
-    private var hdrHintKey: String {
-        if !HDRSupport.isAPIAvailable { return "hdr_color_requires_ios26" }
-        if !HDRSupport.isDisplayCapable { return "hdr_color_unavailable" }
-        return "hdr_color_hint"
-    }
-
-    private var hdrColorRow: some View {
-        let usable = HDRSupport.isAvailable
-        @Bindable var tm = themeManager
-
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 12) {
-                SettingsSoftBadge(systemName: "sun.max.fill", tint: themeManager.accentForeground)
-
-                Text("hdr_color".localized)
-                    .font(.app(size: 15))
-                    .foregroundStyle(themeManager.textPrimary)
-
-                Spacer()
-
-                Toggle("", isOn: $tm.hdrColorEnabled)
-                    .labelsHidden()
-                    .toggleStyle(SoundingToggleStyle())
-                    .disabled(!usable)
-            }
-
-            Text(hdrHintKey.localized)
-                .font(.app(size: 11))
-                .foregroundColor(usable ? themeManager.textSecondary : ThemeManager.shared.statusWarning)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.leading, 38)
-
-            if usable && themeManager.hdrColorEnabled {
-                let strength = themeManager.hdrStrength
-
-                HStack(spacing: 10) {
-                    Text("1.0×")
-                        .font(.app(size: 11))
-                        .foregroundColor(themeManager.textTertiary)
-
-                    ThrottledSlider(value: $tm.hdrStrength, range: 0...1.6, step: 0.1, tint: themeManager.accentColor)
-
-                    Text(String(format: "%.1f×", 1 + strength))
-                        .font(.app(size: 11, weight: .medium))
-                        .foregroundColor(themeManager.textSecondary)
-                        .frame(width: 40, alignment: .trailing)
-                }
-                .padding(.leading, 38)
-                .padding(.top, 2)
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-    }
-
     private var themeSegmentedControl: some View {
         HStack(spacing: 8) {
             ForEach(AppTheme.allCases, id: \.self) { theme in
@@ -1215,59 +945,6 @@ extension SettingsView {
         case .light: return "sun.max.fill"
         case .dark: return "moon.fill"
         }
-    }
-
-    private var cornerSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Text("corner_style".localized)
-                    .font(.app(size: 15))
-                    .foregroundStyle(themeManager.textPrimary)
-
-                Spacer(minLength: 8)
-
-                Text(String(format: "×%.2f", themeManager.cornerScale))
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(themeManager.accentForeground)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
-            }
-
-            cornerCustomControls
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 13)
-    }
-
-    @ViewBuilder
-    private var cornerCustomControls: some View {
-        @Bindable var tm = themeManager
-        HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: cornerPreviewRadius, style: .continuous)
-                .fill(themeManager.accentColor.opacity(0.16))
-                .overlay {
-                    RoundedRectangle(cornerRadius: cornerPreviewRadius, style: .continuous)
-                        .strokeBorder(themeManager.accentColor.opacity(0.5), lineWidth: 1)
-                }
-                .frame(width: 26, height: 26)
-                .animation(.easeOut(duration: 0.09), value: themeManager.cornerScale)
-
-            ThrottledSlider(
-                value: $tm.cornerScale,
-                range: AppCorner.minScale...AppCorner.maxScale,
-                step: 0.05,
-                tint: themeManager.accentColor
-            )
-
-            Image(systemName: "app")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(themeManager.textSecondary)
-        }
-    }
-
-    private var cornerPreviewRadius: CGFloat {
-        min(11, max(2, 2 + themeManager.cornerScale * 6))
     }
 
     private var colorSlotCard: some View {
@@ -1934,7 +1611,7 @@ extension SettingsView {
             }
         case .sound:
             settingsSection("section_sound") {
-                soundCard
+                SettingsSoundCard()
             }
         case .island:
             settingsSection("live_island") {
@@ -1944,9 +1621,7 @@ extension SettingsView {
             }
         case .download:
             settingsSection("download") {
-                card {
-                    connectionsRow
-                }
+                SettingsConnectionsCard()
             }
         case .icon:
             settingsSection("icon") {
@@ -2089,7 +1764,9 @@ private struct ThrottledSlider<Value: BinaryFloatingPoint>: View {
     @Binding var value: Value
     let range: ClosedRange<Value>
     let step: Value
-    var commitInterval: TimeInterval = 0.09
+    var commitInterval: TimeInterval = 0.18
+    var commitOnEndOnly: Bool = false
+    var onDraftChange: ((Value) -> Void)? = nil
     var tint: Color = .accentColor
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -2150,7 +1827,10 @@ private struct ThrottledSlider<Value: BinaryFloatingPoint>: View {
                         let raw = range.lowerBound + Value(p) * (range.upperBound - range.lowerBound)
                         let snapped = snap(raw)
                         draft = snapped
-                        throttle.schedule(commit: { value = snapped }, interval: commitInterval)
+                        onDraftChange?(snapped)
+                        if !commitOnEndOnly {
+                            throttle.schedule(commit: { value = snapped }, interval: commitInterval)
+                        }
                     }
                     .onEnded { _ in
                         throttle.cancelPending()
@@ -2187,5 +1867,399 @@ private final class SliderCommitThrottle {
             pending = item
             DispatchQueue.main.asyncAfter(deadline: .now() + (interval - elapsed), execute: item)
         }
+    }
+}
+
+struct SettingsSoundCard: View {
+    @Environment(ThemeManager.self) private var themeManager
+    @AppStorage(SoundEffects.enabledKey) private var soundEffects = true
+    @AppStorage(SoundEffects.volumeKey) private var soundVolume = 1.0
+    @AppStorage(SoundEffects.modeKey) private var soundModeRaw = SoundMode.standard.rawValue
+    @Namespace private var soundModeNS
+
+    private var currentSoundMode: SoundMode {
+        SoundMode(rawValue: soundModeRaw) ?? .standard
+    }
+
+    private var soundVolumeSymbol: String {
+        if soundVolume <= 0.001 { return "speaker.slash.fill" }
+        if soundVolume < 0.34 { return "speaker.wave.1.fill" }
+        if soundVolume < 0.67 { return "speaker.wave.2.fill" }
+        return "speaker.wave.3.fill"
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    SettingsIconBadge(
+                        systemName: soundEffects ? "speaker.wave.2.fill" : "speaker.slash.fill",
+                        tint: themeManager.accentColor
+                    )
+
+                    Text("sound_effects".localized)
+                        .font(.app(size: 16))
+                        .foregroundStyle(themeManager.textPrimary)
+
+                    Spacer()
+
+                    Toggle("", isOn: $soundEffects)
+                        .labelsHidden()
+                        .toggleStyle(SoundingToggleStyle())
+                }
+
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 10) {
+                        Image(systemName: soundVolumeSymbol)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(themeManager.accentColor)
+                            .frame(width: 18)
+
+                        Slider(value: $soundVolume, in: 0...1, onEditingChanged: { editing in
+                            if !editing { SoundEffects.play(.tap) }
+                        })
+                            .tint(themeManager.accentColor)
+                            .onChange(of: soundVolume) { _, newValue in
+                                SoundEffects.setVolume(newValue)
+                            }
+
+                        Text("\(Int((soundVolume * 100).rounded()))%")
+                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(themeManager.textSecondary)
+                            .frame(width: 38, alignment: .trailing)
+                    }
+
+                    HStack {
+                        Text("sound_mode".localized)
+                            .font(.app(size: 12, weight: .medium))
+                            .foregroundStyle(themeManager.textSecondary)
+
+                        Spacer()
+
+                        Text(currentSoundMode.titleKey.localized)
+                            .font(.app(size: 11, weight: .semibold))
+                            .foregroundStyle(themeManager.accentForeground)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(themeManager.accentColor.opacity(0.16)))
+                    }
+
+                    HStack(spacing: 8) {
+                        ForEach(SoundMode.allCases) { mode in
+                            modeChip(mode)
+                        }
+                    }
+
+                    Text(currentSoundMode.subtitleKey.localized)
+                        .font(.app(size: 11))
+                        .foregroundStyle(themeManager.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .animation(.easeInOut(duration: 0.15), value: soundModeRaw)
+
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4),
+                        spacing: 8
+                    ) {
+                        ForEach(SoundSample.allCases) { sample in
+                            SoundPreviewButton(sample: sample)
+                                .environment(themeManager)
+                        }
+                    }
+                }
+                .disabled(!soundEffects)
+                .opacity(soundEffects ? 1 : 0.45)
+                .animation(.easeInOut(duration: 0.15), value: soundEffects)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 13)
+        }
+        .liquidGlassSurface(cornerRadius: AppCorner.r(20), clear: true, live: false, interactive: false, solid: true, showsRim: !themeManager.isDarkMode)
+        .fluentCardOutline(cornerRadius: AppCorner.r(20), accent: themeManager.accentColor)
+    }
+
+    private func modeChip(_ mode: SoundMode) -> some View {
+        let isSelected = currentSoundMode == mode
+
+        return Button {
+            SoundEffects.setMode(mode)
+            SoundEffects.play(.tap)
+            InteractionTiming.perform {
+                withAnimation(.spring(response: 0.25, dampingFraction: 0.76)) {
+                    soundModeRaw = mode.rawValue
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(mode.titleKey.localized)
+                    .font(.system(size: 11, weight: .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 8, weight: .bold))
+                }
+            }
+            .foregroundStyle(isSelected ? themeManager.onAccent : themeManager.textPrimary)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .background {
+                if isSelected {
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [themeManager.accentColor, themeManager.accentColor.opacity(0.75)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .matchedGeometryEffect(id: "soundMode.selected", in: soundModeNS)
+                } else {
+                    Capsule().fill(Color.clear)
+                        .cachedGlassHighlight(cornerRadius: 20)
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5))
+                }
+            }
+            .overlay {
+                Capsule()
+                    .strokeBorder(themeManager.hairline(0.08), lineWidth: 0.6)
+            }
+            .scaleEffect(isSelected ? 1 : 0.97)
+            .animation(.spring(response: 0.2, dampingFraction: 0.74), value: isSelected)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(SettingsRowPressStyle(cornerRadius: 16))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+struct SettingsConnectionsCard: View {
+    @Environment(ThemeManager.self) private var themeManager
+    @AppStorage(DownloadConnectionSettings.key) private var downloadConnections = DownloadConnectionSettings.fallback
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    SettingsIconBadge(systemName: "bolt.horizontal.fill", tint: themeManager.accentForeground)
+
+                    Text("download_connections".localized)
+                        .font(.app(size: 16))
+                        .foregroundStyle(themeManager.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Spacer()
+
+                    Text("\(DownloadConnectionSettings.clamp(downloadConnections))")
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(themeManager.accentForeground)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
+                }
+
+                ConnectionLimitControl(
+                    value: $downloadConnections,
+                    accent: themeManager.accentColor
+                )
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+        }
+        .liquidGlassSurface(cornerRadius: AppCorner.r(20), clear: true, live: false, interactive: false, solid: true, showsRim: !themeManager.isDarkMode)
+        .fluentCardOutline(cornerRadius: AppCorner.r(20), accent: themeManager.accentColor)
+    }
+}
+
+struct SettingsGlassModeCard: View {
+    @Environment(ThemeManager.self) private var themeManager
+    @State private var draft: Double = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                SettingsSoftBadge(systemName: "sparkles", tint: themeManager.accentForeground)
+
+                Text("glass_mode".localized)
+                    .font(.app(size: 15))
+                    .foregroundStyle(themeManager.textPrimary)
+
+                Spacer(minLength: 8)
+
+                Text("\(Int((draft * 100).rounded()))%")
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(themeManager.accentForeground)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
+            }
+
+            ThrottledSlider(
+                value: Binding(
+                    get: { themeManager.glassIntensity },
+                    set: { apply($0) }
+                ),
+                range: 0...1,
+                step: 0.01,
+                commitOnEndOnly: true,
+                onDraftChange: { draft = $0 },
+                tint: themeManager.accentColor
+            )
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
+        .onAppear { draft = themeManager.glassIntensity }
+    }
+
+    private func apply(_ value: Double) {
+        draft = value
+        themeManager.glassIntensity = value
+        themeManager.syncGlassEnabledToIntensity()
+    }
+}
+
+struct SettingsHDRColorCard: View {
+    @Environment(ThemeManager.self) private var themeManager
+    @State private var draft: Double = 0.8
+    @State private var didLoad = false
+
+    private var usable: Bool { HDRSupport.isAvailable }
+
+    private var hintKey: String {
+        if !HDRSupport.isAPIAvailable { return "hdr_color_requires_ios26" }
+        if !HDRSupport.isDisplayCapable { return "hdr_color_unavailable" }
+        return "hdr_color_hint"
+    }
+
+    var body: some View {
+        @Bindable var tm = themeManager
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 12) {
+                SettingsSoftBadge(systemName: "sun.max.fill", tint: themeManager.accentForeground)
+
+                Text("hdr_color".localized)
+                    .font(.app(size: 15))
+                    .foregroundStyle(themeManager.textPrimary)
+
+                Spacer()
+
+                Toggle("", isOn: $tm.hdrColorEnabled)
+                    .labelsHidden()
+                    .toggleStyle(SoundingToggleStyle())
+                    .disabled(!usable)
+            }
+
+            Text(hintKey.localized)
+                .font(.app(size: 11))
+                .foregroundColor(usable ? themeManager.textSecondary : ThemeManager.shared.statusWarning)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, 38)
+
+            if usable && themeManager.hdrColorEnabled {
+                HStack(spacing: 10) {
+                    Text("1.0×")
+                        .font(.app(size: 11))
+                        .foregroundColor(themeManager.textTertiary)
+
+                    ThrottledSlider(
+                        value: Binding(
+                            get: { themeManager.hdrStrength },
+                            set: { apply($0) }
+                        ),
+                        range: 0...1.6,
+                        step: 0.1,
+                        commitOnEndOnly: true,
+                        onDraftChange: { draft = $0 },
+                        tint: themeManager.accentColor
+                    )
+
+                    Text(String(format: "%.1f×", 1 + draft))
+                        .font(.app(size: 11, weight: .medium))
+                        .foregroundColor(themeManager.textSecondary)
+                        .frame(width: 40, alignment: .trailing)
+                }
+                .padding(.leading, 38)
+                .padding(.top, 2)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .onAppear {
+            guard !didLoad else { return }
+            didLoad = true
+            draft = themeManager.hdrStrength
+        }
+    }
+
+    private func apply(_ value: Double) {
+        draft = value
+        themeManager.hdrStrength = value
+    }
+}
+
+struct SettingsCornerScaleSection: View {
+    @Environment(ThemeManager.self) private var themeManager
+    @State private var draft: CGFloat = 1
+    @State private var didLoad = false
+
+    private var previewRadius: CGFloat {
+        min(11, max(2, 2 + draft * 6))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Text("corner_style".localized)
+                    .font(.app(size: 15))
+                    .foregroundStyle(themeManager.textPrimary)
+
+                Spacer(minLength: 8)
+
+                Text(String(format: "×%.2f", draft))
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(themeManager.accentForeground)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
+            }
+
+            HStack(spacing: 12) {
+                RoundedRectangle(cornerRadius: previewRadius, style: .continuous)
+                    .fill(themeManager.accentColor.opacity(0.16))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: previewRadius, style: .continuous)
+                            .strokeBorder(themeManager.accentColor.opacity(0.5), lineWidth: 1)
+                    }
+                    .frame(width: 26, height: 26)
+
+                ThrottledSlider(
+                    value: Binding(
+                        get: { themeManager.cornerScale },
+                        set: { apply($0) }
+                    ),
+                    range: AppCorner.minScale...AppCorner.maxScale,
+                    step: 0.05,
+                    commitOnEndOnly: true,
+                    onDraftChange: { draft = $0 },
+                    tint: themeManager.accentColor
+                )
+
+                Image(systemName: "app")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(themeManager.textSecondary)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
+        .onAppear {
+            guard !didLoad else { return }
+            didLoad = true
+            draft = themeManager.cornerScale
+        }
+    }
+
+    private func apply(_ value: CGFloat) {
+        draft = value
+        themeManager.cornerScale = value
     }
 }

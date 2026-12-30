@@ -12,17 +12,11 @@ final class FrameRateGovernor: NSObject {
     }
 
     func activate() {
-        guard link == nil else { return }
-        let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
-        link.add(to: .main, forMode: .common)
-        self.link = link
+        deactivate()
     }
 
     func deactivate() {
         link?.invalidate()
         link = nil
     }
-
-    @objc private func tick(_ link: CADisplayLink) {}
 }

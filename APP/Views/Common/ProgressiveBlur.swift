@@ -22,11 +22,14 @@ struct ProgressiveBlur: UIViewRepresentable {
 }
 
 final class ProgressiveBlurUIView: UIVisualEffectView {
+    private static let cachedEffect = UIBlurEffect(style: .regular)
+
     private var edge: ProgressiveBlur.Edge
     private var maxRadius: CGFloat
     private var filter: NSObject?
     private var cachedMask: UIImage?
     private var cachedMaskSize: CGSize = .zero
+    private var didHideContentView = false
 
     private static let filterSelector = NSSelectorFromString("filterWithType:")
 
@@ -38,9 +41,10 @@ final class ProgressiveBlurUIView: UIVisualEffectView {
     init(edge: ProgressiveBlur.Edge, maxRadius: CGFloat) {
         self.edge = edge
         self.maxRadius = maxRadius
-        super.init(effect: Self.supportsVariableBlur ? UIBlurEffect(style: .regular) : nil)
+        super.init(effect: Self.supportsVariableBlur ? Self.cachedEffect : nil)
         isUserInteractionEnabled = false
         backgroundColor = .clear
+        layer.allowsGroupOpacity = false
     }
 
     required init?(coder: NSCoder) {
@@ -68,13 +72,15 @@ final class ProgressiveBlurUIView: UIVisualEffectView {
             cachedMask = Self.maskImage(edge: edge, size: bounds.size)
             cachedMaskSize = bounds.size
             filter.setValue(cachedMask?.cgImage, forKey: "inputMaskImage")
+            let backdrop = subviews.first { String(describing: type(of: $0)).contains("Backdrop") } ?? subviews.first
+            backdrop?.layer.setValue([filter], forKey: "filters")
         }
 
-        let backdrop = subviews.first { String(describing: type(of: $0)).contains("Backdrop") } ?? subviews.first
-        backdrop?.layer.setValue([filter], forKey: "filters")
-
-        for subview in subviews where String(describing: type(of: subview)).contains("ContentView") {
-            subview.alpha = 0
+        if !didHideContentView {
+            didHideContentView = true
+            for subview in subviews where String(describing: type(of: subview)).contains("ContentView") {
+                subview.alpha = 0
+            }
         }
     }
 

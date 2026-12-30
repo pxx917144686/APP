@@ -113,11 +113,12 @@ enum AppFontResolver {
     static func registerBundledFonts() {
         guard !registeredBundledFonts else { return }
         registeredBundledFonts = true
-        for ext in ["ttf", "ttc", "otf"] {
-            for url in Bundle.main.urls(forResourcesWithExtension: ext, subdirectory: nil) ?? [] {
-                CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-            }
+        let urls = ["ttf", "ttc", "otf"].flatMap { ext in
+            Bundle.main.urls(forResourcesWithExtension: ext, subdirectory: nil) ?? []
         }
+        guard !urls.isEmpty else { return }
+        let cfURLs = urls.map { $0 as CFURL } as CFArray
+        CTFontManagerRegisterFontsForURLs(cfURLs, .process, nil)
     }
 
     static func hasNativeFont(_ family: AppFontFamily) -> Bool {

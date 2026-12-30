@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import ZsignSwift
+import os
 
 @main
 struct App: SwiftUI.App {
@@ -11,15 +12,20 @@ struct App: SwiftUI.App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var languageToggle = false
     @State private var isAppInitialized = false
+    private static let signposter = OSSignposter(subsystem: "com.pxx917144686.App", category: .pointsOfInterest)
 
     init() {
+        let sign = Self.signposter.beginInterval("launch_init")
+        defer { Self.signposter.endInterval("launch_init", sign) }
         CrashLogger.install()
         DiagnosticsLog.log("launch \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-") iOS \(UIDevice.current.systemVersion)")
         MetricKitMonitor.shared.install()
         AppFontResolver.registerBundledFonts()
         AppFontResolver.applyUIKitFonts()
         SoundEffects.prepareDeferred()
-        _ = DeviceSerial.resolve()
+        Task.detached(priority: .utility) {
+            _ = DeviceSerial.resolve()
+        }
         #if DEBUG
         Self.runP12SelfTestIfNeeded()
         #endif
@@ -121,9 +127,12 @@ struct App: SwiftUI.App {
     }
 
     private func performDelayedInitialization() {
+        Self.signposter.emitEvent("root_view_ready")
         isAppInitialized = true
-        Task { @MainActor in
-            AppPrewarmer.warm()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            Task { @MainActor in
+                AppPrewarmer.warm()
+            }
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {

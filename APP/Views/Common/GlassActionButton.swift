@@ -50,6 +50,7 @@ struct GlassActionButton: View {
 
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @State private var localPhase: Phase = .idle
     @State private var merged: CGFloat = 0
     @State private var labelWidth: CGFloat = 0
@@ -88,17 +89,16 @@ struct GlassActionButton: View {
     }
 
     private var dropletSize: CGFloat { height }
-    private var dropletGap: CGFloat { height * 0.25 }
+    private var dropletGap: CGFloat { height * GlassActionStyle.dropletGapRatio }
     private var leftPad: CGFloat { (height * 0.5).rounded() }
-    private var idleTrailing: CGFloat { (height * 0.375).rounded() }
+    private var idleTrailing: CGFloat { (height * GlassActionStyle.idleTrailingRatio).rounded() }
+
+    private var activeTint: Color? {
+        phase == .success ? successTint : tintColor
+    }
 
     private var mergedSlot: CGFloat {
-        switch height {
-        case 32: return 30
-        case 40: return 36
-        case 48: return 42
-        default: return (height * 0.9).rounded()
-        }
+        GlassActionStyle.mergedSlot(for: height)
     }
 
     private var idlePillWidth: CGFloat { labelWidth + leftPad + idleTrailing }
@@ -119,8 +119,21 @@ struct GlassActionButton: View {
         return lerp(apart, together, merged)
     }
 
+    private var mergeProgress: CGFloat {
+        min(max(merged, 0), 1)
+    }
+
+    private var dropletPresence: CGFloat {
+        1 - dropletSmoothstep(0.40, 0.90, mergeProgress)
+    }
+
     private func lerp(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat {
         a + (b - a) * min(max(t, 0), 1)
+    }
+
+    private func dropletSmoothstep(_ lower: CGFloat, _ upper: CGFloat, _ value: CGFloat) -> CGFloat {
+        let t = min(max((value - lower) / (upper - lower), 0), 1)
+        return t * t * (3 - 2 * t)
     }
 
     private var foregroundColor: Color {
@@ -141,7 +154,6 @@ struct GlassActionButton: View {
             }
         }
         .buttonStyle(.plain)
-        .disabled(externalPhase != nil ? false : phase != .idle)
         .accessibilityLabel(currentTitle)
         .background(labelSizer)
         .background(
@@ -160,7 +172,7 @@ struct GlassActionButton: View {
             if reduceMotion {
                 labelWidth = measured
             } else {
-                withAnimation(.easeOut(duration: 0.28)) { labelWidth = measured }
+                withAnimation(GlassActionStyle.labelWidth) { labelWidth = measured }
             }
         }
         .onChange(of: resetKey) { _, _ in handleReset() }
@@ -209,37 +221,33 @@ struct GlassActionButton: View {
                 .padding(.leading, leftPad)
                 .frame(width: pillWidth, height: height, alignment: .leading)
                 .liquidGlassActionCapsule(
-                    tint: phase == .success ? successTint : tintColor,
+                    tint: activeTint,
                     interactive: true
                 )
                 .overlay {
                     successGlow(intensity: 0.85 * swell)
                 }
 
-                if tintColor != nil, merged > 0.01, merged < 0.99 {
-                    let bridge = sin(Double.pi * Double(merged))
-                    Capsule()
-                        .fill(Color.white.opacity(0.16 + 0.2 * bridge))
-                        .frame(
-                            width: max(8, dropletX - pillWidth + 12),
-                            height: height * 0.46
-                        )
-                        .blur(radius: 2.5)
-                        .opacity(bridge)
-                        .offset(x: pillWidth - 6, y: height * 0.27)
-                        .allowsHitTesting(false)
-                }
+                ViscousDropletBridge(
+                    progress: merged,
+                    idlePillWidth: idlePillWidth,
+                    mergedPillWidth: mergedPillWidth,
+                    dropletSize: dropletSize,
+                    dropletGap: dropletGap,
+                    mergedSlot: mergedSlot,
+                    height: height,
+                    tint: activeTint
+                )
 
                 if merged < 0.999 {
                     Circle()
                         .fill(Color.clear)
                         .frame(width: dropletSize, height: dropletSize)
                         .liquidGlassActionCapsule(
-                            tint: tintColor,
+                            tint: activeTint,
                             interactive: false
                         )
-                        .opacity(Double(1 - merged))
-                        .scaleEffect(1 - 0.22 * merged)
+                        .opacity(Double(dropletPresence))
                         .offset(x: dropletX)
                         .allowsHitTesting(false)
                 }
@@ -320,6 +328,7 @@ struct GlassActionButton: View {
 
     private func press() {
         if action != nil {
+            guard phase == .idle else { return }
             run()
         } else {
             onTap?()
@@ -328,10 +337,7 @@ struct GlassActionButton: View {
 
     @MainActor
     private func run() {
-        guard let action else { return }
-        if externalPhase == nil {
-            guard phase == .idle else { return }
-        }
+        guard let action, phase == .idle else { return }
         runID += 1
         let id = runID
         failed = false
@@ -362,14 +368,14 @@ struct GlassActionButton: View {
                 setLocalPhase(.success)
 
                 if let sweep, !reduceMotion {
-                    let remaining = max(0, 1.5 - Date().timeIntervalSince(started))
+                    let remaining = max(0, GlassActionStyle.sweepLeadTime - Date().timeIntervalSince(started))
                     if remaining > 0 {
                         try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
                     }
                     guard id == runID, phase == .success else { return }
                     fireSweep(sweep)
                 } else {
-                    try? await Task.sleep(nanoseconds: 700_000_000)
+                    try? await Task.sleep(nanoseconds: GlassActionStyle.settleDelay)
                     guard id == runID else { return }
                     SweepCenter.shared.endLean(id: leanToken)
                     change?()
@@ -389,6 +395,9 @@ struct GlassActionButton: View {
             setLocalPhase(.idle)
         }
         SweepCenter.shared.endLean(id: leanToken)
+        if externalPhase != nil, let errorLabel {
+            announce(errorLabel)
+        }
         onActionError?(error)
     }
 
@@ -396,7 +405,7 @@ struct GlassActionButton: View {
         if reduceMotion {
             localPhase = new
         } else {
-            withAnimation(.spring(response: 0.36, dampingFraction: 0.78)) {
+            withAnimation(GlassActionStyle.phaseSpring) {
                 localPhase = new
             }
         }
@@ -411,7 +420,7 @@ struct GlassActionButton: View {
         if reduceMotion {
             merged = target
         } else {
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.74)) {
+            withAnimation(GlassActionStyle.mergeSpring) {
                 merged = target
             }
         }
@@ -425,6 +434,11 @@ struct GlassActionButton: View {
         if new == .idle {
             SweepCenter.shared.endLean(id: leanToken)
         }
+        if new == .pending || new == .success {
+            announce(currentTitle)
+        } else if new == .idle, failed, let errorLabel {
+            announce(errorLabel)
+        }
     }
 
     private func playSuccessSwell() {
@@ -434,16 +448,16 @@ struct GlassActionButton: View {
             swell = 0
             return
         }
-        withAnimation(.spring(response: 0.28, dampingFraction: 0.55)) {
+        withAnimation(GlassActionStyle.swellSpring) {
             swell = 1
         }
         let letters = Double(currentTitle.count)
-        let entrance = 0.25 + 0.01 * max(0, letters - 1)
-        let hold = max(entrance, 0.54) + 0.6
+        let entrance = GlassActionStyle.letterDuration + GlassActionStyle.letterStagger * max(0, letters - 1)
+        let hold = max(entrance, GlassActionStyle.checkEntrance) + GlassActionStyle.successWait
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(hold * 1_000_000_000))
             guard token == swellToken else { return }
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) {
+            withAnimation(GlassActionStyle.releaseSpring) {
                 swell = 0
             }
         }
@@ -455,7 +469,7 @@ struct GlassActionButton: View {
         if reduceMotion {
             swell = 0
         } else {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.74)) {
+            withAnimation(GlassActionStyle.settleSpring) {
                 swell = 0
             }
         }
@@ -485,7 +499,7 @@ struct GlassActionButton: View {
         if reduceMotion {
             merged = 0
         } else {
-            withAnimation(.spring(response: 0.44, dampingFraction: 0.68)) {
+            withAnimation(GlassActionStyle.resetSpring) {
                 merged = 0
             }
         }
@@ -538,6 +552,48 @@ struct GlassActionButton: View {
             change: { change?() }
         )
     }
+
+    private func announce(_ message: String) {
+        guard voiceOverEnabled, !message.isEmpty else { return }
+        AccessibilityNotification.Announcement(message).post()
+    }
+}
+
+enum GlassActionStyle {
+    static let phaseSpring = Animation.spring(response: 0.36, dampingFraction: 0.78)
+    static let mergeSpring = Animation.spring(response: 0.42, dampingFraction: 0.74)
+    static let resetSpring = Animation.spring(response: 0.44, dampingFraction: 0.68)
+    static let swellSpring = Animation.spring(response: 0.28, dampingFraction: 0.55)
+    static let releaseSpring = Animation.spring(response: 0.42, dampingFraction: 0.72)
+    static let settleSpring = Animation.spring(response: 0.4, dampingFraction: 0.74)
+    static let labelWidth = Animation.easeOut(duration: 0.28)
+    static let letter = Animation.easeOut(duration: 0.25)
+    static let check = Animation.easeOut(duration: 0.45).delay(0.08)
+    static let dropletGapRatio: CGFloat = 0.25
+    static let idleTrailingRatio: CGFloat = 0.375
+    static let letterDuration = 0.25
+    static let checkEntrance = 0.54
+    static let successWait = 0.6
+    static let sweepLeadTime = 1.5
+    static let settleDelay: UInt64 = 700_000_000
+    static let letterStagger = 0.01
+    static let letterBlur: CGFloat = 9
+    static let letterOffset: CGFloat = 4
+    static let stretchReturn = Animation.spring(response: 0.28, dampingFraction: 0.434)
+    static let stretchFollow = Animation.easeOut(duration: 0.18)
+    static let grabMax: CGFloat = 44
+    static let grabMaxHorizontal: CGFloat = 24
+    static let grabDeadZone: CGFloat = 6
+    static let grabGain: CGFloat = 0.7
+
+    static func mergedSlot(for height: CGFloat) -> CGFloat {
+        switch height {
+        case 32: return 30
+        case 40: return 36
+        case 48: return 42
+        default: return (height * 0.9).rounded()
+        }
+    }
 }
 
 private struct SpelledLabel: View {
@@ -553,7 +609,7 @@ private struct SpelledLabel: View {
                 SpelledLetter(
                     character: String(character),
                     font: font,
-                    delay: Double(index) * 0.01,
+                    delay: Double(index) * GlassActionStyle.letterStagger,
                     animate: animate && !reduceMotion
                 )
             }
@@ -577,15 +633,15 @@ private struct SpelledLetter: View {
         Text(character)
             .font(font)
             .opacity(shown ? 1 : 0)
-            .blur(radius: shown || !animate ? 0 : 9)
-            .offset(y: shown || !animate ? 0 : 4)
+            .blur(radius: shown || !animate ? 0 : GlassActionStyle.letterBlur)
+            .offset(y: shown || !animate ? 0 : GlassActionStyle.letterOffset)
             .onAppear {
                 guard animate else {
                     shown = true
                     return
                 }
                 withAnimation(
-                    .easeOut(duration: 0.25).delay(delay)
+                    GlassActionStyle.letter.delay(delay)
                 ) {
                     shown = true
                 }
@@ -616,7 +672,7 @@ private struct GlassCheckmark: View {
                 if reduceMotion {
                     progress = 1
                 } else {
-                    withAnimation(.easeOut(duration: 0.45).delay(0.08)) {
+                    withAnimation(GlassActionStyle.check) {
                         progress = 1
                     }
                 }

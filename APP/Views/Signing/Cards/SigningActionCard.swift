@@ -27,8 +27,6 @@ struct SigningActionCard: SwiftUI.View {
                 fontSize: 15,
                 icon: "signature",
                 tintColor: accent,
-                waveColors: GlassActionButton.blueWave,
-                sweep: .init(from: .center, colors: GlassActionButton.blueWave),
                 droplet: false
             )
             .environment(themeManager)

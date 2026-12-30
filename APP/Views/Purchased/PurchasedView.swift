@@ -316,6 +316,10 @@ final class PurchasedIconCache: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         return icons[id].flatMap(URL.init(string:))
     }
+    func allIcons() -> [String: String] {
+        lock.lock(); defer { lock.unlock() }
+        return icons
+    }
     func store(_ url: URL, for id: String) {
         let value = url.absoluteString
         var due = false

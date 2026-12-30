@@ -93,6 +93,7 @@ private struct GlassTopBackgroundModifier: ViewModifier {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.isFastScrolling) private var isFastScrolling
 
     func body(content: Content) -> some View {
         content.background {
@@ -101,7 +102,7 @@ private struct GlassTopBackgroundModifier: ViewModifier {
                     themeManager.surfacePrimary
                         .frame(width: proxy.size.width, height: proxy.size.height + 64)
                         .offset(y: -64)
-                } else if !themeManager.liquidGlassEnabled {
+                } else if !themeManager.liquidGlassEnabled || isFastScrolling {
                     Color.clear
                         .frame(width: proxy.size.width, height: proxy.size.height + 64)
                         .offset(y: -64)
@@ -145,6 +146,18 @@ private struct GlassTopBlurViewRepresentable: UIViewRepresentable {
 }
 
 private final class GlassTopBlurUIView: UIView {
+    private static var effectCache: [UIBlurEffect.Style: UIBlurEffect] = [:]
+    private static let effectLock = NSLock()
+
+    private static func effect(for style: UIBlurEffect.Style) -> UIBlurEffect {
+        effectLock.lock()
+        defer { effectLock.unlock() }
+        if let cached = effectCache[style] { return cached }
+        let made = UIBlurEffect(style: style)
+        effectCache[style] = made
+        return made
+    }
+
     private var backdropLayer: CALayer?
     private var maskSourceLayer: CALayer?
     private let effectView: UIVisualEffectView
@@ -153,11 +166,12 @@ private final class GlassTopBlurUIView: UIView {
 
     init(style: UIBlurEffect.Style) {
         currentBlurStyle = style
-        effectView = UIVisualEffectView(effect: UIBlurEffect(style: style))
+        effectView = UIVisualEffectView(effect: Self.effect(for: style))
         super.init(frame: .zero)
 
         isUserInteractionEnabled = false
         backgroundColor = .clear
+        layer.allowsGroupOpacity = false
 
         effectView.isUserInteractionEnabled = false
         effectView.contentView.alpha = 0
@@ -182,7 +196,7 @@ private final class GlassTopBlurUIView: UIView {
     func updateBlurStyle(_ style: UIBlurEffect.Style) {
         guard currentBlurStyle != style else { return }
         currentBlurStyle = style
-        effectView.effect = UIBlurEffect(style: style)
+        effectView.effect = Self.effect(for: style)
     }
 
     override func layoutSubviews() {

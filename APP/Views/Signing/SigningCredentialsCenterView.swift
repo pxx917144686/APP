@@ -141,7 +141,7 @@ struct SigningCredentialsCenterView: View {
                     .ignoresSafeArea()
 
                 ScrollView {
-                    VStack(spacing: 12) {
+                    LazyVStack(spacing: 12) {
                         summaryRow
                         Picker("", selection: $tab) {
                             ForEach(Tab.allCases) { item in
@@ -393,7 +393,7 @@ struct SigningCredentialsCenterView: View {
             )
         } else {
             let usage = certificateUsageIndex
-            VStack(spacing: 9) {
+            LazyVStack(spacing: 9) {
                 ForEach(filteredCertificates) { certificate in
                     certificateRow(certificate, usage: usage[certificate.id] ?? (0, nil))
                 }
@@ -415,7 +415,7 @@ struct SigningCredentialsCenterView: View {
             )
         } else {
             let usage = profileUsageIndex
-            VStack(spacing: 9) {
+            LazyVStack(spacing: 9) {
                 ForEach(filteredProfiles) { profile in
                     profileRow(profile, usage: usage[profile.id] ?? (0, nil))
                 }

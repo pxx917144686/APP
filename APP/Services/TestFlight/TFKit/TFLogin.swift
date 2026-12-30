@@ -241,6 +241,7 @@ public enum TFLogin {
         for attempt in 1...maxStoreAttempts {
             do {
                 let store = try await mac.loginStoreWithPET(email: email, account: account)
+                captureStoreAMDM(store, log: log)
                 log("sign-in: store session ready, storefront " + store.storefront)
                 storeError = nil
                 break
@@ -271,6 +272,7 @@ public enum TFLogin {
                     try await freshMac.provision()
                     let freshHeaders = try await freshMac.headers()
                     let store = try await freshMac.loginStoreWithPET(email: email, account: account)
+                    captureStoreAMDM(store, log: log)
                     mac = freshMac
                     macHeaders = freshHeaders
                     hasSignedCookie = true
@@ -324,6 +326,25 @@ public enum TFLogin {
         let context = try StoreContextBuilder.contextFromCookies(dsid: dsid, macHeaders: [:], log: log)
         log("restore: " + context.summary)
         return context
+    }
+
+    private static func captureStoreAMDM(_ store: StoreSession,
+                                         log: @escaping @Sendable (String) -> Void) {
+        guard TFStoreCapture.amdm?.isEmpty ?? true else { return }
+        let urls = [
+            "https://auth.itunes.apple.com/auth/v1/otp/1.5/finish",
+            "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/buyProduct",
+            "https://testflight.apple.com/v1/session/authenticate",
+        ]
+        for text in urls {
+            guard let url = URL(string: text),
+                  let headers = try? store.headers(for: url),
+                  let amdm = headers.first(where: { $0.key.lowercased() == "x-apple-amd-m" })?.value,
+                  !amdm.isEmpty else { continue }
+            TFStoreCapture.amdm = amdm
+            log("sign-in: captured X-Apple-AMD-M from store session (" + String(amdm.count) + " chars)")
+            return
+        }
     }
 
     static func dsid(from account: AccountSession) -> String? {
@@ -531,6 +552,16 @@ public enum TFLogin {
             }
 
             if host.lowercased().hasSuffix("apple.com") {
+                if let amdm = request.value(forHTTPHeaderField: "X-Apple-AMD-M"), !amdm.isEmpty {
+                    TFStoreCapture.amdm = amdm
+                    log("    captured X-Apple-AMD-M (" + String(amdm.count) + " chars) from request " + path)
+                } else if let entry = http.allHeaderFields.first(where: {
+                    ($0.key as? String)?.lowercased() == "x-apple-amd-m"
+                }), !String(describing: entry.value).isEmpty {
+                    let amdm = String(describing: entry.value)
+                    TFStoreCapture.amdm = amdm
+                    log("    captured X-Apple-AMD-M (" + String(amdm.count) + " chars) from response " + path)
+                }
                 if path.contains("trustedDeviceSecondaryAuth") {
                     onChallenge?(.trustedDevice)
                 } else if path == "/auth" || path.hasPrefix("/auth/verify/phone") {
@@ -554,10 +585,6 @@ public enum TFLogin {
                 return HTTPHeader(key, String(describing: value))
             }
             if path.contains("/auth/v1/") {
-                if let amdm = request.value(forHTTPHeaderField: "X-Apple-AMD-M"), !amdm.isEmpty {
-                    TFStoreCapture.amdm = amdm
-                    log("    captured X-Apple-AMD-M (" + String(amdm.count) + " chars)")
-                }
                 if let front = http.value(forHTTPHeaderField: "x-set-apple-store-front") {
                     TFStoreCapture.storeFront = front
                     log("    captured store front " + front)

@@ -209,6 +209,133 @@ enum GlassStyle: String, CaseIterable, Identifiable {
     }
 }
 
+private struct LightRGB {
+    var r: Double
+    var g: Double
+    var b: Double
+}
+
+private enum LightTone {
+    case background
+    case surface
+    case fill
+    case text
+    case secondaryText
+    case border
+    case accent
+    case semantic
+    case blob
+}
+
+private func lightRGB(_ hex: String) -> LightRGB {
+    let digits = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+    var value: UInt64 = 0
+    Scanner(string: digits).scanHexInt64(&value)
+    switch digits.count {
+    case 8:
+        return LightRGB(r: Double((value >> 16) & 0xFF) / 255,
+                        g: Double((value >> 8) & 0xFF) / 255,
+                        b: Double(value & 0xFF) / 255)
+    case 3:
+        return LightRGB(r: Double((value >> 8) & 0xF) / 15,
+                        g: Double((value >> 4) & 0xF) / 15,
+                        b: Double(value & 0xF) / 15)
+    default:
+        return LightRGB(r: Double((value >> 16) & 0xFF) / 255,
+                        g: Double((value >> 8) & 0xFF) / 255,
+                        b: Double(value & 0xFF) / 255)
+    }
+}
+
+private func lightHex(_ color: LightRGB) -> String {
+    let r = Int((min(max(color.r, 0), 1) * 255).rounded())
+    let g = Int((min(max(color.g, 0), 1) * 255).rounded())
+    let b = Int((min(max(color.b, 0), 1) * 255).rounded())
+    return String(format: "#%02X%02X%02X", r, g, b)
+}
+
+private func lightHSB(_ color: LightRGB) -> (h: Double, s: Double, v: Double) {
+    let maxValue = max(color.r, color.g, color.b)
+    let minValue = min(color.r, color.g, color.b)
+    let delta = maxValue - minValue
+    var hue = 0.0
+    if delta > 0 {
+        if maxValue == color.r {
+            hue = ((color.g - color.b) / delta).truncatingRemainder(dividingBy: 6)
+        } else if maxValue == color.g {
+            hue = (color.b - color.r) / delta + 2
+        } else {
+            hue = (color.r - color.g) / delta + 4
+        }
+        hue /= 6
+        if hue < 0 { hue += 1 }
+    }
+    let saturation = maxValue <= 0 ? 0 : delta / maxValue
+    return (hue, saturation, maxValue)
+}
+
+private func lightRGB(hsb hue: Double, _ saturation: Double, _ brightness: Double) -> LightRGB {
+    let h = (hue.truncatingRemainder(dividingBy: 1) + 1).truncatingRemainder(dividingBy: 1)
+    let sector = h * 6
+    let c = brightness * saturation
+    let x = c * (1 - abs(sector.truncatingRemainder(dividingBy: 2) - 1))
+    let m = brightness - c
+    let base: (Double, Double, Double)
+    switch Int(floor(sector)) % 6 {
+    case 0: base = (c, x, 0)
+    case 1: base = (x, c, 0)
+    case 2: base = (0, c, x)
+    case 3: base = (0, x, c)
+    case 4: base = (x, 0, c)
+    default: base = (c, 0, x)
+    }
+    return LightRGB(r: base.0 + m, g: base.1 + m, b: base.2 + m)
+}
+
+private func polishedLightHex(_ hex: String, tone: LightTone) -> String {
+    var color = lightRGB(hex)
+    var (hue, saturation, brightness) = lightHSB(color)
+    var newSaturation = saturation
+    var newBrightness = brightness
+    switch tone {
+    case .background:
+        newSaturation = min(saturation * 0.35, 0.22)
+        newBrightness = min(max(brightness, 0.945), 0.975)
+    case .surface:
+        newSaturation = min(saturation * 0.20, 0.08)
+        newBrightness = max(brightness, 0.985)
+    case .fill:
+        newSaturation = min(saturation * 0.42, 0.26)
+        newBrightness = min(max(brightness, 0.885), 0.925)
+    case .text:
+        newSaturation = min(saturation * 0.70, 0.42)
+        newBrightness = min(brightness, 0.24)
+    case .secondaryText:
+        newSaturation = min(saturation * 0.55, 0.32)
+        newBrightness = min(brightness, 0.47)
+    case .border:
+        newSaturation = min(saturation * 0.50, 0.30)
+        newBrightness = min(max(brightness, 0.68), 0.86)
+    case .accent:
+        if brightness > 0.68 {
+            newBrightness = 0.62
+        } else {
+            newBrightness = max(brightness, 0.45)
+        }
+        if saturation < 0.48 {
+            newSaturation = min(0.72, saturation + 0.24)
+        }
+    case .semantic:
+        if brightness > 0.66 { newBrightness = 0.58 }
+        if saturation < 0.45 { newSaturation = min(0.78, saturation + 0.20) }
+    case .blob:
+        newSaturation = min(saturation * 0.50, 0.35)
+        newBrightness = max(brightness, 0.93)
+    }
+    color = lightRGB(hsb: hue, newSaturation, newBrightness)
+    return lightHex(color)
+}
+
 struct ThemeBackdrop {
     struct Blob {
         let color: String
@@ -230,6 +357,25 @@ struct ThemeBackdrop {
             .map { "\($0.color)-\($0.x)-\($0.y)-\($0.width)-\($0.opacity)" }
             .joined(separator: "|")
         return "\(top)-\(mid)-\(bottom)-\(border)-\(cardOpacity)-\(blobKey)"
+    }
+
+    func polishedForLight() -> ThemeBackdrop {
+        ThemeBackdrop(
+            top: polishedLightHex(top, tone: .background),
+            mid: polishedLightHex(mid, tone: .background),
+            bottom: polishedLightHex(bottom, tone: .fill),
+            blobs: blobs.map {
+                Blob(
+                    color: polishedLightHex($0.color, tone: .blob),
+                    x: $0.x,
+                    y: $0.y,
+                    width: $0.width,
+                    opacity: min(0.46, $0.opacity * 0.72)
+                )
+            },
+            border: polishedLightHex(border, tone: .border),
+            cardOpacity: 0.55
+        )
     }
 }
 
@@ -284,14 +430,17 @@ struct ColorPreset: Identifiable {
     ]
 
     func palette(isDark: Bool) -> Palette {
-        isDark ? dark : light
+        isDark ? dark : light.lightPolished()
     }
 
     func backdrop(isDark: Bool) -> ThemeBackdrop? {
         if isDark {
             return darkBackdrop ?? generatedBackdrop(dark: true)
         }
-        return lightBackdrop ?? generatedBackdrop(dark: false)
+        if let lightBackdrop {
+            return lightBackdrop.polishedForLight()
+        }
+        return generatedBackdrop(dark: false)
     }
 
     private func generatedBackdrop(dark: Bool) -> ThemeBackdrop {
@@ -303,10 +452,11 @@ struct ColorPreset: Identifiable {
             mid: p.surface,
             bottom: p.fill,
             blobs: [
-                .init(color: surfaceColor, x: 0.74, y: 0.24, width: 0.58, opacity: dark ? 0.42 : 0.62),
-                .init(color: blobColor, x: 0.26, y: 0.76, width: 0.88, opacity: dark ? 0.26 : 0.30)
+                .init(color: surfaceColor, x: 0.74, y: 0.24, width: 0.58, opacity: dark ? 0.42 : 0.46),
+                .init(color: blobColor, x: 0.26, y: 0.76, width: 0.88, opacity: dark ? 0.26 : 0.24)
             ],
-            border: p.accent
+            border: dark ? p.accent : polishedLightHex(p.accent, tone: .border),
+            cardOpacity: dark ? 0.42 : 0.55
         )
     }
 
@@ -803,6 +953,23 @@ struct ColorPreset: Identifiable {
     }
 }
 
+extension ColorPreset.Palette {
+    func lightPolished() -> Self {
+        ColorPreset.Palette(
+            background: polishedLightHex(background, tone: .background),
+            surface: polishedLightHex(surface, tone: .surface),
+            fill: polishedLightHex(fill, tone: .fill),
+            accent: polishedLightHex(accent, tone: .accent),
+            text: text.map { polishedLightHex($0, tone: .text) },
+            textSecondary: textSecondary.map { polishedLightHex($0, tone: .secondaryText) },
+            border: border.map { polishedLightHex($0, tone: .border) },
+            success: success.map { polishedLightHex($0, tone: .semantic) },
+            warning: warning.map { polishedLightHex($0, tone: .semantic) },
+            danger: danger.map { polishedLightHex($0, tone: .semantic) }
+        )
+    }
+}
+
 enum AppTheme: Int, CaseIterable {
     case light = 1
     case dark = 2
@@ -890,8 +1057,20 @@ class ThemeManager: @unchecked Sendable {
         didSet {
             let clamped = min(max(glassIntensity, 0), 1)
             if clamped != glassIntensity { glassIntensity = clamped; return }
-            UserDefaults.standard.set(clamped, forKey: "APP.glassIntensity")
+            Self.scheduleSave("glassIntensity") {
+                UserDefaults.standard.set(clamped, forKey: "APP.glassIntensity")
+            }
         }
+    }
+
+    private static let themeSaveQueue = DispatchQueue(label: "app.theme.save", qos: .utility)
+    private static var themeSaveWorkItems: [String: DispatchWorkItem] = [:]
+
+    private static func scheduleSave(_ key: String, _ write: @escaping () -> Void) {
+        themeSaveWorkItems[key]?.cancel()
+        let work = DispatchWorkItem(block: write)
+        themeSaveWorkItems[key] = work
+        themeSaveQueue.asyncAfter(deadline: .now() + 0.35, execute: work)
     }
 
     var glassStyle: GlassStyle? = {
@@ -913,7 +1092,10 @@ class ThemeManager: @unchecked Sendable {
         return UserDefaults.standard.double(forKey: "APP.hdrStrength")
     }() {
         didSet {
-            UserDefaults.standard.set(hdrStrength, forKey: "APP.hdrStrength")
+            let value = hdrStrength
+            Self.scheduleSave("hdrStrength") {
+                UserDefaults.standard.set(value, forKey: "APP.hdrStrength")
+            }
         }
     }
 
@@ -929,8 +1111,10 @@ class ThemeManager: @unchecked Sendable {
     var cornerScale: CGFloat = AppCorner.storedScale() {
         didSet {
             let clamped = min(max(cornerScale, AppCorner.minScale), AppCorner.maxScale)
-            UserDefaults.standard.set(Double(clamped), forKey: "APP.cornerScaleCustom")
             AppCorner.updateCachedScale(clamped)
+            Self.scheduleSave("cornerScale") {
+                UserDefaults.standard.set(Double(clamped), forKey: "APP.cornerScaleCustom")
+            }
         }
     }
 
@@ -1522,11 +1706,15 @@ class ThemeManager: @unchecked Sendable {
     }
 
     var textPrimary: Color {
-        if useCustomText { return customTextColor }
-        if useCustomBackground {
-            return customBackgroundColor.isLight ? Color(hex: "#1C1C1E") : Color(hex: "#F5F5F7")
+        let base: Color
+        if useCustomText {
+            base = customTextColor
+        } else if useCustomBackground {
+            base = customBackgroundColor.isLight ? Color(hex: "#1C1C1E") : Color(hex: "#F5F5F7")
+        } else {
+            base = adaptiveColor(light: Color(.label), dark: ModernDarkColors.textPrimary)
         }
-        return adaptiveColor(light: Color(.label), dark: ModernDarkColors.textPrimary)
+        return base.hdrText
     }
 
     var textSecondary: Color {

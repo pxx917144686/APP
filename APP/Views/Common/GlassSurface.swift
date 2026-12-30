@@ -457,6 +457,18 @@ struct GlassBackdropViewRepresentable: UIViewRepresentable {
 }
 
 final class GlassBackdropUIView: UIVisualEffectView {
+    private static var effectCache: [UIBlurEffect.Style: UIBlurEffect] = [:]
+    private static let effectLock = NSLock()
+
+    private static func effect(for style: UIBlurEffect.Style) -> UIBlurEffect {
+        effectLock.lock()
+        defer { effectLock.unlock() }
+        if let cached = effectCache[style] { return cached }
+        let made = UIBlurEffect(style: style)
+        effectCache[style] = made
+        return made
+    }
+
     private var blur: CGFloat
     private var saturation: CGFloat
     private var effectStyle: UIBlurEffect.Style
@@ -467,9 +479,10 @@ final class GlassBackdropUIView: UIVisualEffectView {
         self.saturation = saturation
         self.effectStyle = style
         self.reduced = reduced
-        super.init(effect: reduced ? nil : UIBlurEffect(style: style))
+        super.init(effect: reduced ? nil : Self.effect(for: style))
         isUserInteractionEnabled = false
         backgroundColor = .clear
+        layer.allowsGroupOpacity = false
     }
 
     required init?(coder: NSCoder) {
@@ -480,7 +493,7 @@ final class GlassBackdropUIView: UIVisualEffectView {
         if effectStyle != style || self.reduced != reduced {
             effectStyle = style
             self.reduced = reduced
-            effect = reduced ? nil : UIBlurEffect(style: style)
+            effect = reduced ? nil : Self.effect(for: style)
         }
         self.blur = blur
         self.saturation = saturation

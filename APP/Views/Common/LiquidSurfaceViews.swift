@@ -46,6 +46,7 @@ enum HDRColor {
 extension Color {
     @MainActor var hdrGlow: Color { HDRColor.boosted(self, headroom: HDRColor.accentGlowHeadroom) }
     @MainActor var hdrAccent: Color { HDRColor.boosted(self, headroom: HDRColor.accentFillHeadroom) }
+    @MainActor var hdrText: Color { HDRColor.boosted(self, headroom: 1 + HDRColor.strength * 0.35) }
 }
 
 struct HDRImageHighlight: ViewModifier {

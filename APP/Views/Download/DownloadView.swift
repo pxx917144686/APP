@@ -901,7 +901,6 @@ struct DownloadView: SwiftUI.View {
                 .glassTopBackground()
             }
         }
-        .modifier(FastScrollEnvironment(tracker: scrollTracker))
         .toolbar(.hidden, for: .navigationBar)
         .overlay(
             FloatingThemeSelector(isPresented: $showThemeSelector)
@@ -1366,6 +1365,7 @@ struct DownloadView: SwiftUI.View {
             .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "downloadScroll"))
         }
         .modifier(ScrollOffsetObserver(tracker: scrollTracker))
+        .modifier(FastScrollEnvironment(tracker: scrollTracker))
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Color.clear)
