@@ -45,8 +45,6 @@ struct SettingsView: View {
     private static let builtinIcons = AppIconView.getAllIconsFromFolder()
 
     @ObservedObject private var islandSettings = IslandSettings.shared
-    @State private var showDeviceIdentitySheet = false
-    @State private var resolvedSerial: String?
 
     var body: some View {
         NavigationStack {
@@ -88,13 +86,6 @@ struct SettingsView: View {
                 if cachedIcons.isEmpty {
                     cachedIcons = AppIconView.getAllIconsFromFolder()
                 }
-                resolvedSerial = DeviceSerial.resolve()
-            }
-            .sheet(isPresented: $showDeviceIdentitySheet, onDismiss: {
-                resolvedSerial = DeviceSerial.resolve()
-            }) {
-                DeviceIdentityView()
-                    .environment(themeManager)
             }
             .sheet(isPresented: $showAccountSheet) {
                 AccountSheetView()
@@ -1665,9 +1656,6 @@ extension SettingsView {
             settingsSection("download") {
                 VStack(spacing: 10) {
                     SettingsConnectionsCard()
-                    card {
-                        deviceIdentityRow
-                    }
                 }
             }
         case .icon:
@@ -1700,39 +1688,6 @@ extension SettingsView {
 
             content()
         }
-    }
-
-    private var deviceIdentityRow: some View {
-        Button {
-            showDeviceIdentitySheet = true
-        } label: {
-            HStack(spacing: 12) {
-                SettingsIconBadge(systemName: "simcard.fill", tint: themeManager.accentForeground)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("device_serial_row_title".localized)
-                        .font(.app(size: 16))
-                        .foregroundStyle(themeManager.textPrimary)
-                    Text("device_serial_row_subtitle".localized)
-                        .font(.app(size: 11))
-                        .foregroundStyle(themeManager.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .multilineTextAlignment(.leading)
-                }
-                Spacer(minLength: 8)
-                Text(resolvedSerial ?? "device_serial_not_set".localized)
-                    .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(resolvedSerial == nil ? themeManager.statusDanger : themeManager.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(themeManager.textTertiary)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(SettingsRowPressStyle(sound: .tick))
     }
 
     private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
