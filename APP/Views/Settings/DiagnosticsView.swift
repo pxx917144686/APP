@@ -6,7 +6,6 @@ struct DiagnosticsView: View {
 
     @State private var crashText: String?
     @State private var showClearCrashConfirm = false
-    @State private var showDeviceIdentity = false
     @State private var resolvedSerial: String?
 
     private struct PipeStep {
@@ -20,7 +19,6 @@ struct DiagnosticsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 infoCard
-                serialCard
                 flowCard
                 pageCard("diag_source_title".localized, icon: "chevron.left.forwardslash.chevron.right") {
                     CodeSampleView()
@@ -41,12 +39,6 @@ struct DiagnosticsView: View {
         .navigationTitle("diag_title".localized)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
-        .sheet(isPresented: $showDeviceIdentity, onDismiss: {
-            resolvedSerial = DeviceSerial.resolve()
-        }) {
-            DeviceIdentityView()
-                .environment(themeManager)
-        }
         .alert("diag_clear_crash_confirm".localized, isPresented: $showClearCrashConfirm) {
             Button("clear".localized, role: .destructive) {
                 CrashLogger.clear()
@@ -80,49 +72,6 @@ struct DiagnosticsView: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-    }
-
-    private var serialCard: some View {
-        Button {
-            showDeviceIdentity = true
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "simcard.fill")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(themeManager.accentForeground)
-                    .frame(width: 28, height: 28)
-                    .background(themeManager.accentForeground.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("device_serial_title".localized)
-                        .font(.app(size: 15, weight: .semibold))
-                        .foregroundStyle(themeManager.textPrimary)
-                        .lineLimit(1)
-                    Text("device_serial_row_subtitle".localized)
-                        .font(.app(size: 11))
-                        .foregroundStyle(themeManager.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .multilineTextAlignment(.leading)
-                }
-
-                Spacer(minLength: 0)
-
-                Text(resolvedSerial ?? "device_serial_not_set".localized)
-                    .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(resolvedSerial == nil ? themeManager.statusDanger : themeManager.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(themeManager.textSecondary)
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(themeManager.surfacePrimary, in: RoundedRectangle(cornerRadius: 12))
-            .contentShape(RoundedRectangle(cornerRadius: 12))
-        }
-        .buttonStyle(SettingsRowPressStyle(cornerRadius: 12, sound: .tick))
     }
 
     private var flowCard: some View {
