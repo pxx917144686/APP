@@ -8,8 +8,10 @@ struct UpdateSheet: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var downloader = UpdateDownloader()
     @State private var shareItem: ShareFile?
+    @State private var cachedBaseIPA: URL?
 
     private var accent: Color { themeManager.accentColor }
+    private var onAccent: Color { themeManager.onAccent }
 
     private var latest: AppRelease? { checker.latestRelease }
     private var asset: AppReleaseAsset? { checker.ipaAsset }
@@ -27,7 +29,7 @@ struct UpdateSheet: View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(spacing: 14) {
@@ -46,14 +48,14 @@ struct UpdateSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("back".localized) { dismiss() }
+                    Button("close".localized) { dismiss() }
                         .font(.app(size: 14, weight: .semibold))
                 }
             }
         }
-        .navigationViewStyle(.stack)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+        .onAppear { cachedBaseIPA = localBaseIPA }
         .onDisappear { downloader.cancel() }
         .onChange(of: downloader.phase) { _, phase in
             guard case .finished(let url) = phase else { return }
@@ -79,7 +81,7 @@ struct UpdateSheet: View {
                         .frame(width: 44, height: 44)
                     Image(systemName: "arrow.down.app.fill")
                         .font(.system(size: 19, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(onAccent)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -145,12 +147,22 @@ struct UpdateSheet: View {
         )
     }
 
+    private var isPreparing: Bool {
+        if case .preparing = downloader.phase { return true }
+        return false
+    }
+
     private var actionBar: some View {
         VStack(spacing: 10) {
             if downloader.isDownloading {
                 HStack {
                     Spacer()
-                    UpdateProgressRing(progress: downloader.progressFraction, tint: accent)
+                    if isPreparing {
+                        ProgressView()
+                            .frame(height: 72)
+                    } else {
+                        UpdateProgressRing(progress: downloader.progressFraction, tint: accent)
+                    }
                     Spacer()
                 }
                 .padding(.bottom, 2)
@@ -163,22 +175,25 @@ struct UpdateSheet: View {
                     Text(primaryTitle)
                         .font(.app(size: 15, weight: .semibold))
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(onAccent)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
                 .background(
                     RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous)
                         .fill(accent)
                 )
+                .opacity(isPreparing ? 0.55 : 1)
+                .contentShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
             }
             .buttonStyle(.plain)
+            .disabled(isPreparing)
 
             if case .failed(let message) = downloader.phase {
                 Text("update_install_failed".localized(message))
                     .font(.app(size: 11))
-                    .foregroundStyle(ThemeManager.shared.statusDanger)
+                    .foregroundStyle(themeManager.statusDanger)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
+                    .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(hintText)
@@ -186,6 +201,7 @@ struct UpdateSheet: View {
                     .foregroundStyle(themeManager.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .monospacedDigit()
             }
 
             Button {
@@ -194,6 +210,8 @@ struct UpdateSheet: View {
                 Text("update_view_github".localized)
                     .font(.app(size: 12, weight: .medium))
                     .foregroundStyle(themeManager.textSecondary)
+                    .frame(minHeight: 32)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
@@ -210,7 +228,7 @@ struct UpdateSheet: View {
         case .finished:
             return "update_share".localized
         default:
-            return localBaseIPA != nil
+            return cachedBaseIPA != nil
                 ? "update_incremental".localized
                 : "update_download".localized
         }
@@ -240,11 +258,19 @@ struct UpdateSheet: View {
                 DownloadByteFormatter.file.string(fromByteCount: downloader.downloadedBytes),
                 DownloadByteFormatter.file.string(fromByteCount: downloader.totalBytes)
             )
+        case .downloading(let fraction):
+            guard let asset, asset.size > 0 else { break }
+            let downloaded = Int64(Double(asset.size) * min(max(fraction, 0), 1))
+            return "update_download_progress".localized(
+                DownloadByteFormatter.file.string(fromByteCount: downloaded),
+                DownloadByteFormatter.file.string(fromByteCount: asset.size)
+            )
         default:
-            return localBaseIPA != nil
-                ? "update_incremental_hint".localized
-                : "update_share_hint".localized
+            break
         }
+        return cachedBaseIPA != nil
+            ? "update_incremental_hint".localized
+            : "update_share_hint".localized
     }
 
     private func primaryAction() {
@@ -270,7 +296,7 @@ struct UpdateSheet: View {
             return
         }
         let version = latest?.version ?? "latest"
-        if let base = localBaseIPA {
+        if let base = cachedBaseIPA {
             downloader.startIncremental(
                 newURL: asset.browserDownloadURL,
                 newSize: asset.size,

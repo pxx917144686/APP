@@ -182,8 +182,12 @@ class iTunesClient: @unchecked Sendable {
         let cc = countryCode.uppercased()
         return Apple.storeFrontCodeMap[cc] ?? "143441"
     }
-    private func appsPageURL(country: String, appId: Int) -> URL {
-        return URL(string: "https://apps.apple.com/\(country)/app/id\(appId)")!
+    private func appsPageURL(country: String, appId: Int) -> URL? {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "apps.apple.com"
+        components.path = "/\(country)/app/id\(appId)"
+        return components.url
     }
     private var ampTokenCache: [String: (token: String, timestamp: Date)] = [:]
     private var ampTokenInflight: [String: Task<String, Error>] = [:]
@@ -215,7 +219,9 @@ class iTunesClient: @unchecked Sendable {
     }
 
     private func scrapeAMPTargetToken(country: String, appId: Int) async throws -> String {
-        let url = appsPageURL(country: country, appId: appId)
+        guard let url = appsPageURL(country: country, appId: appId) else {
+            throw SearchError.invalidResponse
+        }
         let (data, response) = try await fetchPageManuallyFollowingRedirects(url)
         guard response.statusCode == 200,
               let html = String(data: data, encoding: .utf8) else {
@@ -399,6 +405,8 @@ class iTunesClient: @unchecked Sendable {
             case version = "versionDisplay"
             case releaseDate = "releaseDate"
             case releaseNotes = "releaseNotes"
+            case localizedReleaseNotes = "localizedReleaseNotes"
+            case whatsNew = "whatsNew"
             case releaseTimestamp = "releaseTimestamp"
         }
 
@@ -462,7 +470,24 @@ class iTunesClient: @unchecked Sendable {
                 version = try alt.decode(String.self, forKey: .version)
             }
 
-            releaseNotes = try? container.decodeIfPresent(String.self, forKey: .releaseNotes)
+            if let plain = try? container.decodeIfPresent(String.self, forKey: .releaseNotes) {
+                releaseNotes = plain.isEmpty ? nil : plain
+            } else if let localized = try? container.decodeIfPresent([String: String].self, forKey: .releaseNotes),
+                      let picked = TFAPI.localizedValue(from: localized) {
+                releaseNotes = picked
+            } else if let localized = try? container.decodeIfPresent([[String: String]].self, forKey: .releaseNotes),
+                      let picked = TFAPI.localizedValue(from: localized) {
+                releaseNotes = picked
+            } else if let localized = try? container.decodeIfPresent([String: String].self, forKey: .localizedReleaseNotes),
+                      let picked = TFAPI.localizedValue(from: localized) {
+                releaseNotes = picked
+            } else if let plain = try? container.decodeIfPresent(String.self, forKey: .localizedReleaseNotes) {
+                releaseNotes = plain.isEmpty ? nil : plain
+            } else if let plain = try? container.decodeIfPresent(String.self, forKey: .whatsNew) {
+                releaseNotes = plain.isEmpty ? nil : plain
+            } else {
+                releaseNotes = nil
+            }
 
             var parsed: Date?
 
@@ -512,6 +537,7 @@ class iTunesClient: @unchecked Sendable {
         request.setValue("https://apps.apple.com", forHTTPHeaderField: "Origin")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)", forHTTPHeaderField: "User-Agent")
+        request.setValue(Locale.preferredLanguages.first ?? "en-US", forHTTPHeaderField: "Accept-Language")
 
         let (data, response) = try await session.data(for: request)
         guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
@@ -526,7 +552,7 @@ class iTunesClient: @unchecked Sendable {
         }
 
         if let platformAttrs = attributes["platformAttributes"] as? [String: Any] {
-            for platformKey in ["ios", "iPhone OS", "ipad", "appleTV", "mac"] {
+            for platformKey in ["ios", "iPhone OS", "iphone", "ipad", "appleTV", "mac"] {
                 if let platform = platformAttrs[platformKey] as? [String: Any],
                    let versions = platform["versionHistory"] as? [Any], !versions.isEmpty {
                     return try parseVersionHistory(from: versions)
@@ -551,7 +577,9 @@ class iTunesClient: @unchecked Sendable {
     }
 
     private func fetchVersionHistoryFromLookupApi(id: Int, country: String) async throws -> [AppVersionInfo] {
-        let url = URL(string: "\(baseURL)/lookup?id=\(id)&country=\(country.lowercased())")!
+        guard let url = URL(string: "\(baseURL)/lookup?id=\(id)&country=\(country.lowercased())") else {
+            throw SearchError.invalidResponse
+        }
         let (data, _) = try await session.data(from: url)
 
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -564,30 +592,25 @@ class iTunesClient: @unchecked Sendable {
 
         if let version = firstResult["version"] as? String,
            let currentVersionReleaseDate = firstResult["currentVersionReleaseDate"] as? String {
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            let releaseDate = formatter.date(from: currentVersionReleaseDate) ?? Date()
+            let releaseDate = AppVersionInfo.parseDateString(currentVersionReleaseDate) ?? Date()
 
             let versionInfo = AppVersionInfo(
                 version: version,
                 releaseDate: releaseDate,
-                releaseNotes: firstResult["releaseNotes"] as? String
+                releaseNotes: TFAPI.localizedValue(from: firstResult["releaseNotes"])
             )
             versions.append(versionInfo)
         }
 
         if let versionHistory = firstResult["versionHistory"] as? [[String: Any]] {
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-
             for item in versionHistory {
                 if let version = item["version"] as? String,
                    let releaseDateStr = item["releaseDate"] as? String,
-                   let releaseDate = formatter.date(from: releaseDateStr) {
+                   let releaseDate = AppVersionInfo.parseDateString(releaseDateStr) {
                     let versionInfo = AppVersionInfo(
                         version: version,
                         releaseDate: releaseDate,
-                        releaseNotes: item["releaseNotes"] as? String
+                        releaseNotes: TFAPI.localizedValue(from: item["releaseNotes"])
                     )
                     versions.append(versionInfo)
                 }

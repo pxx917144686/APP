@@ -87,6 +87,8 @@ enum MachOToolkit {
             switch error {
             case .signal(let sig):
                 throw MachOToolkitError.crash(sig)
+            case .incomplete:
+                throw MachOToolkitError.unknown(error.message)
             }
         } catch {
             throw error

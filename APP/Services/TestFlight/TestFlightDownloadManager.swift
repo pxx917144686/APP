@@ -85,6 +85,8 @@ final class TestFlightDownloadManager: ObservableObject {
     @Published private(set) var downloadingBundle: String?
     @Published private(set) var downloadProgress: Double = 0
     @Published private(set) var builds: [TFBuild] = []
+    // Version groups whose build list fetch failed; the expanded card shows a retry row.
+    @Published private(set) var groupLoadFailures: Set<String> = []
     @Published private(set) var trainGroups: [TFTrainGroup] = []
     @Published private(set) var buildsBundle: String?
     @Published private(set) var isLoadingBuilds = false
@@ -96,6 +98,7 @@ final class TestFlightDownloadManager: ObservableObject {
 
     private var lastBuildIDByBundle: [String: String] = [:]
     private var buildsGeneration = 0
+    private var catalogGeneration = 0
 
     private struct InstallMetadataEntry {
         let data: Data
@@ -351,6 +354,7 @@ final class TestFlightDownloadManager: ObservableObject {
             })
             if let etag = catalogResult.etag { catalogETag = etag }
             let betaApps = catalogResult.apps
+            catalogGeneration += 1
             apps = betaApps.map { app in
                 TestFlightApp(bundle: app.bundleID, name: app.name, appID: app.id,
                               version: app.latestVersion, iconURL: TFIcon.cached(appID: app.id),
@@ -408,6 +412,7 @@ final class TestFlightDownloadManager: ObservableObject {
         guard let data = try? Data(contentsOf: file) else { return }
         let loaded = parseCatalog(data)
         guard !loaded.isEmpty else { return }
+        catalogGeneration += 1
         apps = loaded
         status = String(format: "testflight_local_catalog_loaded".localized, loaded.count)
         transport.logStage("Local TestFlight catalog loaded: \(loaded.count) apps")
@@ -585,6 +590,8 @@ final class TestFlightDownloadManager: ObservableObject {
     }
 
     func refreshCatalog() async {
+        catalogGeneration += 1
+        let generation = catalogGeneration
         isLoading = true
         defer { isLoading = false }
         do {
@@ -625,10 +632,12 @@ final class TestFlightDownloadManager: ObservableObject {
                     }
                     return mappedApp
                 }
+                guard generation == self.catalogGeneration else { return }
                 apps = mapped
                 saveStoredSession()
                 Task { await self.preloadIcons() }
                 let filtered = await filteredApps(mapped, forceNetwork: true)
+                guard generation == self.catalogGeneration else { return }
                 if !filtered.isEmpty { apps = filtered }
                 Task { await self.preloadIcons() }
                 transport.logStage("TestFlight catalog: \(apps.count)/\(mapped.count) apps")
@@ -648,6 +657,7 @@ final class TestFlightDownloadManager: ObservableObject {
             for current in apps {
                 if let icon = current.iconURL { existingIcons[current.id] = icon }
             }
+            guard generation == self.catalogGeneration else { return }
             apps = parseCatalog(data).map { app in
                 var copy = app
                 if copy.iconURL == nil {
@@ -699,6 +709,7 @@ final class TestFlightDownloadManager: ObservableObject {
 
     func loadBuildsForGroup(_ group: TFTrainGroup, app: TestFlightApp) async {
         guard let appID = app.appID, let sessionSnapshot = tfSession else { return }
+        let generation = buildsGeneration
         let version = group.version
         prefetchInstallMetadataForLatestBuild(appID: appID, version: version)
         let platforms = ["ios"]
@@ -725,8 +736,17 @@ final class TestFlightDownloadManager: ObservableObject {
             return out
         }
         let fetched = results.flatMap { $0.1 }
-        guard !fetched.isEmpty else { return }
-
+        if fetched.isEmpty {
+            // Trusted empty (e.g. 404/410) is a legitimate "no builds"; anything else is a
+            // load failure the expanded card must surface instead of spinning forever.
+            if results.allSatisfy(\.0) {
+                groupLoadFailures.remove(group.id)
+            } else {
+                groupLoadFailures.insert(group.id)
+            }
+            return
+        }
+        groupLoadFailures.remove(group.id)
         let trusted = results.allSatisfy(\.0)
         let fetchedIDs = Set(fetched.map(\.id))
         let downloaded = downloadedBuilds(bundle: app.bundle)
@@ -755,6 +775,7 @@ final class TestFlightDownloadManager: ObservableObject {
                         && build.shortVersion == version) ? build.markingExpired() : build
                 }
         }
+        guard generation == buildsGeneration else { return }
         await MainActor.run {
             self.builds = display
         }
@@ -1165,6 +1186,7 @@ final class TestFlightDownloadManager: ObservableObject {
 
         guard !activeDownloadBundles.contains(bundle) else {
             transport.logStage("download ignored, transfer already running bundle=\(bundle)")
+            if let existingTaskID { failUnifiedTask(existingTaskID, message: "testflight_download_unavailable".localized) }
             return
         }
         transport.logStage("download tap bundle=\(bundle) build=\(requestedBuildID ?? "latest") tfContext=\(tfContext != nil) tfSession=\(tfSession != nil) swiftSession=\(swiftSession != nil) client=\(client != nil)")
@@ -1442,6 +1464,7 @@ final class TestFlightDownloadManager: ObservableObject {
         imported = false
         appleIDLoggedIn = false
         accountEmail = nil
+        catalogGeneration += 1
         apps = []
         status = nil
         error = nil
@@ -1494,6 +1517,7 @@ final class TestFlightDownloadManager: ObservableObject {
         UserDefaults.standard.removeObject(forKey: lastAccountKey)
         settingsAccountEmail = nil
         settingsAutoAttempted = false
+        catalogGeneration += 1
         apps = []
         lastOutput = nil
         status = nil
@@ -1683,7 +1707,10 @@ final class TestFlightDownloadManager: ObservableObject {
         }
         isValidatingCatalog = true
         defer { isValidatingCatalog = false }
-        let kept = await filteredApps(apps, forceNetwork: true)
+        let generation = catalogGeneration
+        let snapshot = apps
+        let kept = await filteredApps(snapshot, forceNetwork: true)
+        guard generation == catalogGeneration else { return }
         sessionDetailRefreshed = true
         transport.logStage("availability: kept \(kept.count)/\(apps.count) apps")
         if kept != apps {
@@ -1823,6 +1850,7 @@ final class TestFlightDownloadManager: ObservableObject {
                               dsid: stored.dsid, storeCookies: stored.storeCookies)
         tfSession = TFSession(id: stored.sessionID, dsid: stored.sessionDsid,
                               account: stored.account, baseHeaders: stored.baseHeaders)
+        catalogGeneration += 1
         apps = stored.apps
         lastDetailSync = stored.detailSyncedAt
         normalizeIconURLs()

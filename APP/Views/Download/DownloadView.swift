@@ -105,7 +105,11 @@ class HTTPServerManager: ObservableObject, @unchecked Sendable {
     private init() {}
 
     func allocatePort() -> Int {
-        SimpleHTTPServer.randomPort(excluding: Set(activeServers.values.map { $0.port }))
+        var used = Set(activeServers.values.map { $0.port })
+        for server in localServers.values {
+            used.insert(Int(server.port))
+        }
+        return SimpleHTTPServer.randomPort(excluding: used)
     }
 
     func startServer(for requestId: UUID, port: Int, host: String, ipaPath: String, appInfo: AppInfo) {
@@ -312,6 +316,8 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
     private let appInfo: AppInfo
     private var app: Application?
     private var isRunning = false
+    private var stopRequested = false
+    private let stateLock = UnfairLock()
     private let serverQueue = DispatchQueue(label: "simple.server.queue", qos: .userInitiated)
     private var plistData: Data?
     private var plistFileName: String?
@@ -333,8 +339,13 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
     }
 
     func start() {
-        guard !isRunning else { return }
-        isRunning = true
+        let shouldStart: Bool = stateLock.withLock {
+            guard !isRunning else { return false }
+            stopRequested = false
+            isRunning = true
+            return true
+        }
+        guard shouldStart else { return }
 
         serverQueue.async { [weak self] in
             Task { @MainActor in
@@ -346,20 +357,29 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
     private func startSimpleServer() async {
         do {
             let config = Environment(name: "development", arguments: ["serve"])
-            app = try await Application.make(config)
+            let created = try await Application.make(config)
+            let shouldStop: Bool = stateLock.withLock {
+                if stopRequested { return true }
+                app = created
+                return false
+            }
+            if shouldStop {
+                DispatchQueue.global(qos: .utility).async { created.shutdown() }
+                return
+            }
 
-            app?.http.server.configuration.port = port
-            app?.http.server.configuration.hostname = "0.0.0.0"
-            app?.http.server.configuration.address = .hostname("0.0.0.0", port: port)
-            app?.http.server.configuration.tcpNoDelay = true
-            app?.http.server.configuration.requestDecompression = .enabled
-            app?.http.server.configuration.responseCompression = .enabled
-            app?.threadPool = .init(numberOfThreads: 2)
-            app?.middleware.use(CORSMiddleware())
+            stateLock.withLock { app }?.http.server.configuration.port = port
+            stateLock.withLock { app }?.http.server.configuration.hostname = "0.0.0.0"
+            stateLock.withLock { app }?.http.server.configuration.address = .hostname("0.0.0.0", port: port)
+            stateLock.withLock { app }?.http.server.configuration.tcpNoDelay = true
+            stateLock.withLock { app }?.http.server.configuration.requestDecompression = .enabled
+            stateLock.withLock { app }?.http.server.configuration.responseCompression = .enabled
+            stateLock.withLock { app }?.threadPool = .init(numberOfThreads: 2)
+            stateLock.withLock { app }?.middleware.use(CORSMiddleware())
 
             guard let resourceURL = Bundle.main.resourceURL else {
                 InstallLog.shared.add("install server failed: resource directory missing")
-                isRunning = false
+                shutdownCreatedApp()
                 return
             }
             let installDirectory = resourceURL.appendingPathComponent("InstallServer", isDirectory: true)
@@ -374,29 +394,29 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
                   let privateKey = try? NIOSSLPrivateKey(file: keyPath, format: .pem)
             else {
                 InstallLog.shared.add("install server failed: TLS certificate missing")
-                isRunning = false
+                shutdownCreatedApp()
                 return
             }
-            app?.http.server.configuration.tlsConfiguration = TLSConfiguration.makeServerConfiguration(
+            stateLock.withLock { app }?.http.server.configuration.tlsConfiguration = TLSConfiguration.makeServerConfiguration(
                 certificateChain: chain.map { .certificate($0) },
                 privateKey: .privateKey(privateKey)
             )
 
             setupSimpleRoutes()
 
-            isRunning = true
+            stateLock.withLock { isRunning = !stopRequested }
             InstallLog.shared.add("install server listening 0.0.0.0:\(port)")
             try await app?.execute()
-            isRunning = false
+            stateLock.withLock { isRunning = false }
 
         } catch {
             InstallLog.shared.add("install server failed: \(error.localizedDescription)")
-            isRunning = false
+            stateLock.withLock { isRunning = false }
         }
     }
 
     private func setupSimpleRoutes() {
-        guard let app = app else { return }
+        guard let app = stateLock.withLock({ app }) else { return }
 
         app.get("health") { req -> String in
             return "OK"
@@ -482,6 +502,26 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
 
             let localManifestURL = "https://\(installServerHost):\(self.port)/plist/\(self.appInfo.bundleIdentifier)"
             let localInstallURL = "itms-services://?action=download-manifest&url=\(queryEncoded(localManifestURL))"
+
+            // Translations are embedded into inline JS; every one of them goes through
+            // jsText/jsHTML so an apostrophe (fr "l'installation", ca "S'està") can't
+            // turn the script into a syntax error and silently kill auto-install.
+            let statusStarting = jsHTML("<span class=\"loading\"></span>", "install_starting".localized)
+            let statusAutoStarted = jsHTML("<span class=\"success\">", "install_auto_started".localized, "</span>")
+            let statusSuccessDesc = jsHTML("<span class=\"success\">✅ ", "install_success_desc".localized, "</span>")
+            let statusStartFailed = jsHTML("<span class=\"error\">❌ ", "install_start_failed".localized, "</span>")
+            let statusManualTriggering = jsHTML("<span class=\"loading\"></span>", "install_manual_triggering".localized)
+            let statusManualStarted = jsHTML("<span class=\"success\">", "install_manual_started".localized, "</span>")
+            let statusManualFailedPrefix = jsText("<span class=\"error\">" + htmlEscaped("install_manual_failed".localized))
+            let textInstalling = jsText("installing".localized)
+            let textRetryInstall = jsText("retry_install".localized)
+            let doneBodyHTML = "<div class=\"container fade-in\" style=\"text-align: center; padding: 50px; color: white;\">"
+                + "<div class=\"app-icon\">✅</div><h1>" + htmlEscaped("install_success".localized)
+                + "</h1><p>" + htmlEscaped("install_success_desc".localized)
+                + "</p><p style=\"font-size: 12px; opacity: 0.6;\">" + htmlEscaped("install_contact_author".localized)
+                + "</p></div>"
+            let doneBody = jsText(doneBodyHTML)
+
             let installPage = """
             <!DOCTYPE html>
             <html>
@@ -615,13 +655,13 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
                     </div>
 
                     <div class="status" id="status">
-                        <span class="loading"></span>\("install_starting".localized)
+                        <span class="loading"></span>\(htmlEscaped("install_starting".localized))
                     </div>
 
                     <div class="manual-install" id="manualInstall" style="display: none;">
-                        <p>\("install_manual_hint".localized)</p>
+                        <p>\(htmlEscaped("install_manual_hint".localized))</p>
                         <button class="install-button" id="manualButton" onclick="manualInstall()">
-                            \("manual_install".localized)
+                            \(htmlEscaped("manual_install".localized))
                         </button>
                     </div>
                 </div>
@@ -659,27 +699,27 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
                         const manualInstall = document.getElementById('manualInstall');
 
                         isInstalling = true;
-                        status.innerHTML = '<span class="loading"></span>\("install_starting".localized)';
+                        status.innerHTML = \(statusStarting);
 
                         console.log('开始安装尝试');
 
                         try {
                             window.location.href = itmsURL;
-                            status.innerHTML = '<span class="success">\("install_auto_started".localized)</span>';
+                            status.innerHTML = \(statusAutoStarted);
                             installSuccess = true;
 
                             console.log('安装程序启动成功');
 
                             setTimeout(function() {
                                 if (installSuccess) {
-                                    status.innerHTML = '<span class="success">✅ \("install_success_desc".localized)</span>';
-                                    document.body.innerHTML = '<div class="container fade-in" style="text-align: center; padding: 50px; color: white;"><div class="app-icon">✅</div><h1>\("install_success".localized)</h1><p>\("install_success_desc".localized)</p><p style="font-size: 12px; opacity: 0.6;">\("install_contact_author".localized)</p></div>';
+                                    status.innerHTML = \(statusSuccessDesc);
+                                    document.body.innerHTML = \(doneBody);
                                 }
                             }, 3000);
 
                         } catch (error) {
                             console.error('安装失败:', error);
-                            status.innerHTML = '<span class="error">❌ \("install_start_failed".localized)</span>';
+                            status.innerHTML = \(statusStartFailed);
                             manualInstall.style.display = 'block';
                             isInstalling = false;
                         }
@@ -695,18 +735,18 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
                         const status = document.getElementById('status');
 
                         button.disabled = true;
-                        button.textContent = '\("installing".localized)';
-                        status.innerHTML = '<span class="loading"></span>\("install_manual_triggering".localized)';
+                        button.textContent = \(textInstalling);
+                        status.innerHTML = \(statusManualTriggering);
                         isInstalling = true;
 
                         try {
                             window.location.href = itmsURL;
-                            status.innerHTML = '<span class="success">\("install_manual_started".localized)</span>';
+                            status.innerHTML = \(statusManualStarted);
                             installSuccess = true;
                         } catch (error) {
-                            status.innerHTML = '<span class="error">\("install_manual_failed".localized)' + error.message + '</span>';
+                            status.innerHTML = \(statusManualFailedPrefix) + error.message + '</span>';
                             button.disabled = false;
-                            button.textContent = '\("retry_install".localized)';
+                            button.textContent = \(textRetryInstall);
                             isInstalling = false;
                         }
                     }
@@ -754,11 +794,27 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
     }
 
     func stop() {
-        serverQueue.async { [weak self] in
-            guard let self, let app = self.app else { return }
-            self.app = nil
-            app.shutdown()
-            DispatchQueue.main.async { self.isRunning = false }
+        let created: Application? = stateLock.withLock {
+            stopRequested = true
+            isRunning = false
+            let current = app
+            app = nil
+            return current
+        }
+        serverQueue.async {
+            created?.shutdown()
+        }
+    }
+
+    private func shutdownCreatedApp() {
+        let created: Application? = stateLock.withLock {
+            isRunning = false
+            let current = app
+            app = nil
+            return current
+        }
+        serverQueue.async {
+            created?.shutdown()
         }
     }
 
@@ -907,6 +963,7 @@ struct DownloadView: SwiftUI.View {
         )
 
         .onAppear {
+            DiagnosticsLog.log("download appear req=\(vm.downloadRequests.count) sorted=\(vm.sortedDownloadRequests.count) active=\(vm.activeDownloads.count)")
             vm.syncDownloadStatus()
             refreshDecryptedCount()
         }
@@ -1480,6 +1537,7 @@ struct DownloadCardView: SwiftUI.View {
     @State private var isInstalling = false
     @State private var installationProgress: Double = 0.0
     @State private var installationMessage: String = ""
+    @State private var installHandedOff = false
 
     @State private var isDecrypting = false
     @State private var decryptMessage: String?
@@ -1494,6 +1552,8 @@ struct DownloadCardView: SwiftUI.View {
     @State private var isGenieEmerging = false
     @State private var didStartGenieEmerge = false
     @StateObject private var decryptLog = DecryptLog()
+    // Observation makes the decrypt button react when another card's task takes the coordinator.
+    @ObservedObject private var decryptCoordinator = DecryptCoordinator.shared
 
     private var status: DownloadStatus {
         request.runtime.status
@@ -1655,6 +1715,7 @@ struct DownloadCardView: SwiftUI.View {
             syncExpansionState()
         }
         .onDisappear {
+            isGenieEmerging = false
             expandedRequestIDs.remove(request.id)
         }
         .sheet(isPresented: $showConnectionsSheet) {
@@ -1968,7 +2029,7 @@ struct DownloadCardView: SwiftUI.View {
                 }
 
                 if status == .completed {
-                    infoTextButton(icon: "questionmark.circle", title: "关于脱壳") {
+                    infoTextButton(icon: "questionmark.circle", title: "dc_about_decrypt".localized) {
                         SoundEffects.play(.tap)
                         showDiagnostics = true
                     }
@@ -2036,8 +2097,8 @@ struct DownloadCardView: SwiftUI.View {
             .liquidGlassActionCapsule(tint: decryptGradient[0].opacity(0.7))
         }
         .buttonStyle(.plain)
-        .disabled(DecryptCoordinator.shared.isBusy
-                  && DecryptCoordinator.shared.activeRequestID != request.id)
+        .disabled(decryptCoordinator.isBusy
+                  && decryptCoordinator.activeRequestID != request.id)
     }
 
     @MainActor
@@ -2285,7 +2346,11 @@ struct DownloadCardView: SwiftUI.View {
 
     private var installStatusView: some SwiftUI.View {
         HStack(alignment: .top, spacing: 6) {
-            if isInstalling {
+            if installHandedOff {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 11))
+                    .foregroundColor(ThemeManager.shared.statusSuccess)
+            } else if isInstalling {
                 ProgressView()
                     .scaleEffect(0.6)
                     .frame(width: 12, height: 12)
@@ -2336,6 +2401,7 @@ struct DownloadCardView: SwiftUI.View {
 
         SoundEffects.play(.charge)
         isInstalling = true
+        installHandedOff = false
         installationProgress = 0.0
         installationMessage = "preparing_install".localized
 
@@ -2345,8 +2411,9 @@ struct DownloadCardView: SwiftUI.View {
                 guard backgroundTaskID != .invalid else { return }
                 UIApplication.shared.endBackgroundTask(backgroundTaskID)
                 backgroundTaskID = .invalid
+                // The install Task keeps running; its own outcome updates the UI,
+                // so only record that the system background window closed.
                 installationMessage = "install_bg_expired".localized
-                isInstalling = false
             }
         }
 
@@ -2497,7 +2564,14 @@ struct DownloadCardView: SwiftUI.View {
                                 SoundEffects.play(.unlock)
                                 installationMessage = "install_handed_off".localized
                                 isInstalling = false
+                                installHandedOff = true
                                 cleanupInstallation(request.id, keepServer: true)
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+                                    if installHandedOff {
+                                        installationMessage = ""
+                                        installHandedOff = false
+                                    }
+                                }
                             } else {
                                 SoundEffects.play(.error)
                                 installationMessage = "install_start_failed".localized
@@ -2676,6 +2750,29 @@ private func htmlEscaped(_ text: String) -> String {
     result = result.replacingOccurrences(of: "\"", with: "&quot;")
     result = result.replacingOccurrences(of: "'", with: "&#39;")
     return result
+}
+
+private func jsEscaped(_ text: String) -> String {
+    text
+        .replacingOccurrences(of: "\\", with: "\\\\")
+        .replacingOccurrences(of: "'", with: "\\'")
+        .replacingOccurrences(of: "\n", with: "\\n")
+        .replacingOccurrences(of: "\r", with: "\\r")
+        .replacingOccurrences(of: "</", with: "<\\/")
+        .replacingOccurrences(of: "\u{2028}", with: "\\u2028")
+        .replacingOccurrences(of: "\u{2029}", with: "\\u2029")
+}
+
+/// Single-quoted JS string literal for text assigned to `textContent`.
+private func jsText(_ text: String) -> String {
+    "'" + jsEscaped(text) + "'"
+}
+
+/// Single-quoted JS string literal for markup assigned to `innerHTML`.
+/// `text` is HTML-escaped before JS-escaping, so a translated apostrophe or quote
+/// can never terminate the literal and break the whole install script.
+private func jsHTML(_ prefix: String, _ text: String, _ suffix: String = "") -> String {
+    jsText(prefix + htmlEscaped(text) + suffix)
 }
 
 func currentLocalIPv4() -> String? {

@@ -652,7 +652,7 @@ enum SigningParser {
     }
 
     static func certificate(data: Data, password: String) throws -> CertificateMetadata {
-        CertImportLog.add("p12 \(data.count) bytes, password length \(password.count)")
+        CertImportLog.add("p12 \(data.count) bytes")
 
         let openssl = Zsign.certificateDERWithError(p12Data: data, password: password)
         var der = openssl.data

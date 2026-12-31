@@ -392,7 +392,7 @@ enum SigningEngine {
         for credentials in credentials {
             let target = appURL.appendingPathComponent(credentials.bundlePath).standardizedFileURL
             guard target.path.hasPrefix(rootPrefix),
-                  target.pathExtension.lowercased() == "appex",
+                  ["appex", "app"].contains(target.pathExtension.lowercased()),
                   fileManager.fileExists(atPath: target.path) else { continue }
             write(profile: credentials.profileURL, into: target, fileManager: fileManager)
             embedded += 1
@@ -407,7 +407,10 @@ enum SigningEngine {
 
         for case let url as URL in enumerator {
             guard (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else { continue }
-            guard url.pathExtension.lowercased() == "appex" else { continue }
+            // .appex covers extensions; nested .app covers Watch/AppClips hosts, which
+            // zsign's main pass never provisions (it only writes the root bundle's).
+            let bundleExtension = url.pathExtension.lowercased()
+            guard bundleExtension == "appex" || bundleExtension == "app" else { continue }
             let relative = String(url.standardizedFileURL.path.dropFirst(rootPrefix.count))
             if credentials.contains(where: { $0.bundlePath == relative }) {
                 continue
@@ -425,7 +428,7 @@ enum SigningEngine {
         }
 
         if embedded > 0 {
-            onUpdate(SigningUpdate(progress: 0.336, text: "embedded.mobileprovision  \(embedded) appex", level: .success))
+            onUpdate(SigningUpdate(progress: 0.336, text: "embedded.mobileprovision  \(embedded) nested bundle(s)", level: .success))
         }
     }
 
@@ -1167,12 +1170,19 @@ enum SigningInstaller {
         let info = try SigningIPAInfo.read(url: ipaURL)
         let requestID = UUID()
         var backgroundTask: UIBackgroundTaskIdentifier = .invalid
-        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "signing.install") {
-            DispatchQueue.main.async {
-                guard backgroundTask != .invalid else { return }
+        var cleanupWork: DispatchWorkItem?
+        let finalize = {
+            cleanupWork?.cancel()
+            cleanupWork = nil
+            HTTPServerManager.shared.stopServer(for: requestID)
+            InstallKeepAlive.shared.stop()
+            if backgroundTask != .invalid {
                 UIApplication.shared.endBackgroundTask(backgroundTask)
                 backgroundTask = .invalid
             }
+        }
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "signing.install") {
+            DispatchQueue.main.async { finalize() }
         }
         InstallKeepAlive.shared.start()
         let port = HTTPServerManager.shared.allocatePort()
@@ -1210,9 +1220,7 @@ enum SigningInstaller {
             }
         }
         guard healthy else {
-            HTTPServerManager.shared.stopServer(for: requestID)
-            InstallKeepAlive.shared.stop()
-            if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+            finalize()
             onPhase?(.failed(SigningInstallerError.serverUnavailable.localizedDescription))
             throw SigningInstallerError.serverUnavailable
         }
@@ -1223,17 +1231,13 @@ enum SigningInstaller {
               let (data, response) = try? await session.data(from: manifestURL),
               (response as? HTTPURLResponse)?.statusCode == 200,
               String(data: data, encoding: .utf8)?.contains("<plist") == true else {
-            HTTPServerManager.shared.stopServer(for: requestID)
-            InstallKeepAlive.shared.stop()
-            if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+            finalize()
             throw SigningInstallerError.manifestUnavailable
         }
 
         let itmsString = "itms-services://?action=download-manifest&url=" + queryEncodedForInstall(manifestString)
         guard let itmsURL = URL(string: itmsString), UIApplication.shared.canOpenURL(itmsURL) else {
-            HTTPServerManager.shared.stopServer(for: requestID)
-            InstallKeepAlive.shared.stop()
-            if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+            finalize()
             throw SigningInstallerError.openFailed
         }
 
@@ -1243,21 +1247,15 @@ enum SigningInstaller {
             }
         }
         guard opened else {
-            HTTPServerManager.shared.stopServer(for: requestID)
-            InstallKeepAlive.shared.stop()
-            if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+            finalize()
             onPhase?(.failed(SigningInstallerError.openFailed.localizedDescription))
             throw SigningInstallerError.openFailed
         }
         onPhase?(.awaitingSystem)
 
-        DispatchQueue.global(qos: .background).asyncAfter(deadline: .now() + 600) {
-            Task { @MainActor in
-                HTTPServerManager.shared.stopServer(for: requestID)
-                InstallKeepAlive.shared.stop()
-                if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
-            }
-        }
+        let work = DispatchWorkItem { finalize() }
+        cleanupWork = work
+        DispatchQueue.global(qos: .background).asyncAfter(deadline: .now() + 600, execute: work)
     }
 }
 

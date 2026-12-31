@@ -37,7 +37,9 @@ struct ScrollOffsetReporter: ViewModifier {
 
 struct ScrollOffsetObserver: ViewModifier {
     let tracker: ScrollVelocityTracker
-    var threshold: CGFloat = 320
+    // pt/s: a deliberate drag runs ~800-1500, a real flick >3000. Anything lower
+    // (e.g. 320) trips on ordinary scrolling and flashes every glass surface.
+    var threshold: CGFloat = 2500
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {

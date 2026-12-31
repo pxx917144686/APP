@@ -13,7 +13,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     @Published var activeDownloads: Set<UUID> = []
     @Published var waitingDownloads: Set<UUID> = []
 
-    private(set) var sortedDownloadRequests: [DownloadRequest] = []
+    @Published private(set) var sortedDownloadRequests: [DownloadRequest] = []
 
     private func recomputeSortedRequests() {
         let sorted = downloadRequests.sorted { req1, req2 in
@@ -92,7 +92,8 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
     private func relativePath(for fullPath: String) -> String {
         let docsPath = documentsDirectory.path
-        if fullPath.hasPrefix(docsPath) {
+        // Path-boundary aware: "/Documents2/x" must not be treated as a child of "/Documents".
+        if fullPath.hasPrefix(docsPath + "/") {
             return String(fullPath.dropFirst(docsPath.count + 1))
         }
         return (fullPath as NSString).lastPathComponent
@@ -152,8 +153,9 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
         NotificationCenter.default.addObserver(forName: UIApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
             guard let self = self else { return }
-            Task { @MainActor in
-                self.saveDownloadTasks()
+            // Delivered on the main queue; no Task hop, because the process is about to exit.
+            MainActor.assumeIsolated {
+                self.saveDownloadTasks(synchronously: true)
             }
         }
     }
@@ -276,6 +278,15 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     let uuid = UUID(uuidString: downloadId)
                     guard let request = self.downloadRequests.first(where: { $0.id.uuidString == downloadId || $0.id == uuid }) else {
                         return
+                    }
+                    // Same guard as the per-attempt handler: a callback already in flight when
+                    // the user paused/cancelled must not flip the request back to downloading
+                    // and re-take a concurrency slot that nothing will release.
+                    switch request.runtime.status {
+                    case .paused, .cancelled, .completed, .failed:
+                        return
+                    case .waiting, .downloading:
+                        break
                     }
 
                     request.runtime.updateProgress(
@@ -406,10 +417,12 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
         downloadRequests.append(request)
         geniePendingEmerges.insert(request.id)
+        DiagnosticsLog.log("download add id=\(request.id.uuidString) tf=\(isTestFlight) bundle=\(bundleIdentifier) ver=\(version) count=\(downloadRequests.count)")
         return request.id
     }
 
     func deleteDownload(request: DownloadRequest) {
+        let wasActive = activeDownloads.contains(request.id)
         downloadAttempts[request.id] = nil
         if request.runtime.status == .downloading || request.runtime.status == .waiting {
             request.runtime.transition(to: .cancelled)
@@ -436,7 +449,13 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         activeDownloads.remove(request.id)
         completedRequests.remove(request.id)
         waitingDownloads.remove(request.id)
+        if wasActive {
+            processNextInQueue()
+        }
         syncBackgroundKeepAlive()
+        // Persist now: the next save would otherwise only happen on some later state
+        // change, and a crash before that resurrects the deleted entry on launch.
+        saveDownloadTasks()
     }
 
     func startDownload(for request: DownloadRequest) {
@@ -626,11 +645,24 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
         let bundleId = request.package.bundleIdentifier
         let version = request.version
-        let destinationURL = uniqueDestinationURL(
+        var destinationURL = uniqueDestinationURL(
             bundleId: bundleId,
             version: version,
             fallbackName: request.package.name
         )
+        // Another active request already claims this exact path (same bundle+version
+        // recreated while the old one still runs) — don't let both write one file.
+        if destinationURL.path != requestDestinationPaths[request.id],
+           reservedDestinationPaths.contains(destinationURL.path) {
+            let stem = destinationURL.deletingPathExtension().lastPathComponent
+            var index = 2
+            repeat {
+                destinationURL = downloadsDirectory
+                    .appendingPathComponent("\(stem)-\(index)")
+                    .appendingPathExtension("ipa")
+                index += 1
+            } while reservedDestinationPaths.contains(destinationURL.path)
+        }
 
         reservedDestinationPaths.insert(destinationURL.path)
         requestDestinationPaths[request.id] = destinationURL.path
@@ -786,7 +818,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         DiagnosticsLog.log("generic license detected, auto re-download with device identity: \(request.package.identifier)")
         try? FileManager.default.removeItem(at: result.fileURL)
         request.localFilePath = nil
-        request.runtime.error = "通用授权，正在用设备身份重新获取个性化授权…"
+        request.runtime.error = "dl_notice_generic_license_retry".localized
         request.runtime.transition(to: .waiting)
         completedRequests.remove(request.id)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
@@ -811,6 +843,18 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         let nextRequest = downloadQueue.removeFirst()
         waitingDownloads.remove(nextRequest.id)
 
+        if nextRequest.package.isTestFlight {
+            nextRequest.runtime.transition(to: .downloading)
+            nextRequest.runtime.resumeTransfer()
+            activeDownloads.insert(nextRequest.id)
+            reportIslandProgress(nextRequest)
+            syncBackgroundKeepAlive()
+            TestFlightDownloadManager.shared.resumeUnifiedDownload(
+                taskID: nextRequest.id,
+                bundle: nextRequest.package.bundleIdentifier
+            )
+            return
+        }
         startDownload(for: nextRequest)
     }
 
@@ -872,6 +916,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             request.runtime.pauseTransfer()
             activeDownloads.remove(request.id)
             reportIslandProgress(request)
+            processNextInQueue()
             saveDownloadTasks()
             syncBackgroundKeepAlive()
             return
@@ -900,6 +945,14 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         request.runtime.isAuthFailure = false
         authRetryCandidates.remove(request.id)
         if request.package.isTestFlight {
+            if activeDownloads.count >= maxConcurrentDownloads {
+                request.runtime.transition(to: DownloadStatus.waiting)
+                waitingDownloads.insert(request.id)
+                downloadQueue.append(request)
+                saveDownloadTasks()
+                syncBackgroundKeepAlive()
+                return
+            }
             request.runtime.transition(to: .downloading)
             request.runtime.resumeTransfer()
             activeDownloads.insert(request.id)
@@ -916,6 +969,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
     func beginTestFlightTask(taskID: UUID) {
         guard let request = downloadRequests.first(where: { $0.id == taskID }) else { return }
+        DiagnosticsLog.log("download tf begin id=\(taskID.uuidString) bundle=\(request.package.bundleIdentifier) count=\(downloadRequests.count)")
         activeDownloads.insert(taskID)
         IslandActivityManager.shared.allowRecreate(key: islandKey(for: request))
         reportIslandProgress(request)
@@ -1108,7 +1162,10 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         guard islandTicker == nil else { return }
         guard !InstallLog.insideLiveContainer else { return }
         let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.syncIslandProgress() }
+            Task { @MainActor in
+                self?.syncIslandProgress()
+                Self.logWindowInsetIfNeeded()
+            }
         }
         RunLoop.main.add(timer, forMode: .common)
         islandTicker = timer
@@ -1117,6 +1174,25 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     private func stopIslandTicker() {
         islandTicker?.invalidate()
         islandTicker = nil
+    }
+
+    @MainActor
+    private static func logWindowInsetIfNeeded() {
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windowScene = scene as? UIWindowScene else { continue }
+            for window in windowScene.windows where window.isKeyWindow {
+                let root = window.rootViewController
+                let rootFrame = root?.view.frame ?? .zero
+                let insets = root?.view.safeAreaInsets ?? .zero
+                let additional = root?.additionalSafeAreaInsets ?? .zero
+                let inset = abs(rootFrame.origin.y) > 1 || abs(rootFrame.origin.x) > 1
+                    || abs(rootFrame.height - window.bounds.height) > 1
+                    || abs(rootFrame.width - window.bounds.width) > 1
+                if inset {
+                    DiagnosticsLog.log("window inset w=\(window.bounds) root=\(rootFrame) safe=\(insets) add=\(additional)")
+                }
+            }
+        }
     }
 
     private func syncIslandProgress() {
@@ -1131,7 +1207,10 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
     private static func islandRemaining(_ seconds: TimeInterval) -> String {
         guard seconds.isFinite, seconds > 0 else { return "" }
-        return islandDurationString(Int32(seconds.rounded()))
+        // Int32(Double) traps on overflow; a multi-GB remainder over a ~1 B/s trickle
+        // average can exceed Int32.max.
+        let capped = min(seconds.rounded(), TimeInterval(Int32.max))
+        return islandDurationString(Int32(capped))
     }
 
     var queuePosition: (Int, Int) {
@@ -1571,7 +1650,7 @@ extension UnifiedDownloadManager {
         }
     }
 
-    func saveDownloadTasks() {
+    func saveDownloadTasks(synchronously: Bool = false) {
         guard hasRestoredTasks else { return }
         persistSequence += 1
         let sequence = persistSequence
@@ -1604,14 +1683,27 @@ extension UnifiedDownloadManager {
             queueOrder: downloadQueue.map { $0.id }
         )
 
-        Self.persistenceQueue.async {
-            guard sequence > Self.lastPersistedSequence else { return }
-            Self.lastPersistedSequence = sequence
-            if DownloadStore.shared.isAvailable {
-                DownloadStore.shared.save(saveData)
-            } else {
-                Self.saveLegacy(saveData)
+        // `.sync` from the main thread on termination: the process exits right after
+        // willTerminate, so the write cannot be left to a utility-QoS queue. It also
+        // serialises with any in-flight async save, so the newest snapshot wins.
+        if synchronously {
+            Self.persistenceQueue.sync {
+                Self.persist(saveData, sequence: sequence)
             }
+            return
+        }
+        Self.persistenceQueue.async {
+            Self.persist(saveData, sequence: sequence)
+        }
+    }
+
+    nonisolated private static func persist(_ saveData: DownloadTasksSaveData, sequence: Int) {
+        guard sequence > lastPersistedSequence else { return }
+        lastPersistedSequence = sequence
+        if DownloadStore.shared.isAvailable {
+            DownloadStore.shared.save(saveData)
+        } else {
+            saveLegacy(saveData)
         }
     }
 
@@ -1955,6 +2047,7 @@ extension UnifiedDownloadManager {
                     activeDownloads.insert(request.id)
                 }
             }
+            processNextInQueue()
 
             let validActive = activeDownloads.filter { id in
                 downloadRequests.contains(where: { $0.id == id })

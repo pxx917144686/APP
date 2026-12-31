@@ -67,6 +67,7 @@ pub struct Planner {
     last_claim: Option<std::time::Instant>,
     reconnected_at: Option<std::time::Instant>,
     pace: Option<f64>,
+    speeds: std::collections::HashMap<WorkerId, f64>,
     sequential: bool,
     segs: Vec<Segment>,
 }
@@ -89,6 +90,7 @@ impl Planner {
             last_claim: None,
             reconnected_at: None,
             pace: None,
+            speeds: Default::default(),
             sequential: false,
             segs,
         }
@@ -167,6 +169,7 @@ impl Planner {
             last_claim: None,
             reconnected_at: None,
             pace: None,
+            speeds: Default::default(),
             sequential: false,
             segs,
         })
@@ -266,17 +269,28 @@ impl Planner {
         }
 
         let now = std::time::Instant::now();
+        let usual = self.pace.or_else(|| {
+            let shown: Vec<f64> = (self.segs.iter())
+                .filter_map(|s| shown_speed(s, now))
+                .collect();
+            (!shown.is_empty()).then(|| shown.iter().sum::<f64>() / shown.len() as f64)
+        });
+        let speed_of = |s: &Segment| shown_speed(s, now).or(usual).filter(|v| *v > 0.0);
+        let time_left = |s: &Segment| s.unclaimed() as f64 / speed_of(s).unwrap_or(1.0);
         let (i, seg) = self
             .segs
             .iter()
             .enumerate()
-            .filter(|(_, s)| self.worth_splitting(s, now))
-            .max_by_key(|(i, s)| (s.unclaimed(), std::cmp::Reverse(*i)))?;
-        let half = seg.unclaimed() / 2;
-        if half < self.min_split {
-            return None;
-        }
-        let mut mid = seg.reserved + half;
+            .filter(|(_, s)| s.unclaimed() / 2 >= self.min_split && self.worth_splitting(s, now))
+            .max_by(|(i, a), (j, b)| time_left(a).total_cmp(&time_left(b)).then(j.cmp(i)))?;
+        let left = seg.unclaimed();
+        let mine = self.speeds.get(&w).copied().or(self.pace);
+        let keep = match (speed_of(seg), mine) {
+            (Some(theirs), Some(mine)) => (left as f64 * theirs / (theirs + mine)) as u64,
+            _ => left / 2,
+        };
+        let keep = keep.clamp(self.min_split, left - self.min_split);
+        let mut mid = seg.reserved + keep;
         let aligned = mid - mid % ALIGN;
         if aligned >= seg.reserved + self.min_split {
             mid = aligned;
@@ -470,6 +484,7 @@ impl Planner {
         let end = s.end;
         if let Some(v) = speed {
             self.pace = Some(self.pace.map_or(v, |p| p * 0.7 + v * 0.3));
+            self.speeds.insert(w, v);
         }
         Some(end)
     }

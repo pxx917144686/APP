@@ -1124,6 +1124,7 @@ dependencies = [
 name = "mdm_bridge"
 version = "0.1.0"
 dependencies = [
+ "futures",
  "mdm-engine-standalone",
  "tokio",
  "url",

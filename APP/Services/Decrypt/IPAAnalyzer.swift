@@ -5,6 +5,7 @@ enum IPAAnalyzer {
         case badArchive(String)
         case noPayload
         case crashGuarded(Int32)
+        case incomplete(String)
 
         var errorDescription: String? {
             switch self {
@@ -14,6 +15,8 @@ enum IPAAnalyzer {
                 return "dc_err_no_binary".localized
             case .crashGuarded(let sig):
                 return "dc_err_crash_guard".localized(String(sig))
+            case .incomplete(let detail):
+                return "dc_err_crash_guard".localized(detail)
             }
         }
     }
@@ -45,6 +48,8 @@ enum IPAAnalyzer {
             switch error {
             case .signal(let sig):
                 throw AnalysisError.crashGuarded(sig)
+            case .incomplete:
+                throw AnalysisError.incomplete(error.message)
             }
         }
         guard status == 0 else {

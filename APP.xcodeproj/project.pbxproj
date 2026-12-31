@@ -332,7 +332,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				851F44E42FDDECA400574B00 /* XCRemoteSwiftPackageReference "vapor" */,
-				D5A1B2C3D4E5F60718293012 /* XCLocalSwiftPackageReference "Zsign" */,
+				D5A1B2C3D4E5F60718293012 /* XCLocalSwiftPackageReference "Vendor/Zsign" */,
 				9B589897381099888265D01D /* XCLocalSwiftPackageReference "Vendor/AppleAuth" */,
 				BC3A2481B613E932AD09F8D2 /* XCLocalSwiftPackageReference "Vendor/ZIPFoundation" */,
 				AA1000000000000000000003 /* XCRemoteSwiftPackageReference "Nuke" */,
@@ -577,7 +577,7 @@
 					"$(SRCROOT)/Vendor/MDMEngine/Simulator",
 					"$(inherited)",
 				);
-				MARKETING_VERSION = 3.3.8;
+				MARKETING_VERSION = 3.3.9;
 				OTHER_LDFLAGS = (
 					"-framework",
 					CoreFoundation,
@@ -656,7 +656,7 @@
 					"$(SRCROOT)/Vendor/MDMEngine/Simulator",
 					"$(inherited)",
 				);
-				MARKETING_VERSION = 3.3.8;
+				MARKETING_VERSION = 3.3.9;
 				OTHER_LDFLAGS = (
 					"-Wl,-order_file,$(SRCROOT)/APP/launch.order",
 					"-framework",
@@ -703,7 +703,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 3.3.8;
+				MARKETING_VERSION = 3.3.9;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pxx917144686.App.APPWidgetExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -735,7 +735,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 3.3.8;
+				MARKETING_VERSION = 3.3.9;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pxx917144686.App.APPWidgetExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -789,9 +789,9 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Vendor/ZIPFoundation;
 		};
-		D5A1B2C3D4E5F60718293012 /* XCLocalSwiftPackageReference "Zsign" */ = {
+		D5A1B2C3D4E5F60718293012 /* XCLocalSwiftPackageReference "Vendor/Zsign" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Zsign;
+			relativePath = Vendor/Zsign;
 		};
 		D6A1B2C3D4E5F60718293003 /* XCLocalSwiftPackageReference "Vendor/GRDB.swift" */ = {
 			isa = XCLocalSwiftPackageReference;
@@ -950,7 +950,7 @@
 		};
 		D5A1B2C3D4E5F60718293011 /* ZsignSwift */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = D5A1B2C3D4E5F60718293012 /* XCLocalSwiftPackageReference "Zsign" */;
+			package = D5A1B2C3D4E5F60718293012 /* XCLocalSwiftPackageReference "Vendor/Zsign" */;
 			productName = ZsignSwift;
 		};
 		D6A1B2C3D4E5F60718293002 /* GRDB */ = {

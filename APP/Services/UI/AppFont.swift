@@ -118,7 +118,7 @@ enum AppFontResolver {
         }
         guard !urls.isEmpty else { return }
         let cfURLs = urls.map { $0 as CFURL } as CFArray
-        CTFontManagerRegisterFontsForURLs(cfURLs, .process, nil)
+        CTFontManagerRegisterFontURLs(cfURLs, .process, true, nil)
     }
 
     static func hasNativeFont(_ family: AppFontFamily) -> Bool {

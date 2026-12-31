@@ -126,6 +126,8 @@ pub struct Validators {
     pub by_digest: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub same_dates: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub same_etags: Vec<String>,
 }
 
 impl Validators {
@@ -166,13 +168,26 @@ impl Validators {
     }
 
     pub fn if_range(&self, host: Option<&str>) -> Option<&str> {
-        if !self.same_dates.is_empty() {
+        if self.by_copies() {
             return None;
         }
+        self.own_validator(host)
+    }
+
+    pub fn own_validator(&self, host: Option<&str>) -> Option<&str> {
         self.etag
             .as_deref()
             .filter(|_| self.etag_host.as_deref() == host)
             .or(self.last_modified.as_deref())
+    }
+
+    pub fn by_copies(&self) -> bool {
+        !self.same_dates.is_empty() || !self.same_etags.is_empty()
+    }
+
+    pub fn knows_etag(&self, etag: &str) -> bool {
+        let etag = etag.trim();
+        self.etag.as_deref() == Some(etag) || self.same_etags.iter().any(|e| e == etag)
     }
 
     pub fn knows_date(&self, date: &str) -> bool {
@@ -200,7 +215,7 @@ impl Validators {
     }
 }
 
-fn is_strong_etag(e: &str) -> bool {
+pub(crate) fn is_strong_etag(e: &str) -> bool {
     e.len() >= 2 && e.starts_with('"') && e.ends_with('"') && !e[1..e.len() - 1].contains('"')
 }
 

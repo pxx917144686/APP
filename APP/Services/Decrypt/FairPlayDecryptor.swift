@@ -34,6 +34,7 @@ enum FairPlayDecryptor {
         case notEnoughSpace(Int64, Int64)
         case cancelled
         case crashGuarded(Int32)
+        case incomplete(String)
 
         var errorDescription: String? {
             switch self {
@@ -56,6 +57,8 @@ enum FairPlayDecryptor {
                 return "dc_err_cancelled".localized
             case .crashGuarded(let sig):
                 return "dc_err_crash_guard".localized(String(sig))
+            case .incomplete(let detail):
+                return "dc_err_crash_guard".localized(detail)
             case .notEnoughSpace(let free, let needed):
                 let f = ByteCountFormatter.string(fromByteCount: free, countStyle: .file)
                 let n = ByteCountFormatter.string(fromByteCount: needed, countStyle: .file)
@@ -83,6 +86,8 @@ enum FairPlayDecryptor {
             switch error {
             case .signal(let sig):
                 throw DecryptError.crashGuarded(sig)
+            case .incomplete:
+                throw DecryptError.incomplete(error.message)
             }
         } catch {
             throw error

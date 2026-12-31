@@ -11,6 +11,7 @@ final class AppInstallationManager: ObservableObject, @unchecked Sendable {
     private var installationTimers: [UUID: Timer] = [:]
     private var installationTimeouts: [UUID: DispatchWorkItem] = [:]
     private var installationTasks: [UUID: Task<Void, Never>] = [:]
+    private var installedAtStart: [UUID: Bool] = [:]
 
     private init() {
         setupObservers()
@@ -85,6 +86,7 @@ final class AppInstallationManager: ObservableObject, @unchecked Sendable {
             }
         }
         installationTimeouts[requestId] = timeoutWorkItem
+        installedAtStart[requestId] = isAppInstalled(bundleIdentifier: bundleIdentifier)
 
         DispatchQueue.global().asyncAfter(deadline: .now() + 300, execute: timeoutWorkItem)
 
@@ -109,26 +111,22 @@ final class AppInstallationManager: ObservableObject, @unchecked Sendable {
             return
         }
 
-        let isInstalled = isAppInstalled(bundleIdentifier: bundleIdentifier)
-
-        if isInstalled {
-            updateState(for: requestId, status: .completed, progress: 1.0)
-            cleanupMonitoring(for: requestId)
-            HTTPServerManager.shared.stopServer(for: requestId)
-        }
+        handleInstalledIfNew(requestId: requestId, bundleIdentifier: bundleIdentifier)
     }
 
     private func checkInstallationStatusOnReturn() {
         for (requestId, state) in installingRequests {
             guard state.status == .installing else { continue }
-
-            let isInstalled = isAppInstalled(bundleIdentifier: state.bundleIdentifier)
-            if isInstalled {
-                updateState(for: requestId, status: .completed, progress: 1.0)
-                cleanupMonitoring(for: requestId)
-                HTTPServerManager.shared.stopServer(for: requestId)
-            }
+            handleInstalledIfNew(requestId: requestId, bundleIdentifier: state.bundleIdentifier)
         }
+    }
+
+    private func handleInstalledIfNew(requestId: UUID, bundleIdentifier: String) {
+        guard installedAtStart[requestId] != true else { return }
+        guard isAppInstalled(bundleIdentifier: bundleIdentifier) else { return }
+        updateState(for: requestId, status: .completed, progress: 1.0)
+        cleanupMonitoring(for: requestId)
+        HTTPServerManager.shared.stopServer(for: requestId)
     }
 
     func isAppInstalled(bundleIdentifier: String) -> Bool {
@@ -151,6 +149,7 @@ final class AppInstallationManager: ObservableObject, @unchecked Sendable {
         installationTimers.removeValue(forKey: requestId)
         installationTimeouts[requestId]?.cancel()
         installationTimeouts.removeValue(forKey: requestId)
+        installedAtStart.removeValue(forKey: requestId)
     }
 
     func cancelInstallation(requestId: UUID) {
@@ -180,7 +179,11 @@ final class AppInstallationManager: ObservableObject, @unchecked Sendable {
         if status.isFinal {
             DispatchQueue.global().asyncAfter(deadline: .now() + 15) { [weak self] in
                 Task { @MainActor in
-                    self?.installingRequests.removeValue(forKey: requestId)
+                    // The same request id may have started a new install within the
+                    // window; only clear it if it is still sitting at a final status.
+                    if self?.installingRequests[requestId]?.status.isFinal == true {
+                        self?.installingRequests.removeValue(forKey: requestId)
+                    }
                 }
             }
         }

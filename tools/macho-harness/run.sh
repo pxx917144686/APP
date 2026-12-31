@@ -12,18 +12,24 @@ mkdir -p "$OBJ" "$TMP"
 
 SDK=$(xcrun --sdk macosx --show-sdk-path)
 CHOMA="$ROOT/APP/Vendor/ChOma"
+VENDOR="$ROOT/APP/Vendor"
 
 for file in "$CHOMA"/*.c; do
     clang -c -isysroot "$SDK" -fblocks -O1 -I "$CHOMA" -o "$OBJ/$(basename "$file" .c).o" "$file"
 done
 
-printf '#include "ChOmaBridge.h"\n' > "$BUILD/bridge.h"
+# MachOToolkit routes ChOma calls through CrashGuard (sigsetjmp guard), so the
+# harness needs the same vendored crash guard the app links.
+clang -c -isysroot "$SDK" -fobjc-arc -fblocks -O1 -I "$VENDOR" \
+    -o "$OBJ/CrashGuard.o" "$VENDOR/CrashGuard.m"
 
-swiftc -O -import-objc-header "$BUILD/bridge.h" -I "$CHOMA" \
+printf '#include "ChOmaBridge.h"\n#import "CrashGuard.h"\n' > "$BUILD/bridge.h"
+
+swiftc -O -import-objc-header "$BUILD/bridge.h" -I "$CHOMA" -I "$VENDOR" \
     -o "$BUILD/machoharness" \
     "$DIR/main.swift" \
     "$ROOT/APP/Services/MachO/MachOToolkit.swift" \
-    "$ROOT/APP/Services/MachO/TrustCacheBuilder.swift" \
+    "$ROOT/APP/Services/Diagnostics/CrashGuard.swift" \
     "$OBJ"/*.o \
     -framework CoreFoundation
 

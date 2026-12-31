@@ -223,7 +223,10 @@ private func progressLabel(for state: IslandAttributes.ContentState) -> String {
     case "done": return "✓"
     case "failed": return "!"
     case "cancelled": return "×"
-    default: return state.progress <= 0 ? "…" : "\(Int(state.progress * 100))%"
+    default:
+        // ContentState crosses a process boundary; Int(NaN * 100) would trap the extension.
+        guard state.progress.isFinite, state.progress > 0 else { return "…" }
+        return "\(Int(min(state.progress, 1) * 100))%"
     }
 }
 

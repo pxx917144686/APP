@@ -1784,13 +1784,22 @@ struct SearchView: SwiftUI.View {
                         }
                         let incomingNames = Set(proVersions.map { $0.version })
                         var merged = mergedVersions.filter { !incomingNames.contains($0.versionString) }
+                        var notesByVersion: [String: (releaseDate: Date?, releaseNotes: String?)] = versionInfoMap
+                        for v in mergedVersions where !v.versionString.isEmpty {
+                            let existing = notesByVersion[v.versionString]
+                            notesByVersion[v.versionString] = (
+                                releaseDate: existing?.releaseDate ?? v.releaseDate,
+                                releaseNotes: v.releaseNotes ?? existing?.releaseNotes
+                            )
+                        }
                         for pv in proVersions {
+                            let info = notesByVersion[pv.version]
                             merged.append(StoreAppVersion(
                                 versionString: pv.version,
                                 versionId: pv.versionId,
                                 isCurrent: false,
-                                releaseDate: pv.releaseDate,
-                                releaseNotes: nil
+                                releaseDate: pv.releaseDate ?? info?.releaseDate,
+                                releaseNotes: info?.releaseNotes
                             ))
                         }
                         merged.normalizeVersionOrder()
@@ -2063,13 +2072,15 @@ struct SearchView: SwiftUI.View {
                             )
                     }
                 }
-                HStack(spacing: 8) {
-                    Image(systemName: "number.circle.fill")
-                        .font(.app(.caption2))
-                        .foregroundColor(themeManager.textSecondary)
-                    Text("ID: \(version.versionId)")
-                        .font(.app(.caption))
-                        .foregroundColor(themeManager.textSecondary)
+                if !version.versionId.isEmpty {
+                    HStack(spacing: 8) {
+                        Image(systemName: "number.circle.fill")
+                            .font(.app(.caption2))
+                            .foregroundColor(themeManager.textSecondary)
+                        Text("ID: \(version.versionId)")
+                            .font(.app(.caption))
+                            .foregroundColor(themeManager.textSecondary)
+                    }
                 }
             }
             Spacer()
@@ -2176,7 +2187,9 @@ struct SearchView: SwiftUI.View {
         if let request = UnifiedDownloadManager.shared.downloadRequests.first(where: { $0.id == downloadId }) {
             SoundEffects.play(.charge)
             UnifiedDownloadManager.shared.startDownload(for: request)
-            TabRouter.shared.select(.downloads)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                TabRouter.shared.select(.downloads)
+            }
         } else {
         }
     }
@@ -2524,7 +2537,7 @@ struct SearchView: SwiftUI.View {
                     Button {
                         Task { await rescanDelistedApps() }
                     } label: {
-                        Text("刷新")
+                        Text("refresh".localized)
                             .foregroundColor(themeManager.accentForeground)
                     }
                     .disabled(isRescanningDelisted || appStore.selectedAccount == nil)
@@ -2591,9 +2604,7 @@ struct SearchView: SwiftUI.View {
         let region = appStore.selectedAccount?.countryCode
             ?? Locale.current.region?.identifier
             ?? "US"
-        let asoMissing = await Task.detached {
-            DelistedAppDatabase.delistedMissingIcons(email: email, limit: 1000)
-        }.value
+        let asoMissing = allMissing
         if !asoMissing.isEmpty, !Task.isCancelled {
             var asoIcons: [Int: String] = [:]
             var asoFlushAt = Date()
@@ -2634,7 +2645,9 @@ struct SearchView: SwiftUI.View {
             }
         }
 
-        let lookupCandidates = Array(allMissing)
+        let lookupCandidates = await Task.detached {
+            DelistedAppDatabase.delistedMissingIcons(email: email, limit: 1000)
+        }.value
         var lookupIcons: [Int: String] = [:]
         var lookupFlushAt = Date()
         var processed = 0
@@ -2683,7 +2696,10 @@ struct SearchView: SwiftUI.View {
             await self.reloadDelistedEntries()
         }
 
-        let fallbackMissing = Array(allMissing.prefix(300))
+        let fallbackAll = await Task.detached {
+            DelistedAppDatabase.delistedMissingIcons(email: email, limit: 1000)
+        }.value
+        let fallbackMissing = Array(fallbackAll.prefix(300))
         let agzyCandidates = fallbackMissing.filter { $0.trackId >= 640000000 }
 
         var pendingIcons: [Int: String] = [:]
@@ -2925,11 +2941,16 @@ struct SearchView: SwiftUI.View {
                 regionSet.append(lowered)
             }
         }
+        var lastBatchIDs: Set<Int> = []
         while !Task.isCancelled {
             let batch = await Task.detached { DelistedAppDatabase.unverifiedOwned(email: email, limit: 150) }.value
             if batch.isEmpty { break }
             let batchIds = batch.map(\.trackId).filter { $0 > 0 }
             if batchIds.isEmpty { break }
+            // markVerifiedBatch swallows DB write errors; if nothing got marked the
+            // same batch would come back forever — stop instead of spinning on the network.
+            if Set(batchIds) == lastBatchIDs { break }
+            lastBatchIDs = Set(batchIds)
             delistedRemaining = await Task.detached { DelistedAppDatabase.unverifiedOwnedCount(email: email) }.value
 
             var liveIds = Set<Int>()

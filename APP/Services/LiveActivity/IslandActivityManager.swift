@@ -365,7 +365,8 @@ final class IslandActivityManager {
     }
 
     private func clamp(_ value: Double) -> Double {
-        min(max(value, 0), 1)
+        // min/max pass NaN through untouched, and Int(NaN * 100) in the widget traps.
+        value.isFinite ? min(max(value, 0), 1) : 0
     }
 
     private func staleDate(for status: String) -> Date {

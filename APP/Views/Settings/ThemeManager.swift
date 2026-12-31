@@ -294,7 +294,7 @@ private func lightRGB(hsb hue: Double, _ saturation: Double, _ brightness: Doubl
 
 private func polishedLightHex(_ hex: String, tone: LightTone) -> String {
     var color = lightRGB(hex)
-    var (hue, saturation, brightness) = lightHSB(color)
+    let (hue, saturation, brightness) = lightHSB(color)
     var newSaturation = saturation
     var newBrightness = brightness
     switch tone {

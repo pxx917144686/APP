@@ -116,6 +116,7 @@ final class WebState: NSObject {
     private(set) var estimatedProgress: Double = 0
     private(set) var lastCommittedURL: URL?
     private(set) var lastFailureWasProvisional = false
+    private var webProcessTerminationRestarts = 0
     private var progressObservation: NSKeyValueObservation?
     private var urlObservation: NSKeyValueObservation?
     private var titleObservation: NSKeyValueObservation?
@@ -286,6 +287,7 @@ extension WebState: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         isLoading = false
         lastError = nil
+        webProcessTerminationRestarts = 0
         let finishedURL = webView.url
         navigationManager.commitPendingItem(title: webView.title)
         notifyFinish()
@@ -308,6 +310,10 @@ extension WebState: WKNavigationDelegate {
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         notifyWebProcessTerminated()
+        // A page that keeps killing the renderer would otherwise reload forever,
+        // amplifying the very memory pressure that caused the kill.
+        guard webProcessTerminationRestarts < 3 else { return }
+        webProcessTerminationRestarts += 1
         webView.reload()
     }
 

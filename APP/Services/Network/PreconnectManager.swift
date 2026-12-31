@@ -120,7 +120,11 @@ final class PreconnectManager {
                 guard let self else { return }
                 switch state {
                 case .ready:
-                    self.finish(origin: origin, backoffKey: backoffKey, result: .succeeded, completion: completion)
+                    // Same identity guard as .failed: after a timeout already retired
+                    // this connection, a late .ready must not evict its replacement.
+                    if self.inflight[origin] === connection {
+                        self.finish(origin: origin, backoffKey: backoffKey, result: .succeeded, completion: completion)
+                    }
                 case .failed, .cancelled:
                     if self.inflight[origin] === connection {
                         self.finish(origin: origin, backoffKey: backoffKey, result: .failed, completion: completion)

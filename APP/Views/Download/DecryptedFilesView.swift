@@ -401,12 +401,17 @@ struct DecryptedFilesView: View {
 
     private func delete(at offsets: IndexSet) {
         SoundEffects.play(.swipe)
-        if offsets.count == 1, let index = offsets.first, items.indices.contains(index) {
-            IslandGenie.swallow(id: "decrypted-\(items[index].id)", cornerRadius: 12)
+        // Offsets belong to displayItems (filtered + sorted), not to items.
+        let targets = offsets.compactMap { index -> DecryptedFileItem? in
+            displayItems.indices.contains(index) ? displayItems[index] : nil
+        }
+        guard let target = targets.first else { return }
+        if targets.count == 1 {
+            IslandGenie.swallow(id: "decrypted-\(target.id)", cornerRadius: 12)
         }
         let manager = FileManager.default
-        for index in offsets {
-            try? manager.removeItem(at: items[index].url)
+        for target in targets {
+            try? manager.removeItem(at: target.url)
         }
         reload()
     }

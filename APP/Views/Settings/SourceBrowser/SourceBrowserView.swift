@@ -125,6 +125,8 @@ struct SourceBrowserView: View {
                         .padding(.vertical, 14)
                         .listRowBackground(Color.clear)
                 } else {
+                    let visible = filteredEntries(entries)
+
                     if entries.count >= 8 {
                         HStack(spacing: 8) {
                             Image(systemName: "magnifyingglass")
@@ -134,14 +136,36 @@ struct SourceBrowserView: View {
                                 .font(.app(size: 14))
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
+                                .submitLabel(.search)
+                            if !filter.isEmpty {
+                                Button {
+                                    filter = ""
+                                } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .font(.system(size: 14))
+                                        .foregroundStyle(themeManager.textTertiary)
+                                        .contentShape(Circle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("clear".localized)
+                            }
                         }
                         .padding(.vertical, 2)
                         .listRowBackground(Color.clear)
                     }
 
-                    ForEach(filteredEntries(entries)) { entry in
-                        entryRow(entry)
+                    if visible.isEmpty {
+                        Text("no_results".localized)
+                            .font(.app(size: 14))
+                            .foregroundStyle(themeManager.textSecondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
                             .listRowBackground(Color.clear)
+                    } else {
+                        ForEach(visible) { entry in
+                            entryRow(entry)
+                                .listRowBackground(Color.clear)
+                        }
                     }
                 }
             }

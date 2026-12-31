@@ -8,6 +8,7 @@ name = "mdm_bridge"
 crate-type = ["staticlib"]
 
 [dependencies]
+futures = "0.3.34"
 mdm-engine = { package = "mdm-engine-standalone", path = "../Vendor/mdm-engine-ios" }
 tokio = { version = "1.54", features = ["rt-multi-thread", "time", "sync"] }
 url = "2.5"

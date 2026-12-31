@@ -72,7 +72,12 @@ enum DelistedAppDatabase {
                     artistName = COALESCE(excluded.artistName, delisted_apps.artistName),
                     version = COALESCE(NULLIF(excluded.version, ''), delisted_apps.version),
                     iconURL = COALESCE(NULLIF(excluded.iconURL, ''), delisted_apps.iconURL),
-                    ownedEmail = COALESCE(excluded.ownedEmail, delisted_apps.ownedEmail),
+                    ownedEmail = CASE
+                        WHEN excluded.ownedEmail IS NULL THEN delisted_apps.ownedEmail
+                        WHEN delisted_apps.ownedEmail IS NULL THEN LOWER(excluded.ownedEmail)
+                        WHEN INSTR('|' || LOWER(delisted_apps.ownedEmail) || '|', '|' || LOWER(excluded.ownedEmail) || '|') > 0 THEN delisted_apps.ownedEmail
+                        ELSE LOWER(delisted_apps.ownedEmail) || '|' || LOWER(excluded.ownedEmail)
+                    END,
                     lastCheckedAt = COALESCE(excluded.lastCheckedAt, delisted_apps.lastCheckedAt),
                     live = COALESCE(excluded.live, delisted_apps.live)
                 """, arguments: [
@@ -169,7 +174,12 @@ enum DelistedAppDatabase {
                          ownedEmail, source, discoveredAt)
                     VALUES (?, ?, ?, ?, ?, ?, ?, 'purchase-scan', ?)
                     ON CONFLICT(bundleId) DO UPDATE SET
-                        ownedEmail = COALESCE(delisted_apps.ownedEmail, excluded.ownedEmail),
+                        ownedEmail = CASE
+                            WHEN excluded.ownedEmail IS NULL THEN delisted_apps.ownedEmail
+                            WHEN delisted_apps.ownedEmail IS NULL THEN LOWER(excluded.ownedEmail)
+                            WHEN INSTR('|' || LOWER(delisted_apps.ownedEmail) || '|', '|' || LOWER(excluded.ownedEmail) || '|') > 0 THEN delisted_apps.ownedEmail
+                            ELSE LOWER(delisted_apps.ownedEmail) || '|' || LOWER(excluded.ownedEmail)
+                        END,
                         version = COALESCE(NULLIF(excluded.version, ''), delisted_apps.version),
                         iconURL = COALESCE(excluded.iconURL, delisted_apps.iconURL)
                     """, arguments: [
@@ -194,7 +204,7 @@ enum DelistedAppDatabase {
                 SELECT * FROM delisted_apps
                 WHERE live = 0 OR (live IS NULL AND source IN ('bundled', 'agzy', 'search-miss'))
                 ORDER BY
-                    CASE WHEN ownedEmail IS NOT NULL AND LOWER(ownedEmail) = ? THEN 0 ELSE 1 END,
+                    CASE WHEN ownedEmail IS NOT NULL AND INSTR('|' || LOWER(ownedEmail) || '|', '|' || ? || '|') > 0 THEN 0 ELSE 1 END,
                     CASE WHEN live = 0 THEN 0 ELSE 1 END,
                     discoveredAt DESC
                 """, arguments: [key])
@@ -208,7 +218,7 @@ enum DelistedAppDatabase {
             try Entry.fetchAll(conn, sql: """
                 SELECT * FROM delisted_apps
                 WHERE trackId > 0 AND live IS NULL AND ownedEmail IS NOT NULL
-                  AND (? = '' OR LOWER(ownedEmail) = ?)
+                  AND (? = '' OR INSTR('|' || LOWER(ownedEmail) || '|', '|' || ? || '|') > 0)
                 ORDER BY trackId ASC
                 LIMIT ?
                 """, arguments: [key, key, limit])
@@ -222,7 +232,7 @@ enum DelistedAppDatabase {
             try Int.fetchOne(conn, sql: """
                 SELECT COUNT(*) FROM delisted_apps
                 WHERE trackId > 0 AND live IS NULL AND ownedEmail IS NOT NULL
-                  AND (? = '' OR LOWER(ownedEmail) = ?)
+                  AND (? = '' OR INSTR('|' || LOWER(ownedEmail) || '|', '|' || ? || '|') > 0)
                 """, arguments: [key, key])
         }) ?? 0
     }
@@ -234,7 +244,7 @@ enum DelistedAppDatabase {
             try Int.fetchOne(conn, sql: """
                 SELECT COUNT(*) FROM delisted_apps
                 WHERE ownedEmail IS NOT NULL
-                  AND (? = '' OR LOWER(ownedEmail) = ?)
+                  AND (? = '' OR INSTR('|' || LOWER(ownedEmail) || '|', '|' || ? || '|') > 0)
                 """, arguments: [key, key])
         }) ?? 0
     }
@@ -274,9 +284,9 @@ enum DelistedAppDatabase {
                 SELECT * FROM delisted_apps
                 WHERE trackId > 0
                   AND (iconURL IS NULL OR iconURL = '')
-                  AND (? = '' OR ownedEmail IS NULL OR LOWER(ownedEmail) = ?)
+                  AND (? = '' OR ownedEmail IS NULL OR INSTR('|' || LOWER(ownedEmail) || '|', '|' || ? || '|') > 0)
                 ORDER BY
-                    CASE WHEN ownedEmail IS NOT NULL AND LOWER(ownedEmail) = ? THEN 0 ELSE 1 END,
+                    CASE WHEN ownedEmail IS NOT NULL AND INSTR('|' || LOWER(ownedEmail) || '|', '|' || ? || '|') > 0 THEN 0 ELSE 1 END,
                     discoveredAt DESC,
                     trackId DESC
                 LIMIT ?
@@ -331,7 +341,7 @@ enum DelistedAppDatabase {
                 sql: """
                     UPDATE delisted_apps SET live = NULL
                     WHERE ownedEmail IS NOT NULL
-                      AND (? = '' OR LOWER(ownedEmail) = ?)
+                      AND (? = '' OR INSTR('|' || LOWER(ownedEmail) || '|', '|' || ? || '|') > 0)
                     """,
                 arguments: [key, key]
             )
@@ -352,6 +362,7 @@ enum DelistedAppDatabase {
             guard let tid = Int(k), tid > 0, !v.isEmpty else { continue }
             icons[tid] = v
         }
+        var updated = 0
         if !icons.isEmpty {
             try? db.write { conn in
                 for (trackId, iconURL) in icons {
@@ -359,10 +370,13 @@ enum DelistedAppDatabase {
                         sql: "UPDATE delisted_apps SET iconURL = ? WHERE trackId = ? AND (iconURL IS NULL OR iconURL = '')",
                         arguments: [iconURL, trackId]
                     )
+                    updated += try Int.fetchOne(conn, sql: "SELECT changes()") ?? 0
                 }
             }
         }
-        UserDefaults.standard.set(true, forKey: key)
+        if updated > 0 {
+            UserDefaults.standard.set(true, forKey: key)
+        }
     }
 
     private static func migrateBundledDirectoryIfNeeded(_ db: DatabaseQueue) {

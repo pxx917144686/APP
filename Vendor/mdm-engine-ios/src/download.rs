@@ -17,6 +17,7 @@ use url::Url;
 use crate::disk;
 use crate::dns;
 use crate::html;
+use crate::headertext::header_value;
 use crate::limiter::Limiter;
 use crate::naming;
 use crate::net;
@@ -1069,20 +1070,12 @@ pub(crate) fn validators_match(
     if is_other_server_copy(ours, theirs, at, same_len) {
         return true;
     }
-    if let (Some(a), Some(b)) = (&ours.etag, &theirs.etag) {
-        if a == b {
-            return true;
-        }
-        return same_len
-            && ours.last_modified.is_some()
-            && theirs.last_modified == ours.last_modified;
+    let known_date = |d: &String| ours.knows_date(d);
+    if let (Some(_), Some(b)) = (&ours.etag, &theirs.etag) {
+        return ours.knows_etag(b)
+            || (same_len && theirs.last_modified.as_ref().is_some_and(known_date));
     }
-    if let (Some(a), Some(b)) = (&ours.last_modified, &theirs.last_modified)
-        && a != b
-    {
-        return false;
-    }
-    true
+    ours.last_modified.is_none() || theirs.last_modified.as_ref().is_none_or(known_date)
 }
 
 async fn probe_kept_with(
@@ -1913,6 +1906,27 @@ struct Target {
 }
 
 const REFRESH_EVERY: Duration = Duration::from_secs(120);
+const OTHERS_ANSWERS: Duration = Duration::from_secs(5);
+
+struct Asking<'a>(&'a Ctx, u64);
+
+impl<'a> Asking<'a> {
+    fn new(ctx: &'a Ctx, target: &Target) -> Self {
+        ctx.asking.lock().unwrap().push(target.generation);
+        Asking(ctx, target.generation)
+    }
+}
+
+impl Drop for Asking<'_> {
+    fn drop(&mut self) {
+        let mut asking = self.0.asking.lock().unwrap();
+        if let Some(i) = asking.iter().position(|g| *g == self.1) {
+            asking.swap_remove(i);
+        }
+        drop(asking);
+        self.0.asked.notify_waiters();
+    }
+}
 
 #[derive(Default)]
 struct Refreshes {
@@ -1927,6 +1941,8 @@ struct Ctx {
     origin: Option<(Url, HeaderMap)>,
     refreshed: tokio::sync::Mutex<Refreshes>,
     answered: std::sync::atomic::AtomicU64,
+    asking: Mutex<Vec<u64>>,
+    asked: tokio::sync::Notify,
     size: u64,
     file: Arc<File>,
     opts: Options,
@@ -2111,6 +2127,26 @@ impl Ctx {
         }
     }
 
+    async fn gave_a_part(&self, generation: u64) -> bool {
+        let answered = || self.answered.load(Ordering::SeqCst) > generation;
+        let wait = async {
+            loop {
+                let over = self.asked.notified();
+                tokio::pin!(over);
+                over.as_mut().enable();
+                if answered() || !self.asking.lock().unwrap().contains(&generation) {
+                    return;
+                }
+                over.await;
+            }
+        };
+        tokio::select! {
+            _ = tokio::time::timeout(OTHERS_ANSWERS, wait) => {}
+            _ = self.cancel.cancelled() => {}
+        }
+        answered()
+    }
+
     async fn refresh_target(&self, generation: u64) -> bool {
         if self.origin.is_none() && pages_of(&self.opts, &self.target_headers()).is_empty() {
             return false;
@@ -2126,10 +2162,10 @@ impl Ctx {
             return false;
         }
         if generation > 0
-            && self.answered.load(Ordering::SeqCst) <= generation
             && refreshes
                 .switched_at
                 .is_some_and(|t| t.elapsed() < REFRESH_EVERY)
+            && !self.gave_a_part(generation).await
         {
             self.shared.event(
                 "The fresh address was refused before it gave any of the file; not asking again for now",
@@ -2499,7 +2535,7 @@ fn client_with(
             .kept_to(&opts.family),
         ))
         .http1_only()
-        .user_agent(&opts.user_agent)
+        .user_agent(opts.user_agent.as_bytes())
         .connect_timeout(opts.connect_timeout)
         .read_timeout(opts.read_timeout)
         .pool_max_idle_per_host(opts.connections() as usize)
@@ -2951,6 +2987,8 @@ async fn run_fresh(
             ),
             refreshed: Default::default(),
             answered: Default::default(),
+            asking: Default::default(),
+            asked: Default::default(),
             size,
             file: file.clone(),
             opts: opts.clone(),
@@ -3208,6 +3246,8 @@ async fn run_fresh_ftp(
             origin: None,
             refreshed: Default::default(),
             answered: Default::default(),
+            asking: Default::default(),
+            asked: Default::default(),
             size,
             file: file.clone(),
             opts: opts.clone(),
@@ -3439,6 +3479,8 @@ async fn run_resume(
         origin,
         refreshed: Default::default(),
         answered: Default::default(),
+            asking: Default::default(),
+            asked: Default::default(),
         size,
         file: file.clone(),
         opts,
@@ -3618,7 +3660,7 @@ fn content_encoding(h: &HeaderMap) -> Option<String> {
 fn saved_coding(saved: &ResumeState) -> HeaderMap {
     let mut h = HeaderMap::new();
     let mut put = |name: header::HeaderName, v: Option<&str>| {
-        if let Some(v) = v.and_then(|v| HeaderValue::from_str(v).ok()) {
+        if let Some(v) = v.and_then(|v| header_value(v).ok()) {
             h.insert(name, v);
         }
     };
@@ -4901,7 +4943,7 @@ async fn wetransfer_post(
     );
     with.insert(header::ACCEPT, HeaderValue::from_static("application/json"));
     for (name, value) in extra {
-        if let Ok(value) = HeaderValue::from_str(&value) {
+        if let Ok(value) = header_value(&value) {
             with.insert(name, value);
         }
     }
@@ -5072,7 +5114,7 @@ pub(crate) fn add_cookies(headers: &mut HeaderMap, cookies: &[String]) {
         .map(str::to_owned)
         .collect();
     all.extend(cookies.iter().cloned());
-    if let Ok(v) = HeaderValue::from_str(&all.join("; ")) {
+    if let Ok(v) = header_value(&all.join("; ")) {
         headers.insert(header::COOKIE, v);
     }
 }
@@ -5784,6 +5826,7 @@ enum Received {
 }
 
 async fn request(ctx: &Ctx, target: &Target, from: u64, to: u64) -> Result<Body, Error> {
+    let _asking = Asking::new(ctx, target);
     if let Some(site) = &ctx.ftp {
         return match cancellable(&ctx.cancel, site.open_at(from, Some(ctx.size))).await {
             Ok(t) => {
@@ -5810,7 +5853,7 @@ async fn request(ctx: &Ctx, target: &Target, from: u64, to: u64) -> Result<Body,
         .lock()
         .unwrap()
         .if_range(target.url.host_str())
-        .and_then(|v| HeaderValue::from_str(v).ok());
+        .and_then(|v| header_value(v).ok());
     let range = format!("bytes={from}-{}", to - 1);
     let (head, body) = match &ctx.browser {
         Some(b) => {
@@ -5854,15 +5897,26 @@ async fn request(ctx: &Ctx, target: &Target, from: u64, to: u64) -> Result<Body,
     if head.status.is_success() && !ctx.web_page_ok && is_web_page(&head.headers) {
         return Err(Error::GotWebPage);
     }
-    if let Some(theirs) = other_dated_copy(ctx, target, &head) {
-        drop(body);
-        return match vet_dated_copy(ctx, target, &theirs).await? {
-            true => Err(Error::RangesUnavailable),
-            false => Err(Error::FileChanged),
-        };
-    }
     if head.status == StatusCode::OK && unproven_copy(ctx, if_range.as_ref(), &head) {
         await_digest(ctx).await?;
+    }
+    match other_copy(ctx, target, &head) {
+        Some(OtherCopy::Vet(theirs)) => {
+            drop(body);
+            return match vet_copy(ctx, target, &theirs).await? {
+                true => Err(Error::RangesUnavailable),
+                false => Err(Error::FileChanged),
+            };
+        }
+        Some(OtherCopy::Unknown) => {
+            drop(body);
+            ctx.shared.event(format!(
+                "{} sent a part of the file from a copy that can't be compared with the download's",
+                target.url.host_str().unwrap_or("?")
+            ));
+            return Err(Error::FileChanged);
+        }
+        None => {}
     }
     match head.status {
         StatusCode::PARTIAL_CONTENT if !digest_agrees(ctx, if_range.is_some(), &head) => {
@@ -6069,97 +6123,130 @@ async fn take_bytes(ctx: &Ctx, mut body: Body, want: usize) -> Result<Vec<u8>, E
     Ok(got)
 }
 
-const DATED_TRIES: usize = 8;
+const COPY_TRIES: usize = 8;
 
-fn other_dated_copy(ctx: &Ctx, target: &Target, head: &Head) -> Option<String> {
-    if ctx.browser.is_some()
-        || target.post.is_some()
-        || target.mirror.is_some()
-        || header_str(&head.headers, header::ETAG).is_some()
-    {
-        return None;
-    }
-    let theirs = header_str(&head.headers, header::LAST_MODIFIED)?.trim();
-    httpdate::parse_http_date(theirs).ok()?;
-    let going_by_dates = {
-        let v = ctx.validators.lock().unwrap();
-        if v.etag.is_some()
-            || v.by_digest
-            || !v.digests.is_empty()
-            || v.last_modified.is_none()
-            || v.knows_date(theirs)
-        {
-            return None;
-        }
-        !v.same_dates.is_empty()
-    };
-    let the_file = match head.status {
-        StatusCode::PARTIAL_CONTENT => {
-            going_by_dates
-                && matches!(parse_content_range(&head.headers), Ok((.., Some(t))) if t == ctx.size)
-        }
-        StatusCode::OK => {
-            ctx.ranges.load(Ordering::SeqCst) == RANGES_YES && head.len == Some(ctx.size)
-        }
-        _ => false,
-    };
-    the_file.then(|| theirs.to_owned())
+#[derive(Debug, PartialEq, Eq)]
+enum OtherCopy {
+    Vet(String),
+    Unknown,
 }
 
-async fn vet_dated_copy(ctx: &Ctx, target: &Target, theirs: &str) -> Result<bool, Error> {
+fn other_copy(ctx: &Ctx, target: &Target, head: &Head) -> Option<OtherCopy> {
+    if ctx.browser.is_some() || target.post.is_some() || target.mirror.is_some() {
+        return None;
+    }
+    let host = target.url.host_str();
+    let etag = header_str(&head.headers, header::ETAG)
+        .map(str::trim)
+        .filter(|e| crate::state::is_strong_etag(e));
+    let date = header_str(&head.headers, header::LAST_MODIFIED)
+        .map(str::trim)
+        .filter(|d| httpdate::parse_http_date(d).is_ok());
+    let v = ctx.validators.lock().unwrap();
+    if v.by_digest || !v.digests.is_empty() {
+        return None;
+    }
+    let known = etag.is_some_and(|e| v.knows_etag(e)) || date.is_some_and(|d| v.knows_date(d));
+    let theirs = etag.or(date).map(str::to_owned);
+    match head.status {
+        StatusCode::PARTIAL_CONTENT if !v.by_copies() || known => None,
+        StatusCode::PARTIAL_CONTENT => {
+            let whole =
+                matches!(parse_content_range(&head.headers), Ok((.., Some(t))) if t == ctx.size);
+            Some(match theirs.filter(|_| whole) {
+                Some(t) => OtherCopy::Vet(t),
+                None => OtherCopy::Unknown,
+            })
+        }
+        StatusCode::OK => {
+            if known
+                || (header_str(&head.headers, header::ETAG).is_some() && etag.is_none())
+                || v.etag
+                    .as_ref()
+                    .is_some_and(|_| v.etag_host.as_deref() != host)
+                || v.own_validator(host).is_none()
+                || ctx.ranges.load(Ordering::SeqCst) != RANGES_YES
+                || head.len != Some(ctx.size)
+            {
+                return None;
+            }
+            theirs.map(OtherCopy::Vet)
+        }
+        _ => None,
+    }
+}
+
+fn is_etag(validator: &str) -> bool {
+    validator.starts_with('"')
+}
+
+async fn vet_copy(ctx: &Ctx, target: &Target, theirs: &str) -> Result<bool, Error> {
     let _one = ctx.vetting.lock().await;
     let ours = {
         let v = ctx.validators.lock().unwrap();
-        if v.knows_date(theirs) {
+        if if_known(&v, theirs) {
             return Ok(true);
         }
-        match v.last_modified.clone() {
-            Some(d) => d,
+        match v.own_validator(target.url.host_str()) {
+            Some(d) => d.to_owned(),
             None => return Ok(false),
         }
     };
     let host = target.url.host_str().unwrap_or("?").to_owned();
+    let what = match is_etag(theirs) {
+        true => format!("ETag {theirs}"),
+        false => format!("dated {theirs}"),
+    };
     let ranges = crate::mirrors::sample_ranges(ctx.size);
     for &(from, to) in &ranges {
         let (Some(a), Some(b)) = (
-            fetch_dated(ctx, target, from, to, &ours).await?,
-            fetch_dated(ctx, target, from, to, theirs).await?,
+            fetch_copy(ctx, target, from, to, &ours).await?,
+            fetch_copy(ctx, target, from, to, theirs).await?,
         ) else {
             ctx.shared.event(format!(
-                "{host} serves another copy of the file (dated {theirs}), which couldn't be compared with the download's"
+                "{host} serves another copy of the file ({what}), which couldn't be compared with the download's"
             ));
             return Ok(false);
         };
         if a != b {
             ctx.shared.event(format!(
-                "{host} serves another copy of the file (dated {theirs}) whose bytes differ"
+                "{host} serves another copy of the file ({what}) whose bytes differ"
             ));
             return Ok(false);
         }
     }
-    ctx.validators
-        .lock()
-        .unwrap()
-        .same_dates
-        .push(theirs.to_owned());
+    {
+        let mut v = ctx.validators.lock().unwrap();
+        match is_etag(theirs) {
+            true => v.same_etags.push(theirs.to_owned()),
+            false => v.same_dates.push(theirs.to_owned()),
+        }
+    }
     ctx.shared.event(format!(
-        "{host} serves another copy of the file (dated {theirs}): the same bytes at {} places; going on with both",
+        "{host} serves another copy of the file ({what}): the same bytes at {} places; going on with both",
         ranges.len()
     ));
     Ok(true)
 }
 
-async fn fetch_dated(
+fn if_known(v: &Validators, validator: &str) -> bool {
+    match is_etag(validator) {
+        true => v.knows_etag(validator),
+        false => v.knows_date(validator),
+    }
+}
+
+async fn fetch_copy(
     ctx: &Ctx,
     target: &Target,
     from: u64,
     to: u64,
-    date: &str,
+    validator: &str,
 ) -> Result<Option<Vec<u8>>, Error> {
-    let Ok(if_range) = HeaderValue::from_str(date) else {
+    let Ok(if_range) = header_value(validator) else {
         return Ok(None);
     };
-    for _ in 0..DATED_TRIES {
+    for _ in 0..COPY_TRIES {
         let req = build(
             &ctx.client,
             target.url.clone(),
@@ -6182,14 +6269,17 @@ async fn fetch_dated(
             s => return Err(Error::Status(s)),
         }
         let from_there = parse_content_range(&head.headers)?.0 == from;
-        let dated = header_str(&head.headers, header::LAST_MODIFIED).is_some_and(|d| {
-            Validators {
-                last_modified: Some(date.to_owned()),
-                ..Validators::default()
-            }
-            .knows_date(d)
-        });
-        if !from_there || !dated {
+        let theirs = match is_etag(validator) {
+            true => header_str(&head.headers, header::ETAG).map(str::trim) == Some(validator),
+            false => header_str(&head.headers, header::LAST_MODIFIED).is_some_and(|d| {
+                Validators {
+                    last_modified: Some(validator.to_owned()),
+                    ..Validators::default()
+                }
+                .knows_date(d)
+            }),
+        };
+        if !from_there || !theirs {
             continue;
         }
         return take_bytes(ctx, Body::Http(resp), (to - from) as usize)

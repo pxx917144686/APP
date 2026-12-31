@@ -11,16 +11,19 @@ final class MisterDownloader {
 
     private final class Callback {
         let id: String
+        let generation: UUID
         let destination: URL
         let onProgress: (Int64, Int64, Int) -> Void
         let onFinish: (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void
         let startedAt = Date()
 
         init(id: String,
+             generation: UUID,
              destination: URL,
              onProgress: @escaping (Int64, Int64, Int) -> Void,
              onFinish: @escaping (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void) {
             self.id = id
+            self.generation = generation
             self.destination = destination
             self.onProgress = onProgress
             self.onFinish = onFinish
@@ -29,7 +32,14 @@ final class MisterDownloader {
 
     private var engines: [String: UnsafeMutableRawPointer] = [:]
     private var tfSessions: [String: TFSession] = [:]
+    private var generations: [String: UUID] = [:]
     private let lock = NSLock()
+
+    private func isCurrent(downloadId: String, generation: UUID) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return engines[downloadId] != nil && generations[downloadId] == generation
+    }
 
     private final class TFSession: @unchecked Sendable {
         let id: String
@@ -38,8 +48,19 @@ final class MisterDownloader {
         var url: URL
         var onProgress: (Int64, Int64, Int) -> Void
         var onFinish: (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void
-        var paused = false
-        var cancelled = false
+        // Written from pause/cancel under MisterDownloader.lock, read on engine
+        // callback threads — needs its own synchronisation.
+        private let flagLock = NSLock()
+        private var _paused = false
+        private var _cancelled = false
+        var paused: Bool {
+            get { flagLock.lock(); defer { flagLock.unlock() }; return _paused }
+            set { flagLock.lock(); _paused = newValue; flagLock.unlock() }
+        }
+        var cancelled: Bool {
+            get { flagLock.lock(); defer { flagLock.unlock() }; return _cancelled }
+            set { flagLock.lock(); _cancelled = newValue; flagLock.unlock() }
+        }
 
         init(id: String, destination: URL, connections: Int, url: URL,
              onProgress: @escaping (Int64, Int64, Int) -> Void,
@@ -88,8 +109,13 @@ final class MisterDownloader {
     }
 
     private func spawnTF(session: TFSession) -> Bool {
+        let generation = UUID()
+        lock.lock()
+        generations[session.id] = generation
+        lock.unlock()
         let box = Callback(
             id: session.id,
+            generation: generation,
             destination: session.destination,
             onProgress: { [session] bytes, total, connections in
                 session.onProgress(bytes, total, connections)
@@ -109,6 +135,15 @@ final class MisterDownloader {
         let done: mdm_done_cb = { raw, status, message in
             guard let raw else { return }
             let box = Unmanaged<Callback>.fromOpaque(raw).takeRetainedValue()
+            guard MisterDownloader.shared.isCurrent(downloadId: box.id, generation: box.generation) else {
+                // pauseTF/cancelTF freed the engine, so the done fired by mdm_free has a
+                // stale generation. Dropping it silently would leave a waiter on onFinish
+                // hanging forever; route() swallows this error while paused.
+                box.onFinish(.failure(.networkError(NSError(
+                    domain: "MisterDownloader", code: -2,
+                    userInfo: [NSLocalizedDescriptionKey: "已取消"]))))
+                return
+            }
             let seconds = Date().timeIntervalSince(box.startedAt)
             DiagnosticsLog.log(String(format: "mister done %@ status=%d %.1fs", box.id, status, seconds))
             if status == 0 {
@@ -126,7 +161,7 @@ final class MisterDownloader {
                     userInfo: [NSLocalizedDescriptionKey: text]))))
             }
             DispatchQueue.global(qos: .utility).async {
-                MisterDownloader.shared.release(downloadId: box.id)
+                MisterDownloader.shared.release(downloadId: box.id, generation: box.generation)
             }
         }
 
@@ -138,8 +173,18 @@ final class MisterDownloader {
         }
         guard let handle else { return false }
         lock.lock()
-        engines[session.id] = handle
+        // pause/cancel may have removed the generation while the engine was starting;
+        // registering anyway would orphan a running engine with no generation and
+        // block every later respawn.
+        let current = generations[session.id] == generation
+        if current {
+            engines[session.id] = handle
+        }
         lock.unlock()
+        if !current {
+            mdm_free(handle)
+            return false
+        }
         return true
     }
 
@@ -147,9 +192,10 @@ final class MisterDownloader {
         lock.lock()
         let session = tfSessions[downloadId]
         session?.paused = true
-        let handle = engines[downloadId]
-        if let handle { mdm_cancel(handle) }
+        let handle = engines.removeValue(forKey: downloadId)
+        generations.removeValue(forKey: downloadId)
         lock.unlock()
+        if let handle { mdm_free(handle) }
     }
 
     func resumeTF(downloadId: String) {
@@ -168,9 +214,10 @@ final class MisterDownloader {
         session?.cancelled = true
         session?.paused = false
         if session != nil { tfSessions.removeValue(forKey: downloadId) }
-        let handle = engines[downloadId]
-        if let handle { mdm_cancel(handle) }
+        let handle = engines.removeValue(forKey: downloadId)
+        generations.removeValue(forKey: downloadId)
         lock.unlock()
+        if let handle { mdm_free(handle) }
         if let session {
             mdm_discard_state(session.destination.path)
         }
@@ -191,7 +238,11 @@ final class MisterDownloader {
                connections: Int,
                onProgress: @escaping (Int64, Int64, Int) -> Void,
                onFinish: @escaping (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void) -> Bool {
-        let box = Callback(id: downloadId, destination: destination, onProgress: onProgress, onFinish: onFinish)
+        let generation = UUID()
+        lock.lock()
+        generations[downloadId] = generation
+        lock.unlock()
+        let box = Callback(id: downloadId, generation: generation, destination: destination, onProgress: onProgress, onFinish: onFinish)
         let ctx = Unmanaged.passRetained(box).toOpaque()
         DiagnosticsLog.log("mister start \(downloadId) host=\(url.host ?? "-") conns=\(connections)")
 
@@ -203,6 +254,15 @@ final class MisterDownloader {
         let done: mdm_done_cb = { raw, status, message in
             guard let raw else { return }
             let box = Unmanaged<Callback>.fromOpaque(raw).takeRetainedValue()
+            guard MisterDownloader.shared.isCurrent(downloadId: box.id, generation: box.generation) else {
+                // pauseTF/cancelTF freed the engine, so the done fired by mdm_free has a
+                // stale generation. Dropping it silently would leave a waiter on onFinish
+                // hanging forever; route() swallows this error while paused.
+                box.onFinish(.failure(.networkError(NSError(
+                    domain: "MisterDownloader", code: -2,
+                    userInfo: [NSLocalizedDescriptionKey: "已取消"]))))
+                return
+            }
             let seconds = Date().timeIntervalSince(box.startedAt)
             DiagnosticsLog.log(String(format: "mister done %@ status=%d %.1fs", box.id, status, seconds))
             if status == 0 {
@@ -219,7 +279,7 @@ final class MisterDownloader {
                     userInfo: [NSLocalizedDescriptionKey: text]))))
             }
             DispatchQueue.global(qos: .utility).async {
-                MisterDownloader.shared.release(downloadId: box.id)
+                MisterDownloader.shared.release(downloadId: box.id, generation: box.generation)
             }
         }
 
@@ -232,8 +292,17 @@ final class MisterDownloader {
             return false
         }
         lock.lock()
-        engines[downloadId] = handle
+        // Same spawn-window guard as startTF: a cancel/pause during start must not
+        // leave a live engine registered.
+        let current = generations[downloadId] == generation
+        if current {
+            engines[downloadId] = handle
+        }
         lock.unlock()
+        if !current {
+            mdm_free(handle)
+            return false
+        }
         return true
     }
 
@@ -249,10 +318,17 @@ final class MisterDownloader {
         release(downloadId: downloadId)
     }
 
-    private func release(downloadId: String) {
+    /// `generation` guards against a late done-callback freeing a *newer* engine that
+    /// replaced this one; pass nil only for unconditional teardown (discard).
+    private func release(downloadId: String, generation: UUID? = nil) {
         lock.lock()
+        if let generation, generations[downloadId] != generation {
+            lock.unlock()
+            return
+        }
         let handle = engines.removeValue(forKey: downloadId)
-        if let handle { mdm_free(handle) }
+        generations.removeValue(forKey: downloadId)
         lock.unlock()
+        if let handle { mdm_free(handle) }
     }
 }

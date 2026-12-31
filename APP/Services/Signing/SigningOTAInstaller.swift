@@ -30,6 +30,15 @@ enum SigningOTAInstaller {
                 onPhase?(.transferring(fraction))
             }
         }
+        // Delivered-callbacks schedule stop() 2s later; a newer install may have
+        // replaced the server in that window — only tear down our own.
+        func teardownWhenDelivered() async {
+            print("[SignInstall] IPA delivered to iOS")
+            onPhase?(.delivered)
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard activeServer === server else { return }
+            stop()
+        }
         InstallKeepAlive.shared.start()
         backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "signing.ota.install") {
             DispatchQueue.main.async {
@@ -65,13 +74,7 @@ enum SigningOTAInstaller {
 
             guard let itmsURL = URL(string: server.itmsServicesURL),
                   UIApplication.shared.canOpenURL(itmsURL) else {
-                server.onIPADelivered = {
-                    Task { @MainActor in
-                        onPhase?(.delivered)
-                        try? await Task.sleep(nanoseconds: 2_000_000_000)
-                        stop()
-                    }
-                }
+                server.onIPADelivered = { Task { @MainActor in await teardownWhenDelivered() } }
                 cleanupTask = Task {
                     try? await Task.sleep(nanoseconds: 30 * 60 * 1_000_000_000)
                     guard !Task.isCancelled else { return }
@@ -89,13 +92,7 @@ enum SigningOTAInstaller {
             print("[SignInstall] itms-services opened: \(opened)")
             if !opened {
                 onPhase?(.awaitingSystem)
-                server.onIPADelivered = {
-                    Task { @MainActor in
-                        onPhase?(.delivered)
-                        try? await Task.sleep(nanoseconds: 2_000_000_000)
-                        stop()
-                    }
-                }
+                server.onIPADelivered = { Task { @MainActor in await teardownWhenDelivered() } }
                 cleanupTask = Task {
                     try? await Task.sleep(nanoseconds: 30 * 60 * 1_000_000_000)
                     guard !Task.isCancelled else { return }
@@ -106,14 +103,7 @@ enum SigningOTAInstaller {
             }
             onPhase?(.awaitingSystem)
 
-            server.onIPADelivered = {
-                print("[SignInstall] IPA delivered to iOS")
-                Task { @MainActor in
-                    onPhase?(.delivered)
-                    try? await Task.sleep(nanoseconds: 2_000_000_000)
-                    stop()
-                }
-            }
+            server.onIPADelivered = { Task { @MainActor in await teardownWhenDelivered() } }
 
             cleanupTask = Task {
                 try? await Task.sleep(nanoseconds: 30 * 60 * 1_000_000_000)

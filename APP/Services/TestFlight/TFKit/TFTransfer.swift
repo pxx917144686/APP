@@ -1,15 +1,32 @@
 import Foundation
 
-private final class TFFinishFlag: @unchecked Sendable {
+/// Holds the segmented download's continuation so a cancel that fires before the
+/// engine ever reports (or while its done is dropped as stale) can still resume it.
+private final class TFSegmentedResume: @unchecked Sendable {
+    typealias Outcome = Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>
     private let lock = NSLock()
-    private var finished = false
+    private var continuation: CheckedContinuation<Outcome, Never>?
+    private var resumed = false
 
-    func claimOnce() -> Bool {
+    func store(_ continuation: CheckedContinuation<Outcome, Never>) {
         lock.lock()
-        defer { lock.unlock() }
-        let first = !finished
-        finished = true
-        return first
+        if resumed {
+            lock.unlock()
+            continuation.resume(returning: .failure(.unknownError("download_cancelled".localized)))
+            return
+        }
+        self.continuation = continuation
+        lock.unlock()
+    }
+
+    func resumeOnce(_ outcome: Outcome) {
+        lock.lock()
+        guard !resumed else { lock.unlock(); return }
+        resumed = true
+        let continuation = self.continuation
+        self.continuation = nil
+        lock.unlock()
+        continuation?.resume(returning: outcome)
     }
 }
 
@@ -480,9 +497,10 @@ public enum TFTransfer {
             log("cdn: segmented attempt #\(String(attemptIndex)) conns=\(String(maxConnections))")
 
             let gate = SegmentedIntentGate()
-            let finishFlag = TFFinishFlag()
+            let resumeBox = TFSegmentedResume()
             let result: Result<(tempFileURL: URL, totalBytes: Int64), DownloadError> = await withTaskCancellationHandler {
                 await withCheckedContinuation { (continuation: CheckedContinuation<Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>, Never>) in
+                    resumeBox.store(continuation)
                     handle.attachEngine(TFEngineControls(
                         pause: {
                             gate.paused = true
@@ -498,10 +516,8 @@ public enum TFTransfer {
                         }
                     ))
                     let finishOnce: @Sendable (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void = { outcome in
-                        let first = finishFlag.claimOnce()
-                        guard first else { return }
                         handle.detachEngine()
-                        continuation.resume(returning: outcome)
+                        resumeBox.resumeOnce(outcome)
                     }
                     Task.detached {
                         _ = MisterDownloader.shared.startTF(
@@ -525,6 +541,10 @@ public enum TFTransfer {
             } onCancel: {
                 gate.cancelled = true
                 MisterDownloader.shared.cancelTF(downloadId: downloadId)
+                // The engine's done may never arrive (freed before registering, or its
+                // stale callback dropped); this must not leave the continuation suspended.
+                handle.detachEngine()
+                resumeBox.resumeOnce(.failure(.unknownError("download_cancelled".localized)))
             }
 
             switch result {

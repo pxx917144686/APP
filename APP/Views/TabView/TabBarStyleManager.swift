@@ -82,17 +82,33 @@ final class TabBarStyleManager: ObservableObject {
     private func loadFloatingConfig() {
         var config = FloatingTabBarConfig.default
 
+        func clamp(_ value: CGFloat, _ range: ClosedRange<CGFloat>) -> CGFloat {
+            min(max(value, range.lowerBound), range.upperBound)
+        }
+
         if UserDefaults.standard.object(forKey: "FloatingTabBar_horizontalPadding") != nil {
-            config.horizontalPadding = CGFloat(UserDefaults.standard.float(forKey: "FloatingTabBar_horizontalPadding"))
+            config.horizontalPadding = clamp(
+                CGFloat(UserDefaults.standard.float(forKey: "FloatingTabBar_horizontalPadding")),
+                FloatingTabBarConfig.minHorizontalPadding...FloatingTabBarConfig.maxHorizontalPadding
+            )
         }
         if UserDefaults.standard.object(forKey: "FloatingTabBar_bottomOffset") != nil {
-            config.bottomOffset = CGFloat(UserDefaults.standard.float(forKey: "FloatingTabBar_bottomOffset"))
+            config.bottomOffset = clamp(
+                CGFloat(UserDefaults.standard.float(forKey: "FloatingTabBar_bottomOffset")),
+                FloatingTabBarConfig.minBottomOffset...FloatingTabBarConfig.maxBottomOffset
+            )
         }
         if UserDefaults.standard.object(forKey: "FloatingTabBar_height") != nil {
-            config.height = CGFloat(UserDefaults.standard.float(forKey: "FloatingTabBar_height"))
+            config.height = clamp(
+                CGFloat(UserDefaults.standard.float(forKey: "FloatingTabBar_height")),
+                FloatingTabBarConfig.minHeight...FloatingTabBarConfig.maxHeight
+            )
         }
         if UserDefaults.standard.object(forKey: "FloatingTabBar_cornerRadius") != nil {
-            config.cornerRadius = CGFloat(UserDefaults.standard.float(forKey: "FloatingTabBar_cornerRadius"))
+            config.cornerRadius = clamp(
+                CGFloat(UserDefaults.standard.float(forKey: "FloatingTabBar_cornerRadius")),
+                FloatingTabBarConfig.minCornerRadius...FloatingTabBarConfig.maxCornerRadius
+            )
         }
 
         self.floatingConfig = config

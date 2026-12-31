@@ -8,7 +8,11 @@ final class InstallKeepAlive {
     private lazy var source = AVAudioSourceNode { _, _, frameCount, audioBufferList -> OSStatus in
         let buffers = UnsafeMutableAudioBufferListPointer(audioBufferList)
         for buffer in buffers {
-            memset(buffer.mData, 0, Int(buffer.mDataByteSize))
+            // mData may legitimately be NULL for a silent buffer; memset would trap
+            // on the real-time audio thread.
+            if let data = buffer.mData {
+                memset(data, 0, Int(buffer.mDataByteSize))
+            }
         }
         return noErr
     }
@@ -58,6 +62,7 @@ final class InstallKeepAlive {
                 await MainActor.run { self.abortActivation() }
             }
         }
+        watchdog?.cancel()
         watchdog = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(Self.maxDuration * 1_000_000_000))
             guard !Task.isCancelled else { return }
@@ -66,6 +71,8 @@ final class InstallKeepAlive {
     }
 
     private func abortActivation() {
+        watchdog?.cancel()
+        watchdog = nil
         isActive = false
         sourceAttached = false
         let engine = engine

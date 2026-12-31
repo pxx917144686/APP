@@ -396,13 +396,24 @@ public enum TFAPI {
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             return trimmed.isEmpty ? nil : trimmed
         }
-        guard let dict = raw as? [String: Any], !dict.isEmpty else { return nil }
         var normalized: [String: String] = [:]
-        for (k, v) in dict {
-            guard let text = v as? String else { continue }
-            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else { continue }
-            normalized[k.lowercased().replacingOccurrences(of: "_", with: "-")] = trimmed
+        if let dict = raw as? [String: Any] {
+            for (k, v) in dict {
+                guard let text = v as? String else { continue }
+                let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else { continue }
+                normalized[k.lowercased().replacingOccurrences(of: "_", with: "-")] = trimmed
+            }
+        } else if let list = raw as? [[String: Any]] {
+            for item in list {
+                let lang = firstString(in: item, keys: ["language", "locale", "lang"])?
+                    .lowercased().replacingOccurrences(of: "_", with: "-")
+                let text = firstString(in: item, keys: ["value", "text", "releaseNotes", "content"])
+                guard let lang, let text else { continue }
+                let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else { continue }
+                normalized[lang] = trimmed
+            }
         }
         guard !normalized.isEmpty else { return nil }
 

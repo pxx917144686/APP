@@ -83,6 +83,7 @@ struct App: SwiftUI.App {
                 case .active:
                     FrameRateGovernor.shared.activate()
                     IslandGenie.cancelAll()
+                    syncWindowBackdrop()
                     AppPresenceActivityManager.shared.sceneDidBecomeActive()
                     IslandLiveActivityIntentBridge.processPending()
                 case .inactive:
@@ -96,10 +97,18 @@ struct App: SwiftUI.App {
             }
             .glassOnChange(of: themeManager.accentColor) { _ in
                 IslandGenie.updateTint(UIColor(themeManager.accentColor))
+                syncWindowBackdrop()
+            }
+            .glassOnChange(of: themeManager.glassStyle) { _ in
+                syncWindowBackdrop()
+            }
+            .glassOnChange(of: themeManager.selectedTheme) { _ in
+                syncWindowBackdrop()
             }
             .onAppear {
                 FrameRateGovernor.shared.activate()
                 IslandGenie.updateTint(UIColor(themeManager.accentColor))
+                syncWindowBackdrop()
                 performDelayedInitialization()
                 if ProcessInfo.processInfo.arguments.contains("-genieDemo") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -123,6 +132,29 @@ struct App: SwiftUI.App {
         switch themeManager.selectedTheme {
         case .light: return .light
         case .dark: return .dark
+        }
+    }
+
+    private func syncWindowBackdrop() {
+        let dark = themeManager.isDarkMode
+        let base = UIColor(dark ? AppPalette.darkBackground : AppPalette.lightBackground)
+            .resolvedColor(with: UITraitCollection.current)
+        let accent = UIColor(themeManager.accentColor).resolvedColor(with: UITraitCollection.current)
+        let image = BackdropImageCache.shared.image(
+            base: base,
+            accent: accent,
+            dark: dark,
+            style: themeManager.glassStyle,
+            backdrop: themeManager.activePreset?.backdrop(isDark: dark)
+        )
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windowScene = scene as? UIWindowScene else { continue }
+            for window in windowScene.windows where window.windowLevel == .normal {
+                window.backgroundColor = UIColor(dark ? AppPalette.darkBackground : AppPalette.lightBackground)
+                window.layer.contents = image.cgImage
+                window.layer.contentsGravity = .resize
+                window.layer.needsDisplayOnBoundsChange = true
+            }
         }
     }
 

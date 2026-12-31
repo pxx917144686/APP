@@ -4,25 +4,53 @@ struct DeviceIdentityView: View {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.dismiss) private var dismiss
 
+    private enum Status {
+        case info(String)
+        case success(String)
+        case warning(String)
+
+        var text: String {
+            switch self {
+            case .info(let text), .success(let text), .warning(let text): return text
+            }
+        }
+
+        var isWarning: Bool {
+            if case .warning = self { return true }
+            return false
+        }
+    }
+
     @State private var serialInput = ""
-    @State private var detected: String?
-    @State private var status: String?
+    @State private var status: Status?
+    @State private var resolvedSerial: String?
+    @State private var udid: String?
+
+    private var trimmedInput: String {
+        serialInput.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var hasManualOverride: Bool {
+        StoreIdentityOverride.serialNumber != nil
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("设备序列号 · 脱壳用")
+                        Text("device_serial_field_title".localized)
                             .font(.app(size: 13, weight: .semibold))
                             .foregroundStyle(themeManager.textPrimary)
-                        TextField("例如 FYKX9VWKWL", text: $serialInput)
+                        TextField("device_serial_field_placeholder".localized, text: $serialInput)
                             .font(.system(size: 13, design: .monospaced))
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
+                            .submitLabel(.done)
                             .padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .background(themeManager.surfaceSecondary, in: RoundedRectangle(cornerRadius: 8))
-                        Text("iOS 26+ 的包默认发 UUID 通用授权，系统不认。下载时带上序列号，苹果才会换发个性化 sinf；不填就会一直卡在 UUID。")
+                        Text("device_serial_field_hint".localized)
                             .font(.app(size: 11))
                             .foregroundStyle(themeManager.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -32,90 +60,117 @@ struct DeviceIdentityView: View {
                         Button {
                             autoDetect()
                         } label: {
-                            Label("自动获取", systemImage: "arrow.clockwise")
+                            Label("device_serial_auto_detect".localized, systemImage: "arrow.clockwise")
                                 .font(.app(size: 13, weight: .medium))
+                                .lineLimit(1)
                         }
                         .buttonStyle(.bordered)
 
                         Button {
                             save()
                         } label: {
-                            Text("保存")
+                            Text("save".localized)
                                 .font(.app(size: 13, weight: .semibold))
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
-                        .disabled(serialInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(trimmedInput.isEmpty)
+                    }
+
+                    if hasManualOverride {
+                        Button(role: .destructive) {
+                            clearManualOverride()
+                        } label: {
+                            Label("device_serial_clear_manual".localized, systemImage: "xmark.circle")
+                                .font(.app(size: 13, weight: .medium))
+                        }
+                        .buttonStyle(.bordered)
                     }
 
                     if let status {
-                        Text(status)
+                        Text(status.text)
                             .font(.app(size: 11))
-                            .foregroundStyle(ThemeManager.shared.statusWarning)
+                            .foregroundStyle(status.isWarning ? themeManager.statusWarning : themeManager.statusSuccess)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     VStack(alignment: .leading, spacing: 6) {
-                        infoRow("当前", DeviceSerial.resolve() ?? "未设置")
-                        infoRow("UDID", StoreIdentityOverride.deviceUDID ?? "未读取到")
-                        infoRow("型号", StoreIdentityOverride.deviceModel)
+                        infoRow("device_serial_current".localized, resolvedSerial ?? "device_serial_not_set".localized)
+                        infoRow("UDID", udid ?? "device_serial_udid_unavailable".localized)
+                        infoRow("device_serial_model".localized, StoreIdentityOverride.deviceModel)
                     }
                     .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .background(themeManager.surfacePrimary, in: RoundedRectangle(cornerRadius: 12))
 
-                    Text("序列号只用于商店请求的 serialNumber / X-Apple-I-SRL-NO，不改包、不改签名。填一次即可，之后所有下载都会带上。")
+                    Text("device_serial_privacy_note".localized)
                         .font(.app(size: 11))
                         .foregroundStyle(themeManager.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(16)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background {
                 LiquidGlassBackdrop()
+                    .environment(themeManager)
                     .ignoresSafeArea()
             }
-            .navigationTitle("设备序列号")
+            .navigationTitle("device_serial_title".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("back".localized) { dismiss() }
+                    Button("done".localized) { dismiss() }
                         .font(.app(size: 16, weight: .semibold))
                         .foregroundStyle(themeManager.accentForeground)
                 }
             }
         }
-        .onAppear {
-            serialInput = StoreIdentityOverride.serialNumber ?? DeviceSerial.resolve() ?? ""
-            detected = DeviceSerial.autoDetect()
-        }
+        .onAppear(perform: reload)
     }
 
     private func infoRow(_ title: String, _ value: String) -> some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .top, spacing: 8) {
             Text(title)
                 .font(.app(size: 11))
                 .foregroundStyle(themeManager.textSecondary)
-                .frame(width: 40, alignment: .leading)
+                .fixedSize()
+                .frame(minWidth: 44, alignment: .leading)
             Text(value)
                 .font(.system(size: 11, design: .monospaced))
                 .foregroundStyle(themeManager.textPrimary)
                 .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private func reload() {
+        serialInput = StoreIdentityOverride.serialNumber ?? DeviceSerial.resolve() ?? ""
+        resolvedSerial = DeviceSerial.resolve()
+        udid = StoreIdentityOverride.deviceUDID
     }
 
     private func autoDetect() {
         if let value = DeviceSerial.autoDetect() {
             serialInput = value
-            detected = value
-            status = "已自动读取，点保存生效。"
+            status = .success("device_serial_auto_detected_status".localized)
         } else {
-            status = "系统没给序列号，请从 设置 › 通用 › 关于本机 手动抄一次。"
+            status = .warning("device_serial_auto_detect_failed".localized)
         }
     }
 
     private func save() {
-        let value = serialInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        StoreIdentityOverride.serialNumber = value
+        StoreIdentityOverride.serialNumber = trimmedInput
+        resolvedSerial = DeviceSerial.resolve()
+        Haptics.success()
+        status = .success("device_serial_saved_status".localized)
+    }
+
+    private func clearManualOverride() {
+        StoreIdentityOverride.serialNumber = nil
         _ = DeviceSerial.refresh()
-        status = "已保存。之后重新下载一次，才会换成个性化授权。"
+        reload()
+        Haptics.light()
+        status = .info("device_serial_cleared_status".localized)
     }
 }

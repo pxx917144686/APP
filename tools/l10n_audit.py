@@ -140,14 +140,22 @@ def paren_depth(code):
 
 
 def logical_lines(text):
+    """Yields (line, code, in_string). Multi-line literals (HTML/JS pages) are
+    yielded whole and flagged so callers can treat them more conservatively."""
     lines = text.split("\n")
     index = 0
     while index < len(lines):
         if lines[index].count('"""') % 2 == 1:
+            start = index
+            body = [lines[index]]
             index += 1
             while index < len(lines) and '"""' not in lines[index]:
+                body.append(lines[index])
                 index += 1
+            if index < len(lines):
+                body.append(lines[index])
             index += 1
+            yield start + 1, "\n".join(body), True
             continue
         start = index
         code = strip_comment(lines[index])
@@ -155,7 +163,7 @@ def logical_lines(text):
         while index < len(lines) and code and (paren_depth(code) > 0 or lines[index].lstrip().startswith(".")):
             code += " " + strip_comment(lines[index]).strip()
             index += 1
-        yield start + 1, code
+        yield start + 1, code, False
 
 
 def is_key_label(label):
@@ -176,7 +184,18 @@ def collect_usage():
             if SKIP_DIRS & set(path.relative_to(ROOT).parts):
                 continue
             relative = path.relative_to(ROOT).as_posix()
-            for number, code in logical_lines(path.read_text(encoding="utf-8")):
+            for number, code, in_string in logical_lines(path.read_text(encoding="utf-8")):
+                if in_string:
+                    # Keys interpolated into HTML/JS pages are still user-visible text.
+                    # Only the unambiguous direct forms count here, so embedded script
+                    # (`key: "..."`) can't produce false requirements.
+                    for pattern in DIRECT:
+                        for match in pattern.finditer(code):
+                            required.setdefault(match.group(1), []).append(f"{relative}:{number}")
+                    referenced.update(
+                        value for value in re.findall(LITERAL, code) if IDENT.fullmatch(value)
+                    )
+                    continue
                 found = set()
                 literals = [match.group(1) for match in re.finditer(LITERAL, code)]
                 referenced.update(value for value in literals if IDENT.fullmatch(value))

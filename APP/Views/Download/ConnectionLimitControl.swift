@@ -31,9 +31,10 @@ struct ConnectionLimitControl: View {
                     } label: {
                         Text("\(preset)")
                             .font(.system(size: 13, weight: .medium, design: .monospaced))
-                            .foregroundColor(current == preset ? .white : .primary)
+                            .foregroundColor(current == preset ? themeManager.onAccent : themeManager.textPrimary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 32)
+                            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                             .background {
                                 if current == preset {
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -49,8 +50,10 @@ struct ConnectionLimitControl: View {
                                 }
                             }
                     }
-                    .buttonStyle(PlainButtonStyle())
+                    .buttonStyle(SettingsRowPressStyle(cornerRadius: 8))
                     .animation(.easeInOut(duration: 0.09), value: current)
+                    .accessibilityLabel("\(preset)")
+                    .accessibilityAddTraits(current == preset ? .isSelected : [])
                 }
             }
 

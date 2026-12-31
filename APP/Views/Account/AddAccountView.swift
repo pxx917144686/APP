@@ -287,18 +287,25 @@ struct AddAccountView: View {
     }
 
     private func authenticate() async {
-        guard !isLoading else { return }
+        // SMS relay path first: startSMSLogin() holds isLoading = true for the whole
+        // GSA login, so the generic guard below would swallow every submit attempt
+        // and the code could never reach the relay.
         if smsMode {
             guard let relay = smsCodeRelay else { return }
             guard code.count == 6 else {
-                errorMessage = "enter_6digit_code_verify".localized
-                focusTag = 2
+                if !code.isEmpty {
+                    errorMessage = "enter_6digit_code_verify".localized
+                    focusTag = 2
+                }
                 return
             }
             errorMessage = ""
-            Task { await relay.submit(code) }
+            await relay.submit(code)
+            // Clear so a repeat trigger can't double-submit the same digits.
+            code = ""
             return
         }
+        guard !isLoading else { return }
         if email.isEmpty || password.isEmpty {
             errorMessage = "enter_full_credentials".localized
             return
@@ -369,6 +376,8 @@ struct AddAccountView: View {
             Task { @MainActor in
                 showTwoFactorField = true
                 infoMessage = ""
+                // Fresh request or re-request after a wrong code: never resubmit stale digits.
+                code = ""
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                     focusTag = 2
                 }
@@ -394,6 +403,10 @@ struct AddAccountView: View {
                     SoundEffects.play(.error)
                     isLoading = false
                     smsMode = false
+                    // A leftover 6-digit code would be sent as a trusted-device code if
+                    // the user now falls back to the normal 2FA path.
+                    code = ""
+                    showTwoFactorField = false
                     Task { await codeRelay.cancel() }
                     Task { await phoneRelay.cancel() }
                     smsCodeRelay = nil

@@ -125,14 +125,9 @@ do {
 do {
     let hashes = try MachOToolkit.cdhashes(at: fat)
     check(hashes.count >= 1, "cdhash collection")
-    let v1 = try TrustCacheBuilder.data(cdhashes: hashes, version: .v1)
-    let v2 = try TrustCacheBuilder.data(cdhashes: hashes, version: .v2)
-    check(v1.count == 24 + 22 * hashes.count, "trust cache v1 layout")
-    check(v2.count == 24 + 24 * hashes.count, "trust cache v2 layout")
-    check(v2.prefix(4) == Data([0x02, 0x00, 0x00, 0x00]), "trust cache v2 version field")
-    check(TrustCacheBuilder.cdhash(fromHex: hashes[0].map { String(format: "%02x", $0) }.joined()) == hashes[0], "cdhash hex roundtrip")
+    check(hashes.allSatisfy { $0.count == 20 }, "cdhash length")
 } catch {
-    check(false, "trust cache: \(error)")
+    check(false, "cdhashes: \(error)")
 }
 
 if failures.isEmpty {

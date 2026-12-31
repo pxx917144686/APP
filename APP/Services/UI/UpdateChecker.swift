@@ -111,7 +111,7 @@ final class UpdateChecker: ObservableObject {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse else {
-                state = .failed("no response")
+                state = .failed("update_check_failed".localized)
                 return
             }
             guard http.statusCode == 200 else {
@@ -123,7 +123,7 @@ final class UpdateChecker: ObservableObject {
                     state = .failed("update_rate_limited".localized(http.statusCode))
                     return
                 }
-                state = .failed("HTTP \(http.statusCode)")
+                state = .failed("update_http_error".localized(http.statusCode))
                 return
             }
 
@@ -152,7 +152,7 @@ final class UpdateChecker: ObservableObject {
 
     private func resolveState() {
         guard let latest = releases.first else {
-            state = .failed("no release found")
+            state = .failed("update_no_release".localized)
             return
         }
         if Self.isNewer(latest.version, than: currentVersion) {
@@ -373,7 +373,11 @@ final class UpdateChecker: ObservableObject {
         case "KB": multiplier = 1_000
         default: multiplier = 1
         }
-        return Int64(value * multiplier)
+        // Scraped from release-page HTML: Double("inf") / "nan" / "1e30" parse fine,
+        // but Int64() would trap on them.
+        let scaled = value * multiplier
+        guard scaled.isFinite, scaled >= 0, scaled < Double(Int64.max) else { return 0 }
+        return Int64(scaled)
     }
 
     func openReleasesPage() {

@@ -104,8 +104,17 @@ struct GlassSurface<Content: View>: View {
                         }
                     }
             } else if isFastScrolling {
+                // Same first layer as the live branch, without the blur view — visually
+                // near-identical over the static backdrop, and no flash on flip.
                 content
-                    .background(themeManager.surfacePrimary, in: shape)
+                    .background {
+                        ZStack {
+                            shape.fill(fillGradient)
+                            if let tint = themeManager.presetCardTint ?? themeManager.defaultSurfaceTint {
+                                shape.fill(tint)
+                            }
+                        }
+                    }
             } else if #available(iOS 26.0, *), style?.usesSystemGlass != false {
                 content
                     .glassEffect(nativeGlass, in: shape)

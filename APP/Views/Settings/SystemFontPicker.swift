@@ -14,7 +14,8 @@ struct SystemFontPicker: UIViewControllerRepresentable {
         picker.delegate = context.coordinator
         picker.navigationItem.title = "system_font".localized
         picker.navigationItem.leftBarButtonItem = UIBarButtonItem(
-            barButtonSystemItem: .cancel,
+            title: "cancel".localized,
+            style: .plain,
             target: context.coordinator,
             action: #selector(Coordinator.cancel)
         )

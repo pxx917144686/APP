@@ -9,6 +9,10 @@ struct TabOrderInlineView: View {
         store.order.filter { $0 != .search }
     }
 
+    private var isDefaultOrder: Bool {
+        store.order == TabOrderStore.reorderable
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(visibleTabs.enumerated()), id: \.element) { index, tab in
@@ -25,16 +29,22 @@ struct TabOrderInlineView: View {
                 .overlay(themeManager.borderSecondary.opacity(0.5))
 
             HStack(spacing: 10) {
-                Text("tab_order_hint_buttons".localized)
-                    .font(.app(size: 11))
-                    .foregroundStyle(themeManager.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("tab_order_hint_buttons".localized)
+                    if tabBarStyleManager.currentStyle == .floatingCard {
+                        Text("tab_order_search_hint".localized)
+                            .foregroundStyle(themeManager.textTertiary)
+                    }
+                }
+                .font(.app(size: 11))
+                .foregroundStyle(themeManager.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.leading)
 
                 Spacer(minLength: 8)
 
                 Button {
                     store.reset()
-                    SoundEffects.play(.tick)
                 } label: {
                     Text("tab_order_reset".localized)
                         .font(.app(size: 12, weight: .semibold))
@@ -42,8 +52,12 @@ struct TabOrderInlineView: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(Capsule().fill(themeManager.accentColor.opacity(0.14)))
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(SettingsRowPressStyle(cornerRadius: 12, sound: .tick))
+                .disabled(isDefaultOrder)
+                .opacity(isDefaultOrder ? 0.4 : 1)
+                .accessibilityLabel("tab_order_reset".localized)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
@@ -57,17 +71,10 @@ struct TabOrderInlineView: View {
                 .foregroundStyle(themeManager.accentForeground)
                 .frame(width: 24)
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(tab.title)
-                    .font(.app(size: 16))
-                    .foregroundStyle(themeManager.textPrimary)
-
-                if tab == .search {
-                    Text("tab_order_search_hint".localized)
-                        .font(.app(size: 11))
-                        .foregroundStyle(themeManager.textSecondary)
-                }
-            }
+            Text(tab.title)
+                .font(.app(size: 16))
+                .foregroundStyle(themeManager.textPrimary)
+                .lineLimit(1)
 
             Spacer(minLength: 0)
 
@@ -80,10 +87,12 @@ struct TabOrderInlineView: View {
                         .frame(width: 28, height: 28)
                         .background(Circle().fill(themeManager.accentColor.opacity(0.12)))
                         .foregroundStyle(themeManager.accentForeground)
+                        .contentShape(Circle())
                 }
                 .buttonStyle(PressScaleButtonStyle(scale: 0.9))
                 .disabled(index == 0)
                 .opacity(index == 0 ? 0.35 : 1)
+                .accessibilityLabel("tab_order_move_up".localized + " " + tab.title)
 
                 Button {
                     move(index: index, up: false)
@@ -93,10 +102,12 @@ struct TabOrderInlineView: View {
                         .frame(width: 28, height: 28)
                         .background(Circle().fill(themeManager.accentColor.opacity(0.12)))
                         .foregroundStyle(themeManager.accentForeground)
+                        .contentShape(Circle())
                 }
                 .buttonStyle(PressScaleButtonStyle(scale: 0.9))
                 .disabled(index == visibleTabs.count - 1)
                 .opacity(index == visibleTabs.count - 1 ? 0.35 : 1)
+                .accessibilityLabel("tab_order_move_down".localized + " " + tab.title)
             }
         }
         .padding(.horizontal, 16)

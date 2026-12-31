@@ -86,6 +86,10 @@ int zip_extract_all(const char *zip_path, const char *dest_dir, char *err, size_
     uint8_t *in = malloc(CHUNK), *outb = malloc(CHUNK);
     int rc = 0;
     uint64_t p = 0;
+    // Zip-bomb guard: total inflated output is capped relative to the archive size,
+    // and an entry that inflates past its declared size is rejected immediately.
+    uint64_t total_out = 0;
+    const uint64_t max_total = fsize > (128ull << 20) ? fsize << 5 : (4ull << 30);
     for (uint64_t i = 0; i < entries && rc == 0; i++) {
         if (p + 46 > cd_size || rd32(cd + p) != 0x02014b50) { snprintf(err, errlen, "bad CD entry %llu", i); rc = -1; break; }
         const uint8_t *e = cd + p;
@@ -114,6 +118,7 @@ int zip_extract_all(const char *zip_path, const char *dest_dir, char *err, size_
         p += 46 + nlen + xlen + clen;
 
         if (!name_is_safe(name)) { snprintf(err, errlen, "unsafe entry name: %s", name); rc = -1; break; }
+        if (usize > max_total - total_out) { snprintf(err, errlen, "archive expands beyond %llu bytes (zip bomb?): %s", (unsigned long long)max_total, name); rc = -1; break; }
         if (strncmp(name, "__MACOSX/", 9) == 0) continue;
         char out[8192];
         int out_len = snprintf(out, sizeof out, "%s/%s", dest_dir, name);
@@ -152,6 +157,7 @@ int zip_extract_all(const char *zip_path, const char *dest_dir, char *err, size_
                 c = crc32(c, in, (uInt)n);
                 if (write(ofd, in, n) != (ssize_t)n) { rc = -1; break; }
                 remaining -= n; pos += n; written += n;
+                if (written > usize) { snprintf(err, errlen, "entry larger than declared (zip bomb?): %s", name); rc = -1; break; }
             }
         } else {
             z_stream zs; memset(&zs, 0, sizeof zs);
@@ -171,10 +177,12 @@ int zip_extract_all(const char *zip_path, const char *dest_dir, char *err, size_
                 c = crc32(c, outb, (uInt)have);
                 if (have && write(ofd, outb, have) != (ssize_t)have) { rc = -1; break; }
                 written += have;
+                if (written > usize) { snprintf(err, errlen, "entry larger than declared (zip bomb?): %s", name); rc = -1; break; }
             }
             inflateEnd(&zs);
         }
         close(ofd);
+        total_out += written;
         if (rc == 0 && (written != usize || c != crc)) { snprintf(err, errlen, "crc/size mismatch: %s", name); rc = -1; }
         else if (rc != 0) snprintf(err, errlen, "extract failed: %s", name);
         chmod(out, (mode & 0777) | 0600);

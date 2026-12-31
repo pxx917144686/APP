@@ -159,6 +159,7 @@ final class PreloadingDecider {
     private(set) var config = PreloadingConfig.default
     private let recentPredictions = LRUCache<PrefetchKey, Date>(maxSize: 256)
     private var attempts: [PrefetchKey: PreloadingAttempt] = [:]
+    private let attemptCacheLimit = 512
     private let duplicateWindow: TimeInterval = 60
 
     private init() {}
@@ -309,6 +310,17 @@ final class PreloadingDecider {
             eagerness: eagerness
         )
         attempts[key] = attempt
+        // Nothing ever calls informOutcome/purgeFinishedAttempts, so without this cap
+        // the dictionary grows once per decide() for the whole app lifetime.
+        if attempts.count > attemptCacheLimit {
+            let oldestKeys = attempts
+                .sorted { $0.value.updatedAt < $1.value.updatedAt }
+                .prefix(attempts.count - attemptCacheLimit)
+                .map(\.key)
+            for staleKey in oldestKeys {
+                attempts[staleKey] = nil
+            }
+        }
         return attempt
     }
 }

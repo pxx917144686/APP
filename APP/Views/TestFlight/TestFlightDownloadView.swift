@@ -401,7 +401,9 @@ struct TestFlightDownloadView: View {
             TestFlightBuildsSheet(app: app, manager: manager, onDownloadStarted: {
                 buildsApp = nil
                 dismiss()
-                TabRouter.shared.select(.downloads)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    TabRouter.shared.select(.downloads)
+                }
             })
             .environment(themeManager)
         }
@@ -667,7 +669,8 @@ struct TestFlightDownloadView: View {
                 result = value
                 break
             }
-            lastError = [pair.0.1, pair.1.1].filter { !$0.isEmpty }.joined(separator: " | ")
+            let errors = [pair.0.1, pair.1.1].filter { !$0.isEmpty }
+            lastError = errors.isEmpty ? "no result" : errors.joined(separator: " | ")
         }
         DiagnosticsLog.log("tf meta \(app.bundle) id=\(app.appID ?? "-") region=\(preferred) shots=\(result?.screenshotUrls?.count ?? -1) err=\(lastError)")
 
@@ -979,7 +982,7 @@ private struct TestFlightBuildsSheet: View {
                         app: app,
                         group: group,
                         isExpanded: expandedGroups.contains(group.id),
-                        downloadedBuildIDs: downloadedBuildIDs,
+                        downloadedBuildIDs: $downloadedBuildIDs,
                         onDownloadStarted: onDownloadStarted,
                         onToggle: { toggleGroup(group) }
                     )
@@ -1006,7 +1009,7 @@ private struct TFVersionGroupCard: View {
     let app: TestFlightApp
     let group: TFTrainGroup
     let isExpanded: Bool
-    let downloadedBuildIDs: Set<String>
+    @Binding var downloadedBuildIDs: Set<String>
     var onDownloadStarted: (() -> Void)? = nil
     var onToggle: () -> Void
 
@@ -1052,7 +1055,7 @@ private struct TFVersionGroupCard: View {
                         }
                         if let latest = latestBuild {
                             HStack(spacing: 6) {
-                                Text("Build \(latest.id)")
+                                Text(String(format: "tf_build_number_fmt".localized, latest.id))
                                 if let date = latest.releaseDate {
                                     Text("·")
                                     Text(date, style: .relative)
@@ -1129,14 +1132,40 @@ private struct TFVersionGroupCard: View {
     @ViewBuilder
     private var expandedContent: some View {
         if groupBuilds.isEmpty {
-            HStack(spacing: 8) {
-                ProgressView()
-                Text("testflight_history_loading".localized)
-                    .font(.app(size: 12))
-                    .foregroundStyle(themeManager.textSecondary)
+            if manager.groupLoadFailures.contains(group.id) {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 11))
+                        .foregroundStyle(ThemeManager.shared.statusWarning)
+                    Text("testflight_history_failed".localized)
+                        .font(.app(size: 12))
+                        .foregroundStyle(themeManager.textSecondary)
+                    Spacer(minLength: 8)
+                    Button {
+                        SoundEffects.play(.tap)
+                        Task {
+                            await manager.loadBuildsForGroup(group, app: app)
+                            downloadedBuildIDs = manager.downloadedBuildIDs(bundle: app.bundle)
+                        }
+                    } label: {
+                        Text("retry".localized)
+                            .font(.app(size: 12, weight: .semibold))
+                            .foregroundStyle(themeManager.accentColor)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 8)
+            } else {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("testflight_history_loading".localized)
+                        .font(.app(size: 12))
+                        .foregroundStyle(themeManager.textSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 8)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 8)
         } else {
             VStack(spacing: 8) {
                 ForEach(Array(groupBuilds.enumerated()), id: \.element.id) { index, build in
@@ -1217,7 +1246,7 @@ private struct TFVersionGroupCard: View {
             }
 
             HStack(spacing: 6) {
-                Label("Build \(build.id)", systemImage: "hammer.fill")
+                Label(String(format: "tf_build_number_fmt".localized, build.id), systemImage: "hammer.fill")
                 if !build.platform.isEmpty {
                     Text("·")
                     Text(build.platform.uppercased())
@@ -1442,6 +1471,7 @@ private extension TFBuild {
     var daysRemaining: Int? {
         guard let date = expirationDate, date > Date() else { return nil }
         let days = Calendar.current.dateComponents([.day], from: Date(), to: date).day ?? 0
-        return max(0, days + 1)
+        // Under 24h reports 0 so the "expires today" branch can show.
+        return max(0, days)
     }
 }

@@ -27,7 +27,6 @@ struct SettingsView: View {
     @ObservedObject private var tabOrder = TabOrderStore.shared
     @ObservedObject private var languageManager = LanguageManager.shared
 
-    @AppStorage("APP.userTintColor") private var selectedColorHex: String = "#007AFF"
     @ObservedObject private var updateChecker = UpdateChecker.shared
     @State private var showingIconError = false
     @State private var iconErrorMessage = ""
@@ -47,6 +46,7 @@ struct SettingsView: View {
 
     @ObservedObject private var islandSettings = IslandSettings.shared
     @State private var showDeviceIdentitySheet = false
+    @State private var resolvedSerial: String?
 
     var body: some View {
         NavigationStack {
@@ -71,7 +71,7 @@ struct SettingsView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollBounceBehavior(.basedOnSize)
-                .modifier(ScrollOffsetObserver(tracker: scrollTracker, threshold: 220))
+                .modifier(ScrollOffsetObserver(tracker: scrollTracker))
                 .modifier(FastScrollEnvironment(tracker: scrollTracker))
                 .coordinateSpace(name: "settingsScroll")
                 .safeAreaInset(edge: .top, spacing: 0) {
@@ -88,15 +88,11 @@ struct SettingsView: View {
                 if cachedIcons.isEmpty {
                     cachedIcons = AppIconView.getAllIconsFromFolder()
                 }
+                resolvedSerial = DeviceSerial.resolve()
             }
-            .onChange(of: selectedColorHex) { _, newValue in
-                if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
-                    for window in windowScene.windows {
-                        window.tintColor = UIColor(Color(hex: newValue))
-                    }
-                }
-            }
-            .sheet(isPresented: $showDeviceIdentitySheet) {
+            .sheet(isPresented: $showDeviceIdentitySheet, onDismiss: {
+                resolvedSerial = DeviceSerial.resolve()
+            }) {
                 DeviceIdentityView()
                     .environment(themeManager)
             }
@@ -165,16 +161,19 @@ struct SettingsView: View {
                                 .lineLimit(1)
                         }
 
-                        HStack(spacing: 5) {
-                            Text(flag(country: account.countryCode))
-                                .font(.system(size: 11))
-                            Text(countryName(account.countryCode))
-                                .font(.app(size: 11, weight: .medium))
-                                .foregroundStyle(themeManager.textSecondary)
+                        if !account.countryCode.isEmpty {
+                            HStack(spacing: 5) {
+                                Text(flag(country: account.countryCode))
+                                    .font(.system(size: 11))
+                                Text(countryName(account.countryCode))
+                                    .font(.app(size: 11, weight: .medium))
+                                    .foregroundStyle(themeManager.textSecondary)
+                                    .lineLimit(1)
+                            }
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(themeManager.fillTertiary))
                         }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(themeManager.fillTertiary))
                     }
                 } else {
                     ZStack {
@@ -258,8 +257,10 @@ struct SettingsView: View {
     }
 
     private func countryName(_ code: String) -> String {
-        let locale = LanguageManager.shared.locale
-        return locale.localizedString(forRegionCode: code) ?? code.uppercased()
+        if let name = LanguageManager.shared.locale.localizedString(forRegionCode: code), !name.isEmpty {
+            return name
+        }
+        return code.uppercased()
     }
 }
 
@@ -389,40 +390,62 @@ extension SettingsView {
     }
 
     private var systemFontRow: some View {
-        Button {
-            showSystemFontPicker = true
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "character.cursor.ibeam")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(themeManager.accentForeground)
-                    .frame(width: 18)
+        HStack(spacing: 8) {
+            Button {
+                showSystemFontPicker = true
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "character.cursor.ibeam")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(themeManager.accentForeground)
+                        .frame(width: 18)
 
-                Text("system_font".localized)
-                    .font(.app(size: 14))
-                    .foregroundStyle(themeManager.textPrimary)
+                    Text("system_font".localized)
+                        .font(.app(size: 14))
+                        .foregroundStyle(themeManager.textPrimary)
 
-                Spacer(minLength: 8)
+                    Spacer(minLength: 8)
 
-                Text(themeManager.customFontFamily ?? "font_system".localized)
-                    .font(.app(size: 12))
-                    .foregroundStyle(themeManager.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                    Text(themeManager.customFontFamily ?? "font_system".localized)
+                        .font(.app(size: 12))
+                        .foregroundStyle(themeManager.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
 
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(themeManager.textTertiary)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(themeManager.textTertiary)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(themeManager.fillTertiary)
+                }
+                .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .background {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(themeManager.fillTertiary)
+            .buttonStyle(SettingsRowPressStyle(cornerRadius: 12, sound: .tick))
+
+            if themeManager.customFontFamily != nil {
+                Button {
+                    themeManager.customFontFamily = nil
+                } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(themeManager.accentForeground)
+                        .frame(width: 38, height: 38)
+                        .background {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(themeManager.fillTertiary)
+                        }
+                        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(SettingsRowPressStyle(cornerRadius: 12, sound: .tick))
+                .accessibilityLabel("font_clear_custom".localized)
+                .transition(.scale(scale: 0.6).combined(with: .opacity))
             }
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(SettingsRowPressStyle(cornerRadius: 12, sound: .tick))
+        .animation(.spring(response: 0.22, dampingFraction: 0.8), value: themeManager.customFontFamily)
     }
 
     private func fontChip(_ family: AppFontFamily) -> some View {
@@ -526,8 +549,10 @@ extension SettingsView {
             Text(title)
                 .font(.app(size: 15))
                 .foregroundStyle(themeManager.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.leading)
 
-            Spacer()
+            Spacer(minLength: 8)
 
             Toggle("", isOn: isOn)
                 .labelsHidden()
@@ -588,8 +613,10 @@ extension SettingsView {
                     HStack {
                         Spacer()
                         Button {
-                            SoundEffects.play(.tick)
-                            presetDeckExpanded = false
+                            SoundEffects.play(.fall)
+                            withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                                presetDeckExpanded = false
+                            }
                         } label: {
                             Image(systemName: "chevron.up")
                                 .font(.system(size: 12, weight: .semibold))
@@ -598,18 +625,22 @@ extension SettingsView {
                                 .background(Circle().fill(themeManager.textPrimary.opacity(0.08)))
                                 .contentShape(Circle())
                         }
-                        .buttonStyle(SettingsRowPressStyle(cornerRadius: 16, sound: .tick))
+                        .buttonStyle(SettingsRowPressStyle(cornerRadius: 16))
                         .padding(.trailing, 12)
+                        .accessibilityLabel("preset_deck_collapse".localized)
                     }
 
                     presetDeck
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 10)
                 }
+                .transition(.opacity)
             } else {
                 Button {
                     SoundEffects.play(.rise)
-                    presetDeckExpanded = true
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                        presetDeckExpanded = true
+                    }
                 } label: {
                     HStack(spacing: 12) {
                         SettingsIconBadge(systemName: "square.stack.3d.up.fill", tint: themeManager.accentForeground)
@@ -626,7 +657,9 @@ extension SettingsView {
                     .padding(.vertical, 12)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(SettingsRowPressStyle(sound: .tick))
+                .buttonStyle(SettingsRowPressStyle())
+                .accessibilityLabel("preset_deck_expand".localized)
+                .transition(.opacity)
             }
         }
     }
@@ -970,7 +1003,6 @@ extension SettingsView {
                         withAnimation(.easeInOut(duration: 0.15)) {
                             themeManager.resetAllColors()
                         }
-                        SoundEffects.play(.tick)
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "arrow.counterclockwise")
@@ -978,12 +1010,14 @@ extension SettingsView {
                             Text("reset".localized)
                                 .font(.app(size: 11, weight: .medium))
                         }
-                        .foregroundStyle(ThemeManager.shared.statusDanger)
+                        .foregroundStyle(themeManager.statusDanger)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 5)
-                        .background(Capsule().fill(ThemeManager.shared.statusDanger.opacity(0.12)))
+                        .background(Capsule().fill(themeManager.statusDanger.opacity(0.12)))
+                        .contentShape(Capsule())
                     }
                     .buttonStyle(SettingsRowPressStyle(cornerRadius: 12, sound: .tick))
+                    .accessibilityLabel("reset".localized + " " + "color".localized)
                 }
             }
             .padding(.horizontal, 16)
@@ -992,10 +1026,10 @@ extension SettingsView {
 
             rowDivider(inset: 16)
 
-            ForEach(ThemeColorSlot.allCases) { slot in
+            ForEach(Array(ThemeColorSlot.allCases.enumerated()), id: \.element) { index, slot in
                 colorRow(slot)
 
-                if slot != .text {
+                if index < ThemeColorSlot.allCases.count - 1 {
                     rowDivider(inset: 16)
                 }
             }
@@ -1020,7 +1054,6 @@ extension SettingsView {
                 withAnimation(.easeInOut(duration: 0.15)) {
                     themeManager.resetColor(slot)
                 }
-                SoundEffects.play(.tick)
             } label: {
                 Text("reset".localized)
                     .font(.app(size: 12, weight: .medium))
@@ -1090,7 +1123,10 @@ extension SettingsView {
                     Text("reset".localized)
                         .font(.app(size: 14, weight: .medium))
                         .foregroundColor(themeManager.accentForeground)
+                        .opacity(tabBarStyleManager.floatingConfig == .default ? 0.4 : 1)
                 }
+                .disabled(tabBarStyleManager.floatingConfig == .default)
+                .accessibilityLabel("reset".localized + " " + "floating_tabbar_customize".localized)
             }
             .padding(.horizontal, 16)
             .padding(.top, 16)
@@ -1167,7 +1203,7 @@ extension SettingsView {
 
                 Spacer()
 
-                Text(String(format: "%.0f %@", value.wrappedValue, unit))
+                Text(String(format: "%.0f %@", locale: LanguageManager.shared.locale, arguments: [value.wrappedValue, unit]))
                     .font(.system(size: 14, weight: .medium, design: .monospaced))
                     .foregroundColor(themeManager.accentForeground)
             }
@@ -1257,7 +1293,11 @@ extension SettingsView {
                     pendingIconID = nil
                     if success {
                         currentIcon = AppIconManager.shared.currentAlternateIconName
+                        SoundEffects.play(.sparkle)
+                        Haptics.success()
                     } else {
+                        SoundEffects.play(.error)
+                        Haptics.error()
                         iconErrorMessage = error?.localizedDescription ?? "icon_set_failed_desc".localized
                         showingIconError = true
                     }
@@ -1292,6 +1332,9 @@ extension SettingsView {
             .contentShape(Rectangle())
         }
         .buttonStyle(ScaleButtonStyle())
+        .accessibilityLabel(icon.displayName)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityHint(isPending ? "loading".localized : "")
     }
 }
 
@@ -1451,8 +1494,7 @@ extension SettingsView {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                 tabBarStyleManager.currentStyle = style
             }
-            let impactFeedback = UIImpactFeedbackGenerator(style: .light)
-            impactFeedback.impactOccurred()
+            Haptics.selection()
         }) {
             HStack(alignment: .center, spacing: 16) {
                 tabBarStylePreview(style: style)
@@ -1621,7 +1663,12 @@ extension SettingsView {
             }
         case .download:
             settingsSection("download") {
-                SettingsConnectionsCard()
+                VStack(spacing: 10) {
+                    SettingsConnectionsCard()
+                    card {
+                        deviceIdentityRow
+                    }
+                }
             }
         case .icon:
             settingsSection("icon") {
@@ -1630,16 +1677,16 @@ extension SettingsView {
                 }
             }
         case .about:
-                        settingsSection("about") {
-                            VStack(spacing: 10) {
-                                card {
-                                    updateRow
-                                }
-                                card {
-                                    sourceBrowserRow
-                                }
-                            }
-                        }
+            settingsSection("about") {
+                VStack(spacing: 10) {
+                    card {
+                        updateRow
+                    }
+                    card {
+                        sourceBrowserRow
+                    }
+                }
+            }
         }
     }
 
@@ -1668,12 +1715,15 @@ extension SettingsView {
                     Text("device_serial_row_subtitle".localized)
                         .font(.app(size: 11))
                         .foregroundStyle(themeManager.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
                 }
-                Spacer()
-                Text(DeviceSerial.resolve() ?? "未设置")
+                Spacer(minLength: 8)
+                Text(resolvedSerial ?? "device_serial_not_set".localized)
                     .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(DeviceSerial.resolve() == nil ? ThemeManager.shared.statusDanger : themeManager.textSecondary)
+                    .foregroundStyle(resolvedSerial == nil ? themeManager.statusDanger : themeManager.textSecondary)
                     .lineLimit(1)
+                    .truncationMode(.middle)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(themeManager.textTertiary)
@@ -1767,9 +1817,14 @@ private struct ThrottledSlider<Value: BinaryFloatingPoint>: View {
     var commitInterval: TimeInterval = 0.18
     var commitOnEndOnly: Bool = false
     var onDraftChange: ((Value) -> Void)? = nil
+    var onEditingChanged: ((Bool) -> Void)? = nil
     var tint: Color = .accentColor
+    var label: String = ""
+    var valueText: (Value) -> String = { "\(Double($0))" }
+    var hapticOnStep: Bool = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @State private var draft: Value?
     @State private var isScrubbing = false
     @State private var throttle = SliderCommitThrottle()
@@ -1800,7 +1855,7 @@ private struct ThrottledSlider<Value: BinaryFloatingPoint>: View {
             let travel = max(width - thumbSize, 1)
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(Color.white.opacity(0.12))
+                    .fill(Color.primary.opacity(colorScheme == .dark ? 0.18 : 0.10))
                     .frame(height: trackHeight)
                 Capsule()
                     .fill(tint)
@@ -1814,7 +1869,7 @@ private struct ThrottledSlider<Value: BinaryFloatingPoint>: View {
                         reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.72),
                         value: isScrubbing
                     )
-                    .shadow(color: Color.black.opacity(0.22), radius: 4, x: 0, y: 2)
+                    .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.22 : 0.28), radius: 4, x: 0, y: 2)
                     .offset(x: travel * progress)
             }
             .frame(height: hitHeight)
@@ -1822,10 +1877,16 @@ private struct ThrottledSlider<Value: BinaryFloatingPoint>: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { gesture in
-                        if !isScrubbing { isScrubbing = true }
+                        if !isScrubbing {
+                            isScrubbing = true
+                            onEditingChanged?(true)
+                        }
                         let p = min(max((gesture.location.x - thumbSize / 2) / travel, 0), 1)
                         let raw = range.lowerBound + Value(p) * (range.upperBound - range.lowerBound)
                         let snapped = snap(raw)
+                        if hapticOnStep, snapped != draft {
+                            Haptics.selection()
+                        }
                         draft = snapped
                         onDraftChange?(snapped)
                         if !commitOnEndOnly {
@@ -1837,10 +1898,26 @@ private struct ThrottledSlider<Value: BinaryFloatingPoint>: View {
                         if let draft { value = draft }
                         isScrubbing = false
                         self.draft = nil
+                        onEditingChanged?(false)
                     }
             )
         }
         .frame(height: hitHeight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(valueText(value))
+        .accessibilityAdjustableAction { direction in
+            let stepped: Value
+            switch direction {
+            case .increment: stepped = snap(value) + step
+            case .decrement: stepped = snap(value) - step
+            @unknown default: return
+            }
+            let next = min(max(stepped, range.lowerBound), range.upperBound)
+            guard next != value else { return }
+            value = next
+            Haptics.selection()
+        }
     }
 }
 
@@ -2074,6 +2151,9 @@ struct SettingsConnectionsCard: View {
 struct SettingsGlassModeCard: View {
     @Environment(ThemeManager.self) private var themeManager
     @State private var draft: Double = 0
+    @State private var isScrubbing = false
+
+    private var shown: Double { isScrubbing ? draft : themeManager.glassIntensity }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -2086,12 +2166,13 @@ struct SettingsGlassModeCard: View {
 
                 Spacer(minLength: 8)
 
-                Text("\(Int((draft * 100).rounded()))%")
+                Text("\(Int((shown * 100).rounded()))%")
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
                     .foregroundStyle(themeManager.accentForeground)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
                     .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
+                    .monospacedDigit()
             }
 
             ThrottledSlider(
@@ -2103,12 +2184,14 @@ struct SettingsGlassModeCard: View {
                 step: 0.01,
                 commitOnEndOnly: true,
                 onDraftChange: { draft = $0 },
-                tint: themeManager.accentColor
+                onEditingChanged: { isScrubbing = $0 },
+                tint: themeManager.accentColor,
+                label: "glass_mode".localized,
+                valueText: { "\(Int(($0 * 100).rounded()))%" }
             )
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 13)
-        .onAppear { draft = themeManager.glassIntensity }
     }
 
     private func apply(_ value: Double) {
@@ -2121,7 +2204,11 @@ struct SettingsGlassModeCard: View {
 struct SettingsHDRColorCard: View {
     @Environment(ThemeManager.self) private var themeManager
     @State private var draft: Double = 0.8
-    @State private var didLoad = false
+    @State private var isScrubbing = false
+
+    private var shown: Double {
+        min(max(isScrubbing ? draft : themeManager.hdrStrength, 0), 1.6)
+    }
 
     private var usable: Bool { HDRSupport.isAvailable }
 
@@ -2129,6 +2216,10 @@ struct SettingsHDRColorCard: View {
         if !HDRSupport.isAPIAvailable { return "hdr_color_requires_ios26" }
         if !HDRSupport.isDisplayCapable { return "hdr_color_unavailable" }
         return "hdr_color_hint"
+    }
+
+    private static func multiplierText(_ value: Double) -> String {
+        String(format: "%.1f×", locale: LanguageManager.shared.locale, arguments: [1 + value])
     }
 
     var body: some View {
@@ -2151,7 +2242,7 @@ struct SettingsHDRColorCard: View {
 
             Text(hintKey.localized)
                 .font(.app(size: 11))
-                .foregroundColor(usable ? themeManager.textSecondary : ThemeManager.shared.statusWarning)
+                .foregroundColor(usable ? themeManager.textSecondary : themeManager.statusWarning)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, 38)
 
@@ -2170,13 +2261,18 @@ struct SettingsHDRColorCard: View {
                         step: 0.1,
                         commitOnEndOnly: true,
                         onDraftChange: { draft = $0 },
-                        tint: themeManager.accentColor
+                        onEditingChanged: { isScrubbing = $0 },
+                        tint: themeManager.accentColor,
+                        label: "hdr_color".localized,
+                        valueText: { Self.multiplierText($0) },
+                        hapticOnStep: true
                     )
 
-                    Text(String(format: "%.1f×", 1 + draft))
+                    Text(Self.multiplierText(shown))
                         .font(.app(size: 11, weight: .medium))
                         .foregroundColor(themeManager.textSecondary)
                         .frame(width: 40, alignment: .trailing)
+                        .monospacedDigit()
                 }
                 .padding(.leading, 38)
                 .padding(.top, 2)
@@ -2184,11 +2280,6 @@ struct SettingsHDRColorCard: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .onAppear {
-            guard !didLoad else { return }
-            didLoad = true
-            draft = themeManager.hdrStrength
-        }
     }
 
     private func apply(_ value: Double) {
@@ -2200,10 +2291,16 @@ struct SettingsHDRColorCard: View {
 struct SettingsCornerScaleSection: View {
     @Environment(ThemeManager.self) private var themeManager
     @State private var draft: CGFloat = 1
-    @State private var didLoad = false
+    @State private var isScrubbing = false
+
+    private var shown: CGFloat { isScrubbing ? draft : themeManager.cornerScale }
 
     private var previewRadius: CGFloat {
-        min(11, max(2, 2 + draft * 6))
+        min(11, max(2, 2 + shown * 6))
+    }
+
+    private static func scaleText(_ value: CGFloat) -> String {
+        String(format: "×%.2f", locale: LanguageManager.shared.locale, arguments: [value])
     }
 
     var body: some View {
@@ -2215,12 +2312,13 @@ struct SettingsCornerScaleSection: View {
 
                 Spacer(minLength: 8)
 
-                Text(String(format: "×%.2f", draft))
+                Text(Self.scaleText(shown))
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
                     .foregroundStyle(themeManager.accentForeground)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
                     .background(Capsule().fill(themeManager.accentColor.opacity(0.12)))
+                    .monospacedDigit()
             }
 
             HStack(spacing: 12) {
@@ -2241,7 +2339,11 @@ struct SettingsCornerScaleSection: View {
                     step: 0.05,
                     commitOnEndOnly: true,
                     onDraftChange: { draft = $0 },
-                    tint: themeManager.accentColor
+                    onEditingChanged: { isScrubbing = $0 },
+                    tint: themeManager.accentColor,
+                    label: "corner_style".localized,
+                    valueText: { Self.scaleText($0) },
+                    hapticOnStep: true
                 )
 
                 Image(systemName: "app")
@@ -2251,11 +2353,6 @@ struct SettingsCornerScaleSection: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 13)
-        .onAppear {
-            guard !didLoad else { return }
-            didLoad = true
-            draft = themeManager.cornerScale
-        }
     }
 
     private func apply(_ value: CGFloat) {

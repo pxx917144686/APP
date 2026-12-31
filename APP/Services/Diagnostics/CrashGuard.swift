@@ -2,11 +2,14 @@ import Foundation
 
 enum CrashGuardError: Error {
     case signal(Int32)
+    case incomplete
 
     var message: String {
         switch self {
         case .signal(let sig):
             return "崩溃防护：捕获信号 \(sig)，已中止当前操作"
+        case .incomplete:
+            return "崩溃防护：受保护的操作未返回结果"
         }
     }
 }
@@ -15,6 +18,9 @@ enum CrashGuard {
     private final class ResultBox<T> {
         var value: T?
         var error: Error?
+        // `value: T?` alone can't tell "work returned nil" (legal when T is Optional)
+        // from "work never finished"; only hasValue means the block completed.
+        var hasValue = false
     }
 
     static func run<T>(_ work: @escaping () throws -> T) throws -> T {
@@ -22,6 +28,7 @@ enum CrashGuard {
         let ok = CGRun({
             do {
                 box.value = try work()
+                box.hasValue = true
             } catch {
                 box.error = error
             }
@@ -33,10 +40,10 @@ enum CrashGuard {
         if let error = box.error {
             throw error
         }
-        guard let value = box.value else {
-            fatalError("CrashGuard: box 未填充")
+        guard box.hasValue else {
+            throw CrashGuardError.incomplete
         }
-        return value
+        return box.value!
     }
 
     #if DEBUG

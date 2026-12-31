@@ -40,11 +40,17 @@ class PurchaseManager: @unchecked Sendable {
             key: key,
             maxAge: Self.ownershipCacheMaxAge
         ), entry.owned else { return nil }
-        return (true, nil)
+        var songList: [[String: Any]]? = nil
+        if let data = entry.songListData,
+           let array = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] {
+            songList = array
+        }
+        return (true, songList)
     }
 
     private func cacheOwnership(trackId: String, account: Account, songList: [[String: Any]]?) {
-        let entry = OwnershipCacheEntry(owned: true, songListData: nil)
+        let data = songList.flatMap { try? JSONSerialization.data(withJSONObject: $0) }
+        let entry = OwnershipCacheEntry(owned: true, songListData: data)
         DiskCache.shared.write(entry, key: ownershipCacheKey(trackId: trackId, account: account))
     }
 

@@ -205,7 +205,7 @@ struct QuoteDownloadProgressView: View {
         ]
         if status == .completed, let onDiagnostics {
             list.append(
-                GlassGroupAction(id: "diagnostics", icon: "questionmark.circle", reveal: "关于脱壳") {
+                GlassGroupAction(id: "diagnostics", icon: "questionmark.circle", reveal: "dc_about_decrypt".localized) {
                     SoundEffects.play(.tap)
                     onDiagnostics()
                 }
