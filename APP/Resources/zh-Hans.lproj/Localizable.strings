@@ -1285,15 +1285,10 @@
 "theme_preset_dragon" = "龙";
 "sign_start_over" = "重新开始";
 
-"dc_search" = "搜索";
-"dc_search_ph" = "搜索文件…";
 "dc_sort_title" = "排序";
 "dc_sort_time" = "按时间";
 "dc_sort_name" = "按名称";
 "dc_sort_size" = "按大小";
-"dc_clean_partial" = "清理 PARTIAL 残留";
-"dc_clean_done" = "已清理 PARTIAL 残留";
-"dc_clean_partial_desc" = "%lld 个半成品文件";
 "dc_rename" = "重命名";
 "dc_rename_new" = "新名称";
 "dc_rename_confirm" = "确认重命名";

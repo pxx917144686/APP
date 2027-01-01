@@ -320,8 +320,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
             return sessions[progress.downloadId]?.progressHandler
         }
         guard let handler else { return }
-        // Runs on the pipeline task thread; persistedContexts/lastContextPersistAt are
-        // also mutated under stateLock from cleanup paths, so this must hold the lock.
         let shouldPersist = locked {
             guard persistedContexts[progress.downloadId] != nil else { return false }
             let now = Date()
@@ -404,8 +402,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
     }
 
     private func persistContext(for downloadId: String, bytesDownloaded: Int64 = 0, totalBytes: Int64 = 0) {
-        // Whole snapshot built under stateLock: sessions reads here race with the
-        // delegate paths otherwise, and the dict write must serialise with removal.
         locked {
             guard let destination = sessions[downloadId]?.destination,
                   let storeItem = sessions[downloadId]?.storeItem else { return }
@@ -491,9 +487,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
 
                 locked {
                     sessionState(downloadId).backgroundTask = downloadTask
-                    // A task the user paused in a previous launch comes back suspended; without
-                    // this flag syncDownloadStatus() reports it as downloading again and
-                    // resumeDownload() never calls resume() on it.
                     if downloadTask.state == .suspended {
                         sessionState(downloadId).isSuspended = true
                     }
@@ -1108,7 +1101,6 @@ class AppStoreDownloadManager: NSObject, ObservableObject, URLSessionDownloadDel
         get async {
             let tasks = await urlSession.allTasks
             let ids = tasks.compactMap { task -> String? in
-                // allTasks still returns tasks the user paused; they are not making progress.
                 guard task.state != .suspended else { return nil }
                 guard let desc = task.taskDescription, !desc.isEmpty else { return nil }
                 return desc
@@ -1828,8 +1820,6 @@ extension AppStoreDownloadManager {
             }
             let received: Int64 = locked { sessions[downloadId]?.foreground?.written ?? 0 }
             let expected: Int64 = locked { sessions[downloadId]?.foreground?.expectedSize ?? 0 }
-            // Salvage fully-received data only for non-cancel errors: an explicit
-            // cancel must stay cancelled, not flip to completed at finalize.
             let salvaged = expected > 0 && received >= expected && nsError.code != NSURLErrorCancelled
             if salvaged {
                 NSLog("[Download] \(downloadId) \(nsError.domain)/\(nsError.code) but \(received)/\(expected) received")

@@ -939,15 +939,10 @@
 "dc_err_tf_no_sinf" = "Gói TestFlight này không có vé SC_Info/sinf nên không thể giải mã. Hãy đăng nhập ở trang TestFlight và tải lại bằng cùng Apple ID";
 "dc_reason_enomem" = "Nhân hệ điều hành đã từ chối tạo ánh xạ giải mã (ENOMEM): fairplayd không thể đọc vé FairPlay tại vị trí này, hoặc vé không khớp với thiết bị này. Hãy đảm bảo ứng dụng này được ký bằng App Group hợp lệ và tệp IPA được tải từ App Store bằng Apple ID đã đăng nhập trên thiết bị này";
 "dc_err_no_entitlement" = "Bản dựng này thiếu quyền dynamic-codesigning nên kernel sẽ không thực hiện giải mã FairPlay. Ký lại ứng dụng bằng chứng chỉ nhà phát triển có quyền này (chứng chỉ miễn phí và một số dịch vụ ký không có quyền này).";
-"dc_search" = "Tìm kiếm";
-"dc_search_ph" = "Tìm kiếm tệp…";
 "dc_sort_title" = "Sắp xếp";
 "dc_sort_time" = "Theo ngày";
 "dc_sort_name" = "Theo tên";
 "dc_sort_size" = "Theo kích thước";
-"dc_clean_partial" = "Dọn dẹp tệp PARTIAL còn sót";
-"dc_clean_done" = "Đã dọn dẹp tệp PARTIAL còn sót";
-"dc_clean_partial_desc" = "%lld tệp chưa hoàn tất";
 "dc_rename" = "Đổi tên";
 "dc_rename_new" = "Tên mới";
 "dc_rename_confirm" = "Xác nhận đổi tên";

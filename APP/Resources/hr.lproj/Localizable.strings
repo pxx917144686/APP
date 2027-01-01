@@ -939,15 +939,10 @@
 "dc_err_tf_no_sinf" = "Ovaj TestFlight paket nema SC_Info/sinf ulaznicu pa se ne može dešifrirati. Prijavite se na TestFlight stranici i preuzmite ga ponovno s istim Apple ID-om";
 "dc_reason_enomem" = "Jezgra je odbila stvoriti mapiranje za dešifriranje (ENOMEM): fairplayd ne može pročitati FairPlay ulaznicu na toj lokaciji ili se ulaznica ne podudara s ovim uređajem. Provjerite je li ova aplikacija potpisana s valjanim App Groupom i je li IPA preuzet iz App Storea s Apple ID-om prijavljenim na ovom uređaju";
 "dc_err_no_entitlement" = "Ovoj verziji nedostaje dopuštenje dynamic-codesigning pa jezgra neće izvršiti FairPlay dešifriranje. Ponovno potpišite aplikaciju razvojnim certifikatom koji ga sadrži (besplatni certifikati i neke usluge potpisivanja ga nemaju).";
-"dc_search" = "Pretraži";
-"dc_search_ph" = "Pretraži datoteke…";
 "dc_sort_title" = "Razvrsti";
 "dc_sort_time" = "Po datumu";
 "dc_sort_name" = "Po nazivu";
 "dc_sort_size" = "Po veličini";
-"dc_clean_partial" = "Očisti PARTIAL ostatke";
-"dc_clean_done" = "PARTIAL ostatci očišćeni";
-"dc_clean_partial_desc" = "%lld nedovršenih datoteka";
 "dc_rename" = "Preimenuj";
 "dc_rename_new" = "Novi naziv";
 "dc_rename_confirm" = "Potvrdi preimenovanje";

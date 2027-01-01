@@ -179,8 +179,6 @@ final class AppInstallationManager: ObservableObject, @unchecked Sendable {
         if status.isFinal {
             DispatchQueue.global().asyncAfter(deadline: .now() + 15) { [weak self] in
                 Task { @MainActor in
-                    // The same request id may have started a new install within the
-                    // window; only clear it if it is still sitting at a final status.
                     if self?.installingRequests[requestId]?.status.isFinal == true {
                         self?.installingRequests.removeValue(forKey: requestId)
                     }

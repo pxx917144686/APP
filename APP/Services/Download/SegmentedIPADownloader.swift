@@ -511,8 +511,6 @@ final class SegmentedIPADownloader: NSObject, @unchecked Sendable {
                 }
 
                 if !launches.isEmpty {
-                    // handleData already folds every in-flight chunk into `filled`;
-                    // adding FetchingPart.received here would double-count those bytes.
                     reportBytes = state.filled.totalLength
                     reportTotal = state.totalSize
                     reportConnections = state.fetching.count

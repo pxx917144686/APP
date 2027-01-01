@@ -964,15 +964,10 @@
 "dc_err_tf_no_sinf" = "This TestFlight package has no SC_Info/sinf ticket, so it cannot be decrypted. Sign in on the TestFlight page and download it again with the same Apple ID";
 "dc_reason_enomem" = "The kernel refused to create the decryption mapping (ENOMEM): fairplayd cannot read the FairPlay ticket at this location, or the ticket does not match this device. Make sure this app is signed with a valid App Group and that the IPA was downloaded from the App Store with the Apple ID signed in on this device";
 "dc_err_no_entitlement" = "This build lacks the dynamic-codesigning entitlement, so the kernel will not perform FairPlay decryption. Re-sign the app with a developer certificate that carries it (free certificates and some signing services do not).";
-"dc_search" = "Search";
-"dc_search_ph" = "Search files…";
 "dc_sort_title" = "Sort";
 "dc_sort_time" = "By date";
 "dc_sort_name" = "By name";
 "dc_sort_size" = "By size";
-"dc_clean_partial" = "Clean PARTIAL leftovers";
-"dc_clean_done" = "PARTIAL leftovers cleaned";
-"dc_clean_partial_desc" = "%lld partial files";
 "dc_rename" = "Rename";
 "dc_rename_new" = "New name";
 "dc_rename_confirm" = "Confirm rename";

@@ -939,15 +939,10 @@
 "dc_err_tf_no_sinf" = "Denne TestFlight-pakken har ingen SC_Info/sinf-billett og kan derfor ikke dekrypteres. Logg på TestFlight-siden og last den ned på nytt med samme Apple ID";
 "dc_reason_enomem" = "Kjernen nektet å opprette dekrypteringstilordningen (ENOMEM): fairplayd kan ikke lese FairPlay-billetten på denne plasseringen, eller billetten passer ikke til denne enheten. Sørg for at appen er signert med en gyldig App Group, og at IPA-filen ble lastet ned fra App Store med Apple ID-en som er logget inn på denne enheten";
 "dc_err_no_entitlement" = "Denne builden mangler tillatelsen dynamic-codesigning, så kjernen utfører ingen FairPlay-dekryptering. Signer appen på nytt med et utviklersertifikat som har den (gratis sertifikater og noen signingtjenester har den ikke).";
-"dc_search" = "Søk";
-"dc_search_ph" = "Søk i filer…";
 "dc_sort_title" = "Sorter";
 "dc_sort_time" = "Etter dato";
 "dc_sort_name" = "Etter navn";
 "dc_sort_size" = "Etter størrelse";
-"dc_clean_partial" = "Rydd PARTIAL-rester";
-"dc_clean_done" = "PARTIAL-rester ryddet";
-"dc_clean_partial_desc" = "%lld ufullstendige filer";
 "dc_rename" = "Gi nytt navn";
 "dc_rename_new" = "Nytt navn";
 "dc_rename_confirm" = "Bekreft navneendring";

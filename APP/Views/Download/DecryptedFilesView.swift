@@ -21,10 +21,14 @@ struct DecryptedFileItem: Identifiable {
         ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
     }
 
-    var dateText: String {
+    private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "MM-dd HH:mm"
-        return formatter.string(from: modified)
+        return formatter
+    }()
+
+    var dateText: String {
+        Self.dateFormatter.string(from: modified)
     }
 
     var evidenceText: String? {
@@ -64,8 +68,9 @@ struct DecryptedFilesView: View {
     @State private var renameText = ""
     @State private var renameShake = 0
     @State private var renameError: String?
-    @State private var searchQuery = ""
     @State private var sortKey: DecryptedSortKey = .time
+
+    static let changeNotification = Notification.Name("DecryptedFilesChanged")
 
     static var folderURL: URL {
         let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -73,18 +78,10 @@ struct DecryptedFilesView: View {
     }
 
     private var displayItems: [DecryptedFileItem] {
-        let q = searchQuery.trimmingCharacters(in: .whitespaces).lowercased()
-        let filtered = q.isEmpty
-            ? items
-            : items.filter {
-                $0.displayName.lowercased().contains(q)
-                    || $0.name.lowercased().contains(q)
-                    || ($0.evidenceText ?? "").lowercased().contains(q)
-            }
         switch sortKey {
-        case .time: return filtered
-        case .name: return filtered.sorted { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
-        case .size: return filtered.sorted { $0.size > $1.size }
+        case .time: return items
+        case .name: return items.sorted { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
+        case .size: return items.sorted { $0.size > $1.size }
         }
     }
 
@@ -97,38 +94,8 @@ struct DecryptedFilesView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                GlassSearch(
-                    label: "dc_search".localized,
-                    placeholder: "dc_search_ph".localized,
-                    layers: filesLayer,
-                    limit: 6
-                )
-                .padding(.horizontal, 16)
-                .padding(.top, 6)
-                .padding(.bottom, 2)
-
-                list
-            }
+            list
         }
-    }
-
-    private var filesLayer: [GlassSearchLayer] {
-        [
-            GlassSearchLayer(
-                value: "files",
-                label: "decrypted_files_title".localized,
-                icon: "shippingbox",
-                items: items.map { item in
-                    GlassSearchItem(
-                        value: item.id,
-                        label: item.displayName,
-                        description: item.sizeText,
-                        keywords: [item.name, item.evidenceText ?? ""]
-                    )
-                }
-            )
-        ]
     }
 
     private var list: some View {
@@ -151,6 +118,7 @@ struct DecryptedFilesView: View {
         }
         .listRowBackground(Color.clear)
         .glassListBackground()
+        .glassPresentationBackground()
         .navigationTitle("decrypted_files_title".localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -173,8 +141,9 @@ struct DecryptedFilesView: View {
                 SoundEffects.play(.swipe)
                 IslandGenie.swallow(id: "decrypted-\(target.id)", cornerRadius: 12)
                 try? FileManager.default.removeItem(at: target.url)
+                DecryptArtifactIndex.remove(outputName: target.name, in: Self.folderURL)
                 reload()
-                NotificationCenter.default.post(name: NSNotification.Name("DecryptedFilesChanged"), object: nil)
+                NotificationCenter.default.post(name: Self.changeNotification, object: nil)
                 pendingDelete = nil
             }
             Button("cancel".localized, role: .cancel) {
@@ -187,6 +156,9 @@ struct DecryptedFilesView: View {
             renameSheet(target)
         }
         .onAppear { reload() }
+        .onReceive(NotificationCenter.default.publisher(for: Self.changeNotification)) { _ in
+            reload()
+        }
     }
 
     private var headerSummary: some View {
@@ -208,44 +180,29 @@ struct DecryptedFilesView: View {
 
     private var trailingControls: some View {
         HStack(spacing: 10) {
-            GlassMenu(actions: [
-                GlassMenuAction(
-                    id: "sort",
-                    label: "dc_sort_title".localized,
-                    icon: "arrow.up.arrow.down",
-                    children: DecryptedSortKey.allCases.map { key in
-                        GlassMenuAction(id: key.rawValue, label: key.title) {
-                            sortKey = key
-                        }
+            Menu {
+                Picker("dc_sort_title".localized, selection: $sortKey) {
+                    ForEach(DecryptedSortKey.allCases, id: \.rawValue) { key in
+                        Text(key.title).tag(key)
                     }
-                ),
-                GlassMenuAction(id: "clean", label: "dc_clean_partial".localized, icon: "trash", destructive: true) {
-                    cleanPartials()
-                },
-            ])
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(themeManager.textPrimary)
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .background {
+                GlassSurface(cornerRadius: 20, showsHighlight: true) {
+                    Color.clear
+                }
+            }
+            .clipShape(Capsule())
 
             Button("back".localized) { dismiss() }
                 .font(.app(size: 15, weight: .semibold))
         }
-    }
-
-    private func cleanPartials() {
-        SoundEffects.play(.warning)
-        let partials = items.filter { $0.isPartial }
-        for item in partials {
-            IslandGenie.swallow(id: "decrypted-\(item.id)", cornerRadius: 12)
-            try? FileManager.default.removeItem(at: item.url)
-        }
-        if !partials.isEmpty {
-            ToastCenter.shared.show(
-                "dc_clean_done".localized,
-                description: "dc_clean_partial_desc".localized(partials.count),
-                icon: "trash",
-                tint: ThemeManager.shared.statusWarning
-            )
-        }
-        reload()
-        NotificationCenter.default.post(name: NSNotification.Name("DecryptedFilesChanged"), object: nil)
     }
 
     private var emptyState: some View {
@@ -280,7 +237,7 @@ struct DecryptedFilesView: View {
         HStack(spacing: 10) {
             Image(systemName: item.isPartial ? "exclamationmark.triangle.fill" : "shippingbox.fill")
                 .font(.system(size: 15))
-                .foregroundStyle(item.isPartial ? ThemeManager.shared.statusWarning : themeManager.accentForeground)
+                .foregroundStyle(item.isPartial ? themeManager.statusWarning : themeManager.accentColor)
                 .frame(width: 22)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -295,7 +252,7 @@ struct DecryptedFilesView: View {
                     if item.isPartial {
                         Text("·")
                         Text("decrypted_files_partial".localized)
-                            .foregroundStyle(ThemeManager.shared.statusWarning)
+                            .foregroundStyle(themeManager.statusWarning)
                     }
                 }
                 .font(.app(.caption))
@@ -310,27 +267,35 @@ struct DecryptedFilesView: View {
 
             Spacer(minLength: 6)
 
-            GlassMenu(actions: [
-                GlassMenuAction(id: "rename", label: "dc_rename".localized, icon: "pencil") {
-                    beginRename(item)
-                },
-                GlassMenuAction(id: "share", label: "share".localized, icon: "square.and.arrow.up") {
+            Menu {
+                Button { beginRename(item) } label: {
+                    Label("dc_rename".localized, systemImage: "pencil")
+                }
+                Button {
                     SoundEffects.play(.swoosh)
                     shareItem = ShareFile(url: item.url)
-                },
-                GlassMenuAction(id: "delete", label: "delete".localized, icon: "trash", destructive: true) {
+                } label: {
+                    Label("share".localized, systemImage: "square.and.arrow.up")
+                }
+                Button(role: .destructive) {
                     SoundEffects.play(.warning)
                     pendingDelete = item
-                },
-            ])
-        }
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button(role: .destructive) {
-                SoundEffects.play(.warning)
-                pendingDelete = item
+                } label: {
+                    Label("delete".localized, systemImage: "trash")
+                }
             } label: {
-                Label("delete".localized, systemImage: "trash")
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(themeManager.textPrimary)
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
             }
+            .background {
+                GlassSurface(cornerRadius: 20, showsHighlight: true) {
+                    Color.clear
+                }
+            }
+            .clipShape(Capsule())
         }
         .islandGenieAnchor("decrypted-\(item.id)", cornerRadius: 12)
     }
@@ -380,13 +345,14 @@ struct DecryptedFilesView: View {
         let newURL = target.url.deletingLastPathComponent().appendingPathComponent(finalName)
         do {
             try FileManager.default.moveItem(at: target.url, to: newURL)
+            DecryptArtifactIndex.rename(outputName: target.name, to: finalName, in: Self.folderURL)
             SoundEffects.play(.rise)
             Haptics.soft()
             renameTarget = nil
             renameText = ""
             renameError = nil
             reload()
-            NotificationCenter.default.post(name: NSNotification.Name("DecryptedFilesChanged"), object: nil)
+            NotificationCenter.default.post(name: Self.changeNotification, object: nil)
         } catch {
             renameError = "dc_rename_exists".localized
             renameShake += 1
@@ -401,19 +367,17 @@ struct DecryptedFilesView: View {
 
     private func delete(at offsets: IndexSet) {
         SoundEffects.play(.swipe)
-        // Offsets belong to displayItems (filtered + sorted), not to items.
         let targets = offsets.compactMap { index -> DecryptedFileItem? in
             displayItems.indices.contains(index) ? displayItems[index] : nil
         }
-        guard let target = targets.first else { return }
-        if targets.count == 1 {
-            IslandGenie.swallow(id: "decrypted-\(target.id)", cornerRadius: 12)
-        }
-        let manager = FileManager.default
+        guard !targets.isEmpty else { return }
         for target in targets {
-            try? manager.removeItem(at: target.url)
+            IslandGenie.swallow(id: "decrypted-\(target.id)", cornerRadius: 12)
+            try? FileManager.default.removeItem(at: target.url)
+            DecryptArtifactIndex.remove(outputName: target.name, in: Self.folderURL)
         }
         reload()
+        NotificationCenter.default.post(name: Self.changeNotification, object: nil)
     }
 
     private func reload() {

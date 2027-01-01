@@ -225,9 +225,6 @@ struct LiquidGlassSurfaceModifier: ViewModifier {
             } else if solid {
                 solidGradientSurface(content)
             } else if isFastScrolling {
-                // Degrade by dropping only the live blur — the backdrop behind cards is
-                // static while scrolling, so the translucent gradient alone reads
-                // almost identically. An opaque fill here made every card flash.
                 content
                     .background { backdropFill }
                     .overlay(themedBorder)
@@ -432,7 +429,6 @@ struct LiquidGlassCircleModifier: ViewModifier {
                     .background(themeManager.surfacePrimary, in: Circle())
                     .shadow(color: shadowColor.opacity(skin.shadowOpacity * 0.6 * themeManager.glassIntensity), radius: skin.shadowRadius, x: skin.shadowY * 0.45, y: skin.shadowY)
             } else if isFastScrolling {
-                // Blur-free fallback that still matches the glass look (see surface modifier).
                 content
                     .background { backdropFill }
                     .shadow(color: shadowColor.opacity(skin.shadowOpacity * 0.6 * themeManager.glassIntensity), radius: skin.shadowRadius, x: skin.shadowY * 0.45, y: skin.shadowY)
@@ -528,8 +524,6 @@ struct LiquidGlassActionCapsuleModifier: ViewModifier {
     func body(content: Content) -> some View {
         Group {
             if isFastScrolling {
-                // Blur-free approximation of the glass branch below: same tint layer,
-                // same rim — only the material blur is dropped, so the flip doesn't flash.
                 content
                     .background(shape.fill(tint ?? .clear))
                     .background(shape.fill(themeManager.surfaceSecondary))
@@ -604,7 +598,6 @@ struct LiquidGlassActionRoundedModifier: ViewModifier {
     func body(content: Content) -> some View {
         Group {
             if isFastScrolling {
-                // Blur-free approximation of the glass branch below (see capsule modifier).
                 content
                     .background(shape.fill(tint ?? .clear))
                     .background(shape.fill(themeManager.surfaceSecondary))

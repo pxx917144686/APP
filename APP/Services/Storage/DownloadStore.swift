@@ -32,8 +32,6 @@ struct DownloadTaskRecord: Codable, FetchableRecord, PersistableRecord {
 final class DownloadStore {
     static let shared = DownloadStore()
 
-    // save/load run on the persistence queue while reopenIfNeeded may swap the queue
-    // from the main thread — the property itself needs synchronisation.
     private let stateLock = NSLock()
     private var _dbQueue: DatabaseQueue?
     private var dbQueue: DatabaseQueue? {
@@ -119,8 +117,6 @@ final class DownloadStore {
         }
         migrator.registerMigration("v4_speed_not_null") { db in
             guard try db.tableExists("download_task") else { return }
-            // speed is nullable from v1 but decoded into a non-optional String; a single
-            // NULL row would make fetchAll throw and silently hide every saved task.
             try db.execute(sql: "UPDATE download_task SET speed = '' WHERE speed IS NULL")
         }
         return migrator

@@ -939,15 +939,10 @@
 "dc_err_tf_no_sinf" = "حزمة TestFlight هذه لا تحتوي على تذكرة SC_Info/sinf، لذا لا يمكن فك تشفيرها. سجّل الدخول في صفحة TestFlight وأعد تنزيلها بنفس Apple ID";
 "dc_reason_enomem" = "رفض النواة إنشاء تعيين فك التشفير (ENOMEM): تعذّر على fairplayd قراءة تذكرة FairPlay في هذا الموقع، أو أن التذكرة لا تطابق هذا الجهاز. تأكد من أن هذا التطبيق موقّع بمجموعة App Group صالحة ومن أن حزمة IPA نُزّلت من App Store باستخدام Apple ID المسجّل للدخول على هذا الجهاز";
 "dc_err_no_entitlement" = "هذا البناء يفتقد إذن dynamic-codesigning، لذا لن تنفذ النواة فك تشفير FairPlay. أعد توقيع التطبيق بشهادة مطور تحمله (الشهادات المجانية وبعض خدمات التوقيع لا تحمله).";
-"dc_search" = "بحث";
-"dc_search_ph" = "البحث في الملفات…";
 "dc_sort_title" = "فرز";
 "dc_sort_time" = "حسب التاريخ";
 "dc_sort_name" = "حسب الاسم";
 "dc_sort_size" = "حسب الحجم";
-"dc_clean_partial" = "تنظيف بقايا PARTIAL";
-"dc_clean_done" = "تم تنظيف بقايا PARTIAL";
-"dc_clean_partial_desc" = "%lld ملفات غير مكتملة";
 "dc_rename" = "إعادة التسمية";
 "dc_rename_new" = "الاسم الجديد";
 "dc_rename_confirm" = "تأكيد إعادة التسمية";

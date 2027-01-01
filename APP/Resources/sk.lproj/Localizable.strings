@@ -939,15 +939,10 @@
 "dc_err_tf_no_sinf" = "Tento balík TestFlight nemá lístok SC_Info/sinf, a preto ho nie je možné dešifrovať. Prihláste sa na stránke TestFlight a stiahnite ho znova s rovnakým Apple ID";
 "dc_reason_enomem" = "Jadro odmietlo vytvoriť mapovanie na dešifrovanie (ENOMEM): fairplayd nemôže v tomto umiestnení prečítať lístok FairPlay, alebo lístok nezodpovedá tomuto zariadeniu. Overte, že je táto aplikácia podpísaná s platnou App Group a že súbor IPA bol stiahnutý z App Store pod Apple ID prihláseným v tomto zariadení";
 "dc_err_no_entitlement" = "Tomuto zostaveniu chýba oprávnenie dynamic-codesigning, takže jadro nevykoná dešifrovanie FairPlay. Podpíšte aplikáciu znova vývojárskym certifikátom, ktorý ho obsahuje (bezplatné certifikáty a niektoré podpisové služby ho nemajú).";
-"dc_search" = "Hľadať";
-"dc_search_ph" = "Hľadať súbory…";
 "dc_sort_title" = "Zoradiť";
 "dc_sort_time" = "Podľa dátumu";
 "dc_sort_name" = "Podľa názvu";
 "dc_sort_size" = "Podľa veľkosti";
-"dc_clean_partial" = "Vyčistiť zvyšky PARTIAL";
-"dc_clean_done" = "Zvyšky PARTIAL vyčistené";
-"dc_clean_partial_desc" = "Neúplných súborov: %lld";
 "dc_rename" = "Premenovať";
 "dc_rename_new" = "Nový názov";
 "dc_rename_confirm" = "Potvrdiť premenovanie";

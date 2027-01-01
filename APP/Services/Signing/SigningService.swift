@@ -407,8 +407,6 @@ enum SigningEngine {
 
         for case let url as URL in enumerator {
             guard (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else { continue }
-            // .appex covers extensions; nested .app covers Watch/AppClips hosts, which
-            // zsign's main pass never provisions (it only writes the root bundle's).
             let bundleExtension = url.pathExtension.lowercased()
             guard bundleExtension == "appex" || bundleExtension == "app" else { continue }
             let relative = String(url.standardizedFileURL.path.dropFirst(rootPrefix.count))

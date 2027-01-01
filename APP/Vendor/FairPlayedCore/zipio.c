@@ -86,8 +86,6 @@ int zip_extract_all(const char *zip_path, const char *dest_dir, char *err, size_
     uint8_t *in = malloc(CHUNK), *outb = malloc(CHUNK);
     int rc = 0;
     uint64_t p = 0;
-    // Zip-bomb guard: total inflated output is capped relative to the archive size,
-    // and an entry that inflates past its declared size is rejected immediately.
     uint64_t total_out = 0;
     const uint64_t max_total = fsize > (128ull << 20) ? fsize << 5 : (4ull << 30);
     for (uint64_t i = 0; i < entries && rc == 0; i++) {

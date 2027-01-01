@@ -30,8 +30,6 @@ enum SigningOTAInstaller {
                 onPhase?(.transferring(fraction))
             }
         }
-        // Delivered-callbacks schedule stop() 2s later; a newer install may have
-        // replaced the server in that window — only tear down our own.
         func teardownWhenDelivered() async {
             print("[SignInstall] IPA delivered to iOS")
             onPhase?(.delivered)

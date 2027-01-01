@@ -503,9 +503,6 @@ class SimpleHTTPServer: NSObject, @unchecked Sendable {
             let localManifestURL = "https://\(installServerHost):\(self.port)/plist/\(self.appInfo.bundleIdentifier)"
             let localInstallURL = "itms-services://?action=download-manifest&url=\(queryEncoded(localManifestURL))"
 
-            // Translations are embedded into inline JS; every one of them goes through
-            // jsText/jsHTML so an apostrophe (fr "l'installation", ca "S'està") can't
-            // turn the script into a syntax error and silently kill auto-install.
             let statusStarting = jsHTML("<span class=\"loading\"></span>", "install_starting".localized)
             let statusAutoStarted = jsHTML("<span class=\"success\">", "install_auto_started".localized, "</span>")
             let statusSuccessDesc = jsHTML("<span class=\"success\">✅ ", "install_success_desc".localized, "</span>")
@@ -1552,7 +1549,6 @@ struct DownloadCardView: SwiftUI.View {
     @State private var isGenieEmerging = false
     @State private var didStartGenieEmerge = false
     @StateObject private var decryptLog = DecryptLog()
-    // Observation makes the decrypt button react when another card's task takes the coordinator.
     @ObservedObject private var decryptCoordinator = DecryptCoordinator.shared
 
     private var status: DownloadStatus {
@@ -1980,20 +1976,20 @@ struct DownloadCardView: SwiftUI.View {
             if let iconURL = resolvedIconURL, let url = URL(string: iconURL) {
                 ResourceImage(
                     url: url,
-                    pointSize: CGSize(width: 52, height: 52),
+                    pointSize: CGSize(width: 64, height: 64),
                     contentMode: .fill
                 )
-                .frame(width: 52, height: 52)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(width: 64, height: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(themeManager.subtleFill(0.08), lineWidth: 0.5)
                 )
             } else {
                 Image(systemName: "app.fill")
-                    .font(.system(size: 20))
+                    .font(.system(size: 24))
                     .foregroundColor(themeManager.textSecondary)
-                    .frame(width: 52, height: 52)
+                    .frame(width: 64, height: 64)
             }
         }
     }
@@ -2411,8 +2407,6 @@ struct DownloadCardView: SwiftUI.View {
                 guard backgroundTaskID != .invalid else { return }
                 UIApplication.shared.endBackgroundTask(backgroundTaskID)
                 backgroundTaskID = .invalid
-                // The install Task keeps running; its own outcome updates the UI,
-                // so only record that the system background window closed.
                 installationMessage = "install_bg_expired".localized
             }
         }
@@ -2763,14 +2757,10 @@ private func jsEscaped(_ text: String) -> String {
         .replacingOccurrences(of: "\u{2029}", with: "\\u2029")
 }
 
-/// Single-quoted JS string literal for text assigned to `textContent`.
 private func jsText(_ text: String) -> String {
     "'" + jsEscaped(text) + "'"
 }
 
-/// Single-quoted JS string literal for markup assigned to `innerHTML`.
-/// `text` is HTML-escaped before JS-escaping, so a translated apostrophe or quote
-/// can never terminate the literal and break the whole install script.
 private func jsHTML(_ prefix: String, _ text: String, _ suffix: String = "") -> String {
     jsText(prefix + htmlEscaped(text) + suffix)
 }

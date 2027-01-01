@@ -41,15 +41,24 @@ class PurchaseManager: @unchecked Sendable {
             maxAge: Self.ownershipCacheMaxAge
         ), entry.owned else { return nil }
         var songList: [[String: Any]]? = nil
-        if let data = entry.songListData,
-           let array = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] {
-            songList = array
+        if let data = entry.songListData {
+            // songList 来自 iTunes plist 响应，可能包含 Data（如 __NSCFData）字段，
+            // JSONSerialization 不支持该类型且会抛 NSException 导致进程崩溃；
+            // 新缓存使用 binary plist 存储，这里同时兼容读取旧版 JSON 缓存。
+            if let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil),
+               let array = plist as? [[String: Any]] {
+                songList = array
+            } else if let array = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] {
+                songList = array
+            }
         }
         return (true, songList)
     }
 
     private func cacheOwnership(trackId: String, account: Account, songList: [[String: Any]]?) {
-        let data = songList.flatMap { try? JSONSerialization.data(withJSONObject: $0) }
+        let data = songList.flatMap {
+            try? PropertyListSerialization.data(fromPropertyList: $0, format: .binary, options: 0)
+        }
         let entry = OwnershipCacheEntry(owned: true, songListData: data)
         DiskCache.shared.write(entry, key: ownershipCacheKey(trackId: trackId, account: account))
     }

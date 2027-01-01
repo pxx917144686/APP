@@ -95,14 +95,18 @@ struct GlassMenu: View {
         ZStack {
             if submenu == nil {
                 mainPage
-                    .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
+                    .transition(.opacity)
             } else {
                 subPage
-                    .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
+                    .transition(.opacity)
             }
         }
         .padding(.vertical, 4)
-        .frame(width: 190)
+        // Fit the content up to a cap. The old fixed 190pt made long labels wrap on
+        // first layout and re-layout unwrapped; the live blur froze both frames as
+        // ghost text. Rows are now single-line (truncating) so the height never changes.
+        .frame(minWidth: 190, maxWidth: 300)
+        .clipped()
         .liquidGlassSurface(cornerRadius: 16, clear: true, live: true, interactive: true, showsRim: true)
         .animation(.spring(response: 0.28, dampingFraction: 0.82), value: submenu == nil)
     }
@@ -145,6 +149,8 @@ struct GlassMenu: View {
                 Text(action.label)
                     .font(.app(size: 14))
                     .foregroundStyle(action.destructive ? ThemeManager.shared.statusDanger : themeManager.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
                 Spacer(minLength: 0)
                 if hasChildren {
                     Image(systemName: "chevron.right")
@@ -178,6 +184,7 @@ struct GlassMenu: View {
                             Text(sub.title)
                                 .font(.app(size: 13, weight: .semibold))
                                 .foregroundStyle(themeManager.textPrimary)
+                                .lineLimit(1)
                             Spacer(minLength: 0)
                         }
                         .padding(.horizontal, 14)
@@ -202,6 +209,8 @@ struct GlassMenu: View {
                             Text(item.label)
                                 .font(.app(size: 14))
                                 .foregroundStyle(themeManager.textPrimary)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, 26)
                                 .frame(height: 40)

@@ -119,38 +119,6 @@ struct iTunesSearchResult: Codable, Identifiable, Hashable {
     }
 }
 
-private final class AMPRedirectStopper: NSObject, URLSessionTaskDelegate {
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        completionHandler(nil)
-    }
-}
-
-extension iTunesClient {
-    fileprivate func fetchPageManuallyFollowingRedirects(_ start: URL) async throws -> (Data, HTTPURLResponse) {
-        let delegate = AMPRedirectStopper()
-        let session = URLSession(configuration: .ephemeral, delegate: delegate, delegateQueue: nil)
-        defer { session.finishTasksAndInvalidate() }
-        var current = start
-        for _ in 0..<5 {
-            var request = URLRequest(url: current)
-            request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)", forHTTPHeaderField: "User-Agent")
-            request.timeoutInterval = 20
-            let (data, response) = try await session.data(for: request)
-            guard let http = response as? HTTPURLResponse else {
-                throw SearchError.invalidResponse
-            }
-            if (300..<400).contains(http.statusCode),
-               let loc = http.value(forHTTPHeaderField: "Location"),
-               let next = URL(string: loc, relativeTo: current) {
-                current = next
-                continue
-            }
-            return (data, http)
-        }
-        throw SearchError.invalidResponse
-    }
-}
-
 @MainActor
 class iTunesClient: @unchecked Sendable {
     static let shared = iTunesClient()
@@ -181,73 +149,6 @@ class iTunesClient: @unchecked Sendable {
     private func storefrontCode(for countryCode: String) -> String {
         let cc = countryCode.uppercased()
         return Apple.storeFrontCodeMap[cc] ?? "143441"
-    }
-    private func appsPageURL(country: String, appId: Int) -> URL? {
-        var components = URLComponents()
-        components.scheme = "https"
-        components.host = "apps.apple.com"
-        components.path = "/\(country)/app/id\(appId)"
-        return components.url
-    }
-    private var ampTokenCache: [String: (token: String, timestamp: Date)] = [:]
-    private var ampTokenInflight: [String: Task<String, Error>] = [:]
-    private let ampTokenTTL: TimeInterval = 30 * 60
-
-    private func fetchAMPTargetToken(country: String, appId: Int) async throws -> String {
-        let key = country.lowercased()
-        if let cached = ampTokenCache[key], Date().timeIntervalSince(cached.timestamp) < ampTokenTTL {
-            return cached.token
-        }
-        if let inflight = ampTokenInflight[key] {
-            return try await inflight.value
-        }
-
-        let task = Task { [country, appId] in
-            do {
-                return try await self.scrapeAMPTargetToken(country: country, appId: appId)
-            } catch {
-                try? await Task.sleep(nanoseconds: 600_000_000)
-                return try await self.scrapeAMPTargetToken(country: country, appId: appId)
-            }
-        }
-        ampTokenInflight[key] = task
-        defer { ampTokenInflight[key] = nil }
-
-        let token = try await task.value
-        ampTokenCache[key] = (token, Date())
-        return token
-    }
-
-    private func scrapeAMPTargetToken(country: String, appId: Int) async throws -> String {
-        guard let url = appsPageURL(country: country, appId: appId) else {
-            throw SearchError.invalidResponse
-        }
-        let (data, response) = try await fetchPageManuallyFollowingRedirects(url)
-        guard response.statusCode == 200,
-              let html = String(data: data, encoding: .utf8) else {
-            throw SearchError.invalidResponse
-        }
-
-        let patterns = [
-            #"token%22%3A%22([^%]+)%22%7D"#,
-            #""token":"([^"]+)""#,
-            #"token%22%3A%22([a-zA-Z0-9_\-]+)\"#,
-            #"media-api.*?token.*?([a-zA-Z0-9_\.]{50,})"#
-        ]
-
-        for pattern in patterns {
-            let regex = try? NSRegularExpression(pattern: pattern, options: [])
-            let range = NSRange(location: 0, length: html.utf16.count)
-            if let match = regex?.firstMatch(in: html, options: [], range: range), match.numberOfRanges >= 2,
-               let tokenRange = Range(match.range(at: 1), in: html) {
-                let token = String(html[tokenRange])
-                if !token.isEmpty {
-                    return token
-                }
-            }
-        }
-
-        throw SearchError.invalidResponse
     }
 
     func search(
@@ -515,8 +416,8 @@ class iTunesClient: @unchecked Sendable {
     func versionHistory(id: Int, country: String = "US") async throws -> [AppVersionInfo] {
         let countryCode = country.isEmpty ? "US" : country
 
-        if let versions = try? await fetchVersionHistoryFromAMPApi(id: id, country: countryCode), !versions.isEmpty {
-            return Self.sortVersionInfo(versions)
+        if let versions = try? await fetchVersionHistoryFromAppStoreWeb(id: id), !versions.isEmpty {
+            return versions
         }
 
         if let versions = try? await fetchVersionHistoryFromLookupApi(id: id, country: countryCode), !versions.isEmpty {
@@ -526,54 +427,30 @@ class iTunesClient: @unchecked Sendable {
         throw SearchError.invalidResponse
     }
 
-    private func fetchVersionHistoryFromAMPApi(id: Int, country: String) async throws -> [AppVersionInfo] {
-        let token = try await fetchAMPTargetToken(country: country, appId: id)
-        let urlString = "https://amp-api-edge.apps.apple.com/v1/catalog/\(country.lowercased())/apps/\(id)?platform=web&extend=versionHistory"
-        guard let url = URL(string: urlString) else {
+    private func fetchVersionHistoryFromAppStoreWeb(id: Int) async throws -> [AppVersionInfo] {
+        guard let url = URL(string: "https://apps.apple.com/us/app/id\(id)") else {
             throw SearchError.invalidResponse
         }
-
         var request = URLRequest(url: url)
-        request.setValue("https://apps.apple.com", forHTTPHeaderField: "Origin")
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)", forHTTPHeaderField: "User-Agent")
-        request.setValue(Locale.preferredLanguages.first ?? "en-US", forHTTPHeaderField: "Accept-Language")
-
+        request.setValue("143441-1,29", forHTTPHeaderField: "X-Apple-Store-Front")
         let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200,
+              let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let entries = (json["pageData"] as? [String: Any])?["versionHistory"] as? [[String: Any]],
+              !entries.isEmpty else {
             throw SearchError.invalidResponse
         }
-
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let dataArray = json["data"] as? [[String: Any]],
-              let firstApp = dataArray.first,
-              let attributes = firstApp["attributes"] as? [String: Any] else {
-            throw SearchError.invalidResponse
-        }
-
-        if let platformAttrs = attributes["platformAttributes"] as? [String: Any] {
-            for platformKey in ["ios", "iPhone OS", "iphone", "ipad", "appleTV", "mac"] {
-                if let platform = platformAttrs[platformKey] as? [String: Any],
-                   let versions = platform["versionHistory"] as? [Any], !versions.isEmpty {
-                    return try parseVersionHistory(from: versions)
-                }
+        let versions = entries.compactMap { entry -> AppVersionInfo? in
+            guard let version = entry["versionString"] as? String, !version.isEmpty,
+                  let releaseDate = AppVersionInfo.parseDateString(entry["releaseDate"] as? String ?? "") else {
+                return nil
             }
+            let notes = (entry["releaseNotes"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            return AppVersionInfo(version: version, releaseDate: releaseDate,
+                                  releaseNotes: (notes?.isEmpty ?? true) ? nil : notes)
         }
-
-        if let versions = attributes["versionHistory"] as? [Any], !versions.isEmpty {
-            return try parseVersionHistory(from: versions)
-        }
-
-        if let relationships = attributes["platformAttributes"] as? [String: Any] ?? attributes["relationships"] as? [String: Any] {
-            for (_, value) in relationships {
-                if let dict = value as? [String: Any],
-                   let versions = dict["versionHistory"] as? [Any], !versions.isEmpty {
-                    return try parseVersionHistory(from: versions)
-                }
-            }
-        }
-
-        throw SearchError.invalidResponse
+        guard !versions.isEmpty else { throw SearchError.invalidResponse }
+        return Self.sortVersionInfo(versions)
     }
 
     private func fetchVersionHistoryFromLookupApi(id: Int, country: String) async throws -> [AppVersionInfo] {
@@ -618,13 +495,6 @@ class iTunesClient: @unchecked Sendable {
         }
 
         return versions.sorted { $0.releaseDate > $1.releaseDate }
-    }
-
-    private func parseVersionHistory(from jsonArray: [Any]) throws -> [AppVersionInfo] {
-        let decoder = JSONDecoder()
-        let data = try JSONSerialization.data(withJSONObject: jsonArray)
-        let decoded = try decoder.decode([AppVersionInfo].self, from: data)
-        return Self.sortVersionInfo(decoded)
     }
 
     private static func sortVersionInfo(_ items: [AppVersionInfo]) -> [AppVersionInfo] {

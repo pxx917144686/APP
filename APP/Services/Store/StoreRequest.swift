@@ -216,6 +216,33 @@ class StoreRequest {
         return try await download(appIdentifier: appIdentifier, account: fake, appVersion: appVersion)
     }
 
+    func versionIdentifiers(appIdentifier: String, account: Account) async throws -> (ids: [String], latestId: String, latestVersion: String) {
+        let (response, _) = try await performDownload(appIdentifier: appIdentifier, account: account,
+                                                      appVersion: nil, retried: false)
+        guard let metadata = response.songList.first?.metadata,
+              let identifiers = metadata.softwareVersionExternalIdentifiers, !identifiers.isEmpty else {
+            throw StoreError.invalidResponse
+        }
+        return (identifiers.map(String.init), metadata.softwareVersionExternalIdentifier, metadata.bundleShortVersionString)
+    }
+
+    func versionMetadata(appIdentifier: String, versionId: String, account: Account) async throws -> (version: String, releaseDate: Date?, fileSize: Int64?) {
+        let (response, raw) = try await performDownload(appIdentifier: appIdentifier, account: account,
+                                                        appVersion: versionId, retried: false)
+        guard let item = response.songList.first else { throw StoreError.invalidResponse }
+        let rawDate = (raw.first?["metadata"] as? [String: Any])?["releaseDate"] as? String
+        var releaseDate: Date?
+        if let rawDate {
+            let formatter = ISO8601DateFormatter()
+            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            releaseDate = formatter.date(from: rawDate) ?? ISO8601DateFormatter().date(from: rawDate)
+        }
+        let assetInfo = raw.first?["asset-info"] as? [String: Any]
+        let rawSize = (assetInfo?["file-size"] as? NSNumber)?.int64Value
+        let fileSize = rawSize.flatMap { $0 > 0 ? $0 : nil }
+        return (item.metadata.bundleShortVersionString, releaseDate, fileSize)
+    }
+
     func redownload(appIdentifier: String, account: Account) async throws -> StoreDownloadResponse {
         return try await download(appIdentifier: appIdentifier, account: account, appVersion: nil)
     }

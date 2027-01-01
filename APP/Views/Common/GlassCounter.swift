@@ -85,7 +85,7 @@ struct DrumDigit: View {
                 .offset(y: -CGFloat(digit) * lineHeight)
             }
         }
-        .frame(height: lineHeight > 1 ? lineHeight : fontSize * 1.15)
+        .frame(height: lineHeight > 1 ? lineHeight : fontSize * 1.15, alignment: .top)
         .clipped()
         .animation(
             reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.86),

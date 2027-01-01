@@ -110,6 +110,7 @@ struct SigningTargetSelectionSheet: View {
             .listStyle(.insetGrouped)
 .listRowBackground(Color.clear)
 .glassListBackground()
+.glassPresentationBackground()
             .navigationTitle("sign_target_title".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

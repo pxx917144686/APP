@@ -939,15 +939,10 @@
 "dc_err_tf_no_sinf" = "Ez a TestFlight-csomag nem tartalmaz SC_Info/sinf jegyet, ezért nem fejthető vissza. Jelentkezzen be a TestFlight oldalon, és töltse le újra ugyanazzal az Apple ID-val";
 "dc_reason_enomem" = "A kernel megtagadta a visszafejtési leképezés létrehozását (ENOMEM): a fairplayd nem tudja beolvasni a FairPlay-jegyet ezen a helyen, vagy a jegy nem ehhez az eszközhöz tartozik. Győződjön meg róla, hogy az alkalmazás érvényes App Grouppal van aláírva, és az IPA-t az eszközön bejelentkezett Apple ID-val töltötték le az App Store-ból";
 "dc_err_no_entitlement" = "Ebből a buildből hiányzik a dynamic-codesigning jogosultság, ezért a kernel nem végzi el a FairPlay-visszafejtést. Írja alá újra az appot egy olyan fejlesztői tanúsítvánnyal, amely tartalmazza (az ingyenes tanúsítványok és egyes aláírási szolgáltatások nem tartalmazzák).";
-"dc_search" = "Keresés";
-"dc_search_ph" = "Fájlok keresése…";
 "dc_sort_title" = "Rendezés";
 "dc_sort_time" = "Dátum szerint";
 "dc_sort_name" = "Név szerint";
 "dc_sort_size" = "Méret szerint";
-"dc_clean_partial" = "PARTIAL maradványok törlése";
-"dc_clean_done" = "PARTIAL maradványok törölve";
-"dc_clean_partial_desc" = "%lld befejezetlen fájl";
 "dc_rename" = "Átnevezés";
 "dc_rename_new" = "Új név";
 "dc_rename_confirm" = "Átnevezés megerősítése";

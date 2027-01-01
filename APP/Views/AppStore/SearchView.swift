@@ -11,6 +11,69 @@ struct ScrollOffsetPreferenceKey: PreferenceKey {
     }
 }
 
+private struct VersionNotesWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
+private struct VersionNotesSection: SwiftUI.View {
+    let notes: String
+    let isExpanded: Bool
+    let toggle: () -> Void
+    @Environment(ThemeManager.self) private var themeManager
+    @State private var width: CGFloat = 0
+
+    private var measureFont: UIFont {
+        if AppFontResolver.activeFamily.hasNativeFont {
+            return UIFont.preferredFont(forTextStyle: .footnote)
+        }
+        return UIFontMetrics(forTextStyle: .body).scaledFont(for: UIFont.app(size: 13))
+    }
+
+    private var isTruncated: Bool {
+        guard width > 0 else { return false }
+        let rect = (notes as NSString).boundingRect(
+            with: CGSize(width: width, height: .greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            attributes: [.font: measureFont],
+            context: nil
+        )
+        return rect.height > measureFont.lineHeight * 3 + 1.5
+    }
+
+    var body: some SwiftUI.View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(notes)
+                .font(.app(.footnote))
+                .foregroundStyle(themeManager.textSecondary)
+                .lineLimit(isExpanded ? nil : 3)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: VersionNotesWidthKey.self, value: proxy.size.width)
+                    }
+                )
+            if isTruncated {
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    Button(action: toggle) {
+                        Text(isExpanded ? "toasts_collapse".localized : "a11y_more".localized)
+                            .font(.app(size: 13, weight: .medium))
+                            .foregroundStyle(themeManager.accentColor)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .onPreferenceChange(VersionNotesWidthKey.self) { value in
+            width = value
+        }
+    }
+}
+
 struct UIKitTextField: UIViewRepresentable {
     @Binding var text: String
     let placeholder: String
@@ -343,6 +406,7 @@ struct SearchView: SwiftUI.View {
     @State var selectedApp: iTunesSearchResult?
     @State var availableVersions: [StoreAppVersion] = []
     @State var versionHistory: [iTunesClient.AppVersionInfo] = []
+    @State private var expandedNotes: Set<UUID> = []
 
     @State private var showPurchaseAlert: Bool = false
     @State private var purchaseAlertText: String = ""
@@ -681,16 +745,18 @@ struct SearchView: SwiftUI.View {
         let version: String
         let versionId: String
         let releaseDate: Date?
-        init(version: String, versionId: String, releaseDate: Date? = nil) {
+        let fileSize: Int64?
+        init(version: String, versionId: String, releaseDate: Date? = nil, fileSize: Int64? = nil) {
             self.version = version
             self.versionId = versionId
             self.releaseDate = releaseDate
+            self.fileSize = fileSize
         }
     }
 
     nonisolated func fetchProIDHistory(trackId: Int) async -> [ProIDHistoryVersion] {
         let list = await VersionSources.fetch(appID: String(trackId))
-        return list.map { ProIDHistoryVersion(version: $0.version, versionId: $0.versionId, releaseDate: $0.releaseDate) }
+        return list.map { ProIDHistoryVersion(version: $0.version, versionId: $0.versionId, releaseDate: $0.releaseDate, fileSize: $0.fileSize) }
     }
     func fetchLegacyApps(term: String, exclude: Set<String>) async -> [iTunesSearchResult] {
         var results: [iTunesSearchResult] = []
@@ -1704,6 +1770,9 @@ struct SearchView: SwiftUI.View {
                     throw NSError(domain: "SearchView", code: -2, userInfo: [NSLocalizedDescriptionKey: "api_err_app_not_found".localized])
                 }
                 let accountCopy = appStore.selectedAccount
+                let qimaiTask = Task { () -> [String: QimaiVersionRecord] in
+                    await QimaiVersionNotes.records(appID: String(trackId), preferredCountries: [accountCountry, "cn", "us"])
+                }
                 let proTask = Task { (try? await withTimeout(seconds: 20, operation: {
                     await fetchProIDHistory(trackId: trackId)
                 })) ?? [] }
@@ -1730,7 +1799,7 @@ struct SearchView: SwiftUI.View {
                 if !proVersions.isEmpty {
                     var quick = proVersions.map { pv in
                         StoreAppVersion(versionString: pv.version, versionId: pv.versionId,
-                                        isCurrent: false, releaseDate: pv.releaseDate, releaseNotes: nil)
+                                        isCurrent: false, releaseDate: pv.releaseDate, releaseNotes: nil, fileSize: pv.fileSize)
                     }
                     quick.normalizeVersionOrder()
                     await MainActor.run {
@@ -1759,6 +1828,13 @@ struct SearchView: SwiftUI.View {
                         var versionInfoMap: [String: (releaseDate: Date?, releaseNotes: String?)] = [:]
                         for h in hist {
                             versionInfoMap[h.version] = (h.releaseDate, h.releaseNotes)
+                        }
+                        var sizeByVersion: [String: Int64] = [:]
+                        var sizeById: [String: Int64] = [:]
+                        for pv in proVersions {
+                            guard let size = pv.fileSize else { continue }
+                            if sizeByVersion[pv.version] == nil { sizeByVersion[pv.version] = size }
+                            if sizeById[pv.versionId] == nil { sizeById[pv.versionId] = size }
                         }
                         var histCursor = 0
                         for i in 0..<mergedVersions.count {
@@ -1799,7 +1875,8 @@ struct SearchView: SwiftUI.View {
                                 versionId: pv.versionId,
                                 isCurrent: false,
                                 releaseDate: pv.releaseDate ?? info?.releaseDate,
-                                releaseNotes: info?.releaseNotes
+                                releaseNotes: info?.releaseNotes,
+                                fileSize: pv.fileSize
                             ))
                         }
                         merged.normalizeVersionOrder()
@@ -1812,6 +1889,9 @@ struct SearchView: SwiftUI.View {
                                 releaseDate: info.releaseDate,
                                 releaseNotes: info.releaseNotes
                             ))
+                        }
+                        for index in merged.indices where merged[index].fileSize == nil {
+                            merged[index].fileSize = sizeByVersion[merged[index].versionString] ?? sizeById[merged[index].versionId]
                         }
                         merged.normalizeVersionOrder()
                         self.availableVersions = merged
@@ -1851,7 +1931,8 @@ struct SearchView: SwiftUI.View {
                             versionId: pv.versionId,
                             isCurrent: false,
                             releaseDate: pv.releaseDate,
-                            releaseNotes: nil
+                            releaseNotes: nil,
+                            fileSize: pv.fileSize
                         ))
                     }
                     let fromPro = !fallbackVersions.isEmpty
@@ -1882,6 +1963,11 @@ struct SearchView: SwiftUI.View {
                         scheduleVersionRetry(for: app, generation: generation)
                     }
                 }
+                let qimaiRecords = await qimaiTask.value
+                await applyQimaiNotes(trackId: trackId, records: qimaiRecords, generation: generation)
+                if let accountCopy, self.versionsLoadGeneration == generation, self.selectedApp?.trackId == trackId {
+                    await applyAppleVersions(trackId: trackId, account: accountCopy, generation: generation)
+                }
             } catch {
                 DiagnosticsLog.log("versions catch tid=\(trackId) gen=\(generation) retry=\(allowRetry) err=\(error.localizedDescription)")
                 guard self.versionsLoadGeneration == generation else { return }
@@ -1910,6 +1996,119 @@ struct SearchView: SwiftUI.View {
             }
         }
     }
+    @MainActor
+    private func applyAppleVersions(trackId: Int, account: Account, generation: Int) async {
+        let app = String(trackId)
+        var ids = AppleVersionCatalog.shared.ids(app: app)
+        if let fresh = try? await withTimeout(seconds: 20, operation: {
+            try await StoreRequest.shared.versionIdentifiers(appIdentifier: app, account: account)
+        }), !fresh.ids.isEmpty {
+            ids = fresh.ids
+            AppleVersionCatalog.shared.setIds(app: app, ids: fresh.ids, latestId: fresh.latestId)
+        }
+        guard !ids.isEmpty, self.versionsLoadGeneration == generation else { return }
+        let knownIds = Set(availableVersions.map { $0.versionId })
+        let knownNames = Set(availableVersions.map { $0.versionString })
+        var additions: [StoreAppVersion] = []
+        for id in ids where !knownIds.contains(id) {
+            let resolved = AppleVersionCatalog.shared.resolved(app: app, id: id)
+            if let version = resolved?.version, !version.isEmpty, knownNames.contains(version) { continue }
+            additions.append(StoreAppVersion(
+                versionString: resolved?.version ?? "", versionId: id, isCurrent: false,
+                releaseDate: nil, releaseNotes: nil, fileSize: resolved?.fileSize
+            ))
+        }
+        DiagnosticsLog.log("apple versions tid=\(trackId) ids=\(ids.count) known=\(knownIds.count) additions=\(additions.count)")
+        guard !additions.isEmpty else { return }
+        availableVersions.append(contentsOf: additions)
+        availableVersions.normalizeVersionOrder()
+        VersionListCache.shared.set(availableVersions, for: trackId)
+        await resolveAppleVersions(trackId: trackId, account: account, generation: generation,
+                                   ids: additions.map { $0.versionId })
+    }
+
+    @MainActor
+    private func applyQimaiNotes(trackId: Int, records: [String: QimaiVersionRecord], generation: Int) async {
+        guard self.versionsLoadGeneration == generation, self.selectedApp?.trackId == trackId, !records.isEmpty else { return }
+        let normalized = Dictionary(records.map { (QimaiVersionCatalog.normalizedVersion($0.key), $0.value) }) { first, _ in first }
+        var applied = 0
+        for index in availableVersions.indices {
+            let version = availableVersions[index].versionString
+            guard let record = records[version] ?? normalized[QimaiVersionCatalog.normalizedVersion(version)] else { continue }
+            if (availableVersions[index].releaseNotes ?? "").isEmpty, !record.note.isEmpty {
+                availableVersions[index].releaseNotes = record.note
+                applied += 1
+            }
+            if availableVersions[index].releaseDate == nil, let date = record.releaseDate {
+                availableVersions[index].releaseDate = date
+            }
+        }
+        DiagnosticsLog.log("qimai notes tid=\(trackId) versions=\(records.count) applied=\(applied) total=\(availableVersions.count)")
+        VersionListCache.shared.set(availableVersions, for: trackId)
+    }
+
+    @MainActor
+    private func resolveAppleVersions(trackId: Int, account: Account, generation: Int, ids: [String]) async {
+        let app = String(trackId)
+        let pending = ids.filter { id in
+            guard let resolved = AppleVersionCatalog.shared.resolved(app: app, id: id) else { return true }
+            if let failedAt = resolved.failedAt,
+               Date().timeIntervalSince(failedAt) < AppleVersionCatalog.failureRetryInterval { return false }
+            return resolved.version.isEmpty || resolved.fileSize == nil
+        }
+        guard !pending.isEmpty else { return }
+        let half = (pending.count + 1) / 2
+        async let first: Void = resolveAppleChunk(Array(pending[..<half]), trackId: trackId, account: account, generation: generation)
+        async let second: Void = resolveAppleChunk(Array(pending[half...]), trackId: trackId, account: account, generation: generation)
+        _ = await (first, second)
+        guard self.versionsLoadGeneration == generation else { return }
+        availableVersions.normalizeVersionOrder()
+        VersionListCache.shared.set(availableVersions, for: trackId)
+    }
+
+    @MainActor
+    private func resolveAppleChunk(_ ids: [String], trackId: Int, account: Account, generation: Int) async {
+        let app = String(trackId)
+        var logged = 0
+        for id in ids {
+            guard self.versionsLoadGeneration == generation, self.showVersionPicker else { return }
+            guard let result = try? await StoreRequest.shared.versionMetadata(appIdentifier: app, versionId: id, account: account),
+                  !result.version.isEmpty else {
+                AppleVersionCatalog.shared.setFailed(app: app, id: id)
+                continue
+            }
+            AppleVersionCatalog.shared.setResolved(app: app, id: id, version: result.version, releaseDate: nil, fileSize: result.fileSize)
+            if logged < 3 {
+                logged += 1
+                DiagnosticsLog.log("apple version tid=\(trackId) id=\(id) v=\(result.version) date=\(result.releaseDate.map { String(Int($0.timeIntervalSince1970)) } ?? "nil")")
+            }
+            guard self.versionsLoadGeneration == generation else { return }
+            if let index = availableVersions.firstIndex(where: { $0.versionString == result.version && $0.versionId.isEmpty }) {
+                let existing = availableVersions[index]
+                let qimai = QimaiVersionCatalog.shared.record(app: app, version: result.version)
+                let notes = (existing.releaseNotes ?? "").isEmpty ? qimai?.note : existing.releaseNotes
+                availableVersions[index] = StoreAppVersion(
+                    versionString: existing.versionString, versionId: id, isCurrent: existing.isCurrent,
+                    releaseDate: existing.releaseDate ?? qimai?.releaseDate, releaseNotes: notes,
+                    fileSize: existing.fileSize ?? result.fileSize
+                )
+                availableVersions.removeAll { $0.versionId == id && $0.versionString.isEmpty }
+            } else if let index = availableVersions.firstIndex(where: { $0.versionId == id && $0.versionString.isEmpty }) {
+                availableVersions[index].versionString = result.version
+                let qimai = QimaiVersionCatalog.shared.record(app: app, version: result.version)
+                if availableVersions[index].releaseDate == nil {
+                    availableVersions[index].releaseDate = qimai?.releaseDate
+                }
+                if (availableVersions[index].releaseNotes ?? "").isEmpty {
+                    availableVersions[index].releaseNotes = qimai?.note
+                }
+                if availableVersions[index].fileSize == nil {
+                    availableVersions[index].fileSize = result.fileSize
+                }
+            }
+        }
+    }
+
     @MainActor
     private func scheduleVersionRetry(for app: iTunesSearchResult, generation: Int? = nil) {
         Task {
@@ -2048,20 +2247,11 @@ struct SearchView: SwiftUI.View {
         }
     }
     private func createModernVersionRow(version: StoreAppVersion) -> some SwiftUI.View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(getVersionNumber(version: version))
-                        .font(.app(size: 17, weight: .bold))
-                        .foregroundColor(themeManager.accentForeground)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(
-                            Capsule()
-                                .fill(themeManager.accentColor.opacity(0.1))
-                        )
-                    if let date = getVersionDate(version: version) {
-                        Text(date)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(version.versionString.isEmpty ? "#\(version.versionId)" : getVersionNumber(version: version))
                             .font(.app(size: 17, weight: .bold))
                             .foregroundColor(themeManager.accentForeground)
                             .padding(.horizontal, 8)
@@ -2070,46 +2260,84 @@ struct SearchView: SwiftUI.View {
                                 Capsule()
                                     .fill(themeManager.accentColor.opacity(0.1))
                             )
+                        if let date = getVersionDate(version: version) {
+                            Text(date)
+                                .font(.app(size: 17, weight: .bold))
+                                .foregroundColor(themeManager.accentForeground)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 2)
+                                .background(
+                                    Capsule()
+                                        .fill(themeManager.accentColor.opacity(0.1))
+                                )
+                        }
                     }
                 }
-                if !version.versionId.isEmpty {
+                Spacer()
+                Button(action: {
+                    Task {
+                        if let app = selectedApp {
+                            await downloadVersion(app: app, version: version)
+                        }
+                    }
+                }) {
                     HStack(spacing: 8) {
-                        Image(systemName: "number.circle.fill")
-                            .font(.app(.caption2))
-                            .foregroundColor(themeManager.textSecondary)
-                        Text("ID: \(version.versionId)")
+                        Image(systemName: "arrow.down.circle.fill")
                             .font(.app(.caption))
-                            .foregroundColor(themeManager.textSecondary)
+                        Text("download".localized)
+                            .font(.app(size: 11, weight: .medium))
                     }
-                }
-            }
-            Spacer()
-            Button(action: {
-                Task {
-                    if let app = selectedApp {
-                        await downloadVersion(app: app, version: version)
-                    }
-                }
-            }) {
-                HStack(spacing: 8) {
-                    Image(systemName: "arrow.down.circle.fill")
-                        .font(.app(.caption))
-                    Text("download".localized)
-                        .font(.app(size: 11, weight: .medium))
-                }
-                .foregroundColor(.white)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(
-                    LinearGradient(
-                        colors: [themeManager.accentColor, themeManager.accentColor.opacity(0.8)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(
+                        LinearGradient(
+                            colors: [themeManager.accentColor, themeManager.accentColor.opacity(0.8)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
                     )
-                )
-                .clipShape(Capsule())
+                    .clipShape(Capsule())
+                }
+                .buttonStyle(PlainButtonStyle())
             }
-            .buttonStyle(PlainButtonStyle())
+            if (!version.versionId.isEmpty && !version.versionString.isEmpty) || version.formattedFileSize != nil {
+                HStack(spacing: 14) {
+                    if !version.versionId.isEmpty, !version.versionString.isEmpty {
+                        HStack(spacing: 6) {
+                            Image(systemName: "number.circle.fill")
+                                .font(.app(.caption2))
+                            Text("ID: \(version.versionId)")
+                                .font(.app(.caption))
+                                .lineLimit(1)
+                        }
+                        .foregroundColor(themeManager.textSecondary)
+                        .fixedSize(horizontal: true, vertical: false)
+                    }
+                    if let sizeText = version.formattedFileSize {
+                        HStack(spacing: 6) {
+                            Image(systemName: "internaldrive.fill")
+                                .font(.app(.caption2))
+                            Text(String(format: "file_size_x".localized, sizeText))
+                                .font(.app(.caption))
+                                .lineLimit(1)
+                        }
+                        .foregroundColor(themeManager.textSecondary)
+                        .fixedSize(horizontal: true, vertical: false)
+                    }
+                }
+            }
+            if let notes = version.releaseNotes, !notes.isEmpty {
+                VersionNotesSection(notes: notes, isExpanded: expandedNotes.contains(version.id)) {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        if expandedNotes.contains(version.id) {
+                            expandedNotes.remove(version.id)
+                        } else {
+                            expandedNotes.insert(version.id)
+                        }
+                    }
+                }
+            }
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 16)
@@ -2130,28 +2358,6 @@ struct SearchView: SwiftUI.View {
         }
         if let h = versionHistory.first(where: { $0.version == versionStr }) {
             return h.formattedDate
-        }
-        if let h = versionHistory.first(where: { versionStr.hasPrefix($0.version) || $0.version.hasPrefix(versionStr) }) {
-            return h.formattedDate
-        }
-        let versionComponents = versionStr.split(separator: ".").map(String.init)
-        for h in versionHistory {
-            let hComponents = h.version.split(separator: ".").map(String.init)
-            let minCount = min(versionComponents.count, hComponents.count)
-            var matchCount = 0
-            for i in 0..<minCount {
-                if versionComponents[i] == hComponents[i] {
-                    matchCount += 1
-                } else {
-                    break
-                }
-            }
-            if matchCount >= 2 {
-                return h.formattedDate
-            }
-        }
-        if let latestVersion = versionHistory.first {
-            return latestVersion.formattedDate
         }
         return nil
     }
@@ -2947,8 +3153,6 @@ struct SearchView: SwiftUI.View {
             if batch.isEmpty { break }
             let batchIds = batch.map(\.trackId).filter { $0 > 0 }
             if batchIds.isEmpty { break }
-            // markVerifiedBatch swallows DB write errors; if nothing got marked the
-            // same batch would come back forever — stop instead of spinning on the network.
             if Set(batchIds) == lastBatchIDs { break }
             lastBatchIDs = Set(batchIds)
             delistedRemaining = await Task.detached { DelistedAppDatabase.unverifiedOwnedCount(email: email) }.value

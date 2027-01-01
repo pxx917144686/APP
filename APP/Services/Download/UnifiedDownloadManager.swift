@@ -92,7 +92,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
     private func relativePath(for fullPath: String) -> String {
         let docsPath = documentsDirectory.path
-        // Path-boundary aware: "/Documents2/x" must not be treated as a child of "/Documents".
         if fullPath.hasPrefix(docsPath + "/") {
             return String(fullPath.dropFirst(docsPath.count + 1))
         }
@@ -153,7 +152,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
         NotificationCenter.default.addObserver(forName: UIApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
             guard let self = self else { return }
-            // Delivered on the main queue; no Task hop, because the process is about to exit.
             MainActor.assumeIsolated {
                 self.saveDownloadTasks(synchronously: true)
             }
@@ -279,9 +277,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                     guard let request = self.downloadRequests.first(where: { $0.id.uuidString == downloadId || $0.id == uuid }) else {
                         return
                     }
-                    // Same guard as the per-attempt handler: a callback already in flight when
-                    // the user paused/cancelled must not flip the request back to downloading
-                    // and re-take a concurrency slot that nothing will release.
                     switch request.runtime.status {
                     case .paused, .cancelled, .completed, .failed:
                         return
@@ -453,8 +448,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             processNextInQueue()
         }
         syncBackgroundKeepAlive()
-        // Persist now: the next save would otherwise only happen on some later state
-        // change, and a crash before that resurrects the deleted entry on launch.
         saveDownloadTasks()
     }
 
@@ -650,8 +643,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             version: version,
             fallbackName: request.package.name
         )
-        // Another active request already claims this exact path (same bundle+version
-        // recreated while the old one still runs) — don't let both write one file.
         if destinationURL.path != requestDestinationPaths[request.id],
            reservedDestinationPaths.contains(destinationURL.path) {
             let stem = destinationURL.deletingPathExtension().lastPathComponent
@@ -1207,8 +1198,6 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
     private static func islandRemaining(_ seconds: TimeInterval) -> String {
         guard seconds.isFinite, seconds > 0 else { return "" }
-        // Int32(Double) traps on overflow; a multi-GB remainder over a ~1 B/s trickle
-        // average can exceed Int32.max.
         let capped = min(seconds.rounded(), TimeInterval(Int32.max))
         return islandDurationString(Int32(capped))
     }
@@ -1683,9 +1672,6 @@ extension UnifiedDownloadManager {
             queueOrder: downloadQueue.map { $0.id }
         )
 
-        // `.sync` from the main thread on termination: the process exits right after
-        // willTerminate, so the write cannot be left to a utility-QoS queue. It also
-        // serialises with any in-flight async save, so the newest snapshot wins.
         if synchronously {
             Self.persistenceQueue.sync {
                 Self.persist(saveData, sequence: sequence)

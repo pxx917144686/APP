@@ -30,6 +30,7 @@ struct SigningIPAPickerSheet: View {
             }
             .listStyle(.insetGrouped)
             .glassListBackground()
+            .glassPresentationBackground()
             .navigationTitle("sign_choose_ipa".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

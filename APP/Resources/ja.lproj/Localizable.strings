@@ -939,15 +939,10 @@
 "dc_err_tf_no_sinf" = "この TestFlight パッケージには SC_Info/sinf チケットがないため復号できません。TestFlight ページでサインインし、同じ Apple ID で再ダウンロードしてください";
 "dc_reason_enomem" = "カーネルが復号マッピングの作成を拒否しました（ENOMEM）。fairplayd がこの場所の FairPlay チケットを読み取れないか、チケットがこのデバイスと一致していません。この App が有効な App Group で署名されていること、および IPA がこのデバイスでサインイン中の Apple ID で App Store からダウンロードされたことを確認してください";
 "dc_err_no_entitlement" = "このビルドには dynamic-codesigning 権限がないため、カーネルは FairPlay 復号を実行しません。その権限を含む開発者証明書で再署名してください（無料証明書や一部の署名サービスにはありません）。";
-"dc_search" = "検索";
-"dc_search_ph" = "ファイルを検索…";
 "dc_sort_title" = "並べ替え";
 "dc_sort_time" = "日時順";
 "dc_sort_name" = "名前順";
 "dc_sort_size" = "サイズ順";
-"dc_clean_partial" = "PARTIAL の残物を削除";
-"dc_clean_done" = "PARTIAL の残物を削除しました";
-"dc_clean_partial_desc" = "半完成ファイル %lld 件";
 "dc_rename" = "名前を変更";
 "dc_rename_new" = "新しい名前";
 "dc_rename_confirm" = "名前の変更を確認";

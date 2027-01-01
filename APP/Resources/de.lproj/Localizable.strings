@@ -939,15 +939,10 @@
 "dc_err_tf_no_sinf" = "Dieses TestFlight-Paket hat kein SC_Info/sinf-Ticket und kann daher nicht entschlüsselt werden. Melde dich auf der TestFlight-Seite an und lade es mit derselben Apple ID erneut";
 "dc_reason_enomem" = "Der Kernel verweigerte das Anlegen der Entschlüsselungszuordnung (ENOMEM): fairplayd kann das FairPlay-Ticket an dieser Stelle nicht lesen, oder das Ticket passt nicht zu diesem Gerät. Stellen Sie sicher, dass diese App mit einer gültigen App Group signiert ist und das IPA mit dem auf diesem Gerät angemeldeten Apple ID-Konto aus dem App Store geladen wurde";
 "dc_err_no_entitlement" = "Diesem Build fehlt die Berechtigung dynamic-codesigning, daher führt der Kernel keine FairPlay-Entschlüsselung aus. Signiere die App mit einem Entwicklerzertifikat neu, das sie enthält (kostenlose Zertifikate und manche Signierdienste haben sie nicht).";
-"dc_search" = "Suchen";
-"dc_search_ph" = "Dateien suchen…";
 "dc_sort_title" = "Sortieren";
 "dc_sort_time" = "Nach Datum";
 "dc_sort_name" = "Nach Name";
 "dc_sort_size" = "Nach Größe";
-"dc_clean_partial" = "PARTIAL-Reste bereinigen";
-"dc_clean_done" = "PARTIAL-Reste bereinigt";
-"dc_clean_partial_desc" = "%lld unvollständige Dateien";
 "dc_rename" = "Umbenennen";
 "dc_rename_new" = "Neuer Name";
 "dc_rename_confirm" = "Umbenennen bestätigen";

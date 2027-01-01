@@ -939,15 +939,10 @@
 "dc_err_tf_no_sinf" = "Este pacote TestFlight não tem ticket SC_Info/sinf, então não pode ser descriptografado. Entre na página TestFlight e baixe novamente com o mesmo Apple ID";
 "dc_reason_enomem" = "O kernel recusou criar o mapeamento de desencriptação (ENOMEM): o fairplayd não consegue ler o ticket FairPlay nesta localização, ou o ticket não corresponde a este dispositivo. Certifique-se de que esta app está assinada com um App Group válido e de que o IPA foi descarregado da App Store com o Apple ID com sessão iniciada neste dispositivo";
 "dc_err_no_entitlement" = "Esta build não tem a permissão dynamic-codesigning, então o kernel não fará a descriptografia FairPlay. Assine o app novamente com um certificado de desenvolvedor que a inclua (certificados gratuitos e alguns serviços de assinatura não têm).";
-"dc_search" = "Pesquisar";
-"dc_search_ph" = "Pesquisar arquivos…";
 "dc_sort_title" = "Ordenar";
 "dc_sort_time" = "Por data";
 "dc_sort_name" = "Por nome";
 "dc_sort_size" = "Por tamanho";
-"dc_clean_partial" = "Limpar resíduos PARTIAL";
-"dc_clean_done" = "Resíduos PARTIAL limpos";
-"dc_clean_partial_desc" = "%lld arquivos parciais";
 "dc_rename" = "Renomear";
 "dc_rename_new" = "Novo nome";
 "dc_rename_confirm" = "Confirmar renomeação";

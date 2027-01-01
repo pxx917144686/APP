@@ -7,14 +7,16 @@ public struct StoreAppVersion: Codable, Identifiable {
     public var isCurrent: Bool
     public var releaseDate: Date?
     public var releaseNotes: String?
+    public var fileSize: Int64?
 
-    public init(versionString: String, versionId: String, isCurrent: Bool, releaseDate: Date? = nil, releaseNotes: String? = nil) {
+    public init(versionString: String, versionId: String, isCurrent: Bool, releaseDate: Date? = nil, releaseNotes: String? = nil, fileSize: Int64? = nil) {
         self.id = UUID()
         self.versionString = versionString
         self.versionId = versionId
         self.isCurrent = isCurrent
         self.releaseDate = releaseDate
         self.releaseNotes = releaseNotes
+        self.fileSize = fileSize
     }
 
     public var displayName: String {
@@ -27,6 +29,11 @@ public struct StoreAppVersion: Codable, Identifiable {
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
         return formatter.string(from: date)
+    }
+
+    public var formattedFileSize: String? {
+        guard let fileSize, fileSize > 0 else { return nil }
+        return TransferFormat.bytes(fileSize)
     }
 
     public static func compareVersionStrings(_ lhs: String, _ rhs: String) -> Int {
