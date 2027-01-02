@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "О расшифровке";
 "testflight_history_failed" = "Не удалось загрузить сборки";
 "tf_build_number_fmt" = "Сборка %@";
+

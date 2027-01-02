@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "復号について";
 "testflight_history_failed" = "ビルドの読み込みに失敗しました";
 "tf_build_number_fmt" = "ビルド %@";
+

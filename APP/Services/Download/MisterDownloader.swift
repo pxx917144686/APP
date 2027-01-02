@@ -48,8 +48,6 @@ final class MisterDownloader {
         var url: URL
         var onProgress: (Int64, Int64, Int) -> Void
         var onFinish: (Result<(tempFileURL: URL, totalBytes: Int64), DownloadError>) -> Void
-        // Written from pause/cancel under MisterDownloader.lock, read on engine
-        // callback threads — needs its own synchronisation.
         private let flagLock = NSLock()
         private var _paused = false
         private var _cancelled = false
@@ -136,9 +134,6 @@ final class MisterDownloader {
             guard let raw else { return }
             let box = Unmanaged<Callback>.fromOpaque(raw).takeRetainedValue()
             guard MisterDownloader.shared.isCurrent(downloadId: box.id, generation: box.generation) else {
-                // pauseTF/cancelTF freed the engine, so the done fired by mdm_free has a
-                // stale generation. Dropping it silently would leave a waiter on onFinish
-                // hanging forever; route() swallows this error while paused.
                 box.onFinish(.failure(.networkError(NSError(
                     domain: "MisterDownloader", code: -2,
                     userInfo: [NSLocalizedDescriptionKey: "已取消"]))))
@@ -173,9 +168,6 @@ final class MisterDownloader {
         }
         guard let handle else { return false }
         lock.lock()
-        // pause/cancel may have removed the generation while the engine was starting;
-        // registering anyway would orphan a running engine with no generation and
-        // block every later respawn.
         let current = generations[session.id] == generation
         if current {
             engines[session.id] = handle
@@ -255,9 +247,6 @@ final class MisterDownloader {
             guard let raw else { return }
             let box = Unmanaged<Callback>.fromOpaque(raw).takeRetainedValue()
             guard MisterDownloader.shared.isCurrent(downloadId: box.id, generation: box.generation) else {
-                // pauseTF/cancelTF freed the engine, so the done fired by mdm_free has a
-                // stale generation. Dropping it silently would leave a waiter on onFinish
-                // hanging forever; route() swallows this error while paused.
                 box.onFinish(.failure(.networkError(NSError(
                     domain: "MisterDownloader", code: -2,
                     userInfo: [NSLocalizedDescriptionKey: "已取消"]))))
@@ -292,8 +281,6 @@ final class MisterDownloader {
             return false
         }
         lock.lock()
-        // Same spawn-window guard as startTF: a cancel/pause during start must not
-        // leave a live engine registered.
         let current = generations[downloadId] == generation
         if current {
             engines[downloadId] = handle
@@ -318,8 +305,6 @@ final class MisterDownloader {
         release(downloadId: downloadId)
     }
 
-    /// `generation` guards against a late done-callback freeing a *newer* engine that
-    /// replaced this one; pass nil only for unconditional teardown (discard).
     private func release(downloadId: String, generation: UUID? = nil) {
         lock.lock()
         if let generation, generations[downloadId] != generation {

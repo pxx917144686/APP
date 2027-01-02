@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "Informazioni sul deciframento";
 "testflight_history_failed" = "Impossibile caricare le build";
 "tf_build_number_fmt" = "Build %@";
+

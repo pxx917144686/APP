@@ -16,8 +16,6 @@ enum HDRSupport {
             .compactMap { $0 as? UIWindowScene }
             .compactMap(\.screen)
             .first
-        // No screen yet (queried before the first scene connects): report false
-        // without caching so a later query can still detect an HDR display.
         guard let screen else { return false }
         let capable = screen.potentialEDRHeadroom > 1.05
         cachedDisplayCapable = capable
@@ -62,8 +60,6 @@ struct HDRImageHighlight: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 17.0, *), headroom > 1.01, HDRSupport.isAPIAvailable {
-            // Shader cost is identical whatever the strength constant, so don't tie it
-            // to scroll speed — zeroing it made every HDR icon's glow pop off/on.
             content.colorEffect(
                 ShaderLibrary.hdrHighlight(
                     .float(Float(headroom)),

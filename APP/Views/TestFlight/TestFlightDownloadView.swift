@@ -16,6 +16,7 @@ struct TestFlightDownloadView: View {
     @State private var showPassword = false
     @State private var focusTag: Int? = 0
     @State private var buildsApp: TestFlightApp?
+    @State private var switchToDownloadsAfterSheet = false
     @State private var metadata: [String: iTunesSearchResult] = [:]
     @State private var metadataLoading: Set<String> = []
     @State private var metadataCache: [String: TFMetadataCache.Entry] = [:]
@@ -397,13 +398,14 @@ struct TestFlightDownloadView: View {
                 }
             }
         }
-        .sheet(item: $buildsApp) { app in
+        .sheet(item: $buildsApp, onDismiss: {
+            guard switchToDownloadsAfterSheet else { return }
+            switchToDownloadsAfterSheet = false
+            TabRouter.shared.select(.downloads)
+        }) { app in
             TestFlightBuildsSheet(app: app, manager: manager, onDownloadStarted: {
+                switchToDownloadsAfterSheet = true
                 buildsApp = nil
-                dismiss()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                    TabRouter.shared.select(.downloads)
-                }
             })
             .environment(themeManager)
         }
@@ -418,13 +420,6 @@ struct TestFlightDownloadView: View {
         .task {
             await restoreCachedMetadataAsync()
             await manager.revalidateCatalog()
-        }
-        .task {
-            if ProcessInfo.processInfo.arguments.contains("-autoDownload"),
-               let first = manager.apps.first {
-                try? await Task.sleep(nanoseconds: 1_500_000_000)
-                manager.startDownloadFromUI(app: first)
-            }
         }
     }
 
@@ -1016,6 +1011,7 @@ private struct TFVersionGroupCard: View {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var itemsAppeared = false
+    @State private var expandedNotes: Set<String> = []
 
     private var groupBuilds: [TFBuild] {
         manager.builds.filter {
@@ -1265,10 +1261,17 @@ private struct TFVersionGroupCard: View {
             .lineLimit(1)
 
             if let notes = build.whatsNew?.trimmingCharacters(in: .whitespacesAndNewlines), !notes.isEmpty {
-                Text(notes)
-                    .font(.app(size: 12))
-                    .foregroundStyle(themeManager.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                TFBuildNotesSection(
+                    notes: notes,
+                    isExpanded: expandedNotes.contains(build.id),
+                    toggle: {
+                        if expandedNotes.contains(build.id) {
+                            expandedNotes.remove(build.id)
+                        } else {
+                            expandedNotes.insert(build.id)
+                        }
+                    }
+                )
             }
         }
         .padding(12)
@@ -1276,6 +1279,69 @@ private struct TFVersionGroupCard: View {
             RoundedRectangle(cornerRadius: AppCorner.r(12), style: .continuous)
                 .fill(themeManager.subtleFill(0.06))
         )
+    }
+}
+
+private struct TFNotesWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
+private struct TFBuildNotesSection: View {
+    let notes: String
+    let isExpanded: Bool
+    let toggle: () -> Void
+    @Environment(ThemeManager.self) private var themeManager
+    @State private var width: CGFloat = 0
+
+    private var measureFont: UIFont {
+        if AppFontResolver.activeFamily.hasNativeFont {
+            return UIFont.preferredFont(forTextStyle: .footnote)
+        }
+        return UIFontMetrics(forTextStyle: .body).scaledFont(for: UIFont.app(size: 13))
+    }
+
+    private var isTruncated: Bool {
+        guard width > 0 else { return false }
+        let rect = (notes as NSString).boundingRect(
+            with: CGSize(width: width, height: .greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            attributes: [.font: measureFont],
+            context: nil
+        )
+        return rect.height > measureFont.lineHeight * 3 + 1.5
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(notes)
+                .font(.app(size: 12))
+                .foregroundStyle(themeManager.textSecondary)
+                .lineLimit(isExpanded ? nil : 3)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: TFNotesWidthKey.self, value: proxy.size.width)
+                    }
+                )
+            if isTruncated {
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    Button(action: toggle) {
+                        Text(isExpanded ? "toasts_collapse".localized : "a11y_more".localized)
+                            .font(.app(size: 12, weight: .medium))
+                            .foregroundStyle(themeManager.accentColor)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .onPreferenceChange(TFNotesWidthKey.self) { value in
+            width = value
+        }
     }
 }
 

@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "Quant al desxifrat";
 "testflight_history_failed" = "No s'han pogut carregar les builds";
 "tf_build_number_fmt" = "Build %@";
+

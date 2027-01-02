@@ -799,8 +799,6 @@ final class PrefetchSingleRedirectHop {
     var isIsolatedNetworkContextRequired = false
     var isolatedNetworkContext: PrefetchIsolatedNetworkContext?
     private(set) var cookieCopyStatus: CookieCopyStatus = .notStarted
-    // Multiple callers can wait for the same copy; a single slot would strand all
-    // but the last registrant's continuation.
     private var cookieCopyCompletions: [() -> Void] = []
 
     init(url: URL) {
@@ -896,8 +894,6 @@ final class PrefetchContainer {
     func addRedirectHop(_ url: URL) {
         guard redirectChain.last?.url != url else { return }
         let hop = PrefetchSingleRedirectHop(url: url)
-        // Redirects continue the same prefetch: inherit the isolation flag and context
-        // so later requests stay on the isolated session and serving still validates.
         hop.isIsolatedNetworkContextRequired = redirectChain.last?.isIsolatedNetworkContextRequired ?? false
         hop.isolatedNetworkContext = redirectChain.last?.isolatedNetworkContext
         redirectChain.append(hop)

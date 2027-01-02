@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "Sobre a descriptografia";
 "testflight_history_failed" = "Não foi possível carregar as builds";
 "tf_build_number_fmt" = "Build %@";
+

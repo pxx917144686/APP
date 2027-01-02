@@ -1422,3 +1422,4 @@
 "dc_about_decrypt" = "關於脫殼";
 "testflight_history_failed" = "建構載入失敗";
 "tf_build_number_fmt" = "內部版本 %@";
+

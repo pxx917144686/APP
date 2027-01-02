@@ -58,8 +58,24 @@ struct ViscousDropletBridge: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
+            if tint != nil {
+                sdfBridge
+            } else {
+                glassBridge
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .compositingGroup()
+        .opacity(Double(neckVisibility))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var glassBridge: some View {
+        ZStack(alignment: .topLeading) {
             bodyShape
-                .fill(glowColor.opacity(tint == nil ? 0.16 : 0.28))
+                .fill(glowColor.opacity(0.16))
                 .blur(radius: max(1.8, height * 0.075))
                 .offset(y: height * 0.018)
 
@@ -69,7 +85,7 @@ struct ViscousDropletBridge: View {
                 .fill(
                     LinearGradient(
                         stops: [
-                            .init(color: Color.white.opacity(tint == nil ? 0.34 : 0.26), location: 0),
+                            .init(color: Color.white.opacity(0.34), location: 0),
                             .init(color: Color.white.opacity(0.07), location: 0.38),
                             .init(color: Color.clear, location: 0.58),
                             .init(color: Color.black.opacity(0.11), location: 1)
@@ -90,7 +106,7 @@ struct ViscousDropletBridge: View {
                 pullOffset: pullOffset
             )
             .stroke(
-                Color.white.opacity(tint == nil ? 0.70 : 0.56),
+                Color.white.opacity(0.70),
                 style: StrokeStyle(
                     lineWidth: max(0.9, height * 0.032),
                     lineCap: .round,
@@ -100,11 +116,41 @@ struct ViscousDropletBridge: View {
             .blur(radius: 0.35)
             .clipShape(bodyShape)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .compositingGroup()
-        .opacity(Double(neckVisibility))
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+    }
+
+    private var sdfBridge: some View {
+        let g = geometry
+        let centerDist = hypot(
+            g.dropletCenter.x - g.pillCenter.x,
+            g.dropletCenter.y - g.pillCenter.y
+        )
+        let gapOpen = max(0, centerDist - height)
+        let closeness = 1 - min(1, gapOpen / 60)
+        let tension = min(1, hypot(pullOffset.width, pullOffset.height) / max(GlassActionStyle.grabMax, 0.001))
+        let relax = 1 - tension
+        let k = 34 * (1 - 0.72 * tension) + 4
+        let base = height * 0.5
+        let pillRx = base * (1 + 0.30 * closeness * relax)
+        let pillRy = base * (1 - 0.10 * closeness * relax)
+        let dropRx = base * (1 + 0.42 * closeness * relax) * (1 + 0.30 * tension)
+        let dropRy = base * (1 - 0.16 * closeness * relax) * (1 - 0.22 * tension)
+        let dropAngle: Float = tension > 0.02 ? Float(atan2(pullOffset.height, pullOffset.width)) : 0
+        return Color.clear
+            .frame(width: mergedPillWidth, height: height)
+            .colorEffect(
+                ShaderLibrary.viscousNeck(
+                    .float2(Float(mergedPillWidth), Float(height)),
+                    .float2(Float(g.pillCenter.x), Float(g.pillCenter.y)),
+                    .float(Float(pillRx)),
+                    .float(Float(pillRy)),
+                    .float2(Float(g.dropletCenter.x), Float(g.dropletCenter.y)),
+                    .float(Float(dropRx)),
+                    .float(Float(dropRy)),
+                    .float(Float(dropAngle)),
+                    .float(Float(k)),
+                    .color(tint ?? .clear)
+                )
+            )
     }
 
     @ViewBuilder
@@ -220,8 +266,8 @@ struct ViscousBridgeGeometry {
     }
 
     var visibility: CGFloat {
-        viscousSmoothstep(0.02, 0.12, m)
-            * (1 - viscousSmoothstep(0.58, 0.84, m))
+        viscousSmoothstep(0.02, 0.10, m)
+            * (1 - viscousSmoothstep(0.70, 0.96, m))
     }
 
     private var neckRadius: CGFloat {
@@ -244,11 +290,11 @@ struct ViscousBridgeGeometry {
         hypot(pullOffset.width, pullOffset.height)
     }
 
-    private var pillCenter: CGPoint {
+    var pillCenter: CGPoint {
         CGPoint(x: pillWidth - height * 0.5, y: height * 0.5)
     }
 
-    private var dropletCenter: CGPoint {
+    var dropletCenter: CGPoint {
         CGPoint(
             x: dropletX + dropletSize * 0.5 + pullOffset.width,
             y: height * 0.5 + pullOffset.height

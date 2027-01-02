@@ -30,7 +30,7 @@ public enum TFAPI {
         let account = session.account.isEmpty ? session.dsid : session.account
         let accountPath = "/v2/accounts/\(account)/apps/\(appID)"
         let platforms = ["ios"]
-        let results = await withTaskGroup(of: (String, [TFTrainGroup]).self) { group in
+        let results = try await withThrowingTaskGroup(of: (String, [TFTrainGroup]).self) { group in
             for platform in platforms {
                 group.addTask {
                     let path = "\(accountPath)/platforms/\(platform)/trains"
@@ -40,6 +40,12 @@ public enum TFAPI {
                         let list = parseTrainGroups(root, platform: platform)
                         log("history: trains \(platform) -> \(list.count) group(s)")
                         return (platform, list)
+                    } catch let error as TFError {
+                        if case let .http(status, _, _) = error, status == 401 || status == 403 {
+                            throw error
+                        }
+                        log("history: trains \(platform) failed: \(shortText(error))")
+                        return (platform, [])
                     } catch {
                         log("history: trains \(platform) failed: \(shortText(error))")
                         return (platform, [])
@@ -47,7 +53,7 @@ public enum TFAPI {
                 }
             }
             var out: [(String, [TFTrainGroup])] = []
-            for await item in group { out.append(item) }
+            for try await item in group { out.append(item) }
             return out
         }
         return results.flatMap { $0.1 }

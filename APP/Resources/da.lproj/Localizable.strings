@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "Om dekryptering";
 "testflight_history_failed" = "Kunne ikke indlæse builds";
 "tf_build_number_fmt" = "Build %@";
+

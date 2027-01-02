@@ -80,6 +80,7 @@ final class TestFlightHTTPTransport: NSObject, URLSessionDataDelegate, @unchecke
 
     private func send(_ request: URLRequest) async throws -> HTTPResponse {
         var attempt = 0
+        let maximumAttempts = 6
         while true {
             attempt += 1
             do {
@@ -91,9 +92,10 @@ final class TestFlightHTTPTransport: NSObject, URLSessionDataDelegate, @unchecke
                 }
                 return response
             } catch {
-                guard attempt < 3, Self.isTransient(error), !Task.isCancelled else { throw error }
+                guard attempt < maximumAttempts, Self.isTransient(error), !Task.isCancelled else { throw error }
                 append("!!! transient error retry \(attempt): \(error.localizedDescription)")
-                try await Task.sleep(nanoseconds: UInt64(attempt) * 500_000_000)
+                let delay = min(attempt, 5)
+                try await Task.sleep(nanoseconds: UInt64(delay) * 1_000_000_000)
             }
         }
     }

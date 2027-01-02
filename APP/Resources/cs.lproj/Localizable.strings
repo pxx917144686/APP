@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "O dešifrování";
 "testflight_history_failed" = "Načtení buildů se nezdařilo";
 "tf_build_number_fmt" = "Build %@";
+

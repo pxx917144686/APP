@@ -71,6 +71,7 @@ struct App: SwiftUI.App {
                 }
 
             }
+            .ignoresSafeArea()
             .environment(themeManager)
             .environment(\.font, themeManager.fontFamily.hasNativeFont ? .app(size: 17) : nil)
             .preferredColorScheme(colorScheme)

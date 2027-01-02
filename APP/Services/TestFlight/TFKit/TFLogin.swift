@@ -361,9 +361,24 @@ public enum TFLogin {
         if let status = storeHTTPStatus(error) {
             return status == 429 || (500...599).contains(status)
         }
-        let text = shortDescription(error)
-        let lower = text.lowercased()
-        return lower.contains("timed out") || lower.contains("timeout")
+        return isTransientNetworkError(error)
+    }
+
+    private static func isTransientNetworkError(_ error: Error) -> Bool {
+        let ns = error as NSError
+        let transient: Set<Int> = [
+            NSURLErrorTimedOut, NSURLErrorNetworkConnectionLost, NSURLErrorCannotConnectToHost,
+            NSURLErrorNotConnectedToInternet, NSURLErrorDNSLookupFailed, NSURLErrorCannotFindHost,
+            310, -2102
+        ]
+        if transient.contains(ns.code) { return true }
+        if let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError, transient.contains(underlying.code) {
+            return true
+        }
+        let text = shortDescription(error).lowercased()
+        return text.contains("timed out") || text.contains("timeout")
+            || text.contains("connection reset") || text.contains("network connection was lost")
+            || text.contains("网络连接")
     }
 
     private static func storeHTTPStatus(_ error: Error) -> Int? {
@@ -383,6 +398,9 @@ public enum TFLogin {
         let index = min(max(attempt - 1, 0), 3)
         if isRateLimited(error) {
             return [30, 60, 120, 180][index]
+        }
+        if isTransientNetworkError(error) {
+            return [2, 4, 8, 15][index]
         }
         return [10, 20, 40, 60][index]
     }
@@ -428,12 +446,25 @@ public enum TFLogin {
         return text.contains("-29004") && text.localizedCaseInsensitiveContains("GrandSlam")
     }
 
+    private static func hasStaleSerial(_ directory: URL) -> Bool {
+        let url = directory.appendingPathComponent("identity.json")
+        guard let data = try? Data(contentsOf: url),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let serial = object["serial_number"] as? String else { return false }
+        return serial != TFConstants.deviceSerial
+    }
+
     private static func provisionIPhoneDevice(in directory: URL,
                                                userAgent: String?,
                                                diagnostics: AuthDiagnosticBox,
                                                onChallenge: (@Sendable (VerificationChannel) -> Void)?,
                                                log: @escaping @Sendable (String) -> Void) async throws -> Device {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        if hasStaleSerial(directory) {
+            try? FileManager.default.removeItem(at: directory)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            log("sign-in: iphone identity rotated (stale serial)")
+        }
         let hasIdentity = FileManager.default.fileExists(
             atPath: directory.appendingPathComponent("identity.json").path
         )
@@ -500,6 +531,11 @@ public enum TFLogin {
                                       log: @escaping @Sendable (String) -> Void) throws -> Device {
         let directory = root.appendingPathComponent("mac", isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        if hasStaleSerial(directory) {
+            try? FileManager.default.removeItem(at: directory)
+            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            log("sign-in: mac identity rotated (stale serial)")
+        }
         let hasIdentity = FileManager.default.fileExists(
             atPath: directory.appendingPathComponent("identity.json").path
         )

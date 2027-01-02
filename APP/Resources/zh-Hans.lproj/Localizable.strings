@@ -1424,3 +1424,4 @@
 "dc_about_decrypt" = "关于脱壳";
 "testflight_history_failed" = "构建加载失败";
 "tf_build_number_fmt" = "内部版本 %@";
+

@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "O dešifriranju";
 "testflight_history_failed" = "Učitavanje buildova nije uspjelo";
 "tf_build_number_fmt" = "Build %@";
+

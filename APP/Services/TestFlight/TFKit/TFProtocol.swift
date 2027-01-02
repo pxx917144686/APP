@@ -11,7 +11,7 @@ public enum TFConstants {
     public static let macModel = "MacBookPro18,3"
     public static let macOSVersion = "27.3"
     public static let macOSBuild = "26C5035r"
-    public static let deviceSerial = "C02000000000"
+    public static let deviceSerial = "C02000010000"
     public static let authClientInfo =
         "<MacBookPro18,3> <Mac OS X;27.3;26C5035r> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
     public static let storeUserAgent =

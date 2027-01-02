@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "Tentang dekripsi";
 "testflight_history_failed" = "Gagal memuat build";
 "tf_build_number_fmt" = "Build %@";
+

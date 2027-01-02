@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "Şifre çözme hakkında";
 "testflight_history_failed" = "Derlemeler yüklenemedi";
 "tf_build_number_fmt" = "Build %@";
+

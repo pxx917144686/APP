@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "Σχετικά με την αποκρυπτογράφηση";
 "testflight_history_failed" = "Αδυναμία φόρτωσης εκδόσεων";
 "tf_build_number_fmt" = "Build %@";
+

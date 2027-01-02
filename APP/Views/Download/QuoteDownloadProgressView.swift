@@ -253,6 +253,10 @@ private struct QuoteCurveChart: View {
         return Double(max(metrics.completedBytes, samples.last?.bytes ?? 0, 1))
     }
 
+    private var headColor: Color {
+        Color(red: 0.96, green: 0.26, blue: 0.24)
+    }
+
     var body: some View {
         GeometryReader { geometry in
             let plot = CGRect(
@@ -278,32 +282,14 @@ private struct QuoteCurveChart: View {
                 averageColor: averageColor
             )
 
-                    TimelineView(
-                        .animation(minimumInterval: 1.0 / 60.0, paused: !isRevealing)
-                    ) { timeline in
-                        let reveal = revealValue(at: timeline.date)
-
-                        ZStack(alignment: .topLeading) {
-                            QuoteAreaShape(points: points, baseline: plot.maxY, reveal: reveal)
-                                .fill(
-                                    LinearGradient(
-                                        colors: areaColors,
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-
-                            QuoteCurveShape(points: points, reveal: reveal)
-                                .stroke(
-                                    color,
-                                    style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round)
-                                )
-
-                            headDot(at: points.last, reveal: reveal)
+                    if isRevealing {
+                        TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
+                            chartLayers(points: points, plot: plot, reveal: revealValue(at: timeline.date))
                         }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .allowsHitTesting(false)
+                    } else {
+                        chartLayers(points: points, plot: plot, reveal: 1)
                     }
-                    .allowsHitTesting(false)
 
                     if let averageY {
                         averageTag(plot: plot, y: averageY)
@@ -328,6 +314,31 @@ private struct QuoteCurveChart: View {
         return CGFloat(1 - pow(1 - progress, 3))
     }
 
+    @ViewBuilder
+    private func chartLayers(points: [CGPoint], plot: CGRect, reveal: CGFloat) -> some View {
+        let visible = QuoteCurveShape.trimmed(points, reveal: reveal)
+        ZStack(alignment: .topLeading) {
+            QuoteAreaShape(points: points, baseline: plot.maxY, reveal: reveal)
+                .fill(
+                    LinearGradient(
+                        colors: areaColors,
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+
+            QuoteCurveShape(points: points, reveal: reveal)
+                .stroke(
+                    color,
+                    style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round)
+                )
+
+            headDot(at: visible.last)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .allowsHitTesting(false)
+    }
+
     private func startReveal() {
         guard !didReveal else { return }
         didReveal = true
@@ -342,23 +353,24 @@ private struct QuoteCurveChart: View {
     }
 
     @ViewBuilder
-    private func headDot(at point: CGPoint?, reveal: CGFloat) -> some View {
+    private func headDot(at point: CGPoint?) -> some View {
         if let point {
-            let opacity = min(1, max(0, (reveal - 0.9) / 0.1))
             ZStack {
                 Circle()
-                    .fill(color.opacity(0.20))
+                    .fill(headColor.opacity(0.22))
                     .frame(width: 14, height: 14)
                 Circle()
-                    .fill(color)
+                    .fill(headColor)
                     .frame(width: 5.5, height: 5.5)
                 Circle()
-                    .fill(Color.white.opacity(0.9))
+                    .stroke(themeManager.isDarkMode ? Color.white.opacity(0.85) : Color.black.opacity(0.65), lineWidth: 1)
+                    .frame(width: 5.5, height: 5.5)
+                Circle()
+                    .fill(Color.white.opacity(0.95))
                     .frame(width: 1.8, height: 1.8)
             }
             .frame(width: 14, height: 14)
             .offset(x: point.x - 7, y: point.y - 7)
-            .opacity(opacity)
             .allowsHitTesting(false)
         }
     }
@@ -421,28 +433,22 @@ private struct QuoteCurveChart: View {
     private func makePoints(plot: CGRect, range: QuoteAxisRange) -> [CGPoint] {
         guard samples.count >= 2 else { return [] }
 
-        let limit = 900
-        let stride = max(1, Int(ceil(Double(samples.count) / Double(limit))))
-        var picked: [DownloadRuntime.SpeedSample] = []
-        var index = 0
-        while index < samples.count {
-            picked.append(samples[index])
-            index += stride
-        }
-        if let last = samples.last,
-           (picked.last?.bytes != last.bytes) || (picked.last?.time != last.time) {
-            picked.append(last)
-        }
+        var picked = decimated(samples, limit: 900)
 
-        if status == .downloading,
-           let last = picked.last,
-           metrics.completedBytes > last.bytes {
-            picked.append(DownloadRuntime.SpeedSample(
+        if status == .downloading {
+            let current = DownloadRuntime.SpeedSample(
                 time: Date().timeIntervalSince1970,
                 bytes: metrics.completedBytes,
                 speed: max(0, metrics.instantSpeed),
                 elapsed: metrics.elapsed
-            ))
+            )
+            if let last = picked.last, metrics.completedBytes == last.bytes {
+                if abs(metrics.instantSpeed - last.speed) > 0.001 {
+                    picked[picked.count - 1] = current
+                }
+            } else if let last = picked.last, metrics.completedBytes > last.bytes {
+                picked.append(current)
+            }
         }
 
         return picked.map { sample in
@@ -452,6 +458,36 @@ private struct QuoteCurveChart: View {
                 y: position(max(0, sample.speed), plot: plot, range: range)
             )
         }
+    }
+
+    private func decimated(_ list: [DownloadRuntime.SpeedSample], limit: Int) -> [DownloadRuntime.SpeedSample] {
+        guard list.count > limit else { return list }
+        let bucketCount = max(1, limit / 2)
+        let bucketSize = Int(ceil(Double(list.count) / Double(bucketCount)))
+        var out: [DownloadRuntime.SpeedSample] = []
+        var index = 0
+        while index < list.count {
+            let end = min(index + bucketSize, list.count)
+            let bucket = list[index..<end]
+            var low = bucket.first!
+            var high = bucket.first!
+            for sample in bucket {
+                if sample.speed < low.speed { low = sample }
+                if sample.speed > high.speed { high = sample }
+            }
+            let pair = [low, high].sorted {
+                if $0.time == $1.time { return $0.bytes < $1.bytes }
+                return $0.time < $1.time
+            }
+            for sample in pair where out.last?.time != sample.time {
+                out.append(sample)
+            }
+            index = end
+        }
+        if let last = list.last, out.last?.time != last.time {
+            out.append(last)
+        }
+        return out
     }
 
     private func position(_ value: Double, plot: CGRect, range: QuoteAxisRange) -> CGFloat {
@@ -534,6 +570,7 @@ private struct QuoteGridCanvas: View {
         let ratio = min(1, max(0, (value - range.lower) / span))
         return plot.maxY - plot.height * CGFloat(ratio)
     }
+
 }
 
 private struct QuoteIdleCanvas: View {

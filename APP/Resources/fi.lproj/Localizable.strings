@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "Tietoja purkamisesta";
 "testflight_history_failed" = "Buildien lataaminen epäonnistui";
 "tf_build_number_fmt" = "Build %@";
+

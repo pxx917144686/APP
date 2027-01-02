@@ -102,9 +102,6 @@ struct GlassMenu: View {
             }
         }
         .padding(.vertical, 4)
-        // Fit the content up to a cap. The old fixed 190pt made long labels wrap on
-        // first layout and re-layout unwrapped; the live blur froze both frames as
-        // ghost text. Rows are now single-line (truncating) so the height never changes.
         .frame(minWidth: 190, maxWidth: 300)
         .clipped()
         .liquidGlassSurface(cornerRadius: 16, clear: true, live: true, interactive: true, showsRim: true)

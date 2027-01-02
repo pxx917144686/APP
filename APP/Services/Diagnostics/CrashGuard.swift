@@ -18,8 +18,6 @@ enum CrashGuard {
     private final class ResultBox<T> {
         var value: T?
         var error: Error?
-        // `value: T?` alone can't tell "work returned nil" (legal when T is Optional)
-        // from "work never finished"; only hasValue means the block completed.
         var hasValue = false
     }
 

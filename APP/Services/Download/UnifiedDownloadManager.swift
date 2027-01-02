@@ -385,10 +385,22 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
                 && $0.package.isTestFlight == isTestFlight
                 && (bundleIdentifier.isEmpty ? $0.name == name : true)
         }) {
-
-            if !(recreateIfFinished && existing.runtime.status == .completed) {
+            guard recreateIfFinished, existing.runtime.status == .completed else {
                 return existing.id
             }
+            if let versionId { existing.versionId = versionId }
+            existing.createdAt = Date()
+            existing.runtime.error = nil
+            existing.runtime.isAuthFailure = false
+            existing.runtime.activeConnections = 0
+            existing.runtime.beginTask(resumeBytes: 0)
+            existing.runtime.transition(to: .downloading)
+            existing.runtime.transition(to: .waiting)
+            completedRequests.remove(existing.id)
+            identityRetries.remove(existing.id)
+            authRetryCandidates.remove(existing.id)
+            DiagnosticsLog.log("download reuse id=\(existing.id.uuidString) bundle=\(bundleIdentifier) ver=\(version)")
+            return existing.id
         }
 
         let package = DownloadArchive(
@@ -1397,7 +1409,7 @@ class DownloadRuntime: ObservableObject {
             emaSpeed = max(0, speed)
         }
 
-        let shouldSample = activeSeconds - lastSampleElapsed >= 0.1 || speedSamples.isEmpty
+        let shouldSample = activeSeconds - lastSampleElapsed >= 0.08 || speedSamples.isEmpty
         if shouldSample {
             speedSamples.append(SpeedSample(
                 time: Date().timeIntervalSince1970,

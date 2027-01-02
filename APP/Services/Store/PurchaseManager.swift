@@ -42,9 +42,6 @@ class PurchaseManager: @unchecked Sendable {
         ), entry.owned else { return nil }
         var songList: [[String: Any]]? = nil
         if let data = entry.songListData {
-            // songList 来自 iTunes plist 响应，可能包含 Data（如 __NSCFData）字段，
-            // JSONSerialization 不支持该类型且会抛 NSException 导致进程崩溃；
-            // 新缓存使用 binary plist 存储，这里同时兼容读取旧版 JSON 缓存。
             if let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil),
                let array = plist as? [[String: Any]] {
                 songList = array

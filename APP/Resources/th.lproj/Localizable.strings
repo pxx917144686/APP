@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "เกี่ยวกับการถอดรหัส";
 "testflight_history_failed" = "โหลดบิลด์ไม่สำเร็จ";
 "tf_build_number_fmt" = "บิลด์ %@";
+

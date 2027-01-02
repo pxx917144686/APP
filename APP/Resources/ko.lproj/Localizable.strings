@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "복호화 정보";
 "testflight_history_failed" = "빌드를 불러오지 못했습니다";
 "tf_build_number_fmt" = "빌드 %@";
+

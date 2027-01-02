@@ -1421,3 +1421,4 @@
 "dc_about_decrypt" = "A dekriptálásról";
 "testflight_history_failed" = "A buildek betöltése sikertelen";
 "tf_build_number_fmt" = "Build %@";
+

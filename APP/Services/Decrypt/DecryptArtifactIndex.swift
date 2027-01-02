@@ -181,8 +181,6 @@ enum DecryptArtifactIndex {
         if artifacts.count != before { saveLocked(artifacts, in: directory) }
     }
 
-    /// Keeps a renamed file's license lineage alive: without this the record points at
-    /// the old name, the next prune drops it, and the same app re-decrypts from scratch.
     static func rename(outputName oldName: String, to newName: String, in directory: URL) {
         guard oldName != newName, !newName.isEmpty else { return }
         lock.lock()

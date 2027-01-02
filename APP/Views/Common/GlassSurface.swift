@@ -104,8 +104,6 @@ struct GlassSurface<Content: View>: View {
                         }
                     }
             } else if isFastScrolling {
-                // Same first layer as the live branch, without the blur view — visually
-                // near-identical over the static backdrop, and no flash on flip.
                 content
                     .background {
                         ZStack {

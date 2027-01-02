@@ -686,18 +686,24 @@ final class TestFlightDownloadManager: ObservableObject {
         defer {
             if generation == buildsGeneration { isLoadingBuilds = false }
         }
-        guard let sessionSnapshot = tfSession else { return }
-        let groupsTask = Task.detached {
-            try await TFAPI.trainGroups(appID: appID, session: sessionSnapshot) { line in
-                TFLog.append(line)
-            }
-        }
+        guard tfSession != nil else { return }
         do {
-            let groups = try await groupsTask.value
+            let groups = try await withSessionRetry {
+                guard let current = self.tfSession else { throw TFError.noAccount }
+                return try await TFAPI.trainGroups(appID: appID, session: current) { line in
+                    TFLog.append(line)
+                }
+            }
             let merged = self.mergeTrainGroups(groups, appID: appID)
             guard generation == self.buildsGeneration else { return }
-            self.trainGroups = merged
-            if merged.isEmpty { self.buildError = "testflight_no_builds".localized }
+            if merged.isEmpty {
+                self.transport.logStage("train groups empty for \(appID), cached=\(self.trainGroups.count) builds=\(self.builds.count)")
+                if self.trainGroups.isEmpty && self.builds.isEmpty {
+                    self.buildError = "testflight_no_builds".localized
+                }
+            } else {
+                self.trainGroups = merged
+            }
         } catch {
             self.transport.logStage("train groups unavailable for \(appID): \(error.localizedDescription)")
             guard generation == self.buildsGeneration else { return }
@@ -708,32 +714,48 @@ final class TestFlightDownloadManager: ObservableObject {
     }
 
     func loadBuildsForGroup(_ group: TFTrainGroup, app: TestFlightApp) async {
-        guard let appID = app.appID, let sessionSnapshot = tfSession else { return }
+        guard let appID = app.appID, tfSession != nil else { return }
         let generation = buildsGeneration
         let version = group.version
         prefetchInstallMetadataForLatestBuild(appID: appID, version: version)
         let platforms = ["ios"]
-        let results = await withTaskGroup(of: (Bool, [TFBuild]).self) { tg in
-            for platform in platforms {
-                tg.addTask { [transport = self.transport] in
-                    do {
-                        let list = try await TFAPI.buildsForTrain(appID: appID, platform: platform,
-                                                                  version: version, session: sessionSnapshot) { line in
-                            TFLog.append(line)
+        let results: [(Bool, [TFBuild])]
+        do {
+            results = try await withSessionRetry {
+                guard let current = self.tfSession else { throw TFError.noAccount }
+                return try await withThrowingTaskGroup(of: (Bool, [TFBuild]).self) { tg in
+                    for platform in platforms {
+                        tg.addTask { [transport = self.transport] in
+                            do {
+                                let list = try await TFAPI.buildsForTrain(appID: appID, platform: platform,
+                                                                          version: version, session: current) { line in
+                                    TFLog.append(line)
+                                }
+                                return (true, list)
+                            } catch let error as TFError {
+                                if case let .http(status, _, _) = error, status == 404 || status == 410 {
+                                    return (true, [])
+                                }
+                                if case let .http(status, _, _) = error, status == 401 || status == 403 {
+                                    throw error
+                                }
+                                transport.logStage("builds for \(platform)/\(version) failed: \(error.localizedDescription)")
+                                return (false, [])
+                            } catch {
+                                transport.logStage("builds for \(platform)/\(version) failed: \(error.localizedDescription)")
+                                return (false, [])
+                            }
                         }
-                        return (true, list)
-                    } catch {
-                        if case let TFError.http(status, _, _) = error, status == 404 || status == 410 {
-                            return (true, [])
-                        }
-                        transport.logStage("builds for \(platform)/\(version) failed: \(error.localizedDescription)")
-                        return (false, [])
                     }
+                    var out: [(Bool, [TFBuild])] = []
+                    for try await item in tg { out.append(item) }
+                    return out
                 }
             }
-            var out: [(Bool, [TFBuild])] = []
-            for await item in tg { out.append(item) }
-            return out
+        } catch {
+            guard generation == buildsGeneration else { return }
+            groupLoadFailures.insert(group.id)
+            return
         }
         let fetched = results.flatMap { $0.1 }
         if fetched.isEmpty {

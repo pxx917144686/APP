@@ -65,10 +65,34 @@ public enum TFNet {
                             cookieStorage: HTTPCookieStorage? = .shared,
                             acceptCookies: Bool = true) async throws -> (Data, HTTPURLResponse) {
         let session = pooledSession(cookieStorage: cookieStorage, acceptCookies: acceptCookies)
-        let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse else {
-            throw TFError.malformed("没有 HTTP 响应")
+        var attempt = 0
+        while true {
+            attempt += 1
+            do {
+                let (data, response) = try await session.data(for: request)
+                guard let http = response as? HTTPURLResponse else {
+                    throw TFError.malformed("没有 HTTP 响应")
+                }
+                return (data, http)
+            } catch {
+                guard attempt < 6, isTransient(error), !Task.isCancelled else { throw error }
+                let delay = min(attempt, 5)
+                try? await Task.sleep(nanoseconds: UInt64(delay) * 1_000_000_000)
+            }
         }
-        return (data, http)
+    }
+
+    private static func isTransient(_ error: Error) -> Bool {
+        let ns = error as NSError
+        let transient: Set<Int> = [
+            NSURLErrorTimedOut, NSURLErrorNetworkConnectionLost, NSURLErrorCannotConnectToHost,
+            NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed, NSURLErrorNotConnectedToInternet,
+            NSURLErrorSecureConnectionFailed, 310, -2102
+        ]
+        if transient.contains(ns.code) { return true }
+        if let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError, transient.contains(underlying.code) {
+            return true
+        }
+        return false
     }
 }

@@ -103,8 +103,6 @@ private struct GlassTopBackgroundModifier: ViewModifier {
                         .frame(width: proxy.size.width, height: proxy.size.height + 64)
                         .offset(y: -64)
                 } else if !themeManager.liquidGlassEnabled || isFastScrolling {
-                    // Fast scrolling drops only the expensive blur view; the sheen and
-                    // tint stay so the header doesn't visibly vanish and pop back.
                     ZStack {
                         if let tint = themeManager.presetCardTint {
                             tint
